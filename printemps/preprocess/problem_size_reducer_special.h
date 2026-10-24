@@ -536,61 +536,56 @@ class ProblemSizeReducerSpecial {
                                         a_SECOND->expression().hash();
                              });
 
-            int i = 0;
-            while (i < CONSTRAINTS_SIZE) {
-                if (!constraint_ptrs[i]->is_enabled()) {
-                    i++;
-                    continue;
+            int range_start = 0;
+            while (range_start < CONSTRAINTS_SIZE) {
+                const auto TARGET_HASH =
+                    constraint_ptrs[range_start]->expression().hash();
+                int range_end = range_start + 1;
+                while (range_end < CONSTRAINTS_SIZE &&
+                       constraint_ptrs[range_end]->expression().hash() ==
+                           TARGET_HASH) {
+                    range_end++;
                 }
-                int j = i + 1;
-                while (j < CONSTRAINTS_SIZE) {
-                    /**
-                     * If the hashes of constraint i and j are different, the
-                     * inner loop can be terminated.
-                     */
-                    if (constraint_ptrs[i]->expression().hash() !=
-                        constraint_ptrs[j]->expression().hash()) {
-                        i = j;
-                        break;
-                    }
 
-                    /**
-                     * If the constraint j is disabled, the following procedure
-                     * can be skipped.
-                     */
-                    if (!constraint_ptrs[j]->is_enabled()) {
-                        j++;
+                for (int i = range_start; i < range_end; i++) {
+                    if (!constraint_ptrs[i]->is_enabled()) {
                         continue;
                     }
+                    for (int j = i + 1; j < range_end; j++) {
+                        /**
+                         * If the constraint j is disabled, the following
+                         * procedure can be skipped.
+                         */
+                        if (!constraint_ptrs[j]->is_enabled()) {
+                            continue;
+                        }
 
-                    /**
-                     * If the senses of constraint i and j are different, the
-                     * following procedure can be skipped.
-                     */
-                    if (constraint_ptrs[i]->sense() !=
-                        constraint_ptrs[j]->sense()) {
-                        j++;
-                        continue;
-                    }
+                        /**
+                         * If the senses of constraint i and j are different,
+                         * the following procedure can be skipped.
+                         */
+                        if (constraint_ptrs[i]->sense() !=
+                            constraint_ptrs[j]->sense()) {
+                            continue;
+                        }
 
-                    /**
-                     * If the variable coefficient pattern of the constraints i
-                     * and j is same, disable constraint j.
-                     */
-                    if (constraint_ptrs[i]->expression().equal(
-                            constraint_ptrs[j]->expression())) {
-                        constraint_ptrs[j]->disable();
-                        utility::print_message(  //
-                            "The duplicated constraint " +
-                                constraint_ptrs[j]->name() + " was removed.",
-                            a_IS_ENABLED_PRINT);
-                        number_of_disabled_constraints++;
+                        /**
+                         * If the variable coefficient pattern of the
+                         * constraints i and j is same, disable constraint j.
+                         */
+                        if (constraint_ptrs[i]->expression().equal(
+                                constraint_ptrs[j]->expression())) {
+                            constraint_ptrs[j]->disable();
+                            utility::print_message(  //
+                                "The duplicated constraint " +
+                                    constraint_ptrs[j]->name() +
+                                    " was removed.",
+                                a_IS_ENABLED_PRINT);
+                            number_of_disabled_constraints++;
+                        }
                     }
-                    j++;
                 }
-                if (j == CONSTRAINTS_SIZE) {
-                    break;
-                }
+                range_start = range_end;
             }
         }
 
