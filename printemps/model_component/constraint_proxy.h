@@ -27,7 +27,7 @@ class ConstraintProxy : public multi_array::AbstractMultiArray {
     /*************************************************************************/
     /// Default constructor
     ConstraintProxy(void) {
-        /* nothing to do*/
+        // nothing to do 
     }
 
     /*************************************************************************/
@@ -312,6 +312,9 @@ class ConstraintProxy : public multi_array::AbstractMultiArray {
                 "The number of elements is not one."));
         }
         m_constraints[0] = a_CONSTRAINT;
+        m_constraints[0].set_proxy_index(m_index);
+        m_constraints[0].set_flat_index(0);
+        m_constraints[0].set_multi_dimensional_index({0});
         return *this;
     }
 };
