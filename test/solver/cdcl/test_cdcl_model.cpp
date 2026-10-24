@@ -34,9 +34,6 @@ TEST_F(TestCDCLModel, initialize) {
 
     EXPECT_EQ(model.number_of_variables(), 0);
     EXPECT_EQ(model.number_of_constraints(), 0);
-    EXPECT_EQ(model.number_of_clauses(), 0);
-    EXPECT_EQ(model.number_of_initial_clauses(), 0);
-    EXPECT_EQ(model.number_of_learned_clauses(), 0);
     EXPECT_EQ(model.number_of_pseudo_boolean_constraints(), 0);
     EXPECT_EQ(model.number_of_cardinality_constraints(), 0);
     EXPECT_EQ(model.number_of_learned_constraints(), 0);
@@ -63,8 +60,9 @@ TEST_F(TestCDCLModel, setup) {
         matrix_model.variable_upper_bounds.values.push_back(1.0);
     }
 
-    CDCLModel model;
-    model.setup(&matrix_model);
+    CDCLStaticModel static_model(&matrix_model);
+    CDCLModel       model;
+    model.setup(&static_model);
 
     EXPECT_EQ(model.number_of_variables(), 2);
     EXPECT_GE(model.number_of_constraints(), 1);
@@ -120,8 +118,9 @@ TEST_F(TestCDCLModel, assign) {
         matrix_model.variable_upper_bounds.values.push_back(1.0);
     }
 
-    CDCLModel model;
-    model.setup(&matrix_model);
+    CDCLStaticModel static_model(&matrix_model);
+    CDCLModel       model;
+    model.setup(&static_model);
 
     CDCLConstraintReference reason;
     model.assign(0, 1, 1, reason);
@@ -176,8 +175,9 @@ TEST_F(TestCDCLModel, positive_variable_indices) {
         matrix_model.variable_upper_bounds.values.push_back(1.0);
     }
 
-    CDCLModel model;
-    model.setup(&matrix_model);
+    CDCLStaticModel static_model(&matrix_model);
+    CDCLModel       model;
+    model.setup(&static_model);
 
     CDCLConstraintReference reference(CDCLConstraintType::CARDINALITY, 0);
     EXPECT_EQ(
@@ -192,11 +192,6 @@ TEST_F(TestCDCLModel, negative_variable_indices) {
 
 /*****************************************************************************/
 TEST_F(TestCDCLModel, clause) {
-    /// This method is tested in test_cdcl_behavior.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLModel, learned_clause) {
     /// This method is tested in test_cdcl_behavior.cpp.
 }
 
@@ -217,8 +212,9 @@ TEST_F(TestCDCLModel, variables) {
         matrix_model.variable_upper_bounds.values.push_back(1.0);
     }
 
-    CDCLModel model;
-    model.setup(&matrix_model);
+    CDCLStaticModel static_model(&matrix_model);
+    CDCLModel       model;
+    model.setup(&static_model);
 
     EXPECT_EQ(static_cast<int>(model.variables().size()), 2);
     EXPECT_EQ(model.variable(0).index, 0);
@@ -253,8 +249,9 @@ TEST_F(TestCDCLModel, initial_activities) {
         matrix_model.variable_upper_bounds.values.push_back(1.0);
     }
 
-    CDCLModel model;
-    model.setup(&matrix_model);
+    CDCLStaticModel static_model(&matrix_model);
+    CDCLModel       model;
+    model.setup(&static_model);
 
     EXPECT_EQ(static_cast<int>(model.initial_activities().size()), 2);
 }
@@ -262,21 +259,6 @@ TEST_F(TestCDCLModel, initial_activities) {
 /*****************************************************************************/
 TEST_F(TestCDCLModel, number_of_variables) {
     /// This method is tested in initialize() and setup().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLModel, number_of_clauses) {
-    /// This method is tested in initialize().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLModel, number_of_initial_clauses) {
-    /// This method is tested in initialize().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLModel, number_of_learned_clauses) {
-    /// This method is tested in initialize().
 }
 
 /*****************************************************************************/
@@ -328,8 +310,9 @@ TEST_F(TestCDCLModel, extract_current_solution) {
         matrix_model.variable_upper_bounds.values.push_back(1.0);
     }
 
-    CDCLModel model;
-    model.setup(&matrix_model);
+    CDCLStaticModel static_model(&matrix_model);
+    CDCLModel       model;
+    model.setup(&static_model);
 
     CDCLConstraintReference reason;
     model.assign(0, 1, 1, reason);
@@ -349,6 +332,72 @@ TEST_F(TestCDCLModel, extract_current_solution) {
 /*****************************************************************************/
 TEST_F(TestCDCLModel, compute_total_violation) {
     /// This method is tested in extract_current_solution().
+}
+
+/*****************************************************************************/
+class TestCDCLStaticModel : public ::testing::Test {};
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, initialize_and_setup) {
+    matrix_model::MatrixModel matrix_model;
+    matrix_model.number_of_variables   = 3;
+    matrix_model.number_of_constraints = 2;
+
+    matrix_model.constraint_coefficients.row_ptrs       = {0, 2, 4};
+    matrix_model.constraint_coefficients.column_indices = {0, 1, 1, 2};
+    matrix_model.constraint_coefficients.values         = {1.0, 1.0, 1.0, -1.0};
+    matrix_model.constraint_lower_bounds.values         = {1.0, 0.0};
+    matrix_model.constraint_upper_bounds.values         = {2.0, 1.0};
+
+    for (int i = 0; i < 3; i++) {
+        matrix_model.variable_lower_bounds.values.push_back(0.0);
+        matrix_model.variable_upper_bounds.values.push_back(1.0);
+    }
+
+    CDCLStaticModel static_model(&matrix_model);
+    EXPECT_EQ(static_model.number_of_variables(), 3);
+    EXPECT_GE(static_model.number_of_constraints(), 2);
+    EXPECT_EQ(static_model.initial_activities().size(), 3);
+    EXPECT_EQ(static_model.initial_phases().size(), 3);
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, shared_across_multiple_cdcl_models) {
+    // 2 variables: x0 + x1 >= 1
+    matrix_model::MatrixModel matrix_model;
+    matrix_model.number_of_variables   = 2;
+    matrix_model.number_of_constraints = 1;
+
+    matrix_model.constraint_coefficients.row_ptrs       = {0, 2};
+    matrix_model.constraint_coefficients.column_indices = {0, 1};
+    matrix_model.constraint_coefficients.values         = {1.0, 1.0};
+    matrix_model.constraint_lower_bounds.values.push_back(1.0);
+    matrix_model.constraint_upper_bounds.values.push_back(2.0);
+
+    for (int i = 0; i < 2; i++) {
+        matrix_model.variable_lower_bounds.values.push_back(0.0);
+        matrix_model.variable_upper_bounds.values.push_back(1.0);
+    }
+
+    // Single static model shared by two independent CDCLModel instances
+    CDCLStaticModel static_model(&matrix_model);
+
+    CDCLModel model1(&static_model);
+    CDCLModel model2(&static_model);
+
+    CDCLConstraintReference reason;
+    // model1 assigns x0 = 1
+    model1.assign(0, 1, 1, reason);
+    EXPECT_TRUE(model1.variable(0).is_assigned());
+    EXPECT_EQ(model1.variable(0).value, 1);
+
+    // model2 remains completely unassigned
+    EXPECT_FALSE(model2.variable(0).is_assigned());
+
+    // model2 assigns x1 = 1
+    model2.assign(1, 1, 1, reason);
+    EXPECT_TRUE(model2.variable(1).is_assigned());
+    EXPECT_FALSE(model1.variable(1).is_assigned());
 }
 
 }  // namespace

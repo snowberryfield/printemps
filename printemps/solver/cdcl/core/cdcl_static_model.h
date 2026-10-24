@@ -1,0 +1,633 @@
+/*****************************************************************************/
+// Copyright (c) 2020-2026 Yuji KOGUMA
+// Released under the MIT license
+// https://opensource.org/licenses/mit-license.php
+// CDCLStaticModel class definition
+/*****************************************************************************/
+#ifndef PRINTEMPS_SOLVER_CDCL_CORE_CDCL_STATIC_MODEL_H__
+#define PRINTEMPS_SOLVER_CDCL_CORE_CDCL_STATIC_MODEL_H__
+
+#include "cdcl_core_constants.h"
+#include "cdcl_constraint_reference.h"
+#include "cdcl_constraint_type.h"
+#include "cardinality_constraint.h"
+#include "pseudo_boolean_constraint.h"
+
+namespace printemps::solver::cdcl::core {
+
+/*****************************************************************************/
+class CDCLStaticModel {
+   private:
+    matrix_model::MatrixModel* m_instance_ptr;
+
+    int m_number_of_variables;
+    int m_number_of_constraints;
+
+    std::vector<PseudoBooleanConstraint> m_pseudo_boolean_constraints;
+    std::vector<CardinalityConstraint>   m_cardinality_constraints;
+
+    std::vector<std::vector<std::pair<int, int>>>
+        m_variable_to_pseudo_boolean_positive_constraints;
+    std::vector<std::vector<std::pair<int, int>>>
+        m_variable_to_pseudo_boolean_negative_constraints;
+
+    std::vector<std::vector<int>>
+        m_variable_to_cardinality_positive_constraints;
+    std::vector<std::vector<int>>
+        m_variable_to_cardinality_negative_constraints;
+
+    std::vector<std::vector<int>> m_selection_variable_indices;
+    std::vector<double>           m_initial_activities;
+    std::vector<int8_t>           m_initial_phases;
+
+    /*************************************************************************/
+    inline void build_constraint(const std::vector<int>&    a_VARIABLE_INDICES,
+                                 const std::vector<double>& a_COEFFICIENTS,
+                                 const double               a_RHS) {
+        const int NUMBER_OF_NON_ZERO_ELEMENTS =
+            static_cast<int>(a_VARIABLE_INDICES.size());
+
+        if (NUMBER_OF_NON_ZERO_ELEMENTS == 0) {
+            return;
+        }
+
+        // Fast path for pure +/- 1 coefficients and integer RHS:
+        bool is_pure_cardinality = utility::is_integer(a_RHS);
+        if (is_pure_cardinality) {
+            for (int j = 0; j < NUMBER_OF_NON_ZERO_ELEMENTS; j++) {
+                const double COEFFICIENT = a_COEFFICIENTS[j];
+                if (COEFFICIENT != 1.0 && COEFFICIENT != -1.0) {
+                    is_pure_cardinality = false;
+                    break;
+                }
+            }
+        }
+
+        if (is_pure_cardinality) {
+            std::vector<int> positive_variable_indices;
+            std::vector<int> negative_variable_indices;
+            positive_variable_indices.reserve(NUMBER_OF_NON_ZERO_ELEMENTS);
+            negative_variable_indices.reserve(NUMBER_OF_NON_ZERO_ELEMENTS);
+            for (int j = 0; j < NUMBER_OF_NON_ZERO_ELEMENTS; j++) {
+                if (a_COEFFICIENTS[j] > 0.0) {
+                    positive_variable_indices.push_back(a_VARIABLE_INDICES[j]);
+                } else {
+                    negative_variable_indices.push_back(a_VARIABLE_INDICES[j]);
+                }
+            }
+            int64_t rhs = static_cast<int64_t>(std::round(a_RHS));
+            rhs += static_cast<int64_t>(negative_variable_indices.size());
+
+            const int INDEX =
+                static_cast<int>(m_cardinality_constraints.size());
+            m_cardinality_constraints.emplace_back(
+                INDEX, rhs, std::move(positive_variable_indices),
+                std::move(negative_variable_indices));
+            return;
+        }
+
+        // 1. Automatically calculate required decimal places
+        // (max_decimal_places)
+        int max_decimal_places = 0;
+        for (int j = 0; j < NUMBER_OF_NON_ZERO_ELEMENTS; j++) {
+            max_decimal_places = std::max(
+                max_decimal_places, utility::decimal_places(a_COEFFICIENTS[j]));
+        }
+        max_decimal_places =
+            std::max(max_decimal_places, utility::decimal_places(a_RHS));
+
+        std::vector<int64_t> integer_coefficients(NUMBER_OF_NON_ZERO_ELEMENTS);
+        int64_t              integer_rhs = 0;
+
+        if (max_decimal_places > 0) {
+            const double         SCALE = std::pow(10.0, max_decimal_places);
+            std::vector<int64_t> scaled_values;
+            scaled_values.reserve(NUMBER_OF_NON_ZERO_ELEMENTS + 1);
+
+            for (int j = 0; j < NUMBER_OF_NON_ZERO_ELEMENTS; j++) {
+                const int64_t COEFFICIENT =
+                    std::llround(a_COEFFICIENTS[j] * SCALE);
+                integer_coefficients[j] = COEFFICIENT;
+                if (COEFFICIENT != 0) {
+                    scaled_values.push_back(std::abs(COEFFICIENT));
+                }
+            }
+
+            const int64_t RHS = std::llround(a_RHS * SCALE);
+            integer_rhs       = RHS;
+            if (RHS != 0) {
+                scaled_values.push_back(std::abs(RHS));
+            }
+
+            if (!scaled_values.empty()) {
+                int64_t   gcd = scaled_values.front();
+                const int SCALED_VALUES_SIZE =
+                    static_cast<int>(scaled_values.size());
+                for (int i = 1; i < SCALED_VALUES_SIZE; i++) {
+                    gcd = std::gcd(gcd, scaled_values[i]);
+                }
+                if (gcd > 1) {
+                    for (int j = 0; j < NUMBER_OF_NON_ZERO_ELEMENTS; j++) {
+                        integer_coefficients[j] /= gcd;
+                    }
+                    integer_rhs /= gcd;
+                }
+            }
+        } else {
+            for (int j = 0; j < NUMBER_OF_NON_ZERO_ELEMENTS; j++) {
+                integer_coefficients[j] =
+                    static_cast<int64_t>(std::round(a_COEFFICIENTS[j]));
+            }
+            integer_rhs = static_cast<int64_t>(std::round(a_RHS));
+        }
+
+        // 2. Check if the constraint is Cardinality (all non-zero coefficients
+        // are +/- 1)
+        bool is_cardinality = true;
+        for (int j = 0; j < NUMBER_OF_NON_ZERO_ELEMENTS; j++) {
+            if (std::abs(integer_coefficients[j]) != 1) {
+                is_cardinality = false;
+                break;
+            }
+        }
+
+        if (is_cardinality) {
+            std::vector<int> positive_variable_indices;
+            std::vector<int> negative_variable_indices;
+            for (int j = 0; j < NUMBER_OF_NON_ZERO_ELEMENTS; j++) {
+                const int     VARIABLE_INDEX = a_VARIABLE_INDICES[j];
+                const int64_t COEFFICIENT    = integer_coefficients[j];
+
+                if (COEFFICIENT > 0) {
+                    positive_variable_indices.push_back(VARIABLE_INDEX);
+                } else if (COEFFICIENT < 0) {
+                    negative_variable_indices.push_back(VARIABLE_INDEX);
+                }
+            }
+
+            int64_t rhs = integer_rhs;
+            rhs += static_cast<int64_t>(negative_variable_indices.size());
+
+            const int INDEX =
+                static_cast<int>(m_cardinality_constraints.size());
+            m_cardinality_constraints.emplace_back(
+                INDEX, rhs, std::move(positive_variable_indices),
+                std::move(negative_variable_indices));
+        } else {
+            std::vector<std::pair<int, int64_t>> positive_terms;
+            std::vector<std::pair<int, int64_t>> negative_terms;
+
+            int64_t total_positive_coefficient = 0;
+            int64_t rhs                        = integer_rhs;
+
+            for (int j = 0; j < NUMBER_OF_NON_ZERO_ELEMENTS; j++) {
+                const int     VARIABLE_INDEX = a_VARIABLE_INDICES[j];
+                const int64_t COEFFICIENT    = integer_coefficients[j];
+
+                if (COEFFICIENT == 0) {
+                    continue;
+                }
+
+                if (COEFFICIENT > 0) {
+                    positive_terms.push_back({VARIABLE_INDEX, COEFFICIENT});
+                    total_positive_coefficient += COEFFICIENT;
+
+                } else {
+                    negative_terms.push_back({VARIABLE_INDEX, -COEFFICIENT});
+                    total_positive_coefficient -= COEFFICIENT;
+                    rhs -= COEFFICIENT;
+                }
+            }
+
+            const int INDEX =
+                static_cast<int>(m_pseudo_boolean_constraints.size());
+            m_pseudo_boolean_constraints.emplace_back(
+                INDEX, rhs, total_positive_coefficient, positive_terms,
+                negative_terms);
+        }
+    }
+
+   public:
+    /*************************************************************************/
+    CDCLStaticModel(void) {
+        this->initialize();
+    }
+
+    /*************************************************************************/
+    explicit CDCLStaticModel(matrix_model::MatrixModel* a_instance_ptr) {
+        this->setup(a_instance_ptr);
+    }
+
+    /*************************************************************************/
+    inline void initialize(void) {
+        m_instance_ptr          = nullptr;
+        m_number_of_variables   = 0;
+        m_number_of_constraints = 0;
+
+        m_pseudo_boolean_constraints.clear();
+        m_cardinality_constraints.clear();
+
+        m_variable_to_pseudo_boolean_positive_constraints.clear();
+        m_variable_to_pseudo_boolean_negative_constraints.clear();
+
+        m_variable_to_cardinality_positive_constraints.clear();
+        m_variable_to_cardinality_negative_constraints.clear();
+
+        m_selection_variable_indices.clear();
+        m_initial_activities.clear();
+        m_initial_phases.clear();
+    }
+
+    /*************************************************************************/
+    inline void setup(matrix_model::MatrixModel* a_instance_ptr) {
+        this->initialize();
+        m_instance_ptr = a_instance_ptr;
+        if (m_instance_ptr == nullptr) {
+            return;
+        }
+
+        m_number_of_variables   = m_instance_ptr->number_of_variables;
+        m_number_of_constraints = m_instance_ptr->number_of_constraints;
+
+        this->setup_variables();
+        this->setup_selections();
+        this->setup_constraints();
+        this->setup_initial_activities();
+        this->setup_initial_phases();
+    }
+
+    /*************************************************************************/
+    inline void setup_variables(void) {
+        const int N = m_number_of_variables;
+        m_variable_to_pseudo_boolean_positive_constraints.assign(N, {});
+        m_variable_to_pseudo_boolean_negative_constraints.assign(N, {});
+        m_variable_to_cardinality_positive_constraints.assign(N, {});
+        m_variable_to_cardinality_negative_constraints.assign(N, {});
+    }
+
+    /*************************************************************************/
+    inline void setup_selections(void) {
+        m_selection_variable_indices.clear();
+        if (m_instance_ptr == nullptr ||
+            m_instance_ptr->variable_index_map.empty()) {
+            return;
+        }
+        std::unordered_map<void*, std::vector<int>> selection_map;
+        const int                                   N = m_number_of_variables;
+        for (int i = 0; i < N; i++) {
+            if (!m_instance_ptr->variable_index_map.contains_second(i)) {
+                continue;
+            }
+            auto* variable_ptr =
+                m_instance_ptr->variable_index_map.reverse_at(i);
+            if (variable_ptr != nullptr &&
+                variable_ptr->selection_ptr() != nullptr) {
+                selection_map[static_cast<void*>(variable_ptr->selection_ptr())]
+                    .push_back(i);
+            }
+        }
+        m_selection_variable_indices.reserve(selection_map.size());
+        for (auto& [ptr, indices] : selection_map) {
+            m_selection_variable_indices.push_back(std::move(indices));
+        }
+    }
+
+    /*************************************************************************/
+    inline void setup_constraints(void) {
+        const int NUMBER_OF_CONSTRAINTS = m_instance_ptr->number_of_constraints;
+        const auto& MATRIX = m_instance_ptr->constraint_coefficients;
+
+        for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
+            const int PTR_BEGIN                   = MATRIX.row_ptrs[i];
+            const int PTR_END                     = MATRIX.row_ptrs[i + 1];
+            const int NUMBER_OF_NON_ZERO_ELEMENTS = PTR_END - PTR_BEGIN;
+
+            std::vector<double> raw_coefficients(NUMBER_OF_NON_ZERO_ELEMENTS);
+            std::vector<int>    variable_indices(NUMBER_OF_NON_ZERO_ELEMENTS);
+            for (int j = 0; j < NUMBER_OF_NON_ZERO_ELEMENTS; j++) {
+                raw_coefficients[j] = MATRIX.values[PTR_BEGIN + j];
+                variable_indices[j] = MATRIX.column_indices[PTR_BEGIN + j];
+            }
+
+            const double LOWER_BOUND =
+                m_instance_ptr->constraint_lower_bounds.values[i];
+            const double UPPER_BOUND =
+                m_instance_ptr->constraint_upper_bounds.values[i];
+
+            const bool HAS_LOWER_BOUND =
+                std::isfinite(LOWER_BOUND) &&
+                (LOWER_BOUND > -constant::LARGE_VALUE_50);
+            const bool HAS_UPPER_BOUND =
+                std::isfinite(UPPER_BOUND) &&
+                (UPPER_BOUND < constant::LARGE_VALUE_50);
+
+            if (HAS_LOWER_BOUND) {
+                this->build_constraint(variable_indices, raw_coefficients,
+                                       LOWER_BOUND);
+            }
+
+            if (HAS_UPPER_BOUND) {
+                std::vector<double> negative_coefficients(
+                    NUMBER_OF_NON_ZERO_ELEMENTS);
+                for (int j = 0; j < NUMBER_OF_NON_ZERO_ELEMENTS; j++) {
+                    negative_coefficients[j] = -raw_coefficients[j];
+                }
+                this->build_constraint(variable_indices, negative_coefficients,
+                                       -UPPER_BOUND);
+            }
+        }
+
+        const int PSEUDO_BOOLEAN_CONSTRAINTS_SIZE =
+            static_cast<int>(m_pseudo_boolean_constraints.size());
+        const int CARDINALITY_CONSTRAINTS_SIZE =
+            static_cast<int>(m_cardinality_constraints.size());
+        for (int constraint_index = 0;
+             constraint_index < PSEUDO_BOOLEAN_CONSTRAINTS_SIZE;
+             constraint_index++) {
+            const auto& PSEUDO_BOOLEAN_CONSTRAINT =
+                m_pseudo_boolean_constraints[constraint_index];
+            for (const auto& [variable_index, coefficient] :
+                 PSEUDO_BOOLEAN_CONSTRAINT.positive_terms) {
+                m_variable_to_pseudo_boolean_positive_constraints
+                    [variable_index]
+                        .emplace_back(constraint_index, coefficient);
+            }
+            for (const auto& [variable_index, coefficient] :
+                 PSEUDO_BOOLEAN_CONSTRAINT.negative_terms) {
+                m_variable_to_pseudo_boolean_negative_constraints
+                    [variable_index]
+                        .emplace_back(constraint_index, coefficient);
+            }
+        }
+
+        for (int constraint_index = 0;
+             constraint_index < CARDINALITY_CONSTRAINTS_SIZE;
+             constraint_index++) {
+            const auto& CARDINALITY_CONSTRAINT =
+                m_cardinality_constraints[constraint_index];
+            for (int variable_index :
+                 CARDINALITY_CONSTRAINT.positive_variable_indices) {
+                m_variable_to_cardinality_positive_constraints[variable_index]
+                    .push_back(constraint_index);
+            }
+            for (int variable_index :
+                 CARDINALITY_CONSTRAINT.negative_variable_indices) {
+                m_variable_to_cardinality_negative_constraints[variable_index]
+                    .push_back(constraint_index);
+            }
+        }
+    }
+
+    /*************************************************************************/
+    inline void setup_initial_activities(void) {
+        const int NUMBER_OF_CONSTRAINTS = m_instance_ptr->number_of_constraints;
+        const auto& MATRIX = m_instance_ptr->constraint_coefficients;
+
+        std::vector<double> activity_scores(this->number_of_variables(), 0.0);
+
+        for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
+            const int PTR_BEGIN                   = MATRIX.row_ptrs[i];
+            const int PTR_END                     = MATRIX.row_ptrs[i + 1];
+            const int NUMBER_OF_NON_ZERO_ELEMENTS = PTR_END - PTR_BEGIN;
+            if (NUMBER_OF_NON_ZERO_ELEMENTS == 0) {
+                continue;
+            }
+
+            const double WEIGHT =
+                1.0 / static_cast<double>(NUMBER_OF_NON_ZERO_ELEMENTS);
+
+            for (int j = PTR_BEGIN; j < PTR_END; j++) {
+                const int VARIABLE_INDEX = MATRIX.column_indices[j];
+                activity_scores[VARIABLE_INDEX] += WEIGHT;
+            }
+        }
+
+        m_initial_activities = activity_scores;
+    }
+
+    /*************************************************************************/
+    inline void setup_initial_phases(void) {
+        const int NUMBER_OF_CONSTRAINTS = m_instance_ptr->number_of_constraints;
+        const auto& MATRIX = m_instance_ptr->constraint_coefficients;
+        const int   NUMBER_OF_VARIABLES = this->number_of_variables();
+
+        std::vector<int> must_cover_count(NUMBER_OF_VARIABLES, 0);
+        std::vector<int> packing_count(NUMBER_OF_VARIABLES, 0);
+
+        for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
+            const int PTR_BEGIN = MATRIX.row_ptrs[i];
+            const int PTR_END   = MATRIX.row_ptrs[i + 1];
+            if (PTR_BEGIN == PTR_END) {
+                continue;
+            }
+
+            bool IS_MUST_COVER = false;
+            bool IS_PACKING    = false;
+
+            if (!m_instance_ptr->constraint_index_map.contains_second(i)) {
+                continue;
+            }
+            auto* constraint_ptr =
+                m_instance_ptr->constraint_index_map.reverse_at(i);
+            switch (constraint_ptr->type()) {
+                case model_component::ConstraintType::SetCovering:
+                case model_component::ConstraintType::SetPartitioning:
+                case model_component::ConstraintType::Cardinality:
+                case model_component::ConstraintType::MultipleCovering:
+                    IS_MUST_COVER = true;
+                    break;
+                case model_component::ConstraintType::SetPacking:
+                case model_component::ConstraintType::InvariantKnapsack:
+                    IS_PACKING = true;
+                    break;
+                case model_component::ConstraintType::SoftSelection: {
+                    auto* key_variable_ptr = constraint_ptr->key_variable_ptr();
+                    int   key_variable_index = CDCLCoreConstant::NO_VARIABLE;
+                    if (key_variable_ptr != nullptr &&
+                        m_instance_ptr->variable_index_map.contains_first(
+                            key_variable_ptr)) {
+                        key_variable_index =
+                            m_instance_ptr->variable_index_map.forward_at(
+                                key_variable_ptr);
+                    }
+
+                    for (int j = PTR_BEGIN; j < PTR_END; j++) {
+                        const int VARIABLE_INDEX = MATRIX.column_indices[j];
+                        if (VARIABLE_INDEX == key_variable_index) {
+                            must_cover_count[VARIABLE_INDEX]++;
+                        } else {
+                            packing_count[VARIABLE_INDEX]++;
+                        }
+                    }
+                    continue;
+                }
+                default:
+                    break;
+            }
+
+            for (int j = PTR_BEGIN; j < PTR_END; j++) {
+                const int VARIABLE_INDEX = MATRIX.column_indices[j];
+                if (IS_MUST_COVER) {
+                    must_cover_count[VARIABLE_INDEX]++;
+                }
+                if (IS_PACKING) {
+                    packing_count[VARIABLE_INDEX]++;
+                }
+            }
+        }
+
+        m_initial_phases.assign(NUMBER_OF_VARIABLES, 0);
+
+        for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
+            const bool ANY_MUST_COVER = (must_cover_count[i] > 0);
+            const bool ANY_PACKING    = (packing_count[i] > 0);
+
+            if (ANY_MUST_COVER && !ANY_PACKING) {
+                m_initial_phases[i] = 1;
+            } else {
+                m_initial_phases[i] = 0;
+            }
+        }
+
+        // Ensure that each Selection constraint has exactly one variable with
+        // phase = 1
+        for (const auto& selection_variable_indices :
+             m_selection_variable_indices) {
+            if (selection_variable_indices.empty()) {
+                continue;
+            }
+            int selected_index = CDCLCoreConstant::NO_VARIABLE;
+            // 1. Try to find if one variable was already designated as
+            // selected_variable_ptr
+            for (int variable_index : selection_variable_indices) {
+                if (m_instance_ptr != nullptr &&
+                    m_instance_ptr->variable_index_map.contains_second(
+                        variable_index)) {
+                    auto* variable_ptr =
+                        m_instance_ptr->variable_index_map.reverse_at(
+                            variable_index);
+                    if (variable_ptr != nullptr &&
+                        variable_ptr->selection_ptr() != nullptr &&
+                        variable_ptr->selection_ptr()->selected_variable_ptr ==
+                            variable_ptr) {
+                        selected_index = variable_index;
+                        break;
+                    }
+                }
+            }
+            // 2. If not found, check variable_initial_solution
+            if (selected_index == CDCLCoreConstant::NO_VARIABLE &&
+                m_instance_ptr->variable_initial_solution.size() ==
+                    static_cast<std::size_t>(NUMBER_OF_VARIABLES)) {
+                for (int variable_index : selection_variable_indices) {
+                    if (m_instance_ptr
+                            ->variable_initial_solution[variable_index] == 1) {
+                        selected_index = variable_index;
+                        break;
+                    }
+                }
+            }
+            // 3. If still not found, pick variable with highest activity
+            if (selected_index == CDCLCoreConstant::NO_VARIABLE) {
+                selected_index = selection_variable_indices.front();
+                for (int variable_index : selection_variable_indices) {
+                    if (!m_initial_activities.empty() &&
+                        m_initial_activities[variable_index] >
+                            m_initial_activities[selected_index]) {
+                        selected_index = variable_index;
+                    }
+                }
+            }
+            // Set phase = 1 for selected_index, phase = 0 for others
+            for (int variable_index : selection_variable_indices) {
+                m_initial_phases[variable_index] =
+                    (variable_index == selected_index) ? 1 : 0;
+            }
+        }
+    }
+
+    /*************************************************************************/
+    inline int number_of_variables(void) const noexcept {
+        return m_number_of_variables;
+    }
+
+    /*************************************************************************/
+    inline int number_of_constraints(void) const noexcept {
+        return static_cast<int>(m_cardinality_constraints.size() +
+                                m_pseudo_boolean_constraints.size());
+    }
+
+    /*************************************************************************/
+    inline int number_of_cardinality_constraints(void) const noexcept {
+        return static_cast<int>(m_cardinality_constraints.size());
+    }
+
+    /*************************************************************************/
+    inline int number_of_pseudo_boolean_constraints(void) const noexcept {
+        return static_cast<int>(m_pseudo_boolean_constraints.size());
+    }
+
+    /*************************************************************************/
+    inline const std::vector<CardinalityConstraint>& cardinality_constraints(
+        void) const noexcept {
+        return m_cardinality_constraints;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<PseudoBooleanConstraint>&
+    pseudo_boolean_constraints(void) const noexcept {
+        return m_pseudo_boolean_constraints;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<std::vector<std::pair<int, int>>>&
+    variable_to_pseudo_boolean_positive_constraints(void) const noexcept {
+        return m_variable_to_pseudo_boolean_positive_constraints;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<std::vector<std::pair<int, int>>>&
+    variable_to_pseudo_boolean_negative_constraints(void) const noexcept {
+        return m_variable_to_pseudo_boolean_negative_constraints;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<std::vector<int>>&
+    variable_to_cardinality_positive_constraints(void) const noexcept {
+        return m_variable_to_cardinality_positive_constraints;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<std::vector<int>>&
+    variable_to_cardinality_negative_constraints(void) const noexcept {
+        return m_variable_to_cardinality_negative_constraints;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<std::vector<int>>& selection_variable_indices(
+        void) const noexcept {
+        return m_selection_variable_indices;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<double>& initial_activities(void) const noexcept {
+        return m_initial_activities;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<int8_t>& initial_phases(void) const noexcept {
+        return m_initial_phases;
+    }
+
+    /*************************************************************************/
+    inline matrix_model::MatrixModel* instance_ptr(void) const noexcept {
+        return m_instance_ptr;
+    }
+};
+
+}  // namespace printemps::solver::cdcl::core
+
+#endif
+/*****************************************************************************/
+// END
+/*****************************************************************************/

@@ -26,11 +26,11 @@ TEST_F(TestPseudoBooleanConstraint, initialize) {
     PseudoBooleanConstraint constraint;
     EXPECT_EQ(constraint.index, CDCLCoreConstant::NO_CONSTRAINT);
     EXPECT_EQ(constraint.rhs, 0);
-    EXPECT_EQ(constraint.current_lhs_sum, 0);
     EXPECT_EQ(constraint.unassigned_max_contribution, 0);
-    EXPECT_EQ(constraint.literal_block_distance, 0);
     EXPECT_TRUE(constraint.positive_terms.empty());
     EXPECT_TRUE(constraint.negative_terms.empty());
+    EXPECT_TRUE(constraint.positive_variable_indices.empty());
+    EXPECT_TRUE(constraint.negative_variable_indices.empty());
 }
 
 /*****************************************************************************/
@@ -48,56 +48,13 @@ TEST_F(TestPseudoBooleanConstraint, constructor) {
     EXPECT_EQ(constraint.index, 10);
     EXPECT_EQ(constraint.rhs, 4);
     EXPECT_EQ(constraint.unassigned_max_contribution, 6);
-    EXPECT_EQ(constraint.current_lhs_sum, 0);
     EXPECT_EQ(constraint.positive_variable_indices.size(), 2u);
     EXPECT_EQ(constraint.negative_variable_indices.size(), 1u);
 }
 
 /*****************************************************************************/
-TEST_F(TestPseudoBooleanConstraint, is_satisfied) {
-    std::vector<std::pair<int, int64_t>> positive_terms = {{0, 3}};
-    std::vector<std::pair<int, int64_t>> negative_terms = {};
-
-    PseudoBooleanConstraint constraint(0, 3, 3, positive_terms, negative_terms);
-    EXPECT_FALSE(constraint.is_satisfied());
-    EXPECT_EQ(constraint.max_possible_lhs_sum(), 3);
-
-    // Assign x0 = 1 (contributes to LHS, coefficient 3)
-    constraint.on_variable_assigned(true, 3);
-    EXPECT_TRUE(constraint.is_satisfied());
-    EXPECT_EQ(constraint.current_lhs_sum, 3);
-    EXPECT_EQ(constraint.unassigned_max_contribution, 0);
-    EXPECT_EQ(constraint.max_possible_lhs_sum(), 3);
-}
-
-/*****************************************************************************/
-TEST_F(TestPseudoBooleanConstraint, max_possible_lhs_sum) {
-    /// This method is tested in is_satisfied().
-}
-
-/*****************************************************************************/
-TEST_F(TestPseudoBooleanConstraint, on_variable_assigned) {
-    std::vector<std::pair<int, int64_t>> positive_terms = {{0, 5}};
-    std::vector<std::pair<int, int64_t>> negative_terms = {};
-
-    PseudoBooleanConstraint constraint(0, 4, 5, positive_terms, negative_terms);
-
-    // Assign x0 = 0 (does not contribute to LHS, coefficient 5)
-    constraint.on_variable_assigned(false, 5);
-    EXPECT_EQ(constraint.current_lhs_sum, 0);
-    EXPECT_EQ(constraint.unassigned_max_contribution, 0);
-    EXPECT_FALSE(constraint.is_satisfied());
-
-    // Backtrack / remove assignment
-    constraint.on_variable_removed(false, 5);
-    EXPECT_EQ(constraint.current_lhs_sum, 0);
-    EXPECT_EQ(constraint.unassigned_max_contribution, 5);
-    EXPECT_EQ(constraint.max_possible_lhs_sum(), 5);
-}
-
-/*****************************************************************************/
-TEST_F(TestPseudoBooleanConstraint, on_variable_removed) {
-    /// This method is tested in on_variable_assigned().
+TEST_F(TestPseudoBooleanConstraint, setup) {
+    /// This method is tested in constructor.
 }
 
 }  // namespace

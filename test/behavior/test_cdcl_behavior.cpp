@@ -22,7 +22,7 @@ class TestCDCLBehavior : public ::testing::Test {
 };
 
 /*****************************************************************************/
-// Helper: MatrixModel から CDCL を実行して TerminationStatus を返す
+// Helper: Run CDCL from a MatrixModel and return the termination status.
 static CDCLCoreTerminationStatus solve_from_matrix_model(
     matrix_model::MatrixModel& a_matrix_model) {
     option::Option option;
@@ -30,13 +30,14 @@ static CDCLCoreTerminationStatus solve_from_matrix_model(
     option.cdcl.iteration_max = 10000;
     option.output.verbose     = option::verbose::Off;
 
-    CDCLCore solver(&a_matrix_model, std::nullopt, option);
+    CDCLStaticModel static_model(&a_matrix_model);
+    CDCLCore        solver(&static_model, std::nullopt, option);
     solver.run();
     return solver.result().termination_status;
 }
 
 /*****************************************************************************/
-// Helper: 単純な sum x_i >= rhs インスタンスを作成
+// Helper: Create a simple sum x_i >= rhs instance.
 static matrix_model::MatrixModel make_greater_equal_instance(
     const int    a_NUMBER_OF_VARIABLES,  //
     const double a_RIGHT_HAND_SIDE,      //
@@ -128,7 +129,8 @@ TEST_F(TestCDCLBehavior, pseudo_boolean_constraint) {
     option.cdcl.iteration_max = 100000;
     option.output.verbose     = option::verbose::Off;
 
-    CDCLCore solver(&matrix_model, std::nullopt, option);
+    CDCLStaticModel static_model(&matrix_model);
+    CDCLCore        solver(&static_model, std::nullopt, option);
     solver.run();
 
     ASSERT_EQ(solver.result().termination_status,
@@ -178,7 +180,8 @@ TEST_F(TestCDCLBehavior, solve_statistics) {
     option.cdcl.iteration_max = 10000;
     option.output.verbose     = option::verbose::Inner;
 
-    CDCLCore solver(&matrix_model, std::nullopt, option);
+    CDCLStaticModel static_model(&matrix_model);
+    CDCLCore        solver(&static_model, std::nullopt, option);
     solver.run();
 
     const auto& RESULT = solver.result();
@@ -228,7 +231,8 @@ TEST_F(TestCDCLBehavior, solve_mps_instance) {
     cdcl_option.cdcl.time_max  = 15.0;
     cdcl_option.output.verbose = option::verbose::Off;
 
-    CDCLCore solver(&matrix_model, std::nullopt, cdcl_option);
+    CDCLStaticModel static_model(&matrix_model);
+    CDCLCore        solver(&static_model, std::nullopt, cdcl_option);
     solver.run();
 
     EXPECT_EQ(solver.result().termination_status,
@@ -452,7 +456,8 @@ TEST_F(TestCDCLBehavior, simple_feasible) {
     option.cdcl.iteration_max = 10000;
     option.output.verbose     = option::verbose::Off;
 
-    CDCLCore solver(&matrix_model, std::nullopt, option);
+    CDCLStaticModel static_model(&matrix_model);
+    CDCLCore        solver(&static_model, std::nullopt, option);
     solver.run();
 
     EXPECT_EQ(solver.result().termination_status,
@@ -495,6 +500,8 @@ TEST_F(TestCDCLBehavior, variable_activity_feedback) {
     }
     matrix_model.is_minimization = true;
 
+    CDCLStaticModel static_model(&matrix_model);
+
     // Test with variable activity feedback (rate = 0.8)
     {
         option::Option option;
@@ -503,7 +510,7 @@ TEST_F(TestCDCLBehavior, variable_activity_feedback) {
         option.cdcl.variable_activity_feedback_rate = 0.8;
         option.output.verbose                       = option::verbose::Off;
 
-        CDCLCore solver(&matrix_model, std::nullopt, option);
+        CDCLCore solver(&static_model, std::nullopt, option);
         solver.run();
 
         EXPECT_EQ(solver.result().termination_status,
@@ -519,7 +526,7 @@ TEST_F(TestCDCLBehavior, variable_activity_feedback) {
         option.cdcl.variable_activity_feedback_rate = 0.0;
         option.output.verbose                       = option::verbose::Off;
 
-        CDCLCore solver(&matrix_model, std::nullopt, option);
+        CDCLCore solver(&static_model, std::nullopt, option);
         solver.run();
 
         EXPECT_EQ(solver.result().termination_status,
@@ -535,7 +542,7 @@ TEST_F(TestCDCLBehavior, variable_activity_feedback) {
         option.cdcl.variable_activity_feedback_rate = 0.5;
         option.output.verbose                       = option::verbose::Off;
 
-        CDCLCore solver(&matrix_model, std::nullopt, option);
+        CDCLCore solver(&static_model, std::nullopt, option);
         solver.run();
 
         EXPECT_EQ(solver.result().termination_status,

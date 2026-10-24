@@ -214,7 +214,9 @@ TEST_F(TestInfeasibilityBehavior, cdcl_seeded_clauses) {
     auto matrix_model = model.matrix_model_handler().export_matrix_model();
 
     // Verify CDCL solves it and finds feasible solution
-    solver::cdcl::core::CDCLCore cdcl_core(&matrix_model, std::nullopt, option);
+    solver::cdcl::core::CDCLStaticModel cdcl_static_model(&matrix_model);
+    solver::cdcl::core::CDCLCore        cdcl_core(&cdcl_static_model,
+                                           std::nullopt, option);
     cdcl_core.run();
     EXPECT_EQ(solver::cdcl::core::CDCLCoreTerminationStatus::FEASIBLE,
               cdcl_core.result().termination_status);

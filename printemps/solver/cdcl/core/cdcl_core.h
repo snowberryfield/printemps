@@ -39,7 +39,7 @@ class CDCLCore {
         CDCLIterationEventType event_type;
     };
 
-    matrix_model::MatrixModel*           m_instance_ptr;
+    const CDCLStaticModel*               m_static_model_ptr;
     std::optional<std::function<bool()>> m_check_interrupt;
     option::Option                       m_option;
     std::mt19937                         m_random_engine;
@@ -810,12 +810,13 @@ class CDCLCore {
 
         std::string raw_name = "";
         if (a_REFERENCE.type != CDCLConstraintType::LEARNED &&
-            m_instance_ptr != nullptr &&
-            m_instance_ptr->constraint_index_map.contains_second(
-                a_REFERENCE.index)) {
+            m_static_model_ptr != nullptr &&
+            m_static_model_ptr->instance_ptr() != nullptr &&
+            m_static_model_ptr->instance_ptr()
+                ->constraint_index_map.contains_second(a_REFERENCE.index)) {
             const auto* constraint_ptr =
-                m_instance_ptr->constraint_index_map.reverse_at(
-                    a_REFERENCE.index);
+                m_static_model_ptr->instance_ptr()
+                    ->constraint_index_map.reverse_at(a_REFERENCE.index);
             if (constraint_ptr != nullptr && !constraint_ptr->name().empty()) {
                 raw_name = constraint_ptr->name();
             }
@@ -1048,16 +1049,16 @@ class CDCLCore {
     }
 
     /*************************************************************************/
-    CDCLCore(matrix_model::MatrixModel*                  a_instance_ptr,
+    CDCLCore(const CDCLStaticModel*                      a_static_model_ptr,
              const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,
              const option::Option&                       a_OPTION) {
-        this->setup(a_instance_ptr, a_CHECK_INTERRUPT, a_OPTION);
+        this->setup(a_static_model_ptr, a_CHECK_INTERRUPT, a_OPTION);
     }
 
     /*************************************************************************/
     inline void initialize(void) {
-        m_instance_ptr    = nullptr;
-        m_check_interrupt = std::nullopt;
+        m_static_model_ptr = nullptr;
+        m_check_interrupt  = std::nullopt;
         m_option.initialize();
         m_state_manager.initialize();
         m_result.initialize();
@@ -1067,15 +1068,15 @@ class CDCLCore {
 
     /*************************************************************************/
     inline void setup(
-        matrix_model::MatrixModel*                  a_instance_ptr,
+        const CDCLStaticModel*                      a_static_model_ptr,
         const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,
         const option::Option&                       a_OPTION) {
         this->initialize();
-        m_instance_ptr    = a_instance_ptr;
-        m_check_interrupt = a_CHECK_INTERRUPT;
-        m_option          = a_OPTION;
+        m_static_model_ptr = a_static_model_ptr;
+        m_check_interrupt  = a_CHECK_INTERRUPT;
+        m_option           = a_OPTION;
         m_random_engine.seed(static_cast<unsigned int>(m_option.cdcl.seed));
-        m_state_manager.setup(m_instance_ptr, m_option);
+        m_state_manager.setup(m_static_model_ptr, m_option);
     }
 
    public:

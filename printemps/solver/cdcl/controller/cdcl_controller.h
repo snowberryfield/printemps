@@ -260,6 +260,7 @@ class CDCLController
          */
         auto matrix_model =
             this->m_model_ptr->matrix_model_handler().export_matrix_model();
+        core::CDCLStaticModel static_model(&matrix_model);
         option::Option base_option   = this->m_option;
         base_option.cdcl.time_offset = TOTAL_ELAPSED_TIME;
 
@@ -287,7 +288,7 @@ class CDCLController
         std::vector<core::CDCLCoreResult> thread_results;
 
         if (NUMBER_OF_THREADS <= 1) {
-            core::CDCLCore cdcl_core(&matrix_model, this->m_check_interrupt,
+            core::CDCLCore cdcl_core(&static_model, this->m_check_interrupt,
                                      portfolio_options[0]);
             cdcl_core.run();
             cdcl_result       = cdcl_core.result();
@@ -319,7 +320,7 @@ class CDCLController
                     return this->check_interrupt();
                 };
 
-                core::CDCLCore cdcl_core(&matrix_model, thread_check_interrupt,
+                core::CDCLCore cdcl_core(&static_model, thread_check_interrupt,
                                          portfolio_options[THREAD_ID]);
                 cdcl_core.run();
 
@@ -365,7 +366,7 @@ class CDCLController
                 }
             }
 #else
-            core::CDCLCore cdcl_core(&matrix_model, this->m_check_interrupt,
+            core::CDCLCore cdcl_core(&static_model, this->m_check_interrupt,
                                      base_option);
             cdcl_core.run();
             cdcl_result       = cdcl_core.result();
