@@ -16,45 +16,6 @@ class PartialFeasibleEnumerator {
         m_small_constraint_groups;
 
     /*************************************************************************/
-    inline T_Expression evaluate_violation(
-        const model_component::Constraint<T_Variable, T_Expression>*
-            constraint_ptr,
-        const std::vector<std::pair<
-            model_component::Variable<T_Variable, T_Expression>*, int>>&
-            a_SOLUTION) const {
-        const auto& EXPRESSION    = constraint_ptr->expression();
-        const auto& SENSITIVITIES = EXPRESSION.sensitivities();
-
-        T_Expression value = EXPRESSION.constant_value();
-
-        for (const auto& pair : a_SOLUTION) {
-            value += SENSITIVITIES.at(pair.first) * pair.second;
-        }
-
-        for (const auto& sensitivity : SENSITIVITIES) {
-            if (sensitivity.first->is_fixed()) {
-                value += sensitivity.first->value() * sensitivity.second;
-            }
-        }
-
-        T_Expression violation = static_cast<T_Expression>(0);
-
-        switch (constraint_ptr->sense()) {
-            case model_component::ConstraintSense::Less:
-                violation = std::max(value, static_cast<T_Expression>(0));
-                break;
-            case model_component::ConstraintSense::Equal:
-                violation = std::abs(value);
-                break;
-            case model_component::ConstraintSense::Greater:
-                violation = std::max(-value, static_cast<T_Expression>(0));
-                break;
-        }
-
-        return violation;
-    }
-
-    /*************************************************************************/
     inline void build_small_constraint_groups(void) {
         std::map<
             std::vector<model_component::Variable<T_Variable, T_Expression>*>,
@@ -115,31 +76,79 @@ class PartialFeasibleEnumerator {
 
     /*************************************************************************/
     inline void enumerate_feasible_solutions(void) {
+        struct PrecomputedConstraint {
+            T_Expression                     constant_value;
+            T_Expression                     fixed_value;
+            std::array<T_Expression, 8>      coefficients;
+            model_component::ConstraintSense sense;
+        };
+
+        std::vector<PrecomputedConstraint> precomputed_constraints;
+
         for (auto& constraint_group : m_small_constraint_groups) {
             const auto& VARIABLE_PTRS   = constraint_group.variable_ptrs;
             const auto& CONSTRAINT_PTRS = constraint_group.constraint_ptrs;
 
-            const int number_of_mutable_variables =
+            const int NUMBER_OF_MUTABLE_VARIABLES =
                 static_cast<int>(VARIABLE_PTRS.size());
 
-            const int total_patterns = 1 << number_of_mutable_variables;
-            constraint_group.solutions.clear();
+            precomputed_constraints.clear();
+            precomputed_constraints.reserve(CONSTRAINT_PTRS.size());
 
-            for (int mask = 0; mask < total_patterns; mask++) {
-                std::vector<std::pair<
-                    model_component::Variable<T_Variable, T_Expression>*, int>>
-                    solution;
-                solution.reserve(number_of_mutable_variables);
-                for (int i = 0; i < number_of_mutable_variables; i++) {
-                    solution.push_back({VARIABLE_PTRS[i], (mask >> i) & 1});
+            for (auto* constraint_ptr : CONSTRAINT_PTRS) {
+                const auto& EXPRESSION    = constraint_ptr->expression();
+                const auto& SENSITIVITIES = EXPRESSION.sensitivities();
+
+                PrecomputedConstraint precomputed;
+                precomputed.constant_value = EXPRESSION.constant_value();
+                precomputed.fixed_value    = static_cast<T_Expression>(0);
+                precomputed.coefficients.fill(static_cast<T_Expression>(0));
+                precomputed.sense = constraint_ptr->sense();
+
+                for (int i = 0; i < NUMBER_OF_MUTABLE_VARIABLES; i++) {
+                    precomputed.coefficients[i] =
+                        SENSITIVITIES.at(VARIABLE_PTRS[i]);
                 }
 
-                bool is_feasible = true;
-                for (auto* constraint_ptr : CONSTRAINT_PTRS) {
-                    const auto VIOLATION =
-                        this->evaluate_violation(constraint_ptr, solution);
+                for (const auto& sensitivity : SENSITIVITIES) {
+                    if (sensitivity.first->is_fixed()) {
+                        precomputed.fixed_value +=
+                            sensitivity.first->value() * sensitivity.second;
+                    }
+                }
 
-                    if (!(VIOLATION < constant::EPSILON)) {
+                precomputed_constraints.push_back(precomputed);
+            }
+
+            const int TOTAL_PATTERNS = 1 << NUMBER_OF_MUTABLE_VARIABLES;
+            constraint_group.solutions.clear();
+
+            for (int mask = 0; mask < TOTAL_PATTERNS; mask++) {
+                bool is_feasible = true;
+                for (const auto& precomputed : precomputed_constraints) {
+                    T_Expression value = precomputed.constant_value;
+                    for (int i = 0; i < NUMBER_OF_MUTABLE_VARIABLES; i++) {
+                        value +=
+                            precomputed.coefficients[i] * ((mask >> i) & 1);
+                    }
+                    value += precomputed.fixed_value;
+
+                    T_Expression violation = static_cast<T_Expression>(0);
+                    switch (precomputed.sense) {
+                        case model_component::ConstraintSense::Less:
+                            violation =
+                                std::max(value, static_cast<T_Expression>(0));
+                            break;
+                        case model_component::ConstraintSense::Equal:
+                            violation = std::abs(value);
+                            break;
+                        case model_component::ConstraintSense::Greater:
+                            violation =
+                                std::max(-value, static_cast<T_Expression>(0));
+                            break;
+                    }
+
+                    if (!(violation < constant::EPSILON)) {
                         is_feasible = false;
                         break;
                     }
@@ -149,7 +158,15 @@ class PartialFeasibleEnumerator {
                     continue;
                 }
 
-                constraint_group.solutions.push_back(solution);
+                std::vector<std::pair<
+                    model_component::Variable<T_Variable, T_Expression>*, int>>
+                    solution;
+                solution.reserve(NUMBER_OF_MUTABLE_VARIABLES);
+                for (int i = 0; i < NUMBER_OF_MUTABLE_VARIABLES; i++) {
+                    solution.push_back({VARIABLE_PTRS[i], (mask >> i) & 1});
+                }
+
+                constraint_group.solutions.push_back(std::move(solution));
             }
         }
     }
@@ -189,20 +206,13 @@ class PartialFeasibleEnumerator {
                     bool is_always_not_equal = true;
 
                     for (const auto& solution : SOLUTIONS) {
-                        int value_first  = 0;
-                        int value_second = 0;
+                        const int VALUE_FIRST  = solution[i].second;
+                        const int VALUE_SECOND = solution[j].second;
 
-                        for (const auto& p : solution) {
-                            if (p.first == VARIABLE_PTRS[i])
-                                value_first = p.second;
-                            if (p.first == VARIABLE_PTRS[j])
-                                value_second = p.second;
-                        }
-
-                        if (value_first != value_second) {
+                        if (VALUE_FIRST != VALUE_SECOND) {
                             is_always_equal = false;
                         }
-                        if (value_first == value_second) {
+                        if (VALUE_FIRST == VALUE_SECOND) {
                             is_always_not_equal = false;
                         }
 
@@ -247,16 +257,16 @@ class PartialFeasibleEnumerator {
                 true);
 
             for (int i = 0; i < SMALL_CONSTRAINT_GROUPS_SIZE; i++) {
-                const auto& constraint_group = m_small_constraint_groups[i];
+                const auto& CONSTRAINT_GROUP = m_small_constraint_groups[i];
                 utility::print_info(
                     " -- Group " + utility::to_string(i, "%d") + " : #Vars = " +
                         utility::to_string(
-                            constraint_group.variable_ptrs.size(), "%d") +
+                            CONSTRAINT_GROUP.variable_ptrs.size(), "%d") +
                         ", #Cons = " +
                         utility::to_string(
-                            constraint_group.constraint_ptrs.size(), "%d") +
+                            CONSTRAINT_GROUP.constraint_ptrs.size(), "%d") +
                         ", #Partial feas. sol = " +
-                        utility::to_string(constraint_group.solutions.size(),
+                        utility::to_string(CONSTRAINT_GROUP.solutions.size(),
                                            "%d"),
                     true);
             }
