@@ -72,29 +72,41 @@ class SelectionExtractor {
     /*************************************************************************/
     inline void run(
         const option::selection_mode::SelectionMode &a_SELECTION_MODE,
-        const bool                                   a_IS_ENABLED_PRINT) {
+        const bool                                   a_IS_ENABLED_PRINT,
+        const bool a_IS_ENABLED_PARALLEL = false,
+        const int  a_NUMBER_OF_THREADS   = 1) {
         switch (a_SELECTION_MODE) {
             case option::selection_mode::Off: {
                 break;
             }
             case option::selection_mode::Defined: {
-                extract_by_defined_order(a_IS_ENABLED_PRINT);
+                extract_by_defined_order(a_IS_ENABLED_PRINT,
+                                         a_IS_ENABLED_PARALLEL,
+                                         a_NUMBER_OF_THREADS);
                 break;
             }
             case option::selection_mode::Smaller: {
-                extract_by_number_of_variables_order(true, a_IS_ENABLED_PRINT);
+                extract_by_number_of_variables_order(
+                    true, a_IS_ENABLED_PRINT, a_IS_ENABLED_PARALLEL,
+                    a_NUMBER_OF_THREADS);
                 break;
             }
             case option::selection_mode::Larger: {
-                extract_by_number_of_variables_order(false, a_IS_ENABLED_PRINT);
+                extract_by_number_of_variables_order(
+                    false, a_IS_ENABLED_PRINT, a_IS_ENABLED_PARALLEL,
+                    a_NUMBER_OF_THREADS);
                 break;
             }
             case option::selection_mode::Independent: {
-                extract_by_independent(a_IS_ENABLED_PRINT);
+                extract_by_independent(a_IS_ENABLED_PRINT,
+                                       a_IS_ENABLED_PARALLEL,
+                                       a_NUMBER_OF_THREADS);
                 break;
             }
             case option::selection_mode::UserDefined: {
-                extract_by_user_defined(a_IS_ENABLED_PRINT);
+                extract_by_user_defined(a_IS_ENABLED_PRINT,
+                                        a_IS_ENABLED_PARALLEL,
+                                        a_NUMBER_OF_THREADS);
                 break;
             }
             default: {
@@ -106,7 +118,10 @@ class SelectionExtractor {
     }
 
     /*************************************************************************/
-    inline void extract_by_defined_order(const bool a_IS_ENABLED_PRINT) {
+    inline void extract_by_defined_order(
+        const bool a_IS_ENABLED_PRINT,
+        const bool a_IS_ENABLED_PARALLEL = false,
+        const int  a_NUMBER_OF_THREADS   = 1) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message("Extracting selection by defined order...",
                                a_IS_ENABLED_PRINT);
@@ -146,9 +161,14 @@ class SelectionExtractor {
                                            selection.variable_ptrs.end());
         }
 
-        for (auto &&selection : selections) {
-            selection.constraint_ptr->disable();
-            selection.setup_related_constraint_ptrs();
+        const int SELECTIONS_SIZE = static_cast<int>(selections.size());
+#ifdef _OPENMP
+#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
+    num_threads(a_NUMBER_OF_THREADS)
+#endif
+        for (int i = 0; i < SELECTIONS_SIZE; i++) {
+            selections[i].constraint_ptr->disable();
+            selections[i].setup_related_constraint_ptrs();
         }
 
         m_selections = selections;
@@ -159,7 +179,9 @@ class SelectionExtractor {
 
     /*************************************************************************/
     inline void extract_by_number_of_variables_order(
-        const bool a_IS_SMALLER_ORDER, const bool a_IS_ENABLED_PRINT) {
+        const bool a_IS_SMALLER_ORDER, const bool a_IS_ENABLED_PRINT,
+        const bool a_IS_ENABLED_PARALLEL = false,
+        const int  a_NUMBER_OF_THREADS   = 1) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         if (a_IS_SMALLER_ORDER) {
             utility::print_message(
@@ -222,9 +244,14 @@ class SelectionExtractor {
                                            selection.variable_ptrs.end());
         }
 
-        for (auto &&selection : selections) {
-            selection.constraint_ptr->disable();
-            selection.setup_related_constraint_ptrs();
+        const int SELECTIONS_SIZE = static_cast<int>(selections.size());
+#ifdef _OPENMP
+#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
+    num_threads(a_NUMBER_OF_THREADS)
+#endif
+        for (int i = 0; i < SELECTIONS_SIZE; i++) {
+            selections[i].constraint_ptr->disable();
+            selections[i].setup_related_constraint_ptrs();
         }
 
         m_selections = selections;
@@ -234,7 +261,10 @@ class SelectionExtractor {
     }
 
     /*************************************************************************/
-    inline void extract_by_independent(const bool a_IS_ENABLED_PRINT) {
+    inline void extract_by_independent(
+        const bool a_IS_ENABLED_PRINT,
+        const bool a_IS_ENABLED_PARALLEL = false,
+        const int  a_NUMBER_OF_THREADS   = 1) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message("Extracting independent selection variables...",
                                a_IS_ENABLED_PRINT);
@@ -282,9 +312,14 @@ class SelectionExtractor {
             selections.push_back(raw_selections[i]);
         }
 
-        for (auto &&selection : selections) {
-            selection.constraint_ptr->disable();
-            selection.setup_related_constraint_ptrs();
+        const int SELECTIONS_SIZE = static_cast<int>(selections.size());
+#ifdef _OPENMP
+#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
+    num_threads(a_NUMBER_OF_THREADS)
+#endif
+        for (int i = 0; i < SELECTIONS_SIZE; i++) {
+            selections[i].constraint_ptr->disable();
+            selections[i].setup_related_constraint_ptrs();
         }
 
         m_selections = selections;
@@ -294,7 +329,10 @@ class SelectionExtractor {
     }
 
     /*************************************************************************/
-    inline void extract_by_user_defined(const bool a_IS_ENABLED_PRINT) {
+    inline void extract_by_user_defined(
+        const bool a_IS_ENABLED_PRINT,
+        const bool a_IS_ENABLED_PARALLEL = false,
+        const int  a_NUMBER_OF_THREADS   = 1) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message("Extracting user-defined selection variables...",
                                a_IS_ENABLED_PRINT);
@@ -339,9 +377,14 @@ class SelectionExtractor {
                                            selection.variable_ptrs.end());
         }
 
-        for (auto &&selection : selections) {
-            selection.constraint_ptr->disable();
-            selection.setup_related_constraint_ptrs();
+        const int SELECTIONS_SIZE = static_cast<int>(selections.size());
+#ifdef _OPENMP
+#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
+    num_threads(a_NUMBER_OF_THREADS)
+#endif
+        for (int i = 0; i < SELECTIONS_SIZE; i++) {
+            selections[i].constraint_ptr->disable();
+            selections[i].setup_related_constraint_ptrs();
         }
 
         m_selections = selections;

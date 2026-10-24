@@ -15,6 +15,8 @@ struct ParallelOptionConstant {
         DEFAULT_IS_ENABLED_MOVE_EVALUATION_PARALLELIZATION = true;
     static constexpr bool  //
         DEFAULT_IS_ENABLED_CDCL_PARALLELIZATION = true;
+    static constexpr bool  //
+        DEFAULT_IS_ENABLED_PREPROCESS_PARALLELIZATION = true;
 
     static constexpr int                                 //
         DEFAULT_NUMBER_OF_THREADS_MOVE_EVALUATION = -1;  // Adjust to max
@@ -22,6 +24,8 @@ struct ParallelOptionConstant {
         DEFAULT_NUMBER_OF_THREADS_MOVE_UPDATE = -1;      // Adjust to max
     static constexpr int                                 //
         DEFAULT_NUMBER_OF_THREADS_CDCL = 4;  // Max 4, clipped to max
+    static constexpr int                     //
+        DEFAULT_NUMBER_OF_THREADS_PREPROCESS = -1;  // Adjust to max
 
     static constexpr bool  //
         DEFAULT_IS_ENABLED_THREAD_COUNT_OPTIMIZATION = true;
@@ -34,10 +38,12 @@ struct ParallelOption {
     bool is_enabled_move_update_parallelization;
     bool is_enabled_move_evaluation_parallelization;
     bool is_enabled_cdcl_parallelization;
+    bool is_enabled_preprocess_parallelization;
 
     int number_of_threads_move_update;
     int number_of_threads_move_evaluation;
     int number_of_threads_cdcl;
+    int number_of_threads_preprocess;
 
     bool   is_enabled_thread_count_optimization;
     double thread_count_optimization_decay_factor;
@@ -65,6 +71,10 @@ struct ParallelOption {
         this->is_enabled_cdcl_parallelization  //
             = ParallelOptionConstant::DEFAULT_IS_ENABLED_CDCL_PARALLELIZATION;
 
+        this->is_enabled_preprocess_parallelization  //
+            = ParallelOptionConstant::
+                DEFAULT_IS_ENABLED_PREPROCESS_PARALLELIZATION;
+
         this->number_of_threads_move_update  //
             = ParallelOptionConstant::DEFAULT_NUMBER_OF_THREADS_MOVE_UPDATE;
 
@@ -73,6 +83,9 @@ struct ParallelOption {
 
         this->number_of_threads_cdcl  //
             = ParallelOptionConstant::DEFAULT_NUMBER_OF_THREADS_CDCL;
+
+        this->number_of_threads_preprocess  //
+            = ParallelOptionConstant::DEFAULT_NUMBER_OF_THREADS_PREPROCESS;
 
         this->is_enabled_thread_count_optimization  //
             = ParallelOptionConstant::
@@ -100,6 +113,11 @@ struct ParallelOption {
             utility::to_true_or_false(                          //
                 this->is_enabled_cdcl_parallelization));
 
+        utility::print(                                               //
+            " -- parallel.is_enabled_preprocess_parallelization: " +  //
+            utility::to_true_or_false(                                //
+                this->is_enabled_preprocess_parallelization));
+
         utility::print(                                       //
             " -- parallel.number_of_threads_move_update: " +  //
             utility::to_string(                               //
@@ -114,6 +132,11 @@ struct ParallelOption {
             " -- parallel.number_of_threads_cdcl: " +  //
             utility::to_string(                        //
                 this->number_of_threads_cdcl, "%d"));
+
+        utility::print(                                      //
+            " -- parallel.number_of_threads_preprocess: " +  //
+            utility::to_string(                              //
+                this->number_of_threads_preprocess, "%d"));
 
         utility::print(  //
             " -- parallel.is_enabled_thread_count_optimization:"
@@ -146,6 +169,11 @@ struct ParallelOption {
             "is_enabled_cdcl_parallelization",       //
             a_OBJECT);
 
+        read_json(                                         //
+            &this->is_enabled_preprocess_parallelization,  //
+            "is_enabled_preprocess_parallelization",     //
+            a_OBJECT);
+
         read_json(                                 //
             &this->number_of_threads_move_update,  //
             "number_of_threads_move_update",       //
@@ -159,6 +187,11 @@ struct ParallelOption {
         read_json(                          //
             &this->number_of_threads_cdcl,  //
             "number_of_threads_cdcl",       //
+            a_OBJECT);
+
+        read_json(                                //
+            &this->number_of_threads_preprocess,  //
+            "number_of_threads_preprocess",       //
             a_OBJECT);
 
         read_json(                                        //
@@ -187,6 +220,10 @@ struct ParallelOption {
             "is_enabled_cdcl_parallelization",  //
             this->is_enabled_cdcl_parallelization);
 
+        obj.emplace_back(                             //
+            "is_enabled_preprocess_parallelization",  //
+            this->is_enabled_preprocess_parallelization);
+
         obj.emplace_back(                     //
             "number_of_threads_move_update",  //
             this->number_of_threads_move_update);
@@ -198,6 +235,10 @@ struct ParallelOption {
         obj.emplace_back(              //
             "number_of_threads_cdcl",  //
             this->number_of_threads_cdcl);
+
+        obj.emplace_back(                    //
+            "number_of_threads_preprocess",  //
+            this->number_of_threads_preprocess);
 
         obj.emplace_back(                            //
             "is_enabled_thread_count_optimization",  //

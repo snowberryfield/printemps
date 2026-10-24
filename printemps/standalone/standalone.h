@@ -164,6 +164,8 @@ class Standalone {
                 m_argparser.number_of_threads;
             m_option.parallel.number_of_threads_cdcl =
                 m_argparser.number_of_threads;
+            m_option.parallel.number_of_threads_preprocess =
+                m_argparser.number_of_threads;
 #ifdef _OPENMP
             omp_set_num_threads(m_argparser.number_of_threads);
 #endif
@@ -314,7 +316,9 @@ class Standalone {
             solver.model_ptr());
         extractor.run(
             m_argparser.minimum_common_element,
-            m_option.output.verbose >= printemps::option::verbose::Outer);
+            m_option.output.verbose >= printemps::option::verbose::Outer,
+            m_option.parallel.is_enabled_preprocess_parallelization,
+            m_option.parallel.number_of_threads_preprocess);
         extractor.write_pairs("flip.txt");
     }
 

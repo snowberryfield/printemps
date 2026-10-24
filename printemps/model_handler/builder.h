@@ -18,6 +18,11 @@ class Builder {
                          const bool            a_IS_ENABLED_PRINT) {
         auto &model = *m_model_ptr;
 
+        const bool IS_ENABLED_PARALLEL =
+            a_OPTION.parallel.is_enabled_preprocess_parallelization;
+        const int NUMBER_OF_THREADS =
+            a_OPTION.parallel.number_of_threads_preprocess;
+
         bool continue_flag = true;
         while (continue_flag) {
             continue_flag = false;
@@ -25,7 +30,8 @@ class Builder {
                 model.problem_size_reducer_basic().run(a_IS_ENABLED_PRINT);
 
             if (RESULT.is_reduced()) {
-                this->update_derived_components(false);
+                this->update_derived_components(false, IS_ENABLED_PARALLEL,
+                                                NUMBER_OF_THREADS);
             }
 
             /**
@@ -37,7 +43,8 @@ class Builder {
                                         .extract_implicit_equality_constraints(
                                             a_IS_ENABLED_PRINT);
                 if (RESULT.is_reduced()) {
-                    this->update_derived_components(false);
+                    this->update_derived_components(false, IS_ENABLED_PARALLEL,
+                                                    NUMBER_OF_THREADS);
                     continue_flag = true;
                 }
             }
@@ -51,7 +58,8 @@ class Builder {
                     model.problem_size_reducer_special()
                         .remove_redundant_set_constraints(a_IS_ENABLED_PRINT);
                 if (RESULT.is_reduced()) {
-                    this->update_derived_components(false);
+                    this->update_derived_components(false, IS_ENABLED_PARALLEL,
+                                                    NUMBER_OF_THREADS);
                     continue_flag = true;
                 }
             }
@@ -64,7 +72,8 @@ class Builder {
                     model.problem_size_reducer_special()
                         .remove_redundant_set_variables(a_IS_ENABLED_PRINT);
                 if (RESULT.is_reduced()) {
-                    this->update_derived_components(false);
+                    this->update_derived_components(false, IS_ENABLED_PARALLEL,
+                                                    NUMBER_OF_THREADS);
                     continue_flag = true;
                 }
             }
@@ -77,7 +86,8 @@ class Builder {
                     model.problem_size_reducer_special()
                         .remove_duplicated_constraints(a_IS_ENABLED_PRINT);
                 if (RESULT.is_reduced()) {
-                    this->update_derived_components(false);
+                    this->update_derived_components(false, IS_ENABLED_PARALLEL,
+                                                    NUMBER_OF_THREADS);
                     continue_flag = true;
                 }
             }
@@ -86,7 +96,8 @@ class Builder {
              * Run partial feasible enumerator.
              */
             if (a_OPTION.preprocess.is_enabled_partial_feasible_enumeration) {
-                model.partial_feasible_enumerator().run(a_IS_ENABLED_PRINT);
+                model.partial_feasible_enumerator().run(
+                    a_IS_ENABLED_PRINT, IS_ENABLED_PARALLEL, NUMBER_OF_THREADS);
             }
 
             /**
@@ -100,7 +111,8 @@ class Builder {
                         .remove_implicit_fixed_variables_from_precedence_constraints(
                             a_IS_ENABLED_PRINT);
                 if (RESULT.is_reduced()) {
-                    this->update_derived_components(false);
+                    this->update_derived_components(false, IS_ENABLED_PARALLEL,
+                                                    NUMBER_OF_THREADS);
                     continue_flag = true;
                 }
             }
@@ -119,7 +131,8 @@ class Builder {
                                 .small_constraint_groups(),
                             a_IS_ENABLED_PRINT);
                 if (RESULT.is_reduced()) {
-                    this->update_derived_components(false);
+                    this->update_derived_components(false, IS_ENABLED_PARALLEL,
+                                                    NUMBER_OF_THREADS);
                     continue_flag = true;
                     continue_flag = true;
                 }
@@ -133,7 +146,8 @@ class Builder {
                     if (a_OPTION.preprocess
                             .is_enabled_partial_feasible_enumeration) {
                         model.partial_feasible_enumerator().run(
-                            a_IS_ENABLED_PRINT);
+                            a_IS_ENABLED_PRINT, IS_ENABLED_PARALLEL,
+                            NUMBER_OF_THREADS);
                     }
 
                     const auto NUMBER_OF_EXTRACTED_DEPENDENT_BINARY_VARIABLES =
@@ -148,19 +162,22 @@ class Builder {
                         NUMBER_OF_EXTRACTED_DEPENDENT_INTEGER_VARIABLES == 0) {
                         break;
                     }
-                    this->update_derived_components(false);
+                    this->update_derived_components(false, IS_ENABLED_PARALLEL,
+                                                    NUMBER_OF_THREADS);
                     continue_flag = true;
 
                     if (model.dependent_variable_eliminator().run(
                             a_IS_ENABLED_PRINT) > 0) {
-                        this->update_derived_components(false);
+                        this->update_derived_components(
+                            false, IS_ENABLED_PARALLEL, NUMBER_OF_THREADS);
                         continue_flag = true;
                     }
 
                     const auto RESULT = model.problem_size_reducer_basic().run(
                         a_IS_ENABLED_PRINT);
                     if (RESULT.is_reduced()) {
-                        this->update_derived_components(false);
+                        this->update_derived_components(
+                            false, IS_ENABLED_PARALLEL, NUMBER_OF_THREADS);
                         continue_flag = true;
                     }
                 }
@@ -196,6 +213,11 @@ class Builder {
                       const bool            a_IS_ENABLED_PRINT) {
         auto &model = *m_model_ptr;
 
+        const bool IS_ENABLED_PARALLEL =
+            a_OPTION.parallel.is_enabled_preprocess_parallelization;
+        const int NUMBER_OF_THREADS =
+            a_OPTION.parallel.number_of_threads_preprocess;
+
         /**
          * Verify the problem.
          */
@@ -209,7 +231,8 @@ class Builder {
         /**
          * Initialize the derived components.
          */
-        this->update_derived_components(true);
+        this->update_derived_components(true, IS_ENABLED_PARALLEL,
+                                        NUMBER_OF_THREADS);
 
         /**
          * Store original categorization results. The final categorization would
@@ -234,8 +257,10 @@ class Builder {
             preprocess::SelectionExtractor<T_Variable, T_Expression>
                 selection_extractor(m_model_ptr);
             selection_extractor.run(a_OPTION.neighborhood.selection_mode,
-                                    a_IS_ENABLED_PRINT);
-            this->update_derived_components(false);
+                                    a_IS_ENABLED_PRINT, IS_ENABLED_PARALLEL,
+                                    NUMBER_OF_THREADS);
+            this->update_derived_components(false, IS_ENABLED_PARALLEL,
+                                            NUMBER_OF_THREADS);
         }
 
         /**
@@ -251,7 +276,8 @@ class Builder {
              * Update fixed variables.
              */
             if (IS_SOLVED) {
-                this->update_derived_components(false);
+                this->update_derived_components(false, IS_ENABLED_PARALLEL,
+                                                NUMBER_OF_THREADS);
             }
         }
 
@@ -259,7 +285,8 @@ class Builder {
          * Run final partial feasible enumerator.
          */
         if (a_OPTION.preprocess.is_enabled_partial_feasible_enumeration) {
-            model.partial_feasible_enumerator().run(a_IS_ENABLED_PRINT);
+            model.partial_feasible_enumerator().run(
+                a_IS_ENABLED_PRINT, IS_ENABLED_PARALLEL, NUMBER_OF_THREADS);
         }
 
         /**
@@ -277,13 +304,15 @@ class Builder {
         /**
          * Set up the fixed sensitivities.
          */
-        this->setup_fixed_sensitivities(a_IS_ENABLED_PRINT);
+        this->setup_fixed_sensitivities(a_IS_ENABLED_PRINT, IS_ENABLED_PARALLEL,
+                                        NUMBER_OF_THREADS);
 
         /**
          * Set up the pointers to mutable variable with positive and negative
          * coefficients for efficient improvability screening.
          */
-        this->setup_positive_and_negative_coefficient_mutable_variable_ptrs();
+        this->setup_positive_and_negative_coefficient_mutable_variable_ptrs(
+            IS_ENABLED_PARALLEL, NUMBER_OF_THREADS);
 
         /**
          * Set up the indices of related constraints for selection variables.
@@ -342,12 +371,19 @@ class Builder {
 
     /*************************************************************************/
     inline void update_derived_components(
-        const bool a_IS_ENABLED_UPDATE_NAME_MAP = true) {
+        const bool a_IS_ENABLED_UPDATE_NAME_MAP = true,
+        const bool a_IS_ENABLED_PARALLEL        = false,
+        const int  a_NUMBER_OF_THREADS          = 1) {
         auto &model = *m_model_ptr;
         for (auto &&proxy : model.constraint_proxies()) {
-            for (auto &&constraint : proxy.flat_indexed_constraints()) {
-                constraint.update_structure();
-                constraint.update_constraint_type();
+            const int SIZE = proxy.number_of_elements();
+#ifdef _OPENMP
+#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
+    num_threads(a_NUMBER_OF_THREADS)
+#endif
+            for (int i = 0; i < SIZE; i++) {
+                proxy.flat_indexed_constraints()[i].update_structure();
+                proxy.flat_indexed_constraints()[i].update_constraint_type();
             }
         }
         model.reference().update_variable_reference();
@@ -566,21 +602,35 @@ class Builder {
     }
 
     /*************************************************************************/
-    inline void setup_fixed_sensitivities(const bool a_IS_ENABLED_PRINT) {
+    inline void setup_fixed_sensitivities(
+        const bool a_IS_ENABLED_PRINT, const bool a_IS_ENABLED_PARALLEL = false,
+        const int a_NUMBER_OF_THREADS = 1) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message("Creating the sensitivity matrix...",
                                a_IS_ENABLED_PRINT);
 
         auto &model = *m_model_ptr;
         for (auto &&proxy : model.expression_proxies()) {
-            for (auto &&expression : proxy.flat_indexed_expressions()) {
-                expression.setup_fixed_sensitivities();
+            const int SIZE = proxy.number_of_elements();
+#ifdef _OPENMP
+#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
+    num_threads(a_NUMBER_OF_THREADS)
+#endif
+            for (int i = 0; i < SIZE; i++) {
+                proxy.flat_indexed_expressions()[i].setup_fixed_sensitivities();
             }
         }
 
         for (auto &&proxy : model.constraint_proxies()) {
-            for (auto &&constraint : proxy.flat_indexed_constraints()) {
-                constraint.expression().setup_fixed_sensitivities();
+            const int SIZE = proxy.number_of_elements();
+#ifdef _OPENMP
+#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
+    num_threads(a_NUMBER_OF_THREADS)
+#endif
+            for (int i = 0; i < SIZE; i++) {
+                proxy.flat_indexed_constraints()[i]
+                    .expression()
+                    .setup_fixed_sensitivities();
             }
         }
         model.objective().expression().setup_fixed_sensitivities();
@@ -594,18 +644,30 @@ class Builder {
 
     /*************************************************************************/
     inline void setup_positive_and_negative_coefficient_mutable_variable_ptrs(
-        void) {
+        const bool a_IS_ENABLED_PARALLEL = false,
+        const int  a_NUMBER_OF_THREADS   = 1) {
         auto &model = *m_model_ptr;
         for (auto &&proxy : model.expression_proxies()) {
-            for (auto &&expression : proxy.flat_indexed_expressions()) {
-                expression
+            const int SIZE = proxy.number_of_elements();
+#ifdef _OPENMP
+#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
+    num_threads(a_NUMBER_OF_THREADS)
+#endif
+            for (int i = 0; i < SIZE; i++) {
+                proxy.flat_indexed_expressions()[i]
                     .setup_positive_and_negative_coefficient_mutable_variable_ptrs();
             }
         }
 
         for (auto &&proxy : model.constraint_proxies()) {
-            for (auto &&constraint : proxy.flat_indexed_constraints()) {
-                constraint.expression()
+            const int SIZE = proxy.number_of_elements();
+#ifdef _OPENMP
+#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
+    num_threads(a_NUMBER_OF_THREADS)
+#endif
+            for (int i = 0; i < SIZE; i++) {
+                proxy.flat_indexed_constraints()[i]
+                    .expression()
                     .setup_positive_and_negative_coefficient_mutable_variable_ptrs();
             }
         }

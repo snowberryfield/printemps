@@ -75,7 +75,9 @@ class PartialFeasibleEnumerator {
     }
 
     /*************************************************************************/
-    inline void enumerate_feasible_solutions(void) {
+    inline void enumerate_feasible_solutions(
+        const bool a_IS_ENABLED_PARALLEL = false,
+        const int  a_NUMBER_OF_THREADS   = 1) {
         struct PrecomputedConstraint {
             T_Expression                     constant_value;
             T_Expression                     fixed_value;
@@ -83,16 +85,22 @@ class PartialFeasibleEnumerator {
             model_component::ConstraintSense sense;
         };
 
-        std::vector<PrecomputedConstraint> precomputed_constraints;
+        const int GROUPS_SIZE =
+            static_cast<int>(m_small_constraint_groups.size());
 
-        for (auto& constraint_group : m_small_constraint_groups) {
-            const auto& VARIABLE_PTRS   = constraint_group.variable_ptrs;
-            const auto& CONSTRAINT_PTRS = constraint_group.constraint_ptrs;
+#ifdef _OPENMP
+#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(dynamic) \
+    num_threads(a_NUMBER_OF_THREADS)
+#endif
+        for (int g = 0; g < GROUPS_SIZE; g++) {
+            auto       &constraint_group = m_small_constraint_groups[g];
+            const auto &VARIABLE_PTRS    = constraint_group.variable_ptrs;
+            const auto &CONSTRAINT_PTRS  = constraint_group.constraint_ptrs;
 
             const int NUMBER_OF_MUTABLE_VARIABLES =
                 static_cast<int>(VARIABLE_PTRS.size());
 
-            precomputed_constraints.clear();
+            std::vector<PrecomputedConstraint> precomputed_constraints;
             precomputed_constraints.reserve(CONSTRAINT_PTRS.size());
 
             for (auto* constraint_ptr : CONSTRAINT_PTRS) {
@@ -187,11 +195,21 @@ class PartialFeasibleEnumerator {
     }
 
     /*************************************************************************/
-    inline void extract_variable_relationships(void) {
-        for (auto& constraint_group : m_small_constraint_groups) {
-            const auto& VARIABLE_PTRS  = constraint_group.variable_ptrs;
-            const auto& SOLUTIONS      = constraint_group.solutions;
-            const int   VARIABLES_SIZE = VARIABLE_PTRS.size();
+    inline void extract_variable_relationships(
+        const bool a_IS_ENABLED_PARALLEL = false,
+        const int  a_NUMBER_OF_THREADS   = 1) {
+        const int GROUPS_SIZE =
+            static_cast<int>(m_small_constraint_groups.size());
+
+#ifdef _OPENMP
+#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(dynamic) \
+    num_threads(a_NUMBER_OF_THREADS)
+#endif
+        for (int g = 0; g < GROUPS_SIZE; g++) {
+            auto       &constraint_group = m_small_constraint_groups[g];
+            const auto &VARIABLE_PTRS    = constraint_group.variable_ptrs;
+            const auto &SOLUTIONS        = constraint_group.solutions;
+            const int   VARIABLES_SIZE   = VARIABLE_PTRS.size();
 
             constraint_group.equal_variable_pairs.clear();
             constraint_group.not_equal_variable_pairs.clear();
@@ -298,7 +316,10 @@ class PartialFeasibleEnumerator {
     }
 
     /*************************************************************************/
-    inline void run(const bool a_IS_ENABLED_PRINT) {
+    inline void run(
+        const bool a_IS_ENABLED_PRINT,
+        const bool a_IS_ENABLED_PARALLEL = false,
+        const int  a_NUMBER_OF_THREADS   = 1) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message(
             "Enumerating partial feasible solutions for small constraint "
@@ -306,9 +327,11 @@ class PartialFeasibleEnumerator {
             a_IS_ENABLED_PRINT);
 
         this->build_small_constraint_groups();
-        this->enumerate_feasible_solutions();
+        this->enumerate_feasible_solutions(a_IS_ENABLED_PARALLEL,
+                                           a_NUMBER_OF_THREADS);
         this->filter_target_small_constraint_groups();
-        this->extract_variable_relationships();
+        this->extract_variable_relationships(a_IS_ENABLED_PARALLEL,
+                                             a_NUMBER_OF_THREADS);
 
         if (a_IS_ENABLED_PRINT) {
             this->print_statistics();

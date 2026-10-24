@@ -318,6 +318,55 @@ class Solver {
 
         this->setup_target_objective();
 
+#ifdef _OPENMP
+        int max_number_of_threads = 1;
+#pragma omp parallel
+        {
+#pragma omp single
+            max_number_of_threads = omp_get_max_threads();
+        }
+
+        if (m_option.parallel.number_of_threads_preprocess <= 0) {
+            m_option.parallel.number_of_threads_preprocess =
+                max_number_of_threads;
+        } else {
+            m_option.parallel.number_of_threads_preprocess =
+                std::min(m_option.parallel.number_of_threads_preprocess,
+                         max_number_of_threads);
+        }
+
+        if (m_option.parallel.number_of_threads_move_update <= 0) {
+            m_option.parallel.number_of_threads_move_update =
+                max_number_of_threads;
+        } else {
+            m_option.parallel.number_of_threads_move_update =
+                std::min(m_option.parallel.number_of_threads_move_update,
+                         max_number_of_threads);
+        }
+
+        if (m_option.parallel.number_of_threads_move_evaluation <= 0) {
+            m_option.parallel.number_of_threads_move_evaluation =
+                max_number_of_threads;
+        } else {
+            m_option.parallel.number_of_threads_move_evaluation =
+                std::min(m_option.parallel.number_of_threads_move_evaluation,
+                         max_number_of_threads);
+        }
+
+        if (m_option.parallel.number_of_threads_cdcl <= 0) {
+            m_option.parallel.number_of_threads_cdcl = max_number_of_threads;
+        } else {
+            m_option.parallel.number_of_threads_cdcl =
+                std::min(m_option.parallel.number_of_threads_cdcl,
+                         max_number_of_threads);
+        }
+#else
+        m_option.parallel.number_of_threads_preprocess      = 1;
+        m_option.parallel.number_of_threads_move_update     = 1;
+        m_option.parallel.number_of_threads_move_evaluation = 1;
+        m_option.parallel.number_of_threads_cdcl            = 1;
+#endif
+
         /**
          * Print the option value.
          */
@@ -359,50 +408,6 @@ class Solver {
             m_model_ptr->printer().print_number_of_variables();
             m_model_ptr->printer().print_number_of_constraints();
         }
-
-        /**
-         * Set the maximum number of threads for OpenMP.
-         */
-
-#ifdef _OPENMP
-        int max_number_of_threads = 1;
-#pragma omp parallel
-        {
-#pragma omp single
-            max_number_of_threads = omp_get_max_threads();
-        }
-
-        if (m_option.parallel.number_of_threads_move_update <= 0) {
-            m_option.parallel.number_of_threads_move_update =
-                max_number_of_threads;
-        } else {
-            m_option.parallel.number_of_threads_move_update =
-                std::min(m_option.parallel.number_of_threads_move_update,
-                         max_number_of_threads);
-        }
-
-        if (m_option.parallel.number_of_threads_move_evaluation <= 0) {
-            m_option.parallel.number_of_threads_move_evaluation =
-                max_number_of_threads;
-        } else {
-            m_option.parallel.number_of_threads_move_evaluation =
-                std::min(m_option.parallel.number_of_threads_move_evaluation,
-                         max_number_of_threads);
-        }
-
-        if (m_option.parallel.number_of_threads_cdcl <= 0) {
-            m_option.parallel.number_of_threads_cdcl = max_number_of_threads;
-        } else {
-            m_option.parallel.number_of_threads_cdcl =
-                std::min(m_option.parallel.number_of_threads_cdcl,
-                         max_number_of_threads);
-        }
-
-#else
-        m_option.parallel.number_of_threads_move_update     = 1;
-        m_option.parallel.number_of_threads_move_evaluation = 1;
-        m_option.parallel.number_of_threads_cdcl            = 1;
-#endif
 
         /**
          * Enables the default neighborhood moves. Special neighborhood moves
