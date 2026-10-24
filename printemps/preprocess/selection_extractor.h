@@ -115,8 +115,10 @@ class SelectionExtractor {
              selections;
         auto raw_selections = this->extract_raw_selections();
 
-        std::vector<model_component::Variable<T_Variable, T_Expression> *>
+        std::unordered_set<
+            model_component::Variable<T_Variable, T_Expression> *>
             extracted_variable_ptrs;
+        extracted_variable_ptrs.reserve(64 * raw_selections.size());
 
         for (auto &&selection : raw_selections) {
             bool has_overlap = false;
@@ -124,9 +126,8 @@ class SelectionExtractor {
                 if (variable_ptr->is_fixed_at(0)) {
                     continue;
                 }
-                if (std::find(extracted_variable_ptrs.begin(),
-                              extracted_variable_ptrs.end(),
-                              variable_ptr) != extracted_variable_ptrs.end()) {
+                if (extracted_variable_ptrs.find(variable_ptr) !=
+                    extracted_variable_ptrs.end()) {
                     has_overlap = true;
                     break;
                 }
@@ -141,8 +142,7 @@ class SelectionExtractor {
                     " was detected as selection constraint.",
                 a_IS_ENABLED_PRINT);
             selections.push_back(selection);
-            extracted_variable_ptrs.insert(extracted_variable_ptrs.end(),
-                                           selection.variable_ptrs.begin(),
+            extracted_variable_ptrs.insert(selection.variable_ptrs.begin(),
                                            selection.variable_ptrs.end());
         }
 
@@ -191,8 +191,10 @@ class SelectionExtractor {
                              });
         }
 
-        std::vector<model_component::Variable<T_Variable, T_Expression> *>
+        std::unordered_set<
+            model_component::Variable<T_Variable, T_Expression> *>
             extracted_variable_ptrs;
+        extracted_variable_ptrs.reserve(64 * raw_selections.size());
 
         for (auto &&selection : raw_selections) {
             bool has_overlap = false;
@@ -200,9 +202,8 @@ class SelectionExtractor {
                 if (variable_ptr->is_fixed_at(0)) {
                     continue;
                 }
-                if (std::find(extracted_variable_ptrs.begin(),
-                              extracted_variable_ptrs.end(),
-                              variable_ptr) != extracted_variable_ptrs.end()) {
+                if (extracted_variable_ptrs.find(variable_ptr) !=
+                    extracted_variable_ptrs.end()) {
                     has_overlap = true;
                     break;
                 }
@@ -217,8 +218,7 @@ class SelectionExtractor {
                     " was detected as selection constraint.",
                 a_IS_ENABLED_PRINT);
             selections.push_back(selection);
-            extracted_variable_ptrs.insert(extracted_variable_ptrs.end(),
-                                           selection.variable_ptrs.begin(),
+            extracted_variable_ptrs.insert(selection.variable_ptrs.begin(),
                                            selection.variable_ptrs.end());
         }
 
@@ -257,8 +257,6 @@ class SelectionExtractor {
 
         std::vector<model_component::Selection<T_Variable, T_Expression>>
             selections;
-        std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            extracted_variable_ptrs;
 
         for (int i = 0; i < RAW_SELECTIONS_SIZE; i++) {
             bool has_overlap = false;
@@ -282,10 +280,6 @@ class SelectionExtractor {
                     " was detected as selection constraint.",
                 a_IS_ENABLED_PRINT);
             selections.push_back(raw_selections[i]);
-            extracted_variable_ptrs.insert(
-                extracted_variable_ptrs.end(),
-                raw_selections[i].variable_ptrs.begin(),
-                raw_selections[i].variable_ptrs.end());
         }
 
         for (auto &&selection : selections) {
@@ -310,8 +304,10 @@ class SelectionExtractor {
 
         auto raw_selections = this->extract_raw_selections();
 
-        std::vector<model_component::Variable<T_Variable, T_Expression> *>
+        std::unordered_set<
+            model_component::Variable<T_Variable, T_Expression> *>
             extracted_variable_ptrs;
+        extracted_variable_ptrs.reserve(64 * raw_selections.size());
 
         for (auto &&selection : raw_selections) {
             if (!selection.constraint_ptr->is_user_defined_selection()) {
@@ -323,9 +319,8 @@ class SelectionExtractor {
                 if (variable_ptr->is_fixed_at(0)) {
                     continue;
                 }
-                if (std::find(extracted_variable_ptrs.begin(),
-                              extracted_variable_ptrs.end(),
-                              variable_ptr) != extracted_variable_ptrs.end()) {
+                if (extracted_variable_ptrs.find(variable_ptr) !=
+                    extracted_variable_ptrs.end()) {
                     has_overlap = true;
                     break;
                 }
@@ -340,8 +335,7 @@ class SelectionExtractor {
                     " was detected as selection constraint.",
                 a_IS_ENABLED_PRINT);
             selections.push_back(selection);
-            extracted_variable_ptrs.insert(extracted_variable_ptrs.end(),
-                                           selection.variable_ptrs.begin(),
+            extracted_variable_ptrs.insert(selection.variable_ptrs.begin(),
                                            selection.variable_ptrs.end());
         }
 
