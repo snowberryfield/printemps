@@ -72,41 +72,74 @@ class FlippableVariablePairExtractor {
         auto      variable_ptrs  = utility::to_vector(variable_ptrs_set);
         const int VARIABLES_SIZE = variable_ptrs.size();
 
+        std::vector<
+            std::vector<model_component::Constraint<T_Variable, T_Expression> *>>
+            sorted_constraint_ptrs(VARIABLES_SIZE);
+        for (int i = 0; i < VARIABLES_SIZE; i++) {
+            sorted_constraint_ptrs[i] =
+                variable_ptrs[i]->related_constraint_ptrs();
+            std::sort(sorted_constraint_ptrs[i].begin(),
+                      sorted_constraint_ptrs[i].end());
+        }
+
         std::vector<FlippableVariablePair<T_Variable, T_Expression>> pairs;
         pairs.reserve(VARIABLES_SIZE);
 
         for (int i = 0; i < VARIABLES_SIZE; i++) {
-            std::unordered_set<
-                model_component::Constraint<T_Variable, T_Expression> *>
-                constraint_ptrs_first(
-                    variable_ptrs[i]->related_constraint_ptrs().begin(),
-                    variable_ptrs[i]->related_constraint_ptrs().end());
+            const auto &CONSTRAINT_PTRS_FIRST = sorted_constraint_ptrs[i];
+            const int   FIRST_SIZE =
+                static_cast<int>(CONSTRAINT_PTRS_FIRST.size());
+
             for (int j = i + 1; j < VARIABLES_SIZE; j++) {
-                std::unordered_set<
-                    model_component::Constraint<T_Variable, T_Expression> *>
-                    constraint_ptrs_second(
-                        variable_ptrs[j]->related_constraint_ptrs().begin(),
-                        variable_ptrs[j]->related_constraint_ptrs().end());
+                const auto &CONSTRAINT_PTRS_SECOND = sorted_constraint_ptrs[j];
+                const int   SECOND_SIZE =
+                    static_cast<int>(CONSTRAINT_PTRS_SECOND.size());
 
-                auto intersection_set = utility::intersection_set(
-                    constraint_ptrs_first, constraint_ptrs_second);
-                auto union_set = utility::union_set(constraint_ptrs_first,
-                                                    constraint_ptrs_second);
+                if (CONSTRAINT_PTRS_FIRST.back() <
+                        CONSTRAINT_PTRS_SECOND.front() ||
+                    CONSTRAINT_PTRS_SECOND.back() <
+                        CONSTRAINT_PTRS_FIRST.front()) {
+                    continue;
+                }
 
-                int    number_of_common_elements = intersection_set.size();
-                double overlap_rate =
-                    static_cast<double>(number_of_common_elements) /
-                    static_cast<double>(union_set.size());
+                int first_index               = 0;
+                int second_index              = 0;
+                int number_of_common_elements = 0;
+
+                while (first_index < FIRST_SIZE &&
+                       second_index < SECOND_SIZE) {
+                    if (number_of_common_elements +
+                            std::min(FIRST_SIZE - first_index,
+                                     SECOND_SIZE - second_index) <
+                        a_MINIMUM_COMMON_ELEMENT) {
+                        break;
+                    }
+                    if (CONSTRAINT_PTRS_FIRST[first_index] ==
+                        CONSTRAINT_PTRS_SECOND[second_index]) {
+                        number_of_common_elements++;
+                        first_index++;
+                        second_index++;
+                    } else if (CONSTRAINT_PTRS_FIRST[first_index] <
+                               CONSTRAINT_PTRS_SECOND[second_index]) {
+                        first_index++;
+                    } else {
+                        second_index++;
+                    }
+                }
 
                 if (number_of_common_elements >= a_MINIMUM_COMMON_ELEMENT) {
+                    const double OVERLAP_RATE =
+                        static_cast<double>(number_of_common_elements) /
+                        static_cast<double>(FIRST_SIZE + SECOND_SIZE -
+                                            number_of_common_elements);
                     pairs.emplace_back(variable_ptrs[i], variable_ptrs[j],
-                                       number_of_common_elements, overlap_rate);
+                                       number_of_common_elements, OVERLAP_RATE);
                     utility::print_message(
                         "A flippable variable pair (" +
                             variable_ptrs[i]->name() + ", " +
                             variable_ptrs[j]->name() + ")" + " was found " +
                             "(" + std::to_string(number_of_common_elements) +
-                            "/" + std::to_string(overlap_rate) + ").",
+                            "/" + std::to_string(OVERLAP_RATE) + ").",
                         a_IS_ENABLED_PRINT);
                 }
             }
