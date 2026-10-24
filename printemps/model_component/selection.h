@@ -81,58 +81,78 @@ struct Selection {
          * the minimum and maximum indexes of the constraints to which the
          * variables to be written have sensitivity.
          */
-
         std::stable_sort(this->variable_ptrs.begin(), this->variable_ptrs.end(),
                          [](const auto &a_FIRST, const auto &a_SECOND) {
+                             const auto FIRST_SIZE =
+                                 a_FIRST->related_constraint_ptrs().size();
+                             const auto SECOND_SIZE =
+                                 a_SECOND->related_constraint_ptrs().size();
+                             if (FIRST_SIZE != SECOND_SIZE) {
+                                 return FIRST_SIZE > SECOND_SIZE;
+                             }
                              return a_FIRST->name() < a_SECOND->name();
                          });
 
-        std::stable_sort(this->variable_ptrs.begin(), this->variable_ptrs.end(),
-                         [](const auto &a_FIRST, const auto &a_SECOND) {
-                             return a_FIRST->related_constraint_ptrs().size() >
-                                    a_SECOND->related_constraint_ptrs().size();
-                         });
-
         std::unordered_set<Constraint<T_Variable, T_Expression> *>
-                  inserted_constraint_ptrs;
+            inserted_constraint_ptrs;
+        inserted_constraint_ptrs.reserve(related_constraint_ptrs_set.size());
+        this->related_constraint_ptrs.reserve(
+            related_constraint_ptrs_set.size());
+
         const int VARIABLES_SIZE = this->variable_ptrs.size();
 
+        std::vector<Constraint<T_Variable, T_Expression> *> constraint_ptrs;
         for (int i = 0; i < VARIABLES_SIZE; i++) {
-            auto &variable_ptr = this->variable_ptrs[i];
-            std::vector<Constraint<T_Variable, T_Expression> *>
-                constraint_ptrs = variable_ptr->related_constraint_ptrs();
+            auto       &variable_ptr = this->variable_ptrs[i];
+            const auto &RELATED_CONSTRAINT_PTRS =
+                variable_ptr->related_constraint_ptrs();
 
-            std::stable_sort(constraint_ptrs.begin(), constraint_ptrs.end(),
-                             [](const auto &a_FIRST, const auto &a_SECOND) {
-                                 return a_FIRST->name() < a_SECOND->name();
-                             });
+            constraint_ptrs.clear();
+            constraint_ptrs.reserve(RELATED_CONSTRAINT_PTRS.size());
+            for (auto *constraint_ptr : RELATED_CONSTRAINT_PTRS) {
+                if (constraint_ptr == this->constraint_ptr) {
+                    continue;
+                }
+                if (inserted_constraint_ptrs.insert(constraint_ptr).second) {
+                    constraint_ptrs.push_back(constraint_ptr);
+                }
+            }
+
+            if (constraint_ptrs.empty()) {
+                continue;
+            }
 
             if (this->related_constraint_ptrs.size() <
                 related_constraint_ptrs_set.size() / 2) {
                 std::stable_sort(
                     constraint_ptrs.begin(), constraint_ptrs.end(),
                     [](const auto &a_FIRST, const auto &a_SECOND) {
-                        return a_FIRST->expression().sensitivities().size() <
-                               a_SECOND->expression().sensitivities().size();
+                        const auto FIRST_SIZE =
+                            a_FIRST->expression().sensitivities().size();
+                        const auto SECOND_SIZE =
+                            a_SECOND->expression().sensitivities().size();
+                        if (FIRST_SIZE != SECOND_SIZE) {
+                            return FIRST_SIZE < SECOND_SIZE;
+                        }
+                        return a_FIRST->name() < a_SECOND->name();
                     });
             } else {
                 std::stable_sort(
                     constraint_ptrs.begin(), constraint_ptrs.end(),
                     [](const auto &a_FIRST, const auto &a_SECOND) {
-                        return a_FIRST->expression().sensitivities().size() >
-                               a_SECOND->expression().sensitivities().size();
+                        const auto FIRST_SIZE =
+                            a_FIRST->expression().sensitivities().size();
+                        const auto SECOND_SIZE =
+                            a_SECOND->expression().sensitivities().size();
+                        if (FIRST_SIZE != SECOND_SIZE) {
+                            return FIRST_SIZE > SECOND_SIZE;
+                        }
+                        return a_FIRST->name() < a_SECOND->name();
                     });
             }
-            for (auto &&constraint_ptr : constraint_ptrs) {
-                if (constraint_ptr == this->constraint_ptr) {
-                    continue;
-                }
-                if (inserted_constraint_ptrs.find(constraint_ptr) ==
-                    inserted_constraint_ptrs.end()) {
-                    inserted_constraint_ptrs.insert(constraint_ptr);
-                    this->related_constraint_ptrs.push_back(constraint_ptr);
-                }
-            }
+            this->related_constraint_ptrs.insert(
+                this->related_constraint_ptrs.end(), constraint_ptrs.begin(),
+                constraint_ptrs.end());
         }
     }
 };
