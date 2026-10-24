@@ -45,36 +45,12 @@ class ProblemSizeReducerSpecial {
             "paritioning/covering/packing constraints...",
             a_IS_ENABLED_PRINT);
 
-        std::vector<model_component::Constraint<T_Variable, T_Expression> *>
-            constraint_ptrs;
-
         auto &set_partitioning_ptrs =
             m_model_ptr->reference().constraint_type.set_partitioning_ptrs;
         auto &set_covering_ptrs =
             m_model_ptr->reference().constraint_type.set_covering_ptrs;
         auto &set_packing_ptrs =
             m_model_ptr->reference().constraint_type.set_packing_ptrs;
-
-        constraint_ptrs.reserve(set_covering_ptrs.size() +
-                                set_partitioning_ptrs.size() +
-                                set_packing_ptrs.size());
-        for (auto &&constraint_ptr : set_partitioning_ptrs) {
-            if (constraint_ptr->is_enabled()) {
-                constraint_ptrs.push_back(constraint_ptr);
-            }
-        }
-
-        for (auto &&constraint_ptr : set_covering_ptrs) {
-            if (constraint_ptr->is_enabled()) {
-                constraint_ptrs.push_back(constraint_ptr);
-            }
-        }
-
-        for (auto &&constraint_ptr : set_packing_ptrs) {
-            if (constraint_ptr->is_enabled()) {
-                constraint_ptrs.push_back(constraint_ptr);
-            }
-        }
 
         int number_of_fixed_variables = 0;
 
@@ -150,58 +126,52 @@ class ProblemSizeReducerSpecial {
                              });
         }
 
-        int i = 0;
+        int range_start = 0;
 
-        while (i < VARIABLES_SIZE) {
-            /**
-             * If the variable has already been fixed, the following procedures
-             * will be skipped.
-             */
-            if (variable_ptrs[i]->is_fixed()) {
-                i++;
-                continue;
+        while (range_start < VARIABLES_SIZE) {
+            const auto TARGET_HASH = variable_ptrs[range_start]->hash();
+            int        range_end   = range_start + 1;
+            while (range_end < VARIABLES_SIZE &&
+                   variable_ptrs[range_end]->hash() == TARGET_HASH) {
+                range_end++;
             }
 
-            int j = i + 1;
-            while (j < VARIABLES_SIZE) {
+            for (int i = range_start; i < range_end; i++) {
                 /**
-                 * If the hashes of variables i and j are different, the inner
-                 * loop can be terminated.
+                 * If the variable has already been fixed, the following
+                 * procedures will be skipped.
                  */
-                if (variable_ptrs[i]->hash() != variable_ptrs[j]->hash()) {
-                    i++;
-                    break;
-                }
-
-                /**
-                 * If the variable j is fixed at 0, the following procedure can
-                 * be skipped.
-                 */
-                if (variable_ptrs[j]->is_fixed() &&
-                    variable_ptrs[j]->value() == 0) {
-                    j++;
+                if (variable_ptrs[i]->is_fixed()) {
                     continue;
                 }
 
-                /**
-                 * If the constraint coefficient pattern of the variables i and
-                 * j is same, fix the value of the variable j at 0.
-                 */
-                if (variable_ptrs[i]->related_constraint_ptrs() ==
-                    variable_ptrs[j]->related_constraint_ptrs()) {
-                    variable_ptrs[j]->fix_by(0);
-                    utility::print_message(  //
-                        "The value of redundant variable " +
-                            variable_ptrs[j]->name() + " was fixed at " +
-                            std::to_string(0) + ".",
-                        a_IS_ENABLED_PRINT);
-                    number_of_fixed_variables++;
+                for (int j = i + 1; j < range_end; j++) {
+                    /**
+                     * If the variable j is fixed at 0, the following procedure
+                     * can be skipped.
+                     */
+                    if (variable_ptrs[j]->is_fixed() &&
+                        variable_ptrs[j]->value() == 0) {
+                        continue;
+                    }
+
+                    /**
+                     * If the constraint coefficient pattern of the variables i
+                     * and j is same, fix the value of the variable j at 0.
+                     */
+                    if (variable_ptrs[i]->related_constraint_ptrs() ==
+                        variable_ptrs[j]->related_constraint_ptrs()) {
+                        variable_ptrs[j]->fix_by(0);
+                        utility::print_message(  //
+                            "The value of redundant variable " +
+                                variable_ptrs[j]->name() + " was fixed at " +
+                                std::to_string(0) + ".",
+                            a_IS_ENABLED_PRINT);
+                        number_of_fixed_variables++;
+                    }
                 }
-                j++;
             }
-            if (j == VARIABLES_SIZE) {
-                break;
-            }
+            range_start = range_end;
         }
         utility::print_message("Done.", a_IS_ENABLED_PRINT);
         return ProblemSizeReducerResult(number_of_fixed_variables, 0, 0);
