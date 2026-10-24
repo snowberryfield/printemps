@@ -612,42 +612,31 @@ class ProblemSizeReducerSpecial {
                 continue;
             }
 
-            const auto &first_solution = constraint_group.solutions.front();
+            const auto &FIRST_SOLUTION = constraint_group.solutions.front();
+            const int   VARIABLES_SIZE = FIRST_SOLUTION.size();
 
-            for (const auto &first_pair : first_solution) {
-                auto     *variable_ptr = first_pair.first;
-                const int fixed_value  = first_pair.second;
+            for (int i = 0; i < VARIABLES_SIZE; i++) {
+                auto     *variable_ptr = FIRST_SOLUTION[i].first;
+                const int VALUE        = FIRST_SOLUTION[i].second;
 
                 bool is_same_for_all = true;
 
                 for (const auto &solution : constraint_group.solutions) {
-                    bool found = false;
-
-                    for (const auto &pair : solution) {
-                        if (pair.first == variable_ptr) {
-                            if (pair.second != fixed_value) {
-                                is_same_for_all = false;
-                            }
-                            found = true;
-                            break;
-                        }
-                    }
-
-                    if (!found || !is_same_for_all) {
+                    if (solution[i].second != VALUE) {
                         is_same_for_all = false;
                         break;
                     }
                 }
 
                 if (is_same_for_all && !variable_ptr->is_fixed()) {
-                    variable_ptr->fix_by(fixed_value);
+                    variable_ptr->fix_by(VALUE);
                     number_of_fixed_variables++;
 
                     if (a_IS_ENABLED_PRINT) {
                         utility::print_message(
                             "The value of the variable " +
                                 variable_ptr->name() + " was fixed at " +
-                                utility::to_string(fixed_value, "%d") +
+                                utility::to_string(VALUE, "%d") +
                                 " by partial feasible enumeration.",
                             a_IS_ENABLED_PRINT);
                     }
