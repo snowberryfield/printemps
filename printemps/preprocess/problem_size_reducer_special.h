@@ -660,15 +660,9 @@ class ProblemSizeReducerSpecial {
         auto &reference = m_model_ptr->reference().constraint_type;
         int   number_of_fixed_variables = 0;
 
-        auto set_partitioning_packing_ptrs = reference.set_partitioning_ptrs;
-
-        set_partitioning_packing_ptrs.insert(  //
-            set_partitioning_packing_ptrs.end(),
-            reference.set_packing_ptrs.begin(),
-            reference.set_packing_ptrs.end());
-
         if (reference.precedence_ptrs.empty() ||
-            set_partitioning_packing_ptrs.empty()) {
+            (reference.set_partitioning_ptrs.empty() &&
+             reference.set_packing_ptrs.empty())) {
             utility::print_message("Done.", a_IS_ENABLED_PRINT);
             return ProblemSizeReducerResult(number_of_fixed_variables, 0, 0);
         }
@@ -679,9 +673,33 @@ class ProblemSizeReducerSpecial {
             }
             const auto &SENSITIVITIES_PRECEDENCE =
                 precedence_ptr->expression().sensitivities();
-            for (auto &&set_partitioning_packing_ptr :
-                 set_partitioning_packing_ptrs) {
+
+            model_component::Variable<T_Variable, T_Expression>
+                *pivot_variable_ptr = nullptr;
+            for (const auto &sensitivity : SENSITIVITIES_PRECEDENCE) {
+                if (sensitivity.first->is_fixed()) {
+                    continue;
+                }
+                if (pivot_variable_ptr == nullptr ||
+                    sensitivity.first->related_constraint_ptrs().size() <
+                        pivot_variable_ptr->related_constraint_ptrs().size()) {
+                    pivot_variable_ptr = sensitivity.first;
+                }
+            }
+
+            if (pivot_variable_ptr == nullptr) {
+                continue;
+            }
+
+            for (auto *set_partitioning_packing_ptr :
+                 pivot_variable_ptr->related_constraint_ptrs()) {
                 if (!set_partitioning_packing_ptr->is_enabled()) {
+                    continue;
+                }
+                if (set_partitioning_packing_ptr->type() !=
+                        model_component::ConstraintType::SetPartitioning &&
+                    set_partitioning_packing_ptr->type() !=
+                        model_component::ConstraintType::SetPacking) {
                     continue;
                 }
 
@@ -690,7 +708,8 @@ class ProblemSizeReducerSpecial {
 
                 bool is_all_included = true;
                 for (const auto &sensitivity : SENSITIVITIES_PRECEDENCE) {
-                    if (sensitivity.first->is_fixed()) {
+                    if (sensitivity.first->is_fixed() ||
+                        sensitivity.first == pivot_variable_ptr) {
                         continue;
                     }
 
@@ -698,6 +717,7 @@ class ProblemSizeReducerSpecial {
                             sensitivity.first) ==
                         SENSITIVITIES_SET_PARTITIONING_PACKING.end()) {
                         is_all_included = false;
+                        break;
                     }
                 }
                 if (is_all_included) {
@@ -727,6 +747,9 @@ class ProblemSizeReducerSpecial {
                             }
                             precedence_ptr->disable();
                         }
+                    }
+                    if (!precedence_ptr->is_enabled()) {
+                        break;
                     }
                 }
             }
