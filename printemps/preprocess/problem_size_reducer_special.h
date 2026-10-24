@@ -312,8 +312,7 @@ class ProblemSizeReducerSpecial {
                                            &reference.min_max_ptrs,
                                            &reference.max_min_ptrs,
                                            &reference.bin_packing_ptrs,
-                                           &reference.knapsack_ptrs,
-                                           &reference.general_linear_ptrs};
+                                           &reference.knapsack_ptrs};
 
         for (const auto &constraint_ptrs_ptr : constraint_ptrs_ptrs) {
             constraint_ptrs.insert(constraint_ptrs.end(),
@@ -351,97 +350,115 @@ class ProblemSizeReducerSpecial {
         std::vector<model_component::Constraint<T_Variable, T_Expression>>
             additional_constraints;
 
-        int i = 0;
-        while (i < CONSTRAINTS_SIZE) {
-            if (!constraint_ptrs[i]->is_enabled()) {
-                i++;
-                continue;
+        int range_start = 0;
+        while (range_start < CONSTRAINTS_SIZE) {
+            const auto TARGET_HASH =
+                constraint_ptrs[range_start]->expression().hash();
+            int range_end = range_start + 1;
+            while (range_end < CONSTRAINTS_SIZE &&
+                   constraint_ptrs[range_end]->expression().hash() ==
+                       TARGET_HASH) {
+                range_end++;
             }
-            if (constraint_ptrs[i]->sense() ==
-                model_component::ConstraintSense::Equal) {
-                i++;
-                continue;
-            }
-            int j = i + 1;
-            while (j < CONSTRAINTS_SIZE) {
-                /**
-                 * If the hashes of constraint i and j are different, the inner
-                 * loop can be terminated.
-                 */
-                if (constraint_ptrs[i]->expression().hash() !=
-                    constraint_ptrs[j]->expression().hash()) {
-                    i = j;
-                    break;
-                }
 
-                /**
-                 * If the constraint j is disabled, the following procedure
-                 * can be skipped.
-                 */
-                if (!constraint_ptrs[j]->is_enabled()) {
-                    j++;
+            for (int i = range_start; i < range_end; i++) {
+                if (!constraint_ptrs[i]->is_enabled()) {
                     continue;
                 }
-
-                /**
-                 * If the variable coefficient pattern of the constraints i and
-                 * j is same, disable both of constraints i and j instead of
-                 * adding a equality constraint that these implicitly imply.
-                 */
-                if (constraint_ptrs[i]->sense() !=
-                        constraint_ptrs[j]->sense() &&
-                    constraint_ptrs[i]->expression().equal(
-                        constraint_ptrs[j]->expression())) {
-                    constraint_ptrs[i]->disable();
-                    constraint_ptrs[j]->disable();
-                    utility::print_message(  //
-                        "The constraints " + constraint_ptrs[i]->name() +
-                            " and " + constraint_ptrs[j]->name() +
-                            " were removed instead of adding a equality "
-                            "constraint that these implicitly imply.",
-                        a_IS_ENABLED_PRINT);
-
-                    additional_constraints.emplace_back(
-                        constraint_ptrs[i]->expression() == 0);
-                    additional_constraints.back().set_name(
-                        constraint_ptrs[i]->name() + "_implicit_equality");
-
-                    number_of_disabled_constraints++;
-                    i++;
-                    break;
-                }
-
-                auto expression_sign_inverted =
-                    -constraint_ptrs[j]->expression();
-                expression_sign_inverted.setup_hash();
-
                 if (constraint_ptrs[i]->sense() ==
-                        constraint_ptrs[j]->sense() &&
-                    constraint_ptrs[i]->expression().equal(
-                        expression_sign_inverted)) {
-                    constraint_ptrs[i]->disable();
-                    constraint_ptrs[j]->disable();
-                    utility::print_message(  //
-                        "The constraints " + constraint_ptrs[i]->name() +
-                            " and " + constraint_ptrs[j]->name() +
-                            " were removed instead of adding a equality "
-                            "constraint that these implicitly imply.",
-                        a_IS_ENABLED_PRINT);
-
-                    additional_constraints.emplace_back(
-                        constraint_ptrs[i]->expression() == 0);
-                    additional_constraints.back().set_name(
-                        constraint_ptrs[i]->name() + "_implicit_equality");
-
-                    number_of_disabled_constraints++;
-                    i++;
-                    break;
+                    model_component::ConstraintSense::Equal) {
+                    continue;
                 }
-                j++;
+                for (int j = i + 1; j < range_end; j++) {
+                    /**
+                     * If the constraint j is disabled, the following procedure
+                     * can be skipped.
+                     */
+                    if (!constraint_ptrs[j]->is_enabled()) {
+                        continue;
+                    }
+
+                    /**
+                     * If the variable coefficient pattern of the constraints i
+                     * and j is same, disable both of constraints i and j
+                     * instead of adding a equality constraint that these
+                     * implicitly imply.
+                     */
+                    if (constraint_ptrs[i]->sense() !=
+                            constraint_ptrs[j]->sense() &&
+                        constraint_ptrs[i]->expression().equal(
+                            constraint_ptrs[j]->expression())) {
+                        constraint_ptrs[i]->disable();
+                        constraint_ptrs[j]->disable();
+                        utility::print_message(  //
+                            "The constraints " + constraint_ptrs[i]->name() +
+                                " and " + constraint_ptrs[j]->name() +
+                                " were removed instead of adding a equality "
+                                "constraint that these implicitly imply.",
+                            a_IS_ENABLED_PRINT);
+
+                        additional_constraints.emplace_back(
+                            constraint_ptrs[i]->expression() == 0);
+                        additional_constraints.back().set_name(
+                            constraint_ptrs[i]->name() + "_implicit_equality");
+
+                        number_of_disabled_constraints++;
+                        break;
+                    }
+
+                    if (constraint_ptrs[i]->sense() ==
+                        constraint_ptrs[j]->sense()) {
+                        const auto &EXPRESSION_FIRST =
+                            constraint_ptrs[i]->expression();
+                        const auto &EXPRESSION_SECOND =
+                            constraint_ptrs[j]->expression();
+                        const auto &SENSITIVITIES_FIRST =
+                            EXPRESSION_FIRST.sensitivities();
+                        const auto &SENSITIVITIES_SECOND =
+                            EXPRESSION_SECOND.sensitivities();
+                        bool is_sign_inverted_equal =
+                            (SENSITIVITIES_FIRST.size() ==
+                             SENSITIVITIES_SECOND.size()) &&
+                            (EXPRESSION_FIRST.constant_value() ==
+                             -EXPRESSION_SECOND.constant_value());
+                        if (is_sign_inverted_equal) {
+                            for (const auto &sensitivity :
+                                 SENSITIVITIES_FIRST) {
+                                const auto IT = SENSITIVITIES_SECOND.find(
+                                    sensitivity.first);
+                                if (IT == SENSITIVITIES_SECOND.end() ||
+                                    sensitivity.second != -IT->second) {
+                                    is_sign_inverted_equal = false;
+                                    break;
+                                }
+                            }
+                        }
+
+                        if (is_sign_inverted_equal) {
+                            constraint_ptrs[i]->disable();
+                            constraint_ptrs[j]->disable();
+                            utility::print_message(  //
+                                "The constraints " +
+                                    constraint_ptrs[i]->name() + " and " +
+                                    constraint_ptrs[j]->name() +
+                                    " were removed instead of adding a "
+                                    "equality constraint that these implicitly "
+                                    "imply.",
+                                a_IS_ENABLED_PRINT);
+
+                            additional_constraints.emplace_back(
+                                constraint_ptrs[i]->expression() == 0);
+                            additional_constraints.back().set_name(
+                                constraint_ptrs[i]->name() +
+                                "_implicit_equality");
+
+                            number_of_disabled_constraints++;
+                            break;
+                        }
+                    }
+                }
             }
-            if (j == CONSTRAINTS_SIZE) {
-                break;
-            }
+            range_start = range_end;
         }
         if (number_of_disabled_constraints > 0) {
             auto &additional_constraint_proxy =
