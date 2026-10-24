@@ -203,6 +203,7 @@ class Verifier {
                     related_constraint_ptr_values[sensitivity.first] +=
                         sensitivity.second;
                 }
+                selected_variable_ptr->select();
             }
             /**
              * Correct initial values or return runtime error if there are
@@ -277,6 +278,7 @@ class Verifier {
                     related_constraint_ptr_values[sensitivity.first] +=
                         sensitivity.second;
                 }
+                selected_variable_ptr->select();
             }
             /**
              * Correct initial values or return runtime error if there is
@@ -345,6 +347,7 @@ class Verifier {
                     related_constraint_ptr_values[sensitivity.first] +=
                         sensitivity.second;
                 }
+                selected_variable_ptr->select();
             } else {
                 selected_variable_ptrs.front()->select();
             }
