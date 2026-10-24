@@ -2,9 +2,10 @@
 // Copyright (c) 2020-2026 Yuji KOGUMA
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
-/*****************************************************************************/
 #ifndef PRINTEMPS_MODEL_COMPONENT_VARIABLE_H__
 #define PRINTEMPS_MODEL_COMPONENT_VARIABLE_H__
+
+#include "pure_slack_variable.h"
 
 namespace printemps::neighborhood {
 /*****************************************************************************/
@@ -47,6 +48,9 @@ struct VariableExtension {
     std::uint64_t hash;
     int           related_selection_constraint_ptr_index_min;
     int           related_selection_constraint_ptr_index_max;
+
+    PureSlackType pure_slack_type;
+    T_Variable    pure_slack_safe_value;
 };
 
 /*****************************************************************************/
@@ -156,6 +160,8 @@ class Variable : public multi_array::AbstractMultiArrayElement {
         m_extension->hash                                       = 0;
         m_extension->related_selection_constraint_ptr_index_min = -1;
         m_extension->related_selection_constraint_ptr_index_max = -1;
+        m_extension->pure_slack_type       = PureSlackType::None;
+        m_extension->pure_slack_safe_value = 0;
 
         m_constraint_sensitivities_compact.clear();
     }
@@ -478,6 +484,34 @@ class Variable : public multi_array::AbstractMultiArrayElement {
     /*************************************************************************/
     inline void select(void) const {
         m_extension->selection_ptr->selected_variable_ptr = this->reference();
+    }
+
+    /*************************************************************************/
+    inline bool is_pure_slack(void) const noexcept {
+        return m_extension->pure_slack_type != PureSlackType::None;
+    }
+
+    /*************************************************************************/
+    inline PureSlackType pure_slack_type(void) const noexcept {
+        return m_extension->pure_slack_type;
+    }
+
+    /*************************************************************************/
+    inline T_Variable pure_slack_safe_value(void) const noexcept {
+        return m_extension->pure_slack_safe_value;
+    }
+
+    /*************************************************************************/
+    inline void set_pure_slack(const PureSlackType a_TYPE,
+                               const T_Variable    a_SAFE_VALUE) noexcept {
+        m_extension->pure_slack_type       = a_TYPE;
+        m_extension->pure_slack_safe_value = a_SAFE_VALUE;
+    }
+
+    /*************************************************************************/
+    inline void reset_pure_slack(void) noexcept {
+        m_extension->pure_slack_type       = PureSlackType::None;
+        m_extension->pure_slack_safe_value = 0;
     }
 
     /*************************************************************************/

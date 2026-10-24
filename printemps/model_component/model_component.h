@@ -23,6 +23,7 @@
 #include "objective.h"
 #include "../multi_array/value_proxy.h"
 #include "selection.h"
+#include "pure_slack_variable.h"
 
 #include "expression_binary_operator.h"
 #include "constraint_binary_operator.h"
