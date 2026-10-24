@@ -69,7 +69,8 @@ class CDCLCoreStateManager {
                         m_state.activities[i] *
                             m_option.cdcl.initial_activity_noise_ratio *
                             distribution_real(random_engine) +
-                        1e-6 * distribution_real(random_engine);
+                        CDCLCoreConstant::INITIAL_ACTIVITY_NOISE_EPSILON *
+                            distribution_real(random_engine);
                 }
             }
 
@@ -255,16 +256,18 @@ class CDCLCoreStateManager {
     /*************************************************************************/
     inline void rescale_activities(void) {
         for (auto& activity : m_state.activities) {
-            activity *= 1e-20;
+            activity *= CDCLCoreConstant::ACTIVITY_RESCALE_FACTOR;
         }
-        m_state.variable_activity_increment *= 1e-20;
+        m_state.variable_activity_increment *=
+            CDCLCoreConstant::ACTIVITY_RESCALE_FACTOR;
     }
 
     /*************************************************************************/
     inline void bump_activity(const int    a_VARIABLE_INDEX,
                               const double a_INCREMENT) {
         m_state.activities[a_VARIABLE_INDEX] += a_INCREMENT;
-        if (m_state.activities[a_VARIABLE_INDEX] > 1e20) {
+        if (m_state.activities[a_VARIABLE_INDEX] >
+            CDCLCoreConstant::ACTIVITY_RESCALE_THRESHOLD) {
             this->rescale_activities();
         }
         m_heap.update_after_bump(a_VARIABLE_INDEX, m_state.activities);
@@ -290,9 +293,10 @@ class CDCLCoreStateManager {
     /*************************************************************************/
     template <class T_Engine>
     inline int pop_random_unassigned_variable(T_Engine& a_engine) {
-        constexpr int MAX_ATTEMPTS = 10;
-        int           attempts     = 0;
-        while (!m_heap.empty() && attempts < MAX_ATTEMPTS) {
+        int attempts = 0;
+        while (
+            !m_heap.empty() &&
+            attempts < CDCLCoreConstant::RANDOM_VARIABLE_SELECTION_MAX_ATTEMPTS) {
             std::uniform_int_distribution<int> distribution(0,
                                                             m_heap.size() - 1);
             const int POSITION       = distribution(a_engine);
@@ -445,7 +449,8 @@ class CDCLCoreStateManager {
                 "1)."));
         }
         m_state.variable_activity_increment *= (1.0 / DECAY_RATE);
-        if (m_state.variable_activity_increment > 1e20) {
+        if (m_state.variable_activity_increment >
+            CDCLCoreConstant::ACTIVITY_RESCALE_THRESHOLD) {
             this->rescale_activities();
         }
     }

@@ -11,9 +11,6 @@
 namespace printemps::solver::cdcl::core {
 /*****************************************************************************/
 class CDCLVariableHeap {
-   public:
-    static constexpr int NOT_IN_HEAP = -1;
-
    private:
     std::vector<int> m_heap_array;
     std::vector<int> m_positions;
@@ -47,7 +44,8 @@ class CDCLVariableHeap {
                       const std::vector<double>& a_ACTIVITY) {
         this->initialize();
         m_heap_array.resize(a_NUMBER_OF_VARIABLES);
-        m_positions.assign(a_NUMBER_OF_VARIABLES, NOT_IN_HEAP);
+        m_positions.assign(a_NUMBER_OF_VARIABLES,
+                           CDCLCoreConstant::NOT_IN_HEAP);
 
         for (int i = 0; i < a_NUMBER_OF_VARIABLES; i++) {
             m_heap_array[i] = i;
@@ -76,14 +74,14 @@ class CDCLVariableHeap {
             a_VARIABLE_INDEX >= static_cast<int>(m_positions.size())) {
             return false;
         }
-        return m_positions[a_VARIABLE_INDEX] != NOT_IN_HEAP;
+        return m_positions[a_VARIABLE_INDEX] != CDCLCoreConstant::NOT_IN_HEAP;
     }
 
     /*************************************************************************/
     inline int position_of(const int a_VARIABLE_INDEX) const noexcept {
         if (a_VARIABLE_INDEX < 0 ||
             a_VARIABLE_INDEX >= static_cast<int>(m_positions.size())) {
-            return CDCLVariableHeap::NOT_IN_HEAP;
+            return CDCLCoreConstant::NOT_IN_HEAP;
         }
         return m_positions[a_VARIABLE_INDEX];
     }
@@ -172,7 +170,7 @@ class CDCLVariableHeap {
         const int                  a_VARIABLE_INDEX,
         const std::vector<double>& a_ACTIVITY) noexcept {
         const int POSITION = this->position_of(a_VARIABLE_INDEX);
-        if (POSITION != NOT_IN_HEAP) {
+        if (POSITION != CDCLCoreConstant::NOT_IN_HEAP) {
             this->sift_up(POSITION, a_ACTIVITY);
         }
     }
@@ -183,7 +181,7 @@ class CDCLVariableHeap {
             return CDCLCoreConstant::NO_VARIABLE;
         }
         const int VARIABLE_INDEX    = m_heap_array[0];
-        m_positions[VARIABLE_INDEX] = NOT_IN_HEAP;
+        m_positions[VARIABLE_INDEX] = CDCLCoreConstant::NOT_IN_HEAP;
         if (m_heap_array.size() == 1) {
             m_heap_array.pop_back();
             return VARIABLE_INDEX;
@@ -200,18 +198,18 @@ class CDCLVariableHeap {
     inline void remove(const int                  a_VARIABLE_INDEX,
                        const std::vector<double>& a_ACTIVITY) noexcept {
         const int POSITION = this->position_of(a_VARIABLE_INDEX);
-        if (POSITION == NOT_IN_HEAP) {
+        if (POSITION == CDCLCoreConstant::NOT_IN_HEAP) {
             return;
         }
         const int LAST_POSITION = static_cast<int>(m_heap_array.size()) - 1;
         if (POSITION == LAST_POSITION) {
-            m_positions[a_VARIABLE_INDEX] = NOT_IN_HEAP;
+            m_positions[a_VARIABLE_INDEX] = CDCLCoreConstant::NOT_IN_HEAP;
             m_heap_array.pop_back();
             return;
         }
         const int LAST_VARIABLE = m_heap_array.back();
         m_heap_array.pop_back();
-        m_positions[a_VARIABLE_INDEX] = NOT_IN_HEAP;
+        m_positions[a_VARIABLE_INDEX] = CDCLCoreConstant::NOT_IN_HEAP;
         m_heap_array[POSITION]        = LAST_VARIABLE;
         m_positions[LAST_VARIABLE]    = POSITION;
         this->sift_down(POSITION, a_ACTIVITY);

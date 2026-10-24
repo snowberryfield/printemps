@@ -65,7 +65,7 @@ struct CDCLClause {
 
     /*************************************************************************/
     CDCLClause(void)
-        : index(-1),
+        : index(CDCLCoreConstant::NO_CONSTRAINT),
           literal_block_distance(0),
           is_deleted(false),
           is_learned(false),
@@ -110,8 +110,6 @@ struct CDCLClause {
         return this->literals.empty();
     }
 };
-
-using CDCLLearnedClause = CDCLClause;
 
 }  // namespace printemps::solver::cdcl::core
 

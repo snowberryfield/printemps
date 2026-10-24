@@ -56,7 +56,7 @@ TEST_F(TestCDCLClause, literal_negate) {
 /*****************************************************************************/
 TEST_F(TestCDCLClause, initialize) {
     CDCLClause clause;
-    EXPECT_EQ(clause.index, -1);
+    EXPECT_EQ(clause.index, CDCLCoreConstant::NO_CONSTRAINT);
     EXPECT_EQ(clause.literal_block_distance, 0);
     EXPECT_FALSE(clause.is_deleted);
     EXPECT_FALSE(clause.is_learned);

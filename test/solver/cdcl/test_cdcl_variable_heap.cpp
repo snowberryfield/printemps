@@ -65,9 +65,9 @@ TEST_F(TestCDCLVariableHeap, contains) {
     EXPECT_FALSE(heap.contains(2));
     EXPECT_FALSE(heap.contains(-1));
 
-    EXPECT_NE(heap.position_of(0), CDCLVariableHeap::NOT_IN_HEAP);
-    EXPECT_NE(heap.position_of(1), CDCLVariableHeap::NOT_IN_HEAP);
-    EXPECT_EQ(heap.position_of(2), CDCLVariableHeap::NOT_IN_HEAP);
+    EXPECT_NE(heap.position_of(0), CDCLCoreConstant::NOT_IN_HEAP);
+    EXPECT_NE(heap.position_of(1), CDCLCoreConstant::NOT_IN_HEAP);
+    EXPECT_EQ(heap.position_of(2), CDCLCoreConstant::NOT_IN_HEAP);
 }
 
 /*****************************************************************************/

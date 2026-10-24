@@ -255,12 +255,12 @@ class CDCLCore {
                 m_analyze_to_clear.clear();
                 m_analyze_stack.push_back(a_VARIABLE_INDEX);
 
-                int           steps     = 0;
-                constexpr int MAX_STEPS = 50;
+                int steps = 0;
 
                 while (!m_analyze_stack.empty()) {
                     steps++;
-                    if (steps > MAX_STEPS) {
+                    if (steps >
+                        CDCLCoreConstant::CLAUSE_MINIMIZATION_MAX_STEPS) {
                         for (const int CLEARED_VARIABLE : m_analyze_to_clear) {
                             m_state_manager.mark_seen(CLEARED_VARIABLE, 0);
                         }
@@ -298,7 +298,9 @@ class CDCLCore {
                         }
                         if (m_state_manager.is_seen(ANTECEDENT_VARIABLE,
                                                     CONFLICT_ID) ||
-                            m_state_manager.is_seen(ANTECEDENT_VARIABLE, -1)) {
+                            m_state_manager.is_seen(
+                                ANTECEDENT_VARIABLE,
+                                CDCLCoreConstant::MINIMIZATION_SEEN_ID)) {
                             continue;
                         }
                         if (ANTECEDENT_VARIABLE_REF.reason_constraint.type ==
@@ -310,7 +312,9 @@ class CDCLCore {
                             return false;
                         }
 
-                        m_state_manager.mark_seen(ANTECEDENT_VARIABLE, -1);
+                        m_state_manager.mark_seen(
+                            ANTECEDENT_VARIABLE,
+                            CDCLCoreConstant::MINIMIZATION_SEEN_ID);
                         m_analyze_to_clear.push_back(ANTECEDENT_VARIABLE);
                         m_analyze_stack.push_back(ANTECEDENT_VARIABLE);
                     }
@@ -334,7 +338,9 @@ class CDCLCore {
                         }
                         if (m_state_manager.is_seen(ANTECEDENT_VARIABLE,
                                                     CONFLICT_ID) ||
-                            m_state_manager.is_seen(ANTECEDENT_VARIABLE, -1)) {
+                            m_state_manager.is_seen(
+                                ANTECEDENT_VARIABLE,
+                                CDCLCoreConstant::MINIMIZATION_SEEN_ID)) {
                             continue;
                         }
                         if (ANTECEDENT_VARIABLE_REF.reason_constraint.type ==
@@ -346,7 +352,9 @@ class CDCLCore {
                             return false;
                         }
 
-                        m_state_manager.mark_seen(ANTECEDENT_VARIABLE, -1);
+                        m_state_manager.mark_seen(
+                            ANTECEDENT_VARIABLE,
+                            CDCLCoreConstant::MINIMIZATION_SEEN_ID);
                         m_analyze_to_clear.push_back(ANTECEDENT_VARIABLE);
                         m_analyze_stack.push_back(ANTECEDENT_VARIABLE);
                     }
@@ -403,22 +411,22 @@ class CDCLCore {
         const std::vector<int>& a_LEARNED_POSITIVE_VARIABLE_INDICES,
         const std::vector<int>& a_LEARNED_NEGATIVE_VARIABLE_INDICES,
         const int a_UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX) const {
-        const auto& model = m_state_manager.model();
+        const auto& MODEL = m_state_manager.model();
 
         int backjump_level = 0;
 
-        for (const int variable_index : a_LEARNED_POSITIVE_VARIABLE_INDICES) {
-            if (variable_index != a_UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX) {
+        for (const int VARIABLE_INDEX : a_LEARNED_POSITIVE_VARIABLE_INDICES) {
+            if (VARIABLE_INDEX != a_UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX) {
                 backjump_level =
                     std::max(backjump_level,
-                             model.variable(variable_index).decision_level);
+                             MODEL.variable(VARIABLE_INDEX).decision_level);
             }
         }
-        for (const int variable_index : a_LEARNED_NEGATIVE_VARIABLE_INDICES) {
-            if (variable_index != a_UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX) {
+        for (const int VARIABLE_INDEX : a_LEARNED_NEGATIVE_VARIABLE_INDICES) {
+            if (VARIABLE_INDEX != a_UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX) {
                 backjump_level =
                     std::max(backjump_level,
-                             model.variable(variable_index).decision_level);
+                             MODEL.variable(VARIABLE_INDEX).decision_level);
             }
         }
 
@@ -429,20 +437,20 @@ class CDCLCore {
     inline int compute_literal_block_distance(
         const std::vector<int>& a_LEARNED_POSITIVE_VARIABLE_INDICES,
         const std::vector<int>& a_LEARNED_NEGATIVE_VARIABLE_INDICES) {
-        const auto& model    = m_state_manager.model();
+        const auto& MODEL    = m_state_manager.model();
         const int   LEVEL_ID = m_state_manager.next_seen_level_id();
 
         int literal_block_distance = 0;
 
-        for (const int variable_index : a_LEARNED_POSITIVE_VARIABLE_INDICES) {
-            const int LEVEL = model.variable(variable_index).decision_level;
+        for (const int VARIABLE_INDEX : a_LEARNED_POSITIVE_VARIABLE_INDICES) {
+            const int LEVEL = MODEL.variable(VARIABLE_INDEX).decision_level;
             if (!m_state_manager.is_level_seen(LEVEL, LEVEL_ID)) {
                 m_state_manager.mark_level_seen(LEVEL, LEVEL_ID);
                 literal_block_distance++;
             }
         }
-        for (const int variable_index : a_LEARNED_NEGATIVE_VARIABLE_INDICES) {
-            const int LEVEL = model.variable(variable_index).decision_level;
+        for (const int VARIABLE_INDEX : a_LEARNED_NEGATIVE_VARIABLE_INDICES) {
+            const int LEVEL = MODEL.variable(VARIABLE_INDEX).decision_level;
             if (!m_state_manager.is_level_seen(LEVEL, LEVEL_ID)) {
                 m_state_manager.mark_level_seen(LEVEL, LEVEL_ID);
                 literal_block_distance++;
@@ -793,7 +801,8 @@ class CDCLCore {
     /*************************************************************************/
     inline std::string format_constraint_reference(
         const CDCLConstraintReference& a_REFERENCE,
-        const size_t                   a_MAX_NAME_LENGTH = 20) const {
+        const size_t                   a_MAX_NAME_LENGTH =
+            CDCLCoreConstant::DEFAULT_MAX_CONSTRAINT_NAME_LENGTH) const {
         if (a_REFERENCE.type == CDCLConstraintType::NONE ||
             a_REFERENCE.index == CDCLCoreConstant::NO_CONSTRAINT) {
             return "-";
@@ -896,9 +905,9 @@ class CDCLCore {
         int64_t     hits            = -1;
         if (LAST_CONFLICT.type != CDCLConstraintType::NONE &&
             LAST_CONFLICT.index != CDCLCoreConstant::NO_CONSTRAINT) {
-            hits = m_conflict_intensity.count(LAST_CONFLICT);
-            constraint_name =
-                this->format_constraint_reference(LAST_CONFLICT, 8);
+            hits            = m_conflict_intensity.count(LAST_CONFLICT);
+            constraint_name = this->format_constraint_reference(
+                LAST_CONFLICT, CDCLCoreConstant::TABLE_CONSTRAINT_NAME_LENGTH);
         }
 
         char assigned_buffer[64];
@@ -983,14 +992,17 @@ class CDCLCore {
             [](const auto& a, const auto& b) { return a.second > b.second; });
 
         std::string top_string = "";
-        for (size_t i = 0; i < std::min<size_t>(5, sorted_counts.size()); i++) {
+        for (size_t i = 0; i < std::min<size_t>(
+                                   CDCLCoreConstant::
+                                       SUMMARY_TOP_CONFLICT_CONSTRAINTS_COUNT,
+                                   sorted_counts.size());
+             i++) {
             if (i > 0) {
                 top_string += ", ";
             }
             top_string +=
-                CDCLConstraintTypeInverseMap.at(sorted_counts[i].first.type) +
-                "#" + std::to_string(sorted_counts[i].first.index) + " (" +
-                std::to_string(sorted_counts[i].second) + " hits)";
+                this->format_constraint_reference(sorted_counts[i].first) +
+                " (" + std::to_string(sorted_counts[i].second) + " hits)";
         }
 
         const double REPEATED_RATIO =
@@ -1087,7 +1099,8 @@ class CDCLCore {
         this->print_table_initial(IS_ENABLED_PRINT_TABLE);
 
         while (true) {
-            if ((m_state_manager.iteration() & 1023) == 0) {
+            if ((m_state_manager.iteration() &
+                 CDCLCoreConstant::TIME_CHECK_ITERATION_MASK) == 0) {
                 m_state_manager.set_elapsed_time(time_keeper.clock());
 
                 /**
