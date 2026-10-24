@@ -67,7 +67,7 @@ class CDCLController
     inline bool satisfy_not_applicable_skip_condition(
         const bool a_IS_ENABLED_PRINT) {
         if (!this->m_model_ptr->is_all_binary_variables()) {
-            utility::print_warning(
+            utility::print_info(
                 "CDCL was skipped because it is not applicable (problem must "
                 "be 0-1 integer programming).",
                 a_IS_ENABLED_PRINT);
@@ -75,7 +75,7 @@ class CDCLController
         }
 
         if (this->m_model_ptr->is_monotone()) {
-            utility::print_warning(
+            utility::print_info(
                 "CDCL was skipped because a feasible solution may be found "
                 "by naive search.",
                 a_IS_ENABLED_PRINT);
@@ -172,8 +172,8 @@ class CDCLController
 
         for (int i = 0; i < a_NUMBER_OF_THREADS; i++) {
             portfolio[i].output.verbose = (a_NUMBER_OF_THREADS == 1)
-                                              ? a_BASE_OPTION.output.verbose
-                                              : option::verbose::Off;
+                                               ? a_BASE_OPTION.output.verbose
+                                               : option::verbose::Off;
             portfolio[i].cdcl.seed      = a_BASE_OPTION.cdcl.seed + i;
 
             // Disable random perturbations (differentiate portfolio purely by
@@ -196,6 +196,7 @@ class CDCLController
 
     /*************************************************************************/
     inline void run(void) {
+        utility::print_info("CDCL controller started...", true);
         const double TOTAL_ELAPSED_TIME = this->m_time_keeper.clock();
 
         /**
