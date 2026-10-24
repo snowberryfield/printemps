@@ -110,8 +110,10 @@ class SelectionMoveGenerator
                     const int     END   = std::min(START + 64, MOVES_SIZE);
                     std::uint64_t word  = 0;
                     for (int i = START; i < END; i++) {
-                        if ((*a_moves_ptr)[i].alterations[0].first ==
-                            (*a_moves_ptr)[i].alterations[1].first) {
+                        if ((*a_moves_ptr)[i].alterations[0].first == nullptr ||
+                            (*a_moves_ptr)[i].alterations[1].first == nullptr ||
+                            (*a_moves_ptr)[i].alterations[0].first ==
+                                (*a_moves_ptr)[i].alterations[1].first) {
                             continue;
                         }
 
