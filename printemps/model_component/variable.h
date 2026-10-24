@@ -448,6 +448,11 @@ class Variable : public multi_array::AbstractMultiArrayElement {
     }
 
     /*************************************************************************/
+    inline std::string short_type_label(void) const noexcept {
+        return VariableTypeShortInverseMap[m_extension->type];
+    }
+
+    /*************************************************************************/
     inline void set_lagrangian_coefficient(
         const double a_LAGRANGIAN_COEFFICIENT) {
         m_extension->lagrangian_coefficient = a_LAGRANGIAN_COEFFICIENT;

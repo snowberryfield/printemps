@@ -667,6 +667,11 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
     }
 
     /*************************************************************************/
+    inline std::string short_type_label(void) const noexcept {
+        return ConstraintTypeShortInverseMap[m_type];
+    }
+
+    /*************************************************************************/
     inline ExpressionStructure<T_Variable, T_Expression> &structure(
         void) const noexcept {
         return *m_structure;

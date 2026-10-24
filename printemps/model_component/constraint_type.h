@@ -121,6 +121,44 @@ static std::unordered_map<ConstraintType, std::string>
         {ConstraintType::Unknown, "Unknown"},
 };
 
+/*****************************************************************************/
+static std::unordered_map<ConstraintType, std::string>
+    ConstraintTypeShortInverseMap = {
+        {ConstraintType::Empty, "Empty"},
+        {ConstraintType::Singleton, "Single"},
+        {ConstraintType::ExclusiveOR, "ExOR"},
+        {ConstraintType::ExclusiveNOR, "ExNOR"},
+        {ConstraintType::InvertedIntegers, "InvInt"},
+        {ConstraintType::BalancedIntegers, "BalInt"},
+        {ConstraintType::ConstantSumIntegers, "SumInt"},
+        {ConstraintType::ConstantDifferenceIntegers, "DifInt"},
+        {ConstraintType::ConstantRatioIntegers, "RatInt"},
+        {ConstraintType::Aggregation, "Aggreg"},
+        {ConstraintType::Precedence, "Preced"},
+        {ConstraintType::VariableBound, "VarBnd"},
+        {ConstraintType::TrinomialExclusiveNOR, "TriNOR"},
+        {ConstraintType::AllOrNothing, "AlOrN"},
+        {ConstraintType::SetPartitioning, "SetPrt"},
+        {ConstraintType::SetPacking, "SetPck"},
+        {ConstraintType::SetCovering, "SetCov"},
+        {ConstraintType::Cardinality, "Cardnl"},
+        {ConstraintType::InvariantKnapsack, "InvKnp"},
+        {ConstraintType::MultipleCovering, "MulCov"},
+        {ConstraintType::BinaryFlow, "BinFlw"},
+        {ConstraintType::IntegerFlow, "IntFlw"},
+        {ConstraintType::SoftSelection, "SftSel"},
+        {ConstraintType::MinMax, "MinMax"},
+        {ConstraintType::MaxMin, "MaxMin"},
+        {ConstraintType::Intermediate, "Interm"},
+        {ConstraintType::EquationKnapsack, "EqKnap"},
+        {ConstraintType::BinPacking, "BinPck"},
+        {ConstraintType::Knapsack, "Knapsk"},
+        {ConstraintType::IntegerKnapsack, "IntKnp"},
+        {ConstraintType::GF2, "GF(2)"},
+        {ConstraintType::GeneralLinear, "GenLin"},
+        {ConstraintType::Unknown, "Unknwn"},
+};
+
 }  // namespace printemps::model_component
 #endif
 /*****************************************************************************/

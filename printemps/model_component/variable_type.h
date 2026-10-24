@@ -35,6 +35,16 @@ static std::unordered_map<VariableType, std::string> VariableTypeInverseMap = {
     {VariableType::DependentInteger, "Dependent Integer"},
 };
 
+/*****************************************************************************/
+static std::unordered_map<VariableType, std::string>
+    VariableTypeShortInverseMap = {
+        {VariableType::Binary, "Binary"},
+        {VariableType::Integer, "Int"},
+        {VariableType::Selection, "Select"},
+        {VariableType::DependentBinary, "DepBin"},
+        {VariableType::DependentInteger, "DepInt"},
+};
+
 }  // namespace printemps::model_component
 #endif
 /*****************************************************************************/
