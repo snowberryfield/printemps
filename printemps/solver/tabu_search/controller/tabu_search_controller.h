@@ -498,8 +498,98 @@ class TabuSearchController
     }
 
     /*************************************************************************/
+    struct SummaryTableItem {
+        std::string name;
+        std::string type;
+        double      frequency;
+        double      density;
+    };
+
+    /*************************************************************************/
+    inline void print_summary_table(
+        const std::vector<SummaryTableItem>& a_LOW_ITEMS,
+        const std::vector<SummaryTableItem>& a_HIGH_ITEMS,
+        const bool                           a_IS_ENABLED_PRINT) const {
+        if (!a_IS_ENABLED_PRINT) {
+            return;
+        }
+        if (a_LOW_ITEMS.empty() && a_HIGH_ITEMS.empty()) {
+            return;
+        }
+
+        const std::string BORDER_OUTER =
+            "---------------------------------------+--------------------------"
+            "-------------";
+        const std::string HEADER_1 =
+            "             Low-Frequent              |             "
+            "High-Frequent             ";
+        const std::string BORDER_INNER =
+            "----------+--------+---------+---------+----------+--------+------"
+            "---+---------";
+        const std::string HEADER_2 =
+            " Name     | Type   |Frequency| Density | Name     | Type   | "
+            "Frequency| Density ";
+        const std::string EMPTY_BLOCK =
+            "          |        |         |         ";
+
+        auto format_cell = [](const SummaryTableItem& a_ITEM) -> std::string {
+            std::string name =
+                a_ITEM.name.size() > 8 ? a_ITEM.name.substr(0, 8) : a_ITEM.name;
+            if (name.size() < 8) {
+                name.append(8 - name.size(), ' ');
+            }
+
+            std::string type =
+                a_ITEM.type.size() > 6 ? a_ITEM.type.substr(0, 6) : a_ITEM.type;
+            if (type.size() < 6) {
+                type.append(6 - type.size(), ' ');
+            }
+
+            std::string frequency =
+                utility::to_string(a_ITEM.frequency, "%.1e");
+            if (frequency.size() > 7) {
+                frequency = frequency.substr(0, 7);
+            } else if (frequency.size() < 7) {
+                frequency.append(7 - frequency.size(), ' ');
+            }
+
+            std::string density = utility::to_string(a_ITEM.density, "%.1e");
+            if (density.size() > 7) {
+                density = density.substr(0, 7);
+            } else if (density.size() < 7) {
+                density.append(7 - density.size(), ' ');
+            }
+
+            return " " + name + " | " + type + " | " + frequency + " | " +
+                   density + " ";
+        };
+
+        utility::print(BORDER_OUTER, a_IS_ENABLED_PRINT);
+        utility::print(HEADER_1, a_IS_ENABLED_PRINT);
+        utility::print(BORDER_INNER, a_IS_ENABLED_PRINT);
+        utility::print(HEADER_2, a_IS_ENABLED_PRINT);
+        utility::print(BORDER_INNER, a_IS_ENABLED_PRINT);
+
+        const int ROW_COUNT = std::max(a_LOW_ITEMS.size(), a_HIGH_ITEMS.size());
+        for (int i = 0; i < ROW_COUNT; i++) {
+            std::string left_block = (i < static_cast<int>(a_LOW_ITEMS.size()))
+                                         ? format_cell(a_LOW_ITEMS[i])
+                                         : EMPTY_BLOCK;
+            std::string right_block =
+                (i < static_cast<int>(a_HIGH_ITEMS.size()))
+                    ? format_cell(a_HIGH_ITEMS[i])
+                    : EMPTY_BLOCK;
+            utility::print(left_block + "|" + right_block, a_IS_ENABLED_PRINT);
+        }
+        utility::print(BORDER_INNER, a_IS_ENABLED_PRINT);
+    }
+
+    /*************************************************************************/
     inline void print_variable_update_frequency(
         const bool a_IS_ENABLED_PRINT) const {
+        if (!a_IS_ENABLED_PRINT) {
+            return;
+        }
         auto variable_ptrs = this->m_model_ptr->reference()
                                  .variable.mutable_independent_variable_ptrs;
         if (variable_ptrs.size() == 0) {
@@ -519,8 +609,12 @@ class TabuSearchController
                                     a_SECOND->update_count();
                          });
 
-        int count = 0;
+        std::vector<SummaryTableItem> low_items;
         for (int i = 0; i < VARIABLES_SIZE; i++) {
+            if (static_cast<int>(low_items.size()) >=
+                MAX_NUMBER_OF_PRINT_ITEMS) {
+                break;
+            }
             double update_rate =
                 variable_ptrs[i]->update_count() / TOTAL_UPDATE_COUNT;
             update_rate = std::max(0.0, std::min(1.0, update_rate));
@@ -529,27 +623,17 @@ class TabuSearchController
                 static_cast<double>(std::max(
                     1, this->m_model_ptr->reference().number_of_constraints()));
 
-            if (count > MAX_NUMBER_OF_PRINT_ITEMS) {
-                break;
-            }
-
-            if (count == 0) {
-                utility::print_message(  //
-                    "Low-frequent updated variables:", a_IS_ENABLED_PRINT);
-            }
-
-            utility::print_info(
-                " -- " + variable_ptrs[i]->name()  //
-                    + " (" + variable_ptrs[i]->type_label() +
-                    ", Freq.: " + utility::to_string(update_rate, "%.3e") +
-                    ", Dens.: " + utility::to_string(density, "%.3e") + ")",
-                a_IS_ENABLED_PRINT);
-
-            count++;
+            low_items.push_back({variable_ptrs[i]->name(),
+                                 variable_ptrs[i]->short_type_label(),
+                                 update_rate, density});
         }
 
-        count = 0;
+        std::vector<SummaryTableItem> high_items;
         for (int i = VARIABLES_SIZE - 1; i >= 0; i--) {
+            if (static_cast<int>(high_items.size()) >=
+                MAX_NUMBER_OF_PRINT_ITEMS) {
+                break;
+            }
             double update_rate =
                 variable_ptrs[i]->update_count() / TOTAL_UPDATE_COUNT;
             update_rate = std::max(0.0, std::min(1.0, update_rate));
@@ -562,29 +646,20 @@ class TabuSearchController
                 break;
             }
 
-            if (count > MAX_NUMBER_OF_PRINT_ITEMS) {
-                break;
-            }
-
-            if (count == 0) {
-                utility::print_message(  //
-                    "High-frequent updated variables:", a_IS_ENABLED_PRINT);
-            }
-
-            utility::print_info(
-                " -- " + variable_ptrs[i]->name()  //
-                    + " (" + variable_ptrs[i]->type_label() +
-                    ", Freq.: " + utility::to_string(update_rate, "%.3e") +
-                    ", Dens.: " + utility::to_string(density, "%.3e") + ")",
-                a_IS_ENABLED_PRINT);
-
-            count++;
+            high_items.push_back({variable_ptrs[i]->name(),
+                                  variable_ptrs[i]->short_type_label(),
+                                  update_rate, density});
         }
+
+        this->print_summary_table(low_items, high_items, a_IS_ENABLED_PRINT);
     }
 
     /*************************************************************************/
     inline void print_constraint_violation_frequency(
         const bool a_IS_ENABLED_PRINT) const {
+        if (!a_IS_ENABLED_PRINT) {
+            return;
+        }
         auto enabled_constraint_ptrs =
             this->m_model_ptr->reference().constraint.enabled_constraint_ptrs;
         if (enabled_constraint_ptrs.size() == 0) {
@@ -604,8 +679,12 @@ class TabuSearchController
                 return a_FIRST->violation_count() > a_SECOND->violation_count();
             });
 
-        int count = 0;
+        std::vector<SummaryTableItem> low_items;
         for (int i = 0; i < ENABLED_CONSTRAINTS_SIZE; i++) {
+            if (static_cast<int>(low_items.size()) >=
+                MAX_NUMBER_OF_PRINT_ITEMS) {
+                break;
+            }
             double satisfaction_rate =
                 1.0 - enabled_constraint_ptrs[i]->violation_count() /
                           TOTAL_UPDATE_COUNT;
@@ -623,28 +702,17 @@ class TabuSearchController
                 break;
             }
 
-            if (count > MAX_NUMBER_OF_PRINT_ITEMS) {
-                break;
-            }
-
-            if (count == 0) {
-                utility::print_message(  //
-                    "Low-frequent satisfied constraints:", a_IS_ENABLED_PRINT);
-            }
-
-            utility::print_info(
-                " -- " + enabled_constraint_ptrs[i]->name()  //
-                    + " (" + enabled_constraint_ptrs[i]->type_label() +
-                    ", Freq.: " +
-                    utility::to_string(satisfaction_rate, "%.3e") +
-                    ", Dens.: " + utility::to_string(density, "%.3e") + ")",
-                a_IS_ENABLED_PRINT);
-
-            count++;
+            low_items.push_back({enabled_constraint_ptrs[i]->name(),
+                                 enabled_constraint_ptrs[i]->short_type_label(),
+                                 satisfaction_rate, density});
         }
 
-        count = 0;
+        std::vector<SummaryTableItem> high_items;
         for (int i = ENABLED_CONSTRAINTS_SIZE - 1; i >= 0; i--) {
+            if (static_cast<int>(high_items.size()) >=
+                MAX_NUMBER_OF_PRINT_ITEMS) {
+                break;
+            }
             double satisfaction_rate =
                 1.0 - enabled_constraint_ptrs[i]->violation_count() /
                           TOTAL_UPDATE_COUNT;
@@ -662,25 +730,13 @@ class TabuSearchController
                 break;
             }
 
-            if (count > MAX_NUMBER_OF_PRINT_ITEMS) {
-                break;
-            }
-
-            if (count == 0) {
-                utility::print_message(  //
-                    "High-frequent satisfied constraints:", a_IS_ENABLED_PRINT);
-            }
-
-            utility::print_info(
-                " -- " + enabled_constraint_ptrs[i]->name()  //
-                    + " (" + enabled_constraint_ptrs[i]->type_label() +
-                    ", Freq.: " +
-                    utility::to_string(satisfaction_rate, "%.3e") +
-                    ", Dens.: " + utility::to_string(density, "%.3e") + ")",
-                a_IS_ENABLED_PRINT);
-
-            count++;
+            high_items.push_back(
+                {enabled_constraint_ptrs[i]->name(),
+                 enabled_constraint_ptrs[i]->short_type_label(),
+                 satisfaction_rate, density});
         }
+
+        this->print_summary_table(low_items, high_items, a_IS_ENABLED_PRINT);
     }
 
     /*************************************************************************/
