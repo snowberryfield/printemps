@@ -222,23 +222,34 @@ class ProblemSizeReducerSpecial {
                                     a_RHS->expression().sensitivities().size();
                          });
 
-        std::vector<std::unordered_set<
-            model_component::Variable<T_Variable, T_Expression> *>>
-            variable_ptr_sets(CONSTRAINTS_SIZE);
+        std::vector<std::uint64_t> bitmasks(CONSTRAINTS_SIZE, 0);
 
         for (int i = 0; i < CONSTRAINTS_SIZE; i++) {
+            std::uint64_t mask = 0;
             for (const auto &sensitivity :
                  constraint_ptrs[i]->expression().sensitivities()) {
-                variable_ptr_sets[i].insert(sensitivity.first);
+                const auto HASH =
+                    reinterpret_cast<std::uintptr_t>(sensitivity.first) >> 3;
+                mask |= (std::uint64_t{1} << (HASH & 63));
             }
+            bitmasks[i] = mask;
         }
 
         for (int i = 0; i < CONSTRAINTS_SIZE - 1; i++) {
+            const auto &SENSITIVITIES_FIRST =
+                constraint_ptrs[i]->expression().sensitivities();
             for (int j = i + 1; j < CONSTRAINTS_SIZE; j++) {
+                if ((bitmasks[i] & bitmasks[j]) != bitmasks[j]) {
+                    continue;
+                }
+
+                const auto &SENSITIVITIES_SECOND =
+                    constraint_ptrs[j]->expression().sensitivities();
+
                 bool is_included = true;
-                for (const auto &variable_ptr : variable_ptr_sets[j]) {
-                    if (variable_ptr_sets[i].find(variable_ptr) ==
-                        variable_ptr_sets[i].end()) {
+                for (const auto &sensitivity : SENSITIVITIES_SECOND) {
+                    if (SENSITIVITIES_FIRST.find(sensitivity.first) ==
+                        SENSITIVITIES_FIRST.end()) {
                         is_included = false;
                         break;
                     }
@@ -251,9 +262,10 @@ class ProblemSizeReducerSpecial {
                             constraint_ptrs[i]->name() + " was removed.",
                         a_IS_ENABLED_PRINT);
 
-                    for (const auto &variable_ptr : variable_ptr_sets[i]) {
-                        if (variable_ptr_sets[j].find(variable_ptr) ==
-                            variable_ptr_sets[j].end()) {
+                    for (const auto &sensitivity : SENSITIVITIES_FIRST) {
+                        auto *variable_ptr = sensitivity.first;
+                        if (SENSITIVITIES_SECOND.find(variable_ptr) ==
+                            SENSITIVITIES_SECOND.end()) {
                             if (!variable_ptr->is_fixed()) {
                                 variable_ptr->fix_by(0);
                                 utility::print_message(  //
