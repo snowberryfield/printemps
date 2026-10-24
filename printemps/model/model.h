@@ -40,6 +40,7 @@ class Model {
     bool m_is_solved;
     bool m_is_all_integer_coefficients;
     bool m_is_all_binary_variables;
+    bool m_is_all_binary_or_pure_slack_variables;
     bool m_is_monotone;
 
     bool m_current_is_feasible;
@@ -75,6 +76,11 @@ class Model {
         m_dependent_binary_variable_extractor;
     preprocess::DependentVariableEliminator<T_Variable, T_Expression>
         m_dependent_variable_eliminator;
+    preprocess::PureSlackVariableExtractor<T_Variable, T_Expression>
+        m_pure_slack_variable_extractor;
+
+    std::vector<model_component::PureSlackVariable<T_Variable, T_Expression>>
+        m_pure_slack_variables;
 
     preprocess::Verifier<T_Variable, T_Expression> m_verifier;
 
@@ -135,9 +141,10 @@ class Model {
         m_is_defined_objective        = false;
         m_is_minimization             = true;
         m_is_solved                   = false;
-        m_is_all_integer_coefficients = false;
-        m_is_all_binary_variables     = false;
-        m_is_monotone                 = false;
+        m_is_all_integer_coefficients           = false;
+        m_is_all_binary_variables               = false;
+        m_is_all_binary_or_pure_slack_variables = false;
+        m_is_monotone                           = false;
 
         m_current_is_feasible  = false;
         m_previous_is_feasible = false;
@@ -146,6 +153,7 @@ class Model {
         m_sign                       = 1.0;
 
         m_selections.clear();
+        m_pure_slack_variables.clear();
         m_current_violative_constraint_ptrs.clear();
         m_previous_violative_constraint_ptrs.clear();
         m_flippable_variable_ptr_pairs.clear();
@@ -157,6 +165,7 @@ class Model {
         m_dependent_integer_variable_extractor.setup(this);
         m_dependent_binary_variable_extractor.setup(this);
         m_dependent_variable_eliminator.setup(this);
+        m_pure_slack_variable_extractor.setup(this);
 
         m_verifier.setup(this);
 
@@ -468,6 +477,11 @@ class Model {
     }
 
     /*************************************************************************/
+    inline bool is_all_binary_or_pure_slack_variables(void) const noexcept {
+        return m_is_all_binary_or_pure_slack_variables;
+    }
+
+    /*************************************************************************/
     inline bool is_monotone(void) const noexcept {
         return m_is_monotone;
     }
@@ -513,6 +527,26 @@ class Model {
         model_component::Selection<T_Variable, T_Expression>> &
     selections(void) const noexcept {
         return m_selections;
+    }
+
+    /*************************************************************************/
+    inline std::vector<
+        model_component::PureSlackVariable<T_Variable, T_Expression>> &
+    pure_slack_variables(void) noexcept {
+        return m_pure_slack_variables;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<
+        model_component::PureSlackVariable<T_Variable, T_Expression>> &
+    pure_slack_variables(void) const noexcept {
+        return m_pure_slack_variables;
+    }
+
+    /*************************************************************************/
+    inline preprocess::PureSlackVariableExtractor<T_Variable, T_Expression> &
+    pure_slack_variable_extractor(void) noexcept {
+        return m_pure_slack_variable_extractor;
     }
 
     /*************************************************************************/

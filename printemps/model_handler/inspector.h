@@ -62,6 +62,27 @@ class Inspector {
     }
 
     /*************************************************************************/
+    inline bool compute_is_all_binary_or_pure_slack_variables(void) const {
+        if (this->m_model_ptr == nullptr) {
+            return false;
+        }
+
+        auto &model = *this->m_model_ptr;
+        for (auto &&proxy : model.variable_proxies()) {
+            for (auto &&variable : proxy.flat_indexed_variables()) {
+                if (variable.is_fixed() || variable.is_dependent()) {
+                    continue;
+                }
+                if (variable.type() == model_component::VariableType::Integer &&
+                    !variable.is_pure_slack()) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /*************************************************************************/
     inline bool compute_is_all_integer_coefficients(void) const {
         if (this->m_model_ptr == nullptr) {
             return false;

@@ -291,6 +291,11 @@ class Builder {
         this->setup_variable_related_selection_constraint_ptr_index();
 
         /**
+         * Set up pure slack variables.
+         */
+        this->setup_pure_slack_variables(a_IS_ENABLED_PRINT);
+
+        /**
          * Set up the binary nature of variables.
          */
         this->setup_is_all_binary_variables();
@@ -416,10 +421,19 @@ class Builder {
     }
 
     /*************************************************************************/
+    inline void setup_pure_slack_variables(const bool a_IS_ENABLED_PRINT) {
+        auto &model = *m_model_ptr;
+        model.pure_slack_variables() =
+            model.pure_slack_variable_extractor().extract(a_IS_ENABLED_PRINT);
+    }
+
+    /*************************************************************************/
     inline void setup_is_all_binary_variables(void) {
         auto &model = *m_model_ptr;
         model.m_is_all_binary_variables =
             model.inspector().compute_is_all_binary_variables();
+        model.m_is_all_binary_or_pure_slack_variables =
+            model.inspector().compute_is_all_binary_or_pure_slack_variables();
     }
 
     /*************************************************************************/

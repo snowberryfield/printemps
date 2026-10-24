@@ -22,6 +22,7 @@ class Model;
 #include "dependent_binary_variable_extractor.h"
 #include "gf2_solver.h"
 #include "flippable_variable_pair_extractor.h"
+#include "pure_slack_variable_extractor.h"
 #include "verifier.h"
 
 #endif
