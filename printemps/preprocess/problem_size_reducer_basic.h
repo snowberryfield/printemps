@@ -327,30 +327,47 @@ class ProblemSizeReducerBasic {
             m_is_preprocess ? &m_variable_bound_update_count_in_preprocess
                             : &m_variable_bound_update_count_in_optimization;
 
-        a_constraint_ptr->expression().setup_mutable_variable_sensitivities();
-
-        auto &mutable_variable_sensitivities =
-            a_constraint_ptr->expression().mutable_variable_sensitivities();
-
-        auto &positive_coefficient_mutable_variable_sensitivities =
-            a_constraint_ptr->expression()
-                .positive_coefficient_mutable_variable_sensitivities();
-
-        auto &negative_coefficient_mutable_variable_sensitivities =
-            a_constraint_ptr->expression()
-                .negative_coefficient_mutable_variable_sensitivities();
-
-        double constraint_lower_bound =
-            a_constraint_ptr->expression().lower_bound();
-
-        double constraint_upper_bound =
-            a_constraint_ptr->expression().upper_bound();
-
-        double constraint_fixed_term_value =
-            a_constraint_ptr->expression().fixed_term_value();
-
-        auto constraint_constant_value =
+        const auto &SENSITIVITIES =
+            a_constraint_ptr->expression().sensitivities();
+        const auto constraint_constant_value =
             a_constraint_ptr->expression().constant_value();
+
+        double constraint_lower_bound      = constraint_constant_value;
+        double constraint_upper_bound      = constraint_constant_value;
+        double constraint_fixed_term_value = 0.0;
+
+        int mutable_variable_count = 0;
+        model_component::Variable<T_Variable, T_Expression>
+                    *first_mutable_variable_ptr = nullptr;
+        T_Expression first_mutable_coefficient  = 0;
+
+        for (const auto &sensitivity : SENSITIVITIES) {
+            auto      *variable_ptr = sensitivity.first;
+            const auto coefficient  = sensitivity.second;
+            if (variable_ptr->is_fixed()) {
+                const auto term = coefficient * variable_ptr->value();
+                constraint_lower_bound += term;
+                constraint_upper_bound += term;
+                constraint_fixed_term_value += term;
+            } else {
+                if (mutable_variable_count == 0) {
+                    first_mutable_variable_ptr = variable_ptr;
+                    first_mutable_coefficient  = coefficient;
+                }
+                mutable_variable_count++;
+                if (coefficient > 0) {
+                    constraint_lower_bound +=
+                        coefficient * variable_ptr->lower_bound();
+                    constraint_upper_bound +=
+                        coefficient * variable_ptr->upper_bound();
+                } else {
+                    constraint_lower_bound +=
+                        coefficient * variable_ptr->upper_bound();
+                    constraint_upper_bound +=
+                        coefficient * variable_ptr->lower_bound();
+                }
+            }
+        }
 
         /**
          * If the constraint cannot be satisfied obviously, the problem is
@@ -404,9 +421,9 @@ class ProblemSizeReducerBasic {
          * or tightening the lower and upper bounds of the variable included in
          * the constraint.
          */
-        if (mutable_variable_sensitivities.size() == 1) {
-            auto variable_ptr = mutable_variable_sensitivities.begin()->first;
-            auto coefficient  = mutable_variable_sensitivities.begin()->second;
+        if (mutable_variable_count == 1) {
+            auto variable_ptr = first_mutable_variable_ptr;
+            auto coefficient  = first_mutable_coefficient;
 
             auto variable_lower_bound = variable_ptr->lower_bound();
             auto variable_upper_bound = variable_ptr->upper_bound();
@@ -547,10 +564,12 @@ class ProblemSizeReducerBasic {
          * Tighten the lower and upper bounds of the variables based on the
          * bounds of the rest part.
          */
-        for (auto &&sensitivity :
-             positive_coefficient_mutable_variable_sensitivities) {
+        for (const auto &sensitivity : SENSITIVITIES) {
             auto variable_ptr = sensitivity.first;
             auto coefficient  = sensitivity.second;
+            if (variable_ptr->is_fixed() || coefficient <= 0) {
+                continue;
+            }
 
             auto variable_lower_bound = variable_ptr->lower_bound();
             auto variable_upper_bound = variable_ptr->upper_bound();
@@ -600,10 +619,12 @@ class ProblemSizeReducerBasic {
             }
         }
 
-        for (auto &&sensitivity :
-             negative_coefficient_mutable_variable_sensitivities) {
+        for (const auto &sensitivity : SENSITIVITIES) {
             auto variable_ptr = sensitivity.first;
             auto coefficient  = sensitivity.second;
+            if (variable_ptr->is_fixed() || coefficient > 0) {
+                continue;
+            }
 
             auto variable_lower_bound = variable_ptr->lower_bound();
             auto variable_upper_bound = variable_ptr->upper_bound();
