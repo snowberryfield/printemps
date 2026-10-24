@@ -9,14 +9,15 @@
 namespace printemps::solver::cdcl::core {
 /*****************************************************************************/
 struct CDCLCoreConstant {
-    static constexpr int UNASSIGNED       = -1;
-    static constexpr int UNASSIGNED_LEVEL = -1;
-    static constexpr int DECISION         = -1;
-    static constexpr int NO_VARIABLE      = -1;
-    static constexpr int NO_CONSTRAINT    = -1;
-    static constexpr int NO_CONFLICT      = -1;
-    static constexpr int NO_PHASE         = -1;
-    static constexpr int NO_VALUE         = -1;
+    static constexpr int UNASSIGNED             = -1;
+    static constexpr int UNASSIGNED_LEVEL       = -1;
+    static constexpr int UNASSIGNED_TRAIL_INDEX = -1;
+    static constexpr int DECISION               = -1;
+    static constexpr int NO_VARIABLE            = -1;
+    static constexpr int NO_CONSTRAINT          = -1;
+    static constexpr int NO_CONFLICT            = -1;
+    static constexpr int NO_PHASE               = -1;
+    static constexpr int NO_VALUE               = -1;
 };
 }  // namespace printemps::solver::cdcl::core
 #endif

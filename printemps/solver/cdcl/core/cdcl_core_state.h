@@ -22,6 +22,7 @@ struct CDCLCoreState {
 
     std::vector<int>        trail;
     std::vector<int>        trail_level_offsets;
+    std::vector<int>        trail_indices;
     int                     propagation_queue_head;
     CDCLConstraintReference conflict_constraint_index;
     CDCLConstraintReference last_conflict_constraint;
@@ -71,11 +72,14 @@ struct CDCLCoreState {
 
         this->trail.clear();
         this->trail_level_offsets.clear();
-        this->propagation_queue_head              = 0;
-        this->conflict_constraint_index           = {CDCLConstraintType::NONE,
-                                                     CDCLCoreConstant::NO_CONFLICT};
-        this->last_conflict_constraint            = {CDCLConstraintType::NONE,
-                                                     CDCLCoreConstant::NO_CONFLICT};
+        this->trail_indices.clear();
+        this->propagation_queue_head = 0;
+
+        this->conflict_constraint_index = {CDCLConstraintType::NONE,
+                                           CDCLCoreConstant::NO_CONFLICT};
+        this->last_conflict_constraint  = {CDCLConstraintType::NONE,
+                                           CDCLCoreConstant::NO_CONFLICT};
+
         this->repeated_conflict_constraints_count = 0;
 
         this->activities.clear();

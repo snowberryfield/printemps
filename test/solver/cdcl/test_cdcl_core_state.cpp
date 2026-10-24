@@ -33,6 +33,7 @@ TEST_F(TestCDCLCoreState, initialize) {
 
     EXPECT_TRUE(state.trail.empty());
     EXPECT_TRUE(state.trail_level_offsets.empty());
+    EXPECT_TRUE(state.trail_indices.empty());
     EXPECT_EQ(state.propagation_queue_head, 0);
     EXPECT_EQ(state.conflict_constraint_index.index,
               CDCLCoreConstant::NO_CONSTRAINT);

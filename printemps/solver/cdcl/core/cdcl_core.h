@@ -84,6 +84,10 @@ class CDCLCore {
 
     /*************************************************************************/
     inline void backjump(const int a_BACKJUMP_LEVEL) {
+        if (a_BACKJUMP_LEVEL >= m_state_manager.current_decision_level()) {
+            return;
+        }
+
         const int BACKTRACK_INDEX =
             (a_BACKJUMP_LEVEL < m_state_manager.trail_level_offsets_size())
                 ? m_state_manager.trail_level_offset_at(a_BACKJUMP_LEVEL)
@@ -142,7 +146,8 @@ class CDCLCore {
 
         CDCLConstraintReference current_constraint =
             m_state_manager.conflict_constraint_index();
-        int forced_variable_index = CDCLCoreConstant::NO_VARIABLE;
+        int forced_variable_index     = CDCLCoreConstant::NO_VARIABLE;
+        int current_pivot_trail_index = static_cast<int>(TRAIL.size());
 
         int trail_index = static_cast<int>(TRAIL.size()) - 1;
         int unique_implication_point_variable_index =
@@ -157,6 +162,8 @@ class CDCLCore {
             for (int variable_index : POSITIVE_VARIABLE_INDICES) {
                 const auto& VARIABLE = MODEL.variable(variable_index);
                 if (variable_index != forced_variable_index &&
+                    m_state_manager.trail_index_of(variable_index) <
+                        current_pivot_trail_index &&
                     VARIABLE.value == 0) {
                     if (!m_state_manager.is_seen(variable_index, CONFLICT_ID)) {
                         m_state_manager.mark_seen(variable_index, CONFLICT_ID);
@@ -174,6 +181,8 @@ class CDCLCore {
             for (int variable_index : NEGATIVE_VARIABLE_INDICES) {
                 const auto& VARIABLE = MODEL.variable(variable_index);
                 if (variable_index != forced_variable_index &&
+                    m_state_manager.trail_index_of(variable_index) <
+                        current_pivot_trail_index &&
                     VARIABLE.value == 1) {
                     if (!m_state_manager.is_seen(variable_index, CONFLICT_ID)) {
                         m_state_manager.mark_seen(variable_index, CONFLICT_ID);
@@ -212,7 +221,8 @@ class CDCLCore {
 
             current_constraint =
                 MODEL.variable(PIVOT_VARIABLE_INDEX).reason_constraint;
-            forced_variable_index = PIVOT_VARIABLE_INDEX;
+            forced_variable_index     = PIVOT_VARIABLE_INDEX;
+            current_pivot_trail_index = trail_index;
 
             if (current_constraint.type == CDCLConstraintType::NONE) {
                 unique_implication_point_variable_index = PIVOT_VARIABLE_INDEX;
@@ -279,7 +289,11 @@ class CDCLCore {
                         const auto& ANTECEDENT_VARIABLE_REF =
                             MODEL.variable(ANTECEDENT_VARIABLE);
                         if (ANTECEDENT_VARIABLE_REF.value != 0 ||
-                            ANTECEDENT_VARIABLE_REF.decision_level == 0) {
+                            ANTECEDENT_VARIABLE_REF.decision_level == 0 ||
+                            m_state_manager.trail_index_of(
+                                ANTECEDENT_VARIABLE) >=
+                                m_state_manager.trail_index_of(
+                                    CURRENT_VARIABLE)) {
                             continue;
                         }
                         if (m_state_manager.is_seen(ANTECEDENT_VARIABLE,
@@ -311,7 +325,11 @@ class CDCLCore {
                         const auto& ANTECEDENT_VARIABLE_REF =
                             MODEL.variable(ANTECEDENT_VARIABLE);
                         if (ANTECEDENT_VARIABLE_REF.value != 1 ||
-                            ANTECEDENT_VARIABLE_REF.decision_level == 0) {
+                            ANTECEDENT_VARIABLE_REF.decision_level == 0 ||
+                            m_state_manager.trail_index_of(
+                                ANTECEDENT_VARIABLE) >=
+                                m_state_manager.trail_index_of(
+                                    CURRENT_VARIABLE)) {
                             continue;
                         }
                         if (m_state_manager.is_seen(ANTECEDENT_VARIABLE,

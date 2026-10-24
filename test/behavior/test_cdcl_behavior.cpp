@@ -544,6 +544,53 @@ TEST_F(TestCDCLBehavior, variable_activity_feedback) {
     }
 }
 
+/*****************************************************************************/
+TEST_F(TestCDCLBehavior, uip_pseudo_boolean_reason_and_level_zero_restart) {
+    /**
+     * Regression test for:
+     * 1. 1-UIP resolution when a Pseudo-Boolean reason constraint contains a
+     *    literal falsified *after* the pivot variable on the trail.
+     * 2. Preserving level-0 UIP propagation queues when BACKJUMP_LEVEL == 0
+     *    coincides with a restart (initial_conflict_limit = 1).
+     */
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 6, 0, 1);
+
+    // If x(5) = 0 -> x(0) = 0 (c1)
+    // x(0) = 0 in PB constraint 3*x(0) + 3*x(1) + x(2) + x(3) >= 4 (c2)
+    // forces x(1) = 1 while x(2) and x(3) are still unassigned.
+    // Then x(1) = 1 forces x(2) = 0 (c3) and x(0) = 0 forces x(4) = 0 (c4),
+    // which falsifies x(2) in c2 *after* x(1) on the trail and causes a
+    // conflict on c5. Resolving x(1) via c2 while x(0) is still on the active
+    // path exercises the trail-index filter on x(2).
+    model.create_constraint("c1", x(0) - x(5) <= 0);
+    model.create_constraint("c2", 3 * x(0) + 3 * x(1) + x(2) + x(3) >= 4);
+    model.create_constraint("c3", x(1) + x(2) <= 1);
+    model.create_constraint("c4", x(0) - x(4) >= 0);
+    model.create_constraint("c5", x(2) + x(4) >= 1);
+    // Once x(0) = 1 is learned at level 0, c6 forces x(3) = 1 at level 0.
+    model.create_constraint("c6", x(3) - x(0) >= 0);
+
+    option::Option option;
+    option.preprocess.is_enabled_presolve         = false;
+    option.pdlp.is_enabled                        = false;
+    option.lagrange_dual.is_enabled               = false;
+    option.local_search.is_enabled                = false;
+    option.tabu_search.iteration_max              = 0;
+    option.cdcl.is_enabled                        = true;
+    option.cdcl.is_enabled_restart                = true;
+    option.cdcl.initial_conflict_limit            = 1;
+    option.cdcl.is_enabled_clause_minimization    = true;
+    option.output.verbose                         = option::verbose::Off;
+
+    solver::Solver<int, double> solver(&model, option);
+    auto                        result = solver.solve();
+
+    EXPECT_TRUE(result.solution.is_feasible());
+    EXPECT_EQ(solver.cdcl_controller().result().core.termination_status,
+              CDCLCoreTerminationStatus::FEASIBLE);
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

@@ -102,6 +102,8 @@ class CDCLCoreStateManager {
             m_option.cdcl.restart_adaptive_window);
 
         m_state.seen_marker.assign(NUMBER_OF_VARIABLES, 0);
+        m_state.trail_indices.assign(
+            NUMBER_OF_VARIABLES, CDCLCoreConstant::UNASSIGNED_TRAIL_INDEX);
         m_state.seen_conflict_id = 0;
         m_state.seen_level_marker.assign(NUMBER_OF_VARIABLES + 1, 0);
         m_state.seen_level_id = 0;
@@ -150,6 +152,8 @@ class CDCLCoreStateManager {
 
     /*************************************************************************/
     inline void push_trail(const int a_VARIABLE_INDEX) {
+        m_state.trail_indices[a_VARIABLE_INDEX] =
+            static_cast<int>(m_state.trail.size());
         m_state.trail.push_back(a_VARIABLE_INDEX);
     }
 
@@ -176,6 +180,11 @@ class CDCLCoreStateManager {
     /*************************************************************************/
     inline const std::vector<int>& trail(void) const noexcept {
         return m_state.trail;
+    }
+
+    /*************************************************************************/
+    inline int trail_index_of(const int a_VARIABLE_INDEX) const noexcept {
+        return m_state.trail_indices[a_VARIABLE_INDEX];
     }
 
     /*************************************************************************/
@@ -317,6 +326,8 @@ class CDCLCoreStateManager {
         } else if (VALUE == 0) {
             m_state.number_of_assigned_zeros--;
         }
+        m_state.trail_indices[a_VARIABLE_INDEX] =
+            CDCLCoreConstant::UNASSIGNED_TRAIL_INDEX;
         // Re-insert into heap so this variable can be branched on again.
         m_heap.push(a_VARIABLE_INDEX, m_state.activities);
     }
