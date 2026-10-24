@@ -24,7 +24,8 @@ class MatrixModelHandler {
         m_constraint_index_map;
 
     /*************************************************************************/
-    inline void setup_variable_index_map(void) {
+    inline void setup_variable_index_map(
+        const bool a_RELAX_PURE_SLACKS = false) {
         /**
          * Maps all active non-fixed variables to a flat index space [0, N-1].
          */
@@ -41,6 +42,9 @@ class MatrixModelHandler {
         for (auto &&variable_ptr :
              REFERENCE.variable_type.integer_variable_ptrs) {
             if (!variable_ptr->is_fixed()) {
+                if (a_RELAX_PURE_SLACKS && variable_ptr->is_pure_slack()) {
+                    continue;
+                }
                 m_variable_index_map.insert(variable_ptr, variable_index++);
             }
         }
@@ -133,7 +137,8 @@ class MatrixModelHandler {
     }
 
     /*************************************************************************/
-    inline double compute_objective_offset(void) const {
+    inline double compute_objective_offset(
+        const bool a_RELAX_PURE_SLACKS = false) const {
         /**
          * Computes the objective constant offset resulting from variables
          * that are fixed to specific values.
@@ -144,6 +149,13 @@ class MatrixModelHandler {
              REFERENCE.variable.fixed_variable_ptrs) {
             objective_offset +=
                 variable_ptr->value() * variable_ptr->objective_sensitivity();
+        }
+        if (a_RELAX_PURE_SLACKS) {
+            for (const auto &pure_slack : m_model_ptr->pure_slack_variables()) {
+                objective_offset +=
+                    pure_slack.safe_value *
+                    pure_slack.variable_ptr->objective_sensitivity();
+            }
         }
         return objective_offset;
     }
@@ -188,7 +200,8 @@ class MatrixModelHandler {
 
     /*************************************************************************/
     inline void extract_dual_objective_coefficients(
-        utility::sparse::Vector *a_dual_objective_coefficients_ptr) const {
+        utility::sparse::Vector *a_dual_objective_coefficients_ptr,
+        const bool               a_RELAX_PURE_SLACKS = false) const {
         /**
          * Calculates objective coefficients for the dual problem.
          * Due to the coefficient sign flipping of Less (<=) constraints in
@@ -206,6 +219,11 @@ class MatrixModelHandler {
                 if (sensitivity.first->is_fixed()) {
                     dual_objective_coefficient +=
                         sensitivity.first->value() * sensitivity.second;
+                } else if (a_RELAX_PURE_SLACKS &&
+                           sensitivity.first->is_pure_slack()) {
+                    dual_objective_coefficient +=
+                        sensitivity.first->pure_slack_safe_value() *
+                        sensitivity.second;
                 }
             }
 
@@ -252,7 +270,8 @@ class MatrixModelHandler {
     inline void extract_constraint_coefficients(
         std::vector<int>          *a_row_indices_ptr,
         std::vector<int>          *a_column_indices_ptr,
-        std::vector<T_Expression> *a_values_ptr) const {
+        std::vector<T_Expression> *a_values_ptr,
+        const bool                 a_RELAX_PURE_SLACKS = false) const {
         /**
          * Extracts constraint coefficients.
          * For Less (<=) constraints, coefficients are multiplied by -1 to
@@ -270,6 +289,9 @@ class MatrixModelHandler {
 
             for (const auto &sensitivity : EXPRESSION.sensitivities()) {
                 if (sensitivity.first->is_fixed()) {
+                    continue;
+                }
+                if (a_RELAX_PURE_SLACKS && sensitivity.first->is_pure_slack()) {
                     continue;
                 }
                 const auto COLUMN_INDEX =
@@ -299,7 +321,8 @@ class MatrixModelHandler {
     /*************************************************************************/
     inline void extract_constraint_bounds(
         utility::sparse::Vector *a_constraint_lower_bounds_ptr,
-        utility::sparse::Vector *a_constraint_upper_bounds_ptr) const {
+        utility::sparse::Vector *a_constraint_upper_bounds_ptr,
+        const bool               a_RELAX_PURE_SLACKS = false) const {
         /**
          * Sets constraint bounds.
          * Translates constraints from high-level 'Sense' to upper/lower bounds:
@@ -317,6 +340,11 @@ class MatrixModelHandler {
                 if (sensitivity.first->is_fixed()) {
                     constant_value +=
                         sensitivity.first->value() * sensitivity.second;
+                } else if (a_RELAX_PURE_SLACKS &&
+                           sensitivity.first->is_pure_slack()) {
+                    constant_value +=
+                        sensitivity.first->pure_slack_safe_value() *
+                        sensitivity.second;
                 }
             }
 
@@ -363,7 +391,8 @@ class MatrixModelHandler {
     }
 
     /*************************************************************************/
-    inline matrix_model::MatrixModel export_matrix_model(void) {
+    inline matrix_model::MatrixModel export_matrix_model(
+        const bool a_RELAX_PURE_SLACKS = false) {
         /**
          * Builds and exports the flat MatrixModel from m_model_ptr.
          */
@@ -371,7 +400,7 @@ class MatrixModelHandler {
         matrix_model::MatrixModel mm;
 
         // 1. Variable Mapping & General Integer Validation
-        this->setup_variable_index_map();
+        this->setup_variable_index_map(a_RELAX_PURE_SLACKS);
 
         // 2. Constraint Mapping
         this->setup_constraint_index_map();
@@ -388,7 +417,8 @@ class MatrixModelHandler {
         using utility::sparse::Vector;
 
         // 3. Objective Offset
-        mm.objective_offset = this->compute_objective_offset();
+        mm.objective_offset =
+            this->compute_objective_offset(a_RELAX_PURE_SLACKS);
 
         const int MUTABLE_VARIABLES_SIZE   = m_variable_index_map.size();
         const int ENABLED_CONSTRAINTS_SIZE = m_constraint_index_map.size();
@@ -420,7 +450,8 @@ class MatrixModelHandler {
         Vector dual_upper_bounds;
         Vector dual_initial_solution(ENABLED_CONSTRAINTS_SIZE, 0.0);
 
-        this->extract_dual_objective_coefficients(&dual_objective_coefficients);
+        this->extract_dual_objective_coefficients(
+            &dual_objective_coefficients, a_RELAX_PURE_SLACKS);
         this->extract_dual_bounds(less_enabled_constraint_index_range,
                                   greater_enabled_constraint_index_range,
                                   &dual_lower_bounds, &dual_upper_bounds);
@@ -430,7 +461,8 @@ class MatrixModelHandler {
         Vector constraint_upper_bounds(ENABLED_CONSTRAINTS_SIZE, 0.0);
 
         this->extract_constraint_bounds(&constraint_lower_bounds,
-                                        &constraint_upper_bounds);
+                                        &constraint_upper_bounds,
+                                        a_RELAX_PURE_SLACKS);
 
         std::vector<int>          row_indices;
         std::vector<int>          column_indices;
@@ -441,7 +473,7 @@ class MatrixModelHandler {
         values.reserve(NONZERO_RESERVATION);
 
         this->extract_constraint_coefficients(&row_indices, &column_indices,
-                                              &values);
+                                              &values, a_RELAX_PURE_SLACKS);
 
         SparseMatrix constraint_coefficients(
             values, row_indices, column_indices, ENABLED_CONSTRAINTS_SIZE,
