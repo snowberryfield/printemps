@@ -43,6 +43,8 @@ struct CDCLOptionConstant {
     static constexpr double DEFAULT_INITIAL_PHASE_PERTURBATION_RATE = 0.0;
 
     static constexpr bool DEFAULT_IS_ENABLED_EVALUATE_FULL_SOLUTIONS = false;
+    static constexpr bool
+        DEFAULT_IS_ENABLED_PURE_SLACK_VARIABLE_RELAXATION = true;
 };
 
 /*****************************************************************************/
@@ -77,6 +79,7 @@ struct CDCLOption {
     double initial_phase_perturbation_rate;
 
     bool is_enabled_evaluate_full_solutions;
+    bool is_enabled_pure_slack_variable_relaxation;
 
     /*************************************************************************/
     CDCLOption(void) {
@@ -138,6 +141,9 @@ struct CDCLOption {
 
         this->is_enabled_evaluate_full_solutions =
             CDCLOptionConstant::DEFAULT_IS_ENABLED_EVALUATE_FULL_SOLUTIONS;
+        this->is_enabled_pure_slack_variable_relaxation =
+            CDCLOptionConstant::
+                DEFAULT_IS_ENABLED_PURE_SLACK_VARIABLE_RELAXATION;
     }
 
     /*************************************************************************/
@@ -268,6 +274,11 @@ struct CDCLOption {
             " -- cdcl.is_enabled_evaluate_full_solutions: " +  //
             utility::to_true_or_false(                         //
                 this->is_enabled_evaluate_full_solutions));
+
+        utility::print(                                             //
+            " -- cdcl.is_enabled_pure_slack_variable_relaxation: " +  //
+            utility::to_true_or_false(                              //
+                this->is_enabled_pure_slack_variable_relaxation));
     }
 
     /**************************************************************************/
@@ -322,6 +333,8 @@ struct CDCLOption {
 
         read_json(&this->is_enabled_evaluate_full_solutions,
                   "is_enabled_evaluate_full_solutions", a_OBJECT);
+        read_json(&this->is_enabled_pure_slack_variable_relaxation,
+                  "is_enabled_pure_slack_variable_relaxation", a_OBJECT);
     }
 
     /**************************************************************************/
@@ -376,6 +389,8 @@ struct CDCLOption {
 
         obj.emplace_back("is_enabled_evaluate_full_solutions",
                          this->is_enabled_evaluate_full_solutions);
+        obj.emplace_back("is_enabled_pure_slack_variable_relaxation",
+                         this->is_enabled_pure_slack_variable_relaxation);
 
         return obj;
     }

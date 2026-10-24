@@ -66,7 +66,12 @@ class CDCLController
     /*************************************************************************/
     inline bool satisfy_not_applicable_skip_condition(
         const bool a_IS_ENABLED_PRINT) {
-        if (!this->m_model_ptr->is_all_binary_variables()) {
+        const bool CAN_RUN_CDCL =
+            this->m_model_ptr->is_all_binary_variables() ||
+            (this->m_option.cdcl.is_enabled_pure_slack_variable_relaxation &&
+             this->m_model_ptr->is_all_binary_or_pure_slack_variables());
+
+        if (!CAN_RUN_CDCL) {
             utility::print_info(
                 "CDCL was skipped because it is not applicable (problem must "
                 "be 0-1 integer programming).",
@@ -255,11 +260,26 @@ class CDCLController
             return;
         }
 
+        const bool RELAX_SLACKS =
+            this->m_option.cdcl.is_enabled_pure_slack_variable_relaxation &&
+            !this->m_model_ptr->pure_slack_variables().empty();
+
+        if (RELAX_SLACKS &&
+            this->m_option.output.verbose >= option::verbose::Outer) {
+            utility::print_message(
+                "Pure slack variables relaxed into matrix bounds (" +
+                    std::to_string(
+                        this->m_model_ptr->pure_slack_variables().size()) +
+                    " variables).",
+                true);
+        }
+
         /**
          * Prepare an option object for CDCL.
          */
         auto matrix_model =
-            this->m_model_ptr->matrix_model_handler().export_matrix_model();
+            this->m_model_ptr->matrix_model_handler().export_matrix_model(
+                RELAX_SLACKS);
         core::CDCLStaticModel static_model(&matrix_model);
         option::Option base_option   = this->m_option;
         base_option.cdcl.time_offset = TOTAL_ELAPSED_TIME;
@@ -407,9 +427,16 @@ class CDCLController
 
             this->m_model_ptr->updater()
                 .update_dependent_variables_and_disabled_constraints();
+
+            if (RELAX_SLACKS) {
+                this->m_model_ptr->pure_slack_variable_extractor().tighten(
+                    this->m_option.output.verbose >= option::verbose::Outer);
+            }
+
             this->m_model_ptr->updater().update();
 
             const auto SCORE = this->m_model_ptr->evaluator().evaluate({});
+
             this->m_global_state_ptr->incumbent_holder.try_update_incumbent(
                 this->m_model_ptr, SCORE);
 
@@ -444,12 +471,12 @@ class CDCLController
         /**
          * Print the search summary.
          */
-        utility::print_message(
+        utility::print_info(
             "CDCL finished (Reason: " +
                 core::CDCLCoreTerminationStatusInverseMap.at(
                     cdcl_result.termination_status) +
                 ").",
-            this->m_option.output.verbose >= option::verbose::Outer);
+            true);
 
         if (NUMBER_OF_THREADS > 1) {
             const bool IS_ENABLED_PRINT =
