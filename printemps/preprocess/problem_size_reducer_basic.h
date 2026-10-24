@@ -222,50 +222,37 @@ class ProblemSizeReducerBasic {
             return ProblemSizeReducerResult(0, 0, 0);
         }
 
-        std::vector<model_component::Constraint<T_Variable, T_Expression> *>
-            related_constraint_ptrs_positive_less;
-        std::vector<model_component::Constraint<T_Variable, T_Expression> *>
-            related_constraint_ptrs_not_positive_less;
-        std::vector<model_component::Constraint<T_Variable, T_Expression> *>
-            related_constraint_ptrs_positive_greater;
-        std::vector<model_component::Constraint<T_Variable, T_Expression> *>
-            related_constraint_ptrs_not_positive_greater;
-        std::vector<model_component::Constraint<T_Variable, T_Expression> *>
-            related_constraint_ptrs_equal;
+        bool has_positive_less        = false;
+        bool has_not_positive_less    = false;
+        bool has_positive_greater     = false;
+        bool has_not_positive_greater = false;
 
-        for (auto &&constraint_ptr :
-             a_variable_ptr->related_constraint_ptrs()) {
+        for (const auto &sensitivity :
+             a_variable_ptr->constraint_sensitivities()) {
+            auto *constraint_ptr = sensitivity.first;
             if (!constraint_ptr->is_enabled()) {
                 continue;
             }
 
-            const auto SENSITIVITY =
-                constraint_ptr->expression().sensitivities()[a_variable_ptr];
             const auto SENSE = constraint_ptr->sense();
+            if (SENSE == model_component::ConstraintSense::Equal) {
+                return ProblemSizeReducerResult(0, 0, 0);
+            }
 
+            const auto SENSITIVITY = sensitivity.second;
             if (SENSE == model_component::ConstraintSense::Less) {
                 if (SENSITIVITY > 0) {
-                    related_constraint_ptrs_positive_less.push_back(
-                        constraint_ptr);
+                    has_positive_less = true;
                 } else {
-                    related_constraint_ptrs_not_positive_less.push_back(
-                        constraint_ptr);
+                    has_not_positive_less = true;
                 }
             } else if (SENSE == model_component::ConstraintSense::Greater) {
                 if (SENSITIVITY > 0) {
-                    related_constraint_ptrs_positive_greater.push_back(
-                        constraint_ptr);
+                    has_positive_greater = true;
                 } else {
-                    related_constraint_ptrs_not_positive_greater.push_back(
-                        constraint_ptr);
+                    has_not_positive_greater = true;
                 }
-            } else {
-                related_constraint_ptrs_equal.push_back(constraint_ptr);
             }
-        }
-
-        if (!related_constraint_ptrs_equal.empty()) {
-            return ProblemSizeReducerResult(0, 0, 0);
         }
 
         const auto OBJECTIVE_SENSITIVITY =
@@ -274,8 +261,7 @@ class ProblemSizeReducerBasic {
         if ((OBJECTIVE_SENSITIVITY > 0 && a_IS_MINIMIZATION) ||
             (OBJECTIVE_SENSITIVITY < 0 && !a_IS_MINIMIZATION) ||
             std::fabs(OBJECTIVE_SENSITIVITY) < constant::EPSILON_10) {
-            if (related_constraint_ptrs_not_positive_less.empty() &&
-                related_constraint_ptrs_positive_greater.empty()) {
+            if (!has_not_positive_less && !has_positive_greater) {
                 utility::print_message(
                     "The value of the variable " + a_variable_ptr->name() +
                         " was fixed at " + std::to_string(0) +
@@ -290,8 +276,7 @@ class ProblemSizeReducerBasic {
         if ((OBJECTIVE_SENSITIVITY > 0 && !a_IS_MINIMIZATION) ||
             (OBJECTIVE_SENSITIVITY < 0 && a_IS_MINIMIZATION) ||
             std::fabs(OBJECTIVE_SENSITIVITY) < constant::EPSILON_10) {
-            if (related_constraint_ptrs_positive_less.empty() &&
-                related_constraint_ptrs_not_positive_greater.empty()) {
+            if (!has_positive_less && !has_not_positive_greater) {
                 a_variable_ptr->fix_by(1);
                 utility::print_message(
                     "The value of the variable " + a_variable_ptr->name() +
