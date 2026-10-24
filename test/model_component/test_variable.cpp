@@ -593,24 +593,20 @@ TEST_F(TestVariable, register_constraint_sensitivity) {
     EXPECT_EQ(2, static_cast<int>(variable.constraint_sensitivities().size()));
     EXPECT_EQ(20, variable.constraint_sensitivities().back().second);
 
-    variable.sort_constraint_sensitivities();
-    EXPECT_EQ("aa", variable.constraint_sensitivities()[0].first->name());
-    EXPECT_EQ("bb", variable.constraint_sensitivities()[1].first->name());
-
     variable.setup_related_constraint_ptrs();
     EXPECT_EQ(2, static_cast<int>(variable.related_constraint_ptrs().size()));
-    EXPECT_EQ(&constraint_1, variable.related_constraint_ptrs()[0]);
-    EXPECT_EQ(&constraint_0, variable.related_constraint_ptrs()[1]);
+    EXPECT_EQ(&constraint_0, variable.related_constraint_ptrs()[0]);
+    EXPECT_EQ(&constraint_1, variable.related_constraint_ptrs()[1]);
 
     variable.setup_constraint_sensitivities_compact();
     EXPECT_EQ(2, static_cast<int>(
                      variable.constraint_sensitivities_compact().size()));
-    EXPECT_EQ(constraint_1.compact_ptr(),
-              variable.constraint_sensitivities_compact()[0].first);
-    EXPECT_EQ(20, variable.constraint_sensitivities_compact()[0].second);
     EXPECT_EQ(constraint_0.compact_ptr(),
+              variable.constraint_sensitivities_compact()[0].first);
+    EXPECT_EQ(10, variable.constraint_sensitivities_compact()[0].second);
+    EXPECT_EQ(constraint_1.compact_ptr(),
               variable.constraint_sensitivities_compact()[1].first);
-    EXPECT_EQ(10, variable.constraint_sensitivities_compact()[1].second);
+    EXPECT_EQ(20, variable.constraint_sensitivities_compact()[1].second);
 
     variable.reset_constraint_sensitivities();
     EXPECT_TRUE(variable.constraint_sensitivities().empty());
@@ -619,11 +615,6 @@ TEST_F(TestVariable, register_constraint_sensitivity) {
 /*****************************************************************************/
 TEST_F(TestVariable, reset_constraint_sensitivities) {
     /// This test is covered by register_constraint_sensitivity().
-}
-
-/*****************************************************************************/
-TEST_F(TestVariable, sort_constraint_sensitivities) {
-    /// This test is covered by register_related_constraint_ptr().
 }
 
 /*****************************************************************************/

@@ -532,15 +532,6 @@ class Variable : public multi_array::AbstractMultiArrayElement {
         m_extension->constraint_sensitivities.clear();
     }
 
-    /*************************************************************************/
-    inline void sort_constraint_sensitivities(void) {
-        std::stable_sort(m_extension->constraint_sensitivities.begin(),
-                         m_extension->constraint_sensitivities.end(),
-                         [](const auto &a_FIRST, const auto &a_SECOND) {
-                             return a_FIRST.first->name() <
-                                    a_SECOND.first->name();
-                         });
-    }
 
     /*************************************************************************/
     inline const std::vector<

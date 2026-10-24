@@ -494,18 +494,28 @@ class Builder {
                 variable.reset_constraint_sensitivities();
             }
         }
+        std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+            constraint_ptrs;
+        int number_of_constraints = 0;
+        for (auto &&proxy : model.constraint_proxies()) {
+            number_of_constraints += proxy.number_of_elements();
+        }
+        constraint_ptrs.reserve(number_of_constraints);
         for (auto &&proxy : model.constraint_proxies()) {
             for (auto &&constraint : proxy.flat_indexed_constraints()) {
-                for (auto &&sensitivity :
-                     constraint.expression().sensitivities()) {
-                    sensitivity.first->register_constraint_sensitivity(
-                        &constraint, sensitivity.second);
-                }
+                constraint_ptrs.push_back(&constraint);
             }
         }
-        for (auto &&proxy : model.variable_proxies()) {
-            for (auto &&variable : proxy.flat_indexed_variables()) {
-                variable.sort_constraint_sensitivities();
+        std::stable_sort(constraint_ptrs.begin(), constraint_ptrs.end(),
+                         [](const auto &a_FIRST, const auto &a_SECOND) {
+                             return a_FIRST->name() < a_SECOND->name();
+                         });
+
+        for (auto &&constraint_ptr : constraint_ptrs) {
+            for (auto &&sensitivity :
+                 constraint_ptr->expression().sensitivities()) {
+                sensitivity.first->register_constraint_sensitivity(
+                    constraint_ptr, sensitivity.second);
             }
         }
     }
