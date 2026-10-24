@@ -810,13 +810,9 @@ class CDCLCore {
 
         std::string raw_name = "";
         if (a_REFERENCE.type != CDCLConstraintType::LEARNED &&
-            m_static_model_ptr != nullptr &&
-            m_static_model_ptr->instance_ptr() != nullptr &&
-            m_static_model_ptr->instance_ptr()
-                ->constraint_index_map.contains_second(a_REFERENCE.index)) {
+            m_static_model_ptr != nullptr) {
             const auto* constraint_ptr =
-                m_static_model_ptr->instance_ptr()
-                    ->constraint_index_map.reverse_at(a_REFERENCE.index);
+                m_static_model_ptr->original_constraint_ptr(a_REFERENCE);
             if (constraint_ptr != nullptr && !constraint_ptr->name().empty()) {
                 raw_name = constraint_ptr->name();
             }

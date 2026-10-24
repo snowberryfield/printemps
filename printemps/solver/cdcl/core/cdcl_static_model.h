@@ -41,13 +41,23 @@ class CDCLStaticModel {
     std::vector<int8_t>           m_initial_phases;
 
     /*************************************************************************/
-    inline void build_constraint(const std::vector<int>&    a_VARIABLE_INDICES,
-                                 const std::vector<double>& a_COEFFICIENTS,
-                                 const double               a_RHS) {
+    inline void build_constraint(
+        const std::vector<int>&    a_VARIABLE_INDICES,
+        const std::vector<double>& a_COEFFICIENTS,
+        const double               a_RHS,
+        const model_component::Constraint<int, double>*
+            a_ORIGINAL_CONSTRAINT_PTR = nullptr) {
         const int NUMBER_OF_NON_ZERO_ELEMENTS =
             static_cast<int>(a_VARIABLE_INDICES.size());
 
         if (NUMBER_OF_NON_ZERO_ELEMENTS == 0) {
+            if (a_RHS > constant::EPSILON_10) {
+                const int INDEX =
+                    static_cast<int>(m_cardinality_constraints.size());
+                m_cardinality_constraints.emplace_back(
+                    INDEX, 1, std::vector<int>{}, std::vector<int>{},
+                    a_ORIGINAL_CONSTRAINT_PTR);
+            }
             return;
         }
 
@@ -77,12 +87,18 @@ class CDCLStaticModel {
             }
             int64_t rhs = static_cast<int64_t>(std::round(a_RHS));
             rhs += static_cast<int64_t>(negative_variable_indices.size());
+            if (rhs <= 0) {
+                return;
+            }
+            const int CLAMPED_RHS = static_cast<int>(
+                std::min<int64_t>(rhs, std::numeric_limits<int>::max()));
 
             const int INDEX =
                 static_cast<int>(m_cardinality_constraints.size());
             m_cardinality_constraints.emplace_back(
-                INDEX, rhs, std::move(positive_variable_indices),
-                std::move(negative_variable_indices));
+                INDEX, CLAMPED_RHS, std::move(positive_variable_indices),
+                std::move(negative_variable_indices),
+                a_ORIGINAL_CONSTRAINT_PTR);
             return;
         }
 
@@ -167,12 +183,18 @@ class CDCLStaticModel {
 
             int64_t rhs = integer_rhs;
             rhs += static_cast<int64_t>(negative_variable_indices.size());
+            if (rhs <= 0) {
+                return;
+            }
+            const int CLAMPED_RHS = static_cast<int>(
+                std::min<int64_t>(rhs, std::numeric_limits<int>::max()));
 
             const int INDEX =
                 static_cast<int>(m_cardinality_constraints.size());
             m_cardinality_constraints.emplace_back(
-                INDEX, rhs, std::move(positive_variable_indices),
-                std::move(negative_variable_indices));
+                INDEX, CLAMPED_RHS, std::move(positive_variable_indices),
+                std::move(negative_variable_indices),
+                a_ORIGINAL_CONSTRAINT_PTR);
         } else {
             std::vector<std::pair<int, int64_t>> positive_terms;
             std::vector<std::pair<int, int64_t>> negative_terms;
@@ -199,11 +221,15 @@ class CDCLStaticModel {
                 }
             }
 
+            if (rhs <= 0) {
+                return;
+            }
+
             const int INDEX =
                 static_cast<int>(m_pseudo_boolean_constraints.size());
             m_pseudo_boolean_constraints.emplace_back(
                 INDEX, rhs, total_positive_coefficient, positive_terms,
-                negative_terms);
+                negative_terms, a_ORIGINAL_CONSTRAINT_PTR);
         }
     }
 
@@ -321,9 +347,15 @@ class CDCLStaticModel {
                 std::isfinite(UPPER_BOUND) &&
                 (UPPER_BOUND < constant::LARGE_VALUE_50);
 
+            const model_component::Constraint<int, double>*
+                ORIGINAL_CONSTRAINT_PTR =
+                    m_instance_ptr->constraint_index_map.contains_second(i)
+                        ? m_instance_ptr->constraint_index_map.reverse_at(i)
+                        : nullptr;
+
             if (HAS_LOWER_BOUND) {
                 this->build_constraint(variable_indices, raw_coefficients,
-                                       LOWER_BOUND);
+                                       LOWER_BOUND, ORIGINAL_CONSTRAINT_PTR);
             }
 
             if (HAS_UPPER_BOUND) {
@@ -333,7 +365,7 @@ class CDCLStaticModel {
                     negative_coefficients[j] = -raw_coefficients[j];
                 }
                 this->build_constraint(variable_indices, negative_coefficients,
-                                       -UPPER_BOUND);
+                                       -UPPER_BOUND, ORIGINAL_CONSTRAINT_PTR);
             }
         }
 
@@ -622,6 +654,28 @@ class CDCLStaticModel {
     /*************************************************************************/
     inline matrix_model::MatrixModel* instance_ptr(void) const noexcept {
         return m_instance_ptr;
+    }
+
+    /*************************************************************************/
+    inline const model_component::Constraint<int, double>*
+    original_constraint_ptr(
+        const CDCLConstraintReference& a_REFERENCE) const noexcept {
+        if (a_REFERENCE.type == CDCLConstraintType::CARDINALITY) {
+            if (a_REFERENCE.index >= 0 &&
+                a_REFERENCE.index <
+                    static_cast<int>(m_cardinality_constraints.size())) {
+                return m_cardinality_constraints[a_REFERENCE.index]
+                    .original_constraint_ptr;
+            }
+        } else if (a_REFERENCE.type == CDCLConstraintType::PSEUDO_BOOLEAN) {
+            if (a_REFERENCE.index >= 0 &&
+                a_REFERENCE.index <
+                    static_cast<int>(m_pseudo_boolean_constraints.size())) {
+                return m_pseudo_boolean_constraints[a_REFERENCE.index]
+                    .original_constraint_ptr;
+            }
+        }
+        return nullptr;
     }
 };
 

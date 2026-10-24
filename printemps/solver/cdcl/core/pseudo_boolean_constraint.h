@@ -10,6 +10,7 @@ namespace printemps::solver::cdcl::core {
 /*****************************************************************************/
 struct PseudoBooleanConstraint {
     int     index;
+    const model_component::Constraint<int, double>* original_constraint_ptr;
     int64_t rhs;
     int64_t unassigned_max_contribution;
 
@@ -29,14 +30,18 @@ struct PseudoBooleanConstraint {
         const int a_INDEX, const int64_t a_RHS,
         const int64_t a_UNASSIGNED_MAX_CONTRIBUTION,
         const std::vector<std::pair<int, int64_t>>& a_POSITIVE_TERMS,
-        const std::vector<std::pair<int, int64_t>>& a_NEGATIVE_TERMS) {
+        const std::vector<std::pair<int, int64_t>>& a_NEGATIVE_TERMS,
+        const model_component::Constraint<int, double>*
+            a_ORIGINAL_CONSTRAINT_PTR = nullptr) {
         this->setup(a_INDEX, a_RHS, a_UNASSIGNED_MAX_CONTRIBUTION,
-                    a_POSITIVE_TERMS, a_NEGATIVE_TERMS);
+                    a_POSITIVE_TERMS, a_NEGATIVE_TERMS,
+                    a_ORIGINAL_CONSTRAINT_PTR);
     }
 
     /*************************************************************************/
     inline void initialize(void) {
         this->index                       = CDCLCoreConstant::NO_CONSTRAINT;
+        this->original_constraint_ptr     = nullptr;
         this->rhs                         = 0;
         this->unassigned_max_contribution = 0;
         this->positive_terms.clear();
@@ -50,9 +55,12 @@ struct PseudoBooleanConstraint {
         const int a_INDEX, const int64_t a_RHS,
         const int64_t a_UNASSIGNED_MAX_CONTRIBUTION,
         const std::vector<std::pair<int, int64_t>>& a_POSITIVE_TERMS,
-        const std::vector<std::pair<int, int64_t>>& a_NEGATIVE_TERMS) {
+        const std::vector<std::pair<int, int64_t>>& a_NEGATIVE_TERMS,
+        const model_component::Constraint<int, double>*
+            a_ORIGINAL_CONSTRAINT_PTR = nullptr) {
         this->initialize();
         this->index                       = a_INDEX;
+        this->original_constraint_ptr     = a_ORIGINAL_CONSTRAINT_PTR;
         this->rhs                         = a_RHS;
         this->unassigned_max_contribution = a_UNASSIGNED_MAX_CONTRIBUTION;
         this->positive_terms              = a_POSITIVE_TERMS;

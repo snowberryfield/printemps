@@ -10,6 +10,7 @@ namespace printemps::solver::cdcl::core {
 /*****************************************************************************/
 struct CardinalityConstraint {
     int index;
+    const model_component::Constraint<int, double>* original_constraint_ptr;
     int rhs;
     int literal_block_distance;
 
@@ -24,16 +25,19 @@ struct CardinalityConstraint {
     /*************************************************************************/
     CardinalityConstraint(const int a_INDEX, const int a_RHS,
                           const std::vector<int>& a_POSITIVE_VARIABLE_INDICES,
-                          const std::vector<int>& a_NEGATIVE_VARIABLE_INDICES) {
+                          const std::vector<int>& a_NEGATIVE_VARIABLE_INDICES,
+                          const model_component::Constraint<int, double>*
+                              a_ORIGINAL_CONSTRAINT_PTR = nullptr) {
         this->setup(a_INDEX, a_RHS, a_POSITIVE_VARIABLE_INDICES,
-                    a_NEGATIVE_VARIABLE_INDICES);
+                    a_NEGATIVE_VARIABLE_INDICES, a_ORIGINAL_CONSTRAINT_PTR);
     }
 
     /*************************************************************************/
     inline void initialize(void) {
-        this->index                  = CDCLCoreConstant::NO_CONSTRAINT;
-        this->rhs                    = 0;
-        this->literal_block_distance = 0;
+        this->index                   = CDCLCoreConstant::NO_CONSTRAINT;
+        this->original_constraint_ptr = nullptr;
+        this->rhs                     = 0;
+        this->literal_block_distance  = 0;
 
         this->positive_variable_indices.clear();
         this->negative_variable_indices.clear();
@@ -42,10 +46,13 @@ struct CardinalityConstraint {
     /*************************************************************************/
     inline void setup(const int a_INDEX, const int a_RHS,
                       const std::vector<int>& a_POSITIVE_VARIABLE_INDICES,
-                      const std::vector<int>& a_NEGATIVE_VARIABLE_INDICES) {
+                      const std::vector<int>& a_NEGATIVE_VARIABLE_INDICES,
+                      const model_component::Constraint<int, double>*
+                          a_ORIGINAL_CONSTRAINT_PTR = nullptr) {
         this->initialize();
-        this->index = a_INDEX;
-        this->rhs   = a_RHS;
+        this->index                   = a_INDEX;
+        this->original_constraint_ptr = a_ORIGINAL_CONSTRAINT_PTR;
+        this->rhs                     = a_RHS;
 
         this->positive_variable_indices = a_POSITIVE_VARIABLE_INDICES;
         this->negative_variable_indices = a_NEGATIVE_VARIABLE_INDICES;

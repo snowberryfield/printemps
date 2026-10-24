@@ -25,6 +25,7 @@ class TestPseudoBooleanConstraint : public ::testing::Test {
 TEST_F(TestPseudoBooleanConstraint, initialize) {
     PseudoBooleanConstraint constraint;
     EXPECT_EQ(constraint.index, CDCLCoreConstant::NO_CONSTRAINT);
+    EXPECT_EQ(constraint.original_constraint_ptr, nullptr);
     EXPECT_EQ(constraint.rhs, 0);
     EXPECT_EQ(constraint.unassigned_max_contribution, 0);
     EXPECT_TRUE(constraint.positive_terms.empty());
@@ -41,11 +42,13 @@ TEST_F(TestPseudoBooleanConstraint, constructor) {
     // unassigned_max_contribution = 2 + 3 + 1 = 6
     std::vector<std::pair<int, int64_t>> positive_terms = {{0, 2}, {1, 3}};
     std::vector<std::pair<int, int64_t>> negative_terms = {{2, 1}};
+    model_component::Constraint<int, double> original_constraint;
 
     PseudoBooleanConstraint constraint(10, 4, 6, positive_terms,
-                                       negative_terms);
+                                       negative_terms, &original_constraint);
 
     EXPECT_EQ(constraint.index, 10);
+    EXPECT_EQ(constraint.original_constraint_ptr, &original_constraint);
     EXPECT_EQ(constraint.rhs, 4);
     EXPECT_EQ(constraint.unassigned_max_contribution, 6);
     EXPECT_EQ(constraint.positive_variable_indices.size(), 2u);
