@@ -17,6 +17,10 @@ template <class T_Variable, class T_Expression>
 class CDCLController
     : public AbstractSolverController<T_Variable, T_Expression> {
    private:
+    struct alignas(64) AlignedAtomicInt {
+        std::atomic<int> value{0};
+    };
+
     CDCLControllerResult<T_Variable, T_Expression> m_result;
 
    public:
@@ -177,8 +181,8 @@ class CDCLController
 
         for (int i = 0; i < a_NUMBER_OF_THREADS; i++) {
             portfolio[i].output.verbose = (a_NUMBER_OF_THREADS == 1)
-                                               ? a_BASE_OPTION.output.verbose
-                                               : option::verbose::Off;
+                                              ? a_BASE_OPTION.output.verbose
+                                              : option::verbose::Off;
             portfolio[i].cdcl.seed      = a_BASE_OPTION.cdcl.seed + i;
 
             // Disable random perturbations (differentiate portfolio purely by
@@ -197,6 +201,61 @@ class CDCLController
             }
         }
         return portfolio;
+    }
+
+    /*************************************************************************/
+    inline void monitor_search_progress(
+        const std::atomic<bool>& a_IS_MONITORING,
+        const std::vector<AlignedAtomicInt>&
+                  a_THREAD_HISTORICAL_MAX_NUMBER_OF_ASSIGNED_VARIABLES,
+        const int a_TOTAL_VARIABLES, const int a_NUMBER_OF_THREADS) const {
+        utility::TimeKeeper time_keeper;
+        time_keeper.set_start_time();
+
+        int last_sec                                           = 0;
+        int global_historical_max_number_of_assigned_variables = 0;
+        int best_thread_id                                     = 0;
+
+        while (a_IS_MONITORING.load(std::memory_order_relaxed)) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            if (!a_IS_MONITORING.load(std::memory_order_relaxed)) {
+                break;
+            }
+
+            const double ELAPSED_TIME = time_keeper.clock();
+            const int    CURRENT_SEC  = static_cast<int>(ELAPSED_TIME);
+            if (CURRENT_SEC > last_sec) {
+                last_sec = CURRENT_SEC;
+
+                for (int t = 0; t < a_NUMBER_OF_THREADS; t++) {
+                    const int NUMBER_OF_ASSIGNED_VARIABLES =
+                        a_THREAD_HISTORICAL_MAX_NUMBER_OF_ASSIGNED_VARIABLES[t]
+                            .value.load(std::memory_order_relaxed);
+                    if (NUMBER_OF_ASSIGNED_VARIABLES >
+                        global_historical_max_number_of_assigned_variables) {
+                        global_historical_max_number_of_assigned_variables =
+                            NUMBER_OF_ASSIGNED_VARIABLES;
+                        best_thread_id = t;
+                    }
+                }
+
+                const double ASSIGNED_PERCENTAGE =
+                    (a_TOTAL_VARIABLES > 0)
+                        ? (global_historical_max_number_of_assigned_variables *
+                           100.0 / a_TOTAL_VARIABLES)
+                        : 0.0;
+
+                char buffer[256];
+                std::snprintf(
+                    buffer, sizeof(buffer),
+                    " -- Elapsed: %4ds | Max Assigned: %6d/%6d (%5.1f%%, "
+                    "Thread #%03d)",
+                    CURRENT_SEC,
+                    global_historical_max_number_of_assigned_variables,
+                    a_TOTAL_VARIABLES, ASSIGNED_PERCENTAGE, best_thread_id);
+                utility::print_info(buffer, true);
+            }
+        }
     }
 
     /*************************************************************************/
@@ -281,8 +340,8 @@ class CDCLController
             this->m_model_ptr->matrix_model_handler().export_matrix_model(
                 RELAX_SLACKS);
         core::CDCLStaticModel static_model(&matrix_model);
-        option::Option base_option   = this->m_option;
-        base_option.cdcl.time_offset = TOTAL_ELAPSED_TIME;
+        option::Option        base_option = this->m_option;
+        base_option.cdcl.time_offset      = TOTAL_ELAPSED_TIME;
 
         const int NUMBER_OF_THREADS = [&]() -> int {
 #ifdef _OPENMP
@@ -323,10 +382,36 @@ class CDCLController
                                        true);
             }
 
+            /**
+             * Cacheline-aligned atomic buffer for each thread to report
+             * the maximum number of assigned variables without false sharing.
+             */
+            std::vector<AlignedAtomicInt>
+                thread_historical_max_number_of_assigned_variables(
+                    NUMBER_OF_THREADS);
+
             std::atomic<bool> is_interrupted_by_solution{false};
+            std::atomic<bool> is_monitoring{true};
             std::mutex        result_mutex;
             bool              has_solution = false;
             thread_results.resize(NUMBER_OF_THREADS);
+
+            const int  TOTAL_VARIABLES = static_model.number_of_variables();
+            const bool IS_ENABLED_MONITOR =
+                this->m_option.output.verbose >= option::verbose::Outer;
+
+            /**
+             * Launch the background monitor thread for search progress.
+             */
+            std::thread monitor_thread;
+            if (IS_ENABLED_MONITOR) {
+                monitor_thread = std::thread(
+                    &CDCLController::monitor_search_progress, this,
+                    std::ref(is_monitoring),
+                    std::cref(
+                        thread_historical_max_number_of_assigned_variables),
+                    TOTAL_VARIABLES, NUMBER_OF_THREADS);
+            }
 
 #pragma omp parallel num_threads(NUMBER_OF_THREADS)
             {
@@ -340,8 +425,12 @@ class CDCLController
                     return this->check_interrupt();
                 };
 
-                core::CDCLCore cdcl_core(&static_model, thread_check_interrupt,
-                                         portfolio_options[THREAD_ID]);
+                core::CDCLCore cdcl_core(
+                    &static_model, thread_check_interrupt,
+                    portfolio_options[THREAD_ID],
+                    &thread_historical_max_number_of_assigned_variables
+                         [THREAD_ID]
+                             .value);
                 cdcl_core.run();
 
                 auto result               = cdcl_core.result();
@@ -362,6 +451,11 @@ class CDCLController
                         winning_thread_id = THREAD_ID;
                     }
                 }
+            }
+
+            if (IS_ENABLED_MONITOR && monitor_thread.joinable()) {
+                is_monitoring.store(false, std::memory_order_relaxed);
+                monitor_thread.join();
             }
 
             if (!has_solution) {
@@ -471,12 +565,11 @@ class CDCLController
         /**
          * Print the search summary.
          */
-        utility::print_info(
-            "CDCL finished (Reason: " +
-                core::CDCLCoreTerminationStatusInverseMap.at(
-                    cdcl_result.termination_status) +
-                ").",
-            true);
+        utility::print_info("CDCL finished (Reason: " +
+                                core::CDCLCoreTerminationStatusInverseMap.at(
+                                    cdcl_result.termination_status) +
+                                ").",
+                            true);
 
         if (NUMBER_OF_THREADS > 1) {
             const bool IS_ENABLED_PRINT =

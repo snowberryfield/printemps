@@ -43,6 +43,8 @@ class CDCLCore {
     std::optional<std::function<bool()>> m_check_interrupt;
     option::Option                       m_option;
     std::mt19937                         m_random_engine;
+    std::atomic<int>* m_historical_max_number_of_assigned_variables_ptr;
+    int               m_historical_max_number_of_assigned_variables;
 
     CDCLCoreStateManager m_state_manager;
     CDCLCoreResult       m_result;
@@ -63,6 +65,22 @@ class CDCLCore {
     utility::Intensity<int> m_decision_intensity;
 
     /*************************************************************************/
+    inline void update_historical_max_number_of_assigned_variables(void) {
+        if (m_historical_max_number_of_assigned_variables_ptr != nullptr) {
+            const int CURRENT_NUMBER_OF_ASSIGNED_VARIABLES =
+                m_state_manager.number_of_assigned_variables();
+            if (CURRENT_NUMBER_OF_ASSIGNED_VARIABLES >
+                m_historical_max_number_of_assigned_variables) {
+                m_historical_max_number_of_assigned_variables =
+                    CURRENT_NUMBER_OF_ASSIGNED_VARIABLES;
+                m_historical_max_number_of_assigned_variables_ptr->store(
+                    CURRENT_NUMBER_OF_ASSIGNED_VARIABLES,
+                    std::memory_order_relaxed);
+            }
+        }
+    }
+
+    /*************************************************************************/
     inline void preprocess(void) {
         m_state_manager.reset_iteration();
         m_conflict_intensity.reset();
@@ -70,6 +88,7 @@ class CDCLCore {
         if (m_option.cdcl.is_enabled_evaluate_full_solutions) {
             m_state_manager.check_and_update_best_solution();
         }
+        this->update_historical_max_number_of_assigned_variables();
     }
 
     /*************************************************************************/
@@ -989,10 +1008,10 @@ class CDCLCore {
             [](const auto& a, const auto& b) { return a.second > b.second; });
 
         std::string top_string = "";
-        for (size_t i = 0; i < std::min<size_t>(
-                                   CDCLCoreConstant::
-                                       SUMMARY_TOP_CONFLICT_CONSTRAINTS_COUNT,
-                                   sorted_counts.size());
+        for (size_t i = 0;
+             i < std::min<size_t>(
+                     CDCLCoreConstant::SUMMARY_TOP_CONFLICT_CONSTRAINTS_COUNT,
+                     sorted_counts.size());
              i++) {
             if (i > 0) {
                 top_string += ", ";
@@ -1045,16 +1064,22 @@ class CDCLCore {
     }
 
     /*************************************************************************/
-    CDCLCore(const CDCLStaticModel*                      a_static_model_ptr,
-             const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,
-             const option::Option&                       a_OPTION) {
-        this->setup(a_static_model_ptr, a_CHECK_INTERRUPT, a_OPTION);
+    CDCLCore(
+        const CDCLStaticModel*                      a_static_model_ptr,
+        const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,
+        const option::Option&                       a_OPTION,
+        std::atomic<int>* a_historical_max_number_of_assigned_variables_ptr =
+            nullptr) {
+        this->setup(a_static_model_ptr, a_CHECK_INTERRUPT, a_OPTION,
+                    a_historical_max_number_of_assigned_variables_ptr);
     }
 
     /*************************************************************************/
     inline void initialize(void) {
-        m_static_model_ptr = nullptr;
-        m_check_interrupt  = std::nullopt;
+        m_static_model_ptr                                 = nullptr;
+        m_check_interrupt                                  = std::nullopt;
+        m_historical_max_number_of_assigned_variables_ptr = nullptr;
+        m_historical_max_number_of_assigned_variables     = 0;
         m_option.initialize();
         m_state_manager.initialize();
         m_result.initialize();
@@ -1066,11 +1091,15 @@ class CDCLCore {
     inline void setup(
         const CDCLStaticModel*                      a_static_model_ptr,
         const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,
-        const option::Option&                       a_OPTION) {
+        const option::Option&                       a_OPTION,
+        std::atomic<int>* a_historical_max_number_of_assigned_variables_ptr =
+            nullptr) {
         this->initialize();
         m_static_model_ptr = a_static_model_ptr;
         m_check_interrupt  = a_CHECK_INTERRUPT;
         m_option           = a_OPTION;
+        m_historical_max_number_of_assigned_variables_ptr =
+            a_historical_max_number_of_assigned_variables_ptr;
         m_random_engine.seed(static_cast<unsigned int>(m_option.cdcl.seed));
         m_state_manager.setup(m_static_model_ptr, m_option);
     }
@@ -1154,6 +1183,7 @@ class CDCLCore {
             }
 
             m_state_manager.next_iteration();
+            this->update_historical_max_number_of_assigned_variables();
 
             const bool IS_LOG_ITERATION =
                 (m_option.cdcl.log_interval > 0 &&
