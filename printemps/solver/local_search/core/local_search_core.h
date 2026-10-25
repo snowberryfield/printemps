@@ -483,10 +483,30 @@ class LocalSearchCore {
         IntegerStepSizeAdjuster integer_step_size_adjuster(m_model_ptr,
                                                            m_option);
         std::vector<solution::SolutionScore> trial_solution_scores;
-        std::vector<int>                     move_indices;
-        std::unordered_set<
-            model_component::Constraint<T_Variable, T_Expression>*>
-                                                     constraint_ptrs;
+        struct MoveSortKey {
+            double global_augmented_objective;
+            int    constraint_count;
+            int    index;
+
+            inline bool operator<(const MoveSortKey& a_OTHER) const noexcept {
+                if (global_augmented_objective !=
+                    a_OTHER.global_augmented_objective) {
+                    return global_augmented_objective <
+                           a_OTHER.global_augmented_objective;
+                }
+                if (constraint_count != a_OTHER.constraint_count) {
+                    return constraint_count < a_OTHER.constraint_count;
+                }
+                return index < a_OTHER.index;
+            }
+        };
+        std::vector<MoveSortKey> move_sort_keys;
+        const auto* compact_base_ptr =
+            m_model_ptr->constraint_compacts().data();
+        std::vector<uint32_t> constraint_visited(
+            m_model_ptr->reference().number_of_constraints(), 0);
+        uint32_t visit_marker = 0;
+
         neighborhood::Move<T_Variable, T_Expression> move;
         int number_of_performed_moves = 0;
 
@@ -592,45 +612,55 @@ class LocalSearchCore {
                 }
             }
 
-            move_indices = utility::sequence(STATE.number_of_moves);
-            std::stable_sort(  //
-                move_indices.begin(), move_indices.end(),
-                [&TRIAL_MOVE_PTRS](const auto& a_FIRST, const auto& a_SECOND) {
-                    return TRIAL_MOVE_PTRS[a_FIRST]
-                               ->related_constraint_ptrs.size() <
-                           TRIAL_MOVE_PTRS[a_SECOND]
-                               ->related_constraint_ptrs.size();
-                });
+            move_sort_keys.clear();
+            move_sort_keys.reserve(NUMBER_OF_MOVES);
 
-            std::stable_sort(  //
-                move_indices.begin(), move_indices.end(),
-                [&trial_solution_scores](const auto a_FIRST,
-                                         const auto a_SECOND) {
-                    return trial_solution_scores[a_FIRST]
-                               .global_augmented_objective <
-                           trial_solution_scores[a_SECOND]
-                               .global_augmented_objective;
-                });
+            if (CURRENT_SOLUTION_SCORE.is_feasible) {
+                for (int i = 0; i < NUMBER_OF_MOVES; i++) {
+                    const auto& score = trial_solution_scores[i];
+                    if (score.is_feasible && score.is_objective_improvable) {
+                        move_sort_keys.push_back(
+                            {score.global_augmented_objective,
+                             static_cast<int>(
+                                 TRIAL_MOVE_PTRS[i]->related_constraint_ptrs.size()),
+                             i});
+                    }
+                }
+            } else {
+                for (int i = 0; i < NUMBER_OF_MOVES; i++) {
+                    const auto& score = trial_solution_scores[i];
+                    if (score.is_feasible ||
+                        score.total_violation <
+                            CURRENT_SOLUTION_SCORE.total_violation) {
+                        move_sort_keys.push_back(
+                            {score.global_augmented_objective,
+                             static_cast<int>(
+                                 TRIAL_MOVE_PTRS[i]->related_constraint_ptrs.size()),
+                             i});
+                    }
+                }
+            }
+
+            std::sort(move_sort_keys.begin(), move_sort_keys.end());
 
             move.alterations.reserve(
                 m_model_ptr->reference().number_of_variables());
-            constraint_ptrs.clear();
+            move.related_constraint_ptrs.reserve(
+                m_model_ptr->reference().number_of_constraints());
+
+            visit_marker++;
+            if (visit_marker == 0) {
+                std::fill(constraint_visited.begin(), constraint_visited.end(),
+                          0);
+                visit_marker = 1;
+            }
+
             number_of_performed_moves = 0;
             move.initialize();
-            for (int i = 0; i < NUMBER_OF_MOVES; i++) {
-                auto& score    = trial_solution_scores[move_indices[i]];
-                auto& move_ptr = TRIAL_MOVE_PTRS[move_indices[i]];
-
-                if (score.is_feasible) {
-                    if (!score.is_objective_improvable) {
-                        break;
-                    }
-                } else {
-                    if (!(score.total_violation <
-                          CURRENT_SOLUTION_SCORE.total_violation)) {
-                        break;
-                    }
-                }
+            const int CANDIDATES_SIZE = static_cast<int>(move_sort_keys.size());
+            for (int i = 0; i < CANDIDATES_SIZE; i++) {
+                const int   move_idx = move_sort_keys[i].index;
+                const auto& move_ptr = TRIAL_MOVE_PTRS[move_idx];
 
                 bool has_intersection = false;
 
@@ -639,8 +669,9 @@ class LocalSearchCore {
                     if (!constraint_ptr->is_enabled()) {
                         continue;
                     }
-                    if (constraint_ptrs.find(constraint_ptr) !=
-                        constraint_ptrs.end()) {
+                    const int idx =
+                        constraint_ptr->compact_ptr() - compact_base_ptr;
+                    if (constraint_visited[idx] == visit_marker) {
                         has_intersection = true;
                         break;
                     }
@@ -659,9 +690,15 @@ class LocalSearchCore {
                     move_ptr->related_constraint_ptrs.begin(),
                     move_ptr->related_constraint_ptrs.end());
 
-                constraint_ptrs.insert(
-                    move_ptr->related_constraint_ptrs.begin(),
-                    move_ptr->related_constraint_ptrs.end());
+                for (const auto& constraint_ptr :
+                     move_ptr->related_constraint_ptrs) {
+                    if (!constraint_ptr->is_enabled()) {
+                        continue;
+                    }
+                    const int idx =
+                        constraint_ptr->compact_ptr() - compact_base_ptr;
+                    constraint_visited[idx] = visit_marker;
+                }
 
                 if (m_option.neighborhood
                         .is_enabled_integer_step_size_adjuster &&
