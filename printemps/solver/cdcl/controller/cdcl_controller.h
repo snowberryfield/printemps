@@ -204,6 +204,28 @@ class CDCLController
     }
 
     /*************************************************************************/
+    inline std::string format_intensity(const double a_VALUE) const {
+        char buffer[32];
+        std::snprintf(buffer, sizeof(buffer), "%.1e", a_VALUE);
+        std::string result(buffer);
+        auto        position = result.find("e+0");
+        if (position != std::string::npos) {
+            result.erase(position + 2, 1);
+        } else {
+            position = result.find("e-0");
+            if (position != std::string::npos) {
+                result.erase(position + 2, 1);
+            }
+        }
+        if (result.size() < 6) {
+            result = std::string(6 - result.size(), ' ') + result;
+        } else if (result.size() > 6) {
+            result = result.substr(0, 6);
+        }
+        return result;
+    }
+
+    /*************************************************************************/
     inline void monitor_search_progress(
         const std::atomic<bool>& a_IS_MONITORING,
         const std::vector<AlignedAtomicInt>&
@@ -609,21 +631,18 @@ class CDCLController
                         thread_result.best_total_violation, "%.2e");
                 }
 
-                char intensity_buffer[32];
-                if (thread_result.number_of_decisions > 0 &&
-                    thread_result.number_of_conflicts > 0) {
-                    std::snprintf(intensity_buffer, sizeof(intensity_buffer),
-                                  " %5.3f/%-5.3f ",
-                                  thread_result.decision_intensity,
-                                  thread_result.conflict_intensity);
-                } else if (thread_result.number_of_decisions > 0) {
-                    std::snprintf(intensity_buffer, sizeof(intensity_buffer),
-                                  " %5.3f/  -   ",
-                                  thread_result.decision_intensity);
-                } else {
-                    std::snprintf(intensity_buffer, sizeof(intensity_buffer),
-                                  "   -  /  -   ");
-                }
+                std::string decision_intensity_string =
+                    (thread_result.number_of_decisions > 0)
+                        ? this->format_intensity(
+                              thread_result.decision_intensity)
+                        : "  -   ";
+                std::string conflict_intensity_string =
+                    (thread_result.number_of_conflicts > 0)
+                        ? this->format_intensity(
+                              thread_result.conflict_intensity)
+                        : "  -   ";
+                std::string intensity_string =
+                    decision_intensity_string + "/" + conflict_intensity_string;
 
                 char row[160];
                 std::snprintf(row, sizeof(row),
@@ -636,7 +655,7 @@ class CDCLController
                               thread_result.number_of_conflicts,          //
                               thread_result.number_of_decisions,          //
                               thread_result.number_of_restarts,           //
-                              intensity_buffer,                           //
+                              intensity_string.c_str(),                   //
                               violation_string.c_str());
                 utility::print(std::string(row), IS_ENABLED_PRINT);
             }
