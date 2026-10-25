@@ -136,6 +136,7 @@ class Evaluator {
     }
 
     /*************************************************************************/
+    template <bool T_IgnoreEvaluation = true>
     inline void evaluate_single(
         solution::SolutionScore                            *a_score_ptr,  //
         const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
@@ -155,9 +156,25 @@ class Evaluator {
 
         for (const auto &sensitivity : constraint_sensitivities_compact) {
             const auto constraint_compact = *sensitivity.first;
-            if (constraint_compact.flags &
-                model_component::CONSTRAINT_COMPACT_EVALUATION_IGNORABLE) {
-                continue;
+
+            if constexpr (T_IgnoreEvaluation) {
+                if (constraint_compact.flags &
+                    model_component::CONSTRAINT_COMPACT_EVALUATION_IGNORABLE) {
+                    continue;
+                }
+            } else {
+                /**
+                 * NOTE: When T_IgnoreEvaluation is false, this method does not skip the
+                 * evaluation of constraint function values based on the value of
+                 * CONSTRAINT_COMPACT_EVALUATION_IGNORABLE. In the local_search method
+                 * that calls this function, the final move is constructed by combining
+                 * multiple moves evaluated by this method. For such combined moves,
+                 * CONSTRAINT_COMPACT_EVALUATION_IGNORABLE does not function correctly.
+                 */
+                if ((constraint_compact.flags &
+                     model_component::CONSTRAINT_COMPACT_ENABLED) == 0) {
+                    continue;
+                }
             }
 
             constraint_value = constraint_compact.constraint_value +
@@ -188,93 +205,6 @@ class Evaluator {
             }
         }
 
-        const double OBJECTIVE = MODEL.m_is_defined_objective
-                                     ? (MODEL.m_objective.value() +
-                                        variable_ptr->objective_sensitivity() *
-                                            variable_value_diff) *
-                                           MODEL.sign()
-                                     : 0.0;
-
-        const double OBJECTIVE_IMPROVEMENT =
-            MODEL.m_objective.value() * MODEL.sign() - OBJECTIVE;
-
-        const double GLOBAL_PENALTY =
-            total_violation * MODEL.m_global_penalty_coefficient;
-
-        a_score_ptr->objective                  = OBJECTIVE;
-        a_score_ptr->objective_improvement      = OBJECTIVE_IMPROVEMENT;
-        a_score_ptr->total_violation            = total_violation;
-        a_score_ptr->local_penalty              = local_penalty;
-        a_score_ptr->global_penalty             = GLOBAL_PENALTY;
-        a_score_ptr->local_augmented_objective  = OBJECTIVE + local_penalty;
-        a_score_ptr->global_augmented_objective = OBJECTIVE + GLOBAL_PENALTY;
-        a_score_ptr->is_feasible = !(total_violation > constant::EPSILON);
-        a_score_ptr->is_objective_improvable =
-            OBJECTIVE_IMPROVEMENT > constant::EPSILON;
-        a_score_ptr->is_feasibility_improvable = true;  /// do not care.
-    }
-
-    /*************************************************************************/
-    inline void evaluate_single_no_ignore(
-        solution::SolutionScore                            *a_score_ptr,  //
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
-        const solution::SolutionScore &a_CURRENT_SCORE) const noexcept {
-        const auto &MODEL = *m_model_ptr;
-
-        double total_violation  = a_CURRENT_SCORE.total_violation;
-        double local_penalty    = a_CURRENT_SCORE.local_penalty;
-        double constraint_value = 0.0;
-        double violation_diff   = 0.0;
-
-        const auto &variable_ptr = a_MOVE.alterations.front().first;
-        const auto  variable_value_diff =
-            a_MOVE.alterations.front().second - variable_ptr->value();
-        const auto &constraint_sensitivities_compact =
-            variable_ptr->constraint_sensitivities_compact();
-
-        for (const auto &sensitivity : constraint_sensitivities_compact) {
-            const auto constraint_compact = *sensitivity.first;
-
-            /**
-             * NOTE: The difference from evaluate_single() is that this method
-             * does not skip the evaluation of constraint function values based
-             * on the value of constraint_ptr->is_evaluation_ignorable(). In the
-             * local_search method that calls this function, the final move is
-             * constructed by combining multiple moves evaluated by this method.
-             * For such combined moves,constraint_ptr->is_evaluation_ignorable()
-             * does not function correctly.
-             */
-            if ((constraint_compact.flags &
-                 model_component::CONSTRAINT_COMPACT_ENABLED) == 0) {
-                continue;
-            }
-            constraint_value = constraint_compact.constraint_value +
-                               sensitivity.second * variable_value_diff;
-
-            if (constraint_compact.flags &
-                model_component::CONSTRAINT_COMPACT_LESS_OR_EQUAL) {
-                total_violation +=
-                    (violation_diff =
-                         std::max(constraint_value, 0.0) -
-                         std::max(constraint_compact.constraint_value, 0.0));
-
-                local_penalty +=
-                    violation_diff *
-                    constraint_compact.local_penalty_coefficient_less;
-            }
-
-            if (constraint_compact.flags &
-                model_component::CONSTRAINT_COMPACT_GREATER_OR_EQUAL) {
-                total_violation -=
-                    (violation_diff =
-                         std::min(constraint_value, 0.0) -
-                         std::min(constraint_compact.constraint_value, 0.0));
-
-                local_penalty -=
-                    violation_diff *
-                    constraint_compact.local_penalty_coefficient_greater;
-            }
-        }
         const double OBJECTIVE = MODEL.m_is_defined_objective
                                      ? (MODEL.m_objective.value() +
                                         variable_ptr->objective_sensitivity() *

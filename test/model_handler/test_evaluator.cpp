@@ -441,6 +441,108 @@ TEST_F(TestEvaluator, compute_naive_dual_bound) {
     }
 }
 
+/*****************************************************************************/
+TEST_F(TestEvaluator, evaluate_single) {
+    model::Model<int, double> model;
+
+    auto sequence = utility::sequence(10);
+
+    auto& x = model.create_variables("x", 10, 0, 1);
+    auto& p = model.create_expression("p", x.dot(sequence) + 1);
+    [[maybe_unused]] auto& g = model.create_constraint("g", x.sum() <= 5);
+    [[maybe_unused]] auto& h = model.create_constraint("h", x(0) + x(1) <= 1);
+
+    g(0).local_penalty_coefficient_less()    = 100;
+    g(0).local_penalty_coefficient_greater() = 100;
+    h(0).local_penalty_coefficient_less()    = 100;
+    h(0).local_penalty_coefficient_greater() = 100;
+
+    model.minimize(p);
+    model.set_global_penalty_coefficient(10000);
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components();
+    model.builder().setup_fixed_sensitivities(false);
+
+    for (auto&& element : x.flat_indexed_variables()) {
+        element = 0;
+    }
+
+    model.updater().update();
+    auto score_before = model.evaluator().evaluate({});
+
+    // Univariable move: x(1) changed from 0 to 1
+    neighborhood::Move<int, double> move;
+    move.alterations.emplace_back(&x(1), 1);
+    move.is_univariable_move = true;
+
+    solution::SolutionScore score_default;
+    solution::SolutionScore score_true;
+    solution::SolutionScore score_false;
+
+    model.evaluator().evaluate_single(&score_default, move, score_before);
+    model.evaluator().evaluate_single<true>(&score_true, move, score_before);
+    model.evaluator().evaluate_single<false>(&score_false, move, score_before);
+
+    // Default template argument must equal evaluate_single<true>
+    EXPECT_EQ(score_true.objective, score_default.objective);
+    EXPECT_EQ(score_true.total_violation, score_default.total_violation);
+    EXPECT_EQ(score_true.local_penalty, score_default.local_penalty);
+    EXPECT_EQ(score_true.global_penalty, score_default.global_penalty);
+    EXPECT_EQ(score_true.local_augmented_objective,
+              score_default.local_augmented_objective);
+    EXPECT_EQ(score_true.global_augmented_objective,
+              score_default.global_augmented_objective);
+    EXPECT_EQ(score_true.is_feasible, score_default.is_feasible);
+
+    // Verify calculated score for x(1) = 1: p = 1*1 + 1 = 2
+    EXPECT_EQ(2.0, score_true.objective);
+    EXPECT_EQ(0.0, score_true.total_violation);
+    EXPECT_EQ(0.0, score_true.local_penalty);
+    EXPECT_EQ(0.0, score_true.global_penalty);
+    EXPECT_EQ(2.0, score_true.local_augmented_objective);
+    EXPECT_EQ(2.0, score_true.global_augmented_objective);
+    EXPECT_TRUE(score_true.is_feasible);
+
+    // evaluate_single<false> should yield same feasible result here
+    EXPECT_EQ(2.0, score_false.objective);
+    EXPECT_EQ(0.0, score_false.total_violation);
+    EXPECT_EQ(0.0, score_false.local_penalty);
+    EXPECT_EQ(0.0, score_false.global_penalty);
+    EXPECT_EQ(2.0, score_false.local_augmented_objective);
+    EXPECT_EQ(2.0, score_false.global_augmented_objective);
+    EXPECT_TRUE(score_false.is_feasible);
+
+    // Now test violation case: set x(0) = 1, then evaluate changing x(1) to 1 (violates h: x(0)+x(1) <= 1)
+    x(0) = 1;
+    model.updater().update();
+    score_before = model.evaluator().evaluate({});
+
+    model.evaluator().evaluate_single(&score_default, move, score_before);
+    model.evaluator().evaluate_single<true>(&score_true, move, score_before);
+    model.evaluator().evaluate_single<false>(&score_false, move, score_before);
+
+    EXPECT_EQ(score_true.objective, score_default.objective);
+    EXPECT_EQ(score_true.total_violation, score_default.total_violation);
+    EXPECT_EQ(score_true.local_penalty, score_default.local_penalty);
+    EXPECT_EQ(score_true.global_penalty, score_default.global_penalty);
+
+    EXPECT_EQ(2.0, score_true.objective);
+    EXPECT_EQ(1.0, score_true.total_violation);
+    EXPECT_EQ(100.0, score_true.local_penalty);
+    EXPECT_EQ(10000.0, score_true.global_penalty);
+    EXPECT_EQ(2.0 + 100.0, score_true.local_augmented_objective);
+    EXPECT_EQ(2.0 + 10000.0, score_true.global_augmented_objective);
+    EXPECT_FALSE(score_true.is_feasible);
+
+    EXPECT_EQ(2.0, score_false.objective);
+    EXPECT_EQ(1.0, score_false.total_violation);
+    EXPECT_EQ(100.0, score_false.local_penalty);
+    EXPECT_EQ(10000.0, score_false.global_penalty);
+    EXPECT_EQ(2.0 + 100.0, score_false.local_augmented_objective);
+    EXPECT_EQ(2.0 + 10000.0, score_false.global_augmented_objective);
+    EXPECT_FALSE(score_false.is_feasible);
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

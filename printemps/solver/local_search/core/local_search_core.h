@@ -595,7 +595,7 @@ class LocalSearchCore {
                  * fast or ordinary(slow) evaluation methods.
                  */
                 if (TRIAL_MOVE_PTRS[i]->is_univariable_move) {
-                    EVALUATOR.evaluate_single_no_ignore(
+                    EVALUATOR.template evaluate_single<false>(
                         &trial_solution_scores[i],  //
                         *TRIAL_MOVE_PTRS[i],        //
                         CURRENT_SOLUTION_SCORE);
