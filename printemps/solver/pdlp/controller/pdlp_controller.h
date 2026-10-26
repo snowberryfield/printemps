@@ -37,6 +37,14 @@ class PDLPController {
     }
 
     /*************************************************************************/
+    inline void print_memory_usage(const bool a_IS_ENABLED_PRINT) {
+        utility::print_info(  //
+            " -- Memory usage: " +
+                utility::to_string(utility::get_current_rss_mb(), "%.3fMB"),
+            a_IS_ENABLED_PRINT);
+    }
+
+    /*************************************************************************/
     inline void print_dual_bound(const bool a_IS_ENABLED_PRINT) {
         utility::print_info(
             " -- Dual bound: " +
@@ -277,6 +285,9 @@ class PDLPController {
 
         this->m_time_keeper.clock();
         this->print_total_elapsed_time(  //
+            this->m_option.output.verbose >= option::verbose::Outer);
+
+        this->print_memory_usage(  //
             this->m_option.output.verbose >= option::verbose::Outer);
 
         this->print_dual_bound(  //

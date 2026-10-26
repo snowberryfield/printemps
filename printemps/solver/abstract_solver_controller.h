@@ -35,6 +35,14 @@ class AbstractSolverController {
     }
 
     /*************************************************************************/
+    inline void print_memory_usage(const bool a_IS_ENABLED_PRINT) {
+        utility::print_info(  //
+            " -- Memory usage: " +
+                utility::to_string(utility::get_current_rss_mb(), "%.3fMB"),
+            a_IS_ENABLED_PRINT);
+    }
+
+    /*************************************************************************/
     inline void print_incumbent_summary(const bool a_IS_ENABLED_PRINT) {
         const auto& GLOBAL_INCUMBENT_SOLUTION =
             m_global_state_ptr->incumbent_holder

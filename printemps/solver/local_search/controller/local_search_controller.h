@@ -201,6 +201,9 @@ class LocalSearchController
         this->print_total_elapsed_time(  //
             this->m_option.output.verbose >= option::verbose::Outer);
 
+        this->print_memory_usage(  //
+            this->m_option.output.verbose >= option::verbose::Outer);
+
         this->print_incumbent_summary(  //
             this->m_option.output.verbose >= option::verbose::Outer);
 

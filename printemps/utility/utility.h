@@ -17,6 +17,7 @@
 #include "bit_array.h"
 #include "random.h"
 #include "time_keeper.h"
+#include "memory_utility.h"
 #include "fixed_size_hash_map.h"
 #include "fixed_size_queue.h"
 #include "bidirectional_map.h"

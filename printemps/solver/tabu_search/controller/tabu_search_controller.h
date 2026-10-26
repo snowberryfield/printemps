@@ -179,6 +179,7 @@ class TabuSearchController
 
         this->print_update_status(a_IS_ENABLED_PRINT);
         this->print_total_elapsed_time(a_IS_ENABLED_PRINT);
+        this->print_memory_usage(a_IS_ENABLED_PRINT);
         this->print_incumbent_summary(a_IS_ENABLED_PRINT);
         this->print_dual_bound(a_IS_ENABLED_PRINT);
     }
