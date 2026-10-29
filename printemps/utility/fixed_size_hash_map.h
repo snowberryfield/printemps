@@ -59,13 +59,109 @@ class FixedSizeHashMap {
     }
 
     /*************************************************************************/
-    virtual ~FixedSizeHashMap(void) {
+    ~FixedSizeHashMap(void) {
         if (m_is_memory_allocated) {
             delete[] m_is_occupied;
             delete[] m_keys;
             delete[] m_values;
             m_is_memory_allocated = false;
         }
+    }
+
+    /*************************************************************************/
+    /// Copy constructor
+    FixedSizeHashMap(const FixedSizeHashMap<T_Key, T_Value> &a_OTHER) {
+        this->initialize();
+        if (a_OTHER.m_is_memory_allocated) {
+            m_shift_size          = a_OTHER.m_shift_size;
+            m_bucket_size         = a_OTHER.m_bucket_size;
+            m_mask                = a_OTHER.m_mask;
+            m_is_memory_allocated = true;
+            m_keys                = new T_Key[m_bucket_size];
+            m_values              = new T_Value[m_bucket_size];
+            m_is_occupied         = new bool[m_bucket_size];
+
+            for (std::uint_fast32_t i = 0; i < m_bucket_size; i++) {
+                m_keys[i]        = a_OTHER.m_keys[i];
+                m_values[i]      = a_OTHER.m_values[i];
+                m_is_occupied[i] = a_OTHER.m_is_occupied[i];
+            }
+        }
+    }
+
+    /*************************************************************************/
+    /// Copy assignment
+    FixedSizeHashMap<T_Key, T_Value> &operator=(
+        const FixedSizeHashMap<T_Key, T_Value> &a_OTHER) {
+        if (this != &a_OTHER) {
+            if (m_is_memory_allocated) {
+                delete[] m_is_occupied;
+                delete[] m_keys;
+                delete[] m_values;
+            }
+            this->initialize();
+            if (a_OTHER.m_is_memory_allocated) {
+                m_shift_size          = a_OTHER.m_shift_size;
+                m_bucket_size         = a_OTHER.m_bucket_size;
+                m_mask                = a_OTHER.m_mask;
+                m_is_memory_allocated = true;
+                m_keys                = new T_Key[m_bucket_size];
+                m_values              = new T_Value[m_bucket_size];
+                m_is_occupied         = new bool[m_bucket_size];
+
+                for (std::uint_fast32_t i = 0; i < m_bucket_size; i++) {
+                    m_keys[i]        = a_OTHER.m_keys[i];
+                    m_values[i]      = a_OTHER.m_values[i];
+                    m_is_occupied[i] = a_OTHER.m_is_occupied[i];
+                }
+            }
+        }
+        return *this;
+    }
+
+    /*************************************************************************/
+    /// Move constructor
+    FixedSizeHashMap(FixedSizeHashMap<T_Key, T_Value> &&a_OTHER) noexcept {
+        m_shift_size          = a_OTHER.m_shift_size;
+        m_bucket_size         = a_OTHER.m_bucket_size;
+        m_mask                = a_OTHER.m_mask;
+        m_is_memory_allocated = a_OTHER.m_is_memory_allocated;
+        m_keys                = a_OTHER.m_keys;
+        m_values              = a_OTHER.m_values;
+        m_is_occupied         = a_OTHER.m_is_occupied;
+
+        a_OTHER.m_is_memory_allocated = false;
+        a_OTHER.m_keys                = nullptr;
+        a_OTHER.m_values              = nullptr;
+        a_OTHER.m_is_occupied         = nullptr;
+        a_OTHER.initialize();
+    }
+
+    /*************************************************************************/
+    /// Move assignment
+    FixedSizeHashMap<T_Key, T_Value> &operator=(
+        FixedSizeHashMap<T_Key, T_Value> &&a_OTHER) noexcept {
+        if (this != &a_OTHER) {
+            if (m_is_memory_allocated) {
+                delete[] m_is_occupied;
+                delete[] m_keys;
+                delete[] m_values;
+            }
+            m_shift_size          = a_OTHER.m_shift_size;
+            m_bucket_size         = a_OTHER.m_bucket_size;
+            m_mask                = a_OTHER.m_mask;
+            m_is_memory_allocated = a_OTHER.m_is_memory_allocated;
+            m_keys                = a_OTHER.m_keys;
+            m_values              = a_OTHER.m_values;
+            m_is_occupied         = a_OTHER.m_is_occupied;
+
+            a_OTHER.m_is_memory_allocated = false;
+            a_OTHER.m_keys                = nullptr;
+            a_OTHER.m_values              = nullptr;
+            a_OTHER.m_is_occupied         = nullptr;
+            a_OTHER.initialize();
+        }
+        return *this;
     }
 
     /*************************************************************************/
@@ -146,12 +242,12 @@ class FixedSizeHashMap {
     }
 
     /*************************************************************************/
-    inline std::uint_fast8_t shift_size(void) const {
+    inline std::uint_fast8_t shift_size(void) const noexcept {
         return m_shift_size;
     }
 
     /*************************************************************************/
-    inline std::uint_fast32_t bucket_size(void) const {
+    inline std::uint_fast32_t bucket_size(void) const noexcept {
         return m_bucket_size;
     }
 };
