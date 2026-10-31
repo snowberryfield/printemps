@@ -303,7 +303,7 @@ class ProblemSizeReducerSpecial {
 
         std::vector<model_component::Constraint<T_Variable, T_Expression> *>
                    constraint_ptrs;
-        const auto constraint_ptrs_ptrs = {&reference.precedence_ptrs,
+        const auto CONSTRAINT_PTRS_PTRS = {&reference.precedence_ptrs,
                                            &reference.variable_bound_ptrs,
                                            &reference.set_packing_ptrs,
                                            &reference.set_covering_ptrs,
@@ -314,7 +314,7 @@ class ProblemSizeReducerSpecial {
                                            &reference.bin_packing_ptrs,
                                            &reference.knapsack_ptrs};
 
-        for (const auto &constraint_ptrs_ptr : constraint_ptrs_ptrs) {
+        for (const auto &constraint_ptrs_ptr : CONSTRAINT_PTRS_PTRS) {
             constraint_ptrs.insert(constraint_ptrs.end(),
                                    constraint_ptrs_ptr->begin(),
                                    constraint_ptrs_ptr->end());
@@ -486,7 +486,7 @@ class ProblemSizeReducerSpecial {
         auto &reference = m_model_ptr->reference().constraint_type;
         int   number_of_disabled_constraints = 0;
 
-        const auto constraint_ptrs_ptrs = {
+        const auto CONSTRAINT_PTRS_PTRS = {
             &reference.singleton_ptrs,
             &reference.exclusive_or_ptrs,
             &reference.exclusive_nor_ptrs,
@@ -518,7 +518,7 @@ class ProblemSizeReducerSpecial {
             &reference.general_linear_ptrs,
         };
 
-        for (const auto &constraint_ptrs_ptr : constraint_ptrs_ptrs) {
+        for (const auto &constraint_ptrs_ptr : CONSTRAINT_PTRS_PTRS) {
             auto constraint_ptrs = *constraint_ptrs_ptr;
             if (constraint_ptrs.size() <= 1) {
                 continue;

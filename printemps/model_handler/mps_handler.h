@@ -217,11 +217,12 @@ class ModelMPSHandler {
                 /// Objective
                 if (std::fabs(variable.objective_sensitivity()) >
                     constant::EPSILON_10) {
-                    double coeff = model.is_minimization()
-                                       ? variable.objective_sensitivity()
-                                       : -variable.objective_sensitivity();
-                    oss << "    " << VARIABLE_NAME << "     obj    " << coeff
-                        << std::endl;
+                    double coefficient =
+                        model.is_minimization()
+                            ? variable.objective_sensitivity()
+                            : -variable.objective_sensitivity();
+                    oss << "    " << VARIABLE_NAME << "     obj    "
+                        << coefficient << std::endl;
                 }
 
                 /// Constraints

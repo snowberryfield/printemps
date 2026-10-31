@@ -160,26 +160,26 @@ TEST_F(TestInfeasibilityBehavior, json_serialization) {
 
     const std::string JSON_FILE = "test_named_solution.json";
     RESULT.solution.write_json_by_name(JSON_FILE);
-    auto sol_json = utility::json::read_json_object(JSON_FILE);
-    EXPECT_EQ(sol_json.get<std::string>("termination_status"), "INFEASIBLE");
-    EXPECT_FALSE(sol_json.get<bool>("is_found_feasible_solution"));
-    EXPECT_EQ(sol_json.at("objective").type(), typeid(std::nullptr_t));
-    EXPECT_EQ(sol_json.at("total_violation").type(), typeid(std::nullptr_t));
-    EXPECT_EQ(sol_json.at("variables").type(), typeid(std::nullptr_t));
-    EXPECT_EQ(sol_json.at("expressions").type(), typeid(std::nullptr_t));
-    EXPECT_EQ(sol_json.at("constraints").type(), typeid(std::nullptr_t));
-    EXPECT_EQ(sol_json.at("violations").type(), typeid(std::nullptr_t));
+    auto solution_json = utility::json::read_json_object(JSON_FILE);
+    EXPECT_EQ(solution_json.get<std::string>("termination_status"), "INFEASIBLE");
+    EXPECT_FALSE(solution_json.get<bool>("is_found_feasible_solution"));
+    EXPECT_EQ(solution_json.at("objective").type(), typeid(std::nullptr_t));
+    EXPECT_EQ(solution_json.at("total_violation").type(), typeid(std::nullptr_t));
+    EXPECT_EQ(solution_json.at("variables").type(), typeid(std::nullptr_t));
+    EXPECT_EQ(solution_json.at("expressions").type(), typeid(std::nullptr_t));
+    EXPECT_EQ(solution_json.at("constraints").type(), typeid(std::nullptr_t));
+    EXPECT_EQ(solution_json.at("violations").type(), typeid(std::nullptr_t));
     std::remove(JSON_FILE.c_str());
 
     const std::string SOL_FILE = "test_named_solution.sol";
     RESULT.solution.write_solution(SOL_FILE);
-    std::ifstream sol_ifs(SOL_FILE);
+    std::ifstream solution_ifs(SOL_FILE);
     std::string   first_line;
-    std::getline(sol_ifs, first_line);
+    std::getline(solution_ifs, first_line);
     EXPECT_EQ(first_line, "=infeasible=");
     std::string second_line;
-    EXPECT_FALSE(std::getline(sol_ifs, second_line));
-    sol_ifs.close();
+    EXPECT_FALSE(std::getline(solution_ifs, second_line));
+    solution_ifs.close();
     std::remove(SOL_FILE.c_str());
 }
 
@@ -300,13 +300,13 @@ TEST_F(TestInfeasibilityBehavior, standalone_infeasible_solution_output) {
     EXPECT_TRUE(std::ifstream("status.json").good());
 
     // Check incumbent.sol has only "=infeasible="
-    std::ifstream sol_ifs("incumbent.sol");
-    std::string   sol_line;
-    std::getline(sol_ifs, sol_line);
-    EXPECT_EQ(sol_line, "=infeasible=");
-    std::string sol_next_line;
-    EXPECT_FALSE(std::getline(sol_ifs, sol_next_line));
-    sol_ifs.close();
+    std::ifstream solution_ifs("incumbent.sol");
+    std::string   solution_line;
+    std::getline(solution_ifs, solution_line);
+    EXPECT_EQ(solution_line, "=infeasible=");
+    std::string solution_next_line;
+    EXPECT_FALSE(std::getline(solution_ifs, solution_next_line));
+    solution_ifs.close();
 
     // Check incumbent.json has null fields and INFEASIBLE termination_status
     auto json = utility::json::read_json_object("incumbent.json");
@@ -343,11 +343,11 @@ TEST_F(TestInfeasibilityBehavior, standalone_feasible_solution_output) {
     EXPECT_TRUE(std::ifstream("status.json").good());
 
     // Check incumbent.sol starts with =obj=
-    std::ifstream sol_ifs("incumbent.sol");
-    std::string   sol_line;
-    std::getline(sol_ifs, sol_line);
-    EXPECT_EQ(sol_line.rfind("=obj=", 0), 0UL);
-    sol_ifs.close();
+    std::ifstream solution_ifs("incumbent.sol");
+    std::string   solution_line;
+    std::getline(solution_ifs, solution_line);
+    EXPECT_EQ(solution_line.rfind("=obj=", 0), 0UL);
+    solution_ifs.close();
 
     // Check incumbent.json has OPTIMAL termination_status and valid fields
     auto json = utility::json::read_json_object("incumbent.json");

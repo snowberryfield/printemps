@@ -381,7 +381,7 @@ class CDCLController
 #endif
         }();
 
-        const auto portfolio_options =
+        const auto PORTFOLIO_OPTIONS =
             this->generate_portfolio_options(base_option, NUMBER_OF_THREADS);
 
         core::CDCLCoreResult              cdcl_result;
@@ -390,7 +390,7 @@ class CDCLController
 
         if (NUMBER_OF_THREADS <= 1) {
             core::CDCLCore cdcl_core(&static_model, this->m_check_interrupt,
-                                     portfolio_options[0]);
+                                     PORTFOLIO_OPTIONS[0]);
             cdcl_core.run();
             cdcl_result       = cdcl_core.result();
             thread_results    = {cdcl_result};
@@ -449,7 +449,7 @@ class CDCLController
 
                 core::CDCLCore cdcl_core(
                     &static_model, thread_check_interrupt,
-                    portfolio_options[THREAD_ID],
+                    PORTFOLIO_OPTIONS[THREAD_ID],
                     &thread_historical_max_number_of_assigned_variables
                          [THREAD_ID]
                              .value);
@@ -521,16 +521,16 @@ class CDCLController
             (cdcl_result.termination_status ==
              core::CDCLCoreTerminationStatus::FEASIBLE);
 
-        const auto& candidate_solution =
+        const auto& CANDIDATE_SOLUTION =
             HAS_FEASIBLE_SOLUTION
                 ? cdcl_result.solution
                 : (this->m_option.cdcl.is_enabled_evaluate_full_solutions
                        ? cdcl_result.best_solution
                        : std::vector<int>{});
 
-        if (!candidate_solution.empty()) {
+        if (!CANDIDATE_SOLUTION.empty()) {
             this->m_model_ptr->matrix_model_handler().import_solution(
-                candidate_solution);
+                CANDIDATE_SOLUTION);
 
             for (auto&& selection : this->m_model_ptr->selections()) {
                 for (auto* variable_ptr : selection.variable_ptrs) {
@@ -615,31 +615,31 @@ class CDCLController
                 IS_ENABLED_PRINT);
 
             for (int t = 0; t < NUMBER_OF_THREADS; t++) {
-                const auto& thread_result = thread_results[t];
+                const auto& THREAD_RESULT = thread_results[t];
                 std::string status_string =
                     core::CDCLCoreTerminationStatusInverseMap.at(
-                        thread_result.termination_status);
+                        THREAD_RESULT.termination_status);
 
                 std::string violation_string = "-";
-                if (thread_result.termination_status ==
+                if (THREAD_RESULT.termination_status ==
                     core::CDCLCoreTerminationStatus::FEASIBLE) {
                     violation_string = "0.00e+00";
                 } else if (this->m_option.cdcl
                                .is_enabled_evaluate_full_solutions &&
-                           !std::isinf(thread_result.best_total_violation)) {
+                           !std::isinf(THREAD_RESULT.best_total_violation)) {
                     violation_string = utility::to_string(
-                        thread_result.best_total_violation, "%.2e");
+                        THREAD_RESULT.best_total_violation, "%.2e");
                 }
 
                 std::string decision_intensity_string =
-                    (thread_result.number_of_decisions > 0)
+                    (THREAD_RESULT.number_of_decisions > 0)
                         ? this->format_intensity(
-                              thread_result.decision_intensity)
+                              THREAD_RESULT.decision_intensity)
                         : "  -   ";
                 std::string conflict_intensity_string =
-                    (thread_result.number_of_conflicts > 0)
+                    (THREAD_RESULT.number_of_conflicts > 0)
                         ? this->format_intensity(
-                              thread_result.conflict_intensity)
+                              THREAD_RESULT.conflict_intensity)
                         : "  -   ";
                 std::string intensity_string =
                     decision_intensity_string + "/" + conflict_intensity_string;
@@ -649,12 +649,12 @@ class CDCLController
                               "%2s%4d| %5.3f | %-12s |%7d |%7d |%6d |%s| %8s ",
                               (t == winning_thread_id ? "* " : "  "),  //
                               t,                                       //
-                              portfolio_options[t]
+                              PORTFOLIO_OPTIONS[t]
                                   .cdcl.variable_activity_feedback_rate,  //
                               status_string.c_str(),                      //
-                              thread_result.number_of_conflicts,          //
-                              thread_result.number_of_decisions,          //
-                              thread_result.number_of_restarts,           //
+                              THREAD_RESULT.number_of_conflicts,          //
+                              THREAD_RESULT.number_of_decisions,          //
+                              THREAD_RESULT.number_of_restarts,           //
                               intensity_string.c_str(),                   //
                               violation_string.c_str());
                 utility::print(std::string(row), IS_ENABLED_PRINT);

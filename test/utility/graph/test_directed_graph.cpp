@@ -287,13 +287,18 @@ TEST_F(TestDirectedGraph, has_cycle) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, node_weight_and_set_node_weight) {
+TEST_F(TestDirectedGraph, node_weight) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_node(1, 10.5);
 
     EXPECT_FLOAT_EQ(10.5, graph.node_weight(1));
     EXPECT_FLOAT_EQ(0.0, graph.node_weight(2));  // Non-existent node
+}
 
+/*****************************************************************************/
+TEST_F(TestDirectedGraph, set_node_weight) {
+    utility::graph::DirectedGraph<int> graph;
+    graph.add_node(1, 10.5);
     graph.set_node_weight(1, 20.5);
     EXPECT_FLOAT_EQ(20.5, graph.node_weight(1));
 }
@@ -310,7 +315,7 @@ TEST_F(TestDirectedGraph, node_index) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, successor_nodes_and_predecessor_nodes) {
+TEST_F(TestDirectedGraph, successor_nodes) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_edge(1, 2, 3.5);
 
@@ -319,12 +324,19 @@ TEST_F(TestDirectedGraph, successor_nodes_and_predecessor_nodes) {
     EXPECT_EQ(graph.node_index(2), SUCC_NODES[0].node_index);
     EXPECT_FLOAT_EQ(3.5, SUCC_NODES[0].weight);
 
+    EXPECT_TRUE(graph.successor_nodes(99).empty());
+}
+
+/*****************************************************************************/
+TEST_F(TestDirectedGraph, predecessor_nodes) {
+    utility::graph::DirectedGraph<int> graph;
+    graph.add_edge(1, 2, 3.5);
+
     const auto &PRED_NODES = graph.predecessor_nodes(2);
     EXPECT_EQ(1, static_cast<int>(PRED_NODES.size()));
     EXPECT_EQ(graph.node_index(1), PRED_NODES[0].node_index);
     EXPECT_FLOAT_EQ(3.5, PRED_NODES[0].weight);
 
-    EXPECT_TRUE(graph.successor_nodes(99).empty());
     EXPECT_TRUE(graph.predecessor_nodes(99).empty());
 }
 

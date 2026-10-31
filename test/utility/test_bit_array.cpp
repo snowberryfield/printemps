@@ -49,7 +49,7 @@ TEST_F(TestBitArray, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, resize_and_clear) {
+TEST_F(TestBitArray, resize) {
     utility::BitArray array;
 
     array.resize(64);
@@ -59,6 +59,11 @@ TEST_F(TestBitArray, resize_and_clear) {
     array.resize(65);
     EXPECT_EQ(65, array.size());
     EXPECT_EQ(2u, array.words().size());
+}
+
+/*****************************************************************************/
+TEST_F(TestBitArray, clear) {
+    utility::BitArray array(64);
 
     array.clear();
     EXPECT_EQ(0, array.size());
@@ -67,7 +72,7 @@ TEST_F(TestBitArray, resize_and_clear) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, set_and_get) {
+TEST_F(TestBitArray, set) {
     utility::BitArray array(150);
 
     // Initial state: all false
@@ -97,6 +102,11 @@ TEST_F(TestBitArray, set_and_get) {
 }
 
 /*****************************************************************************/
+TEST_F(TestBitArray, get) {
+    /// This test is covered by set().
+}
+
+/*****************************************************************************/
 TEST_F(TestBitArray, subscript_operator) {
     utility::BitArray array(100);
 
@@ -115,7 +125,12 @@ TEST_F(TestBitArray, subscript_operator) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, words_and_set_word) {
+TEST_F(TestBitArray, words) {
+    /// This test is covered by set_word().
+}
+
+/*****************************************************************************/
+TEST_F(TestBitArray, set_word) {
     utility::BitArray array(128);
 
     array.set_word(0, 0x0000000000000005ULL);  // Bits 0 and 2 set
@@ -133,7 +148,7 @@ TEST_F(TestBitArray, words_and_set_word) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, set_bit_to_word_and_set_bits_to_word) {
+TEST_F(TestBitArray, set_bit_to_word) {
     std::uint64_t word = 0;
 
     // set_bit_to_word (set true)
@@ -145,9 +160,11 @@ TEST_F(TestBitArray, set_bit_to_word_and_set_bits_to_word) {
     // set_bit_to_word (set false)
     utility::BitArray::set_bit_to_word(&word, 3, false);
     EXPECT_EQ(0x8000000000000001ULL, word);
+}
 
-    // set_bits_to_word
-    word = 0;
+/*****************************************************************************/
+TEST_F(TestBitArray, set_bits_to_word) {
+    std::uint64_t word = 0;
     utility::BitArray::set_bits_to_word(&word, 4, 0x0FULL);  // Bits 4..7
     EXPECT_EQ(0x00000000000000F0ULL, word);
 
@@ -156,10 +173,9 @@ TEST_F(TestBitArray, set_bit_to_word_and_set_bits_to_word) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, set_bit_in_word_and_set_bits_in_word) {
+TEST_F(TestBitArray, set_bit_in_word) {
     utility::BitArray array(130);
 
-    // set_bit_in_word
     array.set_bit_in_word(0, 5, true);
     array.set_bit_in_word(1, 10, true);  // In word 1 (bit 64 + 10 = 74)
     EXPECT_TRUE(array.get(5));
@@ -167,8 +183,12 @@ TEST_F(TestBitArray, set_bit_in_word_and_set_bits_in_word) {
 
     array.set_bit_in_word(0, 5, false);
     EXPECT_FALSE(array.get(5));
+}
 
-    // set_bits_in_word
+/*****************************************************************************/
+TEST_F(TestBitArray, set_bits_in_word) {
+    utility::BitArray array(130);
+
     array.set_bits_in_word(0, 16, 0x05ULL);  // Bits 16 (0x1) and 18 (0x4)
     EXPECT_TRUE(array.get(16));
     EXPECT_FALSE(array.get(17));

@@ -112,10 +112,10 @@ class CDCLCore {
                 ? m_state_manager.trail_level_offset_at(a_BACKJUMP_LEVEL)
                 : static_cast<int>(m_state_manager.trail().size());
 
-        const auto& trail      = m_state_manager.trail();
-        const int   TRAIL_SIZE = static_cast<int>(trail.size());
+        const auto& TRAIL      = m_state_manager.trail();
+        const int   TRAIL_SIZE = static_cast<int>(TRAIL.size());
         for (int i = TRAIL_SIZE - 1; i >= BACKTRACK_INDEX; i--) {
-            const int VARIABLE_INDEX = trail[i];
+            const int VARIABLE_INDEX = TRAIL[i];
             m_state_manager.on_variable_unassigned(VARIABLE_INDEX);
             m_state_manager.mutable_model().rollback(VARIABLE_INDEX);
         }
@@ -643,15 +643,15 @@ class CDCLCore {
                        m_state_manager.conflict_limit();
 
             case option::cdcl_restart_mode::CDCLRestartMode::Adaptive: {
-                const auto& queue =
+                const auto& QUEUE =
                     m_state_manager.literal_block_distance_queue();
-                if (queue.size() < queue.max_size() || queue.max_size() == 0) {
+                if (QUEUE.size() < QUEUE.max_size() || QUEUE.max_size() == 0) {
                     return false;
                 }
                 if (m_state_manager.total_learned_count() <= 0) {
                     return false;
                 }
-                const double LOCAL_AVG = queue.average();
+                const double LOCAL_AVG = QUEUE.average();
                 const double GLOBAL_AVG =
                     m_state_manager.average_learned_literal_block_distance();
                 return LOCAL_AVG >=
@@ -830,10 +830,10 @@ class CDCLCore {
         std::string raw_name = "";
         if (a_REFERENCE.type != CDCLConstraintType::LEARNED &&
             m_static_model_ptr != nullptr) {
-            const auto* constraint_ptr =
+            const auto* CONSTRAINT_PTR =
                 m_static_model_ptr->original_constraint_ptr(a_REFERENCE);
-            if (constraint_ptr != nullptr && !constraint_ptr->name().empty()) {
-                raw_name = constraint_ptr->name();
+            if (CONSTRAINT_PTR != nullptr && !CONSTRAINT_PTR->name().empty()) {
+                raw_name = CONSTRAINT_PTR->name();
             }
         }
 

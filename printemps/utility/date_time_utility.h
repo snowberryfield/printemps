@@ -12,10 +12,10 @@ inline std::string date_time(void) {
     using std::chrono::system_clock;
     system_clock::time_point p = system_clock::now();
 
-    std::time_t       t  = system_clock::to_time_t(p);
-    const std::tm*    lt = std::localtime(&t);
+    std::time_t    t          = system_clock::to_time_t(p);
+    const std::tm* LOCAL_TIME = std::localtime(&t);
     std::stringstream buffer;
-    buffer << std::put_time(lt, "%c");
+    buffer << std::put_time(LOCAL_TIME, "%c");
     return buffer.str();
 }
 }  // namespace printemps::utility

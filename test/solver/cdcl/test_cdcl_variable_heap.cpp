@@ -169,14 +169,22 @@ TEST_F(TestCDCLVariableHeap, greater_than) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, heap_array_and_positions) {
+TEST_F(TestCDCLVariableHeap, heap_array) {
     std::vector<double> activities = {10.0, 50.0, 20.0};
     CDCLVariableHeap    heap;
     heap.setup(3, activities);
 
     EXPECT_EQ(heap.heap_array().size(), 3u);
-    EXPECT_EQ(heap.heap_positions().size(), 3u);
     EXPECT_EQ(heap.heap_array().front(), 1);
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLVariableHeap, heap_positions) {
+    std::vector<double> activities = {10.0, 50.0, 20.0};
+    CDCLVariableHeap    heap;
+    heap.setup(3, activities);
+
+    EXPECT_EQ(heap.heap_positions().size(), 3u);
 }
 
 }  // namespace

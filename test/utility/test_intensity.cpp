@@ -135,7 +135,7 @@ TEST_F(TestIntensity, update_with_previous_count) {
 }
 
 /*****************************************************************************/
-TEST_F(TestIntensity, count_and_counts) {
+TEST_F(TestIntensity, count) {
     utility::Intensity<char> intensity;
     intensity.increment('x');
     intensity.increment('y');
@@ -144,6 +144,14 @@ TEST_F(TestIntensity, count_and_counts) {
     EXPECT_EQ(2, intensity.count('x'));
     EXPECT_EQ(1, intensity.count('y'));
     EXPECT_EQ(0, intensity.count('z'));
+}
+
+/*****************************************************************************/
+TEST_F(TestIntensity, counts) {
+    utility::Intensity<char> intensity;
+    intensity.increment('x');
+    intensity.increment('y');
+    intensity.increment('x');
 
     const auto& map = intensity.counts();
     EXPECT_EQ(2u, map.size());

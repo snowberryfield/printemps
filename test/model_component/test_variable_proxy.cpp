@@ -853,14 +853,14 @@ TEST_F(TestVariableProxy, two_dimensional_set_value) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVariableProxy, two_evaluate_arg_void) {
+TEST_F(TestVariableProxy, two_dimensional_evaluate_arg_void) {
     model::Model<int, double> model;
     auto& variable_proxy = model.create_variables("x", {2, 3});
     ASSERT_THROW(variable_proxy.evaluate(), std::runtime_error);
 }
 
 /*****************************************************************************/
-TEST_F(TestVariableProxy, two_evaluate_arg_move) {
+TEST_F(TestVariableProxy, two_dimensional_evaluate_arg_move) {
     model::Model<int, double> model;
     auto& variable_proxy = model.create_variables("x", {2, 3});
     ASSERT_THROW(variable_proxy.evaluate({}), std::runtime_error);

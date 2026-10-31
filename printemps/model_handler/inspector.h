@@ -136,8 +136,8 @@ class Inspector {
                                             *first_constraint_ptr = nullptr;
             model_component::ConstraintSense first_constraint_sense =
                 model_component::ConstraintSense::Less;
-            T_Expression first_constraint_coeff = 0;
-            std::size_t  start_idx              = 0;
+            T_Expression first_constraint_coefficient = 0;
+            std::size_t  start_index                  = 0;
 
             const int CONSTRAINT_SENSITIVITIES_SIZE =
                 static_cast<int>(CONSTRAINT_SENSITIVITIES.size());
@@ -148,8 +148,9 @@ class Inspector {
                         constant::EPSILON_10) {
                     first_constraint_ptr   = CONSTRAINT_SENSITIVITIES[i].first;
                     first_constraint_sense = first_constraint_ptr->sense();
-                    first_constraint_coeff = CONSTRAINT_SENSITIVITIES[i].second;
-                    start_idx              = i + 1;
+                    first_constraint_coefficient =
+                        CONSTRAINT_SENSITIVITIES[i].second;
+                    start_index = i + 1;
                     break;
                 }
             }
@@ -158,9 +159,10 @@ class Inspector {
                 continue;
             }
 
-            const bool IS_FIRST_COEFF_POSITIVE = (first_constraint_coeff > 0);
+            const bool IS_FIRST_COEFFICIENT_POSITIVE =
+                (first_constraint_coefficient > 0);
 
-            for (int i = start_idx; i < CONSTRAINT_SENSITIVITIES_SIZE; i++) {
+            for (int i = start_index; i < CONSTRAINT_SENSITIVITIES_SIZE; i++) {
                 const auto CONSTRAINT_PTR = CONSTRAINT_SENSITIVITIES[i].first;
                 if (!CONSTRAINT_PTR->is_enabled()) {
                     continue;
@@ -175,9 +177,10 @@ class Inspector {
                 const auto CONSTRAINT_SENSE = CONSTRAINT_PTR->sense();
                 const bool IS_SENSE_SAME =
                     (CONSTRAINT_SENSE == first_constraint_sense);
-                const bool IS_COEFF_POSITIVE = (CONSTRAINT_COEFFICIENT > 0);
+                const bool IS_COEFFICIENT_POSITIVE =
+                    (CONSTRAINT_COEFFICIENT > 0);
                 const bool IS_COEFFICIENT_SIGN_SAME =
-                    (IS_COEFF_POSITIVE == IS_FIRST_COEFF_POSITIVE);
+                    (IS_COEFFICIENT_POSITIVE == IS_FIRST_COEFFICIENT_POSITIVE);
 
                 if (IS_SENSE_SAME != IS_COEFFICIENT_SIGN_SAME) {
                     return false;

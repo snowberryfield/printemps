@@ -10,11 +10,11 @@ namespace printemps::utility {
 /******************************************************************************/
 template <class T>
 inline bool is_integer(const T a_VALUE) {
-    const T floor_val = std::floor(a_VALUE);
-    if (a_VALUE == floor_val) {
+    const T FLOOR_VALUE = std::floor(a_VALUE);
+    if (a_VALUE == FLOOR_VALUE) {
         return true;
     }
-    return std::abs(a_VALUE - floor_val) < constant::EPSILON_10;
+    return std::abs(a_VALUE - FLOOR_VALUE) < constant::EPSILON_10;
 };
 
 /******************************************************************************/
@@ -25,8 +25,8 @@ inline int decimal_places(const double a_VALUE,
     }
     static constexpr double POW10[] = {1.0,     10.0,     100.0,    1000.0,
                                        10000.0, 100000.0, 1000000.0};
-    const int               limit   = std::min(a_MAX_DECIMAL_PLACES, 6);
-    for (int k = 1; k <= limit; k++) {
+    const int               LIMIT   = std::min(a_MAX_DECIMAL_PLACES, 6);
+    for (int k = 1; k <= LIMIT; k++) {
         const double SCALED_VALUE = a_VALUE * POW10[k];
         if (is_integer(SCALED_VALUE)) {
             return k;

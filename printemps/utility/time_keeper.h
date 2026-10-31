@@ -33,7 +33,7 @@ class TimeKeeper {
 
     /*************************************************************************/
     inline void set_start_time(void) {
-        m_start_time = get_time();
+        m_start_time = this->get_time();
         m_is_started = true;
     }
 
@@ -46,7 +46,7 @@ class TimeKeeper {
 
     /*************************************************************************/
     inline double clock(void) {
-        double now     = get_time();
+        double now     = this->get_time();
         m_elapsed_time = now - m_start_time;
         return m_elapsed_time;
     }

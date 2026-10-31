@@ -20,13 +20,18 @@ class TestInspector : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestInspector, initialize_and_setup) {
-    model::Model<int, double>             model;
+TEST_F(TestInspector, initialize) {
     model_handler::Inspector<int, double> inspector;
 
     EXPECT_FALSE(inspector.compute_is_all_binary_variables());
     EXPECT_FALSE(inspector.compute_is_all_integer_coefficients());
     EXPECT_FALSE(inspector.compute_is_monotone());
+}
+
+/*****************************************************************************/
+TEST_F(TestInspector, setup) {
+    model::Model<int, double>             model;
+    model_handler::Inspector<int, double> inspector;
 
     inspector.setup(&model);
     model.builder().update_derived_components();

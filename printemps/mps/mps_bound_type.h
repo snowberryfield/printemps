@@ -26,25 +26,25 @@ inline MPSBoundType bound_type_map(
     const std::string_view &a_STYPE_SV) noexcept {
     switch (a_STYPE_SV.size()) {
         case 2: {
-            const char c0 = a_STYPE_SV[0];
-            const char c1 = a_STYPE_SV[1];
-            if (c0 == 'B')
+            const char C0 = a_STYPE_SV[0];
+            const char C1 = a_STYPE_SV[1];
+            if (C0 == 'B')
                 return MPSBoundType::BV;
-            if (c0 == 'F' && c1 == 'R')
+            if (C0 == 'F' && C1 == 'R')
                 return MPSBoundType::FR;
-            if (c0 == 'M' && c1 == 'I')
+            if (C0 == 'M' && C1 == 'I')
                 return MPSBoundType::MI;
-            if (c0 == 'P' && c1 == 'L')
+            if (C0 == 'P' && C1 == 'L')
                 return MPSBoundType::PL;
-            if (c0 == 'L' && c1 == 'O')
+            if (C0 == 'L' && C1 == 'O')
                 return MPSBoundType::LO;
-            if (c0 == 'L' && c1 == 'I')
+            if (C0 == 'L' && C1 == 'I')
                 return MPSBoundType::LI;
-            if (c0 == 'U' && c1 == 'P')
+            if (C0 == 'U' && C1 == 'P')
                 return MPSBoundType::UP;
-            if (c0 == 'U' && c1 == 'I')
+            if (C0 == 'U' && C1 == 'I')
                 return MPSBoundType::UI;
-            if (c0 == 'F' && c1 == 'X')
+            if (C0 == 'F' && C1 == 'X')
                 return MPSBoundType::FX;
             break;
         }

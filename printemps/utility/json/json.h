@@ -140,13 +140,13 @@ struct JsonArray {
 /*****************************************************************************/
 inline bool is_integer(const std::string& a_ARG) {
     for (std::size_t i = 0; i < a_ARG.size(); i++) {
-        const auto& c = a_ARG[i];
+        const auto& C = a_ARG[i];
         if (i == 0) {
-            if ((std::isdigit(c) == 0) && (c != '+') && (c != '-')) {
+            if ((std::isdigit(C) == 0) && (C != '+') && (C != '-')) {
                 return false;
             }
         } else {
-            if (std::isdigit(c) == 0) {
+            if (std::isdigit(C) == 0) {
                 return false;
             }
         }
@@ -486,10 +486,10 @@ inline std::size_t find_end_position(const std::vector<std::string>& a_TOKENS,
                                      const std::string& a_RIGHT) {
     int count = 0;
     for (std::size_t i = a_START_POSITION; i < a_TOKENS.size(); i++) {
-        const auto& token = a_TOKENS[i];
-        if (token == a_LEFT) {
+        const auto& TOKEN = a_TOKENS[i];
+        if (TOKEN == a_LEFT) {
             count++;
-        } else if (token == a_RIGHT) {
+        } else if (TOKEN == a_RIGHT) {
             count--;
             if (count == 0) {
                 return i;

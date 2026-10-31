@@ -37,14 +37,14 @@ class SoftSelectionMoveGenerator
         for (auto &&constraint_ptr : constraint_ptrs) {
             const auto &sensitivities =
                 constraint_ptr->expression().sensitivities();
-            const auto key_variable_ptr = constraint_ptr->key_variable_ptr();
+            const auto KEY_VARIABLE_PTR = constraint_ptr->key_variable_ptr();
 
             std::vector<Move<T_Variable, T_Expression>> moves;
             moves.reserve(2 * sensitivities.size());
             for (auto &&sensitivity : sensitivities) {
-                const auto variable_ptr = sensitivity.first;
+                const auto VARIABLE_PTR = sensitivity.first;
 
-                if (variable_ptr == key_variable_ptr) {
+                if (VARIABLE_PTR == KEY_VARIABLE_PTR) {
                     continue;
                 }
 
@@ -61,11 +61,11 @@ class SoftSelectionMoveGenerator
 
                 move_second = move_first;
 
-                move_first.alterations.emplace_back(variable_ptr, 0);
-                move_first.alterations.emplace_back(key_variable_ptr, 0);
+                move_first.alterations.emplace_back(VARIABLE_PTR, 0);
+                move_first.alterations.emplace_back(KEY_VARIABLE_PTR, 0);
 
-                move_second.alterations.emplace_back(variable_ptr, 1);
-                move_second.alterations.emplace_back(key_variable_ptr, 1);
+                move_second.alterations.emplace_back(VARIABLE_PTR, 1);
+                move_second.alterations.emplace_back(KEY_VARIABLE_PTR, 1);
 
                 move_first.setup_related_constraint_ptrs();
                 move_second.setup_related_constraint_ptrs();

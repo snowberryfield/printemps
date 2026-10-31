@@ -80,33 +80,33 @@ class SelectionExtractor {
                 break;
             }
             case option::selection_mode::Defined: {
-                extract_by_defined_order(a_IS_ENABLED_PRINT,
-                                         a_IS_ENABLED_PARALLEL,
-                                         a_NUMBER_OF_THREADS);
+                this->extract_by_defined_order(a_IS_ENABLED_PRINT,
+                                               a_IS_ENABLED_PARALLEL,
+                                               a_NUMBER_OF_THREADS);
                 break;
             }
             case option::selection_mode::Smaller: {
-                extract_by_number_of_variables_order(
+                this->extract_by_number_of_variables_order(
                     true, a_IS_ENABLED_PRINT, a_IS_ENABLED_PARALLEL,
                     a_NUMBER_OF_THREADS);
                 break;
             }
             case option::selection_mode::Larger: {
-                extract_by_number_of_variables_order(
+                this->extract_by_number_of_variables_order(
                     false, a_IS_ENABLED_PRINT, a_IS_ENABLED_PARALLEL,
                     a_NUMBER_OF_THREADS);
                 break;
             }
             case option::selection_mode::Independent: {
-                extract_by_independent(a_IS_ENABLED_PRINT,
-                                       a_IS_ENABLED_PARALLEL,
-                                       a_NUMBER_OF_THREADS);
+                this->extract_by_independent(a_IS_ENABLED_PRINT,
+                                             a_IS_ENABLED_PARALLEL,
+                                             a_NUMBER_OF_THREADS);
                 break;
             }
             case option::selection_mode::UserDefined: {
-                extract_by_user_defined(a_IS_ENABLED_PRINT,
-                                        a_IS_ENABLED_PARALLEL,
-                                        a_NUMBER_OF_THREADS);
+                this->extract_by_user_defined(a_IS_ENABLED_PRINT,
+                                              a_IS_ENABLED_PARALLEL,
+                                              a_NUMBER_OF_THREADS);
                 break;
             }
             default: {

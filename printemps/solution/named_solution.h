@@ -188,11 +188,11 @@ class NamedSolution {
             ofs << "=infeas=" << std::endl;
         }
         for (const auto& item : m_variable_value_proxies) {
-            const auto& proxy              = item.second;
-            int         number_of_elements = proxy.number_of_elements();
+            const auto& PROXY              = item.second;
+            int         number_of_elements = PROXY.number_of_elements();
             for (int i = 0; i < number_of_elements; i++) {
-                ofs << proxy.flat_indexed_names(i) << " "
-                    << proxy.flat_indexed_values(i) << std::endl;
+                ofs << PROXY.flat_indexed_names(i) << " "
+                    << PROXY.flat_indexed_values(i) << std::endl;
             }
         }
 

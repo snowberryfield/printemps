@@ -95,11 +95,11 @@ class CDCLModel {
         const int N = m_static_model_ptr->number_of_variables();
         m_variables.resize(N);
         m_values.assign(N, static_cast<int8_t>(CDCLCoreConstant::UNASSIGNED));
-        const auto& initial_phases = m_static_model_ptr->initial_phases();
+        const auto& INITIAL_PHASES = m_static_model_ptr->initial_phases();
         for (int i = 0; i < N; i++) {
             m_variables[i].index = i;
-            if (!initial_phases.empty()) {
-                m_variables[i].phase = initial_phases[i];
+            if (!INITIAL_PHASES.empty()) {
+                m_variables[i].phase = INITIAL_PHASES[i];
             }
         }
         m_watches.assign(2 * N, {});
@@ -107,24 +107,24 @@ class CDCLModel {
         const int CARD_COUNT =
             m_static_model_ptr->number_of_cardinality_constraints();
         m_cardinality_states.resize(CARD_COUNT);
-        const auto& card_constraints =
+        const auto& CARD_CONSTRAINTS =
             m_static_model_ptr->cardinality_constraints();
         for (int i = 0; i < CARD_COUNT; i++) {
             m_cardinality_states[i].current_lhs_sum = 0;
             m_cardinality_states[i].unassigned_count = static_cast<int>(
-                card_constraints[i].positive_variable_indices.size() +
-                card_constraints[i].negative_variable_indices.size());
+                CARD_CONSTRAINTS[i].positive_variable_indices.size() +
+                CARD_CONSTRAINTS[i].negative_variable_indices.size());
         }
 
         const int PB_COUNT =
             m_static_model_ptr->number_of_pseudo_boolean_constraints();
         m_pseudo_boolean_states.resize(PB_COUNT);
-        const auto& pb_constraints =
+        const auto& PB_CONSTRAINTS =
             m_static_model_ptr->pseudo_boolean_constraints();
         for (int i = 0; i < PB_COUNT; i++) {
             m_pseudo_boolean_states[i].current_lhs_sum = 0;
             m_pseudo_boolean_states[i].unassigned_max_contribution =
-                pb_constraints[i].unassigned_max_contribution;
+                PB_CONSTRAINTS[i].unassigned_max_contribution;
         }
 
         this->setup_initial_propagation_queue();
@@ -857,9 +857,9 @@ class CDCLModel {
             return solution;
         }
 
-        const auto& initial_activities =
+        const auto& INITIAL_ACTIVITIES =
             m_static_model_ptr->initial_activities();
-        const bool HAS_INITIAL_ACTIVITIES = !initial_activities.empty();
+        const bool HAS_INITIAL_ACTIVITIES = !INITIAL_ACTIVITIES.empty();
 
         for (const auto& selection_variable_indices :
              m_static_model_ptr->selection_variable_indices()) {
@@ -886,34 +886,34 @@ class CDCLModel {
                         best_variable_index = variable_index;
                         continue;
                     }
-                    const auto& current_variable = m_variables[variable_index];
-                    const auto& best_variable =
+                    const auto& CURRENT_VARIABLE = m_variables[variable_index];
+                    const auto& BEST_VARIABLE =
                         m_variables[best_variable_index];
-                    if (current_variable.is_assigned() &&
-                        !best_variable.is_assigned()) {
+                    if (CURRENT_VARIABLE.is_assigned() &&
+                        !BEST_VARIABLE.is_assigned()) {
                         best_variable_index = variable_index;
-                    } else if (current_variable.is_assigned() &&
-                               best_variable.is_assigned()) {
-                        if (current_variable.decision_level == 0 &&
-                            best_variable.decision_level > 0) {
+                    } else if (CURRENT_VARIABLE.is_assigned() &&
+                               BEST_VARIABLE.is_assigned()) {
+                        if (CURRENT_VARIABLE.decision_level == 0 &&
+                            BEST_VARIABLE.decision_level > 0) {
                             best_variable_index = variable_index;
-                        } else if (best_variable.decision_level != 0 &&
-                                   current_variable.decision_level >
-                                       best_variable.decision_level) {
+                        } else if (BEST_VARIABLE.decision_level != 0 &&
+                                   CURRENT_VARIABLE.decision_level >
+                                       BEST_VARIABLE.decision_level) {
                             best_variable_index = variable_index;
-                        } else if (current_variable.decision_level ==
-                                       best_variable.decision_level &&
+                        } else if (CURRENT_VARIABLE.decision_level ==
+                                       BEST_VARIABLE.decision_level &&
                                    HAS_INITIAL_ACTIVITIES &&
-                                   initial_activities[variable_index] >
-                                       initial_activities
+                                   INITIAL_ACTIVITIES[variable_index] >
+                                       INITIAL_ACTIVITIES
                                            [best_variable_index]) {
                             best_variable_index = variable_index;
                         }
-                    } else if (!current_variable.is_assigned() &&
-                               !best_variable.is_assigned()) {
+                    } else if (!CURRENT_VARIABLE.is_assigned() &&
+                               !BEST_VARIABLE.is_assigned()) {
                         if (HAS_INITIAL_ACTIVITIES &&
-                            initial_activities[variable_index] >
-                                initial_activities[best_variable_index]) {
+                            INITIAL_ACTIVITIES[variable_index] >
+                                INITIAL_ACTIVITIES[best_variable_index]) {
                             best_variable_index = variable_index;
                         }
                     }
@@ -925,8 +925,8 @@ class CDCLModel {
                         continue;
                     }
                     if (HAS_INITIAL_ACTIVITIES &&
-                        initial_activities[variable_index] >
-                            initial_activities[best_variable_index]) {
+                        INITIAL_ACTIVITIES[variable_index] >
+                            INITIAL_ACTIVITIES[best_variable_index]) {
                         best_variable_index = variable_index;
                     }
                 }

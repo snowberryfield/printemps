@@ -873,9 +873,9 @@ class TabuSearchControllerStateManager {
 
     /*************************************************************************/
     inline void reset_local_penalty_coefficient(void) {
-        const auto& enabled_constraint_ptrs =
+        const auto& ENABLED_CONSTRAINT_PTRS =
             m_model_ptr->reference().constraint.enabled_constraint_ptrs;
-        for (auto&& constraint_ptr : enabled_constraint_ptrs) {
+        for (auto&& constraint_ptr : ENABLED_CONSTRAINT_PTRS) {
             constraint_ptr->reset_local_penalty_coefficient();
         }
     }
@@ -1036,9 +1036,9 @@ class TabuSearchControllerStateManager {
          */
         const double INITIAL_PENALTY_COEFFICIENT =
             m_model_ptr->global_penalty_coefficient();
-        const auto& enabled_constraint_ptrs =
+        const auto& ENABLED_CONSTRAINT_PTRS =
             m_model_ptr->reference().constraint.enabled_constraint_ptrs;
-        for (auto&& constraint_ptr : enabled_constraint_ptrs) {
+        for (auto&& constraint_ptr : ENABLED_CONSTRAINT_PTRS) {
             if (constraint_ptr->local_penalty_coefficient_less() >
                 INITIAL_PENALTY_COEFFICIENT) {
                 constraint_ptr->local_penalty_coefficient_less() =
@@ -1108,10 +1108,10 @@ class TabuSearchControllerStateManager {
         const double RATE = m_option.penalty.penalty_coefficient_pullback_rate;
         const double INITIAL_PENALTY_COEFFICIENT =
             m_model_ptr->global_penalty_coefficient();
-        const auto& enabled_constraint_ptrs =
+        const auto& ENABLED_CONSTRAINT_PTRS =
             m_model_ptr->reference().constraint.enabled_constraint_ptrs;
 
-        for (auto&& constraint_ptr : enabled_constraint_ptrs) {
+        for (auto&& constraint_ptr : ENABLED_CONSTRAINT_PTRS) {
             if (constraint_ptr->is_less_or_equal()) {
                 const double BASELINE =  //
                     (constraint_ptr->sense() ==
@@ -1150,9 +1150,9 @@ class TabuSearchControllerStateManager {
     /*************************************************************************/
     inline void update_local_penalty_coefficient_range(void) {
         m_state.local_penalty_coefficient_range.initialize();
-        const auto& enabled_constraint_ptrs =
+        const auto& ENABLED_CONSTRAINT_PTRS =
             m_model_ptr->reference().constraint.enabled_constraint_ptrs;
-        for (auto&& constraint_ptr : enabled_constraint_ptrs) {
+        for (auto&& constraint_ptr : ENABLED_CONSTRAINT_PTRS) {
             if (constraint_ptr->is_less_or_equal()) {
                 m_state.local_penalty_coefficient_range.update(
                     constraint_ptr->local_penalty_coefficient_less());

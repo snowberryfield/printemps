@@ -149,16 +149,16 @@ class Evaluator {
         double violation_diff   = 0.0;
 
         const auto &variable_ptr = a_MOVE.alterations.front().first;
-        const auto  variable_value_diff =
+        const auto  VARIABLE_VALUE_DIFF =
             a_MOVE.alterations.front().second - variable_ptr->value();
         const auto &constraint_sensitivities_compact =
             variable_ptr->constraint_sensitivities_compact();
 
         for (const auto &sensitivity : constraint_sensitivities_compact) {
-            const auto constraint_compact = *sensitivity.first;
+            const auto CONSTRAINT_COMPACT = *sensitivity.first;
 
             if constexpr (T_IgnoreEvaluation) {
-                if (constraint_compact.flags &
+                if (CONSTRAINT_COMPACT.flags &
                     model_component::CONSTRAINT_COMPACT_EVALUATION_IGNORABLE) {
                     continue;
                 }
@@ -171,44 +171,44 @@ class Evaluator {
                  * multiple moves evaluated by this method. For such combined moves,
                  * CONSTRAINT_COMPACT_EVALUATION_IGNORABLE does not function correctly.
                  */
-                if ((constraint_compact.flags &
+                if ((CONSTRAINT_COMPACT.flags &
                      model_component::CONSTRAINT_COMPACT_ENABLED) == 0) {
                     continue;
                 }
             }
 
-            constraint_value = constraint_compact.constraint_value +
-                               sensitivity.second * variable_value_diff;
+            constraint_value = CONSTRAINT_COMPACT.constraint_value +
+                               sensitivity.second * VARIABLE_VALUE_DIFF;
 
-            if (constraint_compact.flags &
+            if (CONSTRAINT_COMPACT.flags &
                 model_component::CONSTRAINT_COMPACT_LESS_OR_EQUAL) {
                 total_violation +=
                     (violation_diff =
                          std::max(constraint_value, 0.0) -
-                         std::max(constraint_compact.constraint_value, 0.0));
+                         std::max(CONSTRAINT_COMPACT.constraint_value, 0.0));
 
                 local_penalty +=
                     violation_diff *
-                    constraint_compact.local_penalty_coefficient_less;
+                    CONSTRAINT_COMPACT.local_penalty_coefficient_less;
             }
 
-            if (constraint_compact.flags &
+            if (CONSTRAINT_COMPACT.flags &
                 model_component::CONSTRAINT_COMPACT_GREATER_OR_EQUAL) {
                 total_violation -=
                     (violation_diff =
                          std::min(constraint_value, 0.0) -
-                         std::min(constraint_compact.constraint_value, 0.0));
+                         std::min(CONSTRAINT_COMPACT.constraint_value, 0.0));
 
                 local_penalty -=
                     violation_diff *
-                    constraint_compact.local_penalty_coefficient_greater;
+                    CONSTRAINT_COMPACT.local_penalty_coefficient_greater;
             }
         }
 
         const double OBJECTIVE = MODEL.m_is_defined_objective
                                      ? (MODEL.m_objective.value() +
                                         variable_ptr->objective_sensitivity() *
-                                            variable_value_diff) *
+                                            VARIABLE_VALUE_DIFF) *
                                            MODEL.sign()
                                      : 0.0;
 
@@ -284,51 +284,51 @@ class Evaluator {
                 (INDEX_MAX_SECOND < INDEX_MIN_FIRST)) {
                 for (const auto &alteration : a_MOVE.alterations) {
                     const auto &variable_ptr = alteration.first;
-                    const auto  variable_value_diff =
+                    const auto  VARIABLE_VALUE_DIFF =
                         alteration.second - variable_ptr->value();
                     const auto &constraint_sensitivities_compact =
                         variable_ptr->constraint_sensitivities_compact();
 
                     for (const auto &sensitivity :
                          constraint_sensitivities_compact) {
-                        const auto constraint_compact = *sensitivity.first;
-                        if ((constraint_compact.flags &
+                        const auto CONSTRAINT_COMPACT = *sensitivity.first;
+                        if ((CONSTRAINT_COMPACT.flags &
                              model_component::CONSTRAINT_COMPACT_ENABLED) ==
                             0) {
                             continue;
                         }
                         constraint_value =
-                            constraint_compact.constraint_value +
-                            sensitivity.second * variable_value_diff;
+                            CONSTRAINT_COMPACT.constraint_value +
+                            sensitivity.second * VARIABLE_VALUE_DIFF;
 
-                        if (constraint_compact.flags &
+                        if (CONSTRAINT_COMPACT.flags &
                             model_component::CONSTRAINT_COMPACT_LESS_OR_EQUAL) {
                             total_violation +=
                                 (violation_diff =
                                      std::max(constraint_value, 0.0) -
                                      std::max(
-                                         constraint_compact.constraint_value,
+                                         CONSTRAINT_COMPACT.constraint_value,
                                          0.0));
 
                             local_penalty +=
                                 violation_diff *
-                                constraint_compact
+                                CONSTRAINT_COMPACT
                                     .local_penalty_coefficient_less;
                         }
 
-                        if (constraint_compact.flags &
+                        if (CONSTRAINT_COMPACT.flags &
                             model_component::
                                 CONSTRAINT_COMPACT_GREATER_OR_EQUAL) {
                             total_violation -=
                                 (violation_diff =
                                      std::min(constraint_value, 0.0) -
                                      std::min(
-                                         constraint_compact.constraint_value,
+                                         CONSTRAINT_COMPACT.constraint_value,
                                          0.0));
 
                             local_penalty -=
                                 violation_diff *
-                                constraint_compact
+                                CONSTRAINT_COMPACT
                                     .local_penalty_coefficient_greater;
                         }
                     }

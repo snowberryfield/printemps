@@ -66,17 +66,17 @@ inline void print(const std::string &a_LINE, const bool a_IS_ENABLED) {
     if (!a_IS_ENABLED) {
         return;
     }
-    const std::string str = a_LINE;
+    const std::string STR = a_LINE;
 
     constexpr int NUMBER_OF_CHARACTERS_PER_LINE = 80;
 
-    int number_of_lines = (str.size() - 1) / NUMBER_OF_CHARACTERS_PER_LINE + 1;
+    int number_of_lines = (STR.size() - 1) / NUMBER_OF_CHARACTERS_PER_LINE + 1;
     for (int i = 0; i < number_of_lines; i++) {
         if (i == number_of_lines - 1) {
-            std::cout << str.substr(i * NUMBER_OF_CHARACTERS_PER_LINE)
+            std::cout << STR.substr(i * NUMBER_OF_CHARACTERS_PER_LINE)
                       << std::endl;
         } else {
-            std::cout << str.substr(i * NUMBER_OF_CHARACTERS_PER_LINE,
+            std::cout << STR.substr(i * NUMBER_OF_CHARACTERS_PER_LINE,
                                     NUMBER_OF_CHARACTERS_PER_LINE)
                       << std::endl;
         }

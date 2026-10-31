@@ -101,10 +101,10 @@ class IntegerMoveGenerator
 
                     for (int i = START; i < END; i++) {
                         const int  BIT_OFFSET = (i - START) * 4;
-                        const auto value = mutable_variable_ptrs[i]->value();
-                        const auto lower_bound =
+                        const auto VALUE = mutable_variable_ptrs[i]->value();
+                        const auto LOWER_BOUND =
                             mutable_variable_ptrs[i]->lower_bound();
-                        const auto upper_bound =
+                        const auto UPPER_BOUND =
                             mutable_variable_ptrs[i]->upper_bound();
 
                         if (a_ACCEPT_ALL ||
@@ -114,39 +114,39 @@ class IntegerMoveGenerator
                             (a_ACCEPT_FEASIBILITY_IMPROVABLE &&
                              mutable_variable_ptrs[i]
                                  ->is_feasibility_improvable())) {
-                            if (value != upper_bound) {
+                            if (VALUE != UPPER_BOUND) {
                                 (*a_moves_ptr)[4 * i]
                                     .alterations.front()
-                                    .second = value + 1;
+                                    .second = VALUE + 1;
                                 BitArray::set_bit_to_word(&word, BIT_OFFSET);
                             }
 
-                            if (value != lower_bound) {
+                            if (VALUE != LOWER_BOUND) {
                                 (*a_moves_ptr)[4 * i + 1]
                                     .alterations.front()
-                                    .second = value - 1;
+                                    .second = VALUE - 1;
                                 BitArray::set_bit_to_word(&word,
                                                           BIT_OFFSET + 1);
                             }
 
-                            if (value < upper_bound - 4 &&
-                                upper_bound != constant::INT_HALF_MAX) {
+                            if (VALUE < UPPER_BOUND - 4 &&
+                                UPPER_BOUND != constant::INT_HALF_MAX) {
                                 const auto DELTA = std::min(
-                                    DELTA_MAX, (upper_bound - value) / 2);
+                                    DELTA_MAX, (UPPER_BOUND - VALUE) / 2);
                                 (*a_moves_ptr)[4 * i + 2]
                                     .alterations.front()
-                                    .second = value + DELTA;
+                                    .second = VALUE + DELTA;
                                 BitArray::set_bit_to_word(&word,
                                                           BIT_OFFSET + 2);
                             }
 
-                            if (value > lower_bound + 4 &&
-                                lower_bound != constant::INT_HALF_MIN) {
+                            if (VALUE > LOWER_BOUND + 4 &&
+                                LOWER_BOUND != constant::INT_HALF_MIN) {
                                 const auto DELTA = std::max(
-                                    -DELTA_MAX, (lower_bound - value) / 2);
+                                    -DELTA_MAX, (LOWER_BOUND - VALUE) / 2);
                                 (*a_moves_ptr)[4 * i + 3]
                                     .alterations.front()
-                                    .second = value + DELTA;
+                                    .second = VALUE + DELTA;
                                 BitArray::set_bit_to_word(&word,
                                                           BIT_OFFSET + 3);
                             }

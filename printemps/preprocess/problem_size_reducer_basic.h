@@ -329,11 +329,11 @@ class ProblemSizeReducerBasic {
 
         const auto &SENSITIVITIES =
             a_constraint_ptr->expression().sensitivities();
-        const auto constraint_constant_value =
+        const auto CONSTRAINT_CONSTANT_VALUE =
             a_constraint_ptr->expression().constant_value();
 
-        double constraint_lower_bound      = constraint_constant_value;
-        double constraint_upper_bound      = constraint_constant_value;
+        double constraint_lower_bound      = CONSTRAINT_CONSTANT_VALUE;
+        double constraint_upper_bound      = CONSTRAINT_CONSTANT_VALUE;
         double constraint_fixed_term_value = 0.0;
 
         int mutable_variable_count = 0;
@@ -343,28 +343,28 @@ class ProblemSizeReducerBasic {
 
         for (const auto &sensitivity : SENSITIVITIES) {
             auto      *variable_ptr = sensitivity.first;
-            const auto coefficient  = sensitivity.second;
+            const auto COEFFICIENT  = sensitivity.second;
             if (variable_ptr->is_fixed()) {
-                const auto term = coefficient * variable_ptr->value();
-                constraint_lower_bound += term;
-                constraint_upper_bound += term;
-                constraint_fixed_term_value += term;
+                const auto TERM = COEFFICIENT * variable_ptr->value();
+                constraint_lower_bound += TERM;
+                constraint_upper_bound += TERM;
+                constraint_fixed_term_value += TERM;
             } else {
                 if (mutable_variable_count == 0) {
                     first_mutable_variable_ptr = variable_ptr;
-                    first_mutable_coefficient  = coefficient;
+                    first_mutable_coefficient  = COEFFICIENT;
                 }
                 mutable_variable_count++;
-                if (coefficient > 0) {
+                if (COEFFICIENT > 0) {
                     constraint_lower_bound +=
-                        coefficient * variable_ptr->lower_bound();
+                        COEFFICIENT * variable_ptr->lower_bound();
                     constraint_upper_bound +=
-                        coefficient * variable_ptr->upper_bound();
+                        COEFFICIENT * variable_ptr->upper_bound();
                 } else {
                     constraint_lower_bound +=
-                        coefficient * variable_ptr->upper_bound();
+                        COEFFICIENT * variable_ptr->upper_bound();
                     constraint_upper_bound +=
-                        coefficient * variable_ptr->lower_bound();
+                        COEFFICIENT * variable_ptr->lower_bound();
                 }
             }
         }
@@ -429,7 +429,7 @@ class ProblemSizeReducerBasic {
             auto variable_upper_bound = variable_ptr->upper_bound();
 
             auto bound_temp =
-                -(constraint_fixed_term_value + constraint_constant_value) /
+                -(constraint_fixed_term_value + CONSTRAINT_CONSTANT_VALUE) /
                 coefficient;
 
             if (a_constraint_ptr->sense() ==
@@ -464,11 +464,11 @@ class ProblemSizeReducerBasic {
                  * ax+b<=0 with a>0 (or ax+b>=0 with a<0), the lower bound of
                  * the variable will be tightened by floor(-b/a).
                  */
-                const double bound_floor_d = std::floor(bound_temp);
-                if (std::isfinite(bound_floor_d) &&
-                    std::abs(bound_floor_d) <
+                const double BOUND_FLOOR = std::floor(bound_temp);
+                if (std::isfinite(BOUND_FLOOR) &&
+                    std::abs(BOUND_FLOOR) <
                         static_cast<double>(BOUND_LIMIT)) {
-                    auto bound_floor = static_cast<T_Variable>(bound_floor_d);
+                    auto bound_floor = static_cast<T_Variable>(BOUND_FLOOR);
                     if (bound_floor < variable_upper_bound) {
                         if (a_constraint_ptr->name() == "") {
                             utility::print_message(
@@ -516,10 +516,10 @@ class ProblemSizeReducerBasic {
                  * ax+b>=0 with a>0 (or ax+b<=0 with a<0), the upper bound of
                  * the variable will be tightened by ceil(-b/a).
                  */
-                const double bound_ceil_d = std::ceil(bound_temp);
-                if (std::isfinite(bound_ceil_d) &&
-                    std::abs(bound_ceil_d) < static_cast<double>(BOUND_LIMIT)) {
-                    auto bound_ceil = static_cast<T_Variable>(bound_ceil_d);
+                const double BOUND_CEIL = std::ceil(bound_temp);
+                if (std::isfinite(BOUND_CEIL) &&
+                    std::abs(BOUND_CEIL) < static_cast<double>(BOUND_LIMIT)) {
+                    auto bound_ceil = static_cast<T_Variable>(BOUND_CEIL);
                     if (bound_ceil > variable_lower_bound) {
                         if (a_constraint_ptr->name() == "") {
                             utility::print_message(  //
@@ -578,10 +578,10 @@ class ProblemSizeReducerBasic {
                 auto bound_temp = -(constraint_upper_bound -
                                     coefficient * variable_upper_bound) /
                                   coefficient;
-                const double bound_ceil_d = std::ceil(bound_temp);
-                if (std::isfinite(bound_ceil_d) &&
-                    std::abs(bound_ceil_d) < static_cast<double>(BOUND_LIMIT)) {
-                    auto bound_ceil = static_cast<T_Variable>(bound_ceil_d);
+                const double BOUND_CEIL = std::ceil(bound_temp);
+                if (std::isfinite(BOUND_CEIL) &&
+                    std::abs(BOUND_CEIL) < static_cast<double>(BOUND_LIMIT)) {
+                    auto bound_ceil = static_cast<T_Variable>(BOUND_CEIL);
                     if (bound_ceil > variable_lower_bound) {
                         utility::print_message(  //
                             "The lower bound of the variable " +
@@ -599,11 +599,11 @@ class ProblemSizeReducerBasic {
                 auto bound_temp = -(constraint_lower_bound -
                                     coefficient * variable_lower_bound) /
                                   coefficient;
-                const double bound_floor_d = std::floor(bound_temp);
-                if (std::isfinite(bound_floor_d) &&
-                    std::abs(bound_floor_d) <
+                const double BOUND_FLOOR = std::floor(bound_temp);
+                if (std::isfinite(BOUND_FLOOR) &&
+                    std::abs(BOUND_FLOOR) <
                         static_cast<double>(BOUND_LIMIT)) {
-                    auto bound_floor = static_cast<T_Variable>(bound_floor_d);
+                    auto bound_floor = static_cast<T_Variable>(BOUND_FLOOR);
                     if (bound_floor < variable_upper_bound) {
                         utility::print_message(  //
                             "The upper bound of the variable " +
@@ -633,11 +633,11 @@ class ProblemSizeReducerBasic {
                 auto bound_temp = -(constraint_upper_bound -
                                     coefficient * variable_lower_bound) /
                                   coefficient;
-                const double bound_floor_d = std::floor(bound_temp);
-                if (std::isfinite(bound_floor_d) &&
-                    std::abs(bound_floor_d) <
+                const double BOUND_FLOOR = std::floor(bound_temp);
+                if (std::isfinite(BOUND_FLOOR) &&
+                    std::abs(BOUND_FLOOR) <
                         static_cast<double>(BOUND_LIMIT)) {
-                    auto bound_floor = static_cast<T_Variable>(bound_floor_d);
+                    auto bound_floor = static_cast<T_Variable>(BOUND_FLOOR);
                     if (bound_floor < variable_upper_bound) {
                         utility::print_message(  //
                             "The upper bound of the variable " +
@@ -655,10 +655,10 @@ class ProblemSizeReducerBasic {
                 auto bound_temp = -(constraint_lower_bound -
                                     coefficient * variable_upper_bound) /
                                   coefficient;
-                const double bound_ceil_d = std::ceil(bound_temp);
-                if (std::isfinite(bound_ceil_d) &&
-                    std::abs(bound_ceil_d) < static_cast<double>(BOUND_LIMIT)) {
-                    auto bound_ceil = static_cast<T_Variable>(bound_ceil_d);
+                const double BOUND_CEIL = std::ceil(bound_temp);
+                if (std::isfinite(BOUND_CEIL) &&
+                    std::abs(BOUND_CEIL) < static_cast<double>(BOUND_LIMIT)) {
+                    auto bound_ceil = static_cast<T_Variable>(BOUND_CEIL);
                     if (bound_ceil > variable_lower_bound) {
                         utility::print_message(  //
                             "The lower bound of the variable " +

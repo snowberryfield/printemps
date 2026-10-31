@@ -74,18 +74,18 @@ class LagrangeDualCore {
 
     /*************************************************************************/
     inline bool satisfy_time_over_terminate_condition(void) {
-        const auto& STATE    = m_state_manager.state();
-        const auto& m_option = this->m_option;
+        const auto& STATE  = m_state_manager.state();
+        const auto& OPTION = this->m_option;
 
-        if (STATE.elapsed_time > m_option.lagrange_dual.time_max) {
+        if (STATE.elapsed_time > OPTION.lagrange_dual.time_max) {
             m_state_manager.set_termination_status(
                 LagrangeDualCoreTerminationStatus::TIME_OVER);
             return true;
         }
 
-        if (m_option.general.time_max >= 0 &&
-            STATE.elapsed_time + m_option.lagrange_dual.time_offset >
-                m_option.general.time_max) {
+        if (OPTION.general.time_max >= 0 &&
+            STATE.elapsed_time + OPTION.lagrange_dual.time_offset >
+                OPTION.general.time_max) {
             m_state_manager.set_termination_status(
                 LagrangeDualCoreTerminationStatus::TIME_OVER);
             return true;
@@ -105,10 +105,10 @@ class LagrangeDualCore {
 
     /*************************************************************************/
     inline bool satisfy_iteration_over_terminate_condition(void) {
-        const auto& STATE    = m_state_manager.state();
-        const auto& m_option = this->m_option;
+        const auto& STATE  = m_state_manager.state();
+        const auto& OPTION = this->m_option;
 
-        if (STATE.iteration >= m_option.lagrange_dual.iteration_max) {
+        if (STATE.iteration >= OPTION.lagrange_dual.iteration_max) {
             m_state_manager.set_termination_status(
                 LagrangeDualCoreTerminationStatus::ITERATION_OVER);
             return true;
@@ -119,10 +119,10 @@ class LagrangeDualCore {
     /*************************************************************************/
     inline bool satisfy_reach_target_terminate_condition(void) {
         auto&       incumbent_holder = m_global_state_ptr->incumbent_holder;
-        const auto& m_option         = this->m_option;
+        const auto& OPTION           = this->m_option;
 
         if (incumbent_holder.feasible_incumbent_objective() <=
-            m_option.general.target_objective_value) {
+            OPTION.general.target_objective_value) {
             m_state_manager.set_termination_status(
                 LagrangeDualCoreTerminationStatus::REACH_TARGET);
             return true;
@@ -133,12 +133,12 @@ class LagrangeDualCore {
     /*************************************************************************/
     inline bool satisfy_converge_terminate_condition(void) {
         const auto&  STATE         = m_state_manager.state();
-        const auto&  m_option      = this->m_option;
+        const auto&  OPTION        = this->m_option;
         const double QUEUE_AVERAGE = STATE.queue.average();
-        if (STATE.queue.size() == m_option.lagrange_dual.queue_size &&
+        if (STATE.queue.size() == OPTION.lagrange_dual.queue_size &&
             std::fabs(STATE.lagrangian - QUEUE_AVERAGE) <
                 std::max(1.0, std::fabs(QUEUE_AVERAGE)) *
-                    m_option.lagrange_dual.tolerance) {
+                    OPTION.lagrange_dual.tolerance) {
             m_state_manager.set_termination_status(
                 LagrangeDualCoreTerminationStatus::CONVERGE);
             return true;
@@ -397,8 +397,9 @@ class LagrangeDualCore {
             "Lagrange dual starts.",
             m_option.output.verbose >= option::verbose::Outer);
 
-        print_table_header(m_option.output.verbose >= option::verbose::Inner);
-        print_table_initial(m_option.output.verbose >= option::verbose::Inner);
+        this->print_table_header(m_option.output.verbose >= option::verbose::Inner);
+        this->print_table_initial(m_option.output.verbose >=
+                                  option::verbose::Inner);
 
         auto& variable_ptrs = m_model_ptr->reference().variable.variable_ptrs;
         const int VARIABLES_SIZE = variable_ptrs.size();
@@ -463,11 +464,11 @@ class LagrangeDualCore {
 
                 for (auto&& item :
                      variable_ptrs[i]->constraint_sensitivities()) {
-                    const auto&  constraint_ptr = item.first;
+                    const auto&  CONSTRAINT_PTR = item.first;
                     const double SENSITIVITY    = item.second;
 
-                    const int PROXY_INDEX = constraint_ptr->proxy_index();
-                    const int FLAT_INDEX  = constraint_ptr->flat_index();
+                    const int PROXY_INDEX = CONSTRAINT_PTR->proxy_index();
+                    const int FLAT_INDEX  = CONSTRAINT_PTR->flat_index();
 
                     coefficient += STATE.dual[PROXY_INDEX].flat_indexed_values(
                                        FLAT_INDEX) *
@@ -507,8 +508,8 @@ class LagrangeDualCore {
             if ((STATE.iteration %
                  std::max(m_option.lagrange_dual.log_interval, 1)) == 0 ||
                 STATE.update_status > 1) {
-                print_table_body(m_option.output.verbose >=
-                                 option::verbose::Inner);
+                this->print_table_body(m_option.output.verbose >=
+                                       option::verbose::Inner);
             }
 
             /**
@@ -525,7 +526,8 @@ class LagrangeDualCore {
         /**
          * Print the footer of the optimization progress table.
          */
-        print_table_footer(m_option.output.verbose >= option::verbose::Inner);
+        this->print_table_footer(m_option.output.verbose >=
+                                 option::verbose::Inner);
 
         /**
          * Store the incumbent solution.

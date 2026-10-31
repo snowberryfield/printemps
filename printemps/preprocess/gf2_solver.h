@@ -44,8 +44,9 @@ class GF2Solver {
         /**
          * Set up number of GF(2) equations.
          */
-        auto     &gf2s      = m_model_ptr->reference().constraint_type.gf2_ptrs;
-        const int GF2S_SIZE = gf2s.size();
+        auto &gf2_constraint_ptrs =
+            m_model_ptr->reference().constraint_type.gf2_ptrs;
+        const int GF2_CONSTRAINT_PTRS_SIZE = gf2_constraint_ptrs.size();
 
         /**
          * Set up binary/auxiliary variables sets.
@@ -57,7 +58,7 @@ class GF2Solver {
             model_component::Variable<T_Variable, T_Expression> *>
             key_variable_ptrs;
 
-        for (const auto &constraint_ptr : gf2s) {
+        for (const auto &constraint_ptr : gf2_constraint_ptrs) {
             auto &expression       = constraint_ptr->expression();
             auto  key_variable_ptr = constraint_ptr->key_variable_ptr();
             for (const auto &sensitivity : expression.sensitivities()) {
@@ -73,12 +74,14 @@ class GF2Solver {
          * If the number of binary/keyiliary variables do not match the that of
          * the GF(2) equations, skip the following processes.
          */
-        if (static_cast<int>(binary_variable_ptrs.size()) != GF2S_SIZE) {
+        if (static_cast<int>(binary_variable_ptrs.size()) !=
+            GF2_CONSTRAINT_PTRS_SIZE) {
             utility::print_message("Failed.", a_IS_ENABLED_PRINT);
             return false;
         }
 
-        if (static_cast<int>(key_variable_ptrs.size()) != GF2S_SIZE) {
+        if (static_cast<int>(key_variable_ptrs.size()) !=
+            GF2_CONSTRAINT_PTRS_SIZE) {
             utility::print_message("Failed.", a_IS_ENABLED_PRINT);
             return false;
         }
@@ -100,17 +103,18 @@ class GF2Solver {
         }
 
         int constraint_index = 0;
-        for (const auto &constraint_ptr : gf2s) {
+        for (const auto &constraint_ptr : gf2_constraint_ptrs) {
             constraint_map.insert(constraint_ptr, constraint_index++);
         }
 
         /**
          * Solve GF(2) equations.
          */
-        utility::BinaryMatrix binary_matrix(GF2S_SIZE, GF2S_SIZE);
-        std::vector<int>      constant_values(GF2S_SIZE, 0);
+        utility::BinaryMatrix binary_matrix(GF2_CONSTRAINT_PTRS_SIZE,
+                                            GF2_CONSTRAINT_PTRS_SIZE);
+        std::vector<int> constant_values(GF2_CONSTRAINT_PTRS_SIZE, 0);
 
-        for (const auto &constraint_ptr : gf2s) {
+        for (const auto &constraint_ptr : gf2_constraint_ptrs) {
             auto &expression       = constraint_ptr->expression();
             auto  key_variable_ptr = constraint_ptr->key_variable_ptr();
             int   row              = constraint_map.forward_at(constraint_ptr);
@@ -131,7 +135,7 @@ class GF2Solver {
         /**
          * If the GF(2) matrix is not full-rank, skip the following processes.
          */
-        if (rank != GF2S_SIZE) {
+        if (rank != GF2_CONSTRAINT_PTRS_SIZE) {
             utility::print_message("Failed.", a_IS_ENABLED_PRINT);
             return false;
         }
@@ -142,11 +146,11 @@ class GF2Solver {
          */
         auto solution = inverse.dot(constant_values);
 
-        for (int i = 0; i < GF2S_SIZE; i++) {
+        for (int i = 0; i < GF2_CONSTRAINT_PTRS_SIZE; i++) {
             variable_map.reverse_at(i)->fix_by(solution[i]);
         }
 
-        for (const auto &constraint_ptr : gf2s) {
+        for (const auto &constraint_ptr : gf2_constraint_ptrs) {
             auto  &expression       = constraint_ptr->expression();
             auto   key_variable_ptr = constraint_ptr->key_variable_ptr();
             double value            = expression.constant_value();

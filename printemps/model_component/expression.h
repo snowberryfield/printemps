@@ -302,7 +302,8 @@ class Expression : public multi_array::AbstractMultiArrayElement {
 
     /*************************************************************************/
     inline Expression<T_Variable, T_Expression> copy(void) const {
-        return create_instance(this->sensitivities(), this->constant_value());
+        return this->create_instance(this->sensitivities(),
+                                     this->constant_value());
     }
 
     /*************************************************************************/
@@ -644,13 +645,14 @@ class Expression : public multi_array::AbstractMultiArrayElement {
 
     /*************************************************************************/
     inline Expression<T_Variable, T_Expression> operator+(void) const {
-        return create_instance(this->sensitivities(), this->constant_value());
+        return this->create_instance(this->sensitivities(),
+                                     this->constant_value());
     }
 
     /*************************************************************************/
     inline Expression<T_Variable, T_Expression> operator-(void) const {
-        auto result =
-            create_instance(this->sensitivities(), this->constant_value());
+        auto result = this->create_instance(this->sensitivities(),
+                                            this->constant_value());
         for (auto &&sensitivity : result.m_sensitivities) {
             sensitivity.second *= -1;
         }

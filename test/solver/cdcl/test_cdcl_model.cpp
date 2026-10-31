@@ -338,7 +338,14 @@ TEST_F(TestCDCLModel, compute_total_violation) {
 class TestCDCLStaticModel : public ::testing::Test {};
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, initialize_and_setup) {
+TEST_F(TestCDCLStaticModel, initialize) {
+    CDCLStaticModel static_model;
+    EXPECT_EQ(static_model.number_of_variables(), 0);
+    EXPECT_EQ(static_model.number_of_constraints(), 0);
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, setup) {
     matrix_model::MatrixModel matrix_model;
     matrix_model.number_of_variables   = 3;
     matrix_model.number_of_constraints = 2;
@@ -357,8 +364,8 @@ TEST_F(TestCDCLStaticModel, initialize_and_setup) {
     CDCLStaticModel static_model(&matrix_model);
     EXPECT_EQ(static_model.number_of_variables(), 3);
     EXPECT_GE(static_model.number_of_constraints(), 2);
-    EXPECT_EQ(static_model.initial_activities().size(), 3);
-    EXPECT_EQ(static_model.initial_phases().size(), 3);
+    EXPECT_EQ(static_model.initial_activities().size(), 3u);
+    EXPECT_EQ(static_model.initial_phases().size(), 3u);
 }
 
 /*****************************************************************************/
