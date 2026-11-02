@@ -361,108 +361,108 @@ struct TabuSearchOption {
 
     /**************************************************************************/
     inline utility::json::JsonObject to_json(void) const {
-        utility::json::JsonObject obj;
-        obj.emplace_back(     //
+        utility::json::JsonObject object;
+        object.emplace_back(     //
             "iteration_max",  //
             this->iteration_max);
 
-        obj.emplace_back(  //
+        object.emplace_back(  //
             "time_max",    //
             this->time_max);
 
-        obj.emplace_back(   //
+        object.emplace_back(   //
             "time_offset",  //
             this->time_offset);
 
-        obj.emplace_back(    //
+        object.emplace_back(    //
             "log_interval",  //
             this->log_interval);
 
-        obj.emplace_back(           //
+        object.emplace_back(           //
             "initial_tabu_tenure",  //
             this->initial_tabu_tenure);
 
-        obj.emplace_back(                  //
+        object.emplace_back(                  //
             "tabu_tenure_randomize_rate",  //
             this->tabu_tenure_randomize_rate);
 
-        obj.emplace_back(  //
+        object.emplace_back(  //
             "initial_modification_fixed_rate",
             this->initial_modification_fixed_rate);
 
-        obj.emplace_back(  //
+        object.emplace_back(  //
             "initial_modification_randomize_rate",
             this->initial_modification_randomize_rate);
 
-        obj.emplace_back(  //
+        object.emplace_back(  //
             "tabu_mode",   //
             tabu_mode::TabuModeInverseMap.at(this->tabu_mode));
 
-        obj.emplace_back(          //
+        object.emplace_back(          //
             "move_preserve_rate",  //
             this->move_preserve_rate);
 
-        obj.emplace_back(                     //
+        object.emplace_back(                     //
             "frequency_penalty_coefficient",  //
             this->frequency_penalty_coefficient);
 
-        obj.emplace_back(                      //
+        object.emplace_back(                      //
             "lagrangian_penalty_coefficient",  //
             this->lagrangian_penalty_coefficient);
 
-        obj.emplace_back(              //
+        object.emplace_back(              //
             "pruning_rate_threshold",  //
             this->pruning_rate_threshold);
 
-        obj.emplace_back(          //
+        object.emplace_back(          //
             "is_enabled_shuffle",  //
             this->is_enabled_shuffle);
 
-        obj.emplace_back(               //
+        object.emplace_back(               //
             "is_enabled_move_curtail",  //
             this->is_enabled_move_curtail);
 
-        obj.emplace_back(                                   //
+        object.emplace_back(                                   //
             "is_enabled_automatic_tabu_tenure_adjustment",  //
             this->is_enabled_automatic_tabu_tenure_adjustment);
 
-        obj.emplace_back(                                 //
+        object.emplace_back(                                 //
             "is_enabled_automatic_iteration_adjustment",  //
             this->is_enabled_automatic_iteration_adjustment);
 
-        obj.emplace_back(                       //
+        object.emplace_back(                       //
             "is_enabled_initial_modification",  //
             this->is_enabled_initial_modification);
 
-        obj.emplace_back(                          //
+        object.emplace_back(                          //
             "intensity_increase_count_threshold",  //
             this->intensity_increase_count_threshold);
 
-        obj.emplace_back(                          //
+        object.emplace_back(                          //
             "intensity_decrease_count_threshold",  //
             this->intensity_decrease_count_threshold);
 
-        obj.emplace_back(               //
+        object.emplace_back(               //
             "iteration_increase_rate",  //
             this->iteration_increase_rate);
 
-        obj.emplace_back(               //
+        object.emplace_back(               //
             "iteration_decrease_rate",  //
             this->iteration_decrease_rate);
 
-        obj.emplace_back(                       //
+        object.emplace_back(                       //
             "ignore_tabu_if_global_incumbent",  //
             this->ignore_tabu_if_global_incumbent);
 
-        obj.emplace_back(                      //
+        object.emplace_back(                      //
             "number_of_initial_modification",  //
             this->number_of_initial_modification);
 
-        obj.emplace_back(  //
+        object.emplace_back(  //
             "seed",        //
             this->seed);
 
-        return obj;
+        return object;
     }
 };
 }  // namespace printemps::option

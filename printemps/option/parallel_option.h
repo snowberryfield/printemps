@@ -207,48 +207,48 @@ struct ParallelOption {
 
     /**************************************************************************/
     inline utility::json::JsonObject to_json(void) const {
-        utility::json::JsonObject obj;
-        obj.emplace_back(                              //
+        utility::json::JsonObject object;
+        object.emplace_back(                              //
             "is_enabled_move_update_parallelization",  //
             this->is_enabled_move_update_parallelization);
 
-        obj.emplace_back(                                  //
+        object.emplace_back(                                  //
             "is_enabled_move_evaluation_parallelization",  //
             this->is_enabled_move_evaluation_parallelization);
 
-        obj.emplace_back(                       //
+        object.emplace_back(                       //
             "is_enabled_cdcl_parallelization",  //
             this->is_enabled_cdcl_parallelization);
 
-        obj.emplace_back(                             //
+        object.emplace_back(                             //
             "is_enabled_preprocess_parallelization",  //
             this->is_enabled_preprocess_parallelization);
 
-        obj.emplace_back(                     //
+        object.emplace_back(                     //
             "number_of_threads_move_update",  //
             this->number_of_threads_move_update);
 
-        obj.emplace_back(                         //
+        object.emplace_back(                         //
             "number_of_threads_move_evaluation",  //
             this->number_of_threads_move_evaluation);
 
-        obj.emplace_back(              //
+        object.emplace_back(              //
             "number_of_threads_cdcl",  //
             this->number_of_threads_cdcl);
 
-        obj.emplace_back(                    //
+        object.emplace_back(                    //
             "number_of_threads_preprocess",  //
             this->number_of_threads_preprocess);
 
-        obj.emplace_back(                            //
+        object.emplace_back(                            //
             "is_enabled_thread_count_optimization",  //
             this->is_enabled_thread_count_optimization);
 
-        obj.emplace_back(                              //
+        object.emplace_back(                              //
             "thread_count_optimization_decay_factor",  //
             this->thread_count_optimization_decay_factor);
 
-        return obj;
+        return object;
     }
 };
 }  // namespace printemps::option

@@ -372,88 +372,88 @@ struct PreprocessOption {
 
     /**************************************************************************/
     inline utility::json::JsonObject to_json(void) const {
-        utility::json::JsonObject obj;
-        obj.emplace_back(           //
+        utility::json::JsonObject object;
+        object.emplace_back(           //
             "is_enabled_presolve",  //
             this->is_enabled_presolve);
 
-        obj.emplace_back(                                //
+        object.emplace_back(                                //
             "is_enabled_remove_duplicated_constraints",  //
             this->is_enabled_remove_duplicated_constraints);
 
-        obj.emplace_back(                                  //
+        object.emplace_back(                                  //
             "is_enabled_remove_implicit_fixed_variables",  //
             this->is_enabled_remove_implicit_fixed_variables);
 
-        obj.emplace_back(                                 //
+        object.emplace_back(                                 //
             "is_enabled_remove_redundant_set_variables",  //
             this->is_enabled_remove_redundant_set_variables);
 
-        obj.emplace_back(                                   //
+        object.emplace_back(                                   //
             "is_enabled_remove_redundant_set_constraints",  //
             this->is_enabled_remove_redundant_set_constraints);
 
-        obj.emplace_back(                                        //
+        object.emplace_back(                                        //
             "is_enabled_extract_implicit_equality_constraints",  //
             this->is_enabled_extract_implicit_equality_constraints);
 
-        obj.emplace_back(                  //
+        object.emplace_back(                  //
             "is_enabled_online_bounding",  //
             this->is_enabled_online_bounding);
 
-        obj.emplace_back(                           //
+        object.emplace_back(                           //
             "is_enabled_initial_value_correction",  //
             this->is_enabled_initial_value_correction);
 
-        obj.emplace_back(                               //
+        object.emplace_back(                               //
             "is_enabled_partial_feasible_enumeration",  //
             this->is_enabled_partial_feasible_enumeration);
 
-        obj.emplace_back(                                 //
+        object.emplace_back(                                 //
             "is_enabled_extract_dependent_exclusive_or",  //
             this->is_enabled_extract_dependent_exclusive_or);
 
-        obj.emplace_back(                                  //
+        object.emplace_back(                                  //
             "is_enabled_extract_dependent_exclusive_nor",  //
             this->is_enabled_extract_dependent_exclusive_nor);
 
-        obj.emplace_back(                                      //
+        object.emplace_back(                                      //
             "is_enabled_extract_dependent_inverted_integers",  //
             this->is_enabled_extract_dependent_inverted_integers);
 
-        obj.emplace_back(                                      //
+        object.emplace_back(                                      //
             "is_enabled_extract_dependent_balanced_integers",  //
             this->is_enabled_extract_dependent_balanced_integers);
 
-        obj.emplace_back(                                          //
+        object.emplace_back(                                          //
             "is_enabled_extract_dependent_constant_sum_integers",  //
             this->is_enabled_extract_dependent_constant_sum_integers);
 
-        obj.emplace_back(                                                 //
+        object.emplace_back(                                                 //
             "is_enabled_extract_dependent_constant_difference_integers",  //
             this->is_enabled_extract_dependent_constant_difference_integers);
 
-        obj.emplace_back(                                            //
+        object.emplace_back(                                            //
             "is_enabled_extract_dependent_constant_ratio_integers",  //
             this->is_enabled_extract_dependent_constant_ratio_integers);
 
-        obj.emplace_back(                                            //
+        object.emplace_back(                                            //
             "is_enabled_extract_dependent_trinomial_exclusive_nor",  //
             this->is_enabled_extract_dependent_trinomial_exclusive_nor);
 
-        obj.emplace_back(                                   //
+        object.emplace_back(                                   //
             "is_enabled_extract_dependent_all_or_nothing",  //
             this->is_enabled_extract_dependent_all_or_nothing);
 
-        obj.emplace_back(                                 //
+        object.emplace_back(                                 //
             "is_enabled_extract_dependent_intermediate",  //
             this->is_enabled_extract_dependent_intermediate);
 
-        obj.emplace_back(  //
+        object.emplace_back(  //
             "is_enabled_extract_dependent_using_partial_feasible_enumeration",  //
             this->is_enabled_extract_dependent_using_partial_feasible_enumeration);
 
-        return obj;
+        return object;
     }
 
     /**************************************************************************/

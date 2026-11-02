@@ -148,44 +148,44 @@ struct LagrangeDualOption {
 
     /**************************************************************************/
     inline utility::json::JsonObject to_json(void) const {
-        utility::json::JsonObject obj;
-        obj.emplace_back(  //
+        utility::json::JsonObject object;
+        object.emplace_back(  //
             "is_enabled",  //
             this->is_enabled);
 
-        obj.emplace_back(     //
+        object.emplace_back(     //
             "iteration_max",  //
             this->iteration_max);
 
-        obj.emplace_back(  //
+        object.emplace_back(  //
             "time_max",    //
             this->time_max);
 
-        obj.emplace_back(   //
+        object.emplace_back(   //
             "time_offset",  //
             this->time_offset);
 
-        obj.emplace_back(             //
+        object.emplace_back(             //
             "step_size_extend_rate",  //
             this->step_size_extend_rate);
 
-        obj.emplace_back(             //
+        object.emplace_back(             //
             "step_size_reduce_rate",  //
             this->step_size_reduce_rate);
 
-        obj.emplace_back(  //
+        object.emplace_back(  //
             "tolerance",   //
             this->tolerance);
 
-        obj.emplace_back(  //
+        object.emplace_back(  //
             "queue_size",  //
             this->queue_size);
 
-        obj.emplace_back(    //
+        object.emplace_back(    //
             "log_interval",  //
             this->log_interval);
 
-        return obj;
+        return object;
     }
 };
 }  // namespace printemps::option

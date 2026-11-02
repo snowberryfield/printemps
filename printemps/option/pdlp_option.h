@@ -227,68 +227,68 @@ struct PDLPOption {
 
     /**************************************************************************/
     inline utility::json::JsonObject to_json(void) const {
-        utility::json::JsonObject obj;
-        obj.emplace_back(  //
+        utility::json::JsonObject object;
+        object.emplace_back(  //
             "is_enabled",  //
             this->is_enabled);
 
-        obj.emplace_back(     //
+        object.emplace_back(     //
             "iteration_max",  //
             this->iteration_max);
 
-        obj.emplace_back(  //
+        object.emplace_back(  //
             "time_max",    //
             this->time_max);
 
-        obj.emplace_back(   //
+        object.emplace_back(   //
             "time_offset",  //
             this->time_offset);
 
-        obj.emplace_back(  //
+        object.emplace_back(  //
             "tolerance",   //
             this->tolerance);
 
-        obj.emplace_back(                 //
+        object.emplace_back(                 //
             "step_size_extend_exponent",  //
             this->step_size_extend_exponent);
 
-        obj.emplace_back(                 //
+        object.emplace_back(                 //
             "step_size_reduce_exponent",  //
             this->step_size_reduce_exponent);
 
-        obj.emplace_back(                    //
+        object.emplace_back(                    //
             "restart_threshold_sufficient",  //
             this->restart_threshold_sufficient);
 
-        obj.emplace_back(                   //
+        object.emplace_back(                   //
             "restart_threshold_necessary",  //
             this->restart_threshold_necessary);
 
-        obj.emplace_back(                    //
+        object.emplace_back(                    //
             "restart_threshold_artificial",  //
             this->restart_threshold_artificial);
 
-        obj.emplace_back(              //
+        object.emplace_back(              //
             "restart_check_interval",  //
             this->restart_check_interval);
 
-        obj.emplace_back(                  //
+        object.emplace_back(                  //
             "convergence_check_interval",  //
             this->convergence_check_interval);
 
-        obj.emplace_back(              //
+        object.emplace_back(              //
             "counts_of_ruiz_scaling",  //
             this->counts_of_ruiz_scaling);
 
-        obj.emplace_back(                         //
+        object.emplace_back(                         //
             "is_enabled_pock_chambolle_scaling",  //
             this->is_enabled_pock_chambolle_scaling);
 
-        obj.emplace_back(    //
+        object.emplace_back(    //
             "log_interval",  //
             this->log_interval);
 
-        return obj;
+        return object;
     }
 };
 }  // namespace printemps::option

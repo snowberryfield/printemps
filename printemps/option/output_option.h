@@ -206,52 +206,52 @@ struct OutputOption {
 
     /**************************************************************************/
     inline utility::json::JsonObject to_json(void) const {
-        utility::json::JsonObject obj;
-        obj.emplace_back(  //
+        utility::json::JsonObject object;
+        object.emplace_back(  //
             "verbose",     //
             verbose::VerboseInverseMap.at(this->verbose));
 
-        obj.emplace_back(              //
+        object.emplace_back(              //
             "is_enabled_write_trend",  //
             this->is_enabled_write_trend);
 
-        obj.emplace_back(                           //
+        object.emplace_back(                           //
             "is_enabled_store_feasible_solutions",  //
             this->is_enabled_store_feasible_solutions);
 
-        obj.emplace_back(                   //
+        object.emplace_back(                   //
             "feasible_solutions_capacity",  //
             this->feasible_solutions_capacity);
 
-        obj.emplace_back(                                //
+        object.emplace_back(                                //
             "is_enabled_print_search_behavior_summary",  //
             this->is_enabled_print_search_behavior_summary);
 
-        obj.emplace_back(                     //
+        object.emplace_back(                     //
             "is_enabled_print_tree_summary",  //
             this->is_enabled_print_tree_summary);
 
-        obj.emplace_back(                                       //
+        object.emplace_back(                                       //
             "is_enabled_print_thread_count_optimizer_summary",  //
             this->is_enabled_print_thread_count_optimizer_summary);
 
-        obj.emplace_back(                                //
+        object.emplace_back(                                //
             "is_enabled_print_variable_update_summary",  //
             this->is_enabled_print_variable_update_summary);
 
-        obj.emplace_back(                                     //
+        object.emplace_back(                                     //
             "is_enabled_print_constraint_violation_summary",  //
             this->is_enabled_print_constraint_violation_summary);
 
-        obj.emplace_back(                                      //
+        object.emplace_back(                                      //
             "is_enabled_print_violation_and_penalty_summary",  //
             this->is_enabled_print_violation_and_penalty_summary);
 
-        obj.emplace_back(                              //
+        object.emplace_back(                              //
             "is_enabled_print_tabu_search_parameter",  //
             this->is_enabled_print_tabu_search_parameter);
 
-        return obj;
+        return object;
     }
 };
 }  // namespace printemps::option

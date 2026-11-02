@@ -339,60 +339,60 @@ struct CDCLOption {
 
     /**************************************************************************/
     inline utility::json::JsonObject to_json(void) const {
-        utility::json::JsonObject obj;
-        obj.emplace_back("is_enabled", this->is_enabled);
-        obj.emplace_back("iteration_max", this->iteration_max);
-        obj.emplace_back("time_max", this->time_max);
-        obj.emplace_back("time_offset", this->time_offset);
-        obj.emplace_back("log_interval", this->log_interval);
-        obj.emplace_back("conflict_max", this->conflict_max);
-        obj.emplace_back("seed", this->seed);
+        utility::json::JsonObject object;
+        object.emplace_back("is_enabled", this->is_enabled);
+        object.emplace_back("iteration_max", this->iteration_max);
+        object.emplace_back("time_max", this->time_max);
+        object.emplace_back("time_offset", this->time_offset);
+        object.emplace_back("log_interval", this->log_interval);
+        object.emplace_back("conflict_max", this->conflict_max);
+        object.emplace_back("seed", this->seed);
 
-        obj.emplace_back("is_enabled_restart", this->is_enabled_restart);
-        obj.emplace_back("restart_mode",
-                         cdcl_restart_mode::CDCLRestartModeInverseMap.at(
-                             this->restart_mode));
-        obj.emplace_back("initial_conflict_limit",
-                         this->initial_conflict_limit);
-        obj.emplace_back("restart_exponential_increase_rate",
-                         this->restart_exponential_increase_rate);
-        obj.emplace_back("restart_adaptive_window",
-                         this->restart_adaptive_window);
-        obj.emplace_back(
+        object.emplace_back("is_enabled_restart", this->is_enabled_restart);
+        object.emplace_back("restart_mode",
+                            cdcl_restart_mode::CDCLRestartModeInverseMap.at(
+                                this->restart_mode));
+        object.emplace_back("initial_conflict_limit",
+                            this->initial_conflict_limit);
+        object.emplace_back("restart_exponential_increase_rate",
+                            this->restart_exponential_increase_rate);
+        object.emplace_back("restart_adaptive_window",
+                            this->restart_adaptive_window);
+        object.emplace_back(
             "restart_adaptive_literal_block_distance_ratio_threshold",
             this->restart_adaptive_literal_block_distance_ratio_threshold);
 
-        obj.emplace_back("is_enabled_learned_constraint_reduction",
-                         this->is_enabled_learned_constraint_reduction);
-        obj.emplace_back("learned_constraint_capacity",
-                         this->learned_constraint_capacity);
-        obj.emplace_back("learned_constraint_reduction_rate",
-                         this->learned_constraint_reduction_rate);
-        obj.emplace_back("literal_block_distance_protection_threshold",
-                         this->literal_block_distance_protection_threshold);
+        object.emplace_back("is_enabled_learned_constraint_reduction",
+                            this->is_enabled_learned_constraint_reduction);
+        object.emplace_back("learned_constraint_capacity",
+                            this->learned_constraint_capacity);
+        object.emplace_back("learned_constraint_reduction_rate",
+                            this->learned_constraint_reduction_rate);
+        object.emplace_back("literal_block_distance_protection_threshold",
+                            this->literal_block_distance_protection_threshold);
 
-        obj.emplace_back("variable_activity_decay_rate",
-                         this->variable_activity_decay_rate);
-        obj.emplace_back("variable_activity_feedback_rate",
-                         this->variable_activity_feedback_rate);
-        obj.emplace_back("is_enabled_phase_saving",
-                         this->is_enabled_phase_saving);
-        obj.emplace_back("is_enabled_clause_minimization",
-                         this->is_enabled_clause_minimization);
+        object.emplace_back("variable_activity_decay_rate",
+                            this->variable_activity_decay_rate);
+        object.emplace_back("variable_activity_feedback_rate",
+                            this->variable_activity_feedback_rate);
+        object.emplace_back("is_enabled_phase_saving",
+                            this->is_enabled_phase_saving);
+        object.emplace_back("is_enabled_clause_minimization",
+                            this->is_enabled_clause_minimization);
 
-        obj.emplace_back("random_variable_selection_rate",
-                         this->random_variable_selection_rate);
-        obj.emplace_back("initial_activity_noise_ratio",
-                         this->initial_activity_noise_ratio);
-        obj.emplace_back("initial_phase_perturbation_rate",
-                         this->initial_phase_perturbation_rate);
+        object.emplace_back("random_variable_selection_rate",
+                            this->random_variable_selection_rate);
+        object.emplace_back("initial_activity_noise_ratio",
+                            this->initial_activity_noise_ratio);
+        object.emplace_back("initial_phase_perturbation_rate",
+                            this->initial_phase_perturbation_rate);
 
-        obj.emplace_back("is_enabled_evaluate_full_solutions",
-                         this->is_enabled_evaluate_full_solutions);
-        obj.emplace_back("is_enabled_pure_slack_variable_relaxation",
-                         this->is_enabled_pure_slack_variable_relaxation);
+        object.emplace_back("is_enabled_evaluate_full_solutions",
+                            this->is_enabled_evaluate_full_solutions);
+        object.emplace_back("is_enabled_pure_slack_variable_relaxation",
+                            this->is_enabled_pure_slack_variable_relaxation);
 
-        return obj;
+        return object;
     }
 };
 }  // namespace printemps::option

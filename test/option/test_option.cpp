@@ -761,7 +761,7 @@ TEST_F(TestOption, to_json) {
 
     Option option;
     option.setup("./dat/option/option_00.json");
-    auto obj = option.to_json();
+    auto object = option.to_json();
 
     auto to_int    = [](auto v) { return std::any_cast<int>(v); };
     auto to_double = [](auto v) { return std::any_cast<double>(v); };
@@ -769,7 +769,8 @@ TEST_F(TestOption, to_json) {
     auto to_str    = [](auto v) { return std::any_cast<std::string>(v); };
 
     /// general
-    auto general = std::any_cast<utility::json::JsonObject>(obj.at("general"));
+    auto general =
+        std::any_cast<utility::json::JsonObject>(object.at("general"));
 
     EXPECT_EQ(  //
         1,      //
@@ -792,7 +793,8 @@ TEST_F(TestOption, to_json) {
         to_int(general.at("seed")));
 
     /// penalty
-    auto penalty = std::any_cast<utility::json::JsonObject>(obj.at("penalty"));
+    auto penalty =
+        std::any_cast<utility::json::JsonObject>(object.at("penalty"));
 
     EXPECT_FLOAT_EQ(  //
         0.1,          //
@@ -816,7 +818,7 @@ TEST_F(TestOption, to_json) {
 
     /// parallel
     auto parallel =
-        std::any_cast<utility::json::JsonObject>(obj.at("parallel"));
+        std::any_cast<utility::json::JsonObject>(object.at("parallel"));
 
     EXPECT_EQ(  //
         false,  //
@@ -852,7 +854,7 @@ TEST_F(TestOption, to_json) {
 
     /// preprocess
     auto preprocess =
-        std::any_cast<utility::json::JsonObject>(obj.at("preprocess"));
+        std::any_cast<utility::json::JsonObject>(object.at("preprocess"));
 
     EXPECT_EQ(  //
         false,  //
@@ -939,7 +941,7 @@ TEST_F(TestOption, to_json) {
 
     /// neighborhood
     auto neighborhood =
-        std::any_cast<utility::json::JsonObject>(obj.at("neighborhood"));
+        std::any_cast<utility::json::JsonObject>(object.at("neighborhood"));
 
     EXPECT_EQ(  //
         false,  //
@@ -1032,7 +1034,8 @@ TEST_F(TestOption, to_json) {
         to_str(neighborhood.at("improvability_screening_mode")));
 
     /// output
-    auto output = std::any_cast<utility::json::JsonObject>(obj.at("output"));
+    auto output =
+        std::any_cast<utility::json::JsonObject>(object.at("output"));
 
     EXPECT_EQ(  //
         "Off",  //
@@ -1051,7 +1054,7 @@ TEST_F(TestOption, to_json) {
         to_int(output.at("feasible_solutions_capacity")));
 
     /// cdcl
-    auto cdcl = std::any_cast<utility::json::JsonObject>(obj.at("cdcl"));
+    auto cdcl = std::any_cast<utility::json::JsonObject>(object.at("cdcl"));
 
     EXPECT_EQ(  //
         false,  //
@@ -1156,7 +1159,7 @@ TEST_F(TestOption, to_json) {
 
     /// lagrange_dual
     auto lagrange_dual =
-        std::any_cast<utility::json::JsonObject>(obj.at("lagrange_dual"));
+        std::any_cast<utility::json::JsonObject>(object.at("lagrange_dual"));
 
     EXPECT_EQ(  //
         true,   //
@@ -1192,7 +1195,7 @@ TEST_F(TestOption, to_json) {
 
     /// local_search
     auto local_search =
-        std::any_cast<utility::json::JsonObject>(obj.at("local_search"));
+        std::any_cast<utility::json::JsonObject>(object.at("local_search"));
 
     EXPECT_EQ(  //
         false,  //
@@ -1216,7 +1219,7 @@ TEST_F(TestOption, to_json) {
 
     /// tabu_search
     auto tabu_search =
-        std::any_cast<utility::json::JsonObject>(obj.at("tabu_search"));
+        std::any_cast<utility::json::JsonObject>(object.at("tabu_search"));
 
     EXPECT_EQ(  //
         1,      //

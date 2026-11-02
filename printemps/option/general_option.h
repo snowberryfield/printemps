@@ -112,32 +112,32 @@ struct GeneralOption {
 
     /**************************************************************************/
     inline utility::json::JsonObject to_json(void) const {
-        utility::json::JsonObject obj;
-        obj.emplace_back(     //
+        utility::json::JsonObject object;
+        object.emplace_back(   //
             "iteration_max",  //
             this->iteration_max);
 
-        obj.emplace_back(   //
+        object.emplace_back( //
             "time_offset",  //
             this->time_offset);
 
-        obj.emplace_back(  //
+        object.emplace_back( //
             "time_max",    //
             this->time_max);
 
-        obj.emplace_back(              //
+        object.emplace_back(            //
             "target_objective_value",  //
             this->target_objective_value);
 
-        obj.emplace_back(  //
+        object.emplace_back( //
             "seed",        //
             this->seed);
 
-        obj.emplace_back(                  //
+        object.emplace_back(                //
             "is_enabled_fast_evaluation",  //
             this->is_enabled_fast_evaluation);
 
-        return obj;
+        return object;
     }
 };
 }  // namespace printemps::option

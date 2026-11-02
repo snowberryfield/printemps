@@ -265,68 +265,68 @@ struct PenaltyOption {
 
     /**************************************************************************/
     inline utility::json::JsonObject to_json(void) const {
-        utility::json::JsonObject obj;
-        obj.emplace_back(                         //
+        utility::json::JsonObject object;
+        object.emplace_back(                         //
             "penalty_coefficient_relaxing_rate",  //
             this->penalty_coefficient_relaxing_rate);
 
-        obj.emplace_back(                           //
+        object.emplace_back(                           //
             "penalty_coefficient_tightening_rate",  //
             this->penalty_coefficient_tightening_rate);
 
-        obj.emplace_back(                         //
+        object.emplace_back(                         //
             "penalty_coefficient_pullback_rate",  //
             this->penalty_coefficient_pullback_rate);
 
-        obj.emplace_back(                            //
+        object.emplace_back(                            //
             "penalty_coefficient_updating_balance",  //
             this->penalty_coefficient_updating_balance);
 
-        obj.emplace_back(                   //
+        object.emplace_back(                   //
             "initial_penalty_coefficient",  //
             this->initial_penalty_coefficient);
 
-        obj.emplace_back(                             //
+        object.emplace_back(                             //
             "penalty_coefficient_relaxing_rate_min",  //
             this->penalty_coefficient_relaxing_rate_min);
 
-        obj.emplace_back(                             //
+        object.emplace_back(                             //
             "penalty_coefficient_relaxing_rate_max",  //
             this->penalty_coefficient_relaxing_rate_max);
 
-        obj.emplace_back(                                       //
+        object.emplace_back(                                       //
             "penalty_coefficient_relaxing_rate_increase_rate",  //
             this->penalty_coefficient_relaxing_rate_increase_rate);
 
-        obj.emplace_back(                                       //
+        object.emplace_back(                                       //
             "penalty_coefficient_relaxing_rate_decrease_rate",  //
             this->penalty_coefficient_relaxing_rate_decrease_rate);
 
-        obj.emplace_back(                  //
+        object.emplace_back(                  //
             "inner_stagnation_threshold",  //
             this->inner_stagnation_threshold);
 
-        obj.emplace_back(                  //
+        object.emplace_back(                  //
             "outer_stagnation_threshold",  //
             this->outer_stagnation_threshold);
 
-        obj.emplace_back(                           //
+        object.emplace_back(                           //
             "is_enabled_inner_stagnation_breaker",  //
             this->is_enabled_inner_stagnation_breaker);
 
-        obj.emplace_back(                           //
+        object.emplace_back(                           //
             "is_enabled_outer_stagnation_breaker",  //
             this->is_enabled_outer_stagnation_breaker);
 
-        obj.emplace_back(                            //
+        object.emplace_back(                            //
             "is_enabled_group_penalty_coefficient",  //
             this->is_enabled_group_penalty_coefficient);
 
-        obj.emplace_back(                             //
+        object.emplace_back(                             //
             "is_enabled_shrink_penalty_coefficient",  //
             this->is_enabled_shrink_penalty_coefficient);
 
-        return obj;
+        return object;
     }
 };
 }  // namespace printemps::option

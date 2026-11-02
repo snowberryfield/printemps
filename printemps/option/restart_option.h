@@ -48,12 +48,12 @@ struct RestartOption {
 
     /**************************************************************************/
     inline utility::json::JsonObject to_json(void) const {
-        utility::json::JsonObject obj;
-        obj.emplace_back(    //
+        utility::json::JsonObject object;
+        object.emplace_back(    //
             "restart_mode",  //
             restart_mode::RestartModeInverseMap.at(this->restart_mode));
 
-        return obj;
+        return object;
     }
 };
 }  // namespace printemps::option
