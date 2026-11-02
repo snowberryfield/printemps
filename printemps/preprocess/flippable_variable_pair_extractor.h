@@ -41,11 +41,10 @@ class FlippableVariablePairExtractor {
     }
 
     /*************************************************************************/
-    inline void run(
-        const int  a_MINIMUM_COMMON_ELEMENT,  //
-        const bool a_IS_ENABLED_PRINT,        //
-        const bool a_IS_ENABLED_PARALLEL = false,
-        const int  a_NUMBER_OF_THREADS   = 1) {
+    inline void run(const int  a_MINIMUM_COMMON_ELEMENT,  //
+                    const bool a_IS_ENABLED_PRINT,        //
+                    const bool a_IS_ENABLED_PARALLEL = false,
+                    const int  a_NUMBER_OF_THREADS   = 1) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message("Extracting flippable variable pairs...",
                                a_IS_ENABLED_PRINT);
@@ -75,8 +74,8 @@ class FlippableVariablePairExtractor {
         auto      variable_ptrs  = utility::to_vector(variable_ptrs_set);
         const int VARIABLES_SIZE = variable_ptrs.size();
 
-        std::vector<
-            std::vector<model_component::Constraint<T_Variable, T_Expression> *>>
+        std::vector<std::vector<
+            model_component::Constraint<T_Variable, T_Expression> *>>
             sorted_constraint_ptrs(VARIABLES_SIZE);
 #ifdef _OPENMP
 #pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
@@ -89,7 +88,8 @@ class FlippableVariablePairExtractor {
                       sorted_constraint_ptrs[i].end());
         }
 
-        std::vector<std::vector<FlippableVariablePair<T_Variable, T_Expression>>>
+        std::vector<
+            std::vector<FlippableVariablePair<T_Variable, T_Expression>>>
             pairs_by_var(VARIABLES_SIZE);
 
 #ifdef _OPENMP
@@ -117,8 +117,7 @@ class FlippableVariablePairExtractor {
                 int second_index              = 0;
                 int number_of_common_elements = 0;
 
-                while (first_index < FIRST_SIZE &&
-                       second_index < SECOND_SIZE) {
+                while (first_index < FIRST_SIZE && second_index < SECOND_SIZE) {
                     if (number_of_common_elements +
                             std::min(FIRST_SIZE - first_index,
                                      SECOND_SIZE - second_index) <
@@ -196,7 +195,7 @@ class FlippableVariablePairExtractor {
                 << " "
                 << pair.variable_ptr_second->related_constraint_ptrs().size()
                 << " " << pair.number_of_common_element << " "
-                << pair.overlap_rate << " " << std::endl;
+                << pair.overlap_rate << " \n";
         }
         ofs.close();
     }

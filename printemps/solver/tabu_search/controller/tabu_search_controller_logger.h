@@ -63,12 +63,11 @@ class TabuSearchControllerLogger {
     /*************************************************************************/
     void write_instance_info(void) {
         auto model_ptr = m_controller_ptr->model_ptr();
-        m_ofstream << "#instance_name: " << model_ptr->name() << std::endl;
+        m_ofstream << "#instance_name: " << model_ptr->name() << '\n';
         m_ofstream << "#number_of_variables: "
-                   << model_ptr->reference().number_of_variables() << std::endl;
+                   << model_ptr->reference().number_of_variables() << '\n';
         m_ofstream << "#number_of_Constraints: "
-                   << model_ptr->reference().number_of_constraints()
-                   << std::endl;
+                   << model_ptr->reference().number_of_constraints() << '\n';
     }
 
     /*************************************************************************/
@@ -103,7 +102,7 @@ class TabuSearchControllerLogger {
             << "averaged_number_of_threads_move_update; "     //
             << "number_of_threads_move_evaluation "           //
             << "averaged_number_of_threads_move_evaluation "  //
-            << std::endl;                                     //
+            << '\n';                                          //
     }
 
     /*************************************************************************/
@@ -168,7 +167,7 @@ class TabuSearchControllerLogger {
             << s.averaged_number_of_threads_move_update << " "    //
             << s.number_of_threads_move_evaluation << " "         //
             << s.averaged_number_of_threads_move_evaluation       //
-            << std::endl;
+            << '\n';
     }
 };
 }  // namespace printemps::solver::tabu_search::controller

@@ -168,6 +168,32 @@ TEST_F(TestNamedSolution, is_proven_infeasible) {
     EXPECT_TRUE(solution.is_proven_infeasible());
 }
 
+/*****************************************************************************/
+TEST_F(TestNamedSolution, write_solution) {
+    model::Model<int, double> model("test_model");
+    auto&                     x = model.create_variables("x", 2, 0, 1);
+    model.minimize(x(0) + x(1));
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components();
+    x(0) = 1;
+    x(1) = 0;
+    model.updater().update();
+    auto solution = model.state_exporter().export_named_solution();
+
+    const std::string file_name = "test_solution_output.sol";
+    solution.write_solution(file_name);
+
+    std::ifstream ifs(file_name);
+    ASSERT_TRUE(ifs.is_open());
+    std::string content((std::istreambuf_iterator<char>(ifs)),
+                        std::istreambuf_iterator<char>());
+    ifs.close();
+    std::remove(file_name.c_str());
+
+    EXPECT_NE(content.find("x[0] 1\n"), std::string::npos);
+    EXPECT_NE(content.find("x[1] 0\n"), std::string::npos);
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

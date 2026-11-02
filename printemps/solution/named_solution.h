@@ -176,23 +176,22 @@ class NamedSolution {
         std::ofstream ofs(a_FILE_NAME.c_str());
 
         if (m_is_proven_infeasible) {
-            ofs << "=infeasible=" << std::endl;
+            ofs << "=infeasible=\n";
             ofs.close();
             return;
         }
 
         if (m_is_feasible) {
-            ofs << "=obj= " << utility::to_string(m_objective, "%.10e")
-                << std::endl;
+            ofs << "=obj= " << utility::to_string(m_objective, "%.10e") << '\n';
         } else {
-            ofs << "=infeas=" << std::endl;
+            ofs << "=infeas=\n";
         }
         for (const auto& item : m_variable_value_proxies) {
             const auto& PROXY              = item.second;
             int         number_of_elements = PROXY.number_of_elements();
             for (int i = 0; i < number_of_elements; i++) {
                 ofs << PROXY.flat_indexed_names(i) << " "
-                    << PROXY.flat_indexed_values(i) << std::endl;
+                    << PROXY.flat_indexed_values(i) << '\n';
             }
         }
 

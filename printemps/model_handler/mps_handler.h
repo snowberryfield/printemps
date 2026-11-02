@@ -169,33 +169,30 @@ class ModelMPSHandler {
         // NAME
         /*****************************************************************/
         if (model.name.empty()) {
-            oss << "NAME untitled" << std::endl;
+            oss << "NAME untitled\n";
         } else {
-            oss << "NAME " << utility::delete_space(model.name()) << std::endl;
+            oss << "NAME " << utility::delete_space(model.name()) << '\n';
         }
 
         /*****************************************************************/
         // ROWS
         /*****************************************************************/
-        oss << "ROWS" << std::endl;
-        oss << " N    obj" << std::endl;
+        oss << "ROWS\n";
+        oss << " N    obj\n";
         for (const auto &proxy : model.constraint_proxies()) {
             for (const auto &constraint : proxy.flat_indexed_constraints()) {
                 switch (constraint.sense()) {
                     case model_component::ConstraintSense::Equal:
                         oss << " E    "
-                            << utility::delete_space(constraint.name())
-                            << std::endl;
+                            << utility::delete_space(constraint.name()) << '\n';
                         break;
                     case model_component::ConstraintSense::Less:
                         oss << " L    "
-                            << utility::delete_space(constraint.name())
-                            << std::endl;
+                            << utility::delete_space(constraint.name()) << '\n';
                         break;
                     case model_component::ConstraintSense::Greater:
                         oss << " G    "
-                            << utility::delete_space(constraint.name())
-                            << std::endl;
+                            << utility::delete_space(constraint.name()) << '\n';
                         break;
                     default:
                         break;
@@ -206,8 +203,8 @@ class ModelMPSHandler {
         /*****************************************************************/
         // COLUMNS
         /*****************************************************************/
-        oss << "COLUMNS" << std::endl;
-        oss << "    MARK0000    'MARKER'    'INTORG'" << std::endl;
+        oss << "COLUMNS\n";
+        oss << "    MARK0000    'MARKER'    'INTORG'\n";
 
         for (const auto &proxy : model.variable_proxies()) {
             for (const auto &variable : proxy.flat_indexed_variables()) {
@@ -222,7 +219,7 @@ class ModelMPSHandler {
                             ? variable.objective_sensitivity()
                             : -variable.objective_sensitivity();
                     oss << "    " << VARIABLE_NAME << "     obj    "
-                        << coefficient << std::endl;
+                        << coefficient << '\n';
                 }
 
                 /// Constraints
@@ -232,46 +229,46 @@ class ModelMPSHandler {
                         utility::delete_space(sensitivity.first->name());
                     const auto COEFFICIENT = sensitivity.second;
                     oss << "    " << VARIABLE_NAME << "    " << CONSTRAINT_NAME
-                        << "    " << COEFFICIENT << std::endl;
+                        << "    " << COEFFICIENT << '\n';
                 }
             }
         }
-        oss << "    MARK0001    'MARKER'    'INTEND'" << std::endl;
+        oss << "    MARK0001    'MARKER'    'INTEND'\n";
 
         /*****************************************************************/
         // RHS
         /*****************************************************************/
-        oss << "RHS" << std::endl;
+        oss << "RHS\n";
         for (const auto &proxy : model.constraint_proxies()) {
             for (const auto &constraint : proxy.flat_indexed_constraints()) {
                 const auto CONSTRAINT_NAME =
                     utility::delete_space(constraint.name());
                 const auto &EXPRESSION = constraint.expression();
                 oss << "    rhs    " << CONSTRAINT_NAME << "    "
-                    << -EXPRESSION.constant_value() << std::endl;
+                    << -EXPRESSION.constant_value() << '\n';
             }
         }
 
         /*****************************************************************/
         // BOUNDS
         /*****************************************************************/
-        oss << "BOUNDS" << std::endl;
+        oss << "BOUNDS\n";
         for (const auto &proxy : model.variable_proxies()) {
             for (const auto &variable : proxy.flat_indexed_variables()) {
                 const auto VARIABLE_NAME =
                     utility::delete_space(variable.name());
                 if (variable.is_fixed()) {
                     oss << "    FX    bnd    " << VARIABLE_NAME << "     "
-                        << variable.value() << std::endl;
+                        << variable.value() << '\n';
                 } else {
                     if (variable.lower_bound() != constant::INT_HALF_MIN &&
                         variable.lower_bound() != 0) {
                         oss << "    LO    bnd    " << VARIABLE_NAME << "    "
-                            << variable.lower_bound() << std::endl;
+                            << variable.lower_bound() << '\n';
                     }
                     if (variable.upper_bound() != constant::INT_HALF_MAX) {
                         oss << "    UP    bnd    " << VARIABLE_NAME << "    "
-                            << variable.upper_bound() << std::endl;
+                            << variable.upper_bound() << '\n';
                     }
                 }
             }
@@ -280,7 +277,7 @@ class ModelMPSHandler {
         /*****************************************************************/
         // END
         /*****************************************************************/
-        oss << "ENDATA" << std::endl;
+        oss << "ENDATA\n";
 
         return oss.str();
     }
