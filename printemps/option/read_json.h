@@ -8,178 +8,67 @@
 
 namespace printemps::option {
 /*****************************************************************************/
-inline bool read_json(double *a_parameter, const std::string &a_NAME,
+template <class T>
+inline const auto &get_enum_map(void) {
+    if constexpr (  //
+        std::is_same_v<T, restart_mode::RestartMode>) {
+        return restart_mode::RestartModeMap;
+    } else if constexpr (  //
+        std::is_same_v<T, chain_move_reduce_mode::ChainMoveReduceMode>) {
+        return chain_move_reduce_mode::ChainMoveReduceModeMap;
+    } else if constexpr (  //
+        std::is_same_v<T, selection_mode::SelectionMode>) {
+        return selection_mode::SelectionModeMap;
+    } else if constexpr (  //
+        std::is_same_v<
+            T, improvability_screening_mode::ImprovabilityScreeningMode>) {
+        return improvability_screening_mode::ImprovabilityScreeningModeMap;
+    } else if constexpr (  //
+        std::is_same_v<T, verbose::Verbose>) {
+        return verbose::VerboseMap;
+    } else if constexpr (  //
+        std::is_same_v<T, tabu_mode::TabuMode>) {
+        return tabu_mode::TabuModeMap;
+    } else if constexpr (  //
+        std::is_same_v<T, cdcl_restart_mode::CDCLRestartMode>) {
+        return cdcl_restart_mode::CDCLRestartModeMap;
+    }
+}
+
+/*****************************************************************************/
+template <class T>
+inline bool read_json(T *a_parameter, const std::string &a_NAME,
                       const utility::json::JsonObject &a_JSON) {
-    if (a_JSON.find(a_NAME)) {
+    if (!a_JSON.find(a_NAME)) {
+        return false;
+    }
+
+    if constexpr (std::is_same_v<T, double>) {
         if (a_JSON.at(a_NAME).type() == typeid(int)) {
             *a_parameter = a_JSON.get<int>(a_NAME);
         } else {
             *a_parameter = a_JSON.get<double>(a_NAME);
         }
         return true;
-    }
-    return false;
-}
-
-/**************************************************************************/
-inline bool read_json(restart_mode::RestartMode       *a_parameter,
-                      const std::string               &a_NAME,
-                      const utility::json::JsonObject &a_JSON) {
-    if (a_JSON.find(a_NAME)) {
+    } else if constexpr (std::is_enum_v<T>) {
         if (a_JSON.at(a_NAME).type() == typeid(int)) {
-            *a_parameter =
-                static_cast<restart_mode::RestartMode>(a_JSON.get<int>(a_NAME));
-            return true;
-        }
-
-        if (a_JSON.at(a_NAME).type() == typeid(std::string)) {
-            *a_parameter = restart_mode::RestartModeMap.at(
-                a_JSON.get<std::string>(a_NAME));
-            return true;
-        }
-
-        return true;
-    }
-    return false;
-}
-
-/*****************************************************************************/
-inline bool read_json(chain_move_reduce_mode::ChainMoveReduceMode *a_parameter,
-                      const std::string                           &a_NAME,
-                      const utility::json::JsonObject             &a_JSON) {
-    if (a_JSON.find(a_NAME)) {
-        if (a_JSON.at(a_NAME).type() == typeid(int)) {
-            *a_parameter =
-                static_cast<chain_move_reduce_mode::ChainMoveReduceMode>(
-                    a_JSON.get<int>(a_NAME));
-            return true;
-        }
-
-        if (a_JSON.at(a_NAME).type() == typeid(std::string)) {
-            *a_parameter = chain_move_reduce_mode::ChainMoveReduceModeMap.at(
-                a_JSON.get<std::string>(a_NAME));
-            return true;
-        }
-    }
-    return false;
-}
-
-/**************************************************************************/
-inline bool read_json(selection_mode::SelectionMode   *a_parameter,
-                      const std::string               &a_NAME,
-                      const utility::json::JsonObject &a_JSON) {
-    if (a_JSON.find(a_NAME)) {
-        if (a_JSON.at(a_NAME).type() == typeid(int)) {
-            *a_parameter = static_cast<selection_mode::SelectionMode>(
-                a_JSON.get<int>(a_NAME));
-            return true;
-        }
-
-        if (a_JSON.at(a_NAME).type() == typeid(std::string)) {
-            *a_parameter = selection_mode::SelectionModeMap.at(
-                a_JSON.get<std::string>(a_NAME));
-            return true;
-        }
-
-        return true;
-    }
-    return false;
-}
-
-/**************************************************************************/
-inline bool read_json(
-    improvability_screening_mode::ImprovabilityScreeningMode *a_parameter,
-    const std::string &a_NAME, const utility::json::JsonObject &a_JSON) {
-    if (a_JSON.find(a_NAME)) {
-        if (a_JSON.at(a_NAME).type() == typeid(int)) {
-            *a_parameter = static_cast<
-                improvability_screening_mode::ImprovabilityScreeningMode>(
-                a_JSON.get<int>(a_NAME));
+            *a_parameter = static_cast<T>(a_JSON.get<int>(a_NAME));
             return true;
         }
 
         if (a_JSON.at(a_NAME).type() == typeid(std::string)) {
             *a_parameter =
-                improvability_screening_mode::ImprovabilityScreeningModeMap.at(
-                    a_JSON.get<std::string>(a_NAME));
+                get_enum_map<T>().at(a_JSON.get<std::string>(a_NAME));
             return true;
         }
 
-        return true;
-    }
-    return false;
-}
-
-/**************************************************************************/
-inline bool read_json(verbose::Verbose *a_parameter, const std::string &a_NAME,
-                      const utility::json::JsonObject &a_JSON) {
-    if (a_JSON.find(a_NAME)) {
-        if (a_JSON.at(a_NAME).type() == typeid(int)) {
-            *a_parameter =
-                static_cast<verbose::Verbose>(a_JSON.get<int>(a_NAME));
-            return true;
-        }
-        if (a_JSON.at(a_NAME).type() == typeid(std::string)) {
-            *a_parameter =
-                verbose::VerboseMap.at(a_JSON.get<std::string>(a_NAME));
-            return true;
-        }
-
-        return true;
-    }
-    return false;
-}
-
-/**************************************************************************/
-inline bool read_json(tabu_mode::TabuMode             *a_parameter,
-                      const std::string               &a_NAME,
-                      const utility::json::JsonObject &a_JSON) {
-    if (a_JSON.find(a_NAME)) {
-        if (a_JSON.at(a_NAME).type() == typeid(int)) {
-            *a_parameter =
-                static_cast<tabu_mode::TabuMode>(a_JSON.get<int>(a_NAME));
-            return true;
-        }
-
-        if (a_JSON.at(a_NAME).type() == typeid(std::string)) {
-            *a_parameter =
-                tabu_mode::TabuModeMap.at(a_JSON.get<std::string>(a_NAME));
-            return true;
-        }
-    }
-    return false;
-}
-
-/**************************************************************************/
-inline bool read_json(cdcl_restart_mode::CDCLRestartMode *a_parameter,
-                      const std::string                  &a_NAME,
-                      const utility::json::JsonObject    &a_JSON) {
-    if (a_JSON.find(a_NAME)) {
-        if (a_JSON.at(a_NAME).type() == typeid(int)) {
-            *a_parameter = static_cast<cdcl_restart_mode::CDCLRestartMode>(
-                a_JSON.get<int>(a_NAME));
-            return true;
-        }
-
-        if (a_JSON.at(a_NAME).type() == typeid(std::string)) {
-            *a_parameter = cdcl_restart_mode::CDCLRestartModeMap.at(
-                a_JSON.get<std::string>(a_NAME));
-            return true;
-        }
-    }
-    return false;
-}
-
-/**************************************************************************/
-template <class T>
-inline bool read_json(T *a_parameter, const std::string &a_NAME,
-                      const utility::json::JsonObject &a_JSON) {
-    if (a_JSON.find(a_NAME)) {
+        return false;
+    } else {
         *a_parameter = a_JSON.get<T>(a_NAME);
         return true;
     }
-    return false;
 }
+
 }  // namespace printemps::option
 #endif
 /*****************************************************************************/
