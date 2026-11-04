@@ -578,6 +578,12 @@ class Model {
     }
 
     /*************************************************************************/
+    inline preprocess::ProblemSizeReducer<T_Variable, T_Expression> &
+    problem_size_reducer(void) noexcept {
+        return m_problem_size_reducer_basic;
+    }
+
+    /*************************************************************************/
     inline preprocess::ProblemSizeReducerBasic<T_Variable, T_Expression> &
     problem_size_reducer_basic(void) noexcept {
         return m_problem_size_reducer_basic;

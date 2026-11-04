@@ -1,0 +1,215 @@
+/*****************************************************************************/
+// Copyright (c) 2020-2026 Yuji KOGUMA
+// Released under the MIT license
+// https://opensource.org/licenses/mit-license.php
+/*****************************************************************************/
+#ifndef PRINTEMPS_PREPROCESS_SIZE_REDUCER_SPECIAL_REDUNDANT_SET_CONSTRAINT_REMOVER_H__
+#define PRINTEMPS_PREPROCESS_SIZE_REDUCER_SPECIAL_REDUNDANT_SET_CONSTRAINT_REMOVER_H__
+
+#include "../reduction_message.h"
+
+namespace printemps::preprocess {
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
+class RedundantSetConstraintRemover {
+   public:
+    static constexpr auto NAME = "redundant set constraint";
+
+   private:
+    model::Model<T_Variable, T_Expression> *m_model_ptr;
+
+   public:
+    /*************************************************************************/
+    RedundantSetConstraintRemover(void) {
+        this->initialize();
+    }
+
+    /*************************************************************************/
+    RedundantSetConstraintRemover(
+        model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        this->setup(a_model_ptr);
+    }
+
+    /*************************************************************************/
+    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        this->initialize();
+        this->m_model_ptr = a_model_ptr;
+    }
+
+    /*************************************************************************/
+    inline void initialize(void) {
+        m_model_ptr = nullptr;
+    }
+
+    /*************************************************************************/
+    inline std::vector<ReductionAction<T_Variable, T_Expression>> extract(
+        void) {
+        std::vector<ReductionAction<T_Variable, T_Expression>> actions;
+
+        std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+            constraint_ptrs;
+
+        auto &exclusive_or_ptrs =
+            m_model_ptr->reference().constraint_type.exclusive_or_ptrs;
+        auto &set_partitioning_constraint_ptrs =
+            m_model_ptr->reference().constraint_type.set_partitioning_ptrs;
+
+        constraint_ptrs.reserve(exclusive_or_ptrs.size() +
+                               set_partitioning_constraint_ptrs.size());
+        for (auto &&constraint_ptr : exclusive_or_ptrs) {
+            if (constraint_ptr->is_enabled()) {
+                constraint_ptrs.push_back(constraint_ptr);
+            }
+        }
+        for (auto &&constraint_ptr : set_partitioning_constraint_ptrs) {
+            if (constraint_ptr->is_enabled()) {
+                constraint_ptrs.push_back(constraint_ptr);
+            }
+        }
+
+        if (constraint_ptrs.size() <= 1) {
+            return actions;
+        }
+
+        const int CONSTRAINTS_SIZE = constraint_ptrs.size();
+
+        std::stable_sort(constraint_ptrs.begin(), constraint_ptrs.end(),
+                         [](const auto *a_LHS, const auto *a_RHS) {
+                             return a_LHS->expression().sensitivities().size() >
+                                    a_RHS->expression().sensitivities().size();
+                         });
+
+        std::vector<std::uint64_t> bitmasks(CONSTRAINTS_SIZE, 0);
+
+        for (int i = 0; i < CONSTRAINTS_SIZE; i++) {
+            std::uint64_t mask = 0;
+            for (const auto &sensitivity :
+                 constraint_ptrs[i]->expression().sensitivities()) {
+                const auto HASH =
+                    reinterpret_cast<std::uintptr_t>(sensitivity.first) >> 3;
+                mask |= (std::uint64_t{1} << (HASH & 63));
+            }
+            bitmasks[i] = mask;
+        }
+
+        std::vector<bool> is_disabled(CONSTRAINTS_SIZE, false);
+
+        for (int i = 0; i < CONSTRAINTS_SIZE - 1; i++) {
+            if (is_disabled[i]) {
+                continue;
+            }
+            const auto &SENSITIVITIES_FIRST =
+                constraint_ptrs[i]->expression().sensitivities();
+            for (int j = i + 1; j < CONSTRAINTS_SIZE; j++) {
+                if (is_disabled[j]) {
+                    continue;
+                }
+                if ((bitmasks[i] & bitmasks[j]) != bitmasks[j]) {
+                    continue;
+                }
+
+                const auto &SENSITIVITIES_SECOND =
+                    constraint_ptrs[j]->expression().sensitivities();
+
+                bool is_included = true;
+                for (const auto &sensitivity : SENSITIVITIES_SECOND) {
+                    if (SENSITIVITIES_FIRST.find(sensitivity.first) ==
+                        SENSITIVITIES_FIRST.end()) {
+                        is_included = false;
+                        break;
+                    }
+                }
+
+                if (is_included) {
+                    is_disabled[i] = true;
+                    actions.push_back(
+                        ReductionAction<T_Variable, T_Expression>::
+                            disable_constraint(
+                                constraint_ptrs[i],
+                                ReductionReason::RedundantSetConstraint));
+
+                    for (const auto &sensitivity : SENSITIVITIES_FIRST) {
+                        auto *variable_ptr = sensitivity.first;
+                        if (SENSITIVITIES_SECOND.find(variable_ptr) ==
+                            SENSITIVITIES_SECOND.end()) {
+                            if (!variable_ptr->is_fixed()) {
+                                actions.push_back(
+                                    ReductionAction<T_Variable, T_Expression>::
+                                        fix_variable(
+                                            variable_ptr, 0,
+                                            ReductionReason::
+                                                RedundantSetVariable,
+                                            constraint_ptrs[i]));
+                            }
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+        return actions;
+    }
+
+    /*************************************************************************/
+    inline ProblemSizeReducerResult apply(
+        const std::vector<ReductionAction<T_Variable, T_Expression>>
+            &a_ACTIONS) {
+        ProblemSizeReducerResult result;
+        for (const auto &action : a_ACTIONS) {
+            if (action.type == ReductionActionType::DisableConstraint) {
+                if (action.constraint_ptr != nullptr &&
+                    action.constraint_ptr->is_enabled()) {
+                    action.constraint_ptr->disable();
+                    result.number_of_disabled_constraints++;
+                }
+            } else if (action.type == ReductionActionType::FixVariable) {
+                if (action.variable_ptr != nullptr &&
+                    !action.variable_ptr->is_fixed()) {
+                    action.variable_ptr->fix_by(action.value);
+                    result.number_of_fixed_variables++;
+                }
+            }
+        }
+        return result;
+    }
+
+    /*************************************************************************/
+    inline void print(
+        const std::vector<ReductionAction<T_Variable, T_Expression>>
+            &a_ACTIONS) const {
+        for (const auto &action : a_ACTIONS) {
+            if (action.type == ReductionActionType::DisableConstraint &&
+                action.constraint_ptr != nullptr) {
+                const auto MESSAGE = reduction_message::constraint_removed(
+                    action.constraint_ptr->name(), NAME);
+                utility::print_message(MESSAGE, true);
+            }
+        }
+    }
+
+    /*************************************************************************/
+    inline ProblemSizeReducerResult run(
+        const bool a_IS_ENABLED_PRINT = false) {
+        utility::print_single_line(a_IS_ENABLED_PRINT);
+        utility::print_message(
+            "Removing redundant exclusive OR and set partitioning constraints "
+            "and included variables... ",
+            a_IS_ENABLED_PRINT);
+
+        const auto ACTIONS = this->extract();
+        const auto RESULT  = this->apply(ACTIONS);
+        if (a_IS_ENABLED_PRINT) {
+            this->print(ACTIONS);
+        }
+
+        utility::print_message("Done.", a_IS_ENABLED_PRINT);
+        return RESULT;
+    }
+};
+
+}  // namespace printemps::preprocess
+#endif
+/*****************************************************************************/
+// END
+/*****************************************************************************/

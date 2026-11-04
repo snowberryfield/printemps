@@ -12,18 +12,30 @@ template <class T_Variable, class T_Expression>
 class Model;
 }  // namespace printemps::model
 
-#include "problem_size_reducer_result.h"
-#include "problem_size_reducer_basic.h"
-#include "problem_size_reducer_special.h"
-#include "selection_extractor.h"
-#include "dependent_integer_variable_extractor.h"
-#include "dependent_variable_eliminator.h"
-#include "partial_feasible_enumerator.h"
-#include "dependent_binary_variable_extractor.h"
-#include "gf2_solver.h"
-#include "flippable_variable_pair_extractor.h"
-#include "pure_slack_variable_extractor.h"
 #include "verifier.h"
+
+#include "size_reducer/problem_size_reducer_result.h"
+#include "size_reducer/reduction_action.h"
+#include "size_reducer/reduction_message.h"
+#include "size_reducer/problem_size_reducer.h"
+#include "size_reducer/problem_size_reducer_basic.h"
+#include "size_reducer/special/duplicated_constraint_remover.h"
+#include "size_reducer/special/implicit_equality_constraint_extractor.h"
+#include "size_reducer/special/redundant_set_constraint_remover.h"
+#include "size_reducer/special/redundant_set_variable_remover.h"
+#include "size_reducer/special/precedence_fixed_variable_remover.h"
+#include "size_reducer/special/small_group_fixed_variable_remover.h"
+#include "size_reducer/problem_size_reducer_special.h"
+
+#include "extractor/selection_extractor.h"
+#include "extractor/dependent_integer_variable_extractor.h"
+#include "extractor/dependent_variable_eliminator.h"
+#include "extractor/partial_feasible_enumerator.h"
+#include "extractor/dependent_binary_variable_extractor.h"
+#include "extractor/gf2_solver.h"
+#include "extractor/flippable_variable_pair.h"
+#include "extractor/flippable_variable_pair_extractor.h"
+#include "extractor/pure_slack_variable_extractor.h"
 
 #endif
 /*****************************************************************************/

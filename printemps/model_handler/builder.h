@@ -21,13 +21,19 @@ class Builder {
         const bool IS_ENABLED_PARALLEL =
             a_OPTION.parallel.is_enabled_preprocess_parallelization;
         const int NUMBER_OF_THREADS =
-            a_OPTION.parallel.number_of_threads_preprocess;
+            a_OPTION.parallel.number_of_threads_preprocess <= 0
+#ifdef _OPENMP
+                ? omp_get_max_threads()
+#else
+                ? 1
+#endif
+                : a_OPTION.parallel.number_of_threads_preprocess;
 
         bool continue_flag = true;
         while (continue_flag) {
             continue_flag = false;
-            const auto RESULT =
-                model.problem_size_reducer_basic().run(a_IS_ENABLED_PRINT);
+            const auto RESULT = model.problem_size_reducer_basic().run(
+                a_IS_ENABLED_PRINT, IS_ENABLED_PARALLEL, NUMBER_OF_THREADS);
 
             if (RESULT.is_reduced()) {
                 this->update_derived_components(false, IS_ENABLED_PARALLEL,
@@ -174,7 +180,8 @@ class Builder {
                     }
 
                     const auto RESULT = model.problem_size_reducer_basic().run(
-                        a_IS_ENABLED_PRINT);
+                        a_IS_ENABLED_PRINT, IS_ENABLED_PARALLEL,
+                        NUMBER_OF_THREADS);
                     if (RESULT.is_reduced()) {
                         this->update_derived_components(
                             false, IS_ENABLED_PARALLEL, NUMBER_OF_THREADS);
@@ -216,7 +223,13 @@ class Builder {
         const bool IS_ENABLED_PARALLEL =
             a_OPTION.parallel.is_enabled_preprocess_parallelization;
         const int NUMBER_OF_THREADS =
-            a_OPTION.parallel.number_of_threads_preprocess;
+            a_OPTION.parallel.number_of_threads_preprocess <= 0
+#ifdef _OPENMP
+                ? omp_get_max_threads()
+#else
+                ? 1
+#endif
+                : a_OPTION.parallel.number_of_threads_preprocess;
 
         /**
          * Verify the problem.
