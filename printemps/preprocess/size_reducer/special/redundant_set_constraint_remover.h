@@ -6,7 +6,8 @@
 #ifndef PRINTEMPS_PREPROCESS_SIZE_REDUCER_SPECIAL_REDUNDANT_SET_CONSTRAINT_REMOVER_H__
 #define PRINTEMPS_PREPROCESS_SIZE_REDUCER_SPECIAL_REDUNDANT_SET_CONSTRAINT_REMOVER_H__
 
-#include "../reduction_message.h"
+#include "../problem_reduction_action.h"
+#include "../problem_reduction_message.h"
 
 namespace printemps::preprocess {
 
@@ -14,7 +15,7 @@ namespace printemps::preprocess {
 template <class T_Variable, class T_Expression>
 class RedundantSetConstraintRemover {
    public:
-    static constexpr auto NAME = "redundant set constraint";
+    static constexpr auto LABEL = "redundant set constraint";
 
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
@@ -43,9 +44,9 @@ class RedundantSetConstraintRemover {
     }
 
     /*************************************************************************/
-    inline std::vector<ReductionAction<T_Variable, T_Expression>> extract(
+    inline std::vector<ProblemReductionAction<T_Variable, T_Expression>> extract(
         void) {
-        std::vector<ReductionAction<T_Variable, T_Expression>> actions;
+        std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
 
         std::vector<model_component::Constraint<T_Variable, T_Expression> *>
             constraint_ptrs;
@@ -124,10 +125,10 @@ class RedundantSetConstraintRemover {
                 if (is_included) {
                     is_disabled[i] = true;
                     actions.push_back(
-                        ReductionAction<T_Variable, T_Expression>::
+                        ProblemReductionAction<T_Variable, T_Expression>::
                             disable_constraint(
                                 constraint_ptrs[i],
-                                ReductionReason::RedundantSetConstraint));
+                                ProblemReductionReason::RedundantSetConstraint));
 
                     for (const auto &sensitivity : SENSITIVITIES_FIRST) {
                         auto *variable_ptr = sensitivity.first;
@@ -135,10 +136,10 @@ class RedundantSetConstraintRemover {
                             SENSITIVITIES_SECOND.end()) {
                             if (!variable_ptr->is_fixed()) {
                                 actions.push_back(
-                                    ReductionAction<T_Variable, T_Expression>::
+                                    ProblemReductionAction<T_Variable, T_Expression>::
                                         fix_variable(
                                             variable_ptr, 0,
-                                            ReductionReason::
+                                            ProblemReductionReason::
                                                 RedundantSetVariable,
                                             constraint_ptrs[i]));
                             }
@@ -153,17 +154,17 @@ class RedundantSetConstraintRemover {
 
     /*************************************************************************/
     inline ProblemSizeReducerResult apply(
-        const std::vector<ReductionAction<T_Variable, T_Expression>>
+        const std::vector<ProblemReductionAction<T_Variable, T_Expression>>
             &a_ACTIONS) {
         ProblemSizeReducerResult result;
         for (const auto &action : a_ACTIONS) {
-            if (action.type == ReductionActionType::DisableConstraint) {
+            if (action.type == ProblemReductionActionType::DisableConstraint) {
                 if (action.constraint_ptr != nullptr &&
                     action.constraint_ptr->is_enabled()) {
                     action.constraint_ptr->disable();
                     result.number_of_disabled_constraints++;
                 }
-            } else if (action.type == ReductionActionType::FixVariable) {
+            } else if (action.type == ProblemReductionActionType::FixVariable) {
                 if (action.variable_ptr != nullptr &&
                     !action.variable_ptr->is_fixed()) {
                     action.variable_ptr->fix_by(action.value);
@@ -176,21 +177,20 @@ class RedundantSetConstraintRemover {
 
     /*************************************************************************/
     inline void print(
-        const std::vector<ReductionAction<T_Variable, T_Expression>>
+        const std::vector<ProblemReductionAction<T_Variable, T_Expression>>
             &a_ACTIONS) const {
         for (const auto &action : a_ACTIONS) {
-            if (action.type == ReductionActionType::DisableConstraint &&
+            if (action.type == ProblemReductionActionType::DisableConstraint &&
                 action.constraint_ptr != nullptr) {
-                const auto MESSAGE = reduction_message::constraint_removed(
-                    action.constraint_ptr->name(), NAME);
+                const auto MESSAGE = problem_reduction_message::constraint_removed(
+                    action.constraint_ptr->name(), LABEL);
                 utility::print_message(MESSAGE, true);
             }
         }
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult run(
-        const bool a_IS_ENABLED_PRINT = false) {
+    inline ProblemSizeReducerResult run(const bool a_IS_ENABLED_PRINT) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message(
             "Removing redundant exclusive OR and set partitioning constraints "

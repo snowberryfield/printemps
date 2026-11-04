@@ -76,8 +76,8 @@ class PartialFeasibleEnumerator {
 
     /*************************************************************************/
     inline void enumerate_feasible_solutions(
-        const bool a_IS_ENABLED_PARALLEL = false,
-        const int  a_NUMBER_OF_THREADS   = 1) {
+        const bool a_IS_ENABLED_PARALLEL,
+        const int  a_NUMBER_OF_THREADS) {
         struct PrecomputedConstraint {
             T_Expression                     constant_value;
             T_Expression                     fixed_value;
@@ -93,9 +93,9 @@ class PartialFeasibleEnumerator {
     num_threads(a_NUMBER_OF_THREADS)
 #endif
         for (int g = 0; g < GROUPS_SIZE; g++) {
-            auto       &constraint_group = m_small_constraint_groups[g];
-            const auto &VARIABLE_PTRS    = constraint_group.variable_ptrs;
-            const auto &CONSTRAINT_PTRS  = constraint_group.constraint_ptrs;
+            auto&       constraint_group = m_small_constraint_groups[g];
+            const auto& VARIABLE_PTRS    = constraint_group.variable_ptrs;
+            const auto& CONSTRAINT_PTRS  = constraint_group.constraint_ptrs;
 
             const int NUMBER_OF_MUTABLE_VARIABLES =
                 static_cast<int>(VARIABLE_PTRS.size());
@@ -196,8 +196,8 @@ class PartialFeasibleEnumerator {
 
     /*************************************************************************/
     inline void extract_variable_relationships(
-        const bool a_IS_ENABLED_PARALLEL = false,
-        const int  a_NUMBER_OF_THREADS   = 1) {
+        const bool a_IS_ENABLED_PARALLEL,
+        const int  a_NUMBER_OF_THREADS) {
         const int GROUPS_SIZE =
             static_cast<int>(m_small_constraint_groups.size());
 
@@ -206,9 +206,9 @@ class PartialFeasibleEnumerator {
     num_threads(a_NUMBER_OF_THREADS)
 #endif
         for (int g = 0; g < GROUPS_SIZE; g++) {
-            auto       &constraint_group = m_small_constraint_groups[g];
-            const auto &VARIABLE_PTRS    = constraint_group.variable_ptrs;
-            const auto &SOLUTIONS        = constraint_group.solutions;
+            auto&       constraint_group = m_small_constraint_groups[g];
+            const auto& VARIABLE_PTRS    = constraint_group.variable_ptrs;
+            const auto& SOLUTIONS        = constraint_group.solutions;
             const int   VARIABLES_SIZE   = VARIABLE_PTRS.size();
 
             constraint_group.equal_variable_pairs.clear();
@@ -316,10 +316,9 @@ class PartialFeasibleEnumerator {
     }
 
     /*************************************************************************/
-    inline void run(
-        const bool a_IS_ENABLED_PRINT,
-        const bool a_IS_ENABLED_PARALLEL = false,
-        const int  a_NUMBER_OF_THREADS   = 1) {
+    inline void run(const bool a_IS_ENABLED_PRINT,
+                    const bool a_IS_ENABLED_PARALLEL,
+                    const int  a_NUMBER_OF_THREADS) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message(
             "Enumerating partial feasible solutions for small constraint "

@@ -43,7 +43,8 @@ TEST_F(TestEvaluator, evaluate) {
         model.builder().setup_unique_names();
         model.builder().update_derived_components();
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.extract_by_independent(false);
+        selection_extractor.run(option::selection_mode::Independent, false,
+                                false, 1);
         model.builder().setup_fixed_sensitivities(false);
 
         for (auto&& element : x.flat_indexed_variables()) {
@@ -226,7 +227,8 @@ TEST_F(TestEvaluator, evaluate) {
         model.builder().setup_unique_names();
         model.builder().update_derived_components();
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.extract_by_independent(false);
+        selection_extractor.run(option::selection_mode::Independent, false,
+                                false, 1);
         model.builder().setup_fixed_sensitivities(false);
 
         for (auto&& element : x.flat_indexed_variables()) {

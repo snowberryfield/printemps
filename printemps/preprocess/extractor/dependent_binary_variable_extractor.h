@@ -9,29 +9,48 @@
 namespace printemps::preprocess {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
+struct DependentBinaryVariableAction {
+    model_component::Variable<T_Variable, T_Expression> *variable_ptr;
+    model_component::Variable<T_Variable, T_Expression>
+        *representative_variable_ptr;
+    int  parity;  // 0: x = y, 1: x = 1 - y
+
+    /*************************************************************************/
+    DependentBinaryVariableAction(void)
+        : variable_ptr(nullptr),
+          representative_variable_ptr(nullptr),
+          parity(0) {
+    }
+
+    /*************************************************************************/
+    DependentBinaryVariableAction(
+        model_component::Variable<T_Variable, T_Expression> *a_variable_ptr,
+        model_component::Variable<T_Variable, T_Expression>
+                 *a_representative_variable_ptr,
+        const int a_PARITY)
+        : variable_ptr(a_variable_ptr),
+          representative_variable_ptr(a_representative_variable_ptr),
+          parity(a_PARITY) {
+    }
+};
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
+struct DependentBinaryVariableExtractorResult {
+    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+        target_constraint_ptrs;
+    std::vector<DependentBinaryVariableAction<T_Variable, T_Expression>>
+        actions;
+};
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
 class DependentBinaryVariableExtractor {
+   public:
+    static constexpr char LABEL[] = "dependent_binary_variable_extractor";
+
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
-
-    std::vector<model_component::Variable<T_Variable, T_Expression> *>
-        m_target_variable_ptrs;
-
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
-        m_target_constraint_ptrs;
-
-    std::vector<model_component::Variable<T_Variable, T_Expression> *>
-        m_dependent_variable_ptrs;
-
-    std::vector<model_component::Expression<T_Variable, T_Expression>>
-        m_additional_expressions;
-
-    utility::graph::UnionFind<
-        model_component::Variable<T_Variable, T_Expression> *>
-        m_uf;
-
-    std::vector<utility::graph::UnionFindRootGroup<
-        model_component::Variable<T_Variable, T_Expression> *>>
-        m_groups;
 
    public:
     /*************************************************************************/
@@ -54,22 +73,11 @@ class DependentBinaryVariableExtractor {
     /*************************************************************************/
     inline void initialize(void) {
         m_model_ptr = nullptr;
-        this->clear_work_buffers();
     }
 
     /*************************************************************************/
-    inline void clear_work_buffers(void) {
-        m_target_variable_ptrs.clear();
-        m_target_constraint_ptrs.clear();
-        m_dependent_variable_ptrs.clear();
-        m_additional_expressions.clear();
-
-        m_uf.initialize();
-        m_groups.clear();
-    }
-
-    /*************************************************************************/
-    inline void build_binary_equivalent_groups(const option::Option &a_OPTION) {
+    inline DependentBinaryVariableExtractorResult<T_Variable, T_Expression>
+    extract(const option::Option &a_OPTION) {
         auto &reference = m_model_ptr->reference().constraint_type;
 
         std::vector<std::vector<
@@ -94,6 +102,9 @@ class DependentBinaryVariableExtractor {
         std::unordered_set<
             model_component::Variable<T_Variable, T_Expression> *>
             variable_ptrs;
+        std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+            target_constraint_ptrs;
+
         for (const auto &constraint_ptrs : constraint_ptrs_ptrs) {
             for (const auto &constraint_ptr : *constraint_ptrs) {
                 if (!constraint_ptr->is_enabled() ||
@@ -104,7 +115,7 @@ class DependentBinaryVariableExtractor {
                 for (const auto &variable_ptr : NOMIAL.variable_ptrs) {
                     variable_ptrs.insert(variable_ptr);
                 }
-                m_target_constraint_ptrs.push_back(constraint_ptr);
+                target_constraint_ptrs.push_back(constraint_ptr);
             }
         }
 
@@ -203,13 +214,12 @@ class DependentBinaryVariableExtractor {
                 "Infeasibility was detected while extracting dependent binary "
                 "variables."));
         }
-        m_uf     = uf;
-        m_groups = uf.groups();
-    }
 
-    /*************************************************************************/
-    inline int extract_dependent_variables(const bool a_IS_ENABLED_PRINT) {
-        for (const auto &group : m_groups) {
+        DependentBinaryVariableExtractorResult<T_Variable, T_Expression> result;
+        result.target_constraint_ptrs = std::move(target_constraint_ptrs);
+
+        const auto GROUPS = uf.groups();
+        for (const auto &group : GROUPS) {
             auto      representative_variable_ptr = group.root;
             const int MEMBERS_SIZE                = group.members.size();
             if (MEMBERS_SIZE <= 1) {
@@ -220,76 +230,93 @@ class DependentBinaryVariableExtractor {
                 if (variable_ptr == representative_variable_ptr) {
                     continue;
                 }
-                utility::print_message(
-                    "The variable " + variable_ptr->name() +
-                        " was extracted as a dependent binary variable.",
-                    a_IS_ENABLED_PRINT);
 
-                m_dependent_variable_ptrs.push_back(variable_ptr);
-                const int PARITY = m_uf.parity_between(
+                const int PARITY = uf.parity_between(
                     variable_ptr, representative_variable_ptr);
-                if (PARITY == 0) {
-                    m_additional_expressions.emplace_back(
-                        representative_variable_ptr->to_expression());
-                } else {
-                    m_additional_expressions.emplace_back(
-                        1 - *representative_variable_ptr);
-                }
-                m_additional_expressions.back().set_name(variable_ptr->name() +
-                                                         "_dependent");
+
+                result.actions.emplace_back(
+                    variable_ptr, representative_variable_ptr, PARITY);
             }
         }
-        return m_dependent_variable_ptrs.size();
+        return result;
     }
 
     /*************************************************************************/
-    inline int run(const option::Option &a_OPTION,
-                   const bool            a_IS_ENABLED_PRINT) {
-        utility::print_single_line(a_IS_ENABLED_PRINT);
-        utility::print_message("Extracting dependent binary variables...",
-                               a_IS_ENABLED_PRINT);
-
-        this->clear_work_buffers();
-        this->build_binary_equivalent_groups(a_OPTION);
-
-        if (m_groups.empty()) {
-            utility::print_message("Done.", a_IS_ENABLED_PRINT);
-            return 0;
-        }
-
-        int number_of_extracted_dependent_variables =
-            this->extract_dependent_variables(a_IS_ENABLED_PRINT);
-
-        this->reflect_to_model(a_IS_ENABLED_PRINT);
-        utility::print_message("Done.", a_IS_ENABLED_PRINT);
-        return number_of_extracted_dependent_variables;
-    }
-
-    /*************************************************************************/
-    inline void reflect_to_model(
-        [[maybe_unused]] const bool a_IS_ENABLED_PRINT) {
-        for (auto &constraint_ptr : m_target_constraint_ptrs) {
+    inline void apply(
+        const DependentBinaryVariableExtractorResult<T_Variable, T_Expression>
+            &a_RESULT) {
+        for (auto &constraint_ptr : a_RESULT.target_constraint_ptrs) {
             constraint_ptr->disable();
             constraint_ptr->set_is_defining_dependent_variable(true);
         }
 
-        const int EXTRACTED_DEPENDENT_VARIABLES_SIZE =
-            m_dependent_variable_ptrs.size();
-
-        if (EXTRACTED_DEPENDENT_VARIABLES_SIZE == 0) {
+        const int ACTIONS_SIZE = static_cast<int>(a_RESULT.actions.size());
+        if (ACTIONS_SIZE == 0) {
             return;
         }
 
         auto &proxy = m_model_ptr->component_creator().create_expressions(
-            "additional", EXTRACTED_DEPENDENT_VARIABLES_SIZE);
+            "additional", ACTIONS_SIZE);
 
-        for (int i = 0; i < EXTRACTED_DEPENDENT_VARIABLES_SIZE; i++) {
-            proxy(i) = m_additional_expressions[i];
-            proxy(i).set_name(m_additional_expressions[i].name());
+        for (int i = 0; i < ACTIONS_SIZE; i++) {
+            const auto &action = a_RESULT.actions[i];
+            if (action.parity == 0) {
+                proxy(i) = action.representative_variable_ptr->to_expression();
+            } else {
+                proxy(i) = 1 - *action.representative_variable_ptr;
+            }
+            proxy(i).set_name(action.variable_ptr->name() + "_dependent");
             proxy(i).set_flat_index(i);
-            m_dependent_variable_ptrs[i]->set_dependent_expression_ptr(
-                &proxy(i));
+            action.variable_ptr->set_dependent_expression_ptr(&proxy(i));
         }
+    }
+
+    /*************************************************************************/
+    inline std::string format_message(
+        const DependentBinaryVariableAction<T_Variable, T_Expression> &a_ACTION)
+        const {
+        if (a_ACTION.variable_ptr == nullptr ||
+            a_ACTION.representative_variable_ptr == nullptr) {
+            return "";
+        }
+        if (a_ACTION.parity == 0) {
+            return "Extract dependent variable: " +
+                   a_ACTION.variable_ptr->name() + " = " +
+                   a_ACTION.representative_variable_ptr->name();
+        } else {
+            return "Extract dependent variable: " +
+                   a_ACTION.variable_ptr->name() + " = 1 - " +
+                   a_ACTION.representative_variable_ptr->name();
+        }
+    }
+
+    /*************************************************************************/
+    inline void print(
+        const DependentBinaryVariableExtractorResult<T_Variable, T_Expression>
+            &a_RESULT) const {
+        for (const auto &action : a_RESULT.actions) {
+            const auto MESSAGE = this->format_message(action);
+            if (!MESSAGE.empty()) {
+                utility::print_message(MESSAGE, true);
+            }
+        }
+    }
+
+    /*************************************************************************/
+    inline DependentBinaryVariableExtractorResult<T_Variable, T_Expression> run(
+        const option::Option &a_OPTION, const bool a_IS_ENABLED_PRINT) {
+        utility::print_single_line(a_IS_ENABLED_PRINT);
+        utility::print_message("Extracting dependent binary variables...",
+                               a_IS_ENABLED_PRINT);
+
+        const auto RESULT = this->extract(a_OPTION);
+        this->apply(RESULT);
+
+        if (a_IS_ENABLED_PRINT) {
+            this->print(RESULT);
+            utility::print_message("Done.", true);
+        }
+        return RESULT;
     }
 };
 }  // namespace printemps::preprocess

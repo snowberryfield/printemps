@@ -15,9 +15,8 @@ class Model;
 #include "verifier.h"
 
 #include "size_reducer/problem_size_reducer_result.h"
-#include "size_reducer/reduction_action.h"
-#include "size_reducer/reduction_message.h"
-#include "size_reducer/problem_size_reducer.h"
+#include "size_reducer/problem_reduction_action.h"
+#include "size_reducer/problem_reduction_message.h"
 #include "size_reducer/problem_size_reducer_basic.h"
 #include "size_reducer/special/duplicated_constraint_remover.h"
 #include "size_reducer/special/implicit_equality_constraint_extractor.h"
@@ -26,6 +25,7 @@ class Model;
 #include "size_reducer/special/precedence_fixed_variable_remover.h"
 #include "size_reducer/special/small_group_fixed_variable_remover.h"
 #include "size_reducer/problem_size_reducer_special.h"
+#include "size_reducer/problem_size_reducer.h"
 
 #include "extractor/selection_extractor.h"
 #include "extractor/dependent_integer_variable_extractor.h"

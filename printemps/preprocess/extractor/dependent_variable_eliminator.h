@@ -8,8 +8,60 @@
 
 namespace printemps::preprocess {
 /*****************************************************************************/
+enum class DependentVariableEliminationTargetType {
+    Objective,
+    Constraint,
+    Expression,
+    DependentExpression
+};
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
+struct DependentVariableEliminationAction {
+    model_component::Variable<T_Variable, T_Expression> *variable_ptr;
+    DependentVariableEliminationTargetType               target_type;
+    std::string                                          target_name;
+
+    /*************************************************************************/
+    DependentVariableEliminationAction(void)
+        : variable_ptr(nullptr),
+          target_type(DependentVariableEliminationTargetType::Objective),
+          target_name("") {
+    }
+
+    /*************************************************************************/
+    DependentVariableEliminationAction(
+        model_component::Variable<T_Variable, T_Expression> *a_variable_ptr,
+        const DependentVariableEliminationTargetType         a_TARGET_TYPE)
+        : variable_ptr(a_variable_ptr),
+          target_type(a_TARGET_TYPE),
+          target_name("") {
+    }
+
+    /*************************************************************************/
+    DependentVariableEliminationAction(
+        model_component::Variable<T_Variable, T_Expression> *a_variable_ptr,
+        const DependentVariableEliminationTargetType         a_TARGET_TYPE,
+        const std::string                                   &a_TARGET_NAME)
+        : variable_ptr(a_variable_ptr),
+          target_type(a_TARGET_TYPE),
+          target_name(a_TARGET_NAME) {
+    }
+};
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
+struct DependentVariableEliminatorResult {
+    std::vector<DependentVariableEliminationAction<T_Variable, T_Expression>>
+        actions;
+};
+
+/*****************************************************************************/
 template <class T_Variable, class T_Expression>
 class DependentVariableEliminator {
+   public:
+    static constexpr char LABEL[] = "dependent_variable_eliminator";
+
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
 
@@ -42,6 +94,10 @@ class DependentVariableEliminator {
         std::vector<model_component::Variable<T_Variable, T_Expression> *>
             dependent_variable_ptrs;
 
+        if (m_model_ptr == nullptr) {
+            return dependent_variable_ptrs;
+        }
+
         auto &reference = m_model_ptr->reference();
         auto &dependent_binary_ptrs =
             reference.variable_type.dependent_binary_variable_ptrs;
@@ -62,8 +118,10 @@ class DependentVariableEliminator {
     /*************************************************************************/
     inline void flatten_dependent_expressions(
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-                  &a_DEPENDENT_VARIABLE_PTRS,
-        const bool a_IS_ENABLED_PRINT) {
+            &a_DEPENDENT_VARIABLE_PTRS,
+        std::vector<
+            DependentVariableEliminationAction<T_Variable, T_Expression>>
+            *a_actions) {
         if (a_DEPENDENT_VARIABLE_PTRS.empty()) {
             return;
         }
@@ -105,27 +163,29 @@ class DependentVariableEliminator {
                     expression_ptr_target->sensitivities().end()) {
                     expression_ptr_target->substitute(variable_ptr_source,
                                                       *expression_ptr);
-                    utility::print_message(
-                        "The dependent variable " +
-                            variable_ptr_source->name() +
-                            " in the dependent expression of " +
-                            variable_ptr_target->name() + " was eliminated. ",
-                        a_IS_ENABLED_PRINT);
+                    if (a_actions != nullptr) {
+                        a_actions->emplace_back(
+                            variable_ptr_source,
+                            DependentVariableEliminationTargetType::
+                                DependentExpression,
+                            variable_ptr_target->name());
+                    }
                 }
             }
         }
     }
 
     /*************************************************************************/
-    inline int eliminate_dependent_variables_from_objective(
+    inline void eliminate_dependent_variables_from_objective(
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-                  &a_DEPENDENT_VARIABLE_PTRS,
-        const bool a_IS_ENABLED_PRINT) {
-        if (a_DEPENDENT_VARIABLE_PTRS.empty()) {
-            return 0;
+            &a_DEPENDENT_VARIABLE_PTRS,
+        std::vector<
+            DependentVariableEliminationAction<T_Variable, T_Expression>>
+            *a_actions) {
+        if (a_DEPENDENT_VARIABLE_PTRS.empty() || m_model_ptr == nullptr) {
+            return;
         }
 
-        int   number_of_eliminated_dependent_variables = 0;
         auto &objective_expression = m_model_ptr->objective().expression();
 
         for (const auto &variable_ptr : a_DEPENDENT_VARIABLE_PTRS) {
@@ -133,27 +193,25 @@ class DependentVariableEliminator {
                 objective_expression.sensitivities().end()) {
                 objective_expression.substitute(
                     variable_ptr, *(variable_ptr->dependent_expression_ptr()));
-                number_of_eliminated_dependent_variables++;
-
-                utility::print_message(
-                    "The dependent variable " + variable_ptr->name() +
-                        " in the objective function was eliminated. ",
-                    a_IS_ENABLED_PRINT);
+                if (a_actions != nullptr) {
+                    a_actions->emplace_back(
+                        variable_ptr,
+                        DependentVariableEliminationTargetType::Objective);
+                }
             }
         }
-        return number_of_eliminated_dependent_variables;
     }
 
     /*************************************************************************/
-    inline int eliminate_dependent_variables_from_constraints(
+    inline void eliminate_dependent_variables_from_constraints(
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-                  &a_DEPENDENT_VARIABLE_PTRS,
-        const bool a_IS_ENABLED_PRINT) {
+            &a_DEPENDENT_VARIABLE_PTRS,
+        std::vector<
+            DependentVariableEliminationAction<T_Variable, T_Expression>>
+            *a_actions) {
         if (a_DEPENDENT_VARIABLE_PTRS.empty()) {
-            return 0;
+            return;
         }
-
-        int number_of_eliminated_dependent_variables = 0;
 
         for (const auto &variable_ptr : a_DEPENDENT_VARIABLE_PTRS) {
             for (auto &&constraint_ptr :
@@ -164,29 +222,28 @@ class DependentVariableEliminator {
                     expression.substitute(
                         variable_ptr,
                         *(variable_ptr->dependent_expression_ptr()));
-                    number_of_eliminated_dependent_variables++;
-
-                    utility::print_message(
-                        "The dependent variable " + variable_ptr->name() +
-                            " in the constraint " + constraint_ptr->name() +
-                            " was eliminated. ",
-                        a_IS_ENABLED_PRINT);
+                    if (a_actions != nullptr) {
+                        a_actions->emplace_back(
+                            variable_ptr,
+                            DependentVariableEliminationTargetType::Constraint,
+                            constraint_ptr->name());
+                    }
                 }
             }
         }
-        return number_of_eliminated_dependent_variables;
     }
 
     /*************************************************************************/
-    inline int eliminate_dependent_variables_from_expressions(
+    inline void eliminate_dependent_variables_from_expressions(
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-                  &a_DEPENDENT_VARIABLE_PTRS,
-        const bool a_IS_ENABLED_PRINT) {
-        if (a_DEPENDENT_VARIABLE_PTRS.empty()) {
-            return 0;
+            &a_DEPENDENT_VARIABLE_PTRS,
+        std::vector<
+            DependentVariableEliminationAction<T_Variable, T_Expression>>
+            *a_actions) {
+        if (a_DEPENDENT_VARIABLE_PTRS.empty() || m_model_ptr == nullptr) {
+            return;
         }
 
-        int number_of_eliminated_dependent_variables = 0;
         std::unordered_map<
             model_component::Variable<T_Variable, T_Expression> *,
             std::vector<
@@ -222,45 +279,89 @@ class DependentVariableEliminator {
                     expression_ptr->substitute(
                         variable_ptr,
                         *(variable_ptr->dependent_expression_ptr()));
-                    number_of_eliminated_dependent_variables++;
-
-                    utility::print_message(
-                        "The dependent variable " + variable_ptr->name() +
-                            " in the expression " + expression_ptr->name() +
-                            " was eliminated. ",
-                        a_IS_ENABLED_PRINT);
+                    if (a_actions != nullptr) {
+                        a_actions->emplace_back(
+                            variable_ptr,
+                            DependentVariableEliminationTargetType::Expression,
+                            expression_ptr->name());
+                    }
                 }
             }
         }
-        return number_of_eliminated_dependent_variables;
     }
 
     /*************************************************************************/
-    inline int run(const bool a_IS_ENABLED_PRINT) {
+    inline std::vector<
+        DependentVariableEliminationAction<T_Variable, T_Expression>>
+    eliminate(void) {
+        std::vector<
+            DependentVariableEliminationAction<T_Variable, T_Expression>>
+             actions;
+        auto dependent_variable_ptrs = this->collect_dependent_variable_ptrs();
+
+        this->flatten_dependent_expressions(dependent_variable_ptrs, &actions);
+        this->eliminate_dependent_variables_from_objective(
+            dependent_variable_ptrs, &actions);
+        this->eliminate_dependent_variables_from_constraints(
+            dependent_variable_ptrs, &actions);
+        this->eliminate_dependent_variables_from_expressions(
+            dependent_variable_ptrs, &actions);
+
+        return actions;
+    }
+
+    /*************************************************************************/
+    inline std::string format_message(
+        const DependentVariableEliminationAction<T_Variable, T_Expression>
+            &a_ACTION) const {
+        if (a_ACTION.variable_ptr == nullptr) {
+            return "";
+        }
+        std::string context;
+        switch (a_ACTION.target_type) {
+            case DependentVariableEliminationTargetType::Objective:
+                context = "(objective)";
+                break;
+            case DependentVariableEliminationTargetType::Constraint:
+                context = "(constraint: " + a_ACTION.target_name + ")";
+                break;
+            case DependentVariableEliminationTargetType::Expression:
+                context = "(expression: " + a_ACTION.target_name + ")";
+                break;
+            case DependentVariableEliminationTargetType::DependentExpression:
+                context =
+                    "(dependent_expression: " + a_ACTION.target_name + ")";
+                break;
+        }
+        return "Eliminate dependent variable: " +
+               a_ACTION.variable_ptr->name() + " " + context;
+    }
+
+    /*************************************************************************/
+    inline void print(const std::vector<DependentVariableEliminationAction<
+                          T_Variable, T_Expression>> &a_ACTIONS) const {
+        for (const auto &action : a_ACTIONS) {
+            const auto MESSAGE = this->format_message(action);
+            if (!MESSAGE.empty()) {
+                utility::print_message(MESSAGE, true);
+            }
+        }
+    }
+
+    /*************************************************************************/
+    inline DependentVariableEliminatorResult<T_Variable, T_Expression> run(
+        const bool a_IS_ENABLED_PRINT) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message("Eliminating dependent variables...",
                                a_IS_ENABLED_PRINT);
 
-        int  number_of_eliminated_dependent_variables = 0;
-        auto dependent_variable_ptrs = this->collect_dependent_variable_ptrs();
+        const auto ACTIONS = this->eliminate();
 
-        this->flatten_dependent_expressions(dependent_variable_ptrs,
-                                            a_IS_ENABLED_PRINT);
-
-        number_of_eliminated_dependent_variables +=
-            this->eliminate_dependent_variables_from_objective(
-                dependent_variable_ptrs, a_IS_ENABLED_PRINT);
-
-        number_of_eliminated_dependent_variables +=
-            this->eliminate_dependent_variables_from_constraints(
-                dependent_variable_ptrs, a_IS_ENABLED_PRINT);
-
-        number_of_eliminated_dependent_variables +=
-            this->eliminate_dependent_variables_from_expressions(
-                dependent_variable_ptrs, a_IS_ENABLED_PRINT);
-
-        utility::print_message("Done.", a_IS_ENABLED_PRINT);
-        return number_of_eliminated_dependent_variables;
+        if (a_IS_ENABLED_PRINT) {
+            this->print(ACTIONS);
+            utility::print_message("Done.", true);
+        }
+        return {ACTIONS};
     }
 };
 }  // namespace printemps::preprocess

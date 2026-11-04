@@ -85,7 +85,8 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         x(0).fix_by(2);
 
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.extract_by_defined_order(false);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
 
         preprocess::Verifier<int, double> verifier(&model);
         ASSERT_THROW(
@@ -105,7 +106,8 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         x(0).fix_by(2);
 
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.extract_by_defined_order(false);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
 
         preprocess::Verifier<int, double> verifier(&model);
         ASSERT_THROW(
@@ -125,7 +127,8 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         x(0).fix_by(1);
 
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.extract_by_defined_order(false);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
 
         preprocess::Verifier<int, double> verifier(&model);
         verifier.verify_and_correct_selection_variables_initial_values(true,
@@ -144,7 +147,8 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         x(0).fix_by(1);
 
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.extract_by_defined_order(false);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
 
         preprocess::Verifier<int, double> verifier(&model);
         verifier.verify_and_correct_selection_variables_initial_values(false,
@@ -164,7 +168,8 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         x(1).fix_by(1);
 
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.extract_by_defined_order(false);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
 
         preprocess::Verifier<int, double> verifier(&model);
         ASSERT_THROW(
@@ -185,7 +190,8 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         x(1).fix_by(1);
 
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.extract_by_defined_order(false);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
 
         preprocess::Verifier<int, double> verifier(&model);
         ASSERT_THROW(
@@ -206,7 +212,8 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         x(1) = 3;
 
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.extract_by_defined_order(false);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
 
         preprocess::Verifier<int, double> verifier(&model);
         verifier.verify_and_correct_selection_variables_initial_values(true,
@@ -237,7 +244,8 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         x(1) = 3;
 
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.extract_by_defined_order(false);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
 
         preprocess::Verifier<int, double> verifier(&model);
         ASSERT_THROW(
@@ -255,7 +263,8 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         model.builder().update_derived_components();
 
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.extract_by_defined_order(false);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
 
         preprocess::Verifier<int, double> verifier(&model);
         verifier.verify_and_correct_selection_variables_initial_values(true,
@@ -276,7 +285,8 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         model.builder().update_derived_components();
 
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.extract_by_defined_order(false);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
 
         preprocess::Verifier<int, double> verifier(&model);
 
@@ -297,7 +307,8 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         x(0) = 1;
 
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.extract_by_defined_order(false);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
 
         preprocess::Verifier<int, double> verifier(&model);
         verifier.verify_and_correct_selection_variables_initial_values(true,
@@ -317,7 +328,8 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         x(0) = 1;
 
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.extract_by_defined_order(false);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
 
         preprocess::Verifier<int, double> verifier(&model);
         verifier.verify_and_correct_selection_variables_initial_values(false,
@@ -338,7 +350,8 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         x(1) = 1;
 
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.extract_by_defined_order(false);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
 
         preprocess::Verifier<int, double> verifier(&model);
         verifier.verify_and_correct_selection_variables_initial_values(true,
@@ -360,7 +373,8 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         x(1) = 1;
 
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.extract_by_defined_order(false);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
 
         preprocess::Verifier<int, double> verifier(&model);
         ASSERT_THROW(
@@ -381,7 +395,8 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         x(1).fix_by(1);
 
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.extract_by_defined_order(false);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
 
         preprocess::Verifier<int, double> verifier(&model);
         verifier.verify_and_correct_selection_variables_initial_values(true,
@@ -403,7 +418,8 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         x(1).fix_by(1);
 
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.extract_by_defined_order(false);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
 
         preprocess::Verifier<int, double> verifier(&model);
         ASSERT_THROW(
@@ -550,6 +566,48 @@ TEST_F(TestVerifier, verify_and_correct_integer_variables_initial_values) {
                                                                          false),
             std::runtime_error);
     }
+}
+
+/*****************************************************************************/
+TEST_F(TestVerifier, format_correction_message) {
+    model::Model<int, double> model;
+    preprocess::Verifier<int, double> verifier(&model);
+
+    preprocess::CorrectionAction<int> action("x", 2, 0);
+    EXPECT_EQ("Correct initial value: x from 2 to 0",
+              verifier.format_correction_message(action));
+}
+
+/*****************************************************************************/
+TEST_F(TestVerifier, print_corrections) {
+    model::Model<int, double> model;
+    preprocess::Verifier<int, double> verifier(&model);
+
+    std::vector<preprocess::CorrectionAction<int>> actions = {
+        {"x", 2, 0},
+        {"y", -5, 0}};
+    verifier.print_corrections(actions);
+}
+
+/*****************************************************************************/
+TEST_F(TestVerifier, verify_and_correct_with_actions) {
+    model::Model<int, double> model;
+    auto                     &x = model.create_variable("x", 0, 1);
+    x(0).set_name("x");
+    x(0) = 2;  // Invalid binary initial value
+
+    model.minimize(x(0));
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components();
+
+    preprocess::Verifier<int, double> verifier(&model);
+    const auto RESULT = verifier.verify_and_correct(true, false);
+
+    EXPECT_EQ(1, static_cast<int>(RESULT.corrections.size()));
+    EXPECT_EQ("x", RESULT.corrections[0].variable_name);
+    EXPECT_EQ(2, RESULT.corrections[0].old_value);
+    EXPECT_EQ(1, RESULT.corrections[0].new_value);
+    EXPECT_EQ(1, x(0).value());
 }
 }  // namespace
 /*****************************************************************************/

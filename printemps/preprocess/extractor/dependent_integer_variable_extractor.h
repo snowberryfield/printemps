@@ -9,32 +9,46 @@
 namespace printemps::preprocess {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
+struct DependentIntegerVariableAction {
+    model_component::Variable<T_Variable, T_Expression>   *variable_ptr;
+    model_component::Constraint<T_Variable, T_Expression> *constraint_ptr;
+
+    /*************************************************************************/
+    DependentIntegerVariableAction(void)
+        : variable_ptr(nullptr), constraint_ptr(nullptr) {
+    }
+
+    /*************************************************************************/
+    DependentIntegerVariableAction(
+        model_component::Variable<T_Variable, T_Expression>   *a_variable_ptr,
+        model_component::Constraint<T_Variable, T_Expression> *a_constraint_ptr)
+        : variable_ptr(a_variable_ptr), constraint_ptr(a_constraint_ptr) {
+    }
+};
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
+struct DependentIntegerVariableExtractorResult {
+    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+        target_constraint_ptrs;
+    std::vector<model_component::Variable<T_Variable, T_Expression> *>
+        dependent_variable_ptrs;
+    std::vector<model_component::Expression<T_Variable, T_Expression>>
+        additional_expressions;
+    std::vector<model_component::Constraint<T_Variable, T_Expression>>
+        additional_constraints;
+    std::vector<DependentIntegerVariableAction<T_Variable, T_Expression>>
+        actions;
+};
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
 class DependentIntegerVariableExtractor {
+   public:
+    static constexpr char LABEL[] = "dependent_integer_variable_extractor";
+
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
-
-    /* Work buffers (valid only during run()) */
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
-        m_candidate_constraint_ptrs;
-
-    std::unordered_map<model_component::Variable<T_Variable, T_Expression> *,
-                       int>
-        m_candidate_dependent_variable_ptr_counts;
-
-    utility::graph::DirectedGraph<int> m_constraint_graph;
-    std::vector<bool>                  m_extractable_flags;
-
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
-        m_target_constraint_ptrs;
-
-    std::vector<model_component::Variable<T_Variable, T_Expression> *>
-        m_dependent_variable_ptrs;
-
-    std::vector<model_component::Expression<T_Variable, T_Expression>>
-        m_additional_expressions;
-
-    std::vector<model_component::Constraint<T_Variable, T_Expression>>
-        m_additional_constraints;
 
    public:
     /*************************************************************************/
@@ -57,19 +71,6 @@ class DependentIntegerVariableExtractor {
     /*************************************************************************/
     inline void initialize(void) {
         m_model_ptr = nullptr;
-        this->clear_work_buffers();
-    }
-
-    /*************************************************************************/
-    inline void clear_work_buffers(void) {
-        m_candidate_constraint_ptrs.clear();
-        m_candidate_dependent_variable_ptr_counts.clear();
-        m_constraint_graph.initialize();
-        m_extractable_flags.clear();
-        m_target_constraint_ptrs.clear();
-        m_dependent_variable_ptrs.clear();
-        m_additional_expressions.clear();
-        m_additional_constraints.clear();
     }
 
     /*************************************************************************/
@@ -96,30 +97,27 @@ class DependentIntegerVariableExtractor {
     }
 
     /*************************************************************************/
-    inline void collect_candidate_constraint_ptrs(void) {
+    inline DependentIntegerVariableExtractorResult<T_Variable, T_Expression>
+    extract(const option::Option &a_OPTION) {
         auto &reference = m_model_ptr->reference().constraint_type;
 
         std::vector<std::vector<
             model_component::Constraint<T_Variable, T_Expression> *> *>
-            constraint_ptrs_ptrs = {
-                &reference.inverted_integers_ptrs,
-                &reference.balanced_integers_ptrs,
-                &reference.constant_sum_integers_ptrs,
-                &reference.constant_difference_integers_ptrs,
-                &reference.constant_ratio_integers_ptrs,
-                &reference.intermediate_ptrs};
+            constraint_ptrs_ptrs;
+
+        constraint_ptrs_ptrs.push_back(&reference.inverted_integers_ptrs);
+        constraint_ptrs_ptrs.push_back(&reference.balanced_integers_ptrs);
+        constraint_ptrs_ptrs.push_back(&reference.constant_sum_integers_ptrs);
+        constraint_ptrs_ptrs.push_back(
+            &reference.constant_difference_integers_ptrs);
+        constraint_ptrs_ptrs.push_back(&reference.constant_ratio_integers_ptrs);
+        constraint_ptrs_ptrs.push_back(&reference.intermediate_ptrs);
 
         std::vector<model_component::Constraint<T_Variable, T_Expression> *>
             candidate_constraint_ptrs;
 
-        int expected_size = 0;
-        for (auto &&constraint_ptrs_ptr : constraint_ptrs_ptrs) {
-            expected_size += constraint_ptrs_ptr->size();
-        }
-        candidate_constraint_ptrs.reserve(expected_size);
-
-        for (auto &&constraint_ptrs_ptr : constraint_ptrs_ptrs) {
-            for (auto &&constraint_ptr : *constraint_ptrs_ptr) {
+        for (const auto &constraint_ptrs : constraint_ptrs_ptrs) {
+            for (const auto &constraint_ptr : *constraint_ptrs) {
                 if (!constraint_ptr->is_enabled() ||
                     constraint_ptr->is_defining_dependent_variable()) {
                     continue;
@@ -127,38 +125,17 @@ class DependentIntegerVariableExtractor {
                 candidate_constraint_ptrs.push_back(constraint_ptr);
             }
         }
-        m_candidate_constraint_ptrs = candidate_constraint_ptrs;
-    }
 
-    /*************************************************************************/
-    inline void count_candidate_dependent_variable_ptrs(void) {
         std::unordered_map<
             model_component::Variable<T_Variable, T_Expression> *, int>
-            counts;
-
-        for (auto *constraint_ptr : m_candidate_constraint_ptrs) {
-            auto key = constraint_ptr->key_variable_ptr();
-            if (constraint_ptr->has_representative_variable()) {
-                for (auto &&sensitivity :
-                     constraint_ptr->expression().sensitivities()) {
-                    if (sensitivity.first != key) {
-                        counts[sensitivity.first]++;
-                    }
-                }
-            } else {
-                counts[key]++;
-            }
+            candidate_dependent_variable_ptr_counts;
+        for (const auto &constraint_ptr : candidate_constraint_ptrs) {
+            auto key_variable_ptr = constraint_ptr->key_variable_ptr();
+            candidate_dependent_variable_ptr_counts[key_variable_ptr]++;
         }
-        m_candidate_dependent_variable_ptr_counts = counts;
-    }
 
-    /*************************************************************************/
-    inline void build_constraint_graph(void) {
-        const int SIZE = m_candidate_constraint_ptrs.size();
-        m_constraint_graph.initialize();
-        for (int i = 0; i < SIZE; i++) {
-            m_constraint_graph.add_node(i);
-        }
+        const int SIZE = candidate_constraint_ptrs.size();
+        utility::graph::DirectedGraph<int> constraint_graph;
 
         std::unordered_map<
             model_component::Variable<T_Variable, T_Expression> *,
@@ -166,144 +143,106 @@ class DependentIntegerVariableExtractor {
             variable_to_constraints;
 
         for (int i = 0; i < SIZE; i++) {
-            auto &sensitivities =
-                m_candidate_constraint_ptrs[i]->expression().sensitivities();
-            for (auto &&sensitivity : sensitivities) {
-                variable_to_constraints[sensitivity.first].push_back(i);
+            auto *constraint_ptr = candidate_constraint_ptrs[i];
+            for (const auto &sensitivity :
+                 constraint_ptr->expression().sensitivities()) {
+                if (sensitivity.first != constraint_ptr->key_variable_ptr()) {
+                    variable_to_constraints[sensitivity.first].push_back(i);
+                }
             }
         }
 
         for (int i = 0; i < SIZE; i++) {
-            auto constraint_ptr   = m_candidate_constraint_ptrs[i];
-            auto key_variable_ptr = constraint_ptr->key_variable_ptr();
-            auto it = variable_to_constraints.find(key_variable_ptr);
+            auto *key_var = candidate_constraint_ptrs[i]->key_variable_ptr();
+            auto  it      = variable_to_constraints.find(key_var);
             if (it != variable_to_constraints.end()) {
                 for (int j : it->second) {
                     if (i != j) {
-                        m_constraint_graph.add_edge(i, j);
+                        constraint_graph.add_edge(i, j);
                     }
                 }
             }
         }
-    }
 
-    /*************************************************************************/
-    inline void build_extractable_flags(void) {
-        const int SIZE = m_candidate_constraint_ptrs.size();
-        m_extractable_flags.assign(SIZE, true);
+        std::vector<bool> extractable_flags(SIZE, false);
+        for (int i = 0; i < SIZE; i++) {
+            auto *constraint_ptr = candidate_constraint_ptrs[i];
+            if (candidate_dependent_variable_ptr_counts
+                    [constraint_ptr->key_variable_ptr()] == 1) {
+                extractable_flags[i] = true;
+            }
+        }
 
         const auto COMPONENTS =
-            m_constraint_graph.strongly_connected_components();
+            constraint_graph.strongly_connected_components();
         for (const auto &component : COMPONENTS) {
             if (component.size() > 1) {
                 for (const int CONSTRAINT_INDEX : component) {
-                    m_extractable_flags[CONSTRAINT_INDEX] = false;
+                    extractable_flags[CONSTRAINT_INDEX] = false;
                 }
             }
         }
-    }
-    /*************************************************************************/
-    inline int run(const option::Option &a_OPTION,
-                   const bool            a_IS_ENABLED_PRINT) {
-        utility::print_single_line(a_IS_ENABLED_PRINT);
-        utility::print_message("Extracting dependent integer variables...",
-                               a_IS_ENABLED_PRINT);
 
-        this->clear_work_buffers();
-        this->collect_candidate_constraint_ptrs();
+        const auto ENABLE_MAP = this->create_enable_map(a_OPTION);
 
-        if (m_candidate_constraint_ptrs.empty()) {
-            utility::print_message("Done.", a_IS_ENABLED_PRINT);
-            return 0;
-        }
+        DependentIntegerVariableExtractorResult<T_Variable, T_Expression>
+            result;
 
-        this->count_candidate_dependent_variable_ptrs();
-        this->build_constraint_graph();
-        this->build_extractable_flags();
-
-        auto enable_map = create_enable_map(a_OPTION);
-
-        int number_of_extracted_dependent_variables =
-            this->extract_dependent_variables(enable_map, a_IS_ENABLED_PRINT);
-
-        this->reflect_to_model(a_IS_ENABLED_PRINT);
-        utility::print_message("Done.", a_IS_ENABLED_PRINT);
-        return number_of_extracted_dependent_variables;
-    }
-
-    /*************************************************************************/
-    inline int extract_dependent_variables(
-        const std::unordered_map<model_component::ConstraintType, bool>
-                  &a_ENABLE_MAP,
-        const bool a_IS_ENABLED_PRINT) {
-        const int CANDIDATE_CONSTRAINTS_SIZE =
-            m_candidate_constraint_ptrs.size();
-
-        m_target_constraint_ptrs.clear();
-        m_dependent_variable_ptrs.clear();
-        m_additional_constraints.clear();
-        m_additional_expressions.clear();
-
-        for (int i = 0; i < CANDIDATE_CONSTRAINTS_SIZE; i++) {
-            if (!m_extractable_flags[i]) {
+        for (int i = 0; i < SIZE; i++) {
+            if (!extractable_flags[i]) {
                 continue;
             }
 
-            auto constraint_ptr   = m_candidate_constraint_ptrs[i];
+            auto constraint_ptr   = candidate_constraint_ptrs[i];
             auto key_variable_ptr = constraint_ptr->key_variable_ptr();
 
-            if (!a_ENABLE_MAP.at(constraint_ptr->type())) {
+            if (!ENABLE_MAP.at(constraint_ptr->type())) {
                 continue;
             }
 
-            if (m_candidate_dependent_variable_ptr_counts[key_variable_ptr] !=
-                1) {
+            if (key_variable_ptr->type() ==
+                model_component::VariableType::DependentInteger) {
                 continue;
             }
 
-            utility::print_message(
-                "The variable " + key_variable_ptr->name() +
-                    " in the constraint " + constraint_ptr->name() +
-                    " was extracted as a dependent integer variable.",
-                a_IS_ENABLED_PRINT);
-
-            m_target_constraint_ptrs.push_back(constraint_ptr);
-
-            m_dependent_variable_ptrs.push_back(key_variable_ptr);
-            m_additional_expressions.emplace_back(
+            result.target_constraint_ptrs.push_back(constraint_ptr);
+            result.dependent_variable_ptrs.push_back(key_variable_ptr);
+            result.additional_expressions.emplace_back(
                 constraint_ptr->expression().solve(key_variable_ptr));
 
-            auto &expression = m_additional_expressions.back();
-            expression.set_name(key_variable_ptr->name() + "_dependent");
-
-            if (key_variable_ptr->lower_bound() != constant::INT_HALF_MIN &&
+            auto &expression = result.additional_expressions.back();
+            if (key_variable_ptr->lower_bound() > constant::INT_HALF_MIN / 2 &&
                 key_variable_ptr->lower_bound() > expression.lower_bound()) {
-                m_additional_constraints.emplace_back(
+                result.additional_constraints.emplace_back(
                     expression >= key_variable_ptr->lower_bound());
-                m_additional_constraints.back().set_name(
+                result.additional_constraints.back().set_name(
                     constraint_ptr->name() + "_greater");
             }
 
-            if (key_variable_ptr->upper_bound() != constant::INT_HALF_MAX &&
+            if (key_variable_ptr->upper_bound() < constant::INT_HALF_MAX / 2 &&
                 key_variable_ptr->upper_bound() < expression.upper_bound()) {
-                m_additional_constraints.emplace_back(
+                result.additional_constraints.emplace_back(
                     expression <= key_variable_ptr->upper_bound());
-                m_additional_constraints.back().set_name(
+                result.additional_constraints.back().set_name(
                     constraint_ptr->name() + "_less");
             }
+
+            result.actions.emplace_back(key_variable_ptr, constraint_ptr);
         }
-        return m_dependent_variable_ptrs.size();
+        return result;
     }
 
     /*************************************************************************/
-    inline void reflect_to_model(const bool a_IS_ENABLED_PRINT) {
-        for (auto &constraint_ptr : m_target_constraint_ptrs) {
+    inline void apply(
+        DependentIntegerVariableExtractorResult<T_Variable, T_Expression>
+            &a_result) {
+        for (auto &constraint_ptr : a_result.target_constraint_ptrs) {
             constraint_ptr->disable();
             constraint_ptr->set_is_defining_dependent_variable(true);
         }
 
         const int EXTRACTED_DEPENDENT_VARIABLES_SIZE =
-            m_dependent_variable_ptrs.size();
+            a_result.dependent_variable_ptrs.size();
 
         if (EXTRACTED_DEPENDENT_VARIABLES_SIZE == 0) {
             return;
@@ -313,30 +252,89 @@ class DependentIntegerVariableExtractor {
             "additional", EXTRACTED_DEPENDENT_VARIABLES_SIZE);
 
         for (int i = 0; i < EXTRACTED_DEPENDENT_VARIABLES_SIZE; i++) {
-            proxy(i) = m_additional_expressions[i];
-            proxy(i).set_name(m_additional_expressions[i].name());
+            proxy(i) = a_result.additional_expressions[i];
+            proxy(i).set_name(a_result.additional_expressions[i].name());
             proxy(i).set_flat_index(i);
-            m_dependent_variable_ptrs[i]->set_dependent_expression_ptr(
+            a_result.dependent_variable_ptrs[i]->set_dependent_expression_ptr(
                 &proxy(i));
         }
 
-        if (!m_additional_constraints.empty()) {
+        if (!a_result.additional_constraints.empty()) {
             const int ADDITIONAL_CONSTRAINTS_SIZE =
-                m_additional_constraints.size();
+                a_result.additional_constraints.size();
 
             auto &proxy = m_model_ptr->component_creator().create_constraints(
                 "additional", ADDITIONAL_CONSTRAINTS_SIZE);
 
             for (int i = 0; i < ADDITIONAL_CONSTRAINTS_SIZE; i++) {
-                proxy(i) = m_additional_constraints[i];
-                proxy(i).set_name(m_additional_constraints[i].name());
+                proxy(i) = a_result.additional_constraints[i];
+                proxy(i).set_name(a_result.additional_constraints[i].name());
                 proxy(i).set_flat_index(i);
-                utility::print_message("An extra constraint " +
-                                           m_additional_constraints[i].name() +
-                                           " was added.",
-                                       a_IS_ENABLED_PRINT);
             }
         }
+    }
+
+    /*************************************************************************/
+    inline std::string format_message(
+        const DependentIntegerVariableAction<T_Variable, T_Expression>
+            &a_ACTION) const {
+        if (a_ACTION.variable_ptr == nullptr ||
+            a_ACTION.constraint_ptr == nullptr) {
+            return "";
+        }
+        return "Extract dependent variable: " + a_ACTION.variable_ptr->name() +
+               " (constraint: " + a_ACTION.constraint_ptr->name() + ")";
+    }
+
+    /*************************************************************************/
+    inline std::string format_constraint_message(
+        const std::string &a_CONSTRAINT_NAME) const {
+        return "Add constraint: " + a_CONSTRAINT_NAME;
+    }
+
+    /*************************************************************************/
+    inline std::string format_constraint_message(
+        const model_component::Constraint<T_Variable, T_Expression>
+            *a_CONSTRAINT_PTR) const {
+        if (a_CONSTRAINT_PTR == nullptr) {
+            return "";
+        }
+        return this->format_constraint_message(a_CONSTRAINT_PTR->name());
+    }
+
+    /*************************************************************************/
+    inline void print(
+        const DependentIntegerVariableExtractorResult<T_Variable, T_Expression>
+            &a_RESULT) const {
+        const int ACTIONS_SIZE = a_RESULT.actions.size();
+        for (int i = 0; i < ACTIONS_SIZE; i++) {
+            const auto MESSAGE = this->format_message(a_RESULT.actions[i]);
+            if (!MESSAGE.empty()) {
+                utility::print_message(MESSAGE, true);
+            }
+        }
+        for (const auto &constraint : a_RESULT.additional_constraints) {
+            const auto MESSAGE =
+                this->format_constraint_message(constraint.name());
+            utility::print_message(MESSAGE, true);
+        }
+    }
+
+    /*************************************************************************/
+    inline DependentIntegerVariableExtractorResult<T_Variable, T_Expression>
+    run(const option::Option &a_OPTION, const bool a_IS_ENABLED_PRINT) {
+        utility::print_single_line(a_IS_ENABLED_PRINT);
+        utility::print_message("Extracting dependent integer variables...",
+                               a_IS_ENABLED_PRINT);
+
+        auto result = this->extract(a_OPTION);
+        this->apply(result);
+
+        if (a_IS_ENABLED_PRINT) {
+            this->print(result);
+            utility::print_message("Done.", true);
+        }
+        return result;
     }
 };
 }  // namespace printemps::preprocess

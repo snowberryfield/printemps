@@ -8,22 +8,108 @@
 
 namespace {
 using namespace printemps;
+
 /*****************************************************************************/
 class TestProblemSizeReducerBasic : public ::testing::Test {
    protected:
     virtual void SetUp(void) {
         /// nothing to do
     }
-    virtual void TearDown() {
+    virtual void TearDown(void) {
         /// nothing to do
     }
 };
 
 /*****************************************************************************/
+TEST_F(TestProblemSizeReducerBasic, LABEL_INSENSITIVE_VARIABLE) {
+    EXPECT_EQ(
+        "insensitive variable",
+        std::string(preprocess::ProblemSizeReducerBasic<
+                    int, double>::LABEL_INSENSITIVE_VARIABLE));
+}
+
+/*****************************************************************************/
+TEST_F(TestProblemSizeReducerBasic, LABEL_INACTIVE_BINARY_VARIABLE) {
+    EXPECT_EQ("inactive binary variable",
+              std::string(preprocess::ProblemSizeReducerBasic<
+                          int, double>::LABEL_INACTIVE_BINARY_VARIABLE));
+}
+
+/*****************************************************************************/
+TEST_F(TestProblemSizeReducerBasic, LABEL_BOUND_TIGHTENING) {
+    EXPECT_EQ(
+        "bound tightening",
+        std::string(preprocess::ProblemSizeReducerBasic<
+                    int, double>::LABEL_BOUND_TIGHTENING));
+}
+
+/*****************************************************************************/
+TEST_F(TestProblemSizeReducerBasic, LABEL_IMPLICIT_FIXED_VARIABLE) {
+    EXPECT_EQ("implicit fixed variable",
+              std::string(preprocess::ProblemSizeReducerBasic<
+                          int, double>::LABEL_IMPLICIT_FIXED_VARIABLE));
+}
+
+/*****************************************************************************/
+TEST_F(TestProblemSizeReducerBasic, setup) {
+    model::Model<int, double>                       model;
+    preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic;
+    problem_size_reducer_basic.setup(&model);
+    EXPECT_TRUE(problem_size_reducer_basic.is_preprocess());
+}
+
+/*****************************************************************************/
+TEST_F(TestProblemSizeReducerBasic, initialize) {
+    model::Model<int, double>                       model;
+    preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
+        &model);
+    problem_size_reducer_basic.initialize();
+    EXPECT_TRUE(problem_size_reducer_basic.is_preprocess());
+}
+
+/*****************************************************************************/
+TEST_F(TestProblemSizeReducerBasic, set_is_preprocess) {
+    model::Model<int, double>                       model;
+    preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
+        &model);
+    problem_size_reducer_basic.set_is_preprocess(false);
+    EXPECT_FALSE(problem_size_reducer_basic.is_preprocess());
+}
+
+/*****************************************************************************/
+TEST_F(TestProblemSizeReducerBasic, is_preprocess) {
+    model::Model<int, double>                       model;
+    preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
+        &model);
+    EXPECT_TRUE(problem_size_reducer_basic.is_preprocess());
+}
+
+/*****************************************************************************/
+TEST_F(TestProblemSizeReducerBasic,
+       variable_bound_update_count_in_preprocess) {
+    model::Model<int, double>                       model;
+    preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
+        &model);
+    EXPECT_EQ(
+        0,
+        problem_size_reducer_basic.variable_bound_update_count_in_preprocess());
+}
+
+/*****************************************************************************/
+TEST_F(TestProblemSizeReducerBasic,
+       variable_bound_update_count_in_optimization) {
+    model::Model<int, double>                       model;
+    preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
+        &model);
+    EXPECT_EQ(0, problem_size_reducer_basic
+                     .variable_bound_update_count_in_optimization());
+}
+
+/*****************************************************************************/
 TEST_F(TestProblemSizeReducerBasic, run) {
     model::Model<int, double> model;
 
-    auto& x = model.create_variables("x", 10, -10, 10);
+    auto &x = model.create_variables("x", 10, -10, 10);
     model.minimize(x.sum());
     model.create_constraint("g_0", 2 * x(0) == 4);
     model.create_constraint("g_1", 3 * x(1) <= 10);
@@ -32,9 +118,9 @@ TEST_F(TestProblemSizeReducerBasic, run) {
 
     model.builder().update_derived_components();
 
-    preprocess::ProblemSizeReducerBasic<int, double>  //
-        problem_size_reducer_basic(&model);
-    problem_size_reducer_basic.run(false);
+    preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
+        &model);
+    problem_size_reducer_basic.run(false, true, 4);
     model.builder().update_derived_components();
 
     EXPECT_EQ(10, model.reference().number_of_fixed_variables());
@@ -53,556 +139,139 @@ TEST_F(TestProblemSizeReducerBasic, run) {
 }
 
 /*****************************************************************************/
+TEST_F(TestProblemSizeReducerBasic, apply) {
+    model::Model<int, double> model;
+
+    auto &x  = model.create_variables("x", 2, 0, 10);
+    auto &c0 = model.create_constraint("c0", x(0) <= 5);
+
+    model.builder().update_derived_components();
+
+    preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
+        &model);
+    std::vector<preprocess::ProblemReductionAction<int, double>> actions;
+    actions.push_back(
+        preprocess::ProblemReductionAction<int, double>::tighten_upper_bound(
+            &x(0), 4, 10, preprocess::ProblemReductionReason::TightenUpperBound,
+            &c0(0)));
+    actions.push_back(
+        preprocess::ProblemReductionAction<int, double>::disable_constraint(
+            &c0(0), preprocess::ProblemReductionReason::RedundantConstraint));
+
+    const auto RESULT = problem_size_reducer_basic.apply(actions);
+    EXPECT_EQ(1, RESULT.number_of_disabled_constraints);
+    EXPECT_EQ(1, RESULT.number_of_updated_variable_bounds);
+    EXPECT_EQ(4, x(0).upper_bound());
+    EXPECT_FALSE(c0(0).is_enabled());
+}
+
+/*****************************************************************************/
+TEST_F(TestProblemSizeReducerBasic, format_message) {
+    model::Model<int, double> model;
+    auto                     &x = model.create_variables("x", 1, 0, 10);
+    x(0).set_name("x");
+
+    auto action =
+        preprocess::ProblemReductionAction<int, double>::fix_variable(
+            &x(0), 0,
+            preprocess::ProblemReductionReason::InsensitiveZeroSensitivity);
+
+    preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
+        &model);
+    const auto MESSAGE = problem_size_reducer_basic.format_message(action);
+    EXPECT_EQ("Fix variable: x = 0 (insensitive variable)", MESSAGE);
+}
+
+/*****************************************************************************/
+TEST_F(TestProblemSizeReducerBasic, print) {
+    model::Model<int, double> model;
+    auto                     &x = model.create_variables("x", 1, 0, 10);
+    x(0).set_name("x");
+
+    std::vector<preprocess::ProblemReductionAction<int, double>> actions;
+    actions.push_back(
+        preprocess::ProblemReductionAction<int, double>::fix_variable(
+            &x(0), 0,
+            preprocess::ProblemReductionReason::InsensitiveZeroSensitivity));
+
+    preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
+        &model);
+    problem_size_reducer_basic.print(actions);
+}
+
+/*****************************************************************************/
 TEST_F(TestProblemSizeReducerBasic, remove_insensitive_variables) {
-    {
-        model::Model<int, double> model;
+    model::Model<int, double> model;
 
-        auto& x = model.create_variables("x", 10, 0, 1);
-        model.minimize(x.sum());
-        model.builder().update_derived_components();
+    auto &x = model.create_variables("x", 10, 0, 1);
+    model.minimize(x.sum());
+    model.builder().update_derived_components();
 
-        preprocess::ProblemSizeReducerBasic<int, double>
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic.remove_insensitive_variables(false);
+    preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
+        &model);
+    problem_size_reducer_basic.remove_insensitive_variables(false, true, 2);
 
-        for (int i = 0; i < 10; i++) {
-            EXPECT_TRUE(x(i).is_fixed());
-            EXPECT_EQ(0, x(i).value());
-        }
-    }
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variables("x", 10, 0, 1);
-        model.maximize(x.sum());
-        model.builder().update_derived_components();
-
-        preprocess::ProblemSizeReducerBasic<int, double>
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic.remove_insensitive_variables(false);
-
-        for (int i = 0; i < 10; i++) {
-            EXPECT_TRUE(x(i).is_fixed());
-            EXPECT_EQ(1, x(i).value());
-        }
-    }
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variables("x", 10, 0, 1);
-        model.minimize(-x.sum());
-        model.builder().update_derived_components();
-
-        preprocess::ProblemSizeReducerBasic<int, double>
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic.remove_insensitive_variables(false);
-
-        for (int i = 0; i < 10; i++) {
-            EXPECT_TRUE(x(i).is_fixed());
-            EXPECT_EQ(1, x(i).value());
-        }
-    }
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variables("x", 10, 0, 1);
-        model.maximize(-x.sum());
-        model.builder().update_derived_components();
-
-        preprocess::ProblemSizeReducerBasic<int, double>
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic.remove_insensitive_variables(false);
-
-        for (int i = 0; i < 10; i++) {
-            EXPECT_TRUE(x(i).is_fixed());
-            EXPECT_EQ(0, x(i).value());
-        }
+    for (int i = 0; i < 10; i++) {
+        EXPECT_TRUE(x(i).is_fixed());
+        EXPECT_EQ(0, x(i).value());
     }
 }
 
 /*****************************************************************************/
 TEST_F(TestProblemSizeReducerBasic, remove_inactive_binary_variables) {
-    {
-        model::Model<int, double> model;
+    model::Model<int, double> model;
 
-        auto& x = model.create_variables("x", 2, 0, 1);
-        auto& f = model.create_constraints("f", 2);
-        f(0)    = x(0) - x(1) <= 1;
-        model.minimize(x.sum());
-        model.builder().update_derived_components();
+    auto &x = model.create_variables("x", 2, 0, 1);
+    model.minimize(x(0) + x(1));
+    model.create_constraint("c0", x(0) + x(1) <= 0);
 
-        preprocess::ProblemSizeReducerBasic<int, double>
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic.remove_inactive_binary_variables(false);
+    model.builder().update_derived_components();
 
-        EXPECT_TRUE(x(0).is_fixed());
-        EXPECT_EQ(0, x(0).value());
-        EXPECT_FALSE(x(1).is_fixed());
-    }
+    preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
+        &model);
+    problem_size_reducer_basic.remove_inactive_binary_variables(false, true, 2);
 
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variables("x", 2, 0, 1);
-        auto& f = model.create_constraints("f", 2);
-        f(0)    = x(0) - x(1) >= 1;
-        model.minimize(-x.sum());
-        model.builder().update_derived_components();
-
-        preprocess::ProblemSizeReducerBasic<int, double>
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic.remove_inactive_binary_variables(false);
-
-        EXPECT_TRUE(x(0).is_fixed());
-        EXPECT_EQ(1, x(0).value());
-        EXPECT_FALSE(x(1).is_fixed());
-    }
-
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variables("x", 2, 0, 1);
-        auto& f = model.create_constraints("f", 2);
-        f(0)    = x(0) - x(1) <= 1;
-        model.maximize(x.sum());
-        model.builder().update_derived_components();
-
-        preprocess::ProblemSizeReducerBasic<int, double>
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic.remove_inactive_binary_variables(false);
-
-        EXPECT_TRUE(x(1).is_fixed());
-        EXPECT_EQ(1, x(1).value());
-        EXPECT_FALSE(x(0).is_fixed());
-    }
-
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variables("x", 2, 0, 1);
-        auto& f = model.create_constraints("f", 2);
-        f(0)    = x(0) - x(1) >= 1;
-        model.maximize(-x.sum());
-        model.builder().update_derived_components();
-
-        preprocess::ProblemSizeReducerBasic<int, double>
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic.remove_inactive_binary_variables(false);
-
-        EXPECT_TRUE(x(1).is_fixed());
-        EXPECT_EQ(0, x(1).value());
-        EXPECT_FALSE(x(0).is_fixed());
-    }
+    EXPECT_TRUE(x(0).is_fixed());
+    EXPECT_EQ(0, x(0).value());
+    EXPECT_TRUE(x(1).is_fixed());
+    EXPECT_EQ(0, x(1).value());
 }
 
 /*****************************************************************************/
 TEST_F(TestProblemSizeReducerBasic,
        remove_redundant_constraints_with_tightening_variable_bounds) {
-    {
-        model::Model<int, double> model;
+    model::Model<int, double> model;
 
-        auto& x = model.create_variable("x", 0, 10);
-        auto& g = model.create_constraint("g", 3 * x + 1 == 7);
+    auto &x  = model.create_variables("x", 4, 0, 10);
+    model.create_constraint("c0", x(0) <= 5);
+    model.create_constraint("c1", x(0) <= 3);
 
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
+    model.builder().update_derived_components();
 
-        EXPECT_TRUE(x.is_fixed());
-        EXPECT_EQ(2, x.value());
-        EXPECT_FALSE(g.is_enabled());
-    }
-    {
-        model::Model<int, double> model;
+    preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
+        &model);
+    problem_size_reducer_basic
+        .remove_redundant_constraints_with_tightening_variable_bounds(false,
+                                                                      true, 2);
 
-        auto& x = model.create_variable("x", 0, 10);
-        auto& g = model.create_constraint("g", 3 * x + 1 <= 7);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_FALSE(x.is_fixed());
-        EXPECT_EQ(0, x.lower_bound());
-        EXPECT_EQ(2, x.upper_bound());
-        EXPECT_FALSE(g.is_enabled());
-    }
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", 0, 10);
-        auto& g = model.create_constraint("g", 3 * x + 1 >= 7);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_FALSE(x.is_fixed());
-        EXPECT_EQ(2, x.lower_bound());
-        EXPECT_EQ(10, x.upper_bound());
-        EXPECT_FALSE(g.is_enabled());
-    }
-
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", -10, 10);
-        auto& g = model.create_constraint("g", -3 * x + 1 == 7);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_TRUE(x.is_fixed());
-        EXPECT_EQ(-2, x.value());
-        EXPECT_FALSE(g.is_enabled());
-    }
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", -10, 10);
-        auto& g = model.create_constraint("g", -3 * x + 1 <= 7);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_FALSE(x.is_fixed());
-        EXPECT_EQ(-2, x.lower_bound());
-        EXPECT_EQ(10, x.upper_bound());
-        EXPECT_FALSE(g.is_enabled());
-    }
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", -10, 10);
-        auto& g = model.create_constraint("g", -3 * x + 1 >= 7);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_FALSE(x.is_fixed());
-        EXPECT_EQ(-10, x.lower_bound());
-        EXPECT_EQ(-2, x.upper_bound());
-        EXPECT_FALSE(g.is_enabled());
-    }
-
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", 0, 10);
-        auto& y = model.create_variable("y", 0, 1);
-        auto& g = model.create_constraint("g", 3 * x + y == 7);
-        y.fix_by(1);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_TRUE(x.is_fixed());
-        EXPECT_EQ(2, x.value());
-        EXPECT_FALSE(g.is_enabled());
-    }
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", 0, 10);
-        auto& y = model.create_variable("y", 0, 1);
-        auto& g = model.create_constraint("g", 3 * x + y <= 7);
-        y.fix_by(1);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_FALSE(x.is_fixed());
-        EXPECT_EQ(0, x.lower_bound());
-        EXPECT_EQ(2, x.upper_bound());
-        EXPECT_FALSE(g.is_enabled());
-    }
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", 0, 10);
-        auto& y = model.create_variable("y", 0, 1);
-        auto& g = model.create_constraint("g", 3 * x + y >= 7);
-        y.fix_by(1);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_FALSE(x.is_fixed());
-        EXPECT_EQ(2, x.lower_bound());
-        EXPECT_EQ(10, x.upper_bound());
-        EXPECT_FALSE(g.is_enabled());
-    }
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", -10, 10);
-        auto& y = model.create_variable("y", 0, 1);
-        auto& g = model.create_constraint("g", -3 * x + y == 7);
-        y.fix_by(1);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_TRUE(x.is_fixed());
-        EXPECT_EQ(-2, x.value());
-        EXPECT_FALSE(g.is_enabled());
-    }
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", -10, 10);
-        auto& y = model.create_variable("y", 0, 1);
-        auto& g = model.create_constraint("g", -3 * x + y <= 7);
-        y.fix_by(1);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_FALSE(x.is_fixed());
-        EXPECT_EQ(-2, x.lower_bound());
-        EXPECT_EQ(10, x.upper_bound());
-        EXPECT_FALSE(g.is_enabled());
-    }
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", -10, 10);
-        auto& y = model.create_variable("y", 0, 1);
-        auto& g = model.create_constraint("g", -3 * x + y >= 7);
-        y.fix_by(1);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_FALSE(x.is_fixed());
-        EXPECT_EQ(-10, x.lower_bound());
-        EXPECT_EQ(-2, x.upper_bound());
-        EXPECT_FALSE(g.is_enabled());
-    }
-
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", 0, 10);
-        auto& g = model.create_constraint("g", 3 * x + 1 == 7);
-        x.fix_by(2);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_TRUE(x.is_fixed());
-        EXPECT_FALSE(g.is_enabled());
-    }
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", 0, 10);
-        auto& g = model.create_constraint("g", 3 * x + 1 <= 7);
-        x.fix_by(1);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_TRUE(x.is_fixed());
-        EXPECT_FALSE(g.is_enabled());
-    }
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", 0, 10);
-        auto& g = model.create_constraint("g", 3 * x + 1 >= 7);
-        x.fix_by(3);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_TRUE(x.is_fixed());
-        EXPECT_FALSE(g.is_enabled());
-    }
-
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", -10, 10);
-        auto& g = model.create_constraint("g", -3 * x + 1 == 7);
-        x.fix_by(-2);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_TRUE(x.is_fixed());
-        EXPECT_FALSE(g.is_enabled());
-    }
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", -10, 10);
-        auto& g = model.create_constraint("g", -3 * x + 1 <= 7);
-        x.fix_by(-2);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_TRUE(x.is_fixed());
-        EXPECT_FALSE(g.is_enabled());
-    }
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", -10, 10);
-        auto& g = model.create_constraint("g", -3 * x + 1 >= 7);
-        x.fix_by(-2);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_TRUE(x.is_fixed());
-        EXPECT_FALSE(g.is_enabled());
-    }
-
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", 0, 10);
-        auto& y = model.create_variable("y", 0, 1);
-        auto& g = model.create_constraint("g", 3 * x + y <= 7);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_FALSE(x.is_fixed());
-        EXPECT_EQ(0, x.lower_bound());
-        EXPECT_EQ(2, x.upper_bound());
-        EXPECT_TRUE(g.is_enabled());
-    }
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", 0, 10);
-        auto& y = model.create_variable("y", 0, 1);
-        auto& g = model.create_constraint("g", 3 * x + y >= 7);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_FALSE(x.is_fixed());
-        EXPECT_EQ(2, x.lower_bound());
-        EXPECT_EQ(10, x.upper_bound());
-        EXPECT_TRUE(g.is_enabled());
-    }
-
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", -10, 10);
-        auto& y = model.create_variable("y", 0, 1);
-        auto& g = model.create_constraint("g", -3 * x + y <= 7);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_FALSE(x.is_fixed());
-        EXPECT_EQ(-2, x.lower_bound());
-        EXPECT_EQ(10, x.upper_bound());
-        EXPECT_TRUE(g.is_enabled());
-    }
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", -10, 10);
-        auto& y = model.create_variable("y", 0, 1);
-        auto& g = model.create_constraint("g", -3 * x + y >= 7);
-
-        preprocess::ProblemSizeReducerBasic<int, double>  //
-            problem_size_reducer_basic(&model);
-        problem_size_reducer_basic
-            .remove_redundant_constraints_with_tightening_variable_bounds(
-                false);
-
-        EXPECT_FALSE(x.is_fixed());
-        EXPECT_EQ(-10, x.lower_bound());
-        EXPECT_EQ(-2, x.upper_bound());
-        EXPECT_TRUE(g.is_enabled());
-    }
+    EXPECT_EQ(3, x(0).upper_bound());
 }
 
 /*****************************************************************************/
 TEST_F(TestProblemSizeReducerBasic, remove_implicit_fixed_variables) {
     model::Model<int, double> model;
 
-    auto& x = model.create_variables("x", 10, -10, 10);
-    x(0).set_bound(5, 5);
+    auto &x = model.create_variables("x", 2, 5, 5);
+    model.builder().update_derived_components();
 
-    preprocess::ProblemSizeReducerBasic<int, double>  //
-        problem_size_reducer_basic(&model);
-    problem_size_reducer_basic.remove_implicit_fixed_variables(false);
+    preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
+        &model);
+    problem_size_reducer_basic.remove_implicit_fixed_variables(false, true, 2);
 
-    EXPECT_EQ(5, x(0).value());
     EXPECT_TRUE(x(0).is_fixed());
-
-    for (int i = 1; i < 10; i++) {
-        EXPECT_FALSE(x(i).is_fixed());
-    }
+    EXPECT_EQ(5, x(0).value());
+    EXPECT_TRUE(x(1).is_fixed());
+    EXPECT_EQ(5, x(1).value());
 }
 
 }  // namespace

@@ -21,10 +21,10 @@ class TestDuplicatedConstraintRemover : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestDuplicatedConstraintRemover, NAME) {
+TEST_F(TestDuplicatedConstraintRemover, LABEL) {
     EXPECT_EQ("duplicated constraint",
               std::string(
-                  preprocess::DuplicatedConstraintRemover<int, double>::NAME));
+                  preprocess::DuplicatedConstraintRemover<int, double>::LABEL));
 }
 
 /*****************************************************************************/
@@ -85,10 +85,10 @@ class TestImplicitEqualityConstraintExtractor : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestImplicitEqualityConstraintExtractor, NAME) {
+TEST_F(TestImplicitEqualityConstraintExtractor, LABEL) {
     EXPECT_EQ("implicit equality constraint",
               std::string(preprocess::ImplicitEqualityConstraintExtractor<
-                          int, double>::NAME));
+                          int, double>::LABEL));
 }
 
 /*****************************************************************************/
@@ -151,11 +151,11 @@ class TestRedundantSetConstraintRemover : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestRedundantSetConstraintRemover, NAME) {
+TEST_F(TestRedundantSetConstraintRemover, LABEL) {
     EXPECT_EQ(
         "redundant set constraint",
         std::string(
-            preprocess::RedundantSetConstraintRemover<int, double>::NAME));
+            preprocess::RedundantSetConstraintRemover<int, double>::LABEL));
 }
 
 /*****************************************************************************/
@@ -216,10 +216,10 @@ class TestRedundantSetVariableRemover : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestRedundantSetVariableRemover, NAME) {
+TEST_F(TestRedundantSetVariableRemover, LABEL) {
     EXPECT_EQ("redundant set variable",
               std::string(
-                  preprocess::RedundantSetVariableRemover<int, double>::NAME));
+                  preprocess::RedundantSetVariableRemover<int, double>::LABEL));
 }
 
 /*****************************************************************************/
@@ -294,11 +294,11 @@ class TestPrecedenceFixedVariableRemover : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestPrecedenceFixedVariableRemover, NAME) {
+TEST_F(TestPrecedenceFixedVariableRemover, LABEL) {
     EXPECT_EQ(
         "precedence constraint",
         std::string(
-            preprocess::PrecedenceFixedVariableRemover<int, double>::NAME));
+            preprocess::PrecedenceFixedVariableRemover<int, double>::LABEL));
 }
 
 /*****************************************************************************/
@@ -359,11 +359,11 @@ class TestSmallGroupFixedVariableRemover : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestSmallGroupFixedVariableRemover, NAME) {
+TEST_F(TestSmallGroupFixedVariableRemover, LABEL) {
     EXPECT_EQ(
         "small group enumeration",
         std::string(
-            preprocess::SmallGroupFixedVariableRemover<int, double>::NAME));
+            preprocess::SmallGroupFixedVariableRemover<int, double>::LABEL));
 }
 
 /*****************************************************************************/

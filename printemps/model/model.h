@@ -64,10 +64,8 @@ class Model {
 
     neighborhood::Neighborhood<T_Variable, T_Expression> m_neighborhood;
 
-    preprocess::ProblemSizeReducerBasic<T_Variable, T_Expression>
-        m_problem_size_reducer_basic;
-    preprocess::ProblemSizeReducerSpecial<T_Variable, T_Expression>
-        m_problem_size_reducer_special;
+    preprocess::ProblemSizeReducer<T_Variable, T_Expression>
+        m_problem_size_reducer;
     preprocess::PartialFeasibleEnumerator<T_Variable, T_Expression>
         m_partial_feasible_enumerator;
     preprocess::DependentIntegerVariableExtractor<T_Variable, T_Expression>
@@ -159,8 +157,7 @@ class Model {
         m_flippable_variable_ptr_pairs.clear();
 
         m_neighborhood.initialize();
-        m_problem_size_reducer_basic.setup(this);
-        m_problem_size_reducer_special.setup(this);
+        m_problem_size_reducer.setup(this);
         m_partial_feasible_enumerator.setup(this);
         m_dependent_integer_variable_extractor.setup(this);
         m_dependent_binary_variable_extractor.setup(this);
@@ -580,19 +577,13 @@ class Model {
     /*************************************************************************/
     inline preprocess::ProblemSizeReducer<T_Variable, T_Expression> &
     problem_size_reducer(void) noexcept {
-        return m_problem_size_reducer_basic;
-    }
-
-    /*************************************************************************/
-    inline preprocess::ProblemSizeReducerBasic<T_Variable, T_Expression> &
-    problem_size_reducer_basic(void) noexcept {
-        return m_problem_size_reducer_basic;
+        return m_problem_size_reducer;
     }
 
     /*************************************************************************/
     inline preprocess::ProblemSizeReducerSpecial<T_Variable, T_Expression> &
     problem_size_reducer_special(void) noexcept {
-        return m_problem_size_reducer_special;
+        return m_problem_size_reducer.special();
     }
 
     /*************************************************************************/

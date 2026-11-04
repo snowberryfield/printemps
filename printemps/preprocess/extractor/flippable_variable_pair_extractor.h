@@ -11,10 +11,18 @@
 namespace printemps::preprocess {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
+struct FlippableVariablePairExtractorResult {
+    std::vector<FlippableVariablePair<T_Variable, T_Expression>> pairs;
+};
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
 class FlippableVariablePairExtractor {
+   public:
+    static constexpr char LABEL[] = "flippable_variable_pair_extractor";
+
    private:
-    model::Model<T_Variable, T_Expression>                      *m_model_ptr;
-    std::vector<FlippableVariablePair<T_Variable, T_Expression>> m_pairs;
+    model::Model<T_Variable, T_Expression> *m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -37,17 +45,16 @@ class FlippableVariablePairExtractor {
     /*************************************************************************/
     inline void initialize(void) {
         m_model_ptr = nullptr;
-        m_pairs.clear();
     }
 
     /*************************************************************************/
-    inline void run(const int  a_MINIMUM_COMMON_ELEMENT,  //
-                    const bool a_IS_ENABLED_PRINT,        //
-                    const bool a_IS_ENABLED_PARALLEL = false,
-                    const int  a_NUMBER_OF_THREADS   = 1) {
-        utility::print_single_line(a_IS_ENABLED_PRINT);
-        utility::print_message("Extracting flippable variable pairs...",
-                               a_IS_ENABLED_PRINT);
+    inline std::vector<FlippableVariablePair<T_Variable, T_Expression>> extract(
+        const int  a_MINIMUM_COMMON_ELEMENT,  //
+        const bool a_IS_ENABLED_PARALLEL,      //
+        const int  a_NUMBER_OF_THREADS) {
+        if (m_model_ptr == nullptr) {
+            return {};
+        }
 
         const auto &a_CONSTRAINT_PTRS =
             m_model_ptr->reference().constraint.enabled_constraint_ptrs;
@@ -158,16 +165,6 @@ class FlippableVariablePairExtractor {
 
         for (int i = 0; i < VARIABLES_SIZE; i++) {
             for (auto &pair : pairs_by_var[i]) {
-                if (a_IS_ENABLED_PRINT) {
-                    utility::print_message(
-                        "A flippable variable pair (" +
-                            pair.variable_ptr_first->name() + ", " +
-                            pair.variable_ptr_second->name() + ")" +
-                            " was found (" +
-                            std::to_string(pair.number_of_common_element) +
-                            "/" + std::to_string(pair.overlap_rate) + ").",
-                        a_IS_ENABLED_PRINT);
-                }
                 pairs.push_back(std::move(pair));
             }
         }
@@ -177,18 +174,66 @@ class FlippableVariablePairExtractor {
                                     a_SECOND.overlap_rate;
                          });
 
-        utility::print_message(std::to_string(pairs.size()) +
-                                   " flippable variable pairs were found.",
-                               a_IS_ENABLED_PRINT);
-        utility::print_message("Done.", a_IS_ENABLED_PRINT);
-
-        m_pairs = pairs;
+        return pairs;
     }
 
     /*************************************************************************/
-    inline void write_pairs(const std::string &a_FILE_NAME) const {
+    inline std::string format_message(
+        const FlippableVariablePair<T_Variable, T_Expression> &a_PAIR) const {
+        if (a_PAIR.variable_ptr_first == nullptr ||
+            a_PAIR.variable_ptr_second == nullptr) {
+            return "";
+        }
+        return "Detect flippable pair: (" + a_PAIR.variable_ptr_first->name() +
+               ", " + a_PAIR.variable_ptr_second->name() +
+               ") (overlap: " + std::to_string(a_PAIR.overlap_rate) +
+               ", common: " + std::to_string(a_PAIR.number_of_common_element) +
+               ")";
+    }
+
+    /*************************************************************************/
+    inline void print(
+        const std::vector<FlippableVariablePair<T_Variable, T_Expression>>
+            &a_PAIRS) const {
+        for (const auto &pair : a_PAIRS) {
+            const auto MESSAGE = this->format_message(pair);
+            if (!MESSAGE.empty()) {
+                utility::print_message(MESSAGE, true);
+            }
+        }
+    }
+
+    /*************************************************************************/
+    inline FlippableVariablePairExtractorResult<T_Variable, T_Expression> run(
+        const int  a_MINIMUM_COMMON_ELEMENT,  //
+        const bool a_IS_ENABLED_PRINT,         //
+        const bool a_IS_ENABLED_PARALLEL,      //
+        const int  a_NUMBER_OF_THREADS) {
+        utility::print_single_line(a_IS_ENABLED_PRINT);
+        utility::print_message("Extracting flippable variable pairs...",
+                               a_IS_ENABLED_PRINT);
+
+        const auto PAIRS = this->extract(
+            a_MINIMUM_COMMON_ELEMENT, a_IS_ENABLED_PARALLEL,
+            a_NUMBER_OF_THREADS);
+
+        if (a_IS_ENABLED_PRINT) {
+            this->print(PAIRS);
+            utility::print_message(std::to_string(PAIRS.size()) +
+                                       " flippable variable pairs were found.",
+                                   true);
+            utility::print_message("Done.", true);
+        }
+        return {PAIRS};
+    }
+
+    /*************************************************************************/
+    inline void write_pairs(
+        const std::string &a_FILE_NAME,
+        const std::vector<FlippableVariablePair<T_Variable, T_Expression>>
+            &a_PAIRS) const {
         std::ofstream ofs(a_FILE_NAME);
-        for (const auto &pair : m_pairs) {
+        for (const auto &pair : a_PAIRS) {
             ofs << pair.variable_ptr_first->name() << " "
                 << pair.variable_ptr_second->name() << " "
                 << pair.variable_ptr_first->related_constraint_ptrs().size()
@@ -201,9 +246,11 @@ class FlippableVariablePairExtractor {
     }
 
     /*************************************************************************/
-    inline const std::vector<FlippableVariablePair<T_Variable, T_Expression>> &
-    pairs(void) const {
-        return this->m_pairs;
+    inline void write_pairs(
+        const std::string &a_FILE_NAME,
+        const FlippableVariablePairExtractorResult<T_Variable, T_Expression>
+            &a_RESULT) const {
+        this->write_pairs(a_FILE_NAME, a_RESULT.pairs);
     }
 };
 using IPFlippableVariablePairExtractor =

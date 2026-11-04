@@ -314,12 +314,12 @@ class Standalone {
 
         printemps::preprocess::IPFlippableVariablePairExtractor extractor(
             solver.model_ptr());
-        extractor.run(
+        const auto RESULT = extractor.run(
             m_argparser.minimum_common_element,
             m_option.output.verbose >= printemps::option::verbose::Outer,
             m_option.parallel.is_enabled_preprocess_parallelization,
             m_option.parallel.number_of_threads_preprocess);
-        extractor.write_pairs("flip.txt");
+        extractor.write_pairs("flip.txt", RESULT);
     }
 
     /*************************************************************************/

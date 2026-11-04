@@ -34,7 +34,7 @@ TEST_F(TestSelectionMoveGenerator, setup) {
     model.builder().update_derived_components();
 
     preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-    selection_extractor.extract_by_number_of_variables_order(false, false);
+    selection_extractor.run(option::selection_mode::Larger, false, false, 1);
     x(0).select();
     model.builder().update_derived_components();
 

@@ -6,7 +6,8 @@
 #ifndef PRINTEMPS_PREPROCESS_SIZE_REDUCER_SPECIAL_REDUNDANT_SET_VARIABLE_REMOVER_H__
 #define PRINTEMPS_PREPROCESS_SIZE_REDUCER_SPECIAL_REDUNDANT_SET_VARIABLE_REMOVER_H__
 
-#include "../reduction_message.h"
+#include "../problem_reduction_action.h"
+#include "../problem_reduction_message.h"
 
 namespace printemps::preprocess {
 
@@ -14,7 +15,7 @@ namespace printemps::preprocess {
 template <class T_Variable, class T_Expression>
 class RedundantSetVariableRemover {
    public:
-    static constexpr auto NAME = "redundant set variable";
+    static constexpr auto LABEL = "redundant set variable";
 
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
@@ -43,9 +44,9 @@ class RedundantSetVariableRemover {
     }
 
     /*************************************************************************/
-    inline std::vector<ReductionAction<T_Variable, T_Expression>> extract(
+    inline std::vector<ProblemReductionAction<T_Variable, T_Expression>> extract(
         void) {
-        std::vector<ReductionAction<T_Variable, T_Expression>> actions;
+        std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
 
         auto &set_partitioning_ptrs =
             m_model_ptr->reference().constraint_type.set_partitioning_ptrs;
@@ -153,10 +154,10 @@ class RedundantSetVariableRemover {
                     if (is_same_constraint_pattern) {
                         is_fixed[j] = true;
                         actions.push_back(
-                            ReductionAction<T_Variable, T_Expression>::
+                            ProblemReductionAction<T_Variable, T_Expression>::
                                 fix_variable(
                                     variable_ptrs[j], 0,
-                                    ReductionReason::RedundantSetVariable));
+                                    ProblemReductionReason::RedundantSetVariable));
                     }
                 }
             }
@@ -168,11 +169,11 @@ class RedundantSetVariableRemover {
 
     /*************************************************************************/
     inline ProblemSizeReducerResult apply(
-        const std::vector<ReductionAction<T_Variable, T_Expression>>
+        const std::vector<ProblemReductionAction<T_Variable, T_Expression>>
             &a_ACTIONS) {
         ProblemSizeReducerResult result;
         for (const auto &action : a_ACTIONS) {
-            if (action.type == ReductionActionType::FixVariable) {
+            if (action.type == ProblemReductionActionType::FixVariable) {
                 if (action.variable_ptr != nullptr &&
                     !action.variable_ptr->is_fixed()) {
                     action.variable_ptr->fix_by(action.value);
@@ -185,21 +186,20 @@ class RedundantSetVariableRemover {
 
     /*************************************************************************/
     inline void print(
-        const std::vector<ReductionAction<T_Variable, T_Expression>>
+        const std::vector<ProblemReductionAction<T_Variable, T_Expression>>
             &a_ACTIONS) const {
         for (const auto &action : a_ACTIONS) {
-            if (action.type == ReductionActionType::FixVariable &&
+            if (action.type == ProblemReductionActionType::FixVariable &&
                 action.variable_ptr != nullptr) {
-                const auto MESSAGE = reduction_message::variable_fixed(
-                    action.variable_ptr->name(), action.value, NAME);
+                const auto MESSAGE = problem_reduction_message::variable_fixed(
+                    action.variable_ptr->name(), action.value, LABEL);
                 utility::print_message(MESSAGE, true);
             }
         }
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult run(
-        const bool a_IS_ENABLED_PRINT = false) {
+    inline ProblemSizeReducerResult run(const bool a_IS_ENABLED_PRINT) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message(
             "Removing redundant variables which compose set "

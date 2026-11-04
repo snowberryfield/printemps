@@ -201,7 +201,7 @@ TEST_F(TestBuilder, setup_related_selection_constraint_ptr_index) {
     model.builder().setup_unique_names();
     model.builder().update_derived_components();
     preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-    selection_extractor.extract_by_defined_order(false);
+    selection_extractor.run(option::selection_mode::Defined, false, false, 1);
     model.builder().update_derived_components();
     model.builder().setup_variable_related_selection_constraint_ptr_index();
 
@@ -277,11 +277,11 @@ TEST_F(TestBuilder, setup_selections) {
     model.builder().setup_unique_names();
     model.builder().update_derived_components();
     preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-    selection_extractor.extract_by_defined_order(false);
-    auto& selections = selection_extractor.selections();
+    const auto RESULT =
+        selection_extractor.run(option::selection_mode::Defined, false, false, 1);
     model.builder().update_derived_components();
 
-    model.builder().setup_selections(selections);
+    model.builder().setup_selections(RESULT.selections);
 
     for (int i = 0; i < 10; i++) {
         EXPECT_EQ(&(model.selections()[0]), x(i).selection_ptr());

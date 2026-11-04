@@ -163,7 +163,8 @@ class Updater {
 
         {
             const auto RESULT =
-                model.problem_size_reducer_basic()
+                model.problem_size_reducer()
+                    .basic()
                     .remove_redundant_constraint_with_tightening_variable_bound(
                         &constraint, a_IS_ENABLED_PRINT);
 
@@ -173,8 +174,8 @@ class Updater {
         }
 
         {
-            model.problem_size_reducer_basic().remove_implicit_fixed_variables(
-                a_IS_ENABLED_PRINT);
+            model.problem_size_reducer().basic().remove_implicit_fixed_variables(
+                a_IS_ENABLED_PRINT, false, 1);
 
             /**
              * If there is new fixed variable or updated variable bounds,

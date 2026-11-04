@@ -71,25 +71,25 @@ class ProblemSizeReducerSpecial {
 
     /*************************************************************************/
     inline ProblemSizeReducerResult remove_redundant_set_variables(
-        const bool a_IS_ENABLED_PRINT = false) {
+        const bool a_IS_ENABLED_PRINT) {
         return m_redundant_set_variable_remover.run(a_IS_ENABLED_PRINT);
     }
 
     /*************************************************************************/
     inline ProblemSizeReducerResult remove_redundant_set_constraints(
-        const bool a_IS_ENABLED_PRINT = false) {
+        const bool a_IS_ENABLED_PRINT) {
         return m_redundant_set_constraint_remover.run(a_IS_ENABLED_PRINT);
     }
 
     /*************************************************************************/
     inline ProblemSizeReducerResult extract_implicit_equality_constraints(
-        const bool a_IS_ENABLED_PRINT = false) {
+        const bool a_IS_ENABLED_PRINT) {
         return m_implicit_equality_constraint_extractor.run(a_IS_ENABLED_PRINT);
     }
 
     /*************************************************************************/
     inline ProblemSizeReducerResult remove_duplicated_constraints(
-        const bool a_IS_ENABLED_PRINT = false) {
+        const bool a_IS_ENABLED_PRINT) {
         return m_duplicated_constraint_remover.run(a_IS_ENABLED_PRINT);
     }
 
@@ -99,7 +99,7 @@ class ProblemSizeReducerSpecial {
         const std::vector<
             model_component::ConstraintGroup<T_Variable, T_Expression>>
                    &a_SMALL_CONSTRAINT_GROUPS,
-        const bool  a_IS_ENABLED_PRINT = false) {
+        const bool  a_IS_ENABLED_PRINT) {
         return m_small_group_fixed_variable_remover.run(
             a_SMALL_CONSTRAINT_GROUPS, a_IS_ENABLED_PRINT);
     }
@@ -107,7 +107,7 @@ class ProblemSizeReducerSpecial {
     /*************************************************************************/
     inline ProblemSizeReducerResult
     remove_implicit_fixed_variables_from_precedence_constraints(
-        const bool a_IS_ENABLED_PRINT = false) {
+        const bool a_IS_ENABLED_PRINT) {
         return m_precedence_fixed_variable_remover.run(a_IS_ENABLED_PRINT);
     }
 };

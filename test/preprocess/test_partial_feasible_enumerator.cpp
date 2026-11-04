@@ -30,18 +30,18 @@ TEST_F(TestPartialFeasibleEnumerator, run) {
         f(1)    = x(0) + x(1) + x(2) + x(3) == 3;
         model.builder().setup_unique_names();
         model.builder().update_derived_components();
-        model.partial_feasible_enumerator().run(false);
+        model.partial_feasible_enumerator().run(false, false, 1);
 
-        const auto small_constraint_groups =
+        const auto SMALL_CONSTRAINT_GROUPS =
             model.partial_feasible_enumerator().small_constraint_groups();
 
-        EXPECT_EQ(1, static_cast<int>(small_constraint_groups.size()));
+        EXPECT_EQ(1, static_cast<int>(SMALL_CONSTRAINT_GROUPS.size()));
         EXPECT_EQ(2, static_cast<int>(
-                         small_constraint_groups[0].constraint_ptrs.size()));
+                         SMALL_CONSTRAINT_GROUPS[0].constraint_ptrs.size()));
         EXPECT_EQ(4, static_cast<int>(
-                         small_constraint_groups[0].variable_ptrs.size()));
+                         SMALL_CONSTRAINT_GROUPS[0].variable_ptrs.size()));
         EXPECT_EQ(
-            2, static_cast<int>(small_constraint_groups[0].solutions.size()));
+            2, static_cast<int>(SMALL_CONSTRAINT_GROUPS[0].solutions.size()));
     }
 
     { /**
@@ -56,12 +56,12 @@ TEST_F(TestPartialFeasibleEnumerator, run) {
         f(1)    = x(0) + x(1) + x(2) + x(3) == 2;
         model.builder().setup_unique_names();
         model.builder().update_derived_components();
-        model.partial_feasible_enumerator().run(false);
+        model.partial_feasible_enumerator().run(false, false, 1);
 
-        const auto small_constraint_groups =
+        const auto SMALL_CONSTRAINT_GROUPS =
             model.partial_feasible_enumerator().small_constraint_groups();
 
-        EXPECT_EQ(0, static_cast<int>(small_constraint_groups.size()));
+        EXPECT_EQ(0, static_cast<int>(SMALL_CONSTRAINT_GROUPS.size()));
     }
 
     { /**
@@ -76,12 +76,12 @@ TEST_F(TestPartialFeasibleEnumerator, run) {
         f(1)    = x(0) + x(1) + x(2) + x(3) == 3;
         model.builder().setup_unique_names();
         model.builder().update_derived_components();
-        model.partial_feasible_enumerator().run(false);
+        model.partial_feasible_enumerator().run(false, false, 1);
 
-        const auto small_constraint_groups =
+        const auto SMALL_CONSTRAINT_GROUPS =
             model.partial_feasible_enumerator().small_constraint_groups();
 
-        EXPECT_EQ(0, static_cast<int>(small_constraint_groups.size()));
+        EXPECT_EQ(0, static_cast<int>(SMALL_CONSTRAINT_GROUPS.size()));
     }
 
     { /**
@@ -96,12 +96,12 @@ TEST_F(TestPartialFeasibleEnumerator, run) {
         f(1)    = x(0) + x(1) >= 1;
         model.builder().setup_unique_names();
         model.builder().update_derived_components();
-        model.partial_feasible_enumerator().run(false);
+        model.partial_feasible_enumerator().run(false, false, 1);
 
-        const auto small_constraint_groups =
+        const auto SMALL_CONSTRAINT_GROUPS =
             model.partial_feasible_enumerator().small_constraint_groups();
 
-        EXPECT_EQ(0, static_cast<int>(small_constraint_groups.size()));
+        EXPECT_EQ(0, static_cast<int>(SMALL_CONSTRAINT_GROUPS.size()));
     }
 
     { /**
@@ -116,12 +116,12 @@ TEST_F(TestPartialFeasibleEnumerator, run) {
         f(1)    = x.sum() >= 2;
         model.builder().setup_unique_names();
         model.builder().update_derived_components();
-        model.partial_feasible_enumerator().run(false);
+        model.partial_feasible_enumerator().run(false, false, 1);
 
-        const auto small_constraint_groups =
+        const auto SMALL_CONSTRAINT_GROUPS =
             model.partial_feasible_enumerator().small_constraint_groups();
 
-        EXPECT_EQ(0, static_cast<int>(small_constraint_groups.size()));
+        EXPECT_EQ(0, static_cast<int>(SMALL_CONSTRAINT_GROUPS.size()));
     }
 
     { /**
@@ -135,12 +135,12 @@ TEST_F(TestPartialFeasibleEnumerator, run) {
         f       = x(0) + 5 * (x(1) + x(2)) == 6;
         model.builder().setup_unique_names();
         model.builder().update_derived_components();
-        model.partial_feasible_enumerator().run(false);
+        model.partial_feasible_enumerator().run(false, false, 1);
 
-        const auto small_constraint_groups =
+        const auto SMALL_CONSTRAINT_GROUPS =
             model.partial_feasible_enumerator().small_constraint_groups();
 
-        EXPECT_EQ(0, static_cast<int>(small_constraint_groups.size()));
+        EXPECT_EQ(0, static_cast<int>(SMALL_CONSTRAINT_GROUPS.size()));
     }
 }
 

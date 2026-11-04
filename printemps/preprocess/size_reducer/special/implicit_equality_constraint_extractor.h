@@ -6,7 +6,7 @@
 #ifndef PRINTEMPS_PREPROCESS_SIZE_REDUCER_SPECIAL_IMPLICIT_EQUALITY_CONSTRAINT_EXTRACTOR_H__
 #define PRINTEMPS_PREPROCESS_SIZE_REDUCER_SPECIAL_IMPLICIT_EQUALITY_CONSTRAINT_EXTRACTOR_H__
 
-#include "../reduction_message.h"
+#include "../problem_reduction_message.h"
 
 namespace printemps::preprocess {
 
@@ -24,7 +24,7 @@ struct ImplicitEqualityConstraintAction {
 template <class T_Variable, class T_Expression>
 class ImplicitEqualityConstraintExtractor {
    public:
-    static constexpr auto NAME = "implicit equality constraint";
+    static constexpr auto LABEL = "implicit equality constraint";
 
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
@@ -243,16 +243,15 @@ class ImplicitEqualityConstraintExtractor {
             ImplicitEqualityConstraintAction<T_Variable, T_Expression>>
             &a_ACTIONS) const {
         for (const auto &action : a_ACTIONS) {
-            const auto MESSAGE = reduction_message::constraints_removed(
+            const auto MESSAGE = problem_reduction_message::constraints_removed(
                 action.first_constraint_ptr->name(),
-                action.second_constraint_ptr->name(), NAME);
+                action.second_constraint_ptr->name(), LABEL);
             utility::print_message(MESSAGE, true);
         }
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult run(
-        const bool a_IS_ENABLED_PRINT = false) {
+    inline ProblemSizeReducerResult run(const bool a_IS_ENABLED_PRINT) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message("Extracting implicit equality constraints...",
                                a_IS_ENABLED_PRINT);

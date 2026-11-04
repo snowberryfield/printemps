@@ -32,116 +32,17 @@ class Builder {
         bool continue_flag = true;
         while (continue_flag) {
             continue_flag = false;
-            const auto RESULT = model.problem_size_reducer_basic().run(
-                a_IS_ENABLED_PRINT, IS_ENABLED_PARALLEL, NUMBER_OF_THREADS);
-
-            if (RESULT.is_reduced()) {
-                this->update_derived_components(false, IS_ENABLED_PARALLEL,
-                                                NUMBER_OF_THREADS);
-            }
 
             /**
-             * Extract implicit equality constraints.
+             * Reduce problem size (basic reductions and special constraint
+             * reductions).
              */
-            if (a_OPTION.preprocess
-                    .is_enabled_extract_implicit_equality_constraints) {
-                const auto RESULT = model.problem_size_reducer_special()
-                                        .extract_implicit_equality_constraints(
-                                            a_IS_ENABLED_PRINT);
-                if (RESULT.is_reduced()) {
-                    this->update_derived_components(false, IS_ENABLED_PARALLEL,
-                                                    NUMBER_OF_THREADS);
-                    continue_flag = true;
-                }
-            }
+            const auto REDUCER_RESULT = model.problem_size_reducer().run(
+                a_OPTION, a_IS_ENABLED_PRINT, IS_ENABLED_PARALLEL,
+                NUMBER_OF_THREADS);
 
-            /**
-             * Remove redundant set partitioning/covering/packing constraints.
-             */
-            if (a_OPTION.preprocess
-                    .is_enabled_remove_redundant_set_constraints) {
-                const auto RESULT =
-                    model.problem_size_reducer_special()
-                        .remove_redundant_set_constraints(a_IS_ENABLED_PRINT);
-                if (RESULT.is_reduced()) {
-                    this->update_derived_components(false, IS_ENABLED_PARALLEL,
-                                                    NUMBER_OF_THREADS);
-                    continue_flag = true;
-                }
-            }
-
-            /**
-             * Remove redundant set variables.
-             */
-            if (a_OPTION.preprocess.is_enabled_remove_redundant_set_variables) {
-                const auto RESULT =
-                    model.problem_size_reducer_special()
-                        .remove_redundant_set_variables(a_IS_ENABLED_PRINT);
-                if (RESULT.is_reduced()) {
-                    this->update_derived_components(false, IS_ENABLED_PARALLEL,
-                                                    NUMBER_OF_THREADS);
-                    continue_flag = true;
-                }
-            }
-
-            /**
-             * Remove duplicated constraints.
-             */
-            if (a_OPTION.preprocess.is_enabled_remove_duplicated_constraints) {
-                const auto RESULT =
-                    model.problem_size_reducer_special()
-                        .remove_duplicated_constraints(a_IS_ENABLED_PRINT);
-                if (RESULT.is_reduced()) {
-                    this->update_derived_components(false, IS_ENABLED_PARALLEL,
-                                                    NUMBER_OF_THREADS);
-                    continue_flag = true;
-                }
-            }
-
-            /**
-             * Run partial feasible enumerator.
-             */
-            if (a_OPTION.preprocess.is_enabled_partial_feasible_enumeration) {
-                model.partial_feasible_enumerator().run(
-                    a_IS_ENABLED_PRINT, IS_ENABLED_PARALLEL, NUMBER_OF_THREADS);
-            }
-
-            /**
-             * Remove implicitly fixed variables by checking precence and set
-             * partitioning/packing constraints.
-             */
-            if (a_OPTION.preprocess
-                    .is_enabled_remove_implicit_fixed_variables) {
-                const auto RESULT =
-                    model.problem_size_reducer_special()
-                        .remove_implicit_fixed_variables_from_precedence_constraints(
-                            a_IS_ENABLED_PRINT);
-                if (RESULT.is_reduced()) {
-                    this->update_derived_components(false, IS_ENABLED_PARALLEL,
-                                                    NUMBER_OF_THREADS);
-                    continue_flag = true;
-                }
-            }
-
-            /**
-             * Remove implicitly fixed variables by partial feasible
-             * enumeration.
-             */
-            if (a_OPTION.preprocess.is_enabled_partial_feasible_enumeration &&
-                a_OPTION.preprocess
-                    .is_enabled_remove_implicit_fixed_variables) {
-                const auto RESULT =
-                    model.problem_size_reducer_special()
-                        .remove_implicit_fixed_variables_from_small_constraint_groups(
-                            model.partial_feasible_enumerator()
-                                .small_constraint_groups(),
-                            a_IS_ENABLED_PRINT);
-                if (RESULT.is_reduced()) {
-                    this->update_derived_components(false, IS_ENABLED_PARALLEL,
-                                                    NUMBER_OF_THREADS);
-                    continue_flag = true;
-                    continue_flag = true;
-                }
+            if (REDUCER_RESULT.is_reduced()) {
+                continue_flag = true;
             }
 
             /**
@@ -156,33 +57,36 @@ class Builder {
                             NUMBER_OF_THREADS);
                     }
 
-                    const auto NUMBER_OF_EXTRACTED_DEPENDENT_BINARY_VARIABLES =
+                    const auto DEPENDENT_BINARY_RESULT =
                         model.dependent_binary_variable_extractor().run(
                             a_OPTION, a_IS_ENABLED_PRINT);
 
-                    const auto NUMBER_OF_EXTRACTED_DEPENDENT_INTEGER_VARIABLES =
+                    const auto DEPENDENT_INTEGER_RESULT =
                         model.dependent_integer_variable_extractor().run(
                             a_OPTION, a_IS_ENABLED_PRINT);
 
-                    if (NUMBER_OF_EXTRACTED_DEPENDENT_BINARY_VARIABLES == 0 &&
-                        NUMBER_OF_EXTRACTED_DEPENDENT_INTEGER_VARIABLES == 0) {
+                    if (DEPENDENT_BINARY_RESULT.actions.empty() &&
+                        DEPENDENT_INTEGER_RESULT.actions.empty()) {
                         break;
                     }
                     this->update_derived_components(false, IS_ENABLED_PARALLEL,
                                                     NUMBER_OF_THREADS);
                     continue_flag = true;
 
-                    if (model.dependent_variable_eliminator().run(
-                            a_IS_ENABLED_PRINT) > 0) {
+                    const auto ELIMINATOR_RESULT =
+                        model.dependent_variable_eliminator().run(
+                            a_IS_ENABLED_PRINT);
+                    if (!ELIMINATOR_RESULT.actions.empty()) {
                         this->update_derived_components(
                             false, IS_ENABLED_PARALLEL, NUMBER_OF_THREADS);
                         continue_flag = true;
                     }
 
-                    const auto RESULT = model.problem_size_reducer_basic().run(
-                        a_IS_ENABLED_PRINT, IS_ENABLED_PARALLEL,
-                        NUMBER_OF_THREADS);
-                    if (RESULT.is_reduced()) {
+                    const auto REDUCER_RESULT =
+                        model.problem_size_reducer().basic().run(
+                            a_IS_ENABLED_PRINT, IS_ENABLED_PARALLEL,
+                            NUMBER_OF_THREADS);
+                    if (REDUCER_RESULT.is_reduced()) {
                         this->update_derived_components(
                             false, IS_ENABLED_PARALLEL, NUMBER_OF_THREADS);
                         continue_flag = true;
@@ -379,7 +283,7 @@ class Builder {
         model.reference().update_variable_name_map();
         model.reference().update_contraint_name_map();
 
-        model.problem_size_reducer_basic().set_is_preprocess(false);
+        model.problem_size_reducer().basic().set_is_preprocess(false);
     }
 
     /*************************************************************************/
@@ -472,8 +376,7 @@ class Builder {
     /*************************************************************************/
     inline void setup_pure_slack_variables(const bool a_IS_ENABLED_PRINT) {
         auto &model = *m_model_ptr;
-        model.pure_slack_variables() =
-            model.pure_slack_variable_extractor().extract(a_IS_ENABLED_PRINT);
+        model.pure_slack_variable_extractor().run(a_IS_ENABLED_PRINT);
     }
 
     /*************************************************************************/

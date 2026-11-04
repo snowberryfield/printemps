@@ -134,6 +134,105 @@ TEST_F(TestPureSlackVariableExtractor, tighten_respects_beneficial_objective) {
     EXPECT_EQ(s(0).value(), s(0).pure_slack_safe_value());
 }
 
+/*****************************************************************************/
+TEST_F(TestPureSlackVariableExtractor, extract) {
+    model::Model<int, double> model;
+    auto                     &x = model.create_variable("x", 0, 1);
+    auto                     &s = model.create_variable("s", 0, 100);
+    x(0).set_name("x");
+    s(0).set_name("s");
+
+    model.create_constraint("c", x(0) - s(0) <= 0);
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components();
+
+    preprocess::PureSlackVariableExtractor<int, double> extractor(&model);
+    const auto ACTIONS = extractor.extract();
+
+    EXPECT_EQ(1, static_cast<int>(ACTIONS.size()));
+    EXPECT_EQ(&s(0), ACTIONS[0].variable_ptr);
+    EXPECT_EQ(model_component::PureSlackType::UpperRelaxation,
+              ACTIONS[0].slack_type);
+    EXPECT_EQ(1, ACTIONS[0].safe_value);
+
+    // Ensure extract has no side effects on variable
+    EXPECT_FALSE(s(0).is_pure_slack());
+}
+
+/*****************************************************************************/
+TEST_F(TestPureSlackVariableExtractor, apply) {
+    model::Model<int, double> model;
+    auto                     &x = model.create_variable("x", 0, 1);
+    auto                     &s = model.create_variable("s", 0, 100);
+    x(0).set_name("x");
+    s(0).set_name("s");
+
+    model.create_constraint("c", x(0) - s(0) <= 0);
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components();
+
+    preprocess::PureSlackVariableExtractor<int, double> extractor(&model);
+    const auto ACTIONS = extractor.extract();
+    extractor.apply(ACTIONS);
+
+    EXPECT_TRUE(s(0).is_pure_slack());
+    EXPECT_EQ(model_component::PureSlackType::UpperRelaxation,
+              s(0).pure_slack_type());
+    EXPECT_EQ(1, s(0).pure_slack_safe_value());
+    EXPECT_EQ(1, static_cast<int>(model.pure_slack_variables().size()));
+}
+
+/*****************************************************************************/
+TEST_F(TestPureSlackVariableExtractor, format_message) {
+    model::Model<int, double> model;
+    auto                     &s = model.create_variable("s", 0, 10);
+    s(0).set_name("s");
+
+    model_component::PureSlackVariable<int, double> action(
+        &s(0), model_component::PureSlackType::UpperRelaxation, 5);
+
+    preprocess::PureSlackVariableExtractor<int, double> extractor(&model);
+    EXPECT_EQ("Identify pure slack: s (safe_value: 5, type: upper)",
+              extractor.format_message(action));
+
+    action.slack_type = model_component::PureSlackType::LowerRelaxation;
+    EXPECT_EQ("Identify pure slack: s (safe_value: 5, type: lower)",
+              extractor.format_message(action));
+}
+
+/*****************************************************************************/
+TEST_F(TestPureSlackVariableExtractor, print) {
+    model::Model<int, double> model;
+    auto                     &s = model.create_variable("s", 0, 10);
+    s(0).set_name("s");
+
+    std::vector<model_component::PureSlackVariable<int, double>> actions = {
+        model_component::PureSlackVariable<int, double>(
+            &s(0), model_component::PureSlackType::UpperRelaxation, 5)};
+
+    preprocess::PureSlackVariableExtractor<int, double> extractor(&model);
+    extractor.print(actions);
+}
+
+/*****************************************************************************/
+TEST_F(TestPureSlackVariableExtractor, run) {
+    model::Model<int, double> model;
+    auto                     &x = model.create_variable("x", 0, 1);
+    auto                     &s = model.create_variable("s", 0, 100);
+    x(0).set_name("x");
+    s(0).set_name("s");
+
+    model.create_constraint("c", x(0) - s(0) <= 0);
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components();
+
+    preprocess::PureSlackVariableExtractor<int, double> extractor(&model);
+    const auto RESULT = extractor.run(false);
+
+    EXPECT_EQ(1, static_cast<int>(RESULT.pure_slack_variables.size()));
+    EXPECT_TRUE(s(0).is_pure_slack());
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

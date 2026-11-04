@@ -41,7 +41,8 @@ TEST_F(TestReference, update_variable_reference) {
     option::Option option;
     dependent_integer_variable_extractor.run(option, false);
     preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-    selection_extractor.extract_by_independent(false);
+    selection_extractor.run(option::selection_mode::Independent, false, false,
+                            1);
 
     model.builder().update_derived_components();
 
@@ -137,7 +138,7 @@ TEST_F(TestReference, update_constraint_reference) {
 
     model.builder().update_derived_components();
     preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-    selection_extractor.extract_by_defined_order(false);
+    selection_extractor.run(option::selection_mode::Defined, false, false, 1);
     model.builder().update_derived_components();
 
     EXPECT_EQ(27, model.reference().number_of_constraints());

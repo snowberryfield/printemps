@@ -56,7 +56,8 @@ TEST_F(TestUpdater, update_arg_move) {
     model.minimize(p);
     model.builder().update_derived_components();
     preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-    selection_extractor.extract_by_independent(false);
+    selection_extractor.run(option::selection_mode::Independent, false, false,
+                            1);
     model.builder().setup_fixed_sensitivities(false);
 
     model.updater().update();
@@ -113,7 +114,7 @@ TEST_F(TestUpdater, update_variable_bounds) {
         auto& x = model.create_variable("x", 0, 200);
         auto& y = model.create_variable("y", 0, 200);
         model.minimize(x + 3 * y);
-        model.problem_size_reducer_basic().setup(&model);
+        model.problem_size_reducer().setup(&model);
         model.updater().update_variable_bounds(100, true, false);
 
         EXPECT_EQ(100, x(0).upper_bound());
@@ -126,7 +127,7 @@ TEST_F(TestUpdater, update_variable_bounds) {
         auto& x = model.create_variable("x", 0, 200);
         auto& y = model.create_variable("y", 0, 200);
         model.minimize(x - 3 * y);
-        model.problem_size_reducer_basic().setup(&model);
+        model.problem_size_reducer().setup(&model);
         model.updater().update_variable_bounds(100, true, false);
 
         EXPECT_EQ(200, x(0).upper_bound());
@@ -139,7 +140,7 @@ TEST_F(TestUpdater, update_variable_bounds) {
         auto& x = model.create_variable("x", 0, 200);
         auto& y = model.create_variable("y", 0, 200);
         model.maximize(x + 3 * y);
-        model.problem_size_reducer_basic().setup(&model);
+        model.problem_size_reducer().setup(&model);
         model.updater().update_variable_bounds(100, true, false);
 
         EXPECT_EQ(0, x(0).lower_bound());
@@ -152,7 +153,7 @@ TEST_F(TestUpdater, update_variable_bounds) {
         auto& x = model.create_variable("x", 0, 200);
         auto& y = model.create_variable("y", 0, 200);
         model.maximize(x - 3 * y);
-        model.problem_size_reducer_basic().setup(&model);
+        model.problem_size_reducer().setup(&model);
         model.updater().update_variable_bounds(100, true, false);
 
         EXPECT_EQ(100, x(0).lower_bound());
@@ -165,7 +166,7 @@ TEST_F(TestUpdater, update_variable_bounds) {
         auto& x = model.create_variable("x", 0, 200);
         auto& y = model.create_variable("y", 0, 200);
         model.maximize(x + 3 * y);
-        model.problem_size_reducer_basic().setup(&model);
+        model.problem_size_reducer().setup(&model);
         model.updater().update_variable_bounds(100, false, false);
 
         EXPECT_EQ(100, x(0).upper_bound());
@@ -187,7 +188,7 @@ TEST_F(TestUpdater, update_variable_bounds) {
         model.neighborhood().integer().enable();
         EXPECT_TRUE(model.neighborhood().integer().is_enabled());
 
-        model.problem_size_reducer_basic().setup(&model);
+        model.problem_size_reducer().setup(&model);
         // Tighten bounds: y in [0, 1] becomes binary
         model.updater().update_variable_bounds(3, true, false);
 

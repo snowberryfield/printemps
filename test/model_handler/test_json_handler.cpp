@@ -39,7 +39,7 @@ TEST_F(TestModelJSONHandler, create_json_object) {
     model.builder().setup_unique_names();
     model.builder().update_derived_components();
     preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-    selection_extractor.extract_by_defined_order(false);
+    selection_extractor.run(option::selection_mode::Defined, false, false, 1);
     model.builder().update_derived_components();
 
     auto json_object = model.json_handler().create_json_object();

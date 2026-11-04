@@ -13,23 +13,41 @@ class Model;
 }  // namespace printemps::model
 
 namespace printemps::preprocess {
+
+/*****************************************************************************/
+template <class T_Variable>
+struct CorrectionAction {
+    std::string variable_name;
+    T_Variable  old_value;
+    T_Variable  new_value;
+
+    CorrectionAction(void)
+        : variable_name(""), old_value(0), new_value(0) {
+    }
+
+    CorrectionAction(const std::string &a_VARIABLE_NAME,
+                     const T_Variable   a_OLD_VALUE,
+                     const T_Variable   a_NEW_VALUE)
+        : variable_name(a_VARIABLE_NAME),
+          old_value(a_OLD_VALUE),
+          new_value(a_NEW_VALUE) {
+    }
+};
+
+/*****************************************************************************/
+template <class T_Variable>
+struct VerifierResult {
+    std::vector<CorrectionAction<T_Variable>> corrections;
+};
+
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 class Verifier {
+   public:
+    static constexpr char LABEL[] = "verifier";
+
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
-
-    /*************************************************************************/
-    inline void print_correction(const std::string &a_VARIABLE_NAME,
-                                 const T_Variable   a_OLD_VALUE,
-                                 const T_Variable   a_NEW_VALUE,
-                                 const bool         a_IS_ENABLED_PRINT) {
-        utility::print_warning(  //
-            "The initial value " + a_VARIABLE_NAME + " = " +
-                std::to_string(a_OLD_VALUE) + " was corrected to " +
-                std::to_string(a_NEW_VALUE) + ".",
-            a_IS_ENABLED_PRINT);
-    }
 
    public:
     /*************************************************************************/
@@ -74,25 +92,26 @@ class Verifier {
     }
 
     /*************************************************************************/
-    inline void verify_and_correct(const bool a_IS_ENABLED_CORRECTION,
-                                   const bool a_IS_ENABLED_PRINT) {
-        this->verify_and_correct_selection_variables_initial_values(
-            a_IS_ENABLED_CORRECTION, a_IS_ENABLED_PRINT);
-        this->verify_and_correct_binary_variables_initial_values(
-            a_IS_ENABLED_CORRECTION, a_IS_ENABLED_PRINT);
-        this->verify_and_correct_integer_variables_initial_values(
-            a_IS_ENABLED_CORRECTION, a_IS_ENABLED_PRINT);
+    inline std::string format_correction_message(
+        const CorrectionAction<T_Variable> &a_ACTION) const {
+        return "Correct initial value: " + a_ACTION.variable_name +
+               " from " + std::to_string(a_ACTION.old_value) + " to " +
+               std::to_string(a_ACTION.new_value);
+    }
+
+    /*************************************************************************/
+    inline void print_corrections(
+        const std::vector<CorrectionAction<T_Variable>> &a_ACTIONS) const {
+        for (const auto &action : a_ACTIONS) {
+            utility::print_warning(this->format_correction_message(action),
+                                   true);
+        }
     }
 
     /*************************************************************************/
     inline void verify_and_correct_selection_variables_initial_values(
-        const bool a_IS_ENABLED_CORRECTION, const bool a_IS_ENABLED_PRINT) {
-        utility::print_single_line(a_IS_ENABLED_PRINT);
-        utility::print_message(
-            "Verifying the initial values of the binary included in the "
-            "selection constraints...",
-            a_IS_ENABLED_PRINT);
-
+        const bool                                a_IS_ENABLED_CORRECTION,
+        std::vector<CorrectionAction<T_Variable>> *a_actions) {
         std::unordered_map<
             model_component::Constraint<T_Variable, T_Expression> *,
             T_Expression>
@@ -167,8 +186,10 @@ class Verifier {
                     const T_Variable NEW_VALUE = 0;
 
                     variable_ptr->set_value_if_mutable(NEW_VALUE);
-                    this->print_correction(variable_ptr->name(), OLD_VALUE,
-                                           NEW_VALUE, a_IS_ENABLED_PRINT);
+                    if (a_actions != nullptr) {
+                        a_actions->emplace_back(variable_ptr->name(), OLD_VALUE,
+                                                NEW_VALUE);
+                    }
                 }
             }
 
@@ -191,8 +212,10 @@ class Verifier {
                         const T_Variable OLD_VALUE = 1;
                         const T_Variable NEW_VALUE = 0;
                         variable_ptr->set_value_if_mutable(NEW_VALUE);
-                        this->print_correction(variable_ptr->name(), OLD_VALUE,
-                                               NEW_VALUE, a_IS_ENABLED_PRINT);
+                        if (a_actions != nullptr) {
+                            a_actions->emplace_back(variable_ptr->name(),
+                                                    OLD_VALUE, NEW_VALUE);
+                        }
                     }
                 }
 
@@ -222,7 +245,7 @@ class Verifier {
                 for (auto &&variable_ptr : selected_variable_ptrs) {
                     int violation = 0;
                     for (auto &&sensitivity :
-                         variable_ptr->constraint_sensitivities()) {
+                          variable_ptr->constraint_sensitivities()) {
                         const auto CONSTRAINT_VALUE =
                             related_constraint_ptr_values[sensitivity.first] +
                             sensitivity.second +
@@ -266,8 +289,10 @@ class Verifier {
                         const T_Variable NEW_VALUE = 0;
 
                         variable_ptr->set_value_if_mutable(NEW_VALUE);
-                        this->print_correction(variable_ptr->name(), OLD_VALUE,
-                                               NEW_VALUE, a_IS_ENABLED_PRINT);
+                        if (a_actions != nullptr) {
+                            a_actions->emplace_back(variable_ptr->name(),
+                                                    OLD_VALUE, NEW_VALUE);
+                        }
                     }
                 }
 
@@ -339,8 +364,10 @@ class Verifier {
                 };
 
                 selected_variable_ptr->set_value_if_mutable(1);
-                this->print_correction(selected_variable_ptr->name(), 0, 1,
-                                       a_IS_ENABLED_PRINT);
+                if (a_actions != nullptr) {
+                    a_actions->emplace_back(selected_variable_ptr->name(), 0,
+                                            1);
+                }
 
                 for (auto &&sensitivity :
                      selected_variable_ptr->constraint_sensitivities()) {
@@ -352,18 +379,31 @@ class Verifier {
                 selected_variable_ptrs.front()->select();
             }
         }
+    }
 
+    /*************************************************************************/
+    inline void verify_and_correct_selection_variables_initial_values(
+        const bool a_IS_ENABLED_CORRECTION, const bool a_IS_ENABLED_PRINT) {
+        utility::print_single_line(a_IS_ENABLED_PRINT);
+        utility::print_message(
+            "Verifying the initial values of the binary included in the "
+            "selection constraints...",
+            a_IS_ENABLED_PRINT);
+
+        std::vector<CorrectionAction<T_Variable>> actions;
+        this->verify_and_correct_selection_variables_initial_values(
+            a_IS_ENABLED_CORRECTION, &actions);
+
+        if (a_IS_ENABLED_PRINT) {
+            this->print_corrections(actions);
+        }
         utility::print_message("Done.", a_IS_ENABLED_PRINT);
     }
 
     /*************************************************************************/
     inline void verify_and_correct_binary_variables_initial_values(
-        const bool a_IS_ENABLED_CORRECTION, const bool a_IS_ENABLED_PRINT) {
-        utility::print_single_line(a_IS_ENABLED_PRINT);
-        utility::print_message(
-            "Verifying the initial values of the binary variables.",
-            a_IS_ENABLED_PRINT);
-
+        const bool                                a_IS_ENABLED_CORRECTION,
+        std::vector<CorrectionAction<T_Variable>> *a_actions) {
         for (auto &&variable_ptr :
              m_model_ptr->reference().variable_type.binary_variable_ptrs) {
             if (variable_ptr->value() == 0 || variable_ptr->value() == 1) {
@@ -390,20 +430,35 @@ class Verifier {
             }
 
             variable_ptr->set_value_if_mutable(new_value);
-            this->print_correction(variable_ptr->name(), old_value, new_value,
-                                   a_IS_ENABLED_PRINT);
+            if (a_actions != nullptr) {
+                a_actions->emplace_back(variable_ptr->name(), old_value,
+                                        new_value);
+            }
+        }
+    }
+
+    /*************************************************************************/
+    inline void verify_and_correct_binary_variables_initial_values(
+        const bool a_IS_ENABLED_CORRECTION, const bool a_IS_ENABLED_PRINT) {
+        utility::print_single_line(a_IS_ENABLED_PRINT);
+        utility::print_message(
+            "Verifying the initial values of the binary variables.",
+            a_IS_ENABLED_PRINT);
+
+        std::vector<CorrectionAction<T_Variable>> actions;
+        this->verify_and_correct_binary_variables_initial_values(
+            a_IS_ENABLED_CORRECTION, &actions);
+
+        if (a_IS_ENABLED_PRINT) {
+            this->print_corrections(actions);
         }
         utility::print_message("Done.", a_IS_ENABLED_PRINT);
     }
 
     /*************************************************************************/
     inline void verify_and_correct_integer_variables_initial_values(
-        const bool a_IS_ENABLED_CORRECTION, const bool a_IS_ENABLED_PRINT) {
-        utility::print_single_line(a_IS_ENABLED_PRINT);
-        utility::print_message(
-            "Verifying the initial values of the integer variables.",
-            a_IS_ENABLED_PRINT);
-
+        const bool                                a_IS_ENABLED_CORRECTION,
+        std::vector<CorrectionAction<T_Variable>> *a_actions) {
         for (auto &&variable_ptr :
              m_model_ptr->reference().variable_type.integer_variable_ptrs) {
             if (variable_ptr->value() >= variable_ptr->lower_bound() &&
@@ -433,10 +488,46 @@ class Verifier {
             }
 
             variable_ptr->set_value_if_mutable(new_value);
-            this->print_correction(variable_ptr->name(), old_value, new_value,
-                                   a_IS_ENABLED_PRINT);
+            if (a_actions != nullptr) {
+                a_actions->emplace_back(variable_ptr->name(), old_value,
+                                        new_value);
+            }
+        }
+    }
+
+    /*************************************************************************/
+    inline void verify_and_correct_integer_variables_initial_values(
+        const bool a_IS_ENABLED_CORRECTION, const bool a_IS_ENABLED_PRINT) {
+        utility::print_single_line(a_IS_ENABLED_PRINT);
+        utility::print_message(
+            "Verifying the initial values of the integer variables.",
+            a_IS_ENABLED_PRINT);
+
+        std::vector<CorrectionAction<T_Variable>> actions;
+        this->verify_and_correct_integer_variables_initial_values(
+            a_IS_ENABLED_CORRECTION, &actions);
+
+        if (a_IS_ENABLED_PRINT) {
+            this->print_corrections(actions);
         }
         utility::print_message("Done.", a_IS_ENABLED_PRINT);
+    }
+
+    /*************************************************************************/
+    inline VerifierResult<T_Variable> verify_and_correct(
+        const bool a_IS_ENABLED_CORRECTION, const bool a_IS_ENABLED_PRINT) {
+        std::vector<CorrectionAction<T_Variable>> actions;
+        this->verify_and_correct_selection_variables_initial_values(
+            a_IS_ENABLED_CORRECTION, &actions);
+        this->verify_and_correct_binary_variables_initial_values(
+            a_IS_ENABLED_CORRECTION, &actions);
+        this->verify_and_correct_integer_variables_initial_values(
+            a_IS_ENABLED_CORRECTION, &actions);
+
+        if (a_IS_ENABLED_PRINT) {
+            this->print_corrections(actions);
+        }
+        return {actions};
     }
 };
 }  // namespace printemps::preprocess

@@ -233,16 +233,16 @@ class PBCompetitionSolver {
         auto callback =
             [&feasible_incumbent_objective](
                 printemps::solver::IPGlobalState *global_state_ptr) {
-                const double current_feasible_incumbent_objective =
+                const double CURRENT_FEASIBLE_INCUMBENT_OBJECTIVE =
                     global_state_ptr->incumbent_holder
                         .feasible_incumbent_objective();
 
-                if (current_feasible_incumbent_objective <
+                if (CURRENT_FEASIBLE_INCUMBENT_OBJECTIVE <
                     feasible_incumbent_objective) {
                     feasible_incumbent_objective =
-                        current_feasible_incumbent_objective;
+                        CURRENT_FEASIBLE_INCUMBENT_OBJECTIVE;
                     std::cout << "o " << std::fixed << std::setprecision(0)
-                              << current_feasible_incumbent_objective
+                              << CURRENT_FEASIBLE_INCUMBENT_OBJECTIVE
                               << std::endl
                               << std::flush;
                 }
