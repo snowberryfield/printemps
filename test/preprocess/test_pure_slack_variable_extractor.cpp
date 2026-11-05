@@ -21,6 +21,12 @@ class TestPureSlackVariableExtractor : public ::testing::Test {
 };
 
 /*****************************************************************************/
+TEST_F(TestPureSlackVariableExtractor, LABEL) {
+    EXPECT_EQ("Pure Slack Variable Extractor",
+              (preprocess::PureSlackVariableExtractor<int, double>::LABEL));
+}
+
+/*****************************************************************************/
 TEST_F(TestPureSlackVariableExtractor, pure_slack_variable_struct) {
     model_component::PureSlackVariable<int, double> pure_slack_variable;
     EXPECT_EQ(pure_slack_variable.variable_ptr, nullptr);
@@ -206,12 +212,12 @@ TEST_F(TestPureSlackVariableExtractor, print) {
     auto                     &s = model.create_variable("s", 0, 10);
     s(0).set_name("s");
 
-    std::vector<model_component::PureSlackVariable<int, double>> actions = {
-        model_component::PureSlackVariable<int, double>(
-            &s(0), model_component::PureSlackType::UpperRelaxation, 5)};
+    preprocess::PureSlackVariableExtractorResult<int, double> result;
+    result.pure_slack_variables.emplace_back(
+        &s(0), model_component::PureSlackType::UpperRelaxation, 5);
 
     preprocess::PureSlackVariableExtractor<int, double> extractor(&model);
-    extractor.print(actions);
+    extractor.print(result);
 }
 
 /*****************************************************************************/

@@ -9,12 +9,54 @@
 namespace printemps::preprocess {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
+struct PartialFeasibleEnumeratorResult {
+    std::vector<model_component::ConstraintGroup<T_Variable, T_Expression>>
+        small_constraint_groups;
+};
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
 class PartialFeasibleEnumerator {
+   public:
+    inline static const std::string LABEL = "Partial Feasible Enumerator";
+
    private:
     model::Model<T_Variable, T_Expression>* m_model_ptr;
     std::vector<model_component::ConstraintGroup<T_Variable, T_Expression>>
         m_small_constraint_groups;
 
+   public:
+    /*************************************************************************/
+    PartialFeasibleEnumerator(void) {
+        this->initialize();
+    }
+
+    /*************************************************************************/
+    PartialFeasibleEnumerator(
+        model::Model<T_Variable, T_Expression>* a_model_ptr) {
+        this->setup(a_model_ptr);
+    }
+
+    /*************************************************************************/
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
+        this->initialize();
+        m_model_ptr = a_model_ptr;
+    }
+
+    /*************************************************************************/
+    inline void initialize(void) {
+        m_model_ptr = nullptr;
+        m_small_constraint_groups.clear();
+    }
+
+    /*************************************************************************/
+    inline const std::vector<
+        model_component::ConstraintGroup<T_Variable, T_Expression>>&
+    small_constraint_groups(void) const {
+        return m_small_constraint_groups;
+    }
+
+   private:
     /*************************************************************************/
     inline void build_small_constraint_groups(void) {
         std::map<
@@ -75,9 +117,8 @@ class PartialFeasibleEnumerator {
     }
 
     /*************************************************************************/
-    inline void enumerate_feasible_solutions(
-        const bool a_IS_ENABLED_PARALLEL,
-        const int  a_NUMBER_OF_THREADS) {
+    inline void enumerate_feasible_solutions(const bool a_IS_ENABLED_PARALLEL,
+                                             const int  a_NUMBER_OF_THREADS) {
         struct PrecomputedConstraint {
             T_Expression                     constant_value;
             T_Expression                     fixed_value;
@@ -195,9 +236,8 @@ class PartialFeasibleEnumerator {
     }
 
     /*************************************************************************/
-    inline void extract_variable_relationships(
-        const bool a_IS_ENABLED_PARALLEL,
-        const int  a_NUMBER_OF_THREADS) {
+    inline void extract_variable_relationships(const bool a_IS_ENABLED_PARALLEL,
+                                               const int  a_NUMBER_OF_THREADS) {
         const int GROUPS_SIZE =
             static_cast<int>(m_small_constraint_groups.size());
 
@@ -293,32 +333,9 @@ class PartialFeasibleEnumerator {
 
    public:
     /*************************************************************************/
-    PartialFeasibleEnumerator(void) {
-        this->initialize();
-    }
-
-    /*************************************************************************/
-    PartialFeasibleEnumerator(
-        model::Model<T_Variable, T_Expression>* a_model_ptr) {
-        this->setup(a_model_ptr);
-    }
-
-    /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
-        this->initialize();
-        m_model_ptr = a_model_ptr;
-    }
-
-    /*************************************************************************/
-    inline void initialize(void) {
-        m_model_ptr = nullptr;
-        m_small_constraint_groups.clear();
-    }
-
-    /*************************************************************************/
-    inline void run(const bool a_IS_ENABLED_PRINT,
-                    const bool a_IS_ENABLED_PARALLEL,
-                    const int  a_NUMBER_OF_THREADS) {
+    inline PartialFeasibleEnumeratorResult<T_Variable, T_Expression> run(
+        const bool a_IS_ENABLED_PRINT, const bool a_IS_ENABLED_PARALLEL,
+        const int a_NUMBER_OF_THREADS) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message(
             "Enumerating partial feasible solutions for small constraint "
@@ -337,13 +354,7 @@ class PartialFeasibleEnumerator {
         }
 
         utility::print_message("Done.", a_IS_ENABLED_PRINT);
-    }
-
-    /*************************************************************************/
-    inline const std::vector<
-        model_component::ConstraintGroup<T_Variable, T_Expression>>&
-    small_constraint_groups(void) const {
-        return m_small_constraint_groups;
+        return {m_small_constraint_groups};
     }
 };
 }  // namespace printemps::preprocess

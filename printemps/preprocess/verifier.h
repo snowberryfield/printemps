@@ -44,7 +44,7 @@ struct VerifierResult {
 template <class T_Variable, class T_Expression>
 class Verifier {
    public:
-    static constexpr char LABEL[] = "verifier";
+    inline static const std::string LABEL = "Verifier";
 
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
@@ -100,9 +100,8 @@ class Verifier {
     }
 
     /*************************************************************************/
-    inline void print_corrections(
-        const std::vector<CorrectionAction<T_Variable>> &a_ACTIONS) const {
-        for (const auto &action : a_ACTIONS) {
+    inline void print(const VerifierResult<T_Variable> &a_RESULT) const {
+        for (const auto &action : a_RESULT.corrections) {
             utility::print_warning(this->format_correction_message(action),
                                    true);
         }
@@ -395,7 +394,7 @@ class Verifier {
             a_IS_ENABLED_CORRECTION, &actions);
 
         if (a_IS_ENABLED_PRINT) {
-            this->print_corrections(actions);
+            this->print({actions});
         }
         utility::print_message("Done.", a_IS_ENABLED_PRINT);
     }
@@ -450,7 +449,7 @@ class Verifier {
             a_IS_ENABLED_CORRECTION, &actions);
 
         if (a_IS_ENABLED_PRINT) {
-            this->print_corrections(actions);
+            this->print({actions});
         }
         utility::print_message("Done.", a_IS_ENABLED_PRINT);
     }
@@ -508,7 +507,7 @@ class Verifier {
             a_IS_ENABLED_CORRECTION, &actions);
 
         if (a_IS_ENABLED_PRINT) {
-            this->print_corrections(actions);
+            this->print({actions});
         }
         utility::print_message("Done.", a_IS_ENABLED_PRINT);
     }
@@ -525,7 +524,7 @@ class Verifier {
             a_IS_ENABLED_CORRECTION, &actions);
 
         if (a_IS_ENABLED_PRINT) {
-            this->print_corrections(actions);
+            this->print({actions});
         }
         return {actions};
     }

@@ -20,6 +20,13 @@ class TestDependentIntegerVariableExtractor : public ::testing::Test {
 };
 
 /*****************************************************************************/
+TEST_F(TestDependentIntegerVariableExtractor, LABEL) {
+    EXPECT_EQ(
+        "Dependent Integer Variable Extractor",
+        (preprocess::DependentIntegerVariableExtractor<int, double>::LABEL));
+}
+
+/*****************************************************************************/
 TEST_F(TestDependentIntegerVariableExtractor, create_enable_map) {
     using namespace model_component;
     {

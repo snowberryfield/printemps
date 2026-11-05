@@ -6,6 +6,7 @@
 #ifndef PRINTEMPS_PREPROCESS_SIZE_REDUCER_SPECIAL_SMALL_GROUP_FIXED_VARIABLE_REMOVER_H__
 #define PRINTEMPS_PREPROCESS_SIZE_REDUCER_SPECIAL_SMALL_GROUP_FIXED_VARIABLE_REMOVER_H__
 
+#include "../abstract_problem_size_reducer_result.h"
 #include "../problem_reduction_action.h"
 #include "../problem_reduction_message.h"
 
@@ -13,9 +14,17 @@ namespace printemps::preprocess {
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
+struct SmallGroupFixedVariableRemoverResult
+    : public AbstractProblemSizeReducerResult {
+    std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
+};
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
 class SmallGroupFixedVariableRemover {
    public:
-    static constexpr auto LABEL = "small group enumeration";
+    inline static const std::string LABEL =
+        "Small Group Fixed Variable Remover";
 
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
@@ -44,10 +53,9 @@ class SmallGroupFixedVariableRemover {
     }
 
     /*************************************************************************/
-    inline std::vector<ProblemReductionAction<T_Variable, T_Expression>> extract(
-        const std::vector<
-            model_component::ConstraintGroup<T_Variable, T_Expression>>
-            &a_SMALL_CONSTRAINT_GROUPS) {
+    inline std::vector<ProblemReductionAction<T_Variable, T_Expression>>
+    extract(const std::vector<model_component::ConstraintGroup<
+                T_Variable, T_Expression>> &a_SMALL_CONSTRAINT_GROUPS) {
         std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
 
         for (auto &constraint_group : a_SMALL_CONSTRAINT_GROUPS) {
@@ -73,9 +81,10 @@ class SmallGroupFixedVariableRemover {
 
                 if (is_same_for_all && !variable_ptr->is_fixed()) {
                     actions.push_back(
-                        ProblemReductionAction<T_Variable, T_Expression>::fix_variable(
-                            variable_ptr, VALUE,
-                            ProblemReductionReason::SmallGroupFixedVariable));
+                        ProblemReductionAction<T_Variable, T_Expression>::
+                            fix_variable(variable_ptr, VALUE,
+                                         ProblemReductionReason::
+                                             SmallGroupFixedVariable));
                 }
             }
         }
@@ -83,10 +92,11 @@ class SmallGroupFixedVariableRemover {
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult apply(
+    inline SmallGroupFixedVariableRemoverResult<T_Variable, T_Expression> apply(
         const std::vector<ProblemReductionAction<T_Variable, T_Expression>>
             &a_ACTIONS) {
-        ProblemSizeReducerResult result;
+        SmallGroupFixedVariableRemoverResult<T_Variable, T_Expression> result;
+        result.actions = a_ACTIONS;
         for (const auto &action : a_ACTIONS) {
             if (action.type == ProblemReductionActionType::FixVariable) {
                 if (action.variable_ptr != nullptr &&
@@ -101,9 +111,9 @@ class SmallGroupFixedVariableRemover {
 
     /*************************************************************************/
     inline void print(
-        const std::vector<ProblemReductionAction<T_Variable, T_Expression>>
-            &a_ACTIONS) const {
-        for (const auto &action : a_ACTIONS) {
+        const SmallGroupFixedVariableRemoverResult<T_Variable, T_Expression>
+            &a_RESULT) const {
+        for (const auto &action : a_RESULT.actions) {
             if (action.type == ProblemReductionActionType::FixVariable &&
                 action.variable_ptr != nullptr) {
                 const auto MESSAGE = problem_reduction_message::variable_fixed(
@@ -114,11 +124,11 @@ class SmallGroupFixedVariableRemover {
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult run(
+    inline SmallGroupFixedVariableRemoverResult<T_Variable, T_Expression> run(
         const std::vector<
             model_component::ConstraintGroup<T_Variable, T_Expression>>
-                   &a_SMALL_CONSTRAINT_GROUPS,
-        const bool  a_IS_ENABLED_PRINT) {
+                  &a_SMALL_CONSTRAINT_GROUPS,
+        const bool a_IS_ENABLED_PRINT) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message(
             "Removing implicit fixed variables from small constraint groups...",
@@ -127,7 +137,7 @@ class SmallGroupFixedVariableRemover {
         const auto ACTIONS = this->extract(a_SMALL_CONSTRAINT_GROUPS);
         const auto RESULT  = this->apply(ACTIONS);
         if (a_IS_ENABLED_PRINT) {
-            this->print(ACTIONS);
+            this->print(RESULT);
         }
 
         utility::print_message("Done.", a_IS_ENABLED_PRINT);

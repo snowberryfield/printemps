@@ -47,7 +47,8 @@ struct DependentBinaryVariableExtractorResult {
 template <class T_Variable, class T_Expression>
 class DependentBinaryVariableExtractor {
    public:
-    static constexpr char LABEL[] = "dependent_binary_variable_extractor";
+    inline static const std::string LABEL =
+        "Dependent Binary Variable Extractor";
 
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
@@ -191,16 +192,16 @@ class DependentBinaryVariableExtractor {
             auto &constraint_groups = m_model_ptr->partial_feasible_enumerator()
                                           .small_constraint_groups();
             for (const auto &constraint_group : constraint_groups) {
-                const auto &equal_variable_pairs =
+                const auto &EQUAL_VARIABLE_PAIRS =
                     constraint_group.equal_variable_pairs;
-                for (const auto &equal_variable_pair : equal_variable_pairs) {
+                for (const auto &equal_variable_pair : EQUAL_VARIABLE_PAIRS) {
                     is_consistent &= uf.unite(equal_variable_pair.first,
                                               equal_variable_pair.second, 0);
                 }
-                const auto &not_equal_variable_pairs =
+                const auto &NOT_EQUAL_VARIABLE_PAIRS =
                     constraint_group.not_equal_variable_pairs;
                 for (const auto &not_equal_variable_pair :
-                     not_equal_variable_pairs) {
+                     NOT_EQUAL_VARIABLE_PAIRS) {
                     is_consistent &=
                         uf.unite(not_equal_variable_pair.first,
                                  not_equal_variable_pair.second, 1);
@@ -259,15 +260,15 @@ class DependentBinaryVariableExtractor {
             "additional", ACTIONS_SIZE);
 
         for (int i = 0; i < ACTIONS_SIZE; i++) {
-            const auto &action = a_RESULT.actions[i];
-            if (action.parity == 0) {
-                proxy(i) = action.representative_variable_ptr->to_expression();
+            const auto &ACTION = a_RESULT.actions[i];
+            if (ACTION.parity == 0) {
+                proxy(i) = ACTION.representative_variable_ptr->to_expression();
             } else {
-                proxy(i) = 1 - *action.representative_variable_ptr;
+                proxy(i) = 1 - *ACTION.representative_variable_ptr;
             }
-            proxy(i).set_name(action.variable_ptr->name() + "_dependent");
+            proxy(i).set_name(ACTION.variable_ptr->name() + "_dependent");
             proxy(i).set_flat_index(i);
-            action.variable_ptr->set_dependent_expression_ptr(&proxy(i));
+            ACTION.variable_ptr->set_dependent_expression_ptr(&proxy(i));
         }
     }
 

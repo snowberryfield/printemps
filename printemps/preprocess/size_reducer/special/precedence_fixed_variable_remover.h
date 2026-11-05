@@ -6,6 +6,7 @@
 #ifndef PRINTEMPS_PREPROCESS_SIZE_REDUCER_SPECIAL_PRECEDENCE_FIXED_VARIABLE_REMOVER_H__
 #define PRINTEMPS_PREPROCESS_SIZE_REDUCER_SPECIAL_PRECEDENCE_FIXED_VARIABLE_REMOVER_H__
 
+#include "../abstract_problem_size_reducer_result.h"
 #include "../problem_reduction_action.h"
 #include "../problem_reduction_message.h"
 
@@ -13,9 +14,16 @@ namespace printemps::preprocess {
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
+struct PrecedenceFixedVariableRemoverResult
+    : public AbstractProblemSizeReducerResult {
+    std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
+};
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
 class PrecedenceFixedVariableRemover {
    public:
-    static constexpr auto LABEL = "precedence constraint";
+    inline static const std::string LABEL = "Precedence Fixed Variable Remover";
 
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
@@ -44,8 +52,8 @@ class PrecedenceFixedVariableRemover {
     }
 
     /*************************************************************************/
-    inline std::vector<ProblemReductionAction<T_Variable, T_Expression>> extract(
-        void) {
+    inline std::vector<ProblemReductionAction<T_Variable, T_Expression>>
+    extract(void) {
         std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
 
         auto &reference = m_model_ptr->reference().constraint_type;
@@ -58,7 +66,8 @@ class PrecedenceFixedVariableRemover {
         std::unordered_set<
             model_component::Constraint<T_Variable, T_Expression> *>
             disabled_precedence_ptrs;
-        std::unordered_set<model_component::Variable<T_Variable, T_Expression> *>
+        std::unordered_set<
+            model_component::Variable<T_Variable, T_Expression> *>
             fixed_variables;
 
         for (auto &&precedence_ptr : reference.precedence_ptrs) {
@@ -110,7 +119,7 @@ class PrecedenceFixedVariableRemover {
                         fixed_variables.find(sensitivity.first) !=
                             fixed_variables.end() ||
                         sensitivity.first == pivot_variable_ptr) {
-                    continue;
+                        continue;
                     }
 
                     if (SENSITIVITIES_SET_PARTITIONING_PACKING.find(
@@ -140,16 +149,17 @@ class PrecedenceFixedVariableRemover {
                         if (FIX_FLAG) {
                             fixed_variables.insert(sensitivity.first);
                             actions.push_back(
-                                ProblemReductionAction<T_Variable, T_Expression>::
-                                    fix_variable(
-                                        sensitivity.first, 0,
-                                        ProblemReductionReason::
-                                            PrecedenceFixedVariable));
+                                ProblemReductionAction<T_Variable,
+                                                       T_Expression>::
+                                    fix_variable(sensitivity.first, 0,
+                                                 ProblemReductionReason::
+                                                     PrecedenceFixedVariable));
 
                             if (!precedence_disabled) {
                                 disabled_precedence_ptrs.insert(precedence_ptr);
                                 actions.push_back(
-                                    ProblemReductionAction<T_Variable, T_Expression>::
+                                    ProblemReductionAction<T_Variable,
+                                                           T_Expression>::
                                         disable_constraint(
                                             precedence_ptr,
                                             ProblemReductionReason::
@@ -169,10 +179,11 @@ class PrecedenceFixedVariableRemover {
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult apply(
+    inline PrecedenceFixedVariableRemoverResult<T_Variable, T_Expression> apply(
         const std::vector<ProblemReductionAction<T_Variable, T_Expression>>
             &a_ACTIONS) {
-        ProblemSizeReducerResult result;
+        PrecedenceFixedVariableRemoverResult<T_Variable, T_Expression> result;
+        result.actions = a_ACTIONS;
         for (const auto &action : a_ACTIONS) {
             if (action.type == ProblemReductionActionType::FixVariable) {
                 if (action.variable_ptr != nullptr &&
@@ -180,7 +191,8 @@ class PrecedenceFixedVariableRemover {
                     action.variable_ptr->fix_by(action.value);
                     result.number_of_fixed_variables++;
                 }
-            } else if (action.type == ProblemReductionActionType::DisableConstraint) {
+            } else if (action.type ==
+                       ProblemReductionActionType::DisableConstraint) {
                 if (action.constraint_ptr != nullptr &&
                     action.constraint_ptr->is_enabled()) {
                     action.constraint_ptr->disable();
@@ -193,25 +205,28 @@ class PrecedenceFixedVariableRemover {
 
     /*************************************************************************/
     inline void print(
-        const std::vector<ProblemReductionAction<T_Variable, T_Expression>>
-            &a_ACTIONS) const {
-        for (const auto &action : a_ACTIONS) {
+        const PrecedenceFixedVariableRemoverResult<T_Variable, T_Expression>
+            &a_RESULT) const {
+        for (const auto &action : a_RESULT.actions) {
             if (action.type == ProblemReductionActionType::FixVariable &&
                 action.variable_ptr != nullptr) {
                 const auto MESSAGE = problem_reduction_message::variable_fixed(
                     action.variable_ptr->name(), action.value, LABEL);
                 utility::print_message(MESSAGE, true);
-            } else if (action.type == ProblemReductionActionType::DisableConstraint &&
+            } else if (action.type ==
+                           ProblemReductionActionType::DisableConstraint &&
                        action.constraint_ptr != nullptr) {
-                const auto MESSAGE = problem_reduction_message::constraint_removed(
-                    action.constraint_ptr->name(), LABEL);
+                const auto MESSAGE =
+                    problem_reduction_message::constraint_removed(
+                        action.constraint_ptr->name(), LABEL);
                 utility::print_message(MESSAGE, true);
             }
         }
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult run(const bool a_IS_ENABLED_PRINT) {
+    inline PrecedenceFixedVariableRemoverResult<T_Variable, T_Expression> run(
+        const bool a_IS_ENABLED_PRINT) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message(
             "Removing implicit fixed variables from precedence and set "
@@ -221,7 +236,7 @@ class PrecedenceFixedVariableRemover {
         const auto ACTIONS = this->extract();
         const auto RESULT  = this->apply(ACTIONS);
         if (a_IS_ENABLED_PRINT) {
-            this->print(ACTIONS);
+            this->print(RESULT);
         }
 
         utility::print_message("Done.", a_IS_ENABLED_PRINT);

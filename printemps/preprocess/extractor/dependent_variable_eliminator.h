@@ -60,7 +60,7 @@ struct DependentVariableEliminatorResult {
 template <class T_Variable, class T_Expression>
 class DependentVariableEliminator {
    public:
-    static constexpr char LABEL[] = "dependent_variable_eliminator";
+    inline static const std::string LABEL = "Dependent Variable Eliminator";
 
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
@@ -338,9 +338,10 @@ class DependentVariableEliminator {
     }
 
     /*************************************************************************/
-    inline void print(const std::vector<DependentVariableEliminationAction<
-                          T_Variable, T_Expression>> &a_ACTIONS) const {
-        for (const auto &action : a_ACTIONS) {
+    inline void print(
+        const DependentVariableEliminatorResult<T_Variable, T_Expression>
+            &a_RESULT) const {
+        for (const auto &action : a_RESULT.actions) {
             const auto MESSAGE = this->format_message(action);
             if (!MESSAGE.empty()) {
                 utility::print_message(MESSAGE, true);
@@ -356,12 +357,14 @@ class DependentVariableEliminator {
                                a_IS_ENABLED_PRINT);
 
         const auto ACTIONS = this->eliminate();
+        const DependentVariableEliminatorResult<T_Variable, T_Expression>
+            RESULT{ACTIONS};
 
         if (a_IS_ENABLED_PRINT) {
-            this->print(ACTIONS);
-            utility::print_message("Done.", true);
+            this->print(RESULT);
+            utility::print_message("Done.", a_IS_ENABLED_PRINT);
         }
-        return {ACTIONS};
+        return RESULT;
     }
 };
 }  // namespace printemps::preprocess

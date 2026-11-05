@@ -6,6 +6,7 @@
 #ifndef PRINTEMPS_PREPROCESS_SIZE_REDUCER_PROBLEM_SIZE_REDUCER_BASIC_H__
 #define PRINTEMPS_PREPROCESS_SIZE_REDUCER_PROBLEM_SIZE_REDUCER_BASIC_H__
 
+#include "abstract_problem_size_reducer_result.h"
 #include "problem_reduction_action.h"
 #include "problem_reduction_message.h"
 
@@ -13,14 +14,23 @@ namespace printemps::preprocess {
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
+struct ProblemSizeReducerBasicResult
+    : public AbstractProblemSizeReducerResult {
+    std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
+};
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
 class ProblemSizeReducerBasic {
    public:
-    static constexpr auto LABEL_INSENSITIVE_VARIABLE = "insensitive variable";
-    static constexpr auto LABEL_INACTIVE_BINARY_VARIABLE =
-        "inactive binary variable";
-    static constexpr auto LABEL_BOUND_TIGHTENING = "bound tightening";
-    static constexpr auto LABEL_IMPLICIT_FIXED_VARIABLE =
-        "implicit fixed variable";
+    inline static const std::string LABEL_INSENSITIVE_VARIABLE =
+        "Problem Size Reducer (Insensitive Variable)";
+    inline static const std::string LABEL_INACTIVE_BINARY_VARIABLE =
+        "Problem Size Reducer (Inactive Binary Variable)";
+    inline static const std::string LABEL_BOUND_TIGHTENING =
+        "Problem Size Reducer (Bound Tightening)";
+    inline static const std::string LABEL_IMPLICIT_FIXED_VARIABLE =
+        "Problem Size Reducer (Implicit Fixed Variable)";
 
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
@@ -55,10 +65,11 @@ class ProblemSizeReducerBasic {
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult apply(
+    inline ProblemSizeReducerBasicResult<T_Variable, T_Expression> apply(
         const std::vector<ProblemReductionAction<T_Variable, T_Expression>>
             &a_ACTIONS) {
-        ProblemSizeReducerResult result;
+        ProblemSizeReducerBasicResult<T_Variable, T_Expression> result;
+        result.actions = a_ACTIONS;
 
         int *variable_bound_update_count_ptr =
             m_is_preprocess ? &m_variable_bound_update_count_in_preprocess
@@ -225,55 +236,14 @@ class ProblemSizeReducerBasic {
 
     /*************************************************************************/
     inline void print(
-        const std::vector<ProblemReductionAction<T_Variable, T_Expression>>
-            &a_ACTIONS) const {
-        for (const auto &action : a_ACTIONS) {
+        const ProblemSizeReducerBasicResult<T_Variable, T_Expression>
+            &a_RESULT) const {
+        for (const auto &action : a_RESULT.actions) {
             const auto MESSAGE = this->format_message(action);
             if (!MESSAGE.empty()) {
                 utility::print_message(MESSAGE, true);
             }
         }
-    }
-
-    /*************************************************************************/
-    inline ProblemSizeReducerResult run(
-        const bool a_IS_ENABLED_PRINT,
-        const bool a_IS_ENABLED_PARALLEL,
-        const int  a_NUMBER_OF_THREADS) {
-        utility::print_single_line(a_IS_ENABLED_PRINT);
-        utility::print_message("Reducing problem size...", a_IS_ENABLED_PRINT);
-
-        ProblemSizeReducerResult result;
-        ProblemSizeReducerResult inner_result;
-
-        while (true) {
-            inner_result.reset();
-
-            inner_result += this->remove_insensitive_variables(
-                a_IS_ENABLED_PRINT, a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
-
-            inner_result += this->remove_inactive_binary_variables(
-                a_IS_ENABLED_PRINT, a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
-
-            inner_result +=
-                this->remove_redundant_constraints_with_tightening_variable_bounds(
-                    a_IS_ENABLED_PRINT, a_IS_ENABLED_PARALLEL,
-                    a_NUMBER_OF_THREADS);
-
-            inner_result += this->remove_implicit_fixed_variables(
-                a_IS_ENABLED_PRINT, a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
-
-            result += inner_result;
-
-            if (!inner_result.is_reduced()) {
-                break;
-            }
-
-            m_model_ptr->builder().update_derived_components();
-        }
-
-        utility::print_message("Done.", a_IS_ENABLED_PRINT);
-        return result;
     }
 
     /*************************************************************************/
@@ -337,14 +307,15 @@ class ProblemSizeReducerBasic {
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult remove_insensitive_variable(
+    inline ProblemSizeReducerBasicResult<T_Variable, T_Expression>
+    remove_insensitive_variable(
         model_component::Variable<T_Variable, T_Expression> *a_variable_ptr,
         const bool a_IS_MINIMIZATION, const bool a_IS_ENABLED_PRINT) {
         const auto ACTIONS = this->extract_insensitive_variable(
             a_variable_ptr, a_IS_MINIMIZATION);
         const auto RESULT = this->apply(ACTIONS);
         if (a_IS_ENABLED_PRINT) {
-            this->print(ACTIONS);
+            this->print(RESULT);
         }
         return RESULT;
     }
@@ -390,15 +361,15 @@ class ProblemSizeReducerBasic {
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult remove_insensitive_variables(
-        const bool a_IS_ENABLED_PRINT,
-        const bool a_IS_ENABLED_PARALLEL,
-        const int  a_NUMBER_OF_THREADS) {
+    inline ProblemSizeReducerBasicResult<T_Variable, T_Expression>
+    remove_insensitive_variables(const bool a_IS_ENABLED_PRINT,
+                                 const bool a_IS_ENABLED_PARALLEL,
+                                 const int  a_NUMBER_OF_THREADS) {
         const auto ACTIONS = this->extract_insensitive_variables(
             a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
         const auto RESULT = this->apply(ACTIONS);
         if (a_IS_ENABLED_PRINT) {
-            this->print(ACTIONS);
+            this->print(RESULT);
         }
         return RESULT;
     }
@@ -480,14 +451,15 @@ class ProblemSizeReducerBasic {
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult remove_inactive_binary_variable(
+    inline ProblemSizeReducerBasicResult<T_Variable, T_Expression>
+    remove_inactive_binary_variable(
         model_component::Variable<T_Variable, T_Expression> *a_variable_ptr,
         const bool a_IS_MINIMIZATION, const bool a_IS_ENABLED_PRINT) {
         const auto ACTIONS = this->extract_inactive_binary_variable(
             a_variable_ptr, a_IS_MINIMIZATION);
         const auto RESULT = this->apply(ACTIONS);
         if (a_IS_ENABLED_PRINT) {
-            this->print(ACTIONS);
+            this->print(RESULT);
         }
         return RESULT;
     }
@@ -534,15 +506,15 @@ class ProblemSizeReducerBasic {
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult remove_inactive_binary_variables(
-        const bool a_IS_ENABLED_PRINT,
-        const bool a_IS_ENABLED_PARALLEL,
-        const int  a_NUMBER_OF_THREADS) {
+    inline ProblemSizeReducerBasicResult<T_Variable, T_Expression>
+    remove_inactive_binary_variables(const bool a_IS_ENABLED_PRINT,
+                                     const bool a_IS_ENABLED_PARALLEL,
+                                     const int  a_NUMBER_OF_THREADS) {
         const auto ACTIONS = this->extract_inactive_binary_variables(
             a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
         const auto RESULT = this->apply(ACTIONS);
         if (a_IS_ENABLED_PRINT) {
-            this->print(ACTIONS);
+            this->print(RESULT);
         }
         return RESULT;
     }
@@ -818,7 +790,7 @@ class ProblemSizeReducerBasic {
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult
+    inline ProblemSizeReducerBasicResult<T_Variable, T_Expression>
     remove_redundant_constraint_with_tightening_variable_bound(
         model_component::Constraint<T_Variable, T_Expression> *a_constraint_ptr,
         const bool a_IS_ENABLED_PRINT) {
@@ -827,7 +799,7 @@ class ProblemSizeReducerBasic {
                 a_constraint_ptr);
         const auto RESULT = this->apply(ACTIONS);
         if (a_IS_ENABLED_PRINT) {
-            this->print(ACTIONS);
+            this->print(RESULT);
         }
         return RESULT;
     }
@@ -835,8 +807,7 @@ class ProblemSizeReducerBasic {
     /*************************************************************************/
     inline std::vector<ProblemReductionAction<T_Variable, T_Expression>>
     extract_redundant_constraints_with_tightening_variable_bounds(
-        const bool a_IS_ENABLED_PARALLEL,
-        const int  a_NUMBER_OF_THREADS) {
+        const bool a_IS_ENABLED_PARALLEL, const int a_NUMBER_OF_THREADS) {
         auto &proxies = m_model_ptr->constraint_proxies();
         std::vector<model_component::Constraint<T_Variable, T_Expression> *>
             all_constraints;
@@ -873,17 +844,16 @@ class ProblemSizeReducerBasic {
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult
+    inline ProblemSizeReducerBasicResult<T_Variable, T_Expression>
     remove_redundant_constraints_with_tightening_variable_bounds(
-        const bool a_IS_ENABLED_PRINT,
-        const bool a_IS_ENABLED_PARALLEL,
-        const int  a_NUMBER_OF_THREADS) {
+        const bool a_IS_ENABLED_PRINT, const bool a_IS_ENABLED_PARALLEL,
+        const int a_NUMBER_OF_THREADS) {
         const auto ACTIONS =
             this->extract_redundant_constraints_with_tightening_variable_bounds(
                 a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
         const auto RESULT = this->apply(ACTIONS);
         if (a_IS_ENABLED_PRINT) {
-            this->print(ACTIONS);
+            this->print(RESULT);
         }
         return RESULT;
     }
@@ -907,14 +877,15 @@ class ProblemSizeReducerBasic {
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult remove_implicit_fixed_variable(
+    inline ProblemSizeReducerBasicResult<T_Variable, T_Expression>
+    remove_implicit_fixed_variable(
         model_component::Variable<T_Variable, T_Expression> *a_variable_ptr,
         const bool a_IS_ENABLED_PRINT) {
         const auto ACTIONS =
             this->extract_implicit_fixed_variable(a_variable_ptr);
         const auto RESULT = this->apply(ACTIONS);
         if (a_IS_ENABLED_PRINT) {
-            this->print(ACTIONS);
+            this->print(RESULT);
         }
         return RESULT;
     }
@@ -958,15 +929,15 @@ class ProblemSizeReducerBasic {
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult remove_implicit_fixed_variables(
-        const bool a_IS_ENABLED_PRINT,
-        const bool a_IS_ENABLED_PARALLEL,
-        const int  a_NUMBER_OF_THREADS) {
+    inline ProblemSizeReducerBasicResult<T_Variable, T_Expression>
+    remove_implicit_fixed_variables(const bool a_IS_ENABLED_PRINT,
+                                    const bool a_IS_ENABLED_PARALLEL,
+                                    const int  a_NUMBER_OF_THREADS) {
         const auto ACTIONS = this->extract_implicit_fixed_variables(
             a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
         const auto RESULT = this->apply(ACTIONS);
         if (a_IS_ENABLED_PRINT) {
-            this->print(ACTIONS);
+            this->print(RESULT);
         }
         return RESULT;
     }
@@ -989,6 +960,46 @@ class ProblemSizeReducerBasic {
     /*************************************************************************/
     inline bool is_preprocess(void) const {
         return m_is_preprocess;
+    }
+
+    /*************************************************************************/
+    inline ProblemSizeReducerResult run(const bool a_IS_ENABLED_PRINT,
+                                        const bool a_IS_ENABLED_PARALLEL,
+                                        const int  a_NUMBER_OF_THREADS) {
+        utility::print_single_line(a_IS_ENABLED_PRINT);
+        utility::print_message("Reducing problem size...", a_IS_ENABLED_PRINT);
+
+        ProblemSizeReducerResult result;
+        ProblemSizeReducerResult inner_result;
+
+        while (true) {
+            inner_result.reset();
+
+            inner_result += this->remove_insensitive_variables(
+                a_IS_ENABLED_PRINT, a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
+
+            inner_result += this->remove_inactive_binary_variables(
+                a_IS_ENABLED_PRINT, a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
+
+            inner_result +=
+                this->remove_redundant_constraints_with_tightening_variable_bounds(
+                    a_IS_ENABLED_PRINT, a_IS_ENABLED_PARALLEL,
+                    a_NUMBER_OF_THREADS);
+
+            inner_result += this->remove_implicit_fixed_variables(
+                a_IS_ENABLED_PRINT, a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
+
+            result += inner_result;
+
+            if (!inner_result.is_reduced()) {
+                break;
+            }
+
+            m_model_ptr->builder().update_derived_components();
+        }
+
+        utility::print_message("Done.", a_IS_ENABLED_PRINT);
+        return result;
     }
 };
 

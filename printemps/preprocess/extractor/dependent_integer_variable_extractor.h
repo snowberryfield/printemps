@@ -45,7 +45,8 @@ struct DependentIntegerVariableExtractorResult {
 template <class T_Variable, class T_Expression>
 class DependentIntegerVariableExtractor {
    public:
-    static constexpr char LABEL[] = "dependent_integer_variable_extractor";
+    inline static const std::string LABEL =
+        "Dependent Integer Variable Extractor";
 
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
@@ -153,8 +154,9 @@ class DependentIntegerVariableExtractor {
         }
 
         for (int i = 0; i < SIZE; i++) {
-            auto *key_var = candidate_constraint_ptrs[i]->key_variable_ptr();
-            auto  it      = variable_to_constraints.find(key_var);
+            auto *key_variable_ptr =
+                candidate_constraint_ptrs[i]->key_variable_ptr();
+            auto it = variable_to_constraints.find(key_variable_ptr);
             if (it != variable_to_constraints.end()) {
                 for (int j : it->second) {
                     if (i != j) {

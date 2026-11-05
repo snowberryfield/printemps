@@ -33,6 +33,11 @@ class TestVerifier : public ::testing::Test {
 };
 
 /*****************************************************************************/
+TEST_F(TestVerifier, LABEL) {
+    EXPECT_EQ("Verifier", (preprocess::Verifier<int, double>::LABEL));
+}
+
+/*****************************************************************************/
 TEST_F(TestVerifier, verify_problem) {
     /// No decision variables.
     {
@@ -579,14 +584,13 @@ TEST_F(TestVerifier, format_correction_message) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVerifier, print_corrections) {
+TEST_F(TestVerifier, print) {
     model::Model<int, double> model;
     preprocess::Verifier<int, double> verifier(&model);
 
-    std::vector<preprocess::CorrectionAction<int>> actions = {
-        {"x", 2, 0},
-        {"y", -5, 0}};
-    verifier.print_corrections(actions);
+    preprocess::VerifierResult<int> result = {
+        {{"x", 2, 0}, {"y", -5, 0}}};
+    verifier.print(result);
 }
 
 /*****************************************************************************/

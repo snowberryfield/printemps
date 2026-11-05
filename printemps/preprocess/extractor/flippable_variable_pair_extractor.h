@@ -19,7 +19,7 @@ struct FlippableVariablePairExtractorResult {
 template <class T_Variable, class T_Expression>
 class FlippableVariablePairExtractor {
    public:
-    static constexpr char LABEL[] = "flippable_variable_pair_extractor";
+    inline static const std::string LABEL = "Flippable Variable Pair Extractor";
 
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
@@ -50,19 +50,19 @@ class FlippableVariablePairExtractor {
     /*************************************************************************/
     inline std::vector<FlippableVariablePair<T_Variable, T_Expression>> extract(
         const int  a_MINIMUM_COMMON_ELEMENT,  //
-        const bool a_IS_ENABLED_PARALLEL,      //
+        const bool a_IS_ENABLED_PARALLEL,     //
         const int  a_NUMBER_OF_THREADS) {
         if (m_model_ptr == nullptr) {
             return {};
         }
 
-        const auto &a_CONSTRAINT_PTRS =
+        const auto &CONSTRAINT_PTRS =
             m_model_ptr->reference().constraint.enabled_constraint_ptrs;
 
         std::unordered_set<
             model_component::Variable<T_Variable, T_Expression> *>
             variable_ptrs_set;
-        for (const auto &constraint_ptr : a_CONSTRAINT_PTRS) {
+        for (const auto &constraint_ptr : CONSTRAINT_PTRS) {
             for (const auto &sensitivity :
                  constraint_ptr->expression().sensitivities()) {
                 auto variable_ptr = sensitivity.first;
@@ -97,7 +97,7 @@ class FlippableVariablePairExtractor {
 
         std::vector<
             std::vector<FlippableVariablePair<T_Variable, T_Expression>>>
-            pairs_by_var(VARIABLES_SIZE);
+            pairs_by_variable(VARIABLES_SIZE);
 
 #ifdef _OPENMP
 #pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(dynamic, 16) \
@@ -149,7 +149,7 @@ class FlippableVariablePairExtractor {
                         static_cast<double>(number_of_common_elements) /
                         static_cast<double>(FIRST_SIZE + SECOND_SIZE -
                                             number_of_common_elements);
-                    pairs_by_var[i].emplace_back(
+                    pairs_by_variable[i].emplace_back(
                         variable_ptrs[i], variable_ptrs[j],
                         number_of_common_elements, OVERLAP_RATE);
                 }
@@ -159,12 +159,12 @@ class FlippableVariablePairExtractor {
         std::vector<FlippableVariablePair<T_Variable, T_Expression>> pairs;
         int total_pairs = 0;
         for (int i = 0; i < VARIABLES_SIZE; i++) {
-            total_pairs += static_cast<int>(pairs_by_var[i].size());
+            total_pairs += static_cast<int>(pairs_by_variable[i].size());
         }
         pairs.reserve(total_pairs);
 
         for (int i = 0; i < VARIABLES_SIZE; i++) {
-            for (auto &pair : pairs_by_var[i]) {
+            for (auto &pair : pairs_by_variable[i]) {
                 pairs.push_back(std::move(pair));
             }
         }
@@ -187,44 +187,20 @@ class FlippableVariablePairExtractor {
         return "Detect flippable pair: (" + a_PAIR.variable_ptr_first->name() +
                ", " + a_PAIR.variable_ptr_second->name() +
                ") (overlap: " + std::to_string(a_PAIR.overlap_rate) +
-               ", common: " + std::to_string(a_PAIR.number_of_common_element) +
+               ", common: " + std::to_string(a_PAIR.number_of_common_elements) +
                ")";
     }
 
     /*************************************************************************/
     inline void print(
-        const std::vector<FlippableVariablePair<T_Variable, T_Expression>>
-            &a_PAIRS) const {
-        for (const auto &pair : a_PAIRS) {
+        const FlippableVariablePairExtractorResult<T_Variable, T_Expression>
+            &a_RESULT) const {
+        for (const auto &pair : a_RESULT.pairs) {
             const auto MESSAGE = this->format_message(pair);
             if (!MESSAGE.empty()) {
                 utility::print_message(MESSAGE, true);
             }
         }
-    }
-
-    /*************************************************************************/
-    inline FlippableVariablePairExtractorResult<T_Variable, T_Expression> run(
-        const int  a_MINIMUM_COMMON_ELEMENT,  //
-        const bool a_IS_ENABLED_PRINT,         //
-        const bool a_IS_ENABLED_PARALLEL,      //
-        const int  a_NUMBER_OF_THREADS) {
-        utility::print_single_line(a_IS_ENABLED_PRINT);
-        utility::print_message("Extracting flippable variable pairs...",
-                               a_IS_ENABLED_PRINT);
-
-        const auto PAIRS = this->extract(
-            a_MINIMUM_COMMON_ELEMENT, a_IS_ENABLED_PARALLEL,
-            a_NUMBER_OF_THREADS);
-
-        if (a_IS_ENABLED_PRINT) {
-            this->print(PAIRS);
-            utility::print_message(std::to_string(PAIRS.size()) +
-                                       " flippable variable pairs were found.",
-                                   true);
-            utility::print_message("Done.", true);
-        }
-        return {PAIRS};
     }
 
     /*************************************************************************/
@@ -239,7 +215,7 @@ class FlippableVariablePairExtractor {
                 << pair.variable_ptr_first->related_constraint_ptrs().size()
                 << " "
                 << pair.variable_ptr_second->related_constraint_ptrs().size()
-                << " " << pair.number_of_common_element << " "
+                << " " << pair.number_of_common_elements << " "
                 << pair.overlap_rate << " \n";
         }
         ofs.close();
@@ -251,6 +227,32 @@ class FlippableVariablePairExtractor {
         const FlippableVariablePairExtractorResult<T_Variable, T_Expression>
             &a_RESULT) const {
         this->write_pairs(a_FILE_NAME, a_RESULT.pairs);
+    }
+
+    /*************************************************************************/
+    inline FlippableVariablePairExtractorResult<T_Variable, T_Expression> run(
+        const int  a_MINIMUM_COMMON_ELEMENT,  //
+        const bool a_IS_ENABLED_PRINT,        //
+        const bool a_IS_ENABLED_PARALLEL,     //
+        const int  a_NUMBER_OF_THREADS) {
+        utility::print_single_line(a_IS_ENABLED_PRINT);
+        utility::print_message("Extracting flippable variable pairs...",
+                               a_IS_ENABLED_PRINT);
+
+        const auto PAIRS =
+            this->extract(a_MINIMUM_COMMON_ELEMENT, a_IS_ENABLED_PARALLEL,
+                          a_NUMBER_OF_THREADS);
+        const FlippableVariablePairExtractorResult<T_Variable, T_Expression>
+            RESULT{PAIRS};
+
+        if (a_IS_ENABLED_PRINT) {
+            this->print(RESULT);
+            utility::print_message(std::to_string(RESULT.pairs.size()) +
+                                       " flippable variable pairs were found.",
+                                   true);
+            utility::print_message("Done.", a_IS_ENABLED_PRINT);
+        }
+        return RESULT;
     }
 };
 using IPFlippableVariablePairExtractor =

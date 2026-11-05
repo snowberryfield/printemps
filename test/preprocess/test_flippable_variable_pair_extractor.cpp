@@ -21,6 +21,13 @@ class TestFlippableVariablePairExtractor : public ::testing::Test {
 };
 
 /*****************************************************************************/
+TEST_F(TestFlippableVariablePairExtractor, LABEL) {
+    EXPECT_EQ(
+        "Flippable Variable Pair Extractor",
+        (preprocess::FlippableVariablePairExtractor<int, double>::LABEL));
+}
+
+/*****************************************************************************/
 TEST_F(TestFlippableVariablePairExtractor, extract) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 2, 0, 1);
@@ -45,7 +52,7 @@ TEST_F(TestFlippableVariablePairExtractor, extract) {
         (PAIRS[0].variable_ptr_first == &x(1) &&
          PAIRS[0].variable_ptr_second == &x(0));
     EXPECT_TRUE(HAS_PAIR);
-    EXPECT_EQ(2, PAIRS[0].number_of_common_element);
+    EXPECT_EQ(2, PAIRS[0].number_of_common_elements);
     EXPECT_DOUBLE_EQ(1.0, PAIRS[0].overlap_rate);
 }
 
@@ -71,11 +78,11 @@ TEST_F(TestFlippableVariablePairExtractor, print) {
     x(0).set_name("x_0");
     x(1).set_name("x_1");
 
-    std::vector<preprocess::FlippableVariablePair<int, double>> pairs = {
-        {&x(0), &x(1), 2, 1.0}};
+    preprocess::FlippableVariablePairExtractorResult<int, double> result;
+    result.pairs.push_back({&x(0), &x(1), 2, 1.0});
 
     preprocess::FlippableVariablePairExtractor<int, double> extractor(&model);
-    extractor.print(pairs);
+    extractor.print(result);
 }
 
 /*****************************************************************************/

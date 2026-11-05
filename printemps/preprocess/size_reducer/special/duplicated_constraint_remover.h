@@ -6,6 +6,7 @@
 #ifndef PRINTEMPS_PREPROCESS_SIZE_REDUCER_SPECIAL_DUPLICATED_CONSTRAINT_REMOVER_H__
 #define PRINTEMPS_PREPROCESS_SIZE_REDUCER_SPECIAL_DUPLICATED_CONSTRAINT_REMOVER_H__
 
+#include "../abstract_problem_size_reducer_result.h"
 #include "../problem_reduction_action.h"
 #include "../problem_reduction_message.h"
 
@@ -13,9 +14,16 @@ namespace printemps::preprocess {
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
+struct DuplicatedConstraintRemoverResult
+    : public AbstractProblemSizeReducerResult {
+    std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
+};
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
 class DuplicatedConstraintRemover {
    public:
-    static constexpr auto LABEL = "duplicated constraint";
+    inline static const std::string LABEL = "Duplicated Constraint Remover";
 
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
@@ -44,8 +52,8 @@ class DuplicatedConstraintRemover {
     }
 
     /*************************************************************************/
-    inline std::vector<ProblemReductionAction<T_Variable, T_Expression>> extract(
-        void) {
+    inline std::vector<ProblemReductionAction<T_Variable, T_Expression>>
+    extract(void) {
         std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
         auto &reference = m_model_ptr->reference().constraint_type;
 
@@ -127,10 +135,12 @@ class DuplicatedConstraintRemover {
                         if (constraint_ptrs[i]->expression().equal(
                                 constraint_ptrs[j]->expression())) {
                             actions.push_back(
-                                ProblemReductionAction<T_Variable, T_Expression>::
+                                ProblemReductionAction<T_Variable,
+                                                       T_Expression>::
                                     disable_constraint(
                                         constraint_ptrs[j],
-                                        ProblemReductionReason::DuplicatedConstraint));
+                                        ProblemReductionReason::
+                                            DuplicatedConstraint));
                         }
                     }
                 }
@@ -141,10 +151,11 @@ class DuplicatedConstraintRemover {
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult apply(
+    inline DuplicatedConstraintRemoverResult<T_Variable, T_Expression> apply(
         const std::vector<ProblemReductionAction<T_Variable, T_Expression>>
             &a_ACTIONS) {
-        ProblemSizeReducerResult result;
+        DuplicatedConstraintRemoverResult<T_Variable, T_Expression> result;
+        result.actions = a_ACTIONS;
         for (const auto &action : a_ACTIONS) {
             if (action.type == ProblemReductionActionType::DisableConstraint) {
                 if (action.constraint_ptr != nullptr &&
@@ -159,20 +170,22 @@ class DuplicatedConstraintRemover {
 
     /*************************************************************************/
     inline void print(
-        const std::vector<ProblemReductionAction<T_Variable, T_Expression>>
-            &a_ACTIONS) const {
-        for (const auto &action : a_ACTIONS) {
+        const DuplicatedConstraintRemoverResult<T_Variable, T_Expression>
+            &a_RESULT) const {
+        for (const auto &action : a_RESULT.actions) {
             if (action.type == ProblemReductionActionType::DisableConstraint &&
                 action.constraint_ptr != nullptr) {
-                const auto MESSAGE = problem_reduction_message::constraint_removed(
-                    action.constraint_ptr->name(), LABEL);
+                const auto MESSAGE =
+                    problem_reduction_message::constraint_removed(
+                        action.constraint_ptr->name(), LABEL);
                 utility::print_message(MESSAGE, true);
             }
         }
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult run(const bool a_IS_ENABLED_PRINT) {
+    inline DuplicatedConstraintRemoverResult<T_Variable, T_Expression> run(
+        const bool a_IS_ENABLED_PRINT) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message("Removing duplicated constraints...",
                                a_IS_ENABLED_PRINT);
@@ -180,7 +193,7 @@ class DuplicatedConstraintRemover {
         const auto ACTIONS = this->extract();
         const auto RESULT  = this->apply(ACTIONS);
         if (a_IS_ENABLED_PRINT) {
-            this->print(ACTIONS);
+            this->print(RESULT);
         }
 
         utility::print_message("Done.", a_IS_ENABLED_PRINT);

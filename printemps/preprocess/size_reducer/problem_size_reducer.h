@@ -6,11 +6,17 @@
 #ifndef PRINTEMPS_PREPROCESS_SIZE_REDUCER_PROBLEM_SIZE_REDUCER_H__
 #define PRINTEMPS_PREPROCESS_SIZE_REDUCER_PROBLEM_SIZE_REDUCER_H__
 
+#include "abstract_problem_size_reducer_result.h"
 #include "problem_reduction_action.h"
 #include "problem_reduction_message.h"
 #include "problem_size_reducer_result.h"
 #include "problem_size_reducer_basic.h"
-#include "problem_size_reducer_special.h"
+#include "special/duplicated_constraint_remover.h"
+#include "special/implicit_equality_constraint_extractor.h"
+#include "special/redundant_set_constraint_remover.h"
+#include "special/redundant_set_variable_remover.h"
+#include "special/precedence_fixed_variable_remover.h"
+#include "special/small_group_fixed_variable_remover.h"
 
 namespace printemps::preprocess {
 
@@ -20,8 +26,19 @@ class ProblemSizeReducer {
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
 
-    ProblemSizeReducerBasic<T_Variable, T_Expression>   m_basic;
-    ProblemSizeReducerSpecial<T_Variable, T_Expression> m_special;
+    ProblemSizeReducerBasic<T_Variable, T_Expression> m_basic;
+    DuplicatedConstraintRemover<T_Variable, T_Expression>
+        m_duplicated_constraint_remover;
+    ImplicitEqualityConstraintExtractor<T_Variable, T_Expression>
+        m_implicit_equality_constraint_extractor;
+    RedundantSetConstraintRemover<T_Variable, T_Expression>
+        m_redundant_set_constraint_remover;
+    RedundantSetVariableRemover<T_Variable, T_Expression>
+        m_redundant_set_variable_remover;
+    PrecedenceFixedVariableRemover<T_Variable, T_Expression>
+        m_precedence_fixed_variable_remover;
+    SmallGroupFixedVariableRemover<T_Variable, T_Expression>
+        m_small_group_fixed_variable_remover;
 
    public:
     /*************************************************************************/
@@ -39,14 +56,24 @@ class ProblemSizeReducer {
         this->initialize();
         this->m_model_ptr = a_model_ptr;
         this->m_basic.setup(a_model_ptr);
-        this->m_special.setup(a_model_ptr);
+        this->m_duplicated_constraint_remover.setup(a_model_ptr);
+        this->m_implicit_equality_constraint_extractor.setup(a_model_ptr);
+        this->m_redundant_set_constraint_remover.setup(a_model_ptr);
+        this->m_redundant_set_variable_remover.setup(a_model_ptr);
+        this->m_precedence_fixed_variable_remover.setup(a_model_ptr);
+        this->m_small_group_fixed_variable_remover.setup(a_model_ptr);
     }
 
     /*************************************************************************/
     inline void initialize(void) {
         this->m_model_ptr = nullptr;
         this->m_basic.initialize();
-        this->m_special.initialize();
+        this->m_duplicated_constraint_remover.initialize();
+        this->m_implicit_equality_constraint_extractor.initialize();
+        this->m_redundant_set_constraint_remover.initialize();
+        this->m_redundant_set_variable_remover.initialize();
+        this->m_precedence_fixed_variable_remover.initialize();
+        this->m_small_group_fixed_variable_remover.initialize();
     }
 
     /*************************************************************************/
@@ -62,23 +89,82 @@ class ProblemSizeReducer {
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerSpecial<T_Variable, T_Expression> &special(
-        void) noexcept {
-        return this->m_special;
+    inline DuplicatedConstraintRemover<T_Variable, T_Expression> &
+    duplicated_constraint_remover(void) noexcept {
+        return this->m_duplicated_constraint_remover;
     }
 
     /*************************************************************************/
-    inline const ProblemSizeReducerSpecial<T_Variable, T_Expression> &special(
-        void) const noexcept {
-        return this->m_special;
+    inline const DuplicatedConstraintRemover<T_Variable, T_Expression> &
+    duplicated_constraint_remover(void) const noexcept {
+        return this->m_duplicated_constraint_remover;
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult run(
-        const option::Option &a_OPTION,               //
-        const bool            a_IS_ENABLED_PRINT,     //
-        const bool            a_IS_ENABLED_PARALLEL,  //
-        const int             a_NUMBER_OF_THREADS) {
+    inline ImplicitEqualityConstraintExtractor<T_Variable, T_Expression> &
+    implicit_equality_constraint_extractor(void) noexcept {
+        return this->m_implicit_equality_constraint_extractor;
+    }
+
+    /*************************************************************************/
+    inline const ImplicitEqualityConstraintExtractor<T_Variable, T_Expression> &
+    implicit_equality_constraint_extractor(void) const noexcept {
+        return this->m_implicit_equality_constraint_extractor;
+    }
+
+    /*************************************************************************/
+    inline RedundantSetConstraintRemover<T_Variable, T_Expression> &
+    redundant_set_constraint_remover(void) noexcept {
+        return this->m_redundant_set_constraint_remover;
+    }
+
+    /*************************************************************************/
+    inline const RedundantSetConstraintRemover<T_Variable, T_Expression> &
+    redundant_set_constraint_remover(void) const noexcept {
+        return this->m_redundant_set_constraint_remover;
+    }
+
+    /*************************************************************************/
+    inline RedundantSetVariableRemover<T_Variable, T_Expression> &
+    redundant_set_variable_remover(void) noexcept {
+        return this->m_redundant_set_variable_remover;
+    }
+
+    /*************************************************************************/
+    inline const RedundantSetVariableRemover<T_Variable, T_Expression> &
+    redundant_set_variable_remover(void) const noexcept {
+        return this->m_redundant_set_variable_remover;
+    }
+
+    /*************************************************************************/
+    inline PrecedenceFixedVariableRemover<T_Variable, T_Expression> &
+    precedence_fixed_variable_remover(void) noexcept {
+        return this->m_precedence_fixed_variable_remover;
+    }
+
+    /*************************************************************************/
+    inline const PrecedenceFixedVariableRemover<T_Variable, T_Expression> &
+    precedence_fixed_variable_remover(void) const noexcept {
+        return this->m_precedence_fixed_variable_remover;
+    }
+
+    /*************************************************************************/
+    inline SmallGroupFixedVariableRemover<T_Variable, T_Expression> &
+    small_group_fixed_variable_remover(void) noexcept {
+        return this->m_small_group_fixed_variable_remover;
+    }
+
+    /*************************************************************************/
+    inline const SmallGroupFixedVariableRemover<T_Variable, T_Expression> &
+    small_group_fixed_variable_remover(void) const noexcept {
+        return this->m_small_group_fixed_variable_remover;
+    }
+
+    /*************************************************************************/
+    inline ProblemSizeReducerResult run(const option::Option &a_OPTION,    //
+                                        const bool a_IS_ENABLED_PRINT,     //
+                                        const bool a_IS_ENABLED_PARALLEL,  //
+                                        const int  a_NUMBER_OF_THREADS) {
         ProblemSizeReducerResult total_result;
 
         /**
@@ -99,7 +185,7 @@ class ProblemSizeReducer {
         if (a_OPTION.preprocess
                 .is_enabled_extract_implicit_equality_constraints) {
             const auto RESULT =
-                this->m_special.extract_implicit_equality_constraints(
+                this->m_implicit_equality_constraint_extractor.run(
                     a_IS_ENABLED_PRINT);
             if (RESULT.is_reduced()) {
                 this->m_model_ptr->builder().update_derived_components(
@@ -113,7 +199,7 @@ class ProblemSizeReducer {
          */
         if (a_OPTION.preprocess.is_enabled_remove_redundant_set_constraints) {
             const auto RESULT =
-                this->m_special.remove_redundant_set_constraints(
+                this->m_redundant_set_constraint_remover.run(
                     a_IS_ENABLED_PRINT);
             if (RESULT.is_reduced()) {
                 this->m_model_ptr->builder().update_derived_components(
@@ -126,8 +212,8 @@ class ProblemSizeReducer {
          * 4. Remove redundant set variables.
          */
         if (a_OPTION.preprocess.is_enabled_remove_redundant_set_variables) {
-            const auto RESULT = this->m_special.remove_redundant_set_variables(
-                a_IS_ENABLED_PRINT);
+            const auto RESULT =
+                this->m_redundant_set_variable_remover.run(a_IS_ENABLED_PRINT);
             if (RESULT.is_reduced()) {
                 this->m_model_ptr->builder().update_derived_components(
                     false, a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
@@ -140,8 +226,7 @@ class ProblemSizeReducer {
          */
         if (a_OPTION.preprocess.is_enabled_remove_duplicated_constraints) {
             const auto RESULT =
-                this->m_special.remove_duplicated_constraints(
-                    a_IS_ENABLED_PRINT);
+                this->m_duplicated_constraint_remover.run(a_IS_ENABLED_PRINT);
             if (RESULT.is_reduced()) {
                 this->m_model_ptr->builder().update_derived_components(
                     false, a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
@@ -154,9 +239,8 @@ class ProblemSizeReducer {
          */
         if (a_OPTION.preprocess.is_enabled_remove_implicit_fixed_variables) {
             const auto RESULT =
-                this->m_special
-                    .remove_implicit_fixed_variables_from_precedence_constraints(
-                        a_IS_ENABLED_PRINT);
+                this->m_precedence_fixed_variable_remover.run(
+                    a_IS_ENABLED_PRINT);
             if (RESULT.is_reduced()) {
                 this->m_model_ptr->builder().update_derived_components(
                     false, a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
@@ -169,15 +253,15 @@ class ProblemSizeReducer {
          */
         if (a_OPTION.preprocess.is_enabled_partial_feasible_enumeration &&
             a_OPTION.preprocess.is_enabled_remove_implicit_fixed_variables) {
-            this->m_model_ptr->partial_feasible_enumerator().run(
-                a_IS_ENABLED_PRINT, a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
+            const auto ENUMERATOR_RESULT =
+                this->m_model_ptr->partial_feasible_enumerator().run(
+                    a_IS_ENABLED_PRINT, a_IS_ENABLED_PARALLEL,
+                    a_NUMBER_OF_THREADS);
 
             const auto RESULT =
-                this->m_special
-                    .remove_implicit_fixed_variables_from_small_constraint_groups(
-                        this->m_model_ptr->partial_feasible_enumerator()
-                            .small_constraint_groups(),
-                        a_IS_ENABLED_PRINT);
+                this->m_small_group_fixed_variable_remover.run(
+                    ENUMERATOR_RESULT.small_constraint_groups,
+                    a_IS_ENABLED_PRINT);
             if (RESULT.is_reduced()) {
                 this->m_model_ptr->builder().update_derived_components(
                     false, a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);

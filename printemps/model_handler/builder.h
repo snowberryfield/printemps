@@ -187,12 +187,12 @@ class Builder {
             model.reference().constraint_type.gf2_ptrs.size() > 0) {
             preprocess::GF2Solver<T_Variable, T_Expression> gf2_solver(
                 m_model_ptr);
-            const auto IS_SOLVED = gf2_solver.solve(a_IS_ENABLED_PRINT);
+            const auto RESULT = gf2_solver.run(a_IS_ENABLED_PRINT);
 
             /**
              * Update fixed variables.
              */
-            if (IS_SOLVED) {
+            if (RESULT.is_solved) {
                 this->update_derived_components(false, IS_ENABLED_PARALLEL,
                                                 NUMBER_OF_THREADS);
             }

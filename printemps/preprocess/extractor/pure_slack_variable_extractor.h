@@ -18,11 +18,36 @@ struct PureSlackVariableExtractorResult {
 template <class T_Variable, class T_Expression>
 class PureSlackVariableExtractor {
    public:
-    static constexpr char LABEL[] = "pure_slack";
+    inline static const std::string LABEL = "Pure Slack Variable Extractor";
 
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
 
+   public:
+    /*************************************************************************/
+    PureSlackVariableExtractor(void) {
+        this->initialize();
+    }
+
+    /*************************************************************************/
+    explicit PureSlackVariableExtractor(
+        model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        this->setup(a_model_ptr);
+    }
+
+    /*************************************************************************/
+    inline void initialize(void) noexcept {
+        this->m_model_ptr = nullptr;
+    }
+
+    /*************************************************************************/
+    inline void setup(
+        model::Model<T_Variable, T_Expression> *a_model_ptr) noexcept {
+        this->initialize();
+        this->m_model_ptr = a_model_ptr;
+    }
+
+   private:
     /*************************************************************************/
     inline double worst_case_variable_value(
         const model_component::Variable<T_Variable, T_Expression>
@@ -104,28 +129,6 @@ class PureSlackVariableExtractor {
     }
 
    public:
-    /*************************************************************************/
-    PureSlackVariableExtractor(void) {
-        this->initialize();
-    }
-
-    /*************************************************************************/
-    explicit PureSlackVariableExtractor(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) {
-        this->setup(a_model_ptr);
-    }
-
-    /*************************************************************************/
-    inline void initialize(void) noexcept {
-        this->m_model_ptr = nullptr;
-    }
-
-    /*************************************************************************/
-    inline void setup(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) noexcept {
-        this->initialize();
-        this->m_model_ptr = a_model_ptr;
-    }
 
     /*************************************************************************/
     inline model_component::PureSlackType classify_pure_slack(
@@ -226,8 +229,9 @@ class PureSlackVariableExtractor {
     inline T_Variable compute_safe_value(
         model_component::Variable<T_Variable, T_Expression> *a_variable_ptr,
         const model_component::PureSlackType                 a_SLACK_TYPE,
-        const std::unordered_set<const model_component::Variable<
-            T_Variable, T_Expression> *> *a_candidate_pure_slacks) {
+        const std::unordered_set<
+            const model_component::Variable<T_Variable, T_Expression> *>
+            *a_candidate_pure_slacks) {
         if (a_SLACK_TYPE == model_component::PureSlackType::UpperRelaxation) {
             const double LOWER_BOUND =
                 static_cast<double>(a_variable_ptr->lower_bound());
@@ -403,31 +407,15 @@ class PureSlackVariableExtractor {
     }
 
     /*************************************************************************/
-    inline void print(const std::vector<model_component::PureSlackVariable<
-                          T_Variable, T_Expression>> &a_ACTIONS) const {
-        for (const auto &action : a_ACTIONS) {
+    inline void print(
+        const PureSlackVariableExtractorResult<T_Variable, T_Expression>
+            &a_RESULT) const {
+        for (const auto &action : a_RESULT.pure_slack_variables) {
             const auto MESSAGE = this->format_message(action);
             if (!MESSAGE.empty()) {
                 utility::print_message(MESSAGE, true);
             }
         }
-    }
-
-    /*************************************************************************/
-    inline PureSlackVariableExtractorResult<T_Variable, T_Expression> run(
-        const bool a_IS_ENABLED_PRINT) {
-        utility::print_single_line(a_IS_ENABLED_PRINT);
-        utility::print_message("Extracting pure slack variables...",
-                               a_IS_ENABLED_PRINT);
-
-        const auto ACTIONS = this->extract();
-        this->apply(ACTIONS);
-
-        if (a_IS_ENABLED_PRINT) {
-            this->print(ACTIONS);
-            utility::print_message("Done.", true);
-        }
-        return {ACTIONS};
     }
 
     /*************************************************************************/
@@ -572,6 +560,26 @@ class PureSlackVariableExtractor {
             "Tightened " + std::to_string(count) +
                 " pure slack variable(s) to minimal valid values.",
             a_IS_ENABLED_PRINT);
+    }
+
+    /*************************************************************************/
+    inline PureSlackVariableExtractorResult<T_Variable, T_Expression> run(
+        const bool a_IS_ENABLED_PRINT) {
+        utility::print_single_line(a_IS_ENABLED_PRINT);
+        utility::print_message("Extracting pure slack variables...",
+                               a_IS_ENABLED_PRINT);
+
+        const auto ACTIONS = this->extract();
+        this->apply(ACTIONS);
+
+        const PureSlackVariableExtractorResult<T_Variable, T_Expression> RESULT{
+            ACTIONS};
+
+        if (a_IS_ENABLED_PRINT) {
+            this->print(RESULT);
+            utility::print_message("Done.", a_IS_ENABLED_PRINT);
+        }
+        return RESULT;
     }
 };
 

@@ -3,13 +3,25 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_PREPROCESS_GF2_H__
-#define PRINTEMPS_PREPROCESS_GF2_H__
+#ifndef PRINTEMPS_PREPROCESS_EXTRACTOR_GF2_SOLVER_H__
+#define PRINTEMPS_PREPROCESS_EXTRACTOR_GF2_SOLVER_H__
 
 namespace printemps::preprocess {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
+struct GF2SolverResult {
+    bool is_solved;
+    std::vector<std::pair<model_component::Variable<T_Variable, T_Expression> *,
+                          T_Variable>>
+        fixed_variables;
+};
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
 class GF2Solver {
+   public:
+    inline static const std::string LABEL = "GF2 Solver";
+
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
 
@@ -36,10 +48,11 @@ class GF2Solver {
     }
 
     /*************************************************************************/
-    inline bool solve(const bool a_IS_ENABLED_PRINT) {
-        utility::print_single_line(a_IS_ENABLED_PRINT);
-        utility::print_message("Attempting to solve GF(2) equations...",
-                               a_IS_ENABLED_PRINT);
+    inline GF2SolverResult<T_Variable, T_Expression> solve(void) {
+        GF2SolverResult<T_Variable, T_Expression> result{false, {}};
+        if (m_model_ptr == nullptr) {
+            return result;
+        }
 
         /**
          * Set up number of GF(2) equations.
@@ -49,7 +62,7 @@ class GF2Solver {
         const int GF2_CONSTRAINT_PTRS_SIZE = gf2_constraint_ptrs.size();
 
         /**
-         * Set up binary/auxiliary variables sets.
+         * Set up binary/key variables sets.
          */
         std::unordered_set<
             model_component::Variable<T_Variable, T_Expression> *>
@@ -71,19 +84,17 @@ class GF2Solver {
         }
 
         /**
-         * If the number of binary/keyiliary variables do not match the that of
+         * If the number of binary/key variables do not match that of
          * the GF(2) equations, skip the following processes.
          */
         if (static_cast<int>(binary_variable_ptrs.size()) !=
             GF2_CONSTRAINT_PTRS_SIZE) {
-            utility::print_message("Failed.", a_IS_ENABLED_PRINT);
-            return false;
+            return result;
         }
 
         if (static_cast<int>(key_variable_ptrs.size()) !=
             GF2_CONSTRAINT_PTRS_SIZE) {
-            utility::print_message("Failed.", a_IS_ENABLED_PRINT);
-            return false;
+            return result;
         }
 
         /**
@@ -112,7 +123,7 @@ class GF2Solver {
          */
         utility::BinaryMatrix binary_matrix(GF2_CONSTRAINT_PTRS_SIZE,
                                             GF2_CONSTRAINT_PTRS_SIZE);
-        std::vector<int> constant_values(GF2_CONSTRAINT_PTRS_SIZE, 0);
+        std::vector<int>      constant_values(GF2_CONSTRAINT_PTRS_SIZE, 0);
 
         for (const auto &constraint_ptr : gf2_constraint_ptrs) {
             auto &expression       = constraint_ptr->expression();
@@ -128,26 +139,31 @@ class GF2Solver {
                 static_cast<int>(expression.constant_value()) & 1;
         }
 
-        auto  result  = binary_matrix.inverse_and_rank();
-        auto &inverse = result.first;
-        int   rank    = result.second;
+        auto  matrix_result = binary_matrix.inverse_and_rank();
+        auto &inverse       = matrix_result.first;
+        int   rank          = matrix_result.second;
 
         /**
          * If the GF(2) matrix is not full-rank, skip the following processes.
          */
         if (rank != GF2_CONSTRAINT_PTRS_SIZE) {
-            utility::print_message("Failed.", a_IS_ENABLED_PRINT);
-            return false;
+            return result;
         }
 
         /**
-         * Fix the values of variables in GF(2) equations based on the result
-         * above.
+         * Determine the values of variables in GF(2) equations based on the
+         * result above.
          */
         auto solution = inverse.dot(constant_values);
 
+        std::unordered_map<
+            model_component::Variable<T_Variable, T_Expression> *, T_Variable>
+            evaluated_values;
+
         for (int i = 0; i < GF2_CONSTRAINT_PTRS_SIZE; i++) {
-            variable_map.reverse_at(i)->fix_by(solution[i]);
+            auto *variable_ptr = variable_map.reverse_at(i);
+            result.fixed_variables.emplace_back(variable_ptr, solution[i]);
+            evaluated_values[variable_ptr] = solution[i];
         }
 
         for (const auto &constraint_ptr : gf2_constraint_ptrs) {
@@ -156,33 +172,74 @@ class GF2Solver {
             double value            = expression.constant_value();
             for (const auto &sensitivity : expression.sensitivities()) {
                 if (sensitivity.first != key_variable_ptr) {
-                    value += sensitivity.first->value();
+                    value += evaluated_values[sensitivity.first];
                 }
             }
             double key_coefficient =
                 expression.sensitivities().at(key_variable_ptr);
-            key_variable_ptr->fix_by(
-                static_cast<int>(-value / key_coefficient));
+            const auto FIXED_VALUE =
+                static_cast<T_Variable>(-value / key_coefficient);
+            result.fixed_variables.emplace_back(key_variable_ptr, FIXED_VALUE);
         }
 
-        for (const auto &variable_ptr : binary_variable_ptrs) {
-            utility::print_message("The value of variable " +
-                                       variable_ptr->name() + " was fixed at " +
-                                       std::to_string(variable_ptr->value()) +
-                                       ".",
-                                   a_IS_ENABLED_PRINT);
-        }
+        result.is_solved = true;
+        return result;
+    }
 
-        for (const auto &variable_ptr : key_variable_ptrs) {
-            utility::print_message("The value of variable " +
-                                       variable_ptr->name() + " was fixed at " +
-                                       std::to_string(variable_ptr->value()) +
-                                       ".",
-                                   a_IS_ENABLED_PRINT);
+    /*************************************************************************/
+    inline void apply(
+        const GF2SolverResult<T_Variable, T_Expression> &a_RESULT) {
+        if (!a_RESULT.is_solved) {
+            return;
         }
+        for (const auto &pair : a_RESULT.fixed_variables) {
+            pair.first->fix_by(pair.second);
+        }
+    }
 
-        utility::print_message("Done.", a_IS_ENABLED_PRINT);
-        return true;
+    /*************************************************************************/
+    inline std::string format_message(
+        const std::pair<model_component::Variable<T_Variable, T_Expression> *,
+                        T_Variable> &a_PAIR) const {
+        if (a_PAIR.first == nullptr) {
+            return "";
+        }
+        return "The value of variable " + a_PAIR.first->name() +
+               " was fixed at " + std::to_string(a_PAIR.second) + ".";
+    }
+
+    /*************************************************************************/
+    inline void print(
+        const GF2SolverResult<T_Variable, T_Expression> &a_RESULT) const {
+        if (a_RESULT.is_solved) {
+            for (const auto &pair : a_RESULT.fixed_variables) {
+                const auto MESSAGE = this->format_message(pair);
+                if (!MESSAGE.empty()) {
+                    utility::print_message(MESSAGE, true);
+                }
+            }
+        } else {
+            utility::print_message("Failed.", true);
+        }
+    }
+
+    /*************************************************************************/
+    inline GF2SolverResult<T_Variable, T_Expression> run(
+        const bool a_IS_ENABLED_PRINT) {
+        utility::print_single_line(a_IS_ENABLED_PRINT);
+        utility::print_message("Attempting to solve GF(2) equations...",
+                               a_IS_ENABLED_PRINT);
+
+        const auto RESULT = this->solve();
+        this->apply(RESULT);
+
+        if (a_IS_ENABLED_PRINT) {
+            this->print(RESULT);
+            if (RESULT.is_solved) {
+                utility::print_message("Done.", a_IS_ENABLED_PRINT);
+            }
+        }
+        return RESULT;
     }
 };
 }  // namespace printemps::preprocess

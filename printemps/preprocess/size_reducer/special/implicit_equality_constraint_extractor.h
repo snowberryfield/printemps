@@ -6,6 +6,7 @@
 #ifndef PRINTEMPS_PREPROCESS_SIZE_REDUCER_SPECIAL_IMPLICIT_EQUALITY_CONSTRAINT_EXTRACTOR_H__
 #define PRINTEMPS_PREPROCESS_SIZE_REDUCER_SPECIAL_IMPLICIT_EQUALITY_CONSTRAINT_EXTRACTOR_H__
 
+#include "../abstract_problem_size_reducer_result.h"
 #include "../problem_reduction_message.h"
 
 namespace printemps::preprocess {
@@ -14,7 +15,7 @@ namespace printemps::preprocess {
 template <class T_Variable, class T_Expression>
 struct ImplicitEqualityConstraintAction {
     model_component::Constraint<T_Variable, T_Expression>
-               *first_constraint_ptr  = nullptr;
+        *first_constraint_ptr = nullptr;
     model_component::Constraint<T_Variable, T_Expression>
                *second_constraint_ptr = nullptr;
     std::string new_constraint_name   = "";
@@ -22,9 +23,18 @@ struct ImplicitEqualityConstraintAction {
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
+struct ImplicitEqualityConstraintExtractorResult
+    : public AbstractProblemSizeReducerResult {
+    std::vector<ImplicitEqualityConstraintAction<T_Variable, T_Expression>>
+        actions;
+};
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
 class ImplicitEqualityConstraintExtractor {
    public:
-    static constexpr auto LABEL = "implicit equality constraint";
+    inline static const std::string LABEL =
+        "Implicit Equality Constraint Extractor";
 
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
@@ -199,10 +209,14 @@ class ImplicitEqualityConstraintExtractor {
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult apply(
-        const std::vector<
-            ImplicitEqualityConstraintAction<T_Variable, T_Expression>>
-            &a_ACTIONS) {
+    inline ImplicitEqualityConstraintExtractorResult<T_Variable, T_Expression>
+    apply(const std::vector<
+          ImplicitEqualityConstraintAction<T_Variable, T_Expression>>
+              &a_ACTIONS) {
+        ImplicitEqualityConstraintExtractorResult<T_Variable, T_Expression>
+            result;
+        result.actions = a_ACTIONS;
+
         int number_of_disabled_constraints = 0;
         std::vector<model_component::Constraint<T_Variable, T_Expression>>
             additional_constraints;
@@ -234,15 +248,16 @@ class ImplicitEqualityConstraintExtractor {
             }
         }
 
-        return ProblemSizeReducerResult(0, number_of_disabled_constraints, 0);
+        result.number_of_disabled_constraints = number_of_disabled_constraints;
+        return result;
     }
 
     /*************************************************************************/
     inline void print(
-        const std::vector<
-            ImplicitEqualityConstraintAction<T_Variable, T_Expression>>
-            &a_ACTIONS) const {
-        for (const auto &action : a_ACTIONS) {
+        const ImplicitEqualityConstraintExtractorResult<T_Variable,
+                                                        T_Expression>
+            &a_RESULT) const {
+        for (const auto &action : a_RESULT.actions) {
             const auto MESSAGE = problem_reduction_message::constraints_removed(
                 action.first_constraint_ptr->name(),
                 action.second_constraint_ptr->name(), LABEL);
@@ -251,7 +266,8 @@ class ImplicitEqualityConstraintExtractor {
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult run(const bool a_IS_ENABLED_PRINT) {
+    inline ImplicitEqualityConstraintExtractorResult<T_Variable, T_Expression>
+    run(const bool a_IS_ENABLED_PRINT) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message("Extracting implicit equality constraints...",
                                a_IS_ENABLED_PRINT);
@@ -259,7 +275,7 @@ class ImplicitEqualityConstraintExtractor {
         const auto ACTIONS = this->extract();
         const auto RESULT  = this->apply(ACTIONS);
         if (a_IS_ENABLED_PRINT) {
-            this->print(ACTIONS);
+            this->print(RESULT);
         }
 
         utility::print_message("Done.", a_IS_ENABLED_PRINT);

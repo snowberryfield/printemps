@@ -44,12 +44,22 @@ TEST_F(TestProblemSizeReducer, basic_accessor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducer, special_accessor) {
+TEST_F(TestProblemSizeReducer, accessors) {
     model::Model<int, double>                  model;
     preprocess::ProblemSizeReducer<int, double> problem_size_reducer(&model);
-    auto &special = problem_size_reducer.special();
-    EXPECT_EQ(0, special.remove_duplicated_constraints(false)
-                     .number_of_disabled_constraints);
+    EXPECT_EQ("Duplicated Constraint Remover",
+              problem_size_reducer.duplicated_constraint_remover().LABEL);
+    EXPECT_EQ(
+        "Implicit Equality Constraint Extractor",
+        problem_size_reducer.implicit_equality_constraint_extractor().LABEL);
+    EXPECT_EQ("Redundant Set Constraint Remover",
+              problem_size_reducer.redundant_set_constraint_remover().LABEL);
+    EXPECT_EQ("Redundant Set Variable Remover",
+              problem_size_reducer.redundant_set_variable_remover().LABEL);
+    EXPECT_EQ("Precedence Fixed Variable Remover",
+              problem_size_reducer.precedence_fixed_variable_remover().LABEL);
+    EXPECT_EQ("Small Group Fixed Variable Remover",
+              problem_size_reducer.small_group_fixed_variable_remover().LABEL);
 }
 
 /*****************************************************************************/

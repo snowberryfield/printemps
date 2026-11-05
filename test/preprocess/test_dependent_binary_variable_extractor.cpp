@@ -20,6 +20,13 @@ class TestDependentBinaryVariableExtractor : public ::testing::Test {
 };
 
 /*****************************************************************************/
+TEST_F(TestDependentBinaryVariableExtractor, LABEL) {
+    EXPECT_EQ(
+        "Dependent Binary Variable Extractor",
+        (preprocess::DependentBinaryVariableExtractor<int, double>::LABEL));
+}
+
+/*****************************************************************************/
 TEST_F(TestDependentBinaryVariableExtractor, run) {
     /// case 01
     {

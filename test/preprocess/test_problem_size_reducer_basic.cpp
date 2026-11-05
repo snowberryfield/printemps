@@ -22,32 +22,31 @@ class TestProblemSizeReducerBasic : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestProblemSizeReducerBasic, LABEL_INSENSITIVE_VARIABLE) {
-    EXPECT_EQ(
-        "insensitive variable",
-        std::string(preprocess::ProblemSizeReducerBasic<
-                    int, double>::LABEL_INSENSITIVE_VARIABLE));
+    EXPECT_EQ("Problem Size Reducer (Insensitive Variable)",
+              (preprocess::ProblemSizeReducerBasic<
+                  int, double>::LABEL_INSENSITIVE_VARIABLE));
 }
 
 /*****************************************************************************/
 TEST_F(TestProblemSizeReducerBasic, LABEL_INACTIVE_BINARY_VARIABLE) {
-    EXPECT_EQ("inactive binary variable",
-              std::string(preprocess::ProblemSizeReducerBasic<
-                          int, double>::LABEL_INACTIVE_BINARY_VARIABLE));
+    EXPECT_EQ("Problem Size Reducer (Inactive Binary Variable)",
+              (preprocess::ProblemSizeReducerBasic<
+                  int, double>::LABEL_INACTIVE_BINARY_VARIABLE));
 }
 
 /*****************************************************************************/
 TEST_F(TestProblemSizeReducerBasic, LABEL_BOUND_TIGHTENING) {
     EXPECT_EQ(
-        "bound tightening",
-        std::string(preprocess::ProblemSizeReducerBasic<
-                    int, double>::LABEL_BOUND_TIGHTENING));
+        "Problem Size Reducer (Bound Tightening)",
+        (preprocess::ProblemSizeReducerBasic<
+            int, double>::LABEL_BOUND_TIGHTENING));
 }
 
 /*****************************************************************************/
 TEST_F(TestProblemSizeReducerBasic, LABEL_IMPLICIT_FIXED_VARIABLE) {
-    EXPECT_EQ("implicit fixed variable",
-              std::string(preprocess::ProblemSizeReducerBasic<
-                          int, double>::LABEL_IMPLICIT_FIXED_VARIABLE));
+    EXPECT_EQ("Problem Size Reducer (Implicit Fixed Variable)",
+              (preprocess::ProblemSizeReducerBasic<
+                  int, double>::LABEL_IMPLICIT_FIXED_VARIABLE));
 }
 
 /*****************************************************************************/
@@ -179,7 +178,9 @@ TEST_F(TestProblemSizeReducerBasic, format_message) {
     preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
         &model);
     const auto MESSAGE = problem_size_reducer_basic.format_message(action);
-    EXPECT_EQ("Fix variable: x = 0 (insensitive variable)", MESSAGE);
+    EXPECT_EQ(
+        "Fix variable: x = 0 (Problem Size Reducer (Insensitive Variable))",
+        MESSAGE);
 }
 
 /*****************************************************************************/
@@ -188,15 +189,15 @@ TEST_F(TestProblemSizeReducerBasic, print) {
     auto                     &x = model.create_variables("x", 1, 0, 10);
     x(0).set_name("x");
 
-    std::vector<preprocess::ProblemReductionAction<int, double>> actions;
-    actions.push_back(
+    preprocess::ProblemSizeReducerBasicResult<int, double> result;
+    result.actions.push_back(
         preprocess::ProblemReductionAction<int, double>::fix_variable(
             &x(0), 0,
             preprocess::ProblemReductionReason::InsensitiveZeroSensitivity));
 
     preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
         &model);
-    problem_size_reducer_basic.print(actions);
+    problem_size_reducer_basic.print(result);
 }
 
 /*****************************************************************************/

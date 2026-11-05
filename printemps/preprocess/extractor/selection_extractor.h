@@ -10,18 +10,42 @@ namespace printemps::preprocess {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 struct SelectionExtractorResult {
-    std::vector<model_component::Selection<T_Variable, T_Expression>> selections;
+    std::vector<model_component::Selection<T_Variable, T_Expression>>
+        selections;
 };
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 class SelectionExtractor {
    public:
-    static constexpr char LABEL[] = "selection_extractor";
+    inline static const std::string LABEL = "Selection Extractor";
 
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
 
+   public:
+    /*************************************************************************/
+    SelectionExtractor(void) {
+        this->initialize();
+    }
+
+    /*************************************************************************/
+    SelectionExtractor(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        this->setup(a_model_ptr);
+    }
+
+    /*************************************************************************/
+    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        this->initialize();
+        this->m_model_ptr = a_model_ptr;
+    }
+
+    /*************************************************************************/
+    inline void initialize(void) {
+        m_model_ptr = nullptr;
+    }
+
+   private:
     /*************************************************************************/
     inline std::vector<model_component::Selection<T_Variable, T_Expression>>
     extract_raw_selections(void) {
@@ -90,26 +114,6 @@ class SelectionExtractor {
     }
 
    public:
-    /*************************************************************************/
-    SelectionExtractor(void) {
-        this->initialize();
-    }
-
-    /*************************************************************************/
-    SelectionExtractor(model::Model<T_Variable, T_Expression> *a_model_ptr) {
-        this->setup(a_model_ptr);
-    }
-
-    /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
-        this->initialize();
-        this->m_model_ptr = a_model_ptr;
-    }
-
-    /*************************************************************************/
-    inline void initialize(void) {
-        m_model_ptr = nullptr;
-    }
 
     /*************************************************************************/
     inline std::vector<model_component::Selection<T_Variable, T_Expression>>
@@ -124,16 +128,16 @@ class SelectionExtractor {
         auto raw_selections = this->extract_raw_selections();
         if (a_IS_SMALLER_ORDER) {
             std::stable_sort(raw_selections.begin(), raw_selections.end(),
-                              [](const auto &a_LHS, const auto &a_RHS) {
-                                  return a_LHS.variable_ptrs.size() <
-                                         a_RHS.variable_ptrs.size();
-                              });
+                             [](const auto &a_LHS, const auto &a_RHS) {
+                                 return a_LHS.variable_ptrs.size() <
+                                        a_RHS.variable_ptrs.size();
+                             });
         } else {
             std::stable_sort(raw_selections.begin(), raw_selections.end(),
-                              [](const auto &a_LHS, const auto &a_RHS) {
-                                  return a_LHS.variable_ptrs.size() >
-                                         a_RHS.variable_ptrs.size();
-                              });
+                             [](const auto &a_LHS, const auto &a_RHS) {
+                                 return a_LHS.variable_ptrs.size() >
+                                        a_RHS.variable_ptrs.size();
+                             });
         }
         return this->filter_overlapping_selections(raw_selections);
     }
@@ -226,8 +230,7 @@ class SelectionExtractor {
     inline void apply(
         std::vector<model_component::Selection<T_Variable, T_Expression>>
                   &a_selections,
-        const bool a_IS_ENABLED_PARALLEL,
-        const int  a_NUMBER_OF_THREADS) {
+        const bool a_IS_ENABLED_PARALLEL, const int a_NUMBER_OF_THREADS) {
         const int SELECTIONS_SIZE = static_cast<int>(a_selections.size());
 #ifdef _OPENMP
 #pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
@@ -245,8 +248,7 @@ class SelectionExtractor {
     inline void apply(
         const std::vector<model_component::Selection<T_Variable, T_Expression>>
                   &a_SELECTIONS,
-        const bool a_IS_ENABLED_PARALLEL,
-        const int  a_NUMBER_OF_THREADS) {
+        const bool a_IS_ENABLED_PARALLEL, const int a_NUMBER_OF_THREADS) {
         auto selections = a_SELECTIONS;
         this->apply(selections, a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
     }
@@ -263,9 +265,9 @@ class SelectionExtractor {
 
     /*************************************************************************/
     inline void print(
-        const std::vector<model_component::Selection<T_Variable, T_Expression>>
-            &a_SELECTIONS) const {
-        for (const auto &selection : a_SELECTIONS) {
+        const SelectionExtractorResult<T_Variable, T_Expression>
+            &a_RESULT) const {
+        for (const auto &selection : a_RESULT.selections) {
             const auto MESSAGE = this->format_message(selection);
             if (!MESSAGE.empty()) {
                 utility::print_message(MESSAGE, true);
@@ -289,11 +291,13 @@ class SelectionExtractor {
         const auto SELECTIONS = this->extract(a_SELECTION_MODE);
         this->apply(SELECTIONS, a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
 
+        SelectionExtractorResult<T_Variable, T_Expression> result{SELECTIONS};
+
         if (a_IS_ENABLED_PRINT) {
-            this->print(SELECTIONS);
-            utility::print_message("Done.", true);
+            this->print(result);
+            utility::print_message("Done.", a_IS_ENABLED_PRINT);
         }
-        return {SELECTIONS};
+        return result;
     }
 };
 }  // namespace printemps::preprocess

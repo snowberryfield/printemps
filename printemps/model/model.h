@@ -581,12 +581,6 @@ class Model {
     }
 
     /*************************************************************************/
-    inline preprocess::ProblemSizeReducerSpecial<T_Variable, T_Expression> &
-    problem_size_reducer_special(void) noexcept {
-        return m_problem_size_reducer.special();
-    }
-
-    /*************************************************************************/
     inline preprocess::PartialFeasibleEnumerator<T_Variable, T_Expression> &
     partial_feasible_enumerator(void) noexcept {
         return m_partial_feasible_enumerator;

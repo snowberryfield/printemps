@@ -6,6 +6,7 @@
 #ifndef PRINTEMPS_PREPROCESS_SIZE_REDUCER_SPECIAL_REDUNDANT_SET_VARIABLE_REMOVER_H__
 #define PRINTEMPS_PREPROCESS_SIZE_REDUCER_SPECIAL_REDUNDANT_SET_VARIABLE_REMOVER_H__
 
+#include "../abstract_problem_size_reducer_result.h"
 #include "../problem_reduction_action.h"
 #include "../problem_reduction_message.h"
 
@@ -13,9 +14,16 @@ namespace printemps::preprocess {
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
+struct RedundantSetVariableRemoverResult
+    : public AbstractProblemSizeReducerResult {
+    std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
+};
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
 class RedundantSetVariableRemover {
    public:
-    static constexpr auto LABEL = "redundant set variable";
+    inline static const std::string LABEL = "Redundant Set Variable Remover";
 
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
@@ -44,8 +52,8 @@ class RedundantSetVariableRemover {
     }
 
     /*************************************************************************/
-    inline std::vector<ProblemReductionAction<T_Variable, T_Expression>> extract(
-        void) {
+    inline std::vector<ProblemReductionAction<T_Variable, T_Expression>>
+    extract(void) {
         std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
 
         auto &set_partitioning_ptrs =
@@ -155,9 +163,9 @@ class RedundantSetVariableRemover {
                         is_fixed[j] = true;
                         actions.push_back(
                             ProblemReductionAction<T_Variable, T_Expression>::
-                                fix_variable(
-                                    variable_ptrs[j], 0,
-                                    ProblemReductionReason::RedundantSetVariable));
+                                fix_variable(variable_ptrs[j], 0,
+                                             ProblemReductionReason::
+                                                 RedundantSetVariable));
                     }
                 }
             }
@@ -168,10 +176,11 @@ class RedundantSetVariableRemover {
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult apply(
+    inline RedundantSetVariableRemoverResult<T_Variable, T_Expression> apply(
         const std::vector<ProblemReductionAction<T_Variable, T_Expression>>
             &a_ACTIONS) {
-        ProblemSizeReducerResult result;
+        RedundantSetVariableRemoverResult<T_Variable, T_Expression> result;
+        result.actions = a_ACTIONS;
         for (const auto &action : a_ACTIONS) {
             if (action.type == ProblemReductionActionType::FixVariable) {
                 if (action.variable_ptr != nullptr &&
@@ -186,9 +195,9 @@ class RedundantSetVariableRemover {
 
     /*************************************************************************/
     inline void print(
-        const std::vector<ProblemReductionAction<T_Variable, T_Expression>>
-            &a_ACTIONS) const {
-        for (const auto &action : a_ACTIONS) {
+        const RedundantSetVariableRemoverResult<T_Variable, T_Expression>
+            &a_RESULT) const {
+        for (const auto &action : a_RESULT.actions) {
             if (action.type == ProblemReductionActionType::FixVariable &&
                 action.variable_ptr != nullptr) {
                 const auto MESSAGE = problem_reduction_message::variable_fixed(
@@ -199,19 +208,21 @@ class RedundantSetVariableRemover {
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult run(const bool a_IS_ENABLED_PRINT) {
+    inline RedundantSetVariableRemoverResult<T_Variable, T_Expression> run(
+        const bool a_IS_ENABLED_PRINT) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message(
             "Removing redundant variables which compose set "
-            "paritioning/covering/packing constraints...",
+            "partitioning/covering/packing constraints...",
             a_IS_ENABLED_PRINT);
 
         const auto ACTIONS = this->extract();
         const auto RESULT  = this->apply(ACTIONS);
         if (a_IS_ENABLED_PRINT) {
-            this->print(ACTIONS);
+            this->print(RESULT);
         }
 
+        utility::print_message("Done.", a_IS_ENABLED_PRINT);
         return RESULT;
     }
 };

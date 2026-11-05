@@ -20,6 +20,12 @@ class TestSelectionExtractor : public ::testing::Test {
 };
 
 /*****************************************************************************/
+TEST_F(TestSelectionExtractor, LABEL) {
+    EXPECT_EQ("Selection Extractor",
+              (preprocess::SelectionExtractor<int, double>::LABEL));
+}
+
+/*****************************************************************************/
 TEST_F(TestSelectionExtractor, extract_by_defined_order) {
     model::Model<int, double> model;
 
@@ -553,7 +559,7 @@ TEST_F(TestSelectionExtractor, print) {
     model_component::Selection<int, double> selection(&c(0));
 
     preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-    selection_extractor.print({selection});
+    selection_extractor.print({{selection}});
 }
 
 /*****************************************************************************/

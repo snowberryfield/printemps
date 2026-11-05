@@ -21,6 +21,13 @@ class TestDependentVariableEliminator : public ::testing::Test {
 };
 
 /*****************************************************************************/
+TEST_F(TestDependentVariableEliminator, LABEL) {
+    EXPECT_EQ(
+        "Dependent Variable Eliminator",
+        (preprocess::DependentVariableEliminator<int, double>::LABEL));
+}
+
+/*****************************************************************************/
 TEST_F(TestDependentVariableEliminator, collect_dependent_variable_ptrs) {
     model::Model<int, double> model;
     auto                     &x = model.create_variable("x", 0, 1);
@@ -38,10 +45,10 @@ TEST_F(TestDependentVariableEliminator, collect_dependent_variable_ptrs) {
     model.builder().update_derived_components();
 
     preprocess::DependentVariableEliminator<int, double> eliminator(&model);
-    const auto VARS = eliminator.collect_dependent_variable_ptrs();
+    const auto VARIABLES = eliminator.collect_dependent_variable_ptrs();
 
-    EXPECT_EQ(1, static_cast<int>(VARS.size()));
-    EXPECT_EQ(&y(0), VARS[0]);
+    EXPECT_EQ(1, static_cast<int>(VARIABLES.size()));
+    EXPECT_EQ(&y(0), VARIABLES[0]);
 }
 
 /*****************************************************************************/
@@ -129,14 +136,12 @@ TEST_F(TestDependentVariableEliminator, print) {
     auto                     &x = model.create_variable("x", 0, 1);
     x(0).set_name("x");
 
-    std::vector<
-        preprocess::DependentVariableEliminationAction<int, double>>
-        actions = {
-            {&x(0),
-             preprocess::DependentVariableEliminationTargetType::Objective}};
+    preprocess::DependentVariableEliminatorResult<int, double> result;
+    result.actions.push_back(
+        {&x(0), preprocess::DependentVariableEliminationTargetType::Objective});
 
     preprocess::DependentVariableEliminator<int, double> eliminator(&model);
-    eliminator.print(actions);
+    eliminator.print(result);
 }
 
 /*****************************************************************************/
