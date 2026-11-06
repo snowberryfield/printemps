@@ -8,16 +8,6 @@
 
 namespace printemps::option {
 /*****************************************************************************/
-struct LocalSearchOptionConstant {
-    static constexpr bool   DEFAULT_IS_ENABLED    = true;
-    static constexpr int    DEFAULT_ITERATION_MAX = 10000;
-    static constexpr double DEFAULT_TIME_MAX      = 120.0;
-    static constexpr double DEFAULT_TIME_OFFSET   = 0.0;
-    static constexpr int    DEFAULT_LOG_INTERVAL  = 10;
-    static constexpr int    DEFAULT_SEED          = 1;
-};
-
-/*****************************************************************************/
 struct LocalSearchOption {
     bool   is_enabled;
     int    iteration_max;
@@ -25,6 +15,13 @@ struct LocalSearchOption {
     double time_offset;
     int    log_interval;
     int    seed;
+
+    static constexpr bool   DEFAULT_IS_ENABLED    = true;
+    static constexpr int    DEFAULT_ITERATION_MAX = 10000;
+    static constexpr double DEFAULT_TIME_MAX      = 120.0;
+    static constexpr double DEFAULT_TIME_OFFSET   = 0.0;
+    static constexpr int    DEFAULT_LOG_INTERVAL  = 10;
+    static constexpr int    DEFAULT_SEED          = 1;
 
     /*************************************************************************/
     LocalSearchOption(void) {
@@ -38,12 +35,12 @@ struct LocalSearchOption {
 
     /*************************************************************************/
     void initialize(void) {
-        this->is_enabled    = LocalSearchOptionConstant::DEFAULT_IS_ENABLED;
-        this->iteration_max = LocalSearchOptionConstant::DEFAULT_ITERATION_MAX;
-        this->time_max      = LocalSearchOptionConstant::DEFAULT_TIME_MAX;
-        this->time_offset   = LocalSearchOptionConstant::DEFAULT_TIME_OFFSET;
-        this->log_interval  = LocalSearchOptionConstant::DEFAULT_LOG_INTERVAL;
-        this->seed          = LocalSearchOptionConstant::DEFAULT_SEED;
+        this->is_enabled    = DEFAULT_IS_ENABLED;
+        this->iteration_max = DEFAULT_ITERATION_MAX;
+        this->time_max      = DEFAULT_TIME_MAX;
+        this->time_offset   = DEFAULT_TIME_OFFSET;
+        this->log_interval  = DEFAULT_LOG_INTERVAL;
+        this->seed          = DEFAULT_SEED;
     }
 
     /*************************************************************************/
@@ -112,27 +109,27 @@ struct LocalSearchOption {
     inline utility::json::JsonObject to_json(void) const {
         utility::json::JsonObject object;
         object.emplace_back(  //
-            "is_enabled",  //
+            "is_enabled",     //
             this->is_enabled);
 
-        object.emplace_back(     //
+        object.emplace_back(  //
             "iteration_max",  //
             this->iteration_max);
 
         object.emplace_back(  //
-            "time_max",    //
+            "time_max",       //
             this->time_max);
 
-        object.emplace_back(   //
-            "time_offset",  //
+        object.emplace_back(  //
+            "time_offset",    //
             this->time_offset);
 
-        object.emplace_back(    //
-            "log_interval",  //
+        object.emplace_back(  //
+            "log_interval",   //
             this->log_interval);
 
         object.emplace_back(  //
-            "seed",        //
+            "seed",           //
             this->seed);
 
         return object;

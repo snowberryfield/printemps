@@ -38,7 +38,7 @@ TEST_F(TestDependentBinaryVariableExtractor, run) {
         auto& f = model.create_constraint("f", 5 * y == x.sum());
         model.minimize(x.sum());
         model.builder().setup_unique_names();
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         EXPECT_TRUE(
             f(0).is_type(model_component::ConstraintType::AllOrNothing));
@@ -49,7 +49,7 @@ TEST_F(TestDependentBinaryVariableExtractor, run) {
             option.preprocess.is_enabled_extract_dependent_all_or_nothing =
                 true;
             model.dependent_binary_variable_extractor().run(option, false);
-            model.builder().update_derived_components();
+            model.builder().update_derived_components(true, false, 1);
 
             EXPECT_EQ(model_component::VariableType::Binary, x(0).type());
             EXPECT_EQ(model_component::VariableType::DependentBinary,
@@ -68,7 +68,7 @@ TEST_F(TestDependentBinaryVariableExtractor, run) {
         /// Eliminating
         {
             model.dependent_variable_eliminator().run(false);
-            model.builder().update_derived_components();
+            model.builder().update_derived_components(true, false, 1);
 
             auto& sensitivities_objective =
                 model.objective().expression().sensitivities();
@@ -89,14 +89,14 @@ TEST_F(TestDependentBinaryVariableExtractor, run) {
 
         model.minimize(x.sum());
         model.builder().setup_unique_names();
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
         model.partial_feasible_enumerator().run(false, false, 1);
 
         /// Extracting
         {
             option::Option option;
             model.dependent_binary_variable_extractor().run(option, false);
-            model.builder().update_derived_components();
+            model.builder().update_derived_components(true, false, 1);
 
             EXPECT_EQ(model_component::VariableType::Binary, x(0).type());
             EXPECT_EQ(model_component::VariableType::Binary, x(1).type());
@@ -109,7 +109,7 @@ TEST_F(TestDependentBinaryVariableExtractor, run) {
         /// Eliminating
         {
             model.dependent_variable_eliminator().run(false);
-            model.builder().update_derived_components();
+            model.builder().update_derived_components(true, false, 1);
 
             auto& sensitivities_objective =
                 model.objective().expression().sensitivities();
@@ -136,7 +136,7 @@ TEST_F(TestDependentBinaryVariableExtractor, run) {
         f(4) = x(4) == 1 - x(0);
 
         model.builder().setup_unique_names();
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         /// Extracting
         {
@@ -153,13 +153,13 @@ TEST_F(TestDependentBinaryVariableExtractor, run) {
 /*****************************************************************************/
 TEST_F(TestDependentBinaryVariableExtractor, extract) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 2, 0, 1);
+    auto&                     x = model.create_variables("x", 2, 0, 1);
     x(0).set_name("x_0");
     x(1).set_name("x_1");
-    auto &c = model.create_constraint("c", x(0) == x(1));
+    auto& c = model.create_constraint("c", x(0) == x(1));
     c(0).set_name("c");
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     option::Option option;
     option.preprocess.is_enabled_extract_dependent_exclusive_nor = true;
@@ -176,13 +176,13 @@ TEST_F(TestDependentBinaryVariableExtractor, extract) {
 /*****************************************************************************/
 TEST_F(TestDependentBinaryVariableExtractor, apply) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 2, 0, 1);
+    auto&                     x = model.create_variables("x", 2, 0, 1);
     x(0).set_name("x_0");
     x(1).set_name("x_1");
-    auto &c = model.create_constraint("c", x(0) == x(1));
+    auto& c = model.create_constraint("c", x(0) == x(1));
     c(0).set_name("c");
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     option::Option option;
     option.preprocess.is_enabled_extract_dependent_exclusive_nor = true;
@@ -190,7 +190,7 @@ TEST_F(TestDependentBinaryVariableExtractor, apply) {
     preprocess::DependentBinaryVariableExtractor<int, double> extractor(&model);
     const auto RESULT = extractor.extract(option);
     extractor.apply(RESULT);
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     EXPECT_EQ(model_component::VariableType::Binary, x(0).type());
     EXPECT_EQ(model_component::VariableType::DependentBinary, x(1).type());
@@ -200,7 +200,7 @@ TEST_F(TestDependentBinaryVariableExtractor, apply) {
 /*****************************************************************************/
 TEST_F(TestDependentBinaryVariableExtractor, format_message) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 2, 0, 1);
+    auto&                     x = model.create_variables("x", 2, 0, 1);
     x(0).set_name("x_0");
     x(1).set_name("x_1");
 

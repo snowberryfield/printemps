@@ -288,9 +288,9 @@ class Builder {
 
     /*************************************************************************/
     inline void update_derived_components(
-        const bool a_IS_ENABLED_UPDATE_NAME_MAP = true,
-        const bool a_IS_ENABLED_PARALLEL        = false,
-        const int  a_NUMBER_OF_THREADS          = 1) {
+        const bool                  a_IS_ENABLED_UPDATE_NAME_MAP,
+        [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,
+        [[maybe_unused]] const int  a_NUMBER_OF_THREADS) {
         auto &model = *m_model_ptr;
         for (auto &&proxy : model.constraint_proxies()) {
             const int SIZE = proxy.number_of_elements();
@@ -519,8 +519,9 @@ class Builder {
 
     /*************************************************************************/
     inline void setup_fixed_sensitivities(
-        const bool a_IS_ENABLED_PRINT, const bool a_IS_ENABLED_PARALLEL = false,
-        const int a_NUMBER_OF_THREADS = 1) {
+        const bool                  a_IS_ENABLED_PRINT,     //
+        [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,  //
+        [[maybe_unused]] const int  a_NUMBER_OF_THREADS) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message("Creating the sensitivity matrix...",
                                a_IS_ENABLED_PRINT);
@@ -560,8 +561,8 @@ class Builder {
 
     /*************************************************************************/
     inline void setup_positive_and_negative_coefficient_mutable_variable_ptrs(
-        const bool a_IS_ENABLED_PARALLEL = false,
-        const int  a_NUMBER_OF_THREADS   = 1) {
+        [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,  //
+        [[maybe_unused]] const int  a_NUMBER_OF_THREADS) {
         auto &model = *m_model_ptr;
         for (auto &&proxy : model.expression_proxies()) {
             const int SIZE = proxy.number_of_elements();

@@ -8,7 +8,39 @@
 
 namespace printemps::option {
 /*****************************************************************************/
-struct CDCLOptionConstant {
+struct CDCLOption {
+    bool   is_enabled;
+    int    iteration_max;
+    double time_max;
+    double time_offset;
+    int    log_interval;
+    int    conflict_max;
+    int    seed;
+
+    bool                               is_enabled_restart;
+    cdcl_restart_mode::CDCLRestartMode restart_mode;
+    int                                initial_conflict_limit;
+    double                             restart_exponential_increase_rate;
+    int                                restart_adaptive_window;
+    double restart_adaptive_literal_block_distance_ratio_threshold;
+
+    bool   is_enabled_learned_constraint_reduction;
+    int    learned_constraint_capacity;
+    double learned_constraint_reduction_rate;
+    int    literal_block_distance_protection_threshold;
+
+    double variable_activity_decay_rate;
+    double variable_activity_feedback_rate;
+    bool   is_enabled_phase_saving;
+    bool   is_enabled_clause_minimization;
+
+    double random_variable_selection_rate;
+    double initial_activity_noise_ratio;
+    double initial_phase_perturbation_rate;
+
+    bool is_enabled_evaluate_full_solutions;
+    bool is_enabled_pure_slack_variable_relaxation;
+
     static constexpr bool   DEFAULT_IS_ENABLED    = true;
     static constexpr int    DEFAULT_ITERATION_MAX = 100000000;
     static constexpr double DEFAULT_TIME_MAX      = 10.0;
@@ -43,43 +75,8 @@ struct CDCLOptionConstant {
     static constexpr double DEFAULT_INITIAL_PHASE_PERTURBATION_RATE = 0.0;
 
     static constexpr bool DEFAULT_IS_ENABLED_EVALUATE_FULL_SOLUTIONS = false;
-    static constexpr bool
-        DEFAULT_IS_ENABLED_PURE_SLACK_VARIABLE_RELAXATION = true;
-};
-
-/*****************************************************************************/
-struct CDCLOption {
-    bool   is_enabled;
-    int    iteration_max;
-    double time_max;
-    double time_offset;
-    int    log_interval;
-    int    conflict_max;
-    int    seed;
-
-    bool                               is_enabled_restart;
-    cdcl_restart_mode::CDCLRestartMode restart_mode;
-    int                                initial_conflict_limit;
-    double                             restart_exponential_increase_rate;
-    int                                restart_adaptive_window;
-    double restart_adaptive_literal_block_distance_ratio_threshold;
-
-    bool   is_enabled_learned_constraint_reduction;
-    int    learned_constraint_capacity;
-    double learned_constraint_reduction_rate;
-    int    literal_block_distance_protection_threshold;
-
-    double variable_activity_decay_rate;
-    double variable_activity_feedback_rate;
-    bool   is_enabled_phase_saving;
-    bool   is_enabled_clause_minimization;
-
-    double random_variable_selection_rate;
-    double initial_activity_noise_ratio;
-    double initial_phase_perturbation_rate;
-
-    bool is_enabled_evaluate_full_solutions;
-    bool is_enabled_pure_slack_variable_relaxation;
+    static constexpr bool DEFAULT_IS_ENABLED_PURE_SLACK_VARIABLE_RELAXATION =
+        true;
 
     /*************************************************************************/
     CDCLOption(void) {
@@ -93,57 +90,50 @@ struct CDCLOption {
 
     /*************************************************************************/
     void initialize(void) {
-        this->is_enabled    = CDCLOptionConstant::DEFAULT_IS_ENABLED;
-        this->iteration_max = CDCLOptionConstant::DEFAULT_ITERATION_MAX;
-        this->time_max      = CDCLOptionConstant::DEFAULT_TIME_MAX;
-        this->time_offset   = CDCLOptionConstant::DEFAULT_TIME_OFFSET;
-        this->log_interval  = CDCLOptionConstant::DEFAULT_LOG_INTERVAL;
-        this->conflict_max  = CDCLOptionConstant::DEFAULT_CONFLICT_MAX;
-        this->seed          = CDCLOptionConstant::DEFAULT_SEED;
+        this->is_enabled    = DEFAULT_IS_ENABLED;
+        this->iteration_max = DEFAULT_ITERATION_MAX;
+        this->time_max      = DEFAULT_TIME_MAX;
+        this->time_offset   = DEFAULT_TIME_OFFSET;
+        this->log_interval  = DEFAULT_LOG_INTERVAL;
+        this->conflict_max  = DEFAULT_CONFLICT_MAX;
+        this->seed          = DEFAULT_SEED;
 
-        this->is_enabled_restart =
-            CDCLOptionConstant::DEFAULT_IS_ENABLED_RESTART;
-        this->restart_mode = CDCLOptionConstant::DEFAULT_RESTART_MODE;
-        this->initial_conflict_limit =
-            CDCLOptionConstant::DEFAULT_INITIAL_CONFLICT_LIMIT;
+        this->is_enabled_restart     = DEFAULT_IS_ENABLED_RESTART;
+        this->restart_mode           = DEFAULT_RESTART_MODE;
+        this->initial_conflict_limit = DEFAULT_INITIAL_CONFLICT_LIMIT;
         this->restart_exponential_increase_rate =
-            CDCLOptionConstant::DEFAULT_RESTART_EXPONENTIAL_INCREASE_RATE;
-        this->restart_adaptive_window =
-            CDCLOptionConstant::DEFAULT_RESTART_ADAPTIVE_WINDOW;
+            DEFAULT_RESTART_EXPONENTIAL_INCREASE_RATE;
+        this->restart_adaptive_window = DEFAULT_RESTART_ADAPTIVE_WINDOW;
         this->restart_adaptive_literal_block_distance_ratio_threshold =
-            CDCLOptionConstant::
-                DEFAULT_RESTART_ADAPTIVE_LITERAL_BLOCK_DISTANCE_RATIO_THRESHOLD;
+            DEFAULT_RESTART_ADAPTIVE_LITERAL_BLOCK_DISTANCE_RATIO_THRESHOLD;
 
         this->is_enabled_learned_constraint_reduction =
-            CDCLOptionConstant::DEFAULT_IS_ENABLED_LEARNED_CONSTRAINT_REDUCTION;
-        this->learned_constraint_capacity =
-            CDCLOptionConstant::DEFAULT_LEARNED_CONSTRAINT_CAPACITY;
+            DEFAULT_IS_ENABLED_LEARNED_CONSTRAINT_REDUCTION;
+        this->learned_constraint_capacity = DEFAULT_LEARNED_CONSTRAINT_CAPACITY;
         this->learned_constraint_reduction_rate =
-            CDCLOptionConstant::DEFAULT_LEARNED_CONSTRAINT_REDUCTION_RATE;
-        this->literal_block_distance_protection_threshold = CDCLOptionConstant::
+            DEFAULT_LEARNED_CONSTRAINT_REDUCTION_RATE;
+        this->literal_block_distance_protection_threshold =
             DEFAULT_LITERAL_BLOCK_DISTANCE_PROTECTION_THRESHOLD;
 
         this->variable_activity_decay_rate =
-            CDCLOptionConstant::DEFAULT_VARIABLE_ACTIVITY_DECAY_RATE;
+            DEFAULT_VARIABLE_ACTIVITY_DECAY_RATE;
         this->variable_activity_feedback_rate =
-            CDCLOptionConstant::DEFAULT_VARIABLE_ACTIVITY_FEEDBACK_RATE;
-        this->is_enabled_phase_saving =
-            CDCLOptionConstant::DEFAULT_IS_ENABLED_PHASE_SAVING;
+            DEFAULT_VARIABLE_ACTIVITY_FEEDBACK_RATE;
+        this->is_enabled_phase_saving = DEFAULT_IS_ENABLED_PHASE_SAVING;
         this->is_enabled_clause_minimization =
-            CDCLOptionConstant::DEFAULT_IS_ENABLED_CLAUSE_MINIMIZATION;
+            DEFAULT_IS_ENABLED_CLAUSE_MINIMIZATION;
 
         this->random_variable_selection_rate =
-            CDCLOptionConstant::DEFAULT_RANDOM_VARIABLE_SELECTION_RATE;
+            DEFAULT_RANDOM_VARIABLE_SELECTION_RATE;
         this->initial_activity_noise_ratio =
-            CDCLOptionConstant::DEFAULT_INITIAL_ACTIVITY_NOISE_RATIO;
+            DEFAULT_INITIAL_ACTIVITY_NOISE_RATIO;
         this->initial_phase_perturbation_rate =
-            CDCLOptionConstant::DEFAULT_INITIAL_PHASE_PERTURBATION_RATE;
+            DEFAULT_INITIAL_PHASE_PERTURBATION_RATE;
 
         this->is_enabled_evaluate_full_solutions =
-            CDCLOptionConstant::DEFAULT_IS_ENABLED_EVALUATE_FULL_SOLUTIONS;
+            DEFAULT_IS_ENABLED_EVALUATE_FULL_SOLUTIONS;
         this->is_enabled_pure_slack_variable_relaxation =
-            CDCLOptionConstant::
-                DEFAULT_IS_ENABLED_PURE_SLACK_VARIABLE_RELAXATION;
+            DEFAULT_IS_ENABLED_PURE_SLACK_VARIABLE_RELAXATION;
     }
 
     /*************************************************************************/
@@ -275,9 +265,9 @@ struct CDCLOption {
             utility::to_true_or_false(                         //
                 this->is_enabled_evaluate_full_solutions));
 
-        utility::print(                                             //
+        utility::print(                                               //
             " -- cdcl.is_enabled_pure_slack_variable_relaxation: " +  //
-            utility::to_true_or_false(                              //
+            utility::to_true_or_false(                                //
                 this->is_enabled_pure_slack_variable_relaxation));
     }
 

@@ -8,12 +8,6 @@
 
 namespace printemps::extra::pb_competition {
 /*****************************************************************************/
-struct PBCompetitionSolverArgparserConstant {
-    static constexpr bool DEFAULT_INCLUDE_OPB_LOADING_TIME = false;
-    static constexpr int  DEFAULT_NUMBER_OF_THREADS        = -1;
-};
-
-/*****************************************************************************/
 struct PBCompetitionSolverArgparser {
     std::string pb_file_name;
     std::string initial_solution_file_name;
@@ -29,6 +23,9 @@ struct PBCompetitionSolverArgparser {
     bool is_specified_number_of_threads;
     bool is_specified_seed;
 
+    static constexpr bool DEFAULT_INCLUDE_OPB_LOADING_TIME = false;
+    static constexpr int  DEFAULT_NUMBER_OF_THREADS        = -1;
+
     /*************************************************************************/
     PBCompetitionSolverArgparser(void) {
         this->initialize();
@@ -40,12 +37,10 @@ struct PBCompetitionSolverArgparser {
         this->initial_solution_file_name.clear();
         this->fixed_variable_file_name.clear();
 
-        this->iteration_max =
-            option::GeneralOptionConstant::DEFAULT_ITERATION_MAX;
-        this->time_max = option::GeneralOptionConstant::DEFAULT_TIME_MAX;
-        this->number_of_threads =
-            PBCompetitionSolverArgparserConstant::DEFAULT_NUMBER_OF_THREADS;
-        this->seed = option::GeneralOptionConstant::DEFAULT_SEED;
+        this->iteration_max     = option::GeneralOption::DEFAULT_ITERATION_MAX;
+        this->time_max          = option::GeneralOption::DEFAULT_TIME_MAX;
+        this->number_of_threads = DEFAULT_NUMBER_OF_THREADS;
+        this->seed              = option::GeneralOption::DEFAULT_SEED;
 
         this->is_specified_iteration_max     = false;
         this->is_specified_time_max          = false;
@@ -73,22 +68,22 @@ struct PBCompetitionSolverArgparser {
         std::cout  //
             << "  -k ITERATION_MAX: Specify the allowed maximum number of "
                "outer loop iterations. (default: "
-            << option::GeneralOptionConstant::DEFAULT_ITERATION_MAX
+            << option::GeneralOption::DEFAULT_ITERATION_MAX
             << "; negative value indicates no limit)" << std::endl;
         std::cout  //
             << "  -t TIME_MAX: Specify the allowed maximum computational "
                "time for optimization calculation (specified in seconds). "
                "(default: "
-            << option::GeneralOptionConstant::DEFAULT_TIME_MAX
+            << option::GeneralOption::DEFAULT_TIME_MAX
             << "; negative value indicates no limit)" << std::endl;
         std::cout  //
             << "  -j NUMBER_OF_THREADS: Specify the number of threads for "
                "parallelization. (default: "
-            << PBCompetitionSolverArgparserConstant::DEFAULT_NUMBER_OF_THREADS
-            << ", maximum value avaiable)" << std::endl;
+            << DEFAULT_NUMBER_OF_THREADS << ", maximum value avaiable)"
+            << std::endl;
         std::cout  //
             << "  -r SEED: Specify the random seed. (default: "
-            << option::GeneralOptionConstant::DEFAULT_SEED << ")" << std::endl;
+            << option::GeneralOption::DEFAULT_SEED << ")" << std::endl;
         std::cout  //
             << "  -i INITIAL_SOLUTION_FILE: Specify the file name of an "
                "initial solution."

@@ -8,7 +8,36 @@
 
 namespace printemps::option {
 /*****************************************************************************/
-struct NeighborhoodOptionConstant {
+struct NeighborhoodOption {
+    bool is_enabled_binary_move;
+    bool is_enabled_integer_move;
+    bool is_enabled_exclusive_or_move;
+    bool is_enabled_exclusive_nor_move;
+    bool is_enabled_inverted_integers_move;
+    bool is_enabled_balanced_integers_move;
+    bool is_enabled_constant_sum_integers_move;
+    bool is_enabled_constant_difference_integers_move;
+    bool is_enabled_constant_ratio_integers_move;
+    bool is_enabled_aggregation_move;
+    bool is_enabled_precedence_move;
+    bool is_enabled_variable_bound_move;
+    bool is_enabled_trinomial_exclusive_nor_move;
+    bool is_enabled_soft_selection_move;
+    bool is_enabled_chain_move;
+    bool is_enabled_two_flip_move;
+    bool is_enabled_partial_feasible_enumeration_move;
+    bool is_enabled_user_defined_move;
+
+    int                                         chain_move_capacity;
+    chain_move_reduce_mode::ChainMoveReduceMode chain_move_reduce_mode;
+    double chain_move_overlap_rate_threshold;
+
+    selection_mode::SelectionMode selection_mode;
+    improvability_screening_mode::ImprovabilityScreeningMode
+        improvability_screening_mode;
+
+    bool is_enabled_integer_step_size_adjuster;
+
     static constexpr bool DEFAULT_IS_ENABLED_BINARY_MOVE                = true;
     static constexpr bool DEFAULT_IS_ENABLED_INTEGER_MOVE               = true;
     static constexpr bool DEFAULT_IS_ENABLED_EXCLUSIVE_OR_MOVE          = true;
@@ -44,38 +73,6 @@ struct NeighborhoodOptionConstant {
         DEFAULT_IMPROVABILITY_SCREENING_MODE =
             improvability_screening_mode::Automatic;
     static constexpr bool DEFAULT_IS_ENABLED_INTEGER_STEP_SIZE_ADJUSTER = false;
-};
-
-/*****************************************************************************/
-struct NeighborhoodOption {
-    bool is_enabled_binary_move;
-    bool is_enabled_integer_move;
-    bool is_enabled_exclusive_or_move;
-    bool is_enabled_exclusive_nor_move;
-    bool is_enabled_inverted_integers_move;
-    bool is_enabled_balanced_integers_move;
-    bool is_enabled_constant_sum_integers_move;
-    bool is_enabled_constant_difference_integers_move;
-    bool is_enabled_constant_ratio_integers_move;
-    bool is_enabled_aggregation_move;
-    bool is_enabled_precedence_move;
-    bool is_enabled_variable_bound_move;
-    bool is_enabled_trinomial_exclusive_nor_move;
-    bool is_enabled_soft_selection_move;
-    bool is_enabled_chain_move;
-    bool is_enabled_two_flip_move;
-    bool is_enabled_partial_feasible_enumeration_move;
-    bool is_enabled_user_defined_move;
-
-    int                                         chain_move_capacity;
-    chain_move_reduce_mode::ChainMoveReduceMode chain_move_reduce_mode;
-    double chain_move_overlap_rate_threshold;
-
-    selection_mode::SelectionMode selection_mode;
-    improvability_screening_mode::ImprovabilityScreeningMode
-        improvability_screening_mode;
-
-    bool is_enabled_integer_step_size_adjuster;
 
     /*************************************************************************/
     NeighborhoodOption(void) {
@@ -89,60 +86,45 @@ struct NeighborhoodOption {
 
     /*************************************************************************/
     void initialize(void) {
-        this->is_enabled_binary_move =
-            NeighborhoodOptionConstant::DEFAULT_IS_ENABLED_BINARY_MOVE;
-        this->is_enabled_integer_move =
-            NeighborhoodOptionConstant::DEFAULT_IS_ENABLED_INTEGER_MOVE;
+        this->is_enabled_binary_move  = DEFAULT_IS_ENABLED_BINARY_MOVE;
+        this->is_enabled_integer_move = DEFAULT_IS_ENABLED_INTEGER_MOVE;
         this->is_enabled_exclusive_or_move =
-            NeighborhoodOptionConstant::DEFAULT_IS_ENABLED_EXCLUSIVE_OR_MOVE;
+            DEFAULT_IS_ENABLED_EXCLUSIVE_OR_MOVE;
         this->is_enabled_exclusive_nor_move =
-            NeighborhoodOptionConstant::DEFAULT_IS_ENABLED_EXCLUSIVE_NOR_MOVE;
-        this->is_enabled_inverted_integers_move = NeighborhoodOptionConstant::
+            DEFAULT_IS_ENABLED_EXCLUSIVE_NOR_MOVE;
+        this->is_enabled_inverted_integers_move =
             DEFAULT_IS_ENABLED_INVERTED_INTEGERS_MOVE;
-        this->is_enabled_balanced_integers_move = NeighborhoodOptionConstant::
+        this->is_enabled_balanced_integers_move =
             DEFAULT_IS_ENABLED_BALANCED_INTEGERS_MOVE;
         this->is_enabled_constant_sum_integers_move =
-            NeighborhoodOptionConstant::
-                DEFAULT_IS_ENABLED_CONSTANT_SUM_INTEGERS_MOVE;
+            DEFAULT_IS_ENABLED_CONSTANT_SUM_INTEGERS_MOVE;
         this->is_enabled_constant_difference_integers_move =
-            NeighborhoodOptionConstant::
-                DEFAULT_IS_ENABLED_CONSTANT_DIFFERENCE_INTEGERS_MOVE;
+            DEFAULT_IS_ENABLED_CONSTANT_DIFFERENCE_INTEGERS_MOVE;
         this->is_enabled_constant_ratio_integers_move =
-            NeighborhoodOptionConstant::
-                DEFAULT_IS_ENABLED_CONSTANT_RATIO_INTEGERS_MOVE;
-        this->is_enabled_aggregation_move =
-            NeighborhoodOptionConstant::DEFAULT_IS_ENABLED_AGGREGATION_MOVE;
-        this->is_enabled_precedence_move =
-            NeighborhoodOptionConstant::DEFAULT_IS_ENABLED_PRECEDENCE_MOVE;
+            DEFAULT_IS_ENABLED_CONSTANT_RATIO_INTEGERS_MOVE;
+        this->is_enabled_aggregation_move = DEFAULT_IS_ENABLED_AGGREGATION_MOVE;
+        this->is_enabled_precedence_move  = DEFAULT_IS_ENABLED_PRECEDENCE_MOVE;
         this->is_enabled_variable_bound_move =
-            NeighborhoodOptionConstant::DEFAULT_IS_ENABLED_VARIABLE_BOUND_MOVE;
+            DEFAULT_IS_ENABLED_VARIABLE_BOUND_MOVE;
         this->is_enabled_trinomial_exclusive_nor_move =
-            NeighborhoodOptionConstant::
-                DEFAULT_IS_ENABLED_TRINOMIAL_EXCLUSIVE_NOR_MOVE;
+            DEFAULT_IS_ENABLED_TRINOMIAL_EXCLUSIVE_NOR_MOVE;
         this->is_enabled_soft_selection_move =
-            NeighborhoodOptionConstant::DEFAULT_IS_ENABLED_SOFT_SELECTION_MOVE;
-        this->is_enabled_chain_move =
-            NeighborhoodOptionConstant::DEFAULT_IS_ENABLED_CHAIN_MOVE;
-        this->is_enabled_two_flip_move =
-            NeighborhoodOptionConstant::DEFAULT_IS_ENABLED_TWO_FLIP_MOVE;
+            DEFAULT_IS_ENABLED_SOFT_SELECTION_MOVE;
+        this->is_enabled_chain_move    = DEFAULT_IS_ENABLED_CHAIN_MOVE;
+        this->is_enabled_two_flip_move = DEFAULT_IS_ENABLED_TWO_FLIP_MOVE;
         this->is_enabled_partial_feasible_enumeration_move =
-            NeighborhoodOptionConstant::
-                DEFAULT_IS_ENABLED_PARTIAL_FEASIBLE_ENUMERATION_MOVE;
+            DEFAULT_IS_ENABLED_PARTIAL_FEASIBLE_ENUMERATION_MOVE;
         this->is_enabled_user_defined_move =
-            NeighborhoodOptionConstant::DEFAULT_IS_ENABLED_USER_DEFINED_MOVE;
-        this->chain_move_capacity =
-            NeighborhoodOptionConstant::DEFAULT_CHAIN_MOVE_CAPACITY;
-        this->chain_move_reduce_mode =
-            NeighborhoodOptionConstant::DEFAULT_CHAIN_MOVE_REDUCE_MODE;
-        this->chain_move_overlap_rate_threshold = NeighborhoodOptionConstant::
+            DEFAULT_IS_ENABLED_USER_DEFINED_MOVE;
+        this->chain_move_capacity    = DEFAULT_CHAIN_MOVE_CAPACITY;
+        this->chain_move_reduce_mode = DEFAULT_CHAIN_MOVE_REDUCE_MODE;
+        this->chain_move_overlap_rate_threshold =
             DEFAULT_CHAIN_MOVE_OVERLAP_RATE_THRESHOLD;
-        this->selection_mode =
-            NeighborhoodOptionConstant::DEFAULT_SELECTION_MODE;
+        this->selection_mode = DEFAULT_SELECTION_MODE;
         this->improvability_screening_mode =
-            NeighborhoodOptionConstant::DEFAULT_IMPROVABILITY_SCREENING_MODE;
+            DEFAULT_IMPROVABILITY_SCREENING_MODE;
         this->is_enabled_integer_step_size_adjuster =
-            NeighborhoodOptionConstant::
-                DEFAULT_IS_ENABLED_INTEGER_STEP_SIZE_ADJUSTER;
+            DEFAULT_IS_ENABLED_INTEGER_STEP_SIZE_ADJUSTER;
     }
 
     /*************************************************************************/
@@ -371,101 +353,101 @@ struct NeighborhoodOption {
     /**************************************************************************/
     inline utility::json::JsonObject to_json(void) const {
         utility::json::JsonObject object;
-        object.emplace_back(              //
+        object.emplace_back(           //
             "is_enabled_binary_move",  //
             this->is_enabled_binary_move);
 
-        object.emplace_back(               //
+        object.emplace_back(            //
             "is_enabled_integer_move",  //
             this->is_enabled_integer_move);
 
-        object.emplace_back(                    //
+        object.emplace_back(                 //
             "is_enabled_exclusive_or_move",  //
             this->is_enabled_exclusive_or_move);
 
-        object.emplace_back(                     //
+        object.emplace_back(                  //
             "is_enabled_exclusive_nor_move",  //
             this->is_enabled_exclusive_nor_move);
 
-        object.emplace_back(                         //
+        object.emplace_back(                      //
             "is_enabled_inverted_integers_move",  //
             this->is_enabled_inverted_integers_move);
 
-        object.emplace_back(                         //
+        object.emplace_back(                      //
             "is_enabled_balanced_integers_move",  //
             this->is_enabled_balanced_integers_move);
 
-        object.emplace_back(                             //
+        object.emplace_back(                          //
             "is_enabled_constant_sum_integers_move",  //
             this->is_enabled_constant_sum_integers_move);
 
-        object.emplace_back(                                    //
+        object.emplace_back(                                 //
             "is_enabled_constant_difference_integers_move",  //
             this->is_enabled_constant_difference_integers_move);
 
-        object.emplace_back(                               //
+        object.emplace_back(                            //
             "is_enabled_constant_ratio_integers_move",  //
             this->is_enabled_constant_ratio_integers_move);
 
-        object.emplace_back(                   //
+        object.emplace_back(                //
             "is_enabled_aggregation_move",  //
             this->is_enabled_aggregation_move);
 
-        object.emplace_back(                  //
+        object.emplace_back(               //
             "is_enabled_precedence_move",  //
             this->is_enabled_precedence_move);
 
-        object.emplace_back(                      //
+        object.emplace_back(                   //
             "is_enabled_variable_bound_move",  //
             this->is_enabled_variable_bound_move);
 
-        object.emplace_back(                               //
+        object.emplace_back(                            //
             "is_enabled_trinomial_exclusive_nor_move",  //
             this->is_enabled_trinomial_exclusive_nor_move);
 
-        object.emplace_back(                      //
+        object.emplace_back(                   //
             "is_enabled_soft_selection_move",  //
             this->is_enabled_soft_selection_move);
 
-        object.emplace_back(             //
+        object.emplace_back(          //
             "is_enabled_chain_move",  //
             this->is_enabled_chain_move);
 
-        object.emplace_back(                //
+        object.emplace_back(             //
             "is_enabled_two_flip_move",  //
             this->is_enabled_two_flip_move);
 
-        object.emplace_back(                                    //
+        object.emplace_back(                                 //
             "is_enabled_partial_feasible_enumeration_move",  //
             this->is_enabled_partial_feasible_enumeration_move);
 
-        object.emplace_back(                    //
+        object.emplace_back(                 //
             "is_enabled_user_defined_move",  //
             this->is_enabled_user_defined_move);
 
-        object.emplace_back(           //
+        object.emplace_back(        //
             "chain_move_capacity",  //
             this->chain_move_capacity);
 
-        object.emplace_back(              //
+        object.emplace_back(           //
             "chain_move_reduce_mode",  //
             chain_move_reduce_mode::ChainMoveReduceModeInverseMap.at(
                 this->chain_move_reduce_mode));
 
-        object.emplace_back(                         //
+        object.emplace_back(                      //
             "chain_move_overlap_rate_threshold",  //
             this->chain_move_overlap_rate_threshold);
 
-        object.emplace_back(      //
+        object.emplace_back(   //
             "selection_mode",  //
             selection_mode::SelectionModeInverseMap.at(this->selection_mode));
 
-        object.emplace_back(                    //
+        object.emplace_back(                 //
             "improvability_screening_mode",  //
             improvability_screening_mode::ImprovabilityScreeningModeInverseMap
                 .at(this->improvability_screening_mode));
 
-        object.emplace_back(                             //
+        object.emplace_back(                          //
             "is_enabled_integer_step_size_adjuster",  //
             this->is_enabled_integer_step_size_adjuster);
 

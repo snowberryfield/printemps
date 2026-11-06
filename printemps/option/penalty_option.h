@@ -8,7 +8,24 @@
 
 namespace printemps::option {
 /*****************************************************************************/
-struct PenaltyOptionConstant {
+struct PenaltyOption {
+    double penalty_coefficient_relaxing_rate;
+    double penalty_coefficient_tightening_rate;
+    double penalty_coefficient_pullback_rate;
+    double penalty_coefficient_updating_balance;
+    double initial_penalty_coefficient;
+    double penalty_coefficient_relaxing_rate_min;
+    double penalty_coefficient_relaxing_rate_max;
+    double penalty_coefficient_relaxing_rate_increase_rate;
+    double penalty_coefficient_relaxing_rate_decrease_rate;
+    int    inner_stagnation_threshold;
+    int    outer_stagnation_threshold;
+
+    bool is_enabled_inner_stagnation_breaker;
+    bool is_enabled_outer_stagnation_breaker;
+    bool is_enabled_group_penalty_coefficient;
+    bool is_enabled_shrink_penalty_coefficient;
+
     static constexpr double DEFAULT_PENALTY_COEFFICIENT_RELAXING_RATE    = 0.9;
     static constexpr double DEFAULT_PENALTY_COEFFICIENT_TIGHTENING_RATE  = 1.0;
     static constexpr double DEFAULT_PENALTY_COEFFICIENT_PULLBACK_RATE    = 1E-4;
@@ -31,26 +48,6 @@ struct PenaltyOptionConstant {
     static constexpr bool DEFAULT_IS_ENABLED_OUTER_STAGNATION_BREAKER   = true;
     static constexpr bool DEFAULT_IS_ENABLED_GROUP_PENALTY_COEFFICIENT  = false;
     static constexpr bool DEFAULT_IS_ENABLED_SHRINK_PENALTY_COEFFICIENT = true;
-};
-
-/*****************************************************************************/
-struct PenaltyOption {
-    double penalty_coefficient_relaxing_rate;
-    double penalty_coefficient_tightening_rate;
-    double penalty_coefficient_pullback_rate;
-    double penalty_coefficient_updating_balance;
-    double initial_penalty_coefficient;
-    double penalty_coefficient_relaxing_rate_min;
-    double penalty_coefficient_relaxing_rate_max;
-    double penalty_coefficient_relaxing_rate_increase_rate;
-    double penalty_coefficient_relaxing_rate_decrease_rate;
-    int    inner_stagnation_threshold;
-    int    outer_stagnation_threshold;
-
-    bool is_enabled_inner_stagnation_breaker;
-    bool is_enabled_outer_stagnation_breaker;
-    bool is_enabled_group_penalty_coefficient;
-    bool is_enabled_shrink_penalty_coefficient;
 
     /*************************************************************************/
     PenaltyOption(void) {
@@ -65,59 +62,49 @@ struct PenaltyOption {
     /*************************************************************************/
     void initialize(void) {
         this->penalty_coefficient_relaxing_rate  //
-            = PenaltyOptionConstant::DEFAULT_PENALTY_COEFFICIENT_RELAXING_RATE;
+            = DEFAULT_PENALTY_COEFFICIENT_RELAXING_RATE;
 
         this->penalty_coefficient_tightening_rate  //
-            = PenaltyOptionConstant::
-                DEFAULT_PENALTY_COEFFICIENT_TIGHTENING_RATE;
+            = DEFAULT_PENALTY_COEFFICIENT_TIGHTENING_RATE;
 
         this->penalty_coefficient_pullback_rate  //
-            = PenaltyOptionConstant::DEFAULT_PENALTY_COEFFICIENT_PULLBACK_RATE;
+            = DEFAULT_PENALTY_COEFFICIENT_PULLBACK_RATE;
 
         this->penalty_coefficient_updating_balance  //
-            = PenaltyOptionConstant::
-                DEFAULT_PENALTY_COEFFICIENT_UPDATING_BALANCE;
+            = DEFAULT_PENALTY_COEFFICIENT_UPDATING_BALANCE;
 
         this->initial_penalty_coefficient  //
-            = PenaltyOptionConstant::DEFAULT_INITIAL_PENALTY_COEFFICIENT;
+            = DEFAULT_INITIAL_PENALTY_COEFFICIENT;
 
         this->penalty_coefficient_relaxing_rate_min  //
-            = PenaltyOptionConstant::
-                DEFAULT_PENALTY_COEFFICIENT_RELAXING_RATE_MIN;
+            = DEFAULT_PENALTY_COEFFICIENT_RELAXING_RATE_MIN;
 
         this->penalty_coefficient_relaxing_rate_max  //
-            = PenaltyOptionConstant::
-                DEFAULT_PENALTY_COEFFICIENT_RELAXING_RATE_MAX;
+            = DEFAULT_PENALTY_COEFFICIENT_RELAXING_RATE_MAX;
 
         this->penalty_coefficient_relaxing_rate_increase_rate  //
-            = PenaltyOptionConstant::
-                DEFAULT_PENALTY_COEFFICIENT_RELAXING_RATE_INCREASE_RATE;
+            = DEFAULT_PENALTY_COEFFICIENT_RELAXING_RATE_INCREASE_RATE;
 
         this->penalty_coefficient_relaxing_rate_decrease_rate  //
-            = PenaltyOptionConstant::
-                DEFAULT_PENALTY_COEFFICIENT_RELAXING_RATE_DECREASE_RATE;
+            = DEFAULT_PENALTY_COEFFICIENT_RELAXING_RATE_DECREASE_RATE;
 
         this->inner_stagnation_threshold  //
-            = PenaltyOptionConstant::DEFAULT_INNER_STAGNATION_THRESHOLD;
+            = DEFAULT_INNER_STAGNATION_THRESHOLD;
 
         this->outer_stagnation_threshold  //
-            = PenaltyOptionConstant::DEFAULT_OUTER_STAGNATION_THRESHOLD;
+            = DEFAULT_OUTER_STAGNATION_THRESHOLD;
 
         this->is_enabled_inner_stagnation_breaker  //
-            = PenaltyOptionConstant::
-                DEFAULT_IS_ENABLED_INNER_STAGNATION_BREAKER;
+            = DEFAULT_IS_ENABLED_INNER_STAGNATION_BREAKER;
 
         this->is_enabled_outer_stagnation_breaker  //
-            = PenaltyOptionConstant::
-                DEFAULT_IS_ENABLED_OUTER_STAGNATION_BREAKER;
+            = DEFAULT_IS_ENABLED_OUTER_STAGNATION_BREAKER;
 
         this->is_enabled_group_penalty_coefficient  //
-            = PenaltyOptionConstant::
-                DEFAULT_IS_ENABLED_GROUP_PENALTY_COEFFICIENT;
+            = DEFAULT_IS_ENABLED_GROUP_PENALTY_COEFFICIENT;
 
         this->is_enabled_shrink_penalty_coefficient  //
-            = PenaltyOptionConstant::
-                DEFAULT_IS_ENABLED_SHRINK_PENALTY_COEFFICIENT;
+            = DEFAULT_IS_ENABLED_SHRINK_PENALTY_COEFFICIENT;
     }
 
     /*************************************************************************/
@@ -266,63 +253,63 @@ struct PenaltyOption {
     /**************************************************************************/
     inline utility::json::JsonObject to_json(void) const {
         utility::json::JsonObject object;
-        object.emplace_back(                         //
+        object.emplace_back(                      //
             "penalty_coefficient_relaxing_rate",  //
             this->penalty_coefficient_relaxing_rate);
 
-        object.emplace_back(                           //
+        object.emplace_back(                        //
             "penalty_coefficient_tightening_rate",  //
             this->penalty_coefficient_tightening_rate);
 
-        object.emplace_back(                         //
+        object.emplace_back(                      //
             "penalty_coefficient_pullback_rate",  //
             this->penalty_coefficient_pullback_rate);
 
-        object.emplace_back(                            //
+        object.emplace_back(                         //
             "penalty_coefficient_updating_balance",  //
             this->penalty_coefficient_updating_balance);
 
-        object.emplace_back(                   //
+        object.emplace_back(                //
             "initial_penalty_coefficient",  //
             this->initial_penalty_coefficient);
 
-        object.emplace_back(                             //
+        object.emplace_back(                          //
             "penalty_coefficient_relaxing_rate_min",  //
             this->penalty_coefficient_relaxing_rate_min);
 
-        object.emplace_back(                             //
+        object.emplace_back(                          //
             "penalty_coefficient_relaxing_rate_max",  //
             this->penalty_coefficient_relaxing_rate_max);
 
-        object.emplace_back(                                       //
+        object.emplace_back(                                    //
             "penalty_coefficient_relaxing_rate_increase_rate",  //
             this->penalty_coefficient_relaxing_rate_increase_rate);
 
-        object.emplace_back(                                       //
+        object.emplace_back(                                    //
             "penalty_coefficient_relaxing_rate_decrease_rate",  //
             this->penalty_coefficient_relaxing_rate_decrease_rate);
 
-        object.emplace_back(                  //
+        object.emplace_back(               //
             "inner_stagnation_threshold",  //
             this->inner_stagnation_threshold);
 
-        object.emplace_back(                  //
+        object.emplace_back(               //
             "outer_stagnation_threshold",  //
             this->outer_stagnation_threshold);
 
-        object.emplace_back(                           //
+        object.emplace_back(                        //
             "is_enabled_inner_stagnation_breaker",  //
             this->is_enabled_inner_stagnation_breaker);
 
-        object.emplace_back(                           //
+        object.emplace_back(                        //
             "is_enabled_outer_stagnation_breaker",  //
             this->is_enabled_outer_stagnation_breaker);
 
-        object.emplace_back(                            //
+        object.emplace_back(                         //
             "is_enabled_group_penalty_coefficient",  //
             this->is_enabled_group_penalty_coefficient);
 
-        object.emplace_back(                             //
+        object.emplace_back(                          //
             "is_enabled_shrink_penalty_coefficient",  //
             this->is_enabled_shrink_penalty_coefficient);
 

@@ -45,7 +45,7 @@ TEST_F(TestNamedSolution, initialize) {
     g(0) = x(0) + x(1) <= 1;
     g(1) = x(0) - x(1) == 1;
     model.minimize(x(0) + x(1));
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
     x(0) = 1;
     x(1) = 1;
 
@@ -174,7 +174,7 @@ TEST_F(TestNamedSolution, write_solution) {
     auto&                     x = model.create_variables("x", 2, 0, 1);
     model.minimize(x(0) + x(1));
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
     x(0) = 1;
     x(1) = 0;
     model.updater().update();

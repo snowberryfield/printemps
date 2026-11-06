@@ -22,9 +22,8 @@ class TestRedundantSetVariableRemover : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestRedundantSetVariableRemover, LABEL) {
-    EXPECT_EQ(
-        "Redundant Set Variable Remover",
-        (preprocess::RedundantSetVariableRemover<int, double>::LABEL));
+    EXPECT_EQ("Redundant Set Variable Remover",
+              (preprocess::RedundantSetVariableRemover<int, double>::LABEL));
 }
 
 /*****************************************************************************/
@@ -72,7 +71,7 @@ TEST_F(TestRedundantSetVariableRemover, run) {
                    + x(3) - x(4) - 2 * x(5)  //
                    + x(6) + x(7) + 2 * x(8));
 
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     preprocess::RedundantSetVariableRemover<int, double> remover(&model);
     remover.run(false);

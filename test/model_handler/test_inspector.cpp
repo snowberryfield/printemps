@@ -34,7 +34,7 @@ TEST_F(TestInspector, setup) {
     model_handler::Inspector<int, double> inspector;
 
     inspector.setup(&model);
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
     EXPECT_TRUE(inspector.compute_is_all_binary_variables());
     EXPECT_TRUE(inspector.compute_is_all_integer_coefficients());
     EXPECT_TRUE(inspector.compute_is_monotone());
@@ -111,7 +111,7 @@ TEST_F(TestInspector, compute_is_monotone) {
     /// No variables / No constraints
     {
         model::Model<int, double> model;
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
         EXPECT_TRUE(model.inspector().compute_is_monotone());
     }
 
@@ -125,7 +125,7 @@ TEST_F(TestInspector, compute_is_monotone) {
         model.create_constraint("g1", 2 * x0 + 3 * x1 >= 1);
         model.create_constraint("g2", x1 + 4 * x2 >= 2);
 
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
         EXPECT_TRUE(model.inspector().compute_is_monotone());
     }
 
@@ -138,7 +138,7 @@ TEST_F(TestInspector, compute_is_monotone) {
         model.create_constraint("g1", x0 - 2 * x1 >= 0);
         model.create_constraint("g2", -3 * x0 + x1 <= 0);
 
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
         EXPECT_TRUE(model.inspector().compute_is_monotone());
     }
 
@@ -150,7 +150,7 @@ TEST_F(TestInspector, compute_is_monotone) {
         model.create_constraint("g1", y >= 1);
         model.create_constraint("g2", 3 * y >= 10);
 
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
         EXPECT_TRUE(model.inspector().compute_is_monotone());
     }
 
@@ -162,7 +162,7 @@ TEST_F(TestInspector, compute_is_monotone) {
         model.create_constraint("g1", x0 >= 1);
         model.create_constraint("g2", x0 <= 0);
 
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
         EXPECT_FALSE(model.inspector().compute_is_monotone());
     }
 
@@ -174,7 +174,7 @@ TEST_F(TestInspector, compute_is_monotone) {
 
         model.create_constraint("g1", x0 + x1 == 1);
 
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
         EXPECT_FALSE(model.inspector().compute_is_monotone());
     }
 
@@ -187,7 +187,7 @@ TEST_F(TestInspector, compute_is_monotone) {
         auto& g2 = model.create_constraint("g2", x0 <= 0);
         g2.disable();
 
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
         EXPECT_TRUE(model.inspector().compute_is_monotone());
     }
 }

@@ -27,7 +27,7 @@ TEST_F(TestExclusiveORMoveGenerator, setup) {
     auto& c = model.create_constraint("c", x[0] + x[1] == 1);
 
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     auto& exclusive_or_ptrs =
         model.reference().constraint_type.exclusive_or_ptrs;

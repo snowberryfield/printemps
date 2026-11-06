@@ -8,7 +8,33 @@
 
 namespace printemps::option {
 /*****************************************************************************/
-struct TabuSearchOptionConstant {
+struct TabuSearchOption {
+    int                 iteration_max;
+    double              time_max;
+    double              time_offset;
+    int                 log_interval;
+    int                 initial_tabu_tenure;
+    double              tabu_tenure_randomize_rate;
+    double              initial_modification_fixed_rate;
+    double              initial_modification_randomize_rate;
+    tabu_mode::TabuMode tabu_mode;
+    double              move_preserve_rate;
+    double              frequency_penalty_coefficient;
+    double              lagrangian_penalty_coefficient;
+    double              pruning_rate_threshold;
+    bool                is_enabled_shuffle;
+    bool                is_enabled_move_curtail;
+    bool                is_enabled_automatic_tabu_tenure_adjustment;
+    bool                is_enabled_automatic_iteration_adjustment;
+    bool                is_enabled_initial_modification;
+    int                 intensity_increase_count_threshold;
+    int                 intensity_decrease_count_threshold;
+    double              iteration_increase_rate;
+    double              iteration_decrease_rate;
+    bool                ignore_tabu_if_global_incumbent;
+    int                 number_of_initial_modification;
+    int                 seed;
+
     static constexpr int    DEFAULT_ITERATION_MAX                       = 200;
     static constexpr double DEFAULT_TIME_MAX                            = 120.0;
     static constexpr double DEFAULT_TIME_OFFSET                         = 0.0;
@@ -37,35 +63,6 @@ struct TabuSearchOptionConstant {
     static constexpr double DEFAULT_IGNORE_TABU_IF_GLOBAL_INCUMBENT    = true;
     static constexpr bool   DEFAULT_NUMBER_OF_INITIAL_MODIFICATION     = 0;
     static constexpr int    DEFAULT_SEED                               = 1;
-};
-
-/*****************************************************************************/
-struct TabuSearchOption {
-    int                 iteration_max;
-    double              time_max;
-    double              time_offset;
-    int                 log_interval;
-    int                 initial_tabu_tenure;
-    double              tabu_tenure_randomize_rate;
-    double              initial_modification_fixed_rate;
-    double              initial_modification_randomize_rate;
-    tabu_mode::TabuMode tabu_mode;
-    double              move_preserve_rate;
-    double              frequency_penalty_coefficient;
-    double              lagrangian_penalty_coefficient;
-    double              pruning_rate_threshold;
-    bool                is_enabled_shuffle;
-    bool                is_enabled_move_curtail;
-    bool                is_enabled_automatic_tabu_tenure_adjustment;
-    bool                is_enabled_automatic_iteration_adjustment;
-    bool                is_enabled_initial_modification;
-    int                 intensity_increase_count_threshold;
-    int                 intensity_decrease_count_threshold;
-    double              iteration_increase_rate;
-    double              iteration_decrease_rate;
-    bool                ignore_tabu_if_global_incumbent;
-    int                 number_of_initial_modification;
-    int                 seed;
 
     /*************************************************************************/
     TabuSearchOption(void) {
@@ -79,52 +76,42 @@ struct TabuSearchOption {
 
     /*************************************************************************/
     void initialize(void) {
-        this->iteration_max = TabuSearchOptionConstant::DEFAULT_ITERATION_MAX;
-        this->time_max      = TabuSearchOptionConstant::DEFAULT_TIME_MAX;
-        this->time_offset   = TabuSearchOptionConstant::DEFAULT_TIME_OFFSET;
-        this->log_interval  = TabuSearchOptionConstant::DEFAULT_LOG_INTERVAL;
-        this->initial_tabu_tenure =
-            TabuSearchOptionConstant::DEFAULT_INITIAL_TABU_TENURE;
-        this->tabu_tenure_randomize_rate =
-            TabuSearchOptionConstant::DEFAULT_TABU_TENURE_RANDOMIZE_RATE;
+        this->iteration_max              = DEFAULT_ITERATION_MAX;
+        this->time_max                   = DEFAULT_TIME_MAX;
+        this->time_offset                = DEFAULT_TIME_OFFSET;
+        this->log_interval               = DEFAULT_LOG_INTERVAL;
+        this->initial_tabu_tenure        = DEFAULT_INITIAL_TABU_TENURE;
+        this->tabu_tenure_randomize_rate = DEFAULT_TABU_TENURE_RANDOMIZE_RATE;
         this->initial_modification_fixed_rate =
-            TabuSearchOptionConstant::DEFAULT_INITIAL_MODIFICATION_FIXED_RATE;
-        this->initial_modification_randomize_rate = TabuSearchOptionConstant::
+            DEFAULT_INITIAL_MODIFICATION_FIXED_RATE;
+        this->initial_modification_randomize_rate =
             DEFAULT_INITIAL_MODIFICATION_RANDOMIZE_RATE;
-        this->tabu_mode = TabuSearchOptionConstant::DEFAULT_TABU_MODE;
-        this->move_preserve_rate =
-            TabuSearchOptionConstant::DEFAULT_MOVE_PRESERVE_RATE;
+        this->tabu_mode          = DEFAULT_TABU_MODE;
+        this->move_preserve_rate = DEFAULT_MOVE_PRESERVE_RATE;
         this->frequency_penalty_coefficient =
-            TabuSearchOptionConstant::DEFAULT_FREQUENCY_PENALTY_COEFFICIENT;
+            DEFAULT_FREQUENCY_PENALTY_COEFFICIENT;
         this->lagrangian_penalty_coefficient =
-            TabuSearchOptionConstant::DEFAULT_LAGRANGIAN_PENALTY_COEFFICIENT;
-        this->pruning_rate_threshold =
-            TabuSearchOptionConstant::DEFAULT_PRUNING_RATE_THRESHOLD;
-        this->is_enabled_shuffle =
-            TabuSearchOptionConstant::DEFAULT_IS_ENABLED_SHUFFLE;
-        this->is_enabled_move_curtail =
-            TabuSearchOptionConstant::DEFAULT_IS_ENABLED_MOVE_CURTAIL;
+            DEFAULT_LAGRANGIAN_PENALTY_COEFFICIENT;
+        this->pruning_rate_threshold  = DEFAULT_PRUNING_RATE_THRESHOLD;
+        this->is_enabled_shuffle      = DEFAULT_IS_ENABLED_SHUFFLE;
+        this->is_enabled_move_curtail = DEFAULT_IS_ENABLED_MOVE_CURTAIL;
         this->is_enabled_automatic_tabu_tenure_adjustment =
-            TabuSearchOptionConstant::
-                DEFAULT_IS_ENABLED_AUTOMATIC_TABU_TENURE_ADJUSTMENT;
+            DEFAULT_IS_ENABLED_AUTOMATIC_TABU_TENURE_ADJUSTMENT;
         this->is_enabled_automatic_iteration_adjustment =
-            TabuSearchOptionConstant::
-                DEFAULT_IS_ENABLED_AUTOMATIC_ITERATION_ADJUSTMENT;
+            DEFAULT_IS_ENABLED_AUTOMATIC_ITERATION_ADJUSTMENT;
         this->is_enabled_initial_modification =
-            TabuSearchOptionConstant::DEFAULT_IS_ENABLED_INITIAL_MODIFICATION;
-        this->intensity_increase_count_threshold = TabuSearchOptionConstant::
+            DEFAULT_IS_ENABLED_INITIAL_MODIFICATION;
+        this->intensity_increase_count_threshold =
             DEFAULT_INTENSITY_INCREASE_COUNT_THRESHOLD;
-        this->intensity_decrease_count_threshold = TabuSearchOptionConstant::
+        this->intensity_decrease_count_threshold =
             DEFAULT_INTENSITY_DECREASE_COUNT_THRESHOLD;
-        this->iteration_increase_rate =
-            TabuSearchOptionConstant::DEFAULT_ITERATION_INCREASE_RATE;
-        this->iteration_decrease_rate =
-            TabuSearchOptionConstant::DEFAULT_ITERATION_DECREASE_RATE;
+        this->iteration_increase_rate = DEFAULT_ITERATION_INCREASE_RATE;
+        this->iteration_decrease_rate = DEFAULT_ITERATION_DECREASE_RATE;
         this->ignore_tabu_if_global_incumbent =
-            TabuSearchOptionConstant::DEFAULT_IGNORE_TABU_IF_GLOBAL_INCUMBENT;
+            DEFAULT_IGNORE_TABU_IF_GLOBAL_INCUMBENT;
         this->number_of_initial_modification =
-            TabuSearchOptionConstant::DEFAULT_NUMBER_OF_INITIAL_MODIFICATION;
-        this->seed = TabuSearchOptionConstant::DEFAULT_SEED;
+            DEFAULT_NUMBER_OF_INITIAL_MODIFICATION;
+        this->seed = DEFAULT_SEED;
     }
 
     /*************************************************************************/
@@ -362,27 +349,27 @@ struct TabuSearchOption {
     /**************************************************************************/
     inline utility::json::JsonObject to_json(void) const {
         utility::json::JsonObject object;
-        object.emplace_back(     //
+        object.emplace_back(  //
             "iteration_max",  //
             this->iteration_max);
 
         object.emplace_back(  //
-            "time_max",    //
+            "time_max",       //
             this->time_max);
 
-        object.emplace_back(   //
-            "time_offset",  //
+        object.emplace_back(  //
+            "time_offset",    //
             this->time_offset);
 
-        object.emplace_back(    //
-            "log_interval",  //
+        object.emplace_back(  //
+            "log_interval",   //
             this->log_interval);
 
-        object.emplace_back(           //
+        object.emplace_back(        //
             "initial_tabu_tenure",  //
             this->initial_tabu_tenure);
 
-        object.emplace_back(                  //
+        object.emplace_back(               //
             "tabu_tenure_randomize_rate",  //
             this->tabu_tenure_randomize_rate);
 
@@ -395,71 +382,71 @@ struct TabuSearchOption {
             this->initial_modification_randomize_rate);
 
         object.emplace_back(  //
-            "tabu_mode",   //
+            "tabu_mode",      //
             tabu_mode::TabuModeInverseMap.at(this->tabu_mode));
 
-        object.emplace_back(          //
+        object.emplace_back(       //
             "move_preserve_rate",  //
             this->move_preserve_rate);
 
-        object.emplace_back(                     //
+        object.emplace_back(                  //
             "frequency_penalty_coefficient",  //
             this->frequency_penalty_coefficient);
 
-        object.emplace_back(                      //
+        object.emplace_back(                   //
             "lagrangian_penalty_coefficient",  //
             this->lagrangian_penalty_coefficient);
 
-        object.emplace_back(              //
+        object.emplace_back(           //
             "pruning_rate_threshold",  //
             this->pruning_rate_threshold);
 
-        object.emplace_back(          //
+        object.emplace_back(       //
             "is_enabled_shuffle",  //
             this->is_enabled_shuffle);
 
-        object.emplace_back(               //
+        object.emplace_back(            //
             "is_enabled_move_curtail",  //
             this->is_enabled_move_curtail);
 
-        object.emplace_back(                                   //
+        object.emplace_back(                                //
             "is_enabled_automatic_tabu_tenure_adjustment",  //
             this->is_enabled_automatic_tabu_tenure_adjustment);
 
-        object.emplace_back(                                 //
+        object.emplace_back(                              //
             "is_enabled_automatic_iteration_adjustment",  //
             this->is_enabled_automatic_iteration_adjustment);
 
-        object.emplace_back(                       //
+        object.emplace_back(                    //
             "is_enabled_initial_modification",  //
             this->is_enabled_initial_modification);
 
-        object.emplace_back(                          //
+        object.emplace_back(                       //
             "intensity_increase_count_threshold",  //
             this->intensity_increase_count_threshold);
 
-        object.emplace_back(                          //
+        object.emplace_back(                       //
             "intensity_decrease_count_threshold",  //
             this->intensity_decrease_count_threshold);
 
-        object.emplace_back(               //
+        object.emplace_back(            //
             "iteration_increase_rate",  //
             this->iteration_increase_rate);
 
-        object.emplace_back(               //
+        object.emplace_back(            //
             "iteration_decrease_rate",  //
             this->iteration_decrease_rate);
 
-        object.emplace_back(                       //
+        object.emplace_back(                    //
             "ignore_tabu_if_global_incumbent",  //
             this->ignore_tabu_if_global_incumbent);
 
-        object.emplace_back(                      //
+        object.emplace_back(                   //
             "number_of_initial_modification",  //
             this->number_of_initial_modification);
 
         object.emplace_back(  //
-            "seed",        //
+            "seed",           //
             this->seed);
 
         return object;

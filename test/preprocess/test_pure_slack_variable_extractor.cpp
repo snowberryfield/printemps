@@ -47,11 +47,11 @@ TEST_F(TestPureSlackVariableExtractor, pure_slack_variable_struct) {
 /*****************************************************************************/
 TEST_F(TestPureSlackVariableExtractor, classify_and_extract) {
     model::Model<int, double> model;
-    auto&                     x      = model.create_variables("x", 2, 0, 1);
-    auto&                     s_up   = model.create_variable("s_up", 0, 1000000000);
-    auto&                     s_low  = model.create_variable("s_low", -100, 0);
-    auto&                     s_both = model.create_variable("s_both", 0, 10);
-    auto&                     s_eq   = model.create_variable("s_eq", 0, 10);
+    auto&                     x = model.create_variables("x", 2, 0, 1);
+    auto& s_up                  = model.create_variable("s_up", 0, 1000000000);
+    auto& s_low                 = model.create_variable("s_low", -100, 0);
+    auto& s_both                = model.create_variable("s_both", 0, 10);
+    auto& s_eq                  = model.create_variable("s_eq", 0, 10);
 
     // s_up only relaxes upward (coeff -1 in Less)
     model.create_constraint("c1", x(0) + x(1) - s_up <= 0);
@@ -108,7 +108,8 @@ TEST_F(TestPureSlackVariableExtractor, tighten) {
 
         ASSERT_EQ(model.pure_slack_variables().size(), 2u);
 
-        // Suppose x = 1; C2 forces s2 >= 1, so C1 is already satisfied with s1 = 0.
+        // Suppose x = 1; C2 forces s2 >= 1, so C1 is already satisfied with s1
+        // = 0.
         x(0)  = 1;
         s1(0) = 0;
         s2(0) = 0;
@@ -146,14 +147,14 @@ TEST_F(TestPureSlackVariableExtractor, tighten) {
 /*****************************************************************************/
 TEST_F(TestPureSlackVariableExtractor, extract) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variable("x", 0, 1);
-    auto                     &s = model.create_variable("s", 0, 100);
+    auto&                     x = model.create_variable("x", 0, 1);
+    auto&                     s = model.create_variable("s", 0, 100);
     x(0).set_name("x");
     s(0).set_name("s");
 
     model.create_constraint("c", x(0) - s(0) <= 0);
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     preprocess::PureSlackVariableExtractor<int, double> extractor(&model);
     const auto ACTIONS = extractor.extract();
@@ -171,14 +172,14 @@ TEST_F(TestPureSlackVariableExtractor, extract) {
 /*****************************************************************************/
 TEST_F(TestPureSlackVariableExtractor, apply) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variable("x", 0, 1);
-    auto                     &s = model.create_variable("s", 0, 100);
+    auto&                     x = model.create_variable("x", 0, 1);
+    auto&                     s = model.create_variable("s", 0, 100);
     x(0).set_name("x");
     s(0).set_name("s");
 
     model.create_constraint("c", x(0) - s(0) <= 0);
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     preprocess::PureSlackVariableExtractor<int, double> extractor(&model);
     const auto ACTIONS = extractor.extract();
@@ -194,7 +195,7 @@ TEST_F(TestPureSlackVariableExtractor, apply) {
 /*****************************************************************************/
 TEST_F(TestPureSlackVariableExtractor, format_message) {
     model::Model<int, double> model;
-    auto                     &s = model.create_variable("s", 0, 10);
+    auto&                     s = model.create_variable("s", 0, 10);
     s(0).set_name("s");
 
     model_component::PureSlackVariable<int, double> action(
@@ -212,14 +213,14 @@ TEST_F(TestPureSlackVariableExtractor, format_message) {
 /*****************************************************************************/
 TEST_F(TestPureSlackVariableExtractor, run) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variable("x", 0, 1);
-    auto                     &s = model.create_variable("s", 0, 100);
+    auto&                     x = model.create_variable("x", 0, 1);
+    auto&                     s = model.create_variable("s", 0, 100);
     x(0).set_name("x");
     s(0).set_name("s");
 
     model.create_constraint("c", x(0) - s(0) <= 0);
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     preprocess::PureSlackVariableExtractor<int, double> extractor(&model);
     const auto RESULT = extractor.run(false);

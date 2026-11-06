@@ -37,10 +37,10 @@ TEST_F(TestModelJSONHandler, create_json_object) {
     model.minimize(x.sum() + 2 * y);
 
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
     preprocess::SelectionExtractor<int, double> selection_extractor(&model);
     selection_extractor.run(option::selection_mode::Defined, false, false, 1);
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     auto json_object = model.json_handler().create_json_object();
     EXPECT_EQ("untitled", json_object.get<std::string>("name"));

@@ -8,18 +8,6 @@
 
 namespace printemps::standalone {
 /*****************************************************************************/
-struct ArgparserConstant {
-    static constexpr int  DEFAULT_MINIMUM_COMMON_ELEMENT           = 5;
-    static constexpr bool DEFAULT_ACCEPT_CONTINUOUS_VARIABLES      = false;
-    static constexpr bool DEFAULT_EXTRACT_FLIPPABLE_VARIABLE_PAIRS = false;
-    static constexpr bool DEFAULT_INCLUDE_INSTANCE_LOADING_TIME    = false;
-    static constexpr bool DEFAULT_EXPORT_JSON_INSTANCE             = false;
-    static constexpr bool DEFAULT_IS_MINIMIZATION_EXPLICIT         = false;
-    static constexpr bool DEFAULT_IS_MAXIMIZATION_EXPLICIT         = false;
-    static constexpr int  DEFAULT_NUMBER_OF_THREADS                = -1;
-};
-
-/*****************************************************************************/
 struct Argparser {
     std::string instance_file_name;
     std::string option_file_name;
@@ -49,6 +37,15 @@ struct Argparser {
     bool is_specified_number_of_threads;
     bool is_specified_seed;
 
+    static constexpr int  DEFAULT_MINIMUM_COMMON_ELEMENT           = 5;
+    static constexpr bool DEFAULT_ACCEPT_CONTINUOUS_VARIABLES      = false;
+    static constexpr bool DEFAULT_EXTRACT_FLIPPABLE_VARIABLE_PAIRS = false;
+    static constexpr bool DEFAULT_INCLUDE_INSTANCE_LOADING_TIME    = false;
+    static constexpr bool DEFAULT_EXPORT_JSON_INSTANCE             = false;
+    static constexpr bool DEFAULT_IS_MINIMIZATION_EXPLICIT         = false;
+    static constexpr bool DEFAULT_IS_MAXIMIZATION_EXPLICIT         = false;
+    static constexpr int  DEFAULT_NUMBER_OF_THREADS                = -1;
+
     /*************************************************************************/
     Argparser(void) {
         this->initialize();
@@ -63,27 +60,21 @@ struct Argparser {
         this->fixed_variable_file_name.clear();
         this->selection_constraint_file_name.clear();
         this->flippable_variable_pair_file_name.clear();
-        this->minimum_common_element =
-            ArgparserConstant::DEFAULT_MINIMUM_COMMON_ELEMENT;
-        this->accept_continuous_variables =
-            ArgparserConstant::DEFAULT_ACCEPT_CONTINUOUS_VARIABLES;
+        this->minimum_common_element      = DEFAULT_MINIMUM_COMMON_ELEMENT;
+        this->accept_continuous_variables = DEFAULT_ACCEPT_CONTINUOUS_VARIABLES;
         this->extract_flippable_variable_pairs =
-            ArgparserConstant::DEFAULT_EXTRACT_FLIPPABLE_VARIABLE_PAIRS;
+            DEFAULT_EXTRACT_FLIPPABLE_VARIABLE_PAIRS;
         this->include_instance_loading_time =
-            ArgparserConstant::DEFAULT_INCLUDE_INSTANCE_LOADING_TIME;
-        this->export_json_instance =
-            ArgparserConstant::DEFAULT_EXPORT_JSON_INSTANCE;
-        this->is_minimization_explicit =
-            ArgparserConstant::DEFAULT_IS_MINIMIZATION_EXPLICIT;
-        this->is_maximization_explicit =
-            ArgparserConstant::DEFAULT_IS_MAXIMIZATION_EXPLICIT;
+            DEFAULT_INCLUDE_INSTANCE_LOADING_TIME;
+        this->export_json_instance     = DEFAULT_EXPORT_JSON_INSTANCE;
+        this->is_minimization_explicit = DEFAULT_IS_MINIMIZATION_EXPLICIT;
+        this->is_maximization_explicit = DEFAULT_IS_MAXIMIZATION_EXPLICIT;
 
-        this->iteration_max =
-            option::GeneralOptionConstant::DEFAULT_ITERATION_MAX;
-        this->time_max = option::GeneralOptionConstant::DEFAULT_TIME_MAX;
-        this->verbose  = option::OutputOptionConstant::DEFAULT_VERBOSE;
-        this->number_of_threads = ArgparserConstant::DEFAULT_NUMBER_OF_THREADS;
-        this->seed              = option::GeneralOptionConstant::DEFAULT_SEED;
+        this->iteration_max     = option::GeneralOption::DEFAULT_ITERATION_MAX;
+        this->time_max          = option::GeneralOption::DEFAULT_TIME_MAX;
+        this->verbose           = option::OutputOption::DEFAULT_VERBOSE;
+        this->number_of_threads = DEFAULT_NUMBER_OF_THREADS;
+        this->seed              = option::GeneralOption::DEFAULT_SEED;
 
         this->is_specified_iteration_max     = false;
         this->is_specified_time_max          = false;
@@ -147,12 +138,11 @@ struct Argparser {
             << "  -c MINIMUM_COMMON_ELEMENT: Specify the number of minimum "
                "common element between two constraints, which is used as the "
                "threshold for extracting flippable variable pairs. (default: "
-            << ArgparserConstant::DEFAULT_MINIMUM_COMMON_ELEMENT << ")"
-            << std::endl;
+            << DEFAULT_MINIMUM_COMMON_ELEMENT << ")" << std::endl;
         std::cout  //
             << "  -k ITERATION_MAX: Specify the allowed maximum number of "
                "outer loop iterations. (default: "
-            << option::GeneralOptionConstant::DEFAULT_ITERATION_MAX
+            << option::GeneralOption::DEFAULT_ITERATION_MAX
             << "; negative value indicates no limit; if only -t is specified "
                "without -p, this is set to no limit)"
             << std::endl;
@@ -160,7 +150,7 @@ struct Argparser {
             << "  -t TIME_MAX: Specify the allowed maximum computational "
                "time for optimization calculation (specified in seconds). "
                "(default: "
-            << option::GeneralOptionConstant::DEFAULT_TIME_MAX
+            << option::GeneralOption::DEFAULT_TIME_MAX
             << "; negative value indicates no limit; if only -k is specified "
                "without -p, this is set to no limit)"
             << std::endl;
@@ -168,16 +158,16 @@ struct Argparser {
             << "  -v VERBOSE: Specify the log level of standard output (Off, "
                "Warning, Outer, Inner, or Full). (default: "
             << option::verbose::VerboseInverseMap.at(
-                   option::OutputOptionConstant::DEFAULT_VERBOSE)
+                   option::OutputOption::DEFAULT_VERBOSE)
             << ")" << std::endl;
         std::cout  //
             << "  -j NUMBER_OF_THREADS: Specify the number of threads for "
                "parallelization. (default: "
-            << ArgparserConstant::DEFAULT_NUMBER_OF_THREADS
-            << ", maximum value avaiable)" << std::endl;
+            << DEFAULT_NUMBER_OF_THREADS << ", maximum value avaiable)"
+            << std::endl;
         std::cout  //
             << "  -r SEED: Specify the random seed. (default: "
-            << option::GeneralOptionConstant::DEFAULT_SEED << ")" << std::endl;
+            << option::GeneralOption::DEFAULT_SEED << ")" << std::endl;
         std::cout  //
             << "  --accept-continuous: Accept continuous variables as integer "
                "variables."

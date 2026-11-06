@@ -8,7 +8,28 @@
 
 namespace printemps::option {
 /*****************************************************************************/
-struct PreprocessOptionConstant {
+struct PreprocessOption {
+    bool is_enabled_presolve;
+    bool is_enabled_remove_duplicated_constraints;
+    bool is_enabled_remove_implicit_fixed_variables;
+    bool is_enabled_remove_redundant_set_variables;
+    bool is_enabled_remove_redundant_set_constraints;
+    bool is_enabled_extract_implicit_equality_constraints;
+    bool is_enabled_online_bounding;
+    bool is_enabled_initial_value_correction;
+    bool is_enabled_partial_feasible_enumeration;
+    bool is_enabled_extract_dependent_exclusive_or;
+    bool is_enabled_extract_dependent_exclusive_nor;
+    bool is_enabled_extract_dependent_inverted_integers;
+    bool is_enabled_extract_dependent_balanced_integers;
+    bool is_enabled_extract_dependent_constant_sum_integers;
+    bool is_enabled_extract_dependent_constant_difference_integers;
+    bool is_enabled_extract_dependent_constant_ratio_integers;
+    bool is_enabled_extract_dependent_trinomial_exclusive_nor;
+    bool is_enabled_extract_dependent_all_or_nothing;
+    bool is_enabled_extract_dependent_intermediate;
+    bool is_enabled_extract_dependent_using_partial_feasible_enumeration;
+
     static constexpr bool  //
         DEFAULT_IS_ENABLED_PRESOLVE = true;
     static constexpr bool  //
@@ -51,30 +72,6 @@ struct PreprocessOptionConstant {
     static constexpr bool  //
         DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_USING_PARTIAL_FEASIBLE_ENUMERATION =
             true;
-};
-
-/*****************************************************************************/
-struct PreprocessOption {
-    bool is_enabled_presolve;
-    bool is_enabled_remove_duplicated_constraints;
-    bool is_enabled_remove_implicit_fixed_variables;
-    bool is_enabled_remove_redundant_set_variables;
-    bool is_enabled_remove_redundant_set_constraints;
-    bool is_enabled_extract_implicit_equality_constraints;
-    bool is_enabled_online_bounding;
-    bool is_enabled_initial_value_correction;
-    bool is_enabled_partial_feasible_enumeration;
-    bool is_enabled_extract_dependent_exclusive_or;
-    bool is_enabled_extract_dependent_exclusive_nor;
-    bool is_enabled_extract_dependent_inverted_integers;
-    bool is_enabled_extract_dependent_balanced_integers;
-    bool is_enabled_extract_dependent_constant_sum_integers;
-    bool is_enabled_extract_dependent_constant_difference_integers;
-    bool is_enabled_extract_dependent_constant_ratio_integers;
-    bool is_enabled_extract_dependent_trinomial_exclusive_nor;
-    bool is_enabled_extract_dependent_all_or_nothing;
-    bool is_enabled_extract_dependent_intermediate;
-    bool is_enabled_extract_dependent_using_partial_feasible_enumeration;
 
     /*************************************************************************/
     PreprocessOption(void) {
@@ -88,82 +85,80 @@ struct PreprocessOption {
 
     /*************************************************************************/
     void initialize(void) {
-        this->is_enabled_presolve =
-            PreprocessOptionConstant::DEFAULT_IS_ENABLED_PRESOLVE;
+        this->is_enabled_presolve = DEFAULT_IS_ENABLED_PRESOLVE;
 
         this->is_enabled_remove_duplicated_constraints =
-            PreprocessOptionConstant::
-                DEFAULT_IS_ENABLED_REMOVE_DUPLICATED_CONSTRAINTS;
+
+            DEFAULT_IS_ENABLED_REMOVE_DUPLICATED_CONSTRAINTS;
 
         this->is_enabled_remove_implicit_fixed_variables =
-            PreprocessOptionConstant::
-                DEFAULT_IS_ENABLED_REMOVE_IMPLICIT_FIXED_VARIABLES;
+
+            DEFAULT_IS_ENABLED_REMOVE_IMPLICIT_FIXED_VARIABLES;
 
         this->is_enabled_remove_redundant_set_variables =
-            PreprocessOptionConstant::
-                DEFAULT_IS_ENABLED_REMOVE_REDUNDANT_SET_VARIABLES;
+
+            DEFAULT_IS_ENABLED_REMOVE_REDUNDANT_SET_VARIABLES;
 
         this->is_enabled_remove_redundant_set_constraints =
-            PreprocessOptionConstant::
-                DEFAULT_IS_ENABLED_REMOVE_REDUNDANT_SET_CONSTRAINTS;
+
+            DEFAULT_IS_ENABLED_REMOVE_REDUNDANT_SET_CONSTRAINTS;
 
         this->is_enabled_extract_implicit_equality_constraints =
-            PreprocessOptionConstant::
-                DEFAULT_IS_ENABLED_EXTRACT_IMPLICIT_EQUALITY_CONSTRAINTS;
 
-        this->is_enabled_online_bounding =
-            PreprocessOptionConstant::DEFAULT_IS_ENABLED_ONLINE_BOUNDING;
+            DEFAULT_IS_ENABLED_EXTRACT_IMPLICIT_EQUALITY_CONSTRAINTS;
 
-        this->is_enabled_initial_value_correction = PreprocessOptionConstant::
+        this->is_enabled_online_bounding = DEFAULT_IS_ENABLED_ONLINE_BOUNDING;
+
+        this->is_enabled_initial_value_correction =
             DEFAULT_IS_ENABLED_INITIAL_VALUE_CORRECTION;
 
         this->is_enabled_partial_feasible_enumeration =
-            PreprocessOptionConstant::
-                DEFAULT_IS_ENABLED_PARTIAL_FEASIBLE_ENUMERATION;
+
+            DEFAULT_IS_ENABLED_PARTIAL_FEASIBLE_ENUMERATION;
 
         this->is_enabled_extract_dependent_exclusive_or =
-            PreprocessOptionConstant::
-                DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_EXCLUSIVE_OR;
+
+            DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_EXCLUSIVE_OR;
 
         this->is_enabled_extract_dependent_exclusive_nor =
-            PreprocessOptionConstant::
-                DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_EXCLUSIVE_NOR;
+
+            DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_EXCLUSIVE_NOR;
 
         this->is_enabled_extract_dependent_inverted_integers =
-            PreprocessOptionConstant::
-                DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_INVERTED_INTEGERS;
+
+            DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_INVERTED_INTEGERS;
 
         this->is_enabled_extract_dependent_balanced_integers =
-            PreprocessOptionConstant::
-                DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_BALANCED_INTEGERS;
+
+            DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_BALANCED_INTEGERS;
 
         this->is_enabled_extract_dependent_constant_sum_integers =
-            PreprocessOptionConstant::
-                DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_CONSTANT_SUM_INTEGERS;
+
+            DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_CONSTANT_SUM_INTEGERS;
 
         this->is_enabled_extract_dependent_constant_difference_integers =
-            PreprocessOptionConstant::
-                DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_CONSTANT_DIFFERENCE_INTEGERS;
+
+            DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_CONSTANT_DIFFERENCE_INTEGERS;
 
         this->is_enabled_extract_dependent_constant_ratio_integers =
-            PreprocessOptionConstant::
-                DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_CONSTANT_RATIO_INTEGERS;
+
+            DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_CONSTANT_RATIO_INTEGERS;
 
         this->is_enabled_extract_dependent_trinomial_exclusive_nor =
-            PreprocessOptionConstant::
-                DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_TRINOMIAL_EXCLUSIVE_NOR;
+
+            DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_TRINOMIAL_EXCLUSIVE_NOR;
 
         this->is_enabled_extract_dependent_all_or_nothing =
-            PreprocessOptionConstant::
-                DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_ALL_OR_NOTHING;
+
+            DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_ALL_OR_NOTHING;
 
         this->is_enabled_extract_dependent_intermediate =
-            PreprocessOptionConstant::
-                DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_INTERMEDIATE;
+
+            DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_INTERMEDIATE;
 
         this->is_enabled_extract_dependent_using_partial_feasible_enumeration =
-            PreprocessOptionConstant::
-                DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_USING_PARTIAL_FEASIBLE_ENUMERATION;
+
+            DEFAULT_IS_ENABLED_EXTRACT_DEPENDENT_USING_PARTIAL_FEASIBLE_ENUMERATION;
     }
 
     /*************************************************************************/
@@ -373,79 +368,79 @@ struct PreprocessOption {
     /**************************************************************************/
     inline utility::json::JsonObject to_json(void) const {
         utility::json::JsonObject object;
-        object.emplace_back(           //
+        object.emplace_back(        //
             "is_enabled_presolve",  //
             this->is_enabled_presolve);
 
-        object.emplace_back(                                //
+        object.emplace_back(                             //
             "is_enabled_remove_duplicated_constraints",  //
             this->is_enabled_remove_duplicated_constraints);
 
-        object.emplace_back(                                  //
+        object.emplace_back(                               //
             "is_enabled_remove_implicit_fixed_variables",  //
             this->is_enabled_remove_implicit_fixed_variables);
 
-        object.emplace_back(                                 //
+        object.emplace_back(                              //
             "is_enabled_remove_redundant_set_variables",  //
             this->is_enabled_remove_redundant_set_variables);
 
-        object.emplace_back(                                   //
+        object.emplace_back(                                //
             "is_enabled_remove_redundant_set_constraints",  //
             this->is_enabled_remove_redundant_set_constraints);
 
-        object.emplace_back(                                        //
+        object.emplace_back(                                     //
             "is_enabled_extract_implicit_equality_constraints",  //
             this->is_enabled_extract_implicit_equality_constraints);
 
-        object.emplace_back(                  //
+        object.emplace_back(               //
             "is_enabled_online_bounding",  //
             this->is_enabled_online_bounding);
 
-        object.emplace_back(                           //
+        object.emplace_back(                        //
             "is_enabled_initial_value_correction",  //
             this->is_enabled_initial_value_correction);
 
-        object.emplace_back(                               //
+        object.emplace_back(                            //
             "is_enabled_partial_feasible_enumeration",  //
             this->is_enabled_partial_feasible_enumeration);
 
-        object.emplace_back(                                 //
+        object.emplace_back(                              //
             "is_enabled_extract_dependent_exclusive_or",  //
             this->is_enabled_extract_dependent_exclusive_or);
 
-        object.emplace_back(                                  //
+        object.emplace_back(                               //
             "is_enabled_extract_dependent_exclusive_nor",  //
             this->is_enabled_extract_dependent_exclusive_nor);
 
-        object.emplace_back(                                      //
+        object.emplace_back(                                   //
             "is_enabled_extract_dependent_inverted_integers",  //
             this->is_enabled_extract_dependent_inverted_integers);
 
-        object.emplace_back(                                      //
+        object.emplace_back(                                   //
             "is_enabled_extract_dependent_balanced_integers",  //
             this->is_enabled_extract_dependent_balanced_integers);
 
-        object.emplace_back(                                          //
+        object.emplace_back(                                       //
             "is_enabled_extract_dependent_constant_sum_integers",  //
             this->is_enabled_extract_dependent_constant_sum_integers);
 
-        object.emplace_back(                                                 //
+        object.emplace_back(                                              //
             "is_enabled_extract_dependent_constant_difference_integers",  //
             this->is_enabled_extract_dependent_constant_difference_integers);
 
-        object.emplace_back(                                            //
+        object.emplace_back(                                         //
             "is_enabled_extract_dependent_constant_ratio_integers",  //
             this->is_enabled_extract_dependent_constant_ratio_integers);
 
-        object.emplace_back(                                            //
+        object.emplace_back(                                         //
             "is_enabled_extract_dependent_trinomial_exclusive_nor",  //
             this->is_enabled_extract_dependent_trinomial_exclusive_nor);
 
-        object.emplace_back(                                   //
+        object.emplace_back(                                //
             "is_enabled_extract_dependent_all_or_nothing",  //
             this->is_enabled_extract_dependent_all_or_nothing);
 
-        object.emplace_back(                                 //
+        object.emplace_back(                              //
             "is_enabled_extract_dependent_intermediate",  //
             this->is_enabled_extract_dependent_intermediate);
 

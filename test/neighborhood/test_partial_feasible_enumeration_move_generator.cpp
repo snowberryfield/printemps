@@ -28,7 +28,7 @@ TEST_F(TestPartialFeasibleEnumerationMoveGenerator, setup) {
     f(0)    = x(0) + x(1) - x(2) - x(3) == 1;
     f(1)    = x(0) + x(1) + x(2) + x(3) == 3;
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
     model.partial_feasible_enumerator().run(false, false, 1);
 
     const auto SMALL_CONSTRAINT_GROUPS =

@@ -174,8 +174,9 @@ class Updater {
         }
 
         {
-            model.problem_size_reducer().basic().remove_implicit_fixed_variables(
-                a_IS_ENABLED_PRINT, false, 1);
+            model.problem_size_reducer()
+                .basic()
+                .remove_implicit_fixed_variables(a_IS_ENABLED_PRINT, false, 1);
 
             /**
              * If there is new fixed variable or updated variable bounds,
@@ -210,7 +211,8 @@ class Updater {
             }
 
             model.builder()
-                .setup_positive_and_negative_coefficient_mutable_variable_ptrs();
+                .setup_positive_and_negative_coefficient_mutable_variable_ptrs(
+                    false, 1);
         }
     }
 

@@ -8,16 +8,6 @@
 
 namespace printemps::option {
 /*****************************************************************************/
-struct GeneralOptionConstant {
-    static constexpr int    DEFAULT_ITERATION_MAX              = 100;
-    static constexpr double DEFAULT_TIME_MAX                   = 120.0;
-    static constexpr double DEFAULT_TIME_OFFSET                = 0.0;
-    static constexpr double DEFAULT_TARGET_OBJECTIVE_VALUE     = -1E100;
-    static constexpr int    DEFAULT_SEED                       = 1;
-    static constexpr bool   DEFAULT_IS_ENABLED_FAST_EVALUATION = true;
-};
-
-/*****************************************************************************/
 struct GeneralOption {
     int    iteration_max;
     double time_offset;
@@ -25,6 +15,13 @@ struct GeneralOption {
     double target_objective_value;
     int    seed;
     bool   is_enabled_fast_evaluation;
+
+    static constexpr int    DEFAULT_ITERATION_MAX              = 100;
+    static constexpr double DEFAULT_TIME_MAX                   = 120.0;
+    static constexpr double DEFAULT_TIME_OFFSET                = 0.0;
+    static constexpr double DEFAULT_TARGET_OBJECTIVE_VALUE     = -1E100;
+    static constexpr int    DEFAULT_SEED                       = 1;
+    static constexpr bool   DEFAULT_IS_ENABLED_FAST_EVALUATION = true;
 
     /*************************************************************************/
     GeneralOption(void) {
@@ -38,14 +35,12 @@ struct GeneralOption {
 
     /*************************************************************************/
     void initialize(void) {
-        this->iteration_max = GeneralOptionConstant::DEFAULT_ITERATION_MAX;
-        this->time_max      = GeneralOptionConstant::DEFAULT_TIME_MAX;
-        this->time_offset   = GeneralOptionConstant::DEFAULT_TIME_OFFSET;
-        this->target_objective_value =
-            GeneralOptionConstant::DEFAULT_TARGET_OBJECTIVE_VALUE;
-        this->seed = GeneralOptionConstant::DEFAULT_SEED;
-        this->is_enabled_fast_evaluation =
-            GeneralOptionConstant::DEFAULT_IS_ENABLED_FAST_EVALUATION;
+        this->iteration_max              = DEFAULT_ITERATION_MAX;
+        this->time_max                   = DEFAULT_TIME_MAX;
+        this->time_offset                = DEFAULT_TIME_OFFSET;
+        this->target_objective_value     = DEFAULT_TARGET_OBJECTIVE_VALUE;
+        this->seed                       = DEFAULT_SEED;
+        this->is_enabled_fast_evaluation = DEFAULT_IS_ENABLED_FAST_EVALUATION;
     }
 
     /*************************************************************************/
@@ -113,27 +108,27 @@ struct GeneralOption {
     /**************************************************************************/
     inline utility::json::JsonObject to_json(void) const {
         utility::json::JsonObject object;
-        object.emplace_back(   //
+        object.emplace_back(  //
             "iteration_max",  //
             this->iteration_max);
 
-        object.emplace_back( //
-            "time_offset",  //
+        object.emplace_back(  //
+            "time_offset",    //
             this->time_offset);
 
-        object.emplace_back( //
-            "time_max",    //
+        object.emplace_back(  //
+            "time_max",       //
             this->time_max);
 
-        object.emplace_back(            //
+        object.emplace_back(           //
             "target_objective_value",  //
             this->target_objective_value);
 
-        object.emplace_back( //
-            "seed",        //
+        object.emplace_back(  //
+            "seed",           //
             this->seed);
 
-        object.emplace_back(                //
+        object.emplace_back(               //
             "is_enabled_fast_evaluation",  //
             this->is_enabled_fast_evaluation);
 

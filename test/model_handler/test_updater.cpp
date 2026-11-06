@@ -54,11 +54,11 @@ TEST_F(TestUpdater, update_arg_move) {
     x(0) = 1;
 
     model.minimize(p);
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
     preprocess::SelectionExtractor<int, double> selection_extractor(&model);
     selection_extractor.run(option::selection_mode::Independent, false, false,
                             1);
-    model.builder().setup_fixed_sensitivities(false);
+    model.builder().setup_fixed_sensitivities(false, false, 1);
 
     model.updater().update();
 
@@ -87,12 +87,12 @@ TEST_F(TestUpdater, update_dependent_variables_and_disabled_constraints) {
     auto& h = model.create_constraint("h", x + y <= 100);
     h.disable();
 
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
     std::cout << g(0).type_label() << std::endl;
     preprocess::DependentIntegerVariableExtractor<int, double>
         dependent_integer_variable_extractor(&model);
     dependent_integer_variable_extractor.run(option, true);
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     model.printer().print_number_of_variables();
     model.printer().print_number_of_constraints();
@@ -208,7 +208,7 @@ TEST_F(TestUpdater, update_violative_constraint_ptrs_and_feasibility) {
     auto&                  x = model.create_variable("x", 0, 10);
     [[maybe_unused]] auto& g = model.create_constraint("g", x <= 5);
 
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     x = 4;
     model.updater().update();  // include update_feasibility()
@@ -245,10 +245,11 @@ TEST_F(TestUpdater, update_variable_improvability) {
         [[maybe_unused]] auto& g = model.create_constraint("g", x - y <= 0);
 
         model.minimize(-x + y);
-        model.builder().update_derived_components();
-        model.builder().setup_fixed_sensitivities(false);
+        model.builder().update_derived_components(true, false, 1);
+        model.builder().setup_fixed_sensitivities(false, false, 1);
         model.builder()
-            .setup_positive_and_negative_coefficient_mutable_variable_ptrs();
+            .setup_positive_and_negative_coefficient_mutable_variable_ptrs(
+                false, 1);
 
         x = -10;
         y = -10;
@@ -289,10 +290,11 @@ TEST_F(TestUpdater, update_variable_improvability) {
         [[maybe_unused]] auto& g = model.create_constraint("g", x - y == 0);
 
         model.minimize(-x + y);
-        model.builder().update_derived_components();
-        model.builder().setup_fixed_sensitivities(false);
+        model.builder().update_derived_components(true, false, 1);
+        model.builder().setup_fixed_sensitivities(false, false, 1);
         model.builder()
-            .setup_positive_and_negative_coefficient_mutable_variable_ptrs();
+            .setup_positive_and_negative_coefficient_mutable_variable_ptrs(
+                false, 1);
 
         x = -10;
         y = -10;
@@ -333,10 +335,11 @@ TEST_F(TestUpdater, update_variable_improvability) {
         [[maybe_unused]] auto& g = model.create_constraint("g", x - y >= 0);
 
         model.minimize(-x + y);
-        model.builder().update_derived_components();
-        model.builder().setup_fixed_sensitivities(false);
+        model.builder().update_derived_components(true, false, 1);
+        model.builder().setup_fixed_sensitivities(false, false, 1);
         model.builder()
-            .setup_positive_and_negative_coefficient_mutable_variable_ptrs();
+            .setup_positive_and_negative_coefficient_mutable_variable_ptrs(
+                false, 1);
 
         x = -10;
         y = -10;
@@ -377,10 +380,11 @@ TEST_F(TestUpdater, update_variable_improvability) {
         [[maybe_unused]] auto& g = model.create_constraint("g", x - y <= 0);
 
         model.maximize(-x + y);
-        model.builder().update_derived_components();
-        model.builder().setup_fixed_sensitivities(false);
+        model.builder().update_derived_components(true, false, 1);
+        model.builder().setup_fixed_sensitivities(false, false, 1);
         model.builder()
-            .setup_positive_and_negative_coefficient_mutable_variable_ptrs();
+            .setup_positive_and_negative_coefficient_mutable_variable_ptrs(
+                false, 1);
 
         x = -10;
         y = -10;
@@ -422,10 +426,11 @@ TEST_F(TestUpdater, update_variable_improvability) {
         [[maybe_unused]] auto& g = model.create_constraint("g", x - y == 0);
 
         model.maximize(-x + y);
-        model.builder().update_derived_components();
-        model.builder().setup_fixed_sensitivities(false);
+        model.builder().update_derived_components(true, false, 1);
+        model.builder().setup_fixed_sensitivities(false, false, 1);
         model.builder()
-            .setup_positive_and_negative_coefficient_mutable_variable_ptrs();
+            .setup_positive_and_negative_coefficient_mutable_variable_ptrs(
+                false, 1);
 
         x = -10;
         y = -10;
@@ -467,10 +472,11 @@ TEST_F(TestUpdater, update_variable_improvability) {
         [[maybe_unused]] auto& g = model.create_constraint("g", x - y >= 0);
 
         model.maximize(-x + y);
-        model.builder().update_derived_components();
-        model.builder().setup_fixed_sensitivities(false);
+        model.builder().update_derived_components(true, false, 1);
+        model.builder().setup_fixed_sensitivities(false, false, 1);
         model.builder()
-            .setup_positive_and_negative_coefficient_mutable_variable_ptrs();
+            .setup_positive_and_negative_coefficient_mutable_variable_ptrs(
+                false, 1);
 
         x = -10;
         y = -10;
@@ -511,7 +517,7 @@ TEST_F(TestUpdater, reset_variable_objective_improvabilities_arg_void) {
 
     auto& x = model.create_variable("x", 0, 1);
     auto& y = model.create_variables("y", 10, 0, 1);
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     x(0).set_is_objective_improvable(true);
     EXPECT_TRUE(x(0).is_objective_improvable());
@@ -534,7 +540,7 @@ TEST_F(TestUpdater,
 
     auto& x = model.create_variable("x", 0, 1);
     auto& y = model.create_variables("y", 10, 0, 1);
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     x(0).set_is_objective_improvable(true);
     EXPECT_TRUE(x(0).is_objective_improvable());
@@ -559,7 +565,7 @@ TEST_F(TestUpdater, reset_variable_feasibility_improvabilities_arg_void) {
 
     auto& x = model.create_variable("x", 0, 1);
     auto& y = model.create_variables("y", 10, 0, 1);
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     x(0).set_is_feasibility_improvable(true);
     EXPECT_TRUE(x(0).is_feasibility_improvable());
@@ -582,7 +588,7 @@ TEST_F(TestUpdater,
 
     auto& x = model.create_variable("x", 0, 1);
     auto& y = model.create_variables("y", 10, 0, 1);
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     x(0).set_is_feasibility_improvable(true);
     EXPECT_TRUE(x(0).is_feasibility_improvable());
@@ -613,7 +619,7 @@ TEST_F(TestUpdater,
     g(0) = x <= y(0);
     g(1) = y(1) == y(9);
 
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     x(0).set_is_feasibility_improvable(true);
     EXPECT_TRUE(x(0).is_feasibility_improvable());

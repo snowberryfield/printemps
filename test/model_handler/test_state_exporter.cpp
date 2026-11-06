@@ -542,7 +542,7 @@ TEST_F(TestStateExporter, export_named_solution) {
         }
     }
 
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
     model.updater().update();
 
     auto named_solution = model.state_exporter().export_named_solution();

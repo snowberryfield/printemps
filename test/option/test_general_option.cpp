@@ -23,28 +23,28 @@ class TestGeneralOption : public ::testing::Test {
 TEST_F(TestGeneralOption, initialize) {
     using namespace printemps::option;
     GeneralOption option;
-    EXPECT_EQ(                                         //
-        GeneralOptionConstant::DEFAULT_ITERATION_MAX,  //
+    EXPECT_EQ(                                 //
+        GeneralOption::DEFAULT_ITERATION_MAX,  //
         option.iteration_max);
 
-    EXPECT_FLOAT_EQ(                              //
-        GeneralOptionConstant::DEFAULT_TIME_MAX,  //
+    EXPECT_FLOAT_EQ(                      //
+        GeneralOption::DEFAULT_TIME_MAX,  //
         option.time_max);
 
-    EXPECT_FLOAT_EQ(                                 //
-        GeneralOptionConstant::DEFAULT_TIME_OFFSET,  //
+    EXPECT_FLOAT_EQ(                         //
+        GeneralOption::DEFAULT_TIME_OFFSET,  //
         option.time_offset);
 
-    EXPECT_FLOAT_EQ(                                            //
-        GeneralOptionConstant::DEFAULT_TARGET_OBJECTIVE_VALUE,  //
+    EXPECT_FLOAT_EQ(                                    //
+        GeneralOption::DEFAULT_TARGET_OBJECTIVE_VALUE,  //
         option.target_objective_value);
 
-    EXPECT_EQ(                                //
-        GeneralOptionConstant::DEFAULT_SEED,  //
+    EXPECT_EQ(                        //
+        GeneralOption::DEFAULT_SEED,  //
         option.seed);
 
-    EXPECT_EQ(                                                      //
-        GeneralOptionConstant::DEFAULT_IS_ENABLED_FAST_EVALUATION,  //
+    EXPECT_EQ(                                              //
+        GeneralOption::DEFAULT_IS_ENABLED_FAST_EVALUATION,  //
         option.is_enabled_fast_evaluation);
 }
 }  // namespace

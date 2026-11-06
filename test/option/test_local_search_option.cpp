@@ -23,24 +23,24 @@ class TestLocalSearchOption : public ::testing::Test {
 TEST_F(TestLocalSearchOption, initialize) {
     using namespace printemps::option;
     LocalSearchOption option;
-    EXPECT_EQ(                                          //
-        LocalSearchOptionConstant::DEFAULT_IS_ENABLED,  //
+    EXPECT_EQ(                                  //
+        LocalSearchOption::DEFAULT_IS_ENABLED,  //
         option.is_enabled);
 
-    EXPECT_EQ(                                             //
-        LocalSearchOptionConstant::DEFAULT_ITERATION_MAX,  //
+    EXPECT_EQ(                                     //
+        LocalSearchOption::DEFAULT_ITERATION_MAX,  //
         option.iteration_max);
 
-    EXPECT_FLOAT_EQ(                                  //
-        LocalSearchOptionConstant::DEFAULT_TIME_MAX,  //
+    EXPECT_FLOAT_EQ(                          //
+        LocalSearchOption::DEFAULT_TIME_MAX,  //
         option.time_max);
 
-    EXPECT_FLOAT_EQ(                                     //
-        LocalSearchOptionConstant::DEFAULT_TIME_OFFSET,  //
+    EXPECT_FLOAT_EQ(                             //
+        LocalSearchOption::DEFAULT_TIME_OFFSET,  //
         option.time_offset);
 
-    EXPECT_EQ(                                            //
-        LocalSearchOptionConstant::DEFAULT_LOG_INTERVAL,  //
+    EXPECT_EQ(                                    //
+        LocalSearchOption::DEFAULT_LOG_INTERVAL,  //
         option.log_interval);
 }
 

@@ -22,21 +22,20 @@ class TestSmallGroupFixedVariableRemover : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestSmallGroupFixedVariableRemover, LABEL) {
-    EXPECT_EQ(
-        "Small Group Fixed Variable Remover",
-        (preprocess::SmallGroupFixedVariableRemover<int, double>::LABEL));
+    EXPECT_EQ("Small Group Fixed Variable Remover",
+              (preprocess::SmallGroupFixedVariableRemover<int, double>::LABEL));
 }
 
 /*****************************************************************************/
 TEST_F(TestSmallGroupFixedVariableRemover, initialize) {
-    model::Model<int, double>                              model;
+    model::Model<int, double>                               model;
     preprocess::SmallGroupFixedVariableRemover<int, double> remover(&model);
     remover.initialize();
 }
 
 /*****************************************************************************/
 TEST_F(TestSmallGroupFixedVariableRemover, setup) {
-    model::Model<int, double>                              model;
+    model::Model<int, double>                               model;
     preprocess::SmallGroupFixedVariableRemover<int, double> remover;
     remover.setup(&model);
 }
@@ -58,10 +57,10 @@ TEST_F(TestSmallGroupFixedVariableRemover, run) {
     auto &x = model.create_variables("x", 3, 0, 1);
     model.create_constraint("g_0", x(0) + x(1) <= 1);
 
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     std::vector<model_component::ConstraintGroup<int, double>>
-        small_constraint_groups;
+                                                  small_constraint_groups;
     model_component::ConstraintGroup<int, double> group;
     group.solutions.push_back({{&x(0), 0}, {&x(1), 0}});
     group.solutions.push_back({{&x(0), 0}, {&x(1), 1}});

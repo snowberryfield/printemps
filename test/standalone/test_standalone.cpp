@@ -48,9 +48,9 @@ TEST_F(TestStandalone, option_iteration_and_time_limits_without_option_file) {
         const char            *argv[] = {"printemps", "--accept-continuous",
                                          mps_file.c_str()};
         standalone::Standalone standalone(3, argv);
-        EXPECT_EQ(option::GeneralOptionConstant::DEFAULT_ITERATION_MAX,
+        EXPECT_EQ(option::GeneralOption::DEFAULT_ITERATION_MAX,
                   standalone.option().general.iteration_max);
-        EXPECT_FLOAT_EQ(option::GeneralOptionConstant::DEFAULT_TIME_MAX,
+        EXPECT_FLOAT_EQ(option::GeneralOption::DEFAULT_TIME_MAX,
                         standalone.option().general.time_max);
     }
 

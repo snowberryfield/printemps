@@ -22,9 +22,8 @@ class TestDuplicatedConstraintRemover : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestDuplicatedConstraintRemover, LABEL) {
-    EXPECT_EQ(
-        "Duplicated Constraint Remover",
-        (preprocess::DuplicatedConstraintRemover<int, double>::LABEL));
+    EXPECT_EQ("Duplicated Constraint Remover",
+              (preprocess::DuplicatedConstraintRemover<int, double>::LABEL));
 }
 
 /*****************************************************************************/
@@ -54,11 +53,11 @@ TEST_F(TestDuplicatedConstraintRemover, apply) {
 /*****************************************************************************/
 TEST_F(TestDuplicatedConstraintRemover, run) {
     model::Model<int, double> model;
-    auto                     &x  = model.create_variables("x", 4, 0, 10);
-    auto                     &c0 = model.create_constraint("c0", 2 * x(0) + x(1) == 10);
-    auto                     &c1 = model.create_constraint("c1", 2 * x(0) + x(1) == 10);
+    auto                     &x = model.create_variables("x", 4, 0, 10);
+    auto &c0 = model.create_constraint("c0", 2 * x(0) + x(1) == 10);
+    auto &c1 = model.create_constraint("c1", 2 * x(0) + x(1) == 10);
 
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     preprocess::DuplicatedConstraintRemover<int, double> remover(&model);
     const auto RESULT = remover.run(false);

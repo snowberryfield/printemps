@@ -289,7 +289,7 @@ TEST_F(TestMove, setup_hash) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 4, 0, 1);
 
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     /// Case 1
     {
@@ -361,7 +361,7 @@ TEST_F(TestMove, setup_related_constraint_ptrs) {
     g(2) = x(0) + x(1) + x(2) <= 1;
 
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     neighborhood::Move<int, double> move;
     move.alterations.emplace_back(&x(0), 1);
@@ -413,7 +413,7 @@ TEST_F(TestMove, operator_plus) {
     [[maybe_unused]] auto& v = model.create_constraint("v", x + z <= 10);
 
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     auto variable_ptrs = model.reference().variable.variable_ptrs;
 

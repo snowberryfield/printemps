@@ -23,40 +23,40 @@ class TestLagrangeDualOption : public ::testing::Test {
 TEST_F(TestLagrangeDualOption, initialize) {
     using namespace printemps::option;
     LagrangeDualOption option;
-    EXPECT_EQ(                                           //
-        LagrangeDualOptionConstant::DEFAULT_IS_ENABLED,  //
+    EXPECT_EQ(                                   //
+        LagrangeDualOption::DEFAULT_IS_ENABLED,  //
         option.is_enabled);
 
-    EXPECT_EQ(                                              //
-        LagrangeDualOptionConstant::DEFAULT_ITERATION_MAX,  //
+    EXPECT_EQ(                                      //
+        LagrangeDualOption::DEFAULT_ITERATION_MAX,  //
         option.iteration_max);
 
-    EXPECT_FLOAT_EQ(                                   //
-        LagrangeDualOptionConstant::DEFAULT_TIME_MAX,  //
+    EXPECT_FLOAT_EQ(                           //
+        LagrangeDualOption::DEFAULT_TIME_MAX,  //
         option.time_max);
 
-    EXPECT_FLOAT_EQ(                                      //
-        LagrangeDualOptionConstant::DEFAULT_TIME_OFFSET,  //
+    EXPECT_FLOAT_EQ(                              //
+        LagrangeDualOption::DEFAULT_TIME_OFFSET,  //
         option.time_offset);
 
     EXPECT_FLOAT_EQ(  //
-        LagrangeDualOptionConstant::DEFAULT_STEP_SIZE_EXTEND_RATE,
+        LagrangeDualOption::DEFAULT_STEP_SIZE_EXTEND_RATE,
         option.step_size_extend_rate);
 
     EXPECT_FLOAT_EQ(  //
-        LagrangeDualOptionConstant::DEFAULT_STEP_SIZE_REDUCE_RATE,
+        LagrangeDualOption::DEFAULT_STEP_SIZE_REDUCE_RATE,
         option.step_size_reduce_rate);
 
-    EXPECT_FLOAT_EQ(                                    //
-        LagrangeDualOptionConstant::DEFAULT_TOLERANCE,  //
+    EXPECT_FLOAT_EQ(                            //
+        LagrangeDualOption::DEFAULT_TOLERANCE,  //
         option.tolerance);
 
-    EXPECT_FLOAT_EQ(                                     //
-        LagrangeDualOptionConstant::DEFAULT_QUEUE_SIZE,  //
+    EXPECT_FLOAT_EQ(                             //
+        LagrangeDualOption::DEFAULT_QUEUE_SIZE,  //
         option.queue_size);
 
-    EXPECT_EQ(                                             //
-        LagrangeDualOptionConstant::DEFAULT_LOG_INTERVAL,  //
+    EXPECT_EQ(                                     //
+        LagrangeDualOption::DEFAULT_LOG_INTERVAL,  //
         option.log_interval);
 }
 

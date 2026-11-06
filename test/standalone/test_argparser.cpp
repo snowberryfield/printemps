@@ -31,43 +31,40 @@ TEST_F(TestArgparser, constructor) {
     EXPECT_TRUE(argparser.selection_constraint_file_name.empty());
     EXPECT_TRUE(argparser.flippable_variable_pair_file_name.empty());
 
-    EXPECT_EQ(standalone::ArgparserConstant::DEFAULT_MINIMUM_COMMON_ELEMENT,
+    EXPECT_EQ(standalone::Argparser::DEFAULT_MINIMUM_COMMON_ELEMENT,
               argparser.minimum_common_element);
 
-    EXPECT_EQ(
-        standalone::ArgparserConstant::DEFAULT_ACCEPT_CONTINUOUS_VARIABLES,
-        argparser.accept_continuous_variables);
+    EXPECT_EQ(standalone::Argparser::DEFAULT_ACCEPT_CONTINUOUS_VARIABLES,
+              argparser.accept_continuous_variables);
 
-    EXPECT_EQ(
-        standalone::ArgparserConstant::DEFAULT_EXTRACT_FLIPPABLE_VARIABLE_PAIRS,
-        argparser.extract_flippable_variable_pairs);
+    EXPECT_EQ(standalone::Argparser::DEFAULT_EXTRACT_FLIPPABLE_VARIABLE_PAIRS,
+              argparser.extract_flippable_variable_pairs);
 
-    EXPECT_EQ(
-        standalone::ArgparserConstant::DEFAULT_INCLUDE_INSTANCE_LOADING_TIME,
-        argparser.include_instance_loading_time);
+    EXPECT_EQ(standalone::Argparser::DEFAULT_INCLUDE_INSTANCE_LOADING_TIME,
+              argparser.include_instance_loading_time);
 
-    EXPECT_EQ(standalone::ArgparserConstant::DEFAULT_EXPORT_JSON_INSTANCE,
+    EXPECT_EQ(standalone::Argparser::DEFAULT_EXPORT_JSON_INSTANCE,
               argparser.export_json_instance);
 
-    EXPECT_EQ(standalone::ArgparserConstant::DEFAULT_IS_MINIMIZATION_EXPLICIT,
+    EXPECT_EQ(standalone::Argparser::DEFAULT_IS_MINIMIZATION_EXPLICIT,
               argparser.is_minimization_explicit);
 
-    EXPECT_EQ(standalone::ArgparserConstant::DEFAULT_IS_MAXIMIZATION_EXPLICIT,
+    EXPECT_EQ(standalone::Argparser::DEFAULT_IS_MAXIMIZATION_EXPLICIT,
               argparser.is_maximization_explicit);
 
-    EXPECT_FLOAT_EQ(option::GeneralOptionConstant::  //
+    EXPECT_FLOAT_EQ(option::GeneralOption::  //
                     DEFAULT_ITERATION_MAX,
                     argparser.iteration_max);
 
-    EXPECT_FLOAT_EQ(option::GeneralOptionConstant::  //
+    EXPECT_FLOAT_EQ(option::GeneralOption::  //
                     DEFAULT_TIME_MAX,
                     argparser.time_max);
 
-    EXPECT_EQ(option::OutputOptionConstant::  //
+    EXPECT_EQ(option::OutputOption::  //
               DEFAULT_VERBOSE,
               argparser.verbose);
 
-    EXPECT_EQ(standalone::ArgparserConstant::  //
+    EXPECT_EQ(standalone::Argparser::  //
               DEFAULT_NUMBER_OF_THREADS,
               argparser.number_of_threads);
 
@@ -90,20 +87,19 @@ TEST_F(TestArgparser, initialize) {
     argparser.flippable_variable_pair_file_name = "test";
 
     argparser.minimum_common_element =
-        standalone::ArgparserConstant::DEFAULT_MINIMUM_COMMON_ELEMENT + 1;
+        standalone::Argparser::DEFAULT_MINIMUM_COMMON_ELEMENT + 1;
     argparser.accept_continuous_variables =
-        !standalone::ArgparserConstant::DEFAULT_ACCEPT_CONTINUOUS_VARIABLES;
+        !standalone::Argparser::DEFAULT_ACCEPT_CONTINUOUS_VARIABLES;
     argparser.extract_flippable_variable_pairs =
-        !standalone::ArgparserConstant::
-            DEFAULT_EXTRACT_FLIPPABLE_VARIABLE_PAIRS;
+        !standalone::Argparser::DEFAULT_EXTRACT_FLIPPABLE_VARIABLE_PAIRS;
     argparser.include_instance_loading_time =
-        !standalone::ArgparserConstant::DEFAULT_INCLUDE_INSTANCE_LOADING_TIME;
+        !standalone::Argparser::DEFAULT_INCLUDE_INSTANCE_LOADING_TIME;
     argparser.export_json_instance =
-        !standalone::ArgparserConstant::DEFAULT_EXPORT_JSON_INSTANCE;
+        !standalone::Argparser::DEFAULT_EXPORT_JSON_INSTANCE;
     argparser.is_minimization_explicit =
-        !standalone::ArgparserConstant::DEFAULT_IS_MINIMIZATION_EXPLICIT;
+        !standalone::Argparser::DEFAULT_IS_MINIMIZATION_EXPLICIT;
     argparser.is_maximization_explicit =
-        !standalone::ArgparserConstant::DEFAULT_IS_MAXIMIZATION_EXPLICIT;
+        !standalone::Argparser::DEFAULT_IS_MAXIMIZATION_EXPLICIT;
 
     argparser.initialize();
 
@@ -115,45 +111,42 @@ TEST_F(TestArgparser, initialize) {
     EXPECT_TRUE(argparser.selection_constraint_file_name.empty());
     EXPECT_TRUE(argparser.flippable_variable_pair_file_name.empty());
 
-    EXPECT_EQ(standalone::ArgparserConstant::DEFAULT_MINIMUM_COMMON_ELEMENT,
+    EXPECT_EQ(standalone::Argparser::DEFAULT_MINIMUM_COMMON_ELEMENT,
               argparser.minimum_common_element);
 
     EXPECT_FALSE(argparser.is_specified_number_of_threads);
 
-    EXPECT_EQ(
-        standalone::ArgparserConstant::DEFAULT_ACCEPT_CONTINUOUS_VARIABLES,
-        argparser.accept_continuous_variables);
+    EXPECT_EQ(standalone::Argparser::DEFAULT_ACCEPT_CONTINUOUS_VARIABLES,
+              argparser.accept_continuous_variables);
 
-    EXPECT_EQ(
-        standalone::ArgparserConstant::DEFAULT_EXTRACT_FLIPPABLE_VARIABLE_PAIRS,
-        argparser.extract_flippable_variable_pairs);
+    EXPECT_EQ(standalone::Argparser::DEFAULT_EXTRACT_FLIPPABLE_VARIABLE_PAIRS,
+              argparser.extract_flippable_variable_pairs);
 
-    EXPECT_EQ(
-        standalone::ArgparserConstant::DEFAULT_INCLUDE_INSTANCE_LOADING_TIME,
-        argparser.include_instance_loading_time);
+    EXPECT_EQ(standalone::Argparser::DEFAULT_INCLUDE_INSTANCE_LOADING_TIME,
+              argparser.include_instance_loading_time);
 
-    EXPECT_EQ(standalone::ArgparserConstant::DEFAULT_EXPORT_JSON_INSTANCE,
+    EXPECT_EQ(standalone::Argparser::DEFAULT_EXPORT_JSON_INSTANCE,
               argparser.export_json_instance);
 
-    EXPECT_EQ(standalone::ArgparserConstant::DEFAULT_IS_MINIMIZATION_EXPLICIT,
+    EXPECT_EQ(standalone::Argparser::DEFAULT_IS_MINIMIZATION_EXPLICIT,
               argparser.is_minimization_explicit);
 
-    EXPECT_EQ(standalone::ArgparserConstant::DEFAULT_IS_MAXIMIZATION_EXPLICIT,
+    EXPECT_EQ(standalone::Argparser::DEFAULT_IS_MAXIMIZATION_EXPLICIT,
               argparser.is_maximization_explicit);
 
-    EXPECT_FLOAT_EQ(option::GeneralOptionConstant::  //
+    EXPECT_FLOAT_EQ(option::GeneralOption::  //
                     DEFAULT_ITERATION_MAX,
                     argparser.iteration_max);
 
-    EXPECT_FLOAT_EQ(option::GeneralOptionConstant::  //
+    EXPECT_FLOAT_EQ(option::GeneralOption::  //
                     DEFAULT_TIME_MAX,
                     argparser.time_max);
 
-    EXPECT_EQ(option::OutputOptionConstant::  //
+    EXPECT_EQ(option::OutputOption::  //
               DEFAULT_VERBOSE,
               argparser.verbose);
 
-    EXPECT_EQ(standalone::ArgparserConstant::  //
+    EXPECT_EQ(standalone::Argparser::  //
               DEFAULT_NUMBER_OF_THREADS,
               argparser.number_of_threads);
 

@@ -22,7 +22,7 @@ class TestProblemSizeReducer : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestProblemSizeReducer, initialize) {
-    model::Model<int, double>                  model;
+    model::Model<int, double>                   model;
     preprocess::ProblemSizeReducer<int, double> problem_size_reducer(&model);
     problem_size_reducer.initialize();
     EXPECT_TRUE(problem_size_reducer.basic().is_preprocess());
@@ -30,7 +30,7 @@ TEST_F(TestProblemSizeReducer, initialize) {
 
 /*****************************************************************************/
 TEST_F(TestProblemSizeReducer, setup) {
-    model::Model<int, double>                  model;
+    model::Model<int, double>                   model;
     preprocess::ProblemSizeReducer<int, double> problem_size_reducer;
     problem_size_reducer.setup(&model);
     EXPECT_TRUE(problem_size_reducer.basic().is_preprocess());
@@ -38,14 +38,14 @@ TEST_F(TestProblemSizeReducer, setup) {
 
 /*****************************************************************************/
 TEST_F(TestProblemSizeReducer, basic_accessor) {
-    model::Model<int, double>                  model;
+    model::Model<int, double>                   model;
     preprocess::ProblemSizeReducer<int, double> problem_size_reducer(&model);
     EXPECT_TRUE(problem_size_reducer.basic().is_preprocess());
 }
 
 /*****************************************************************************/
 TEST_F(TestProblemSizeReducer, accessors) {
-    model::Model<int, double>                  model;
+    model::Model<int, double>                   model;
     preprocess::ProblemSizeReducer<int, double> problem_size_reducer(&model);
     EXPECT_EQ("Duplicated Constraint Remover",
               problem_size_reducer.duplicated_constraint_remover().LABEL);
@@ -76,7 +76,7 @@ TEST_F(TestProblemSizeReducer, run) {
     // Add redundant constraint to trigger special reducer
     model.create_constraint("g_4", 2 * x(0) == 4);
 
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     option::Option option;
     option.preprocess.is_enabled_remove_duplicated_constraints = true;

@@ -29,7 +29,7 @@ TEST_F(TestVariableBoundMoveGenerator, setup) {
         auto& c = model.create_constraint("c", 2 * x[0] + 3 * x[1] <= 10);
 
         model.builder().setup_unique_names();
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         auto variable_bound_ptrs =
             model.reference().constraint_type.variable_bound_ptrs;
@@ -101,7 +101,7 @@ TEST_F(TestVariableBoundMoveGenerator, setup) {
         auto& c = model.create_constraint("c", 2 * x[0] + 3 * x[1] >= 10);
 
         model.builder().setup_unique_names();
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         auto variable_bound_ptrs =
             model.reference().constraint_type.variable_bound_ptrs;

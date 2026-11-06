@@ -27,14 +27,14 @@ TEST_F(TestGF2Solver, LABEL) {
 
 /*****************************************************************************/
 TEST_F(TestGF2Solver, initialize) {
-    model::Model<int, double>         model;
+    model::Model<int, double>          model;
     preprocess::GF2Solver<int, double> solver(&model);
     solver.initialize();
 }
 
 /*****************************************************************************/
 TEST_F(TestGF2Solver, setup) {
-    model::Model<int, double>         model;
+    model::Model<int, double>          model;
     preprocess::GF2Solver<int, double> solver;
     solver.setup(&model);
 }
@@ -53,10 +53,10 @@ TEST_F(TestGF2Solver, solve) {
         model.create_constraint("c2", x(0) + x(1) + x(2) - 2 * y(2) == 0);
 
         model.builder().setup_unique_names();
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         preprocess::GF2Solver<int, double> solver(&model);
-        const auto RESULT = solver.solve();
+        const auto                         RESULT = solver.solve();
 
         EXPECT_TRUE(RESULT.is_solved);
         EXPECT_EQ(6, static_cast<int>(RESULT.fixed_variables.size()));
@@ -76,10 +76,10 @@ TEST_F(TestGF2Solver, solve) {
         model.create_constraint("c2", x(0) + x(2) - 2 * y(2) == 0);
 
         model.builder().setup_unique_names();
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         preprocess::GF2Solver<int, double> solver(&model);
-        const auto RESULT = solver.solve();
+        const auto                         RESULT = solver.solve();
 
         EXPECT_FALSE(RESULT.is_solved);
         EXPECT_TRUE(RESULT.fixed_variables.empty());
@@ -98,7 +98,7 @@ TEST_F(TestGF2Solver, apply) {
     model.create_constraint("c2", x(0) + x(1) + x(2) - 2 * y(2) == 0);
 
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     preprocess::GF2Solver<int, double> solver(&model);
     const auto                         RESULT = solver.solve();
@@ -141,10 +141,10 @@ TEST_F(TestGF2Solver, run) {
     model.create_constraint("c2", x(0) + x(1) + x(2) - 2 * y(2) == 0);
 
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     preprocess::GF2Solver<int, double> solver(&model);
-    const auto RESULT = solver.run(false);
+    const auto                         RESULT = solver.run(false);
 
     EXPECT_TRUE(RESULT.is_solved);
     EXPECT_TRUE(x(0).is_fixed());

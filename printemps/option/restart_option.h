@@ -8,14 +8,11 @@
 
 namespace printemps::option {
 /*****************************************************************************/
-struct RestartOptionConstant {
-    static constexpr restart_mode::RestartMode DEFAULT_RESTART_MODE =
-        restart_mode::RestartMode::Smart;
-};
-
-/*****************************************************************************/
 struct RestartOption {
     restart_mode::RestartMode restart_mode;
+
+    static constexpr restart_mode::RestartMode DEFAULT_RESTART_MODE =
+        restart_mode::RestartMode::Smart;
 
     /*************************************************************************/
     RestartOption(void) {
@@ -29,8 +26,7 @@ struct RestartOption {
 
     /*************************************************************************/
     void initialize(void) {
-        this->restart_mode  //
-            = RestartOptionConstant::DEFAULT_RESTART_MODE;
+        this->restart_mode = DEFAULT_RESTART_MODE;
     }
 
     /*************************************************************************/
@@ -49,8 +45,8 @@ struct RestartOption {
     /**************************************************************************/
     inline utility::json::JsonObject to_json(void) const {
         utility::json::JsonObject object;
-        object.emplace_back(    //
-            "restart_mode",  //
+        object.emplace_back(  //
+            "restart_mode",   //
             restart_mode::RestartModeInverseMap.at(this->restart_mode));
 
         return object;

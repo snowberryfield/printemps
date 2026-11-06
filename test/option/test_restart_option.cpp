@@ -23,8 +23,8 @@ class TestRestartOption : public ::testing::Test {
 TEST_F(TestRestartOption, initialize) {
     using namespace printemps::option;
     RestartOption option;
-    EXPECT_EQ(                                        //
-        RestartOptionConstant::DEFAULT_RESTART_MODE,  //
+    EXPECT_EQ(                                //
+        RestartOption::DEFAULT_RESTART_MODE,  //
         option.restart_mode);
 }
 

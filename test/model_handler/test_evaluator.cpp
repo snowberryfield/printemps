@@ -41,11 +41,11 @@ TEST_F(TestEvaluator, evaluate) {
         model.minimize(p);
         model.set_global_penalty_coefficient(10000);
         model.builder().setup_unique_names();
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
         selection_extractor.run(option::selection_mode::Independent, false,
                                 false, 1);
-        model.builder().setup_fixed_sensitivities(false);
+        model.builder().setup_fixed_sensitivities(false, false, 1);
 
         for (auto&& element : x.flat_indexed_variables()) {
             element = 1;
@@ -225,11 +225,11 @@ TEST_F(TestEvaluator, evaluate) {
         model.maximize(p);
         model.set_global_penalty_coefficient(10000);
         model.builder().setup_unique_names();
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
         selection_extractor.run(option::selection_mode::Independent, false,
                                 false, 1);
-        model.builder().setup_fixed_sensitivities(false);
+        model.builder().setup_fixed_sensitivities(false, false, 1);
 
         for (auto&& element : x.flat_indexed_variables()) {
             element = 1;
@@ -400,7 +400,7 @@ TEST_F(TestEvaluator, compute_lagrangian) {
     [[maybe_unused]] auto& h = model.create_constraint("h", x(0) + x(1) <= 1);
 
     model.minimize(p);
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     multi_array::ValueProxy<double> dual_value_proxy(1);
     dual_value_proxy.value() = 100;
@@ -426,7 +426,7 @@ TEST_F(TestEvaluator, compute_naive_dual_bound) {
         auto& x = model.create_variables("x", 10, -1, 1);
 
         model.minimize(x.sum() + 1);
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         EXPECT_EQ(-10 + 1, model.evaluator().compute_naive_dual_bound());
     }
@@ -437,7 +437,7 @@ TEST_F(TestEvaluator, compute_naive_dual_bound) {
         auto& x = model.create_variables("x", 10, -1, 1);
 
         model.maximize(x.sum() + 1);
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         EXPECT_EQ(10 + 1, model.evaluator().compute_naive_dual_bound());
     }
@@ -462,8 +462,8 @@ TEST_F(TestEvaluator, evaluate_single) {
     model.minimize(p);
     model.set_global_penalty_coefficient(10000);
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
-    model.builder().setup_fixed_sensitivities(false);
+    model.builder().update_derived_components(true, false, 1);
+    model.builder().setup_fixed_sensitivities(false, false, 1);
 
     for (auto&& element : x.flat_indexed_variables()) {
         element = 0;
@@ -514,7 +514,8 @@ TEST_F(TestEvaluator, evaluate_single) {
     EXPECT_EQ(2.0, score_false.global_augmented_objective);
     EXPECT_TRUE(score_false.is_feasible);
 
-    // Now test violation case: set x(0) = 1, then evaluate changing x(1) to 1 (violates h: x(0)+x(1) <= 1)
+    // Now test violation case: set x(0) = 1, then evaluate changing x(1) to 1
+    // (violates h: x(0)+x(1) <= 1)
     x(0) = 1;
     model.updater().update();
     score_before = model.evaluator().evaluate({});

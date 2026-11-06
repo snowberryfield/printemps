@@ -99,7 +99,7 @@ TEST_F(TestDependentIntegerVariableExtractor, run) {
         auto& h = model.create_constraint("h", v == 6 * z + 7 * w);
         model.minimize(w);
         model.builder().setup_unique_names();
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         EXPECT_TRUE(
             f(0).is_type(model_component::ConstraintType::Intermediate));
@@ -118,7 +118,7 @@ TEST_F(TestDependentIntegerVariableExtractor, run) {
             option::Option option;
             dependent_integer_variable_extractor.run(option, false);
 
-            model.builder().update_derived_components();
+            model.builder().update_derived_components(true, false, 1);
 
             EXPECT_EQ(model_component::VariableType::DependentInteger,
                       z(0).type());
@@ -137,7 +137,7 @@ TEST_F(TestDependentIntegerVariableExtractor, run) {
         {
             dependent_variable_eliminator.run(false);
 
-            model.builder().update_derived_components();
+            model.builder().update_derived_components(true, false, 1);
 
             auto& sensitivities_objective =
                 model.objective().expression().sensitivities();
@@ -172,7 +172,7 @@ TEST_F(TestDependentIntegerVariableExtractor, run) {
         auto& g = model.create_constraint("g", w == 3 * x + 4 * y + 5 * z);
         model.minimize(w);
         model.builder().setup_unique_names();
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         EXPECT_TRUE(
             f(0).is_type(model_component::ConstraintType::Intermediate));
@@ -189,7 +189,7 @@ TEST_F(TestDependentIntegerVariableExtractor, run) {
             option::Option option;
             dependent_integer_variable_extractor.run(option, false);
 
-            model.builder().update_derived_components();
+            model.builder().update_derived_components(true, false, 1);
 
             EXPECT_EQ(model_component::VariableType::DependentInteger,
                       z(0).type());
@@ -230,7 +230,7 @@ TEST_F(TestDependentIntegerVariableExtractor, run) {
         {
             dependent_variable_eliminator.run(false);
 
-            model.builder().update_derived_components();
+            model.builder().update_derived_components(true, false, 1);
 
             auto& sensitivities_objective =
                 model.objective().expression().sensitivities();
@@ -270,20 +270,21 @@ TEST_F(TestDependentIntegerVariableExtractor, run) {
 /*****************************************************************************/
 TEST_F(TestDependentIntegerVariableExtractor, extract) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variable("x", 0, 1);
-    auto                     &y = model.create_variable("y", 0, 1);
-    auto                     &z = model.create_variable("z", -10, 10);
+    auto&                     x = model.create_variable("x", 0, 1);
+    auto&                     y = model.create_variable("y", 0, 1);
+    auto&                     z = model.create_variable("z", -10, 10);
     x(0).set_name("x");
     y(0).set_name("y");
     z(0).set_name("z");
 
-    auto &f = model.create_constraint("f", z == 2 * x + y);
+    auto& f = model.create_constraint("f", z == 2 * x + y);
     f(0).set_name("f");
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
-    option::Option option;
-    preprocess::DependentIntegerVariableExtractor<int, double> extractor(&model);
+    option::Option                                             option;
+    preprocess::DependentIntegerVariableExtractor<int, double> extractor(
+        &model);
     const auto RESULT = extractor.extract(option);
 
     EXPECT_EQ(1, static_cast<int>(RESULT.actions.size()));
@@ -294,23 +295,24 @@ TEST_F(TestDependentIntegerVariableExtractor, extract) {
 /*****************************************************************************/
 TEST_F(TestDependentIntegerVariableExtractor, apply) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variable("x", 0, 1);
-    auto                     &y = model.create_variable("y", 0, 1);
-    auto                     &z = model.create_variable("z", -10, 10);
+    auto&                     x = model.create_variable("x", 0, 1);
+    auto&                     y = model.create_variable("y", 0, 1);
+    auto&                     z = model.create_variable("z", -10, 10);
     x(0).set_name("x");
     y(0).set_name("y");
     z(0).set_name("z");
 
-    auto &f = model.create_constraint("f", z == 2 * x + y);
+    auto& f = model.create_constraint("f", z == 2 * x + y);
     f(0).set_name("f");
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
-    option::Option option;
-    preprocess::DependentIntegerVariableExtractor<int, double> extractor(&model);
+    option::Option                                             option;
+    preprocess::DependentIntegerVariableExtractor<int, double> extractor(
+        &model);
     auto result = extractor.extract(option);
     extractor.apply(result);
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     EXPECT_EQ(model_component::VariableType::DependentInteger, z(0).type());
     EXPECT_FALSE(f(0).is_enabled());
@@ -319,16 +321,17 @@ TEST_F(TestDependentIntegerVariableExtractor, apply) {
 /*****************************************************************************/
 TEST_F(TestDependentIntegerVariableExtractor, format_message) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variable("x", 0, 1);
+    auto&                     x = model.create_variable("x", 0, 1);
     x(0).set_name("x");
-    auto &c = model.create_constraint("c", x == 1);
+    auto& c = model.create_constraint("c", x == 1);
     c(0).set_name("c");
 
     preprocess::DependentIntegerVariableAction<int, double> action;
     action.variable_ptr   = &x(0);
     action.constraint_ptr = &c(0);
 
-    preprocess::DependentIntegerVariableExtractor<int, double> extractor(&model);
+    preprocess::DependentIntegerVariableExtractor<int, double> extractor(
+        &model);
     EXPECT_EQ("Extract dependent variable: x (constraint: c)",
               extractor.format_message(action));
 }
@@ -336,14 +339,14 @@ TEST_F(TestDependentIntegerVariableExtractor, format_message) {
 /*****************************************************************************/
 TEST_F(TestDependentIntegerVariableExtractor, format_constraint_message) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variable("x", 0, 1);
+    auto&                     x = model.create_variable("x", 0, 1);
     x(0).set_name("x");
-    auto &c = model.create_constraint("c", x == 1);
+    auto& c = model.create_constraint("c", x == 1);
     c(0).set_name("c");
 
-    preprocess::DependentIntegerVariableExtractor<int, double> extractor(&model);
-    EXPECT_EQ("Add constraint: c",
-              extractor.format_constraint_message(&c(0)));
+    preprocess::DependentIntegerVariableExtractor<int, double> extractor(
+        &model);
+    EXPECT_EQ("Add constraint: c", extractor.format_constraint_message(&c(0)));
 }
 
 }  // namespace

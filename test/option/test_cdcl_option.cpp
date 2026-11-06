@@ -23,106 +23,106 @@ class TestCDCLOption : public ::testing::Test {
 TEST_F(TestCDCLOption, initialize) {
     using namespace printemps::option;
     CDCLOption option;
-    EXPECT_EQ(                                   //
-        CDCLOptionConstant::DEFAULT_IS_ENABLED,  //
+    EXPECT_EQ(                           //
+        CDCLOption::DEFAULT_IS_ENABLED,  //
         option.is_enabled);
 
-    EXPECT_EQ(                                      //
-        CDCLOptionConstant::DEFAULT_ITERATION_MAX,  //
+    EXPECT_EQ(                              //
+        CDCLOption::DEFAULT_ITERATION_MAX,  //
         option.iteration_max);
 
-    EXPECT_FLOAT_EQ(                           //
-        CDCLOptionConstant::DEFAULT_TIME_MAX,  //
+    EXPECT_FLOAT_EQ(                   //
+        CDCLOption::DEFAULT_TIME_MAX,  //
         option.time_max);
 
-    EXPECT_FLOAT_EQ(                              //
-        CDCLOptionConstant::DEFAULT_TIME_OFFSET,  //
+    EXPECT_FLOAT_EQ(                      //
+        CDCLOption::DEFAULT_TIME_OFFSET,  //
         option.time_offset);
 
-    EXPECT_EQ(                                     //
-        CDCLOptionConstant::DEFAULT_LOG_INTERVAL,  //
+    EXPECT_EQ(                             //
+        CDCLOption::DEFAULT_LOG_INTERVAL,  //
         option.log_interval);
 
-    EXPECT_EQ(                                     //
-        CDCLOptionConstant::DEFAULT_CONFLICT_MAX,  //
+    EXPECT_EQ(                             //
+        CDCLOption::DEFAULT_CONFLICT_MAX,  //
         option.conflict_max);
 
-    EXPECT_EQ(                             //
-        CDCLOptionConstant::DEFAULT_SEED,  //
+    EXPECT_EQ(                     //
+        CDCLOption::DEFAULT_SEED,  //
         option.seed);
 
-    EXPECT_EQ(                                           //
-        CDCLOptionConstant::DEFAULT_IS_ENABLED_RESTART,  //
+    EXPECT_EQ(                                   //
+        CDCLOption::DEFAULT_IS_ENABLED_RESTART,  //
         option.is_enabled_restart);
 
-    EXPECT_EQ(                                     //
-        CDCLOptionConstant::DEFAULT_RESTART_MODE,  //
+    EXPECT_EQ(                             //
+        CDCLOption::DEFAULT_RESTART_MODE,  //
         option.restart_mode);
 
-    EXPECT_EQ(                                               //
-        CDCLOptionConstant::DEFAULT_INITIAL_CONFLICT_LIMIT,  //
+    EXPECT_EQ(                                       //
+        CDCLOption::DEFAULT_INITIAL_CONFLICT_LIMIT,  //
         option.initial_conflict_limit);
 
-    EXPECT_FLOAT_EQ(                                                    //
-        CDCLOptionConstant::DEFAULT_RESTART_EXPONENTIAL_INCREASE_RATE,  //
+    EXPECT_FLOAT_EQ(                                            //
+        CDCLOption::DEFAULT_RESTART_EXPONENTIAL_INCREASE_RATE,  //
         option.restart_exponential_increase_rate);
 
-    EXPECT_EQ(                                                //
-        CDCLOptionConstant::DEFAULT_RESTART_ADAPTIVE_WINDOW,  //
+    EXPECT_EQ(                                        //
+        CDCLOption::DEFAULT_RESTART_ADAPTIVE_WINDOW,  //
         option.restart_adaptive_window);
 
     EXPECT_FLOAT_EQ(  //
-        CDCLOptionConstant::
+        CDCLOption::
             DEFAULT_RESTART_ADAPTIVE_LITERAL_BLOCK_DISTANCE_RATIO_THRESHOLD,  //
         option.restart_adaptive_literal_block_distance_ratio_threshold);
 
-    EXPECT_EQ(                                                                //
-        CDCLOptionConstant::DEFAULT_IS_ENABLED_LEARNED_CONSTRAINT_REDUCTION,  //
+    EXPECT_EQ(                                                        //
+        CDCLOption::DEFAULT_IS_ENABLED_LEARNED_CONSTRAINT_REDUCTION,  //
         option.is_enabled_learned_constraint_reduction);
 
-    EXPECT_EQ(                                                    //
-        CDCLOptionConstant::DEFAULT_LEARNED_CONSTRAINT_CAPACITY,  //
+    EXPECT_EQ(                                            //
+        CDCLOption::DEFAULT_LEARNED_CONSTRAINT_CAPACITY,  //
         option.learned_constraint_capacity);
 
-    EXPECT_FLOAT_EQ(                                                    //
-        CDCLOptionConstant::DEFAULT_LEARNED_CONSTRAINT_REDUCTION_RATE,  //
+    EXPECT_FLOAT_EQ(                                            //
+        CDCLOption::DEFAULT_LEARNED_CONSTRAINT_REDUCTION_RATE,  //
         option.learned_constraint_reduction_rate);
 
     EXPECT_EQ(                                                //
-        CDCLOptionConstant::                                  //
+        CDCLOption::                                          //
         DEFAULT_LITERAL_BLOCK_DISTANCE_PROTECTION_THRESHOLD,  //
         option.literal_block_distance_protection_threshold);
 
-    EXPECT_FLOAT_EQ(                                               //
-        CDCLOptionConstant::DEFAULT_VARIABLE_ACTIVITY_DECAY_RATE,  //
+    EXPECT_FLOAT_EQ(                                       //
+        CDCLOption::DEFAULT_VARIABLE_ACTIVITY_DECAY_RATE,  //
         option.variable_activity_decay_rate);
 
-    EXPECT_FLOAT_EQ(                                                  //
-        CDCLOptionConstant::DEFAULT_VARIABLE_ACTIVITY_FEEDBACK_RATE,  //
+    EXPECT_FLOAT_EQ(                                          //
+        CDCLOption::DEFAULT_VARIABLE_ACTIVITY_FEEDBACK_RATE,  //
         option.variable_activity_feedback_rate);
 
-    EXPECT_EQ(                                                //
-        CDCLOptionConstant::DEFAULT_IS_ENABLED_PHASE_SAVING,  //
+    EXPECT_EQ(                                        //
+        CDCLOption::DEFAULT_IS_ENABLED_PHASE_SAVING,  //
         option.is_enabled_phase_saving);
 
-    EXPECT_EQ(                                                       //
-        CDCLOptionConstant::DEFAULT_IS_ENABLED_CLAUSE_MINIMIZATION,  //
+    EXPECT_EQ(                                               //
+        CDCLOption::DEFAULT_IS_ENABLED_CLAUSE_MINIMIZATION,  //
         option.is_enabled_clause_minimization);
 
-    EXPECT_FLOAT_EQ(                                                 //
-        CDCLOptionConstant::DEFAULT_RANDOM_VARIABLE_SELECTION_RATE,  //
+    EXPECT_FLOAT_EQ(                                         //
+        CDCLOption::DEFAULT_RANDOM_VARIABLE_SELECTION_RATE,  //
         option.random_variable_selection_rate);
 
-    EXPECT_FLOAT_EQ(                                               //
-        CDCLOptionConstant::DEFAULT_INITIAL_ACTIVITY_NOISE_RATIO,  //
+    EXPECT_FLOAT_EQ(                                       //
+        CDCLOption::DEFAULT_INITIAL_ACTIVITY_NOISE_RATIO,  //
         option.initial_activity_noise_ratio);
 
-    EXPECT_FLOAT_EQ(                                                  //
-        CDCLOptionConstant::DEFAULT_INITIAL_PHASE_PERTURBATION_RATE,  //
+    EXPECT_FLOAT_EQ(                                          //
+        CDCLOption::DEFAULT_INITIAL_PHASE_PERTURBATION_RATE,  //
         option.initial_phase_perturbation_rate);
 
     EXPECT_EQ(  //
-        CDCLOptionConstant::DEFAULT_IS_ENABLED_EVALUATE_FULL_SOLUTIONS,
+        CDCLOption::DEFAULT_IS_ENABLED_EVALUATE_FULL_SOLUTIONS,
         option.is_enabled_evaluate_full_solutions);
 }
 }  // namespace

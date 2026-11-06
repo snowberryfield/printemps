@@ -8,19 +8,6 @@
 
 namespace printemps::option {
 /*****************************************************************************/
-struct LagrangeDualOptionConstant {
-    static constexpr bool   DEFAULT_IS_ENABLED            = false;
-    static constexpr int    DEFAULT_ITERATION_MAX         = 10000;
-    static constexpr double DEFAULT_TIME_MAX              = 120.0;
-    static constexpr double DEFAULT_TIME_OFFSET           = 0.0;
-    static constexpr double DEFAULT_STEP_SIZE_EXTEND_RATE = 1.05;
-    static constexpr double DEFAULT_STEP_SIZE_REDUCE_RATE = 0.95;
-    static constexpr double DEFAULT_TOLERANCE             = 1E-5;
-    static constexpr int    DEFAULT_QUEUE_SIZE            = 100;
-    static constexpr int    DEFAULT_LOG_INTERVAL          = 10;
-};
-
-/*****************************************************************************/
 struct LagrangeDualOption {
     bool   is_enabled;
     int    iteration_max;
@@ -31,6 +18,16 @@ struct LagrangeDualOption {
     double tolerance;
     int    queue_size;
     int    log_interval;
+
+    static constexpr bool   DEFAULT_IS_ENABLED            = false;
+    static constexpr int    DEFAULT_ITERATION_MAX         = 10000;
+    static constexpr double DEFAULT_TIME_MAX              = 120.0;
+    static constexpr double DEFAULT_TIME_OFFSET           = 0.0;
+    static constexpr double DEFAULT_STEP_SIZE_EXTEND_RATE = 1.05;
+    static constexpr double DEFAULT_STEP_SIZE_REDUCE_RATE = 0.95;
+    static constexpr double DEFAULT_TOLERANCE             = 1E-5;
+    static constexpr int    DEFAULT_QUEUE_SIZE            = 100;
+    static constexpr int    DEFAULT_LOG_INTERVAL          = 10;
 
     /*************************************************************************/
     LagrangeDualOption(void) {
@@ -44,17 +41,15 @@ struct LagrangeDualOption {
 
     /*************************************************************************/
     void initialize(void) {
-        this->is_enabled    = LagrangeDualOptionConstant::DEFAULT_IS_ENABLED;
-        this->iteration_max = LagrangeDualOptionConstant::DEFAULT_ITERATION_MAX;
-        this->time_max      = LagrangeDualOptionConstant::DEFAULT_TIME_MAX;
-        this->time_offset   = LagrangeDualOptionConstant::DEFAULT_TIME_OFFSET;
-        this->step_size_extend_rate =
-            LagrangeDualOptionConstant::DEFAULT_STEP_SIZE_EXTEND_RATE;
-        this->step_size_reduce_rate =
-            LagrangeDualOptionConstant::DEFAULT_STEP_SIZE_REDUCE_RATE;
-        this->tolerance    = LagrangeDualOptionConstant::DEFAULT_TOLERANCE;
-        this->queue_size   = LagrangeDualOptionConstant::DEFAULT_QUEUE_SIZE;
-        this->log_interval = LagrangeDualOptionConstant::DEFAULT_LOG_INTERVAL;
+        this->is_enabled            = DEFAULT_IS_ENABLED;
+        this->iteration_max         = DEFAULT_ITERATION_MAX;
+        this->time_max              = DEFAULT_TIME_MAX;
+        this->time_offset           = DEFAULT_TIME_OFFSET;
+        this->step_size_extend_rate = DEFAULT_STEP_SIZE_EXTEND_RATE;
+        this->step_size_reduce_rate = DEFAULT_STEP_SIZE_REDUCE_RATE;
+        this->tolerance             = DEFAULT_TOLERANCE;
+        this->queue_size            = DEFAULT_QUEUE_SIZE;
+        this->log_interval          = DEFAULT_LOG_INTERVAL;
     }
 
     /*************************************************************************/
@@ -150,39 +145,39 @@ struct LagrangeDualOption {
     inline utility::json::JsonObject to_json(void) const {
         utility::json::JsonObject object;
         object.emplace_back(  //
-            "is_enabled",  //
+            "is_enabled",     //
             this->is_enabled);
 
-        object.emplace_back(     //
+        object.emplace_back(  //
             "iteration_max",  //
             this->iteration_max);
 
         object.emplace_back(  //
-            "time_max",    //
+            "time_max",       //
             this->time_max);
 
-        object.emplace_back(   //
-            "time_offset",  //
+        object.emplace_back(  //
+            "time_offset",    //
             this->time_offset);
 
-        object.emplace_back(             //
+        object.emplace_back(          //
             "step_size_extend_rate",  //
             this->step_size_extend_rate);
 
-        object.emplace_back(             //
+        object.emplace_back(          //
             "step_size_reduce_rate",  //
             this->step_size_reduce_rate);
 
         object.emplace_back(  //
-            "tolerance",   //
+            "tolerance",      //
             this->tolerance);
 
         object.emplace_back(  //
-            "queue_size",  //
+            "queue_size",     //
             this->queue_size);
 
-        object.emplace_back(    //
-            "log_interval",  //
+        object.emplace_back(  //
+            "log_interval",   //
             this->log_interval);
 
         return object;

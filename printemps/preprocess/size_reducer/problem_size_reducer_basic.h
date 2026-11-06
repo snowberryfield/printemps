@@ -14,8 +14,7 @@ namespace printemps::preprocess {
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
-struct ProblemSizeReducerBasicResult
-    : public AbstractProblemSizeReducerResult {
+struct ProblemSizeReducerBasicResult : public AbstractProblemSizeReducerResult {
     std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
 };
 
@@ -236,8 +235,8 @@ class ProblemSizeReducerBasic {
 
     /*************************************************************************/
     inline void print(
-        const ProblemSizeReducerBasicResult<T_Variable, T_Expression>
-            &a_RESULT) const {
+        const ProblemSizeReducerBasicResult<T_Variable, T_Expression> &a_RESULT)
+        const {
         for (const auto &action : a_RESULT.actions) {
             const auto MESSAGE = this->format_message(action);
             if (!MESSAGE.empty()) {
@@ -995,7 +994,8 @@ class ProblemSizeReducerBasic {
                 break;
             }
 
-            m_model_ptr->builder().update_derived_components();
+            m_model_ptr->builder().update_derived_components(
+                false, a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
         }
 
         if (a_IS_ENABLED_PRINT) {

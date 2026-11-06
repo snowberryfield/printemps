@@ -31,12 +31,12 @@ TEST_F(TestSelectionMoveGenerator, setup) {
     x(0) = 1;
 
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     preprocess::SelectionExtractor<int, double> selection_extractor(&model);
     selection_extractor.run(option::selection_mode::Larger, false, false, 1);
     x(0).select();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     auto selection_variable_ptrs =
         model.reference().variable_type.selection_variable_ptrs;

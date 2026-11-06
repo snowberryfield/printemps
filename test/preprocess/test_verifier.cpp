@@ -85,7 +85,7 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
 
         auto& x = model.create_variables("x", 10, 0, 1);
         model.create_constraint("g", x.selection());
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0).fix_by(2);
 
@@ -106,7 +106,7 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, 0, 1);
         model.create_constraint("g", x.selection());
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0).fix_by(2);
 
@@ -127,7 +127,7 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, 0, 1);
         model.create_constraint("g", x.selection());
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0).fix_by(1);
 
@@ -147,7 +147,7 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, 0, 1);
         model.create_constraint("g", x.selection());
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0).fix_by(1);
 
@@ -167,7 +167,7 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, 0, 1);
         model.create_constraint("g", x.selection());
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0).fix_by(1);
         x(1).fix_by(1);
@@ -189,7 +189,7 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, 0, 1);
         model.create_constraint("g", x.selection());
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0).fix_by(1);
         x(1).fix_by(1);
@@ -211,7 +211,7 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, 0, 1);
         model.create_constraint("g", x.selection());
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0) = 2;
         x(1) = 3;
@@ -243,7 +243,7 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, 0, 1);
         model.create_constraint("g", x.selection());
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0) = 2;
         x(1) = 3;
@@ -265,7 +265,7 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, 0, 1);
         model.create_constraint("g", x.selection());
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
         selection_extractor.run(option::selection_mode::Defined, false, false,
@@ -287,7 +287,7 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, 0, 1);
         model.create_constraint("g", x.selection());
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
         selection_extractor.run(option::selection_mode::Defined, false, false,
@@ -307,7 +307,7 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, 0, 1);
         model.create_constraint("g", x.selection());
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0) = 1;
 
@@ -328,7 +328,7 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, 0, 1);
         model.create_constraint("g", x.selection());
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0) = 1;
 
@@ -349,7 +349,7 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, 0, 1);
         model.create_constraint("g", x.selection());
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0) = 1;
         x(1) = 1;
@@ -372,7 +372,7 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, 0, 1);
         model.create_constraint("g", x.selection());
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0) = 1;
         x(1) = 1;
@@ -394,7 +394,7 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, 0, 1);
         model.create_constraint("g", x.selection());
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0) = 1;
         x(1).fix_by(1);
@@ -417,7 +417,7 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, 0, 1);
         model.create_constraint("g", x.selection());
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0) = 1;
         x(1).fix_by(1);
@@ -441,7 +441,7 @@ TEST_F(TestVerifier, verify_and_correct_binary_variables_initial_values) {
     {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, 0, 1);
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0).fix_by(2);
 
@@ -457,7 +457,7 @@ TEST_F(TestVerifier, verify_and_correct_binary_variables_initial_values) {
     {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, 0, 1);
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0).fix_by(-1);
 
@@ -473,7 +473,7 @@ TEST_F(TestVerifier, verify_and_correct_binary_variables_initial_values) {
     {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, 0, 1);
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0) = 2;
         x(1) = -1;
@@ -490,7 +490,7 @@ TEST_F(TestVerifier, verify_and_correct_binary_variables_initial_values) {
     {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, 0, 1);
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0) = 2;
         x(1) = -1;
@@ -510,7 +510,7 @@ TEST_F(TestVerifier, verify_and_correct_integer_variables_initial_values) {
     {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, -10, 10);
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0).fix_by(11);
 
@@ -526,7 +526,7 @@ TEST_F(TestVerifier, verify_and_correct_integer_variables_initial_values) {
     {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, -10, 10);
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0).fix_by(-11);
 
@@ -542,7 +542,7 @@ TEST_F(TestVerifier, verify_and_correct_integer_variables_initial_values) {
     {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, -10, 10);
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0) = 11;
         x(1) = -11;
@@ -560,7 +560,7 @@ TEST_F(TestVerifier, verify_and_correct_integer_variables_initial_values) {
     {
         model::Model<int, double> model;
         auto&                     x = model.create_variables("x", 10, -10, 10);
-        model.builder().update_derived_components();
+        model.builder().update_derived_components(true, false, 1);
 
         x(0) = 11;
         x(1) = -11;
@@ -575,7 +575,7 @@ TEST_F(TestVerifier, verify_and_correct_integer_variables_initial_values) {
 
 /*****************************************************************************/
 TEST_F(TestVerifier, format_correction_message) {
-    model::Model<int, double> model;
+    model::Model<int, double>         model;
     preprocess::Verifier<int, double> verifier(&model);
 
     preprocess::CorrectionAction<int> action("x", 2, 0);
@@ -586,13 +586,13 @@ TEST_F(TestVerifier, format_correction_message) {
 /*****************************************************************************/
 TEST_F(TestVerifier, verify_and_correct_with_actions) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variable("x", 0, 1);
+    auto&                     x = model.create_variable("x", 0, 1);
     x(0).set_name("x");
     x(0) = 2;  // Invalid binary initial value
 
     model.minimize(x(0));
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     preprocess::Verifier<int, double> verifier(&model);
     const auto RESULT = verifier.verify_and_correct(true, false);

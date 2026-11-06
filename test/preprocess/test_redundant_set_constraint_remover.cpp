@@ -22,9 +22,8 @@ class TestRedundantSetConstraintRemover : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestRedundantSetConstraintRemover, LABEL) {
-    EXPECT_EQ(
-        "Redundant Set Constraint Remover",
-        (preprocess::RedundantSetConstraintRemover<int, double>::LABEL));
+    EXPECT_EQ("Redundant Set Constraint Remover",
+              (preprocess::RedundantSetConstraintRemover<int, double>::LABEL));
 }
 
 /*****************************************************************************/
@@ -59,7 +58,7 @@ TEST_F(TestRedundantSetConstraintRemover, run) {
     model.create_constraint("c0", x(0) + x(1) == 1);
     model.create_constraint("c1", x.selection());
 
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     preprocess::RedundantSetConstraintRemover<int, double> remover(&model);
     const auto RESULT = remover.run(false);

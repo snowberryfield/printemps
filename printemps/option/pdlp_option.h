@@ -8,25 +8,6 @@
 
 namespace printemps::option {
 /*****************************************************************************/
-struct PDLPOptionConstant {
-    static constexpr bool   DEFAULT_IS_ENABLED                        = false;
-    static constexpr int    DEFAULT_ITERATION_MAX                     = 100000;
-    static constexpr double DEFAULT_TIME_MAX                          = 120.0;
-    static constexpr double DEFAULT_TIME_OFFSET                       = 0.0;
-    static constexpr double DEFAULT_TOLERANCE                         = 1E-5;
-    static constexpr double DEFAULT_STEP_SIZE_EXTEND_EXPONENT         = -0.6;
-    static constexpr double DEFAULT_STEP_SIZE_REDUCE_EXPONENT         = -0.3;
-    static constexpr double DEFAULT_RESTART_THRESHOLD_SUFFICIENT      = 0.1;
-    static constexpr double DEFAULT_RESTART_THRESHOLD_NECESSARY       = 0.9;
-    static constexpr double DEFAULT_RESTART_THRESHOLD_ARTIFICIAL      = 0.5;
-    static constexpr int    DEFAULT_RESTART_CHECK_INTERVAL            = 10;
-    static constexpr int    DEFAULT_CONVERGENCE_CHECK_INTERVAL        = 10;
-    static constexpr int    DEFAULT_COUNTS_OF_RUIZ_SCALING            = 10;
-    static constexpr bool   DEFAULT_IS_ENABLED_POCK_CHAMBOLLE_SCALING = true;
-    static constexpr int    DEFAULT_LOG_INTERVAL                      = 10;
-};
-
-/*****************************************************************************/
 struct PDLPOption {
     bool   is_enabled;
     int    iteration_max;
@@ -44,6 +25,22 @@ struct PDLPOption {
     bool   is_enabled_pock_chambolle_scaling;
     int    log_interval;
 
+    static constexpr bool   DEFAULT_IS_ENABLED                        = false;
+    static constexpr int    DEFAULT_ITERATION_MAX                     = 100000;
+    static constexpr double DEFAULT_TIME_MAX                          = 120.0;
+    static constexpr double DEFAULT_TIME_OFFSET                       = 0.0;
+    static constexpr double DEFAULT_TOLERANCE                         = 1E-5;
+    static constexpr double DEFAULT_STEP_SIZE_EXTEND_EXPONENT         = -0.6;
+    static constexpr double DEFAULT_STEP_SIZE_REDUCE_EXPONENT         = -0.3;
+    static constexpr double DEFAULT_RESTART_THRESHOLD_SUFFICIENT      = 0.1;
+    static constexpr double DEFAULT_RESTART_THRESHOLD_NECESSARY       = 0.9;
+    static constexpr double DEFAULT_RESTART_THRESHOLD_ARTIFICIAL      = 0.5;
+    static constexpr int    DEFAULT_RESTART_CHECK_INTERVAL            = 10;
+    static constexpr int    DEFAULT_CONVERGENCE_CHECK_INTERVAL        = 10;
+    static constexpr int    DEFAULT_COUNTS_OF_RUIZ_SCALING            = 10;
+    static constexpr bool   DEFAULT_IS_ENABLED_POCK_CHAMBOLLE_SCALING = true;
+    static constexpr int    DEFAULT_LOG_INTERVAL                      = 10;
+
     /*************************************************************************/
     PDLPOption(void) {
         this->initialize();
@@ -56,30 +53,24 @@ struct PDLPOption {
 
     /*************************************************************************/
     void initialize(void) {
-        this->is_enabled    = PDLPOptionConstant::DEFAULT_IS_ENABLED;
-        this->iteration_max = PDLPOptionConstant::DEFAULT_ITERATION_MAX;
-        this->time_max      = PDLPOptionConstant::DEFAULT_TIME_MAX;
-        this->time_offset   = PDLPOptionConstant::DEFAULT_TIME_OFFSET;
-        this->tolerance     = PDLPOptionConstant::DEFAULT_TOLERANCE;
-        this->step_size_extend_exponent =
-            PDLPOptionConstant::DEFAULT_STEP_SIZE_EXTEND_EXPONENT;
-        this->step_size_reduce_exponent =
-            PDLPOptionConstant::DEFAULT_STEP_SIZE_REDUCE_EXPONENT;
+        this->is_enabled                = DEFAULT_IS_ENABLED;
+        this->iteration_max             = DEFAULT_ITERATION_MAX;
+        this->time_max                  = DEFAULT_TIME_MAX;
+        this->time_offset               = DEFAULT_TIME_OFFSET;
+        this->tolerance                 = DEFAULT_TOLERANCE;
+        this->step_size_extend_exponent = DEFAULT_STEP_SIZE_EXTEND_EXPONENT;
+        this->step_size_reduce_exponent = DEFAULT_STEP_SIZE_REDUCE_EXPONENT;
         this->restart_threshold_sufficient =
-            PDLPOptionConstant::DEFAULT_RESTART_THRESHOLD_SUFFICIENT;
-        this->restart_threshold_necessary =
-            PDLPOptionConstant::DEFAULT_RESTART_THRESHOLD_NECESSARY;
+            DEFAULT_RESTART_THRESHOLD_SUFFICIENT;
+        this->restart_threshold_necessary = DEFAULT_RESTART_THRESHOLD_NECESSARY;
         this->restart_threshold_artificial =
-            PDLPOptionConstant::DEFAULT_RESTART_THRESHOLD_ARTIFICIAL;
-        this->restart_check_interval =
-            PDLPOptionConstant::DEFAULT_RESTART_CHECK_INTERVAL;
-        this->convergence_check_interval =
-            PDLPOptionConstant::DEFAULT_CONVERGENCE_CHECK_INTERVAL;
-        this->counts_of_ruiz_scaling =
-            PDLPOptionConstant::DEFAULT_COUNTS_OF_RUIZ_SCALING;
+            DEFAULT_RESTART_THRESHOLD_ARTIFICIAL;
+        this->restart_check_interval     = DEFAULT_RESTART_CHECK_INTERVAL;
+        this->convergence_check_interval = DEFAULT_CONVERGENCE_CHECK_INTERVAL;
+        this->counts_of_ruiz_scaling     = DEFAULT_COUNTS_OF_RUIZ_SCALING;
         this->is_enabled_pock_chambolle_scaling =
-            PDLPOptionConstant::DEFAULT_IS_ENABLED_POCK_CHAMBOLLE_SCALING;
-        this->log_interval = PDLPOptionConstant::DEFAULT_LOG_INTERVAL;
+            DEFAULT_IS_ENABLED_POCK_CHAMBOLLE_SCALING;
+        this->log_interval = DEFAULT_LOG_INTERVAL;
     }
 
     /*************************************************************************/
@@ -229,63 +220,63 @@ struct PDLPOption {
     inline utility::json::JsonObject to_json(void) const {
         utility::json::JsonObject object;
         object.emplace_back(  //
-            "is_enabled",  //
+            "is_enabled",     //
             this->is_enabled);
 
-        object.emplace_back(     //
+        object.emplace_back(  //
             "iteration_max",  //
             this->iteration_max);
 
         object.emplace_back(  //
-            "time_max",    //
+            "time_max",       //
             this->time_max);
 
-        object.emplace_back(   //
-            "time_offset",  //
+        object.emplace_back(  //
+            "time_offset",    //
             this->time_offset);
 
         object.emplace_back(  //
-            "tolerance",   //
+            "tolerance",      //
             this->tolerance);
 
-        object.emplace_back(                 //
+        object.emplace_back(              //
             "step_size_extend_exponent",  //
             this->step_size_extend_exponent);
 
-        object.emplace_back(                 //
+        object.emplace_back(              //
             "step_size_reduce_exponent",  //
             this->step_size_reduce_exponent);
 
-        object.emplace_back(                    //
+        object.emplace_back(                 //
             "restart_threshold_sufficient",  //
             this->restart_threshold_sufficient);
 
-        object.emplace_back(                   //
+        object.emplace_back(                //
             "restart_threshold_necessary",  //
             this->restart_threshold_necessary);
 
-        object.emplace_back(                    //
+        object.emplace_back(                 //
             "restart_threshold_artificial",  //
             this->restart_threshold_artificial);
 
-        object.emplace_back(              //
+        object.emplace_back(           //
             "restart_check_interval",  //
             this->restart_check_interval);
 
-        object.emplace_back(                  //
+        object.emplace_back(               //
             "convergence_check_interval",  //
             this->convergence_check_interval);
 
-        object.emplace_back(              //
+        object.emplace_back(           //
             "counts_of_ruiz_scaling",  //
             this->counts_of_ruiz_scaling);
 
-        object.emplace_back(                         //
+        object.emplace_back(                      //
             "is_enabled_pock_chambolle_scaling",  //
             this->is_enabled_pock_chambolle_scaling);
 
-        object.emplace_back(    //
-            "log_interval",  //
+        object.emplace_back(  //
+            "log_interval",   //
             this->log_interval);
 
         return object;

@@ -32,7 +32,7 @@ TEST_F(TestIntegerMoveGenerator, setup) {
     x(9).fix();
 
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     auto integer_variable_ptrs =
         model.reference().variable_type.integer_variable_ptrs;

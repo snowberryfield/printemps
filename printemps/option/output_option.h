@@ -8,7 +8,20 @@
 
 namespace printemps::option {
 /*****************************************************************************/
-struct OutputOptionConstant {
+struct OutputOption {
+    verbose::Verbose verbose;
+    bool             is_enabled_write_trend;
+    bool             is_enabled_store_feasible_solutions;
+    int              feasible_solutions_capacity;
+
+    bool is_enabled_print_search_behavior_summary;
+    bool is_enabled_print_tree_summary;
+    bool is_enabled_print_thread_count_optimizer_summary;
+    bool is_enabled_print_variable_update_summary;
+    bool is_enabled_print_constraint_violation_summary;
+    bool is_enabled_print_violation_and_penalty_summary;
+    bool is_enabled_print_tabu_search_parameter;
+
     static constexpr verbose::Verbose DEFAULT_VERBOSE = verbose::Off;
     static constexpr bool             DEFAULT_IS_ENABLED_WRITE_TREND  = false;
     static constexpr bool DEFAULT_IS_ENABLED_STORE_FEASIBLE_SOLUTIONS = false;
@@ -34,22 +47,6 @@ struct OutputOptionConstant {
 
     static constexpr bool  //
         DEFAULT_IS_ENABLED_PRINT_TABU_SEARCH_PARAMETER = true;
-};
-
-/*****************************************************************************/
-struct OutputOption {
-    verbose::Verbose verbose;
-    bool             is_enabled_write_trend;
-    bool             is_enabled_store_feasible_solutions;
-    int              feasible_solutions_capacity;
-
-    bool is_enabled_print_search_behavior_summary;
-    bool is_enabled_print_tree_summary;
-    bool is_enabled_print_thread_count_optimizer_summary;
-    bool is_enabled_print_variable_update_summary;
-    bool is_enabled_print_constraint_violation_summary;
-    bool is_enabled_print_violation_and_penalty_summary;
-    bool is_enabled_print_tabu_search_parameter;
 
     /*************************************************************************/
     OutputOption(void) {
@@ -63,38 +60,36 @@ struct OutputOption {
 
     /*************************************************************************/
     void initialize(void) {
-        this->verbose = OutputOptionConstant::DEFAULT_VERBOSE;
-        this->is_enabled_write_trend =
-            OutputOptionConstant::DEFAULT_IS_ENABLED_WRITE_TREND;
+        this->verbose                = DEFAULT_VERBOSE;
+        this->is_enabled_write_trend = DEFAULT_IS_ENABLED_WRITE_TREND;
         this->is_enabled_store_feasible_solutions =
-            OutputOptionConstant::DEFAULT_IS_ENABLED_STORE_FEASIBLE_SOLUTIONS;
-        this->feasible_solutions_capacity =
-            OutputOptionConstant::DEFAULT_FEASIBLE_SOLUTIONS_CAPACITY;
+            DEFAULT_IS_ENABLED_STORE_FEASIBLE_SOLUTIONS;
+        this->feasible_solutions_capacity = DEFAULT_FEASIBLE_SOLUTIONS_CAPACITY;
 
         this->is_enabled_print_search_behavior_summary =  //
-            OutputOptionConstant::
-                DEFAULT_IS_ENABLED_PRINT_SEARCH_BEHAVIOR_SUMMARY;
+
+            DEFAULT_IS_ENABLED_PRINT_SEARCH_BEHAVIOR_SUMMARY;
 
         this->is_enabled_print_tree_summary =  //
-            OutputOptionConstant::DEFAULT_IS_ENABLED_PRINT_TREE_SUMMARY;
+            DEFAULT_IS_ENABLED_PRINT_TREE_SUMMARY;
 
         this->is_enabled_print_thread_count_optimizer_summary =
-            OutputOptionConstant::
-                DEFAULT_IS_ENABLED_PRINT_THREAD_COUNT_OPTIMIZER_SUMMARY;
+
+            DEFAULT_IS_ENABLED_PRINT_THREAD_COUNT_OPTIMIZER_SUMMARY;
 
         this->is_enabled_print_variable_update_summary =  //
-            OutputOptionConstant::
-                DEFAULT_IS_ENABLED_PRINT_VARIABLE_UPDATE_SUMMARY;
+
+            DEFAULT_IS_ENABLED_PRINT_VARIABLE_UPDATE_SUMMARY;
 
         this->is_enabled_print_constraint_violation_summary =
-            OutputOptionConstant::
-                DEFAULT_IS_ENABLED_PRINT_CONSTRAINT_VIOLATION_SUMMARY;
+
+            DEFAULT_IS_ENABLED_PRINT_CONSTRAINT_VIOLATION_SUMMARY;
 
         this->is_enabled_print_violation_and_penalty_summary =
-            OutputOptionConstant::
-                DEFAULT_IS_ENABLED_PRINT_VIOLATION_AND_PENALTY_SUMMARY;
 
-        this->is_enabled_print_tabu_search_parameter = OutputOptionConstant::
+            DEFAULT_IS_ENABLED_PRINT_VIOLATION_AND_PENALTY_SUMMARY;
+
+        this->is_enabled_print_tabu_search_parameter =
             DEFAULT_IS_ENABLED_PRINT_TABU_SEARCH_PARAMETER;
     }
 
@@ -208,46 +203,46 @@ struct OutputOption {
     inline utility::json::JsonObject to_json(void) const {
         utility::json::JsonObject object;
         object.emplace_back(  //
-            "verbose",     //
+            "verbose",        //
             verbose::VerboseInverseMap.at(this->verbose));
 
-        object.emplace_back(              //
+        object.emplace_back(           //
             "is_enabled_write_trend",  //
             this->is_enabled_write_trend);
 
-        object.emplace_back(                           //
+        object.emplace_back(                        //
             "is_enabled_store_feasible_solutions",  //
             this->is_enabled_store_feasible_solutions);
 
-        object.emplace_back(                   //
+        object.emplace_back(                //
             "feasible_solutions_capacity",  //
             this->feasible_solutions_capacity);
 
-        object.emplace_back(                                //
+        object.emplace_back(                             //
             "is_enabled_print_search_behavior_summary",  //
             this->is_enabled_print_search_behavior_summary);
 
-        object.emplace_back(                     //
+        object.emplace_back(                  //
             "is_enabled_print_tree_summary",  //
             this->is_enabled_print_tree_summary);
 
-        object.emplace_back(                                       //
+        object.emplace_back(                                    //
             "is_enabled_print_thread_count_optimizer_summary",  //
             this->is_enabled_print_thread_count_optimizer_summary);
 
-        object.emplace_back(                                //
+        object.emplace_back(                             //
             "is_enabled_print_variable_update_summary",  //
             this->is_enabled_print_variable_update_summary);
 
-        object.emplace_back(                                     //
+        object.emplace_back(                                  //
             "is_enabled_print_constraint_violation_summary",  //
             this->is_enabled_print_constraint_violation_summary);
 
-        object.emplace_back(                                      //
+        object.emplace_back(                                   //
             "is_enabled_print_violation_and_penalty_summary",  //
             this->is_enabled_print_violation_and_penalty_summary);
 
-        object.emplace_back(                              //
+        object.emplace_back(                           //
             "is_enabled_print_tabu_search_parameter",  //
             this->is_enabled_print_tabu_search_parameter);
 

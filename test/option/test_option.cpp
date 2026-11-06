@@ -1034,8 +1034,7 @@ TEST_F(TestOption, to_json) {
         to_str(neighborhood.at("improvability_screening_mode")));
 
     /// output
-    auto output =
-        std::any_cast<utility::json::JsonObject>(object.at("output"));
+    auto output = std::any_cast<utility::json::JsonObject>(object.at("output"));
 
     EXPECT_EQ(  //
         "Off",  //

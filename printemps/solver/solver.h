@@ -70,7 +70,7 @@ class Solver {
          */
         auto target_objective_changed_rate =
             m_option.general.target_objective_value /
-                option::GeneralOptionConstant::DEFAULT_TARGET_OBJECTIVE_VALUE -
+                option::GeneralOption::DEFAULT_TARGET_OBJECTIVE_VALUE -
             1.0;
 
         if (std::fabs(target_objective_changed_rate) > constant::EPSILON) {

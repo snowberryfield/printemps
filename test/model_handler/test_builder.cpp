@@ -199,10 +199,10 @@ TEST_F(TestBuilder, setup_related_selection_constraint_ptr_index) {
     auto& c_0 = model.create_constraint("c_0", x(0) + x(1) <= 1);
 
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
     preprocess::SelectionExtractor<int, double> selection_extractor(&model);
     selection_extractor.run(option::selection_mode::Defined, false, false, 1);
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
     model.builder().setup_variable_related_selection_constraint_ptr_index();
 
     EXPECT_EQ(1, static_cast<int>(model.selections().size()));
@@ -275,11 +275,11 @@ TEST_F(TestBuilder, setup_selections) {
     model.create_constraint("c_1", y.selection());
 
     model.builder().setup_unique_names();
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
     preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-    const auto RESULT =
-        selection_extractor.run(option::selection_mode::Defined, false, false, 1);
-    model.builder().update_derived_components();
+    const auto RESULT = selection_extractor.run(option::selection_mode::Defined,
+                                                false, false, 1);
+    model.builder().update_derived_components(true, false, 1);
 
     model.builder().setup_selections(RESULT.selections);
 

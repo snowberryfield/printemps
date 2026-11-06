@@ -27,7 +27,7 @@ TEST_F(TestModelWCNFHandler, import) {
 
     model::Model<int, double> model;
     model.wcnf_handler().import(wcnf);
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     EXPECT_EQ(10, model.reference()
                       .number_of_variables());  // 7 variables + 3 soft slacks

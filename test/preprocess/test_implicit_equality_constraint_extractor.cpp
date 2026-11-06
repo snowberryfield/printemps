@@ -29,7 +29,7 @@ TEST_F(TestImplicitEqualityConstraintExtractor, LABEL) {
 
 /*****************************************************************************/
 TEST_F(TestImplicitEqualityConstraintExtractor, initialize) {
-    model::Model<int, double>                                   model;
+    model::Model<int, double>                                    model;
     preprocess::ImplicitEqualityConstraintExtractor<int, double> extractor(
         &model);
     extractor.initialize();
@@ -37,7 +37,7 @@ TEST_F(TestImplicitEqualityConstraintExtractor, initialize) {
 
 /*****************************************************************************/
 TEST_F(TestImplicitEqualityConstraintExtractor, setup) {
-    model::Model<int, double>                                   model;
+    model::Model<int, double>                                    model;
     preprocess::ImplicitEqualityConstraintExtractor<int, double> extractor;
     extractor.setup(&model);
 }
@@ -55,11 +55,11 @@ TEST_F(TestImplicitEqualityConstraintExtractor, apply) {
 /*****************************************************************************/
 TEST_F(TestImplicitEqualityConstraintExtractor, run) {
     model::Model<int, double> model;
-    auto                     &x  = model.create_variables("x", 4, -10, 10);
-    auto                     &c0 = model.create_constraint("c0", x(0) + x(1) <= 10);
-    auto                     &c1 = model.create_constraint("c1", x(0) + x(1) >= 10);
+    auto                     &x = model.create_variables("x", 4, -10, 10);
+    auto &c0 = model.create_constraint("c0", x(0) + x(1) <= 10);
+    auto &c1 = model.create_constraint("c1", x(0) + x(1) >= 10);
 
-    model.builder().update_derived_components();
+    model.builder().update_derived_components(true, false, 1);
 
     preprocess::ImplicitEqualityConstraintExtractor<int, double> extractor(
         &model);
