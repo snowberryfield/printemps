@@ -52,6 +52,18 @@ class ProblemSizeReducer {
     }
 
     /*************************************************************************/
+    inline void initialize(void) {
+        this->m_model_ptr = nullptr;
+        this->m_basic.initialize();
+        this->m_duplicated_constraint_remover.initialize();
+        this->m_implicit_equality_constraint_extractor.initialize();
+        this->m_redundant_set_constraint_remover.initialize();
+        this->m_redundant_set_variable_remover.initialize();
+        this->m_precedence_fixed_variable_remover.initialize();
+        this->m_small_group_fixed_variable_remover.initialize();
+    }
+
+    /*************************************************************************/
     inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
         this->initialize();
         this->m_model_ptr = a_model_ptr;
@@ -62,18 +74,6 @@ class ProblemSizeReducer {
         this->m_redundant_set_variable_remover.setup(a_model_ptr);
         this->m_precedence_fixed_variable_remover.setup(a_model_ptr);
         this->m_small_group_fixed_variable_remover.setup(a_model_ptr);
-    }
-
-    /*************************************************************************/
-    inline void initialize(void) {
-        this->m_model_ptr = nullptr;
-        this->m_basic.initialize();
-        this->m_duplicated_constraint_remover.initialize();
-        this->m_implicit_equality_constraint_extractor.initialize();
-        this->m_redundant_set_constraint_remover.initialize();
-        this->m_redundant_set_variable_remover.initialize();
-        this->m_precedence_fixed_variable_remover.initialize();
-        this->m_small_group_fixed_variable_remover.initialize();
     }
 
     /*************************************************************************/

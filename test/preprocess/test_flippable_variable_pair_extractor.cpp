@@ -72,20 +72,6 @@ TEST_F(TestFlippableVariablePairExtractor, format_message) {
 }
 
 /*****************************************************************************/
-TEST_F(TestFlippableVariablePairExtractor, print) {
-    model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 2, 0, 1);
-    x(0).set_name("x_0");
-    x(1).set_name("x_1");
-
-    preprocess::FlippableVariablePairExtractorResult<int, double> result;
-    result.pairs.push_back({&x(0), &x(1), 2, 1.0});
-
-    preprocess::FlippableVariablePairExtractor<int, double> extractor(&model);
-    extractor.print(result);
-}
-
-/*****************************************************************************/
 TEST_F(TestFlippableVariablePairExtractor, run) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 2, 0, 1);

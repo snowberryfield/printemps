@@ -61,14 +61,14 @@ class Verifier {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
-        this->initialize();
-        this->m_model_ptr = a_model_ptr;
+    inline void initialize(void) {
+        m_model_ptr = nullptr;
     }
 
     /*************************************************************************/
-    inline void initialize(void) {
-        m_model_ptr = nullptr;
+    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        this->initialize();
+        this->m_model_ptr = a_model_ptr;
     }
 
     /*************************************************************************/
@@ -88,7 +88,9 @@ class Verifier {
                 "Neither objective nor constraint functions are defined."));
         }
 
-        utility::print_message("Done.", a_IS_ENABLED_PRINT);
+        if (a_IS_ENABLED_PRINT) {
+            utility::print_message("Done.", true);
+        }
     }
 
     /*************************************************************************/
@@ -395,8 +397,8 @@ class Verifier {
 
         if (a_IS_ENABLED_PRINT) {
             this->print({actions});
+            utility::print_message("Done.", true);
         }
-        utility::print_message("Done.", a_IS_ENABLED_PRINT);
     }
 
     /*************************************************************************/
@@ -450,8 +452,8 @@ class Verifier {
 
         if (a_IS_ENABLED_PRINT) {
             this->print({actions});
+            utility::print_message("Done.", true);
         }
-        utility::print_message("Done.", a_IS_ENABLED_PRINT);
     }
 
     /*************************************************************************/
@@ -508,8 +510,8 @@ class Verifier {
 
         if (a_IS_ENABLED_PRINT) {
             this->print({actions});
+            utility::print_message("Done.", true);
         }
-        utility::print_message("Done.", a_IS_ENABLED_PRINT);
     }
 
     /*************************************************************************/

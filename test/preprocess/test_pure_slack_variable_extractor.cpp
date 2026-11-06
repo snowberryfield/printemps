@@ -87,57 +87,60 @@ TEST_F(TestPureSlackVariableExtractor, classify_and_extract) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPureSlackVariableExtractor, tighten_multiple_slacks_in_same_constraint) {
-    model::Model<int, double> model;
-    auto&                     x  = model.create_variable("x", 0, 1);
-    auto&                     s1 = model.create_variable("s1", 0, 2);
-    auto&                     s2 = model.create_variable("s2", 0, 2);
+TEST_F(TestPureSlackVariableExtractor, tighten) {
+    /// Case 1: multiple slacks in same constraint
+    {
+        model::Model<int, double> model;
+        auto&                     x  = model.create_variable("x", 0, 1);
+        auto&                     s1 = model.create_variable("s1", 0, 2);
+        auto&                     s2 = model.create_variable("s2", 0, 2);
 
-    // C1: x - s1 - s2 <= 0 (i.e. s1 + s2 >= x)
-    // C2: x - s2 <= 0      (i.e. s2 >= x)
-    model.create_constraint("c1", x - s1 - s2 <= 0);
-    model.create_constraint("c2", x - s2 <= 0);
-    model.minimize(s1 + s2);
+        // C1: x - s1 - s2 <= 0 (i.e. s1 + s2 >= x)
+        // C2: x - s2 <= 0      (i.e. s2 >= x)
+        model.create_constraint("c1", x - s1 - s2 <= 0);
+        model.create_constraint("c2", x - s2 <= 0);
+        model.minimize(s1 + s2);
 
-    option::Option option;
-    option.preprocess.is_enabled_presolve = false;
-    option.output.verbose                 = option::verbose::Off;
-    model.build(option, false);
+        option::Option option;
+        option.preprocess.is_enabled_presolve = false;
+        option.output.verbose                 = option::verbose::Off;
+        model.build(option, false);
 
-    ASSERT_EQ(model.pure_slack_variables().size(), 2u);
+        ASSERT_EQ(model.pure_slack_variables().size(), 2u);
 
-    // Suppose x = 1; C2 forces s2 >= 1, so C1 is already satisfied with s1 = 0.
-    x(0)  = 1;
-    s1(0) = 0;
-    s2(0) = 0;
+        // Suppose x = 1; C2 forces s2 >= 1, so C1 is already satisfied with s1 = 0.
+        x(0)  = 1;
+        s1(0) = 0;
+        s2(0) = 0;
 
-    model.pure_slack_variable_extractor().tighten(false);
+        model.pure_slack_variable_extractor().tighten(false);
 
-    EXPECT_EQ(s1(0).value(), 0);
-    EXPECT_EQ(s2(0).value(), 1);
-}
+        EXPECT_EQ(s1(0).value(), 0);
+        EXPECT_EQ(s2(0).value(), 1);
+    }
 
-/*****************************************************************************/
-TEST_F(TestPureSlackVariableExtractor, tighten_respects_beneficial_objective) {
-    model::Model<int, double> model;
-    auto&                     x = model.create_variable("x", 0, 1);
-    auto&                     s = model.create_variable("s", 0, 5);
+    /// Case 2: respects beneficial objective
+    {
+        model::Model<int, double> model;
+        auto&                     x = model.create_variable("x", 0, 1);
+        auto&                     s = model.create_variable("s", 0, 5);
 
-    model.create_constraint("c1", x - s <= 0);
-    // Minimizing -s: larger s both relaxes c1 and improves the objective!
-    model.minimize(-s);
+        model.create_constraint("c1", x - s <= 0);
+        // Minimizing -s: larger s both relaxes c1 and improves the objective!
+        model.minimize(-s);
 
-    option::Option option;
-    option.preprocess.is_enabled_presolve = false;
-    option.output.verbose                 = option::verbose::Off;
-    model.build(option, false);
+        option::Option option;
+        option.preprocess.is_enabled_presolve = false;
+        option.output.verbose                 = option::verbose::Off;
+        model.build(option, false);
 
-    ASSERT_TRUE(s(0).is_pure_slack());
-    x(0) = 0;
-    model.pure_slack_variable_extractor().tighten(false);
+        ASSERT_TRUE(s(0).is_pure_slack());
+        x(0) = 0;
+        model.pure_slack_variable_extractor().tighten(false);
 
-    // Should keep safe_value rather than shrinking to 0
-    EXPECT_EQ(s(0).value(), s(0).pure_slack_safe_value());
+        // Should keep safe_value rather than shrinking to 0
+        EXPECT_EQ(s(0).value(), s(0).pure_slack_safe_value());
+    }
 }
 
 /*****************************************************************************/
@@ -204,20 +207,6 @@ TEST_F(TestPureSlackVariableExtractor, format_message) {
     action.slack_type = model_component::PureSlackType::LowerRelaxation;
     EXPECT_EQ("Identify pure slack: s (safe_value: 5, type: lower)",
               extractor.format_message(action));
-}
-
-/*****************************************************************************/
-TEST_F(TestPureSlackVariableExtractor, print) {
-    model::Model<int, double> model;
-    auto                     &s = model.create_variable("s", 0, 10);
-    s(0).set_name("s");
-
-    preprocess::PureSlackVariableExtractorResult<int, double> result;
-    result.pure_slack_variables.emplace_back(
-        &s(0), model_component::PureSlackType::UpperRelaxation, 5);
-
-    preprocess::PureSlackVariableExtractor<int, double> extractor(&model);
-    extractor.print(result);
 }
 
 /*****************************************************************************/

@@ -28,17 +28,17 @@ TEST_F(TestSmallGroupFixedVariableRemover, LABEL) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSmallGroupFixedVariableRemover, setup) {
-    model::Model<int, double>                              model;
-    preprocess::SmallGroupFixedVariableRemover<int, double> remover;
-    remover.setup(&model);
-}
-
-/*****************************************************************************/
 TEST_F(TestSmallGroupFixedVariableRemover, initialize) {
     model::Model<int, double>                              model;
     preprocess::SmallGroupFixedVariableRemover<int, double> remover(&model);
     remover.initialize();
+}
+
+/*****************************************************************************/
+TEST_F(TestSmallGroupFixedVariableRemover, setup) {
+    model::Model<int, double>                              model;
+    preprocess::SmallGroupFixedVariableRemover<int, double> remover;
+    remover.setup(&model);
 }
 
 /*****************************************************************************/
@@ -48,11 +48,6 @@ TEST_F(TestSmallGroupFixedVariableRemover, extract) {
 
 /*****************************************************************************/
 TEST_F(TestSmallGroupFixedVariableRemover, apply) {
-    /// This test is covered by run().
-}
-
-/*****************************************************************************/
-TEST_F(TestSmallGroupFixedVariableRemover, print) {
     /// This test is covered by run().
 }
 

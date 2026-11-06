@@ -28,17 +28,17 @@ TEST_F(TestPrecedenceFixedVariableRemover, LABEL) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPrecedenceFixedVariableRemover, setup) {
-    model::Model<int, double>                              model;
-    preprocess::PrecedenceFixedVariableRemover<int, double> remover;
-    remover.setup(&model);
-}
-
-/*****************************************************************************/
 TEST_F(TestPrecedenceFixedVariableRemover, initialize) {
     model::Model<int, double>                              model;
     preprocess::PrecedenceFixedVariableRemover<int, double> remover(&model);
     remover.initialize();
+}
+
+/*****************************************************************************/
+TEST_F(TestPrecedenceFixedVariableRemover, setup) {
+    model::Model<int, double>                              model;
+    preprocess::PrecedenceFixedVariableRemover<int, double> remover;
+    remover.setup(&model);
 }
 
 /*****************************************************************************/
@@ -48,11 +48,6 @@ TEST_F(TestPrecedenceFixedVariableRemover, extract) {
 
 /*****************************************************************************/
 TEST_F(TestPrecedenceFixedVariableRemover, apply) {
-    /// This test is covered by run().
-}
-
-/*****************************************************************************/
-TEST_F(TestPrecedenceFixedVariableRemover, print) {
     /// This test is covered by run().
 }
 

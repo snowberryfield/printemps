@@ -51,17 +51,17 @@ class ProblemSizeReducerBasic {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
-        this->initialize();
-        this->m_model_ptr = a_model_ptr;
-    }
-
-    /*************************************************************************/
     inline void initialize(void) {
         m_model_ptr                                   = nullptr;
         m_variable_bound_update_count_in_preprocess   = 0;
         m_variable_bound_update_count_in_optimization = 0;
         m_is_preprocess                               = true;
+    }
+
+    /*************************************************************************/
+    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        this->initialize();
+        this->m_model_ptr = a_model_ptr;
     }
 
     /*************************************************************************/
@@ -998,7 +998,9 @@ class ProblemSizeReducerBasic {
             m_model_ptr->builder().update_derived_components();
         }
 
-        utility::print_message("Done.", a_IS_ENABLED_PRINT);
+        if (a_IS_ENABLED_PRINT) {
+            utility::print_message("Done.", true);
+        }
         return result;
     }
 };

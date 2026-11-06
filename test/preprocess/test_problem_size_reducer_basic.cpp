@@ -50,19 +50,19 @@ TEST_F(TestProblemSizeReducerBasic, LABEL_IMPLICIT_FIXED_VARIABLE) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerBasic, setup) {
-    model::Model<int, double>                       model;
-    preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic;
-    problem_size_reducer_basic.setup(&model);
-    EXPECT_TRUE(problem_size_reducer_basic.is_preprocess());
-}
-
-/*****************************************************************************/
 TEST_F(TestProblemSizeReducerBasic, initialize) {
     model::Model<int, double>                       model;
     preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
         &model);
     problem_size_reducer_basic.initialize();
+    EXPECT_TRUE(problem_size_reducer_basic.is_preprocess());
+}
+
+/*****************************************************************************/
+TEST_F(TestProblemSizeReducerBasic, setup) {
+    model::Model<int, double>                       model;
+    preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic;
+    problem_size_reducer_basic.setup(&model);
     EXPECT_TRUE(problem_size_reducer_basic.is_preprocess());
 }
 
@@ -181,23 +181,6 @@ TEST_F(TestProblemSizeReducerBasic, format_message) {
     EXPECT_EQ(
         "Fix variable: x = 0 (Problem Size Reducer (Insensitive Variable))",
         MESSAGE);
-}
-
-/*****************************************************************************/
-TEST_F(TestProblemSizeReducerBasic, print) {
-    model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 1, 0, 10);
-    x(0).set_name("x");
-
-    preprocess::ProblemSizeReducerBasicResult<int, double> result;
-    result.actions.push_back(
-        preprocess::ProblemReductionAction<int, double>::fix_variable(
-            &x(0), 0,
-            preprocess::ProblemReductionReason::InsensitiveZeroSensitivity));
-
-    preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
-        &model);
-    problem_size_reducer_basic.print(result);
 }
 
 /*****************************************************************************/

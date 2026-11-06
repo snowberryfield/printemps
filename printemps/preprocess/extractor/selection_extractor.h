@@ -3,8 +3,8 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_PREPROCESS_SELECTION_EXTRACTOR_H__
-#define PRINTEMPS_PREPROCESS_SELECTION_EXTRACTOR_H__
+#ifndef PRINTEMPS_PREPROCESS_EXTRACTOR_SELECTION_EXTRACTOR_H__
+#define PRINTEMPS_PREPROCESS_EXTRACTOR_SELECTION_EXTRACTOR_H__
 
 namespace printemps::preprocess {
 /*****************************************************************************/
@@ -35,14 +35,14 @@ class SelectionExtractor {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
-        this->initialize();
-        this->m_model_ptr = a_model_ptr;
+    inline void initialize(void) {
+        m_model_ptr = nullptr;
     }
 
     /*************************************************************************/
-    inline void initialize(void) {
-        m_model_ptr = nullptr;
+    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        this->initialize();
+        this->m_model_ptr = a_model_ptr;
     }
 
    private:
@@ -291,13 +291,13 @@ class SelectionExtractor {
         const auto SELECTIONS = this->extract(a_SELECTION_MODE);
         this->apply(SELECTIONS, a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
 
-        SelectionExtractorResult<T_Variable, T_Expression> result{SELECTIONS};
+        SelectionExtractorResult<T_Variable, T_Expression> RESULT{SELECTIONS};
 
         if (a_IS_ENABLED_PRINT) {
-            this->print(result);
-            utility::print_message("Done.", a_IS_ENABLED_PRINT);
+            this->print(RESULT);
+            utility::print_message("Done.", true);
         }
-        return result;
+        return RESULT;
     }
 };
 }  // namespace printemps::preprocess

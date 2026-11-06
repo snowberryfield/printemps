@@ -3,8 +3,8 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_PREPROCESS_PARTIAL_FEASIBLE_ENUMERATOR_H__
-#define PRINTEMPS_PREPROCESS_PARTIAL_FEASIBLE_ENUMERATOR_H__
+#ifndef PRINTEMPS_PREPROCESS_EXTRACTOR_PARTIAL_FEASIBLE_ENUMERATOR_H__
+#define PRINTEMPS_PREPROCESS_EXTRACTOR_PARTIAL_FEASIBLE_ENUMERATOR_H__
 
 namespace printemps::preprocess {
 /*****************************************************************************/
@@ -38,15 +38,15 @@ class PartialFeasibleEnumerator {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
-        this->initialize();
-        m_model_ptr = a_model_ptr;
-    }
-
-    /*************************************************************************/
     inline void initialize(void) {
         m_model_ptr = nullptr;
         m_small_constraint_groups.clear();
+    }
+
+    /*************************************************************************/
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
+        this->initialize();
+        m_model_ptr = a_model_ptr;
     }
 
     /*************************************************************************/
@@ -304,10 +304,13 @@ class PartialFeasibleEnumerator {
         }
     }
 
+   public:
     /*************************************************************************/
-    inline void print_statistics(void) const {
+    inline void print(
+        const PartialFeasibleEnumeratorResult<T_Variable, T_Expression>&
+            a_RESULT) const {
         const int SMALL_CONSTRAINT_GROUPS_SIZE =
-            m_small_constraint_groups.size();
+            a_RESULT.small_constraint_groups.size();
         if (SMALL_CONSTRAINT_GROUPS_SIZE > 0) {
             utility::print_message(
                 "Following constraint groups and partial feasible solutions "
@@ -315,7 +318,8 @@ class PartialFeasibleEnumerator {
                 true);
 
             for (int i = 0; i < SMALL_CONSTRAINT_GROUPS_SIZE; i++) {
-                const auto& CONSTRAINT_GROUP = m_small_constraint_groups[i];
+                const auto& CONSTRAINT_GROUP =
+                    a_RESULT.small_constraint_groups[i];
                 utility::print_info(
                     " -- Group " + utility::to_string(i, "%d") + " : #Vars = " +
                         utility::to_string(
@@ -331,7 +335,6 @@ class PartialFeasibleEnumerator {
         }
     }
 
-   public:
     /*************************************************************************/
     inline PartialFeasibleEnumeratorResult<T_Variable, T_Expression> run(
         const bool a_IS_ENABLED_PRINT, const bool a_IS_ENABLED_PARALLEL,
@@ -349,12 +352,14 @@ class PartialFeasibleEnumerator {
         this->extract_variable_relationships(a_IS_ENABLED_PARALLEL,
                                              a_NUMBER_OF_THREADS);
 
-        if (a_IS_ENABLED_PRINT) {
-            this->print_statistics();
-        }
+        const PartialFeasibleEnumeratorResult<T_Variable, T_Expression> RESULT{
+            m_small_constraint_groups};
 
-        utility::print_message("Done.", a_IS_ENABLED_PRINT);
-        return {m_small_constraint_groups};
+        if (a_IS_ENABLED_PRINT) {
+            this->print(RESULT);
+            utility::print_message("Done.", true);
+        }
+        return RESULT;
     }
 };
 }  // namespace printemps::preprocess

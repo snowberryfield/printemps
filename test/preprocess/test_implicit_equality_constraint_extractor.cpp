@@ -28,18 +28,18 @@ TEST_F(TestImplicitEqualityConstraintExtractor, LABEL) {
 }
 
 /*****************************************************************************/
-TEST_F(TestImplicitEqualityConstraintExtractor, setup) {
-    model::Model<int, double>                                   model;
-    preprocess::ImplicitEqualityConstraintExtractor<int, double> extractor;
-    extractor.setup(&model);
-}
-
-/*****************************************************************************/
 TEST_F(TestImplicitEqualityConstraintExtractor, initialize) {
     model::Model<int, double>                                   model;
     preprocess::ImplicitEqualityConstraintExtractor<int, double> extractor(
         &model);
     extractor.initialize();
+}
+
+/*****************************************************************************/
+TEST_F(TestImplicitEqualityConstraintExtractor, setup) {
+    model::Model<int, double>                                   model;
+    preprocess::ImplicitEqualityConstraintExtractor<int, double> extractor;
+    extractor.setup(&model);
 }
 
 /*****************************************************************************/
@@ -49,11 +49,6 @@ TEST_F(TestImplicitEqualityConstraintExtractor, extract) {
 
 /*****************************************************************************/
 TEST_F(TestImplicitEqualityConstraintExtractor, apply) {
-    /// This test is covered by run().
-}
-
-/*****************************************************************************/
-TEST_F(TestImplicitEqualityConstraintExtractor, print) {
     /// This test is covered by run().
 }
 

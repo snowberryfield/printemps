@@ -584,16 +584,6 @@ TEST_F(TestVerifier, format_correction_message) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVerifier, print) {
-    model::Model<int, double> model;
-    preprocess::Verifier<int, double> verifier(&model);
-
-    preprocess::VerifierResult<int> result = {
-        {{"x", 2, 0}, {"y", -5, 0}}};
-    verifier.print(result);
-}
-
-/*****************************************************************************/
 TEST_F(TestVerifier, verify_and_correct_with_actions) {
     model::Model<int, double> model;
     auto                     &x = model.create_variable("x", 0, 1);

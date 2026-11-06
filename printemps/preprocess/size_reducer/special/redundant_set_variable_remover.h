@@ -41,14 +41,14 @@ class RedundantSetVariableRemover {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
-        this->initialize();
-        this->m_model_ptr = a_model_ptr;
+    inline void initialize(void) {
+        m_model_ptr = nullptr;
     }
 
     /*************************************************************************/
-    inline void initialize(void) {
-        m_model_ptr = nullptr;
+    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        this->initialize();
+        this->m_model_ptr = a_model_ptr;
     }
 
     /*************************************************************************/
@@ -220,9 +220,8 @@ class RedundantSetVariableRemover {
         const auto RESULT  = this->apply(ACTIONS);
         if (a_IS_ENABLED_PRINT) {
             this->print(RESULT);
+            utility::print_message("Done.", true);
         }
-
-        utility::print_message("Done.", a_IS_ENABLED_PRINT);
         return RESULT;
     }
 };

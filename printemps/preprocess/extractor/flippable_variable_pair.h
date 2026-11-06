@@ -3,8 +3,8 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_PREPROCESS_FLIPPABLE_VARIABLE_PAIR_H__
-#define PRINTEMPS_PREPROCESS_FLIPPABLE_VARIABLE_PAIR_H__
+#ifndef PRINTEMPS_PREPROCESS_EXTRACTOR_FLIPPABLE_VARIABLE_PAIR_H__
+#define PRINTEMPS_PREPROCESS_EXTRACTOR_FLIPPABLE_VARIABLE_PAIR_H__
 
 namespace printemps::preprocess {
 /*****************************************************************************/

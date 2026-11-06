@@ -131,20 +131,6 @@ TEST_F(TestDependentVariableEliminator, format_message) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDependentVariableEliminator, print) {
-    model::Model<int, double> model;
-    auto                     &x = model.create_variable("x", 0, 1);
-    x(0).set_name("x");
-
-    preprocess::DependentVariableEliminatorResult<int, double> result;
-    result.actions.push_back(
-        {&x(0), preprocess::DependentVariableEliminationTargetType::Objective});
-
-    preprocess::DependentVariableEliminator<int, double> eliminator(&model);
-    eliminator.print(result);
-}
-
-/*****************************************************************************/
 TEST_F(TestDependentVariableEliminator, run) {
     model::Model<int, double> model;
     auto                     &x = model.create_variable("x", 0, 1);

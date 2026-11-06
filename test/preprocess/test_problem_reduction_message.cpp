@@ -21,18 +21,21 @@ class TestProblemReductionMessage : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestProblemReductionMessage, variable_fixed_without_constraint) {
-    const auto MESSAGE = preprocess::problem_reduction_message::variable_fixed(
-        "x", 0, "insensitive variable");
-    EXPECT_EQ("Fix variable: x = 0 (insensitive variable)", MESSAGE);
-}
+TEST_F(TestProblemReductionMessage, variable_fixed) {
+    /// Case 1: without constraint
+    {
+        const auto MESSAGE = preprocess::problem_reduction_message::variable_fixed(
+            "x", 0, "insensitive variable");
+        EXPECT_EQ("Fix variable: x = 0 (insensitive variable)", MESSAGE);
+    }
 
-/*****************************************************************************/
-TEST_F(TestProblemReductionMessage, variable_fixed_with_constraint) {
-    const auto MESSAGE = preprocess::problem_reduction_message::variable_fixed(
-        "x", 5, "implicit fixed variable", "c0");
-    EXPECT_EQ("Fix variable: x = 5 (implicit fixed variable, constraint: c0)",
-              MESSAGE);
+    /// Case 2: with constraint
+    {
+        const auto MESSAGE = preprocess::problem_reduction_message::variable_fixed(
+            "x", 5, "implicit fixed variable", "c0");
+        EXPECT_EQ("Fix variable: x = 5 (implicit fixed variable, constraint: c0)",
+                  MESSAGE);
+    }
 }
 
 /*****************************************************************************/
@@ -53,23 +56,26 @@ TEST_F(TestProblemReductionMessage, constraints_removed) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemReductionMessage, bound_tightened_lower) {
-    const auto MESSAGE = preprocess::problem_reduction_message::bound_tightened(
-        "x", true, 0, 5, "bound tightening", "c0");
-    EXPECT_EQ(
-        "Tighten variable lower bound: x from 0 to 5 (bound tightening, "
-        "constraint: c0)",
-        MESSAGE);
-}
+TEST_F(TestProblemReductionMessage, bound_tightened) {
+    /// Case 1: lower bound
+    {
+        const auto MESSAGE = preprocess::problem_reduction_message::bound_tightened(
+            "x", true, 0, 5, "bound tightening", "c0");
+        EXPECT_EQ(
+            "Tighten variable lower bound: x from 0 to 5 (bound tightening, "
+            "constraint: c0)",
+            MESSAGE);
+    }
 
-/*****************************************************************************/
-TEST_F(TestProblemReductionMessage, bound_tightened_upper) {
-    const auto MESSAGE = preprocess::problem_reduction_message::bound_tightened(
-        "x", false, 10, 5, "bound tightening", "c0");
-    EXPECT_EQ(
-        "Tighten variable upper bound: x from 10 to 5 (bound tightening, "
-        "constraint: c0)",
-        MESSAGE);
+    /// Case 2: upper bound
+    {
+        const auto MESSAGE = preprocess::problem_reduction_message::bound_tightened(
+            "x", false, 10, 5, "bound tightening", "c0");
+        EXPECT_EQ(
+            "Tighten variable upper bound: x from 10 to 5 (bound tightening, "
+            "constraint: c0)",
+            MESSAGE);
+    }
 }
 
 }  // namespace

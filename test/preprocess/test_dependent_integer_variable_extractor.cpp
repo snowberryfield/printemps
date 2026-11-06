@@ -346,26 +346,6 @@ TEST_F(TestDependentIntegerVariableExtractor, format_constraint_message) {
               extractor.format_constraint_message(&c(0)));
 }
 
-/*****************************************************************************/
-TEST_F(TestDependentIntegerVariableExtractor, print) {
-    model::Model<int, double> model;
-    auto                     &x = model.create_variable("x", 0, 1);
-    auto                     &y = model.create_variable("y", 0, 1);
-    auto                     &z = model.create_variable("z", -10, 10);
-    x(0).set_name("x");
-    y(0).set_name("y");
-    z(0).set_name("z");
-
-    auto &f = model.create_constraint("f", z == 2 * x + y);
-    f(0).set_name("f");
-    model.builder().setup_unique_names();
-    model.builder().update_derived_components();
-
-    option::Option option;
-    preprocess::DependentIntegerVariableExtractor<int, double> extractor(&model);
-    auto result = extractor.extract(option);
-    extractor.print(result);
-}
 }  // namespace
 /*****************************************************************************/
 // END

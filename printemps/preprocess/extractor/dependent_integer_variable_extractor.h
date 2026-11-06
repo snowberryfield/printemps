@@ -3,8 +3,8 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_PREPROCESS_DEPENDENT_INTEGER_VARIABLE_EXTRACTOR_H__
-#define PRINTEMPS_PREPROCESS_DEPENDENT_INTEGER_VARIABLE_EXTRACTOR_H__
+#ifndef PRINTEMPS_PREPROCESS_EXTRACTOR_DEPENDENT_INTEGER_VARIABLE_EXTRACTOR_H__
+#define PRINTEMPS_PREPROCESS_EXTRACTOR_DEPENDENT_INTEGER_VARIABLE_EXTRACTOR_H__
 
 namespace printemps::preprocess {
 /*****************************************************************************/
@@ -64,14 +64,14 @@ class DependentIntegerVariableExtractor {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
-        this->initialize();
-        this->m_model_ptr = a_model_ptr;
+    inline void initialize(void) {
+        m_model_ptr = nullptr;
     }
 
     /*************************************************************************/
-    inline void initialize(void) {
-        m_model_ptr = nullptr;
+    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        this->initialize();
+        this->m_model_ptr = a_model_ptr;
     }
 
     /*************************************************************************/
@@ -329,14 +329,14 @@ class DependentIntegerVariableExtractor {
         utility::print_message("Extracting dependent integer variables...",
                                a_IS_ENABLED_PRINT);
 
-        auto result = this->extract(a_OPTION);
-        this->apply(result);
+        auto RESULT = this->extract(a_OPTION);
+        this->apply(RESULT);
 
         if (a_IS_ENABLED_PRINT) {
-            this->print(result);
+            this->print(RESULT);
             utility::print_message("Done.", true);
         }
-        return result;
+        return RESULT;
     }
 };
 }  // namespace printemps::preprocess

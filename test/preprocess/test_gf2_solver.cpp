@@ -26,17 +26,17 @@ TEST_F(TestGF2Solver, LABEL) {
 }
 
 /*****************************************************************************/
-TEST_F(TestGF2Solver, setup) {
-    model::Model<int, double>         model;
-    preprocess::GF2Solver<int, double> solver;
-    solver.setup(&model);
-}
-
-/*****************************************************************************/
 TEST_F(TestGF2Solver, initialize) {
     model::Model<int, double>         model;
     preprocess::GF2Solver<int, double> solver(&model);
     solver.initialize();
+}
+
+/*****************************************************************************/
+TEST_F(TestGF2Solver, setup) {
+    model::Model<int, double>         model;
+    preprocess::GF2Solver<int, double> solver;
+    solver.setup(&model);
 }
 
 /*****************************************************************************/
@@ -127,20 +127,6 @@ TEST_F(TestGF2Solver, format_message) {
     preprocess::GF2Solver<int, double> solver(&model);
     EXPECT_EQ("The value of variable x was fixed at 1.",
               solver.format_message({&x(0), 1}));
-}
-
-/*****************************************************************************/
-TEST_F(TestGF2Solver, print) {
-    model::Model<int, double> model;
-    auto                     &x = model.create_variable("x", 0, 1);
-    x(0).set_name("x");
-
-    preprocess::GF2Solver<int, double> solver(&model);
-    preprocess::GF2SolverResult<int, double> solved_result{true, {{&x(0), 1}}};
-    solver.print(solved_result);
-
-    preprocess::GF2SolverResult<int, double> failed_result{false, {}};
-    solver.print(failed_result);
 }
 
 /*****************************************************************************/

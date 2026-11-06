@@ -3,8 +3,8 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_PREPROCESS_PURE_SLACK_VARIABLE_EXTRACTOR_H__
-#define PRINTEMPS_PREPROCESS_PURE_SLACK_VARIABLE_EXTRACTOR_H__
+#ifndef PRINTEMPS_PREPROCESS_EXTRACTOR_PURE_SLACK_VARIABLE_EXTRACTOR_H__
+#define PRINTEMPS_PREPROCESS_EXTRACTOR_PURE_SLACK_VARIABLE_EXTRACTOR_H__
 
 namespace printemps::preprocess {
 /*****************************************************************************/
@@ -30,19 +30,18 @@ class PureSlackVariableExtractor {
     }
 
     /*************************************************************************/
-    explicit PureSlackVariableExtractor(
+    PureSlackVariableExtractor(
         model::Model<T_Variable, T_Expression> *a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
     /*************************************************************************/
-    inline void initialize(void) noexcept {
+    inline void initialize(void) {
         this->m_model_ptr = nullptr;
     }
 
     /*************************************************************************/
-    inline void setup(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) noexcept {
+    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
         this->initialize();
         this->m_model_ptr = a_model_ptr;
     }
@@ -577,7 +576,7 @@ class PureSlackVariableExtractor {
 
         if (a_IS_ENABLED_PRINT) {
             this->print(RESULT);
-            utility::print_message("Done.", a_IS_ENABLED_PRINT);
+            utility::print_message("Done.", true);
         }
         return RESULT;
     }

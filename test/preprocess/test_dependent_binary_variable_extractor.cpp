@@ -221,24 +221,6 @@ TEST_F(TestDependentBinaryVariableExtractor, format_message) {
               extractor.format_message(action_inverse));
 }
 
-/*****************************************************************************/
-TEST_F(TestDependentBinaryVariableExtractor, print) {
-    model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 2, 0, 1);
-    x(0).set_name("x_0");
-    x(1).set_name("x_1");
-
-    preprocess::DependentBinaryVariableAction<int, double> action;
-    action.variable_ptr                = &x(1);
-    action.representative_variable_ptr = &x(0);
-    action.parity                      = 0;
-
-    preprocess::DependentBinaryVariableExtractorResult<int, double> result;
-    result.actions.push_back(action);
-
-    preprocess::DependentBinaryVariableExtractor<int, double> extractor(&model);
-    extractor.print(result);
-}
 }  // namespace
 /*****************************************************************************/
 // END

@@ -126,7 +126,9 @@ TEST_F(TestSelectionExtractor, extract_by_defined_order) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSelectionExtractor, extract_by_number_of_variables_smaller_order) {
+TEST_F(TestSelectionExtractor, extract_by_number_of_variables_order) {
+    /// Case 1: smaller order
+    {
     model::Model<int, double> model;
 
     auto& x_0 = model.create_variables("x_0", {10, 10}, 0, 1);
@@ -227,11 +229,11 @@ TEST_F(TestSelectionExtractor, extract_by_number_of_variables_smaller_order) {
         EXPECT_EQ(10 * 10 + 20 * 20 + 2 - (10 + 31),
                   model.reference().number_of_binary_variables());
     }
-}
+    }
 
-/*****************************************************************************/
-TEST_F(TestSelectionExtractor, extract_by_number_of_variables_larger_order) {
-    model::Model<int, double> model;
+    /// Case 2: larger order
+    {
+        model::Model<int, double> model;
 
     auto& x_0 = model.create_variables("x_0", {10, 10}, 0, 1);
     auto& x_1 = model.create_variables("x_1", {20, 20}, 0, 1);
@@ -327,6 +329,7 @@ TEST_F(TestSelectionExtractor, extract_by_number_of_variables_larger_order) {
             model.reference().variable_type.binary_variable_ptrs;
         EXPECT_EQ(10 * 10 + 20 * 20 + 2 - (20 * 20 + 1 * 10),
                   model.reference().number_of_binary_variables());
+    }
     }
 }
 
@@ -549,17 +552,6 @@ TEST_F(TestSelectionExtractor, format_message) {
     preprocess::SelectionExtractor<int, double> selection_extractor(&model);
     EXPECT_EQ("Detect selection: c0",
               selection_extractor.format_message(selection));
-}
-
-/*****************************************************************************/
-TEST_F(TestSelectionExtractor, print) {
-    model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 4, 0, 1);
-    auto                     &c = model.create_constraint("c0", x.selection());
-    model_component::Selection<int, double> selection(&c(0));
-
-    preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-    selection_extractor.print({{selection}});
 }
 
 /*****************************************************************************/

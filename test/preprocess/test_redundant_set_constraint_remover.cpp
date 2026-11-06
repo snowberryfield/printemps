@@ -28,17 +28,17 @@ TEST_F(TestRedundantSetConstraintRemover, LABEL) {
 }
 
 /*****************************************************************************/
-TEST_F(TestRedundantSetConstraintRemover, setup) {
-    model::Model<int, double>                              model;
-    preprocess::RedundantSetConstraintRemover<int, double> remover;
-    remover.setup(&model);
-}
-
-/*****************************************************************************/
 TEST_F(TestRedundantSetConstraintRemover, initialize) {
     model::Model<int, double>                              model;
     preprocess::RedundantSetConstraintRemover<int, double> remover(&model);
     remover.initialize();
+}
+
+/*****************************************************************************/
+TEST_F(TestRedundantSetConstraintRemover, setup) {
+    model::Model<int, double>                              model;
+    preprocess::RedundantSetConstraintRemover<int, double> remover;
+    remover.setup(&model);
 }
 
 /*****************************************************************************/
@@ -48,11 +48,6 @@ TEST_F(TestRedundantSetConstraintRemover, extract) {
 
 /*****************************************************************************/
 TEST_F(TestRedundantSetConstraintRemover, apply) {
-    /// This test is covered by run().
-}
-
-/*****************************************************************************/
-TEST_F(TestRedundantSetConstraintRemover, print) {
     /// This test is covered by run().
 }
 

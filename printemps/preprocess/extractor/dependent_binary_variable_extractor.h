@@ -3,8 +3,8 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_PREPROCESS_DEPENDENT_BINARY_VARIABLE_EXTRACTOR_H__
-#define PRINTEMPS_PREPROCESS_DEPENDENT_BINARY_VARIABLE_EXTRACTOR_H__
+#ifndef PRINTEMPS_PREPROCESS_EXTRACTOR_DEPENDENT_BINARY_VARIABLE_EXTRACTOR_H__
+#define PRINTEMPS_PREPROCESS_EXTRACTOR_DEPENDENT_BINARY_VARIABLE_EXTRACTOR_H__
 
 namespace printemps::preprocess {
 /*****************************************************************************/
@@ -66,14 +66,14 @@ class DependentBinaryVariableExtractor {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
-        this->initialize();
-        m_model_ptr = a_model_ptr;
+    inline void initialize(void) {
+        m_model_ptr = nullptr;
     }
 
     /*************************************************************************/
-    inline void initialize(void) {
-        m_model_ptr = nullptr;
+    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        this->initialize();
+        m_model_ptr = a_model_ptr;
     }
 
     /*************************************************************************/

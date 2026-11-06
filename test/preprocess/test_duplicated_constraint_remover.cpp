@@ -28,17 +28,17 @@ TEST_F(TestDuplicatedConstraintRemover, LABEL) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDuplicatedConstraintRemover, setup) {
-    model::Model<int, double>                            model;
-    preprocess::DuplicatedConstraintRemover<int, double> remover;
-    remover.setup(&model);
-}
-
-/*****************************************************************************/
 TEST_F(TestDuplicatedConstraintRemover, initialize) {
     model::Model<int, double>                            model;
     preprocess::DuplicatedConstraintRemover<int, double> remover(&model);
     remover.initialize();
+}
+
+/*****************************************************************************/
+TEST_F(TestDuplicatedConstraintRemover, setup) {
+    model::Model<int, double>                            model;
+    preprocess::DuplicatedConstraintRemover<int, double> remover;
+    remover.setup(&model);
 }
 
 /*****************************************************************************/
@@ -48,11 +48,6 @@ TEST_F(TestDuplicatedConstraintRemover, extract) {
 
 /*****************************************************************************/
 TEST_F(TestDuplicatedConstraintRemover, apply) {
-    /// This test is covered by run().
-}
-
-/*****************************************************************************/
-TEST_F(TestDuplicatedConstraintRemover, print) {
     /// This test is covered by run().
 }
 

@@ -3,8 +3,8 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_PREPROCESS_FLIPPABLE_VARIABLE_PAIR_EXTRACTOR_H__
-#define PRINTEMPS_PREPROCESS_FLIPPABLE_VARIABLE_PAIR_EXTRACTOR_H__
+#ifndef PRINTEMPS_PREPROCESS_EXTRACTOR_FLIPPABLE_VARIABLE_PAIR_EXTRACTOR_H__
+#define PRINTEMPS_PREPROCESS_EXTRACTOR_FLIPPABLE_VARIABLE_PAIR_EXTRACTOR_H__
 
 #include "flippable_variable_pair.h"
 
@@ -37,14 +37,14 @@ class FlippableVariablePairExtractor {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
-        this->initialize();
-        this->m_model_ptr = a_model_ptr;
+    inline void initialize(void) {
+        m_model_ptr = nullptr;
     }
 
     /*************************************************************************/
-    inline void initialize(void) {
-        m_model_ptr = nullptr;
+    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        this->initialize();
+        this->m_model_ptr = a_model_ptr;
     }
 
     /*************************************************************************/
@@ -250,7 +250,7 @@ class FlippableVariablePairExtractor {
             utility::print_message(std::to_string(RESULT.pairs.size()) +
                                        " flippable variable pairs were found.",
                                    true);
-            utility::print_message("Done.", a_IS_ENABLED_PRINT);
+            utility::print_message("Done.", true);
         }
         return RESULT;
     }

@@ -21,18 +21,18 @@ class TestProblemSizeReducer : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducer, setup) {
-    model::Model<int, double>                  model;
-    preprocess::ProblemSizeReducer<int, double> problem_size_reducer;
-    problem_size_reducer.setup(&model);
-    EXPECT_TRUE(problem_size_reducer.basic().is_preprocess());
-}
-
-/*****************************************************************************/
 TEST_F(TestProblemSizeReducer, initialize) {
     model::Model<int, double>                  model;
     preprocess::ProblemSizeReducer<int, double> problem_size_reducer(&model);
     problem_size_reducer.initialize();
+    EXPECT_TRUE(problem_size_reducer.basic().is_preprocess());
+}
+
+/*****************************************************************************/
+TEST_F(TestProblemSizeReducer, setup) {
+    model::Model<int, double>                  model;
+    preprocess::ProblemSizeReducer<int, double> problem_size_reducer;
+    problem_size_reducer.setup(&model);
     EXPECT_TRUE(problem_size_reducer.basic().is_preprocess());
 }
 

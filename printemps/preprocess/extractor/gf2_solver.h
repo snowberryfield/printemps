@@ -37,14 +37,14 @@ class GF2Solver {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
-        this->initialize();
-        this->m_model_ptr = a_model_ptr;
+    inline void initialize(void) {
+        m_model_ptr = nullptr;
     }
 
     /*************************************************************************/
-    inline void initialize(void) {
-        m_model_ptr = nullptr;
+    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        this->initialize();
+        this->m_model_ptr = a_model_ptr;
     }
 
     /*************************************************************************/
@@ -235,9 +235,7 @@ class GF2Solver {
 
         if (a_IS_ENABLED_PRINT) {
             this->print(RESULT);
-            if (RESULT.is_solved) {
-                utility::print_message("Done.", a_IS_ENABLED_PRINT);
-            }
+            utility::print_message("Done.", true);
         }
         return RESULT;
     }
