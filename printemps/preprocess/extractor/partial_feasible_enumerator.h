@@ -93,7 +93,8 @@ class PartialFeasibleEnumerator {
 
             std::stable_sort(variable_ptrs.begin(), variable_ptrs.end(),
                              [](const auto& a_FIRST, const auto& a_SECOND) {
-                                 return a_FIRST->name() < a_SECOND->name();
+                                 return a_FIRST->global_index() <
+                                        a_SECOND->global_index();
                              });
             grouped_constraints_map[variable_ptrs].push_back(constraint_ptr);
         }
@@ -279,8 +280,8 @@ class PartialFeasibleEnumerator {
                     }
 
                     if (is_always_equal) {
-                        if (VARIABLE_PTRS[i]->name() <
-                            VARIABLE_PTRS[j]->name()) {
+                        if (VARIABLE_PTRS[i]->global_index() <
+                            VARIABLE_PTRS[j]->global_index()) {
                             constraint_group.equal_variable_pairs.emplace_back(
                                 VARIABLE_PTRS[i], VARIABLE_PTRS[j]);
                         } else {
@@ -288,8 +289,8 @@ class PartialFeasibleEnumerator {
                                 VARIABLE_PTRS[j], VARIABLE_PTRS[i]);
                         }
                     } else if (is_always_not_equal) {
-                        if (VARIABLE_PTRS[i]->name() <
-                            VARIABLE_PTRS[j]->name()) {
+                        if (VARIABLE_PTRS[i]->global_index() <
+                            VARIABLE_PTRS[j]->global_index()) {
                             constraint_group.not_equal_variable_pairs
                                 .emplace_back(VARIABLE_PTRS[i],
                                               VARIABLE_PTRS[j]);

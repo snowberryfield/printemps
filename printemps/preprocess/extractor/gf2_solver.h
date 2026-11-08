@@ -98,15 +98,15 @@ class GF2Solver {
         }
 
         /**
-         * Set up the bidirectional maps between variable pointers and indices.
+         * Set up the maps between component pointers and matrix indices.
          */
-        utility::BidirectionalMap<
-            model_component::Variable<T_Variable, T_Expression> *, int>
-            variable_map;
+        utility::DenseIndexMap<
+            model_component::Variable<T_Variable, T_Expression>>
+            variable_map(m_model_ptr->reference().number_of_variables());
 
-        utility::BidirectionalMap<
-            model_component::Constraint<T_Variable, T_Expression> *, int>
-            constraint_map;
+        utility::DenseIndexMap<
+            model_component::Constraint<T_Variable, T_Expression>>
+            constraint_map(m_model_ptr->reference().number_of_constraints());
 
         int variable_index = 0;
         for (const auto &variable_ptr : binary_variable_ptrs) {

@@ -47,11 +47,11 @@ struct MatrixModel {
     std::pair<int, int> greater_constraint_index_range;
     bool                is_minimization;
 
-    // Model reference and bidirectional mapping dictionaries
+    // Model reference and mapping dictionaries
     const model_handler::Reference<int, double> *reference_ptr;
-    utility::BidirectionalMap<model_component::Variable<int, double> *, int>
+    utility::DenseIndexMap<model_component::Variable<int, double>>
         variable_index_map;
-    utility::BidirectionalMap<model_component::Constraint<int, double> *, int>
+    utility::DenseIndexMap<model_component::Constraint<int, double>>
         constraint_index_map;
 
     /*************************************************************************/

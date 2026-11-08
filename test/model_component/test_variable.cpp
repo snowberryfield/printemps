@@ -773,6 +773,28 @@ TEST_F(TestVariable, operator_equal_arg_t_variable) {
     ASSERT_THROW(variable = value + 1, std::runtime_error);
 }
 
+/*****************************************************************************/
+TEST_F(TestVariable, global_index) {
+    auto variable = model_component::Variable<int, double>::create_instance();
+
+    EXPECT_FALSE(variable.has_global_index());
+    EXPECT_THROW(variable.global_index(), std::runtime_error);
+
+    variable.set_global_index(42);
+    EXPECT_TRUE(variable.has_global_index());
+    EXPECT_EQ(42, variable.global_index());
+}
+
+/*****************************************************************************/
+TEST_F(TestVariable, set_global_index) {
+    /// This method is tested in global_index().
+}
+
+/*****************************************************************************/
+TEST_F(TestVariable, has_global_index) {
+    /// This method is tested in global_index().
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

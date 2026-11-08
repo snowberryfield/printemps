@@ -191,8 +191,8 @@ TEST_F(TestBuilder, setup_related_selection_constraint_ptr_index) {
     model.create_constraint("selection", x.selection());
 
     /**
-     * To verify the sort process, constraints are defined in the order of c_1
-     * -> c_2 -> c_0, which will be sorted in the order of c_0 - >c_1 -> c2.
+     * Constraints are defined in the order of c_1 -> c_2 -> c_0, which will be
+     * sorted by index (c_1 -> c_0 -> c_2) in related_constraint_ptrs.
      */
     auto& c_1 = model.create_constraint("c_1", x(1) + x(2) <= 1);
     auto& c_2 = model.create_constraint("c_2", x(2) + x(3) <= 1);
@@ -209,17 +209,17 @@ TEST_F(TestBuilder, setup_related_selection_constraint_ptr_index) {
 
     EXPECT_EQ(3, static_cast<int>(
                      model.selections()[0].related_constraint_ptrs.size()));
-    EXPECT_EQ(&c_0[0], model.selections()[0].related_constraint_ptrs[0]);
-    EXPECT_EQ(&c_1[0], model.selections()[0].related_constraint_ptrs[1]);
+    EXPECT_EQ(&c_1[0], model.selections()[0].related_constraint_ptrs[0]);
+    EXPECT_EQ(&c_0[0], model.selections()[0].related_constraint_ptrs[1]);
     EXPECT_EQ(&c_2[0], model.selections()[0].related_constraint_ptrs[2]);
 
-    EXPECT_EQ(0, x(0).related_selection_constraint_ptr_index_min());
-    EXPECT_EQ(0, x(0).related_selection_constraint_ptr_index_max());
+    EXPECT_EQ(1, x(0).related_selection_constraint_ptr_index_min());
+    EXPECT_EQ(1, x(0).related_selection_constraint_ptr_index_max());
 
     EXPECT_EQ(0, x(1).related_selection_constraint_ptr_index_min());
     EXPECT_EQ(1, x(1).related_selection_constraint_ptr_index_max());
 
-    EXPECT_EQ(1, x(2).related_selection_constraint_ptr_index_min());
+    EXPECT_EQ(0, x(2).related_selection_constraint_ptr_index_min());
     EXPECT_EQ(2, x(2).related_selection_constraint_ptr_index_max());
 
     EXPECT_EQ(2, x(3).related_selection_constraint_ptr_index_min());
@@ -331,6 +331,52 @@ TEST_F(TestBuilder, setup_flippable_variable_ptr_pairs) {
     EXPECT_EQ(&x(1), model.flippable_variable_ptr_pairs()[0].second);
     EXPECT_EQ(&x(1), model.flippable_variable_ptr_pairs()[1].first);
     EXPECT_EQ(&x(2), model.flippable_variable_ptr_pairs()[1].second);
+}
+
+/*****************************************************************************/
+TEST_F(TestBuilder, global_index_assignment) {
+    model::Model<int, double> model;
+
+    auto& x = model.create_variables("x", 5, 0, 1);
+    auto& y = model.create_variables("y", 3, 0, 10);
+    auto& c = model.create_constraints("c", 4);
+
+    for (int i = 0; i < 4; i++) {
+        c(i) = x(i) + y(i % 3) <= 10;
+    }
+
+    // Before build, indices should not be assigned
+    EXPECT_FALSE(x(0).has_global_index());
+    EXPECT_FALSE(y(0).has_global_index());
+    EXPECT_FALSE(c(0).has_global_index());
+
+    model.builder().build(option::Option(), false);
+
+    // After build, all variables should have unique 0-based contiguous indices
+    std::vector<bool> variable_index_seen(
+        model.reference().variable.variable_ptrs.size(), false);
+    for (auto* variable_ptr :
+         model.reference().variable.variable_ptrs) {
+        EXPECT_TRUE(variable_ptr->has_global_index());
+        const int INDEX = variable_ptr->global_index();
+        EXPECT_GE(INDEX, 0);
+        EXPECT_LT(INDEX, static_cast<int>(variable_index_seen.size()));
+        EXPECT_FALSE(variable_index_seen[INDEX]);
+        variable_index_seen[INDEX] = true;
+    }
+
+    // After build, all constraints should have unique 0-based contiguous indices
+    std::vector<bool> constraint_index_seen(
+        model.reference().constraint.constraint_ptrs.size(), false);
+    for (auto* constraint_ptr :
+         model.reference().constraint.constraint_ptrs) {
+        EXPECT_TRUE(constraint_ptr->has_global_index());
+        const int INDEX = constraint_ptr->global_index();
+        EXPECT_GE(INDEX, 0);
+        EXPECT_LT(INDEX, static_cast<int>(constraint_index_seen.size()));
+        EXPECT_FALSE(constraint_index_seen[INDEX]);
+        constraint_index_seen[INDEX] = true;
+    }
 }
 
 }  // namespace

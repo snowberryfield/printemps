@@ -242,7 +242,8 @@ struct Move {
         std::stable_sort(this->related_constraint_ptrs.begin(),
                          this->related_constraint_ptrs.end(),
                          [](const auto &a_FIRST, const auto &a_SECOND) {
-                             return a_FIRST->name() < a_SECOND->name();
+                             return a_FIRST->global_index() <
+                                    a_SECOND->global_index();
                          });
 
         this->related_constraint_ptrs.erase(

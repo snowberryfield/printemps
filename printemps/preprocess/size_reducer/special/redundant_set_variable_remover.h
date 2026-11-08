@@ -99,7 +99,8 @@ class RedundantSetVariableRemover {
                                  if (a_LHS->value() != a_RHS->value()) {
                                      return a_LHS->value() > a_RHS->value();
                                  }
-                                 return a_LHS->name() < a_RHS->name();
+                                 return a_LHS->global_index() <
+                                        a_RHS->global_index();
                              });
         } else {
             std::stable_sort(variable_ptrs.begin(), variable_ptrs.end(),
@@ -117,7 +118,8 @@ class RedundantSetVariableRemover {
                                  if (a_LHS->value() != a_RHS->value()) {
                                      return a_LHS->value() > a_RHS->value();
                                  }
-                                 return a_LHS->name() < a_RHS->name();
+                                 return a_LHS->global_index() <
+                                        a_RHS->global_index();
                              });
         }
 

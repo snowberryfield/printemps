@@ -120,6 +120,13 @@ struct Reference {
                 }
             }
         }
+
+        const int NUMBER_OF_VARIABLES =
+            static_cast<int>(variable_reference.variable_ptrs.size());
+        for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
+            variable_reference.variable_ptrs[i]->set_global_index(i);
+        }
+
         this->variable      = variable_reference;
         this->variable_type = variable_type_reference;
     }
@@ -341,6 +348,13 @@ struct Reference {
                 }
             }
         }
+
+        const int NUMBER_OF_CONSTRAINTS =
+            static_cast<int>(constraint_reference.constraint_ptrs.size());
+        for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
+            constraint_reference.constraint_ptrs[i]->set_global_index(i);
+        }
+
         this->constraint      = constraint_reference;
         this->constraint_type = constraint_type_reference;
     }

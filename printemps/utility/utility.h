@@ -21,6 +21,7 @@
 #include "fixed_size_hash_map.h"
 #include "fixed_size_queue.h"
 #include "bidirectional_map.h"
+#include "dense_index_map.h"
 #include "range.h"
 #include "intensity.h"
 #include "graph/graph.h"

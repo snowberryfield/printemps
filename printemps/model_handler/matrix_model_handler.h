@@ -16,11 +16,10 @@ class MatrixModelHandler {
    private:
     const model::Model<T_Variable, T_Expression> *m_model_ptr;
 
-    utility::BidirectionalMap<
-        model_component::Variable<T_Variable, T_Expression> *, int>
+    utility::DenseIndexMap<model_component::Variable<T_Variable, T_Expression>>
         m_variable_index_map;
-    utility::BidirectionalMap<
-        model_component::Constraint<T_Variable, T_Expression> *, int>
+    utility::DenseIndexMap<
+        model_component::Constraint<T_Variable, T_Expression>>
         m_constraint_index_map;
 
     /*************************************************************************/
@@ -31,7 +30,7 @@ class MatrixModelHandler {
          */
         const auto &REFERENCE = m_model_ptr->reference();
 
-        m_variable_index_map.initialize();
+        m_variable_index_map.initialize(REFERENCE.number_of_variables());
         int variable_index = 0;
         for (auto &&variable_ptr :
              REFERENCE.variable_type.binary_variable_ptrs) {
@@ -63,7 +62,7 @@ class MatrixModelHandler {
          * to a flat index space [0, M-1].
          */
         const auto &REFERENCE = m_model_ptr->reference();
-        m_constraint_index_map.initialize();
+        m_constraint_index_map.initialize(REFERENCE.number_of_constraints());
         int constraint_index = 0;
 
         for (auto &&constraint_ptr : REFERENCE.constraint.less_ptrs) {

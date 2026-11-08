@@ -90,7 +90,8 @@ struct Selection {
                              if (FIRST_SIZE != SECOND_SIZE) {
                                  return FIRST_SIZE > SECOND_SIZE;
                              }
-                             return a_FIRST->name() < a_SECOND->name();
+                             return a_FIRST->global_index() <
+                                    a_SECOND->global_index();
                          });
 
         std::unordered_set<Constraint<T_Variable, T_Expression> *>
@@ -134,7 +135,8 @@ struct Selection {
                         if (FIRST_SIZE != SECOND_SIZE) {
                             return FIRST_SIZE < SECOND_SIZE;
                         }
-                        return a_FIRST->name() < a_SECOND->name();
+                        return a_FIRST->global_index() <
+                               a_SECOND->global_index();
                     });
             } else {
                 std::stable_sort(
@@ -147,7 +149,8 @@ struct Selection {
                         if (FIRST_SIZE != SECOND_SIZE) {
                             return FIRST_SIZE > SECOND_SIZE;
                         }
-                        return a_FIRST->name() < a_SECOND->name();
+                        return a_FIRST->global_index() <
+                               a_SECOND->global_index();
                     });
             }
             this->related_constraint_ptrs.insert(

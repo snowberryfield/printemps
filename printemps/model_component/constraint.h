@@ -6,6 +6,8 @@
 #ifndef PRINTEMPS_MODEL_COMPONENT_CONSTRAINT_H__
 #define PRINTEMPS_MODEL_COMPONENT_CONSTRAINT_H__
 
+#include <cassert>
+
 namespace printemps::neighborhood {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
@@ -22,15 +24,16 @@ template <class T_Variable, class T_Expression>
 class Constraint : public multi_array::AbstractMultiArrayElement {
     /**
      * [Access controls for special member functions]
-     *  -- Default constructor : default, private
-     *  -- Copy constructor    : delete, (private)
+     *  -- Default constructor : default, public
+     *  -- Copy constructor    : delete, (public)
      *  -- Copy assignment     : user-defined, public
      *  -- Move constructor    : default, public
      *  -- Move assignment     : user-defined, public
      */
     friend class ConstraintTypeClassifier<T_Variable, T_Expression>;
 
-   public:
+   private:
+    int                                  m_global_index;
     Expression<T_Variable, T_Expression> m_expression;
 
     ConstraintSense m_sense;
@@ -65,6 +68,7 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
     std::unique_ptr<ExpressionStructure<T_Variable, T_Expression>> m_structure;
     ConstraintCompact<T_Variable, T_Expression> *m_compact_ptr;
 
+   public:
     /*************************************************************************/
     /// Default constructor
     Constraint(void) {
@@ -89,6 +93,7 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
         const Constraint<T_Variable, T_Expression> &a_CONSTRAINT) {
         this->initialize();
         this->setup(a_CONSTRAINT.m_expression, a_CONSTRAINT.m_sense);
+        m_global_index = a_CONSTRAINT.m_global_index;
         return *this;
     }
 
@@ -107,6 +112,7 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
             return *this;
         }
         this->setup(a_constraint.m_expression, a_constraint.m_sense);
+        m_global_index = a_constraint.m_global_index;
         return *this;
     }
 
@@ -135,6 +141,7 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
     /*************************************************************************/
     void initialize(void) {
         multi_array::AbstractMultiArrayElement::initialize();
+        m_global_index = -1;
         m_expression.initialize();
         m_sense            = ConstraintSense::Less;
         m_constraint_value = static_cast<T_Expression>(0);
@@ -413,6 +420,26 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
     inline const Expression<T_Variable, T_Expression> &expression(
         void) const noexcept {
         return m_expression;
+    }
+
+    /*************************************************************************/
+    inline int global_index(void) const {
+        if (m_global_index < 0) {
+            throw std::runtime_error(utility::format_error_location(
+                __FILE__, __LINE__, __func__,
+                "The constraint global index has not been assigned."));
+        }
+        return m_global_index;
+    }
+
+    /*************************************************************************/
+    inline void set_global_index(const int a_GLOBAL_INDEX) noexcept {
+        m_global_index = a_GLOBAL_INDEX;
+    }
+
+    /*************************************************************************/
+    inline bool has_global_index(void) const noexcept {
+        return m_global_index >= 0;
     }
 
     /*************************************************************************/

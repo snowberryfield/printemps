@@ -124,7 +124,8 @@ class DependentBinaryVariableExtractor {
             variable_ptr_vector(variable_ptrs.begin(), variable_ptrs.end());
         std::stable_sort(variable_ptr_vector.begin(), variable_ptr_vector.end(),
                          [](const auto &a_FIRST, const auto &a_SECOND) {
-                             return a_FIRST->name() < a_SECOND->name();
+                             return a_FIRST->global_index() <
+                                    a_SECOND->global_index();
                          });
 
         utility::graph::UnionFind<

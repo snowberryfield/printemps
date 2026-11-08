@@ -59,9 +59,16 @@ class Updater {
             variable_ptr->update();
         }
 
-        for (auto &&proxy : model.constraint_proxies()) {
-            for (auto &&constraint : proxy.flat_indexed_constraints()) {
-                constraint.update();
+        if (!model.reference().constraint.constraint_ptrs.empty()) {
+            for (auto &&constraint_ptr :
+                 model.reference().constraint.constraint_ptrs) {
+                constraint_ptr->update();
+            }
+        } else {
+            for (auto &&proxy : model.constraint_proxies()) {
+                for (auto &&constraint : proxy.flat_indexed_constraints()) {
+                    constraint.update();
+                }
             }
         }
 

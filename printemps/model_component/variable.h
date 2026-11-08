@@ -5,6 +5,7 @@
 #ifndef PRINTEMPS_MODEL_COMPONENT_VARIABLE_H__
 #define PRINTEMPS_MODEL_COMPONENT_VARIABLE_H__
 
+#include <cassert>
 #include "pure_slack_variable.h"
 
 namespace printemps::neighborhood {
@@ -66,6 +67,7 @@ class Variable : public multi_array::AbstractMultiArrayElement {
      */
 
    private:
+    int        m_global_index;
     T_Variable m_value;
     T_Variable m_lower_bound;
     T_Variable m_upper_bound;
@@ -124,7 +126,8 @@ class Variable : public multi_array::AbstractMultiArrayElement {
     /*************************************************************************/
     void initialize(void) {
         multi_array::AbstractMultiArrayElement::initialize();
-        m_is_fixed = false;
+        m_global_index = -1;
+        m_is_fixed     = false;
         m_value    = 0;
 
         /**
@@ -178,6 +181,26 @@ class Variable : public multi_array::AbstractMultiArrayElement {
             m_value = a_VALUE;
             this->update_margin();
         }
+    }
+
+    /*************************************************************************/
+    inline int global_index(void) const {
+        if (m_global_index < 0) {
+            throw std::runtime_error(utility::format_error_location(
+                __FILE__, __LINE__, __func__,
+                "The variable global index has not been assigned."));
+        }
+        return m_global_index;
+    }
+
+    /*************************************************************************/
+    inline void set_global_index(const int a_GLOBAL_INDEX) noexcept {
+        m_global_index = a_GLOBAL_INDEX;
+    }
+
+    /*************************************************************************/
+    inline bool has_global_index(void) const noexcept {
+        return m_global_index >= 0;
     }
 
     /*************************************************************************/
@@ -555,6 +578,21 @@ class Variable : public multi_array::AbstractMultiArrayElement {
         m_extension->related_constraint_ptrs.clear();
         for (auto &&sensitivity : m_extension->constraint_sensitivities) {
             m_extension->related_constraint_ptrs.push_back(sensitivity.first);
+        }
+        bool has_all_indices = true;
+        for (auto *constraint_ptr : m_extension->related_constraint_ptrs) {
+            if (!constraint_ptr->has_global_index()) {
+                has_all_indices = false;
+                break;
+            }
+        }
+        if (has_all_indices) {
+            std::sort(m_extension->related_constraint_ptrs.begin(),
+                      m_extension->related_constraint_ptrs.end(),
+                      [](const auto &a_FIRST, const auto &a_SECOND) {
+                          return a_FIRST->global_index() <
+                                 a_SECOND->global_index();
+                      });
         }
     }
 

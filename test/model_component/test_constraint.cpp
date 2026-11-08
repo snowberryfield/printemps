@@ -1038,6 +1038,29 @@ TEST_F(TestConstraint, type_label) {
     /// This test is covered in test_constraint_type_classifier.cpp.
 }
 
+/*****************************************************************************/
+TEST_F(TestConstraint, global_index) {
+    auto constraint =
+        model_component::Constraint<int, double>::create_instance();
+
+    EXPECT_FALSE(constraint.has_global_index());
+    EXPECT_THROW(constraint.global_index(), std::runtime_error);
+
+    constraint.set_global_index(99);
+    EXPECT_TRUE(constraint.has_global_index());
+    EXPECT_EQ(99, constraint.global_index());
+}
+
+/*****************************************************************************/
+TEST_F(TestConstraint, set_global_index) {
+    /// This method is tested in global_index().
+}
+
+/*****************************************************************************/
+TEST_F(TestConstraint, has_global_index) {
+    /// This method is tested in global_index().
+}
+
 }  // namespace
 /*****************************************************************************/
 // END
