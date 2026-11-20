@@ -21,17 +21,16 @@ class TestMove : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestMove, constructor) {
+    EXPECT_EQ(64u, sizeof(neighborhood::Move<int, double>));
+
     neighborhood::Move<int, double> move;
 
-    EXPECT_TRUE(move.alterations.empty());
-    EXPECT_TRUE(move.related_constraint_ptrs.empty());
-    EXPECT_EQ(nullptr, move.associated_constraint_ptr);
     EXPECT_EQ(0, static_cast<int>(move.hash));
     EXPECT_EQ(0.0, move.overlap_rate);
 
     EXPECT_EQ(neighborhood::MoveType::General, move.type);
     EXPECT_FALSE(move.is_selection_move);
-    EXPECT_FALSE(move.is_univariable_move);
+    EXPECT_TRUE(move.is_univariable_move);
     EXPECT_FALSE(move.is_special_neighborhood_move);
     EXPECT_TRUE(move.is_available);
 }
@@ -50,15 +49,17 @@ TEST_F(TestMove, has_fixed_variable) {
     /// The move does not have a fixed variable.
     {
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&variable_0, 1);
+        move.as_general();
+        move.general.alterations.emplace_back(&variable_0, 1);
         EXPECT_FALSE(move.has_fixed_variable());
     }
 
     /// The move have a fixed variable.
     {
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&variable_0, 1);
-        move.alterations.emplace_back(&variable_1, 1);
+        move.as_general();
+        move.general.alterations.emplace_back(&variable_0, 1);
+        move.general.alterations.emplace_back(&variable_1, 1);
         EXPECT_TRUE(move.has_fixed_variable());
     }
 }
@@ -74,15 +75,17 @@ TEST_F(TestMove, has_selection_variable) {
     /// The move does not have a selection variable.
     {
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&variable_0, 1);
+        move.as_general();
+        move.general.alterations.emplace_back(&variable_0, 1);
         EXPECT_FALSE(move.has_selection_variable());
     }
 
     /// The move has a selection variable.
     {
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&variable_0, 1);
-        move.alterations.emplace_back(&variable_1, 1);
+        move.as_general();
+        move.general.alterations.emplace_back(&variable_0, 1);
+        move.general.alterations.emplace_back(&variable_1, 1);
         EXPECT_TRUE(move.has_selection_variable());
     }
 }
@@ -97,15 +100,17 @@ TEST_F(TestMove, has_bound_violation) {
     /// The move does not have a bound violation.
     {
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&variable_0, 1);
+        move.as_general();
+        move.general.alterations.emplace_back(&variable_0, 1);
         EXPECT_FALSE(move.has_bound_violation());
     }
 
     /// The move has a bound violation.
     {
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&variable_0, 1);
-        move.alterations.emplace_back(&variable_1, 20);
+        move.as_general();
+        move.general.alterations.emplace_back(&variable_0, 1);
+        move.general.alterations.emplace_back(&variable_1, 20);
         EXPECT_TRUE(move.has_bound_violation());
     }
 }
@@ -120,15 +125,17 @@ TEST_F(TestMove, has_objective_improvable_variable) {
     /// The move does not have an objective improvable variable.
     {
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&variable_0, 1);
+        move.as_general();
+        move.general.alterations.emplace_back(&variable_0, 1);
         EXPECT_FALSE(move.has_objective_improvable_variable());
     }
 
     /// The move has an objective improvable variable.
     {
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&variable_0, 1);
-        move.alterations.emplace_back(&variable_1, 1);
+        move.as_general();
+        move.general.alterations.emplace_back(&variable_0, 1);
+        move.general.alterations.emplace_back(&variable_1, 1);
         EXPECT_TRUE(move.has_objective_improvable_variable());
     }
 }
@@ -143,20 +150,22 @@ TEST_F(TestMove, has_objective_improvable_variable_with_value_check) {
     /// The move does not have an objective improvable variable.
     {
         neighborhood::Move<int, double> move;
+        move.as_general();
         variable_0 = 0;
         variable_1 = 1;
-        move.alterations.emplace_back(&variable_0, 1);
-        move.alterations.emplace_back(&variable_1, 1);
+        move.general.alterations.emplace_back(&variable_0, 1);
+        move.general.alterations.emplace_back(&variable_1, 1);
         EXPECT_FALSE(move.has_objective_improvable_variable_with_value_check());
     }
 
     /// The move has an objective improvable variable.
     {
         neighborhood::Move<int, double> move;
+        move.as_general();
         variable_0 = 0;
         variable_1 = 0;
-        move.alterations.emplace_back(&variable_0, 1);
-        move.alterations.emplace_back(&variable_1, 1);
+        move.general.alterations.emplace_back(&variable_0, 1);
+        move.general.alterations.emplace_back(&variable_1, 1);
         EXPECT_TRUE(move.has_objective_improvable_variable_with_value_check());
     }
 }
@@ -171,15 +180,17 @@ TEST_F(TestMove, has_feasibility_improvable_variable) {
     /// The move does not have a feasibility improvable variable.
     {
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&variable_0, 1);
+        move.as_general();
+        move.general.alterations.emplace_back(&variable_0, 1);
         EXPECT_FALSE(move.has_feasibility_improvable_variable());
     }
 
     /// The move has a feasibility improvable variable.
     {
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&variable_0, 1);
-        move.alterations.emplace_back(&variable_1, 1);
+        move.as_general();
+        move.general.alterations.emplace_back(&variable_0, 1);
+        move.general.alterations.emplace_back(&variable_1, 1);
         EXPECT_TRUE(move.has_feasibility_improvable_variable());
     }
 }
@@ -194,10 +205,11 @@ TEST_F(TestMove, has_feasibility_improvable_variable_with_value_check) {
     /// The move does not have a feasibility improvable variable.
     {
         neighborhood::Move<int, double> move;
+        move.as_general();
         variable_0 = 0;
         variable_1 = 1;
-        move.alterations.emplace_back(&variable_0, 1);
-        move.alterations.emplace_back(&variable_1, 1);
+        move.general.alterations.emplace_back(&variable_0, 1);
+        move.general.alterations.emplace_back(&variable_1, 1);
         EXPECT_FALSE(
             move.has_feasibility_improvable_variable_with_value_check());
     }
@@ -205,10 +217,11 @@ TEST_F(TestMove, has_feasibility_improvable_variable_with_value_check) {
     /// The move has a feasibility improvable variable.
     {
         neighborhood::Move<int, double> move;
+        move.as_general();
         variable_0 = 0;
         variable_1 = 0;
-        move.alterations.emplace_back(&variable_0, 1);
-        move.alterations.emplace_back(&variable_1, 1);
+        move.general.alterations.emplace_back(&variable_0, 1);
+        move.general.alterations.emplace_back(&variable_1, 1);
         EXPECT_TRUE(
             move.has_feasibility_improvable_variable_with_value_check());
     }
@@ -222,16 +235,18 @@ TEST_F(TestMove, has_duplicate_variable) {
     /// The move does not have a duplicated variable.
     {
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&variable_0, 1);
-        move.alterations.emplace_back(&variable_1, 1);
+        move.as_general();
+        move.general.alterations.emplace_back(&variable_0, 1);
+        move.general.alterations.emplace_back(&variable_1, 1);
         EXPECT_FALSE(move.has_duplicate_variable());
     }
 
     /// The move has a duplicated variable.
     {
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&variable_0, 1);
-        move.alterations.emplace_back(&variable_0, 1);
+        move.as_general();
+        move.general.alterations.emplace_back(&variable_0, 1);
+        move.general.alterations.emplace_back(&variable_0, 1);
         EXPECT_TRUE(move.has_duplicate_variable());
     }
 }
@@ -253,8 +268,9 @@ TEST_F(TestMove, setup_overlap_rate) {
     /// x(0) and x(1) have two common constraints.
     {
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&x(0), 1);
-        move.alterations.emplace_back(&x(1), 1);
+        move.as_general();
+        move.general.alterations.emplace_back(&x(0), 1);
+        move.general.alterations.emplace_back(&x(1), 1);
         move.setup_overlap_rate();
 
         EXPECT_FLOAT_EQ(2.0 / 3.0, move.overlap_rate);
@@ -263,9 +279,10 @@ TEST_F(TestMove, setup_overlap_rate) {
     /// x(0), x(1), and x(2) have one common constraint.
     {
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&x(0), 1);
-        move.alterations.emplace_back(&x(1), 1);
-        move.alterations.emplace_back(&x(2), 1);
+        move.as_general();
+        move.general.alterations.emplace_back(&x(0), 1);
+        move.general.alterations.emplace_back(&x(1), 1);
+        move.general.alterations.emplace_back(&x(2), 1);
         move.setup_overlap_rate();
 
         EXPECT_FLOAT_EQ(pow(1.0 / 3.0, 1.0 / (3 - 1)), move.overlap_rate);
@@ -274,10 +291,11 @@ TEST_F(TestMove, setup_overlap_rate) {
     /// x(0), x(1), x(2), and x(3) has no common constraint.
     {
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&x(0), 1);
-        move.alterations.emplace_back(&x(1), 1);
-        move.alterations.emplace_back(&x(2), 1);
-        move.alterations.emplace_back(&x(3), 1);
+        move.as_general();
+        move.general.alterations.emplace_back(&x(0), 1);
+        move.general.alterations.emplace_back(&x(1), 1);
+        move.general.alterations.emplace_back(&x(2), 1);
+        move.general.alterations.emplace_back(&x(3), 1);
         move.setup_overlap_rate();
 
         EXPECT_FLOAT_EQ(0.0, move.overlap_rate);
@@ -294,13 +312,15 @@ TEST_F(TestMove, setup_hash) {
     /// Case 1
     {
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&x(0), 1);
-        move.alterations.emplace_back(&x(1), 1);
+        move.as_general();
+        move.general.alterations.emplace_back(&x(0), 1);
+        move.general.alterations.emplace_back(&x(1), 1);
 
         std::uint_fast64_t hash = 0;
-        for (const auto& alteration : move.alterations) {
-            hash =
-                hash ^ reinterpret_cast<std::uint_fast64_t>(alteration.first);
+        for (const auto& alteration : move.general.alterations) {
+            const auto KEY = static_cast<std::uint_fast64_t>(
+                alteration.first->global_index());
+            hash ^= (KEY * 0x9E3779B97F4A7C15ULL);
         }
         const std::uint16_t EXPECTED_HASH = static_cast<std::uint16_t>(
             (hash ^ (hash >> 16) ^ (hash >> 32) ^ (hash >> 48)) & 0xFFFF);
@@ -312,14 +332,16 @@ TEST_F(TestMove, setup_hash) {
     /// Case 2
     {
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&x(0), 1);
-        move.alterations.emplace_back(&x(1), 1);
-        move.alterations.emplace_back(&x(2), 1);
+        move.as_general();
+        move.general.alterations.emplace_back(&x(0), 1);
+        move.general.alterations.emplace_back(&x(1), 1);
+        move.general.alterations.emplace_back(&x(2), 1);
 
         std::uint_fast64_t hash = 0;
-        for (const auto& alteration : move.alterations) {
-            hash =
-                hash ^ reinterpret_cast<std::uint_fast64_t>(alteration.first);
+        for (const auto& alteration : move.general.alterations) {
+            const auto KEY = static_cast<std::uint_fast64_t>(
+                alteration.first->global_index());
+            hash ^= (KEY * 0x9E3779B97F4A7C15ULL);
         }
         const std::uint16_t EXPECTED_HASH = static_cast<std::uint16_t>(
             (hash ^ (hash >> 16) ^ (hash >> 32) ^ (hash >> 48)) & 0xFFFF);
@@ -331,15 +353,17 @@ TEST_F(TestMove, setup_hash) {
     /// Case 3
     {
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&x(0), 1);
-        move.alterations.emplace_back(&x(1), 1);
-        move.alterations.emplace_back(&x(2), 1);
-        move.alterations.emplace_back(&x(3), 1);
+        move.as_general();
+        move.general.alterations.emplace_back(&x(0), 1);
+        move.general.alterations.emplace_back(&x(1), 1);
+        move.general.alterations.emplace_back(&x(2), 1);
+        move.general.alterations.emplace_back(&x(3), 1);
 
         std::uint_fast64_t hash = 0;
-        for (const auto& alteration : move.alterations) {
-            hash =
-                hash ^ reinterpret_cast<std::uint_fast64_t>(alteration.first);
+        for (const auto& alteration : move.general.alterations) {
+            const auto KEY = static_cast<std::uint_fast64_t>(
+                alteration.first->global_index());
+            hash ^= (KEY * 0x9E3779B97F4A7C15ULL);
         }
         const std::uint16_t EXPECTED_HASH = static_cast<std::uint16_t>(
             (hash ^ (hash >> 16) ^ (hash >> 32) ^ (hash >> 48)) & 0xFFFF);
@@ -364,16 +388,17 @@ TEST_F(TestMove, setup_related_constraint_ptrs) {
     model.builder().update_derived_components(true, false, 1);
 
     neighborhood::Move<int, double> move;
-    move.alterations.emplace_back(&x(0), 1);
-    move.alterations.emplace_back(&x(1), 1);
-    move.alterations.emplace_back(&x(2), 1);
+    move.as_general();
+    move.general.alterations.emplace_back(&x(0), 1);
+    move.general.alterations.emplace_back(&x(1), 1);
+    move.general.alterations.emplace_back(&x(2), 1);
 
     move.setup_related_constraint_ptrs();
 
-    EXPECT_EQ(3, static_cast<int>(move.related_constraint_ptrs.size()));
-    EXPECT_EQ(&g(0), move.related_constraint_ptrs[0]);
-    EXPECT_EQ(&g(1), move.related_constraint_ptrs[1]);
-    EXPECT_EQ(&g(2), move.related_constraint_ptrs[2]);
+    EXPECT_EQ(3, static_cast<int>(move.general.related_constraint_ptrs.size()));
+    EXPECT_EQ(&g(0), move.general.related_constraint_ptrs[0]);
+    EXPECT_EQ(&g(1), move.general.related_constraint_ptrs[1]);
+    EXPECT_EQ(&g(2), move.general.related_constraint_ptrs[2]);
 }
 
 /*****************************************************************************/
@@ -383,9 +408,10 @@ TEST_F(TestMove, related_variable_ptrs_vector) {
     auto& x = model.create_variables("x", 3, 0, 1);
 
     neighborhood::Move<int, double> move;
-    move.alterations.emplace_back(&x(0), 1);
-    move.alterations.emplace_back(&x(1), 1);
-    move.alterations.emplace_back(&x(2), 1);
+    move.as_general();
+    move.general.alterations.emplace_back(&x(0), 1);
+    move.general.alterations.emplace_back(&x(1), 1);
+    move.general.alterations.emplace_back(&x(2), 1);
 
     auto related_variable_ptrs_vector = move.related_variable_ptrs_vector();
 
@@ -419,67 +445,73 @@ TEST_F(TestMove, operator_plus) {
 
     /// Single moves.
     neighborhood::Move<int, double> move_x;
-    move_x.alterations.emplace_back(variable_ptrs[0], 1);
-    move_x.related_constraint_ptrs =
+    move_x.as_general();
+    move_x.general.alterations.emplace_back(variable_ptrs[0], 1);
+    move_x.general.related_constraint_ptrs =
         variable_ptrs[0]->related_constraint_ptrs();
 
     neighborhood::Move<int, double> move_y;
-    move_y.alterations.emplace_back(variable_ptrs[1], 2);
-    move_y.related_constraint_ptrs =
+    move_y.as_general();
+    move_y.general.alterations.emplace_back(variable_ptrs[1], 2);
+    move_y.general.related_constraint_ptrs =
         variable_ptrs[1]->related_constraint_ptrs();
 
     neighborhood::Move<int, double> move_z;
-    move_z.alterations.emplace_back(variable_ptrs[2], 3);
-    move_z.related_constraint_ptrs =
+    move_z.as_general();
+    move_z.general.alterations.emplace_back(variable_ptrs[2], 3);
+    move_z.general.related_constraint_ptrs =
         variable_ptrs[2]->related_constraint_ptrs();
 
     /// Combined move for x and y.
     auto move_x_y = move_x + move_y;
     EXPECT_FALSE(move_x_y.has_duplicate_variable());
-    EXPECT_EQ(2, static_cast<int>(move_x_y.alterations.size()));
-    EXPECT_EQ(3, static_cast<int>(move_x_y.related_constraint_ptrs.size()));
+    EXPECT_EQ(2, static_cast<int>(move_x_y.general.alterations.size()));
+    EXPECT_EQ(
+        3, static_cast<int>(move_x_y.general.related_constraint_ptrs.size()));
     EXPECT_EQ(neighborhood::MoveType::Chain, move_x_y.type);
 
-    EXPECT_EQ(variable_ptrs[0], move_x_y.alterations[0].first);
-    EXPECT_EQ(1, move_x_y.alterations[0].second);
+    EXPECT_EQ(variable_ptrs[0], move_x_y.general.alterations[0].first);
+    EXPECT_EQ(1, move_x_y.general.alterations[0].second);
 
-    EXPECT_EQ(variable_ptrs[1], move_x_y.alterations[1].first);
-    EXPECT_EQ(2, move_x_y.alterations[1].second);
+    EXPECT_EQ(variable_ptrs[1], move_x_y.general.alterations[1].first);
+    EXPECT_EQ(2, move_x_y.general.alterations[1].second);
 
     /// Combined move for x, y, and z.
     auto move_x_y_z = move_x_y + move_z;
     EXPECT_FALSE(move_x_y_z.has_duplicate_variable());
-    EXPECT_EQ(3, static_cast<int>(move_x_y_z.alterations.size()));
-    EXPECT_EQ(3, static_cast<int>(move_x_y_z.related_constraint_ptrs.size()));
+    EXPECT_EQ(3, static_cast<int>(move_x_y_z.general.alterations.size()));
+    EXPECT_EQ(
+        3, static_cast<int>(move_x_y_z.general.related_constraint_ptrs.size()));
     EXPECT_EQ(neighborhood::MoveType::Chain, move_x_y_z.type);
 
-    EXPECT_EQ(variable_ptrs[0], move_x_y_z.alterations[0].first);
-    EXPECT_EQ(1, move_x_y_z.alterations[0].second);
+    EXPECT_EQ(variable_ptrs[0], move_x_y_z.general.alterations[0].first);
+    EXPECT_EQ(1, move_x_y_z.general.alterations[0].second);
 
-    EXPECT_EQ(variable_ptrs[1], move_x_y_z.alterations[1].first);
-    EXPECT_EQ(2, move_x_y_z.alterations[1].second);
+    EXPECT_EQ(variable_ptrs[1], move_x_y_z.general.alterations[1].first);
+    EXPECT_EQ(2, move_x_y_z.general.alterations[1].second);
 
-    EXPECT_EQ(variable_ptrs[2], move_x_y_z.alterations[2].first);
-    EXPECT_EQ(3, move_x_y_z.alterations[2].second);
+    EXPECT_EQ(variable_ptrs[2], move_x_y_z.general.alterations[2].first);
+    EXPECT_EQ(3, move_x_y_z.general.alterations[2].second);
 
     /// Combined move for x, y, and z, which has duplication.
     auto move_x_y_z_z = move_x_y_z + move_z;
     EXPECT_TRUE(move_x_y_z_z.has_duplicate_variable());
-    EXPECT_EQ(4, static_cast<int>(move_x_y_z_z.alterations.size()));
-    EXPECT_EQ(3, static_cast<int>(move_x_y_z_z.related_constraint_ptrs.size()));
+    EXPECT_EQ(4, static_cast<int>(move_x_y_z_z.general.alterations.size()));
+    EXPECT_EQ(3, static_cast<int>(
+                     move_x_y_z_z.general.related_constraint_ptrs.size()));
     EXPECT_EQ(neighborhood::MoveType::Chain, move_x_y_z_z.type);
 
-    EXPECT_EQ(variable_ptrs[0], move_x_y_z_z.alterations[0].first);
-    EXPECT_EQ(1, move_x_y_z_z.alterations[0].second);
+    EXPECT_EQ(variable_ptrs[0], move_x_y_z_z.general.alterations[0].first);
+    EXPECT_EQ(1, move_x_y_z_z.general.alterations[0].second);
 
-    EXPECT_EQ(variable_ptrs[1], move_x_y_z_z.alterations[1].first);
-    EXPECT_EQ(2, move_x_y_z_z.alterations[1].second);
+    EXPECT_EQ(variable_ptrs[1], move_x_y_z_z.general.alterations[1].first);
+    EXPECT_EQ(2, move_x_y_z_z.general.alterations[1].second);
 
-    EXPECT_EQ(variable_ptrs[2], move_x_y_z_z.alterations[2].first);
-    EXPECT_EQ(3, move_x_y_z_z.alterations[2].second);
+    EXPECT_EQ(variable_ptrs[2], move_x_y_z_z.general.alterations[2].first);
+    EXPECT_EQ(3, move_x_y_z_z.general.alterations[2].second);
 
-    EXPECT_EQ(variable_ptrs[2], move_x_y_z_z.alterations[3].first);
-    EXPECT_EQ(3, move_x_y_z_z.alterations[3].second);
+    EXPECT_EQ(variable_ptrs[2], move_x_y_z_z.general.alterations[3].first);
+    EXPECT_EQ(3, move_x_y_z_z.general.alterations[3].second);
 }
 
 /*****************************************************************************/
@@ -493,11 +525,13 @@ TEST_F(TestMove, operator_equal) {
     /// Not equal: The number of alterations are different.
     {
         neighborhood::Move<int, double> move_0;
-        move_0.alterations.emplace_back(&variable_0, 1);
+        move_0.as_general();
+        move_0.general.alterations.emplace_back(&variable_0, 1);
 
         neighborhood::Move<int, double> move_1;
-        move_1.alterations.emplace_back(&variable_0, 1);
-        move_1.alterations.emplace_back(&variable_1, 1);
+        move_1.as_general();
+        move_1.general.alterations.emplace_back(&variable_0, 1);
+        move_1.general.alterations.emplace_back(&variable_1, 1);
 
         EXPECT_FALSE(move_0 == move_1);
         EXPECT_TRUE(move_0 != move_1);
@@ -506,11 +540,13 @@ TEST_F(TestMove, operator_equal) {
     /// Not equal: The number of related constraints are different.
     {
         neighborhood::Move<int, double> move_0;
-        move_0.alterations.emplace_back(&variable_0, 1);
+        move_0.as_general();
+        move_0.general.alterations.emplace_back(&variable_0, 1);
 
         neighborhood::Move<int, double> move_1;
-        move_1.alterations.emplace_back(&variable_0, 1);
-        move_1.related_constraint_ptrs.push_back(&constraint);
+        move_1.as_general();
+        move_1.general.alterations.emplace_back(&variable_0, 1);
+        move_1.general.related_constraint_ptrs.push_back(&constraint);
 
         EXPECT_FALSE(move_0 == move_1);
         EXPECT_TRUE(move_0 != move_1);
@@ -519,11 +555,13 @@ TEST_F(TestMove, operator_equal) {
     /// Not equal: The overlap rates are different.
     {
         neighborhood::Move<int, double> move_0;
-        move_0.alterations.emplace_back(&variable_0, 1);
+        move_0.as_general();
+        move_0.general.alterations.emplace_back(&variable_0, 1);
         move_0.overlap_rate = 0.0;
 
         neighborhood::Move<int, double> move_1;
-        move_1.alterations.emplace_back(&variable_0, 1);
+        move_1.as_general();
+        move_1.general.alterations.emplace_back(&variable_0, 1);
         move_1.overlap_rate = 0.1;
 
         EXPECT_FALSE(move_0 == move_1);
@@ -533,10 +571,12 @@ TEST_F(TestMove, operator_equal) {
     /// Not equal: The included variables are different.
     {
         neighborhood::Move<int, double> move_0;
-        move_0.alterations.emplace_back(&variable_0, 1);
+        move_0.as_general();
+        move_0.general.alterations.emplace_back(&variable_0, 1);
 
         neighborhood::Move<int, double> move_1;
-        move_1.alterations.emplace_back(&variable_1, 1);
+        move_1.as_general();
+        move_1.general.alterations.emplace_back(&variable_1, 1);
 
         EXPECT_FALSE(move_0 == move_1);
         EXPECT_TRUE(move_0 != move_1);
@@ -545,10 +585,12 @@ TEST_F(TestMove, operator_equal) {
     /// Not equal: The target values are different.
     {
         neighborhood::Move<int, double> move_0;
-        move_0.alterations.emplace_back(&variable_0, 0);
+        move_0.as_general();
+        move_0.general.alterations.emplace_back(&variable_0, 0);
 
         neighborhood::Move<int, double> move_1;
-        move_1.alterations.emplace_back(&variable_0, 1);
+        move_1.as_general();
+        move_1.general.alterations.emplace_back(&variable_0, 1);
 
         EXPECT_FALSE(move_0 == move_1);
         EXPECT_TRUE(move_0 != move_1);
@@ -557,12 +599,14 @@ TEST_F(TestMove, operator_equal) {
     /// Not equal: The included variables are different.
     {
         neighborhood::Move<int, double> move_0;
-        move_0.alterations.emplace_back(&variable_0, 0);
-        move_0.alterations.emplace_back(&variable_1, 1);
+        move_0.as_general();
+        move_0.general.alterations.emplace_back(&variable_0, 0);
+        move_0.general.alterations.emplace_back(&variable_1, 1);
 
         neighborhood::Move<int, double> move_1;
-        move_0.alterations.emplace_back(&variable_1, 1);
-        move_0.alterations.emplace_back(&variable_1, 1);
+        move_1.as_general();
+        move_0.general.alterations.emplace_back(&variable_1, 1);
+        move_0.general.alterations.emplace_back(&variable_1, 1);
 
         EXPECT_FALSE(move_0 == move_1);
         EXPECT_TRUE(move_0 != move_1);
@@ -571,10 +615,12 @@ TEST_F(TestMove, operator_equal) {
     /// Equal
     {
         neighborhood::Move<int, double> move_0;
-        move_0.alterations.emplace_back(&variable_0, 1);
+        move_0.as_general();
+        move_0.general.alterations.emplace_back(&variable_0, 1);
 
         neighborhood::Move<int, double> move_1;
-        move_1.alterations.emplace_back(&variable_0, 1);
+        move_1.as_general();
+        move_1.general.alterations.emplace_back(&variable_0, 1);
 
         EXPECT_TRUE(move_0 == move_1);
         EXPECT_FALSE(move_0 != move_1);
@@ -583,16 +629,174 @@ TEST_F(TestMove, operator_equal) {
     /// Equal
     {
         neighborhood::Move<int, double> move_0;
-        move_0.alterations.emplace_back(&variable_0, 1);
-        move_0.alterations.emplace_back(&variable_1, 1);
+        move_0.as_general();
+        move_0.general.alterations.emplace_back(&variable_0, 1);
+        move_0.general.alterations.emplace_back(&variable_1, 1);
 
         neighborhood::Move<int, double> move_1;
-        move_1.alterations.emplace_back(&variable_0, 1);
-        move_1.alterations.emplace_back(&variable_1, 1);
+        move_1.as_general();
+        move_1.general.alterations.emplace_back(&variable_0, 1);
+        move_1.general.alterations.emplace_back(&variable_1, 1);
 
         EXPECT_TRUE(move_0 == move_1);
         EXPECT_FALSE(move_0 != move_1);
     }
+}
+
+/*****************************************************************************/
+TEST_F(TestMove, compute_overlap_rate) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 5, 0, 1);
+    auto&                     g = model.create_constraints("g", 3);
+
+    g(0) = x(0) + x(1) + x(2) <= 1;
+    g(1) = x(0) + x(1) + x(3) <= 1;
+    g(2) = x(0) + x(2) + x(3) <= 1;
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    /// x(0) has constraints {0, 1, 2} (size 3)
+    /// x(1) has constraints {0, 1} (size 2)
+    /// Intersection: {0, 1} (size 2), Union: {0, 1, 2} (size 3) => 2/3
+    EXPECT_FLOAT_EQ(
+        2.0f / 3.0f,
+        (neighborhood::Move<int, double>::compute_overlap_rate(&x(0), &x(1))));
+
+    /// x(1) has constraints {0, 1}
+    /// x(2) has constraints {0, 2}
+    /// Intersection: {0} (size 1), Union: {0, 1, 2} (size 3) => 1/3
+    EXPECT_FLOAT_EQ(
+        1.0f / 3.0f,
+        (neighborhood::Move<int, double>::compute_overlap_rate(&x(1), &x(2))));
+
+    /// Variable without related constraints (x(4))
+    EXPECT_FLOAT_EQ(
+        0.0f,
+        (neighborhood::Move<int, double>::compute_overlap_rate(&x(4), &x(0))));
+    EXPECT_FLOAT_EQ(
+        0.0f,
+        (neighborhood::Move<int, double>::compute_overlap_rate(&x(0), &x(4))));
+}
+
+/*****************************************************************************/
+TEST_F(TestMove, try_create_chain_move) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 5, 0, 1);
+    auto&                     g = model.create_constraints("g", 3);
+
+    g(0) = x(0) + x(1) + x(2) <= 1;
+    g(1) = x(0) + x(1) + x(3) <= 1;
+    g(2) = x(0) + x(2) + x(3) <= 1;
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    neighborhood::Move<int, double> move_0;
+    move_0.as_general();
+    move_0.general.alterations.emplace_back(&x(0), 1);
+    move_0.setup_related_constraint_ptrs();
+
+    neighborhood::Move<int, double> move_1;
+    move_1.as_general();
+    move_1.general.alterations.emplace_back(&x(1), 1);
+    move_1.setup_related_constraint_ptrs();
+
+    neighborhood::Move<int, double> move_2;
+    move_2.as_general();
+    move_2.general.alterations.emplace_back(&x(2), 1);
+    move_2.setup_related_constraint_ptrs();
+
+    neighborhood::Move<int, double> empty_move;
+    empty_move.as_general();
+
+    /// 1. Empty moves
+    EXPECT_FALSE(neighborhood::try_create_chain_move(empty_move, move_0, 0.5f)
+                     .has_value());
+    EXPECT_FALSE(neighborhood::try_create_chain_move(move_0, empty_move, 0.5f)
+                     .has_value());
+
+    /// 2. Duplicate variable in univariable moves
+    EXPECT_FALSE(
+        neighborhood::try_create_chain_move(move_0, move_0, 0.0f).has_value());
+
+    /// 3. Duplicate variable in multi-variable moves
+    neighborhood::Move<int, double> move_0_1;
+    move_0_1.as_general();
+    move_0_1.general.alterations.emplace_back(&x(0), 1);
+    move_0_1.general.alterations.emplace_back(&x(1), 1);
+    move_0_1.setup_related_constraint_ptrs();
+
+    neighborhood::Move<int, double> move_1_2;
+    move_1_2.as_general();
+    move_1_2.general.alterations.emplace_back(&x(1), 1);
+    move_1_2.general.alterations.emplace_back(&x(2), 1);
+    move_1_2.setup_related_constraint_ptrs();
+
+    EXPECT_FALSE(neighborhood::try_create_chain_move(move_0_1, move_1_2, 0.0f)
+                     .has_value());
+
+    /// 4. Variable with 0 constraints
+    neighborhood::Move<int, double> move_orphan;
+    move_orphan.as_general();
+    move_orphan.general.alterations.emplace_back(&x(4), 1);
+    move_orphan.setup_related_constraint_ptrs();
+    EXPECT_FALSE(neighborhood::try_create_chain_move(move_0, move_orphan, 0.0f)
+                     .has_value());
+
+    /// 5. Theoretical bound pruning:
+    /// x(0) has 3 constraints, x(1) has 2 constraints.
+    /// min=2, max=3. min <= max * threshold => 2 <= 3 * threshold => threshold
+    /// >= 2/3 ≈ 0.6667 If threshold is 0.7f, theoretical bound check fails
+    /// immediately.
+    EXPECT_FALSE(
+        neighborhood::try_create_chain_move(move_0, move_1, 0.7f).has_value());
+
+    /// 6. Actual overlap rate is 2.0 / 3.0 ≈ 0.66667
+    /// If threshold is 0.67f, it should return nullopt
+    EXPECT_FALSE(
+        neighborhood::try_create_chain_move(move_0, move_1, 0.67f).has_value());
+
+    /// If threshold is 0.5f, it should succeed!
+    auto result_opt = neighborhood::try_create_chain_move(move_0, move_1, 0.5f);
+    ASSERT_TRUE(result_opt.has_value());
+
+    const auto& chain_move = *result_opt;
+    EXPECT_EQ(2, static_cast<int>(chain_move.general.alterations.size()));
+    EXPECT_EQ(&x(0), chain_move.general.alterations[0].first);
+    EXPECT_EQ(1, chain_move.general.alterations[0].second);
+    EXPECT_EQ(&x(1), chain_move.general.alterations[1].first);
+    EXPECT_EQ(1, chain_move.general.alterations[1].second);
+
+    EXPECT_FLOAT_EQ(2.0f / 3.0f, chain_move.overlap_rate);
+    EXPECT_EQ(neighborhood::MoveType::Chain, chain_move.type);
+    EXPECT_FALSE(chain_move.is_univariable_move);
+    EXPECT_FALSE(chain_move.is_available);
+    EXPECT_TRUE(chain_move.is_special_neighborhood_move);
+    EXPECT_NE(0, static_cast<int>(chain_move.hash));
+
+    /// Related constraints should be union: g(0), g(1), g(2)
+    ASSERT_EQ(
+        3, static_cast<int>(chain_move.general.related_constraint_ptrs.size()));
+    EXPECT_EQ(&g(0), chain_move.general.related_constraint_ptrs[0]);
+    EXPECT_EQ(&g(1), chain_move.general.related_constraint_ptrs[1]);
+    EXPECT_EQ(&g(2), chain_move.general.related_constraint_ptrs[2]);
+
+    /// 7. Three-variable move chaining:
+    /// Chain (x(0), x(1)) with x(2):
+    /// x(0) in {0,1,2}, x(1) in {0,1}, x(2) in {0,2}
+    /// Common: {0} (size 1), Union: {0,1,2} (size 3)
+    /// Overlap rate: (1/3)^(1/(3-1)) = sqrt(1/3) ≈ 0.57735
+    auto result_3_opt =
+        neighborhood::try_create_chain_move(chain_move, move_2, 0.5f);
+    ASSERT_TRUE(result_3_opt.has_value());
+    EXPECT_EQ(3, static_cast<int>(result_3_opt->general.alterations.size()));
+    EXPECT_FLOAT_EQ(std::pow(1.0f / 3.0f, 1.0f / 2.0f),
+                    result_3_opt->overlap_rate);
+
+    /// Fails when threshold is too high (e.g. 0.6f)
+    EXPECT_FALSE(neighborhood::try_create_chain_move(chain_move, move_2, 0.6f)
+                     .has_value());
 }
 }  // namespace
 /*****************************************************************************/
