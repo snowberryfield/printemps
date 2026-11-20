@@ -44,17 +44,17 @@ class AbstractSolverController {
 
     /*************************************************************************/
     inline void print_incumbent_summary(const bool a_IS_ENABLED_PRINT) {
-        const auto& GLOBAL_INCUMBENT_SOLUTION =
+        const auto& GLOBAL_INCUMBENT_SCORE =
             m_global_state_ptr->incumbent_holder
-                .global_augmented_incumbent_solution();
+                .global_augmented_incumbent_score();
         utility::print_info(
             " -- Incumbent objective: " +
-                utility::to_string(GLOBAL_INCUMBENT_SOLUTION.objective, "%.5e"),
+                utility::to_string(GLOBAL_INCUMBENT_SCORE.objective, "%.5e"),
             a_IS_ENABLED_PRINT);
 
         utility::print_info(
             " -- Incumbent violation: " +
-                utility::to_string(GLOBAL_INCUMBENT_SOLUTION.total_violation,
+                utility::to_string(GLOBAL_INCUMBENT_SCORE.total_violation,
                                    "%.5e") +
                 " (duplicate constraints included) ",
             a_IS_ENABLED_PRINT);
@@ -169,7 +169,7 @@ class AbstractSolverController {
 
         search_tree.update(
             incumbent_solution_archive,
-            incumbent_holder.global_augmented_incumbent_solution().to_sparse());
+            incumbent_holder.global_augmented_incumbent_sparse_solution());
     }
 
     /*************************************************************************/

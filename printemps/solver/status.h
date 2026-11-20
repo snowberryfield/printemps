@@ -168,9 +168,11 @@ struct Status {
         this->penalty_coefficients = this->model_ptr->state_exporter()
                                          .export_named_penalty_coefficients();
         this->update_counts =
-            this->model_ptr->state_exporter().export_named_update_counts();
+            this->model_ptr->state_exporter().export_named_update_counts(
+                &a_solver_ptr->global_state().memory);
         this->violation_counts =
-            this->model_ptr->state_exporter().export_named_violation_counts();
+            this->model_ptr->state_exporter().export_named_violation_counts(
+                &a_solver_ptr->global_state().memory);
     }
 
     /*************************************************************************/
@@ -389,7 +391,8 @@ struct Status {
             utility::json::JsonObject object;
             object.emplace_back("all", REFERENCE.variable_ptrs.size());
             object.emplace_back("fixed", REFERENCE.fixed_variable_ptrs.size());
-            object.emplace_back("mutable", REFERENCE.mutable_variable_ptrs.size());
+            object.emplace_back("mutable",
+                                REFERENCE.mutable_variable_ptrs.size());
 
             variable_detail.emplace_back(LABEL, object);
         }
@@ -438,15 +441,15 @@ struct Status {
             utility::json::JsonObject object;
 
             object.emplace_back(  //
-                "binary",      //
+                "binary",         //
                 compute_number_of_variables(REFERENCE.binary_variable_ptrs));
 
             object.emplace_back(  //
-                "integer",     //
+                "integer",        //
                 compute_number_of_variables(REFERENCE.integer_variable_ptrs));
 
             object.emplace_back(  //
-                "selection",   //
+                "selection",      //
                 compute_number_of_variables(REFERENCE.selection_variable_ptrs));
 
             object.emplace_back(  //
@@ -454,7 +457,7 @@ struct Status {
                 compute_number_of_variables(
                     REFERENCE.dependent_binary_variable_ptrs));
 
-            object.emplace_back(         //
+            object.emplace_back(      //
                 "dependent_integer",  //
                 compute_number_of_variables(
                     REFERENCE.dependent_integer_variable_ptrs));
@@ -540,139 +543,139 @@ struct Status {
             utility::json::JsonObject object;
 
             object.emplace_back(  //
-                "empty",       //
+                "empty",          //
                 compute_number_of_constraints(REFERENCE.empty_ptrs));
 
             object.emplace_back(  //
-                "singleton",   //
+                "singleton",      //
                 compute_number_of_constraints(REFERENCE.singleton_ptrs));
 
-            object.emplace_back(    //
-                "exclusive_or",  //
+            object.emplace_back(  //
+                "exclusive_or",   //
                 compute_number_of_constraints(REFERENCE.exclusive_or_ptrs));
 
-            object.emplace_back(     //
+            object.emplace_back(  //
                 "exclusive_nor",  //
                 compute_number_of_constraints(REFERENCE.exclusive_nor_ptrs));
 
-            object.emplace_back(         //
+            object.emplace_back(      //
                 "inverted_integers",  //
                 compute_number_of_constraints(
                     REFERENCE.inverted_integers_ptrs));
 
-            object.emplace_back(         //
+            object.emplace_back(      //
                 "balanced_integers",  //
                 compute_number_of_constraints(
                     REFERENCE.balanced_integers_ptrs));
 
-            object.emplace_back(             //
+            object.emplace_back(          //
                 "constant_sum_integers",  //
                 compute_number_of_constraints(
                     REFERENCE.constant_sum_integers_ptrs));
 
-            object.emplace_back(                    //
+            object.emplace_back(                 //
                 "constant_difference_integers",  //
                 compute_number_of_constraints(
                     REFERENCE.constant_difference_integers_ptrs));
 
-            object.emplace_back(               //
+            object.emplace_back(            //
                 "constant_ratio_integers",  //
                 compute_number_of_constraints(
                     REFERENCE.constant_ratio_integers_ptrs));
 
-            object.emplace_back(   //
-                "aggregation",  //
+            object.emplace_back(  //
+                "aggregation",    //
                 compute_number_of_constraints(REFERENCE.aggregation_ptrs));
 
             object.emplace_back(  //
-                "precedence",  //
+                "precedence",     //
                 compute_number_of_constraints(REFERENCE.precedence_ptrs));
 
-            object.emplace_back(      //
+            object.emplace_back(   //
                 "variable_bound",  //
                 compute_number_of_constraints(REFERENCE.variable_bound_ptrs));
 
-            object.emplace_back(               //
+            object.emplace_back(            //
                 "trinomial_exclusive_nor",  //
                 compute_number_of_constraints(
                     REFERENCE.trinomial_exclusive_nor_ptrs));
 
-            object.emplace_back(      //
+            object.emplace_back(   //
                 "all_or_nothing",  //
                 compute_number_of_constraints(REFERENCE.all_or_nothing_ptrs));
 
-            object.emplace_back(        //
+            object.emplace_back(     //
                 "set_partitioning",  //
                 compute_number_of_constraints(REFERENCE.set_partitioning_ptrs));
 
-            object.emplace_back(   //
-                "set_packing",  //
+            object.emplace_back(  //
+                "set_packing",    //
                 compute_number_of_constraints(REFERENCE.set_packing_ptrs));
 
-            object.emplace_back(    //
-                "set_covering",  //
+            object.emplace_back(  //
+                "set_covering",   //
                 compute_number_of_constraints(REFERENCE.set_covering_ptrs));
 
-            object.emplace_back(   //
-                "cardinality",  //
+            object.emplace_back(  //
+                "cardinality",    //
                 compute_number_of_constraints(REFERENCE.cardinality_ptrs));
 
-            object.emplace_back(          //
+            object.emplace_back(       //
                 "invariant_knapsack",  //
                 compute_number_of_constraints(
                     REFERENCE.invariant_knapsack_ptrs));
 
-            object.emplace_back(         //
+            object.emplace_back(      //
                 "multiple_covering",  //
                 compute_number_of_constraints(
                     REFERENCE.multiple_covering_ptrs));
 
-            object.emplace_back(   //
-                "binary_flow",  //
+            object.emplace_back(  //
+                "binary_flow",    //
                 compute_number_of_constraints(REFERENCE.binary_flow_ptrs));
 
-            object.emplace_back(    //
-                "integer_flow",  //
+            object.emplace_back(  //
+                "integer_flow",   //
                 compute_number_of_constraints(REFERENCE.integer_flow_ptrs));
 
-            object.emplace_back(      //
+            object.emplace_back(   //
                 "soft_selection",  //
                 compute_number_of_constraints(REFERENCE.soft_selection_ptrs));
 
             object.emplace_back(  //
-                "min_max",     //
+                "min_max",        //
                 compute_number_of_constraints(REFERENCE.min_max_ptrs));
 
             object.emplace_back(  //
-                "max_min",     //
+                "max_min",        //
                 compute_number_of_constraints(REFERENCE.max_min_ptrs));
 
-            object.emplace_back(    //
-                "intermediate",  //
+            object.emplace_back(  //
+                "intermediate",   //
                 compute_number_of_constraints(REFERENCE.intermediate_ptrs));
 
-            object.emplace_back(         //
+            object.emplace_back(      //
                 "equation_knapsack",  //
                 compute_number_of_constraints(
                     REFERENCE.equation_knapsack_ptrs));
 
-            object.emplace_back(   //
-                "bin_packing",  //
+            object.emplace_back(  //
+                "bin_packing",    //
                 compute_number_of_constraints(REFERENCE.bin_packing_ptrs));
 
             object.emplace_back(  //
-                "knapsack",    //
+                "knapsack",       //
                 compute_number_of_constraints(REFERENCE.knapsack_ptrs));
 
-            object.emplace_back(        //
+            object.emplace_back(     //
                 "integer_knapsack",  //
                 compute_number_of_constraints(REFERENCE.integer_knapsack_ptrs));
 
             object.emplace_back(  //
-                "gf2",         //
+                "gf2",            //
                 compute_number_of_constraints(REFERENCE.gf2_ptrs));
 
-            object.emplace_back(      //
+            object.emplace_back(   //
                 "general_linear",  //
                 compute_number_of_constraints(REFERENCE.general_linear_ptrs));
 
