@@ -87,6 +87,35 @@ TEST_F(TestPureSlackVariableExtractor, classify_and_extract) {
 }
 
 /*****************************************************************************/
+TEST_F(TestPureSlackVariableExtractor, classify_and_extract_lower_relaxation_nonnegative) {
+    model::Model<int, double> model;
+    auto&                     x  = model.create_variables("x", 2, 0, 1);
+    auto&                     s1 = model.create_variable("s1", 0, constant::INT_HALF_MAX);
+    auto&                     s2 = model.create_variable("s2", 0, 1000);
+
+    // C1: x(0) + x(1) + 10 * s1 + 5 * s2 <= 1000000
+    model.create_constraint("c1", x(0) + x(1) + 10 * s1 + 5 * s2 <= 1000000);
+    // Minimizing 100 * s1 + 10 * s2: smaller values improve both feasibility and objective
+    model.minimize(100 * s1 + 10 * s2);
+
+    option::Option option;
+    option.preprocess.is_enabled_presolve = false;
+    option.output.verbose                 = option::verbose::Off;
+    model.build(option, false);
+
+    EXPECT_TRUE(s1(0).is_pure_slack());
+    EXPECT_EQ(s1(0).pure_slack_type(),
+              model_component::PureSlackType::LowerRelaxation);
+    // Since lower bound is 0 and smaller values improve objective, safe_value must be 0
+    EXPECT_EQ(s1(0).pure_slack_safe_value(), 0);
+
+    EXPECT_TRUE(s2(0).is_pure_slack());
+    EXPECT_EQ(s2(0).pure_slack_type(),
+              model_component::PureSlackType::LowerRelaxation);
+    EXPECT_EQ(s2(0).pure_slack_safe_value(), 0);
+}
+
+/*****************************************************************************/
 TEST_F(TestPureSlackVariableExtractor, tighten) {
     /// Case 1: multiple slacks in same constraint
     {

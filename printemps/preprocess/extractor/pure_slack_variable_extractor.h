@@ -322,11 +322,31 @@ class PureSlackVariableExtractor {
                         std::min(min_required_value, REQUIRED_VALUE);
                 }
             }
+            const double MODEL_SIGN =
+                (this->m_model_ptr != nullptr) ? this->m_model_ptr->sign() : 1.0;
+            const double SIGNED_OBJECTIVE_SENSITIVITY =
+                static_cast<double>(a_variable_ptr->objective_sensitivity()) *
+                MODEL_SIGN;
+
+            double target_value = LOWER_BOUND;
+            if (SIGNED_OBJECTIVE_SENSITIVITY < -constant::EPSILON_10) {
+                // Larger values improve the objective; take the maximum allowable value.
+                target_value = min_required_value;
+            } else {
+                // Smaller values improve or maintain the objective and relax constraints;
+                // prefer the lower bound if finite, otherwise bounded by min_required_value.
+                if (LOWER_BOUND > static_cast<double>(constant::INT_HALF_MIN)) {
+                    target_value = LOWER_BOUND;
+                } else {
+                    target_value = min_required_value;
+                }
+            }
+
             const double CLAMPED_VALUE = std::min(
                 UPPER_BOUND,
-                std::max(min_required_value,
-                         std::max(LOWER_BOUND, static_cast<double>(
-                                                   constant::INT_HALF_MIN))));
+                std::min(min_required_value,
+                         std::max(target_value, static_cast<double>(
+                                                    constant::INT_HALF_MIN))));
             return static_cast<T_Variable>(CLAMPED_VALUE);
         }
         return a_variable_ptr->value();

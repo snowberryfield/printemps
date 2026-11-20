@@ -49,9 +49,9 @@ class FlippableVariablePairExtractor {
 
     /*************************************************************************/
     inline std::vector<FlippableVariablePair<T_Variable, T_Expression>> extract(
-        const int  a_MINIMUM_COMMON_ELEMENT,  //
-        const bool a_IS_ENABLED_PARALLEL,     //
-        const int  a_NUMBER_OF_THREADS) {
+        const int                   a_MINIMUM_COMMON_ELEMENT,  //
+        [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,     //
+        [[maybe_unused]] const int  a_NUMBER_OF_THREADS) {
         if (m_model_ptr == nullptr) {
             return {};
         }
@@ -91,8 +91,6 @@ class FlippableVariablePairExtractor {
         for (int i = 0; i < VARIABLES_SIZE; i++) {
             sorted_constraint_ptrs[i] =
                 variable_ptrs[i]->related_constraint_ptrs();
-            std::sort(sorted_constraint_ptrs[i].begin(),
-                      sorted_constraint_ptrs[i].end());
         }
 
         std::vector<
@@ -113,10 +111,10 @@ class FlippableVariablePairExtractor {
                 const int   SECOND_SIZE =
                     static_cast<int>(CONSTRAINT_PTRS_SECOND.size());
 
-                if (CONSTRAINT_PTRS_FIRST.back() <
-                        CONSTRAINT_PTRS_SECOND.front() ||
-                    CONSTRAINT_PTRS_SECOND.back() <
-                        CONSTRAINT_PTRS_FIRST.front()) {
+                if (CONSTRAINT_PTRS_FIRST.back()->global_index() <
+                        CONSTRAINT_PTRS_SECOND.front()->global_index() ||
+                    CONSTRAINT_PTRS_SECOND.back()->global_index() <
+                        CONSTRAINT_PTRS_FIRST.front()->global_index()) {
                     continue;
                 }
 
@@ -131,13 +129,16 @@ class FlippableVariablePairExtractor {
                         a_MINIMUM_COMMON_ELEMENT) {
                         break;
                     }
-                    if (CONSTRAINT_PTRS_FIRST[first_index] ==
-                        CONSTRAINT_PTRS_SECOND[second_index]) {
+                    const int FIRST_GLOBAL_INDEX =
+                        CONSTRAINT_PTRS_FIRST[first_index]->global_index();
+                    const int SECOND_GLOBAL_INDEX =
+                        CONSTRAINT_PTRS_SECOND[second_index]->global_index();
+
+                    if (FIRST_GLOBAL_INDEX == SECOND_GLOBAL_INDEX) {
                         number_of_common_elements++;
                         first_index++;
                         second_index++;
-                    } else if (CONSTRAINT_PTRS_FIRST[first_index] <
-                               CONSTRAINT_PTRS_SECOND[second_index]) {
+                    } else if (FIRST_GLOBAL_INDEX < SECOND_GLOBAL_INDEX) {
                         first_index++;
                     } else {
                         second_index++;

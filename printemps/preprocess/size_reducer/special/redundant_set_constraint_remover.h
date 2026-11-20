@@ -95,8 +95,11 @@ class RedundantSetConstraintRemover {
             std::uint64_t mask = 0;
             for (const auto &sensitivity :
                  constraint_ptrs[i]->expression().sensitivities()) {
-                const auto HASH =
-                    reinterpret_cast<std::uintptr_t>(sensitivity.first) >> 3;
+                const auto KEY = static_cast<std::uint64_t>(
+                    sensitivity.first->has_global_index()
+                        ? (sensitivity.first->global_index() + 1)
+                        : reinterpret_cast<std::uintptr_t>(sensitivity.first));
+                const auto HASH = (KEY * 0x9E3779B97F4A7C15ULL) >> 58;
                 mask |= (std::uint64_t{1} << (HASH & 63));
             }
             bitmasks[i] = mask;

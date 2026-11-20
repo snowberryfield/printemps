@@ -229,8 +229,9 @@ class SelectionExtractor {
     /*************************************************************************/
     inline void apply(
         std::vector<model_component::Selection<T_Variable, T_Expression>>
-                  &a_selections,
-        const bool a_IS_ENABLED_PARALLEL, const int a_NUMBER_OF_THREADS) {
+                                   &a_selections,
+        [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,
+        [[maybe_unused]] const int  a_NUMBER_OF_THREADS) {
         const int SELECTIONS_SIZE = static_cast<int>(a_selections.size());
 #ifdef _OPENMP
 #pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \

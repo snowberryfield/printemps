@@ -118,8 +118,9 @@ class PartialFeasibleEnumerator {
     }
 
     /*************************************************************************/
-    inline void enumerate_feasible_solutions(const bool a_IS_ENABLED_PARALLEL,
-                                             const int  a_NUMBER_OF_THREADS) {
+    inline void enumerate_feasible_solutions(
+        [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,
+        [[maybe_unused]] const int  a_NUMBER_OF_THREADS) {
         struct PrecomputedConstraint {
             T_Expression                     constant_value;
             T_Expression                     fixed_value;
@@ -237,8 +238,9 @@ class PartialFeasibleEnumerator {
     }
 
     /*************************************************************************/
-    inline void extract_variable_relationships(const bool a_IS_ENABLED_PARALLEL,
-                                               const int  a_NUMBER_OF_THREADS) {
+    inline void extract_variable_relationships(
+        [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,
+        [[maybe_unused]] const int  a_NUMBER_OF_THREADS) {
         const int GROUPS_SIZE =
             static_cast<int>(m_small_constraint_groups.size());
 

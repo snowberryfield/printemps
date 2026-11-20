@@ -113,6 +113,58 @@ class Verifier {
     inline void verify_and_correct_selection_variables_initial_values(
         const bool                                a_IS_ENABLED_CORRECTION,
         std::vector<CorrectionAction<T_Variable>> *a_actions) {
+        if (!a_IS_ENABLED_CORRECTION) {
+            for (auto &&selection : m_model_ptr->selections()) {
+                model_component::Variable<T_Variable, T_Expression>
+                    *selected_variable_ptr = nullptr;
+                int  selected_count        = 0;
+                int  fixed_selected_count  = 0;
+
+                for (auto &&variable_ptr : selection.variable_ptrs) {
+                    const T_Variable VALUE = variable_ptr->value();
+                    if (VALUE == 1) {
+                        selected_variable_ptr = variable_ptr;
+                        selected_count++;
+                        if (variable_ptr->is_fixed()) {
+                            fixed_selected_count++;
+                        }
+                    } else if (VALUE != 0) {
+                        if (variable_ptr->is_fixed()) {
+                            throw std::runtime_error(
+                                utility::format_error_location(
+                                    __FILE__, __LINE__, __func__,
+                                    "There is an invalid fixed variable."));
+                        }
+                        throw std::runtime_error(utility::format_error_location(
+                            __FILE__, __LINE__, __func__,
+                            "There is a variable of which initial value "
+                            "violates binary constraint."));
+                    }
+                }
+
+                if (fixed_selected_count > 1) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "There are more than one fixed selected variables."));
+                }
+
+                if (selected_count >= 2) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "There are more than one selected variables."));
+                }
+
+                if (selected_count == 0) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "There is no selected variables."));
+                }
+
+                selected_variable_ptr->select();
+            }
+            return;
+        }
+
         std::unordered_map<
             model_component::Constraint<T_Variable, T_Expression> *,
             T_Expression>

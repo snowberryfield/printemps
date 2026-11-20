@@ -269,6 +269,7 @@ class DependentBinaryVariableExtractor {
             }
             proxy(i).set_name(ACTION.variable_ptr->name() + "_dependent");
             proxy(i).set_flat_index(i);
+            proxy(i).disable();
             ACTION.variable_ptr->set_dependent_expression_ptr(&proxy(i));
         }
     }

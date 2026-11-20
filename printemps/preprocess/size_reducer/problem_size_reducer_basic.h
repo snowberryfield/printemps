@@ -321,8 +321,9 @@ class ProblemSizeReducerBasic {
 
     /*************************************************************************/
     inline std::vector<ProblemReductionAction<T_Variable, T_Expression>>
-    extract_insensitive_variables(const bool a_IS_ENABLED_PARALLEL,
-                                  const int  a_NUMBER_OF_THREADS) {
+    extract_insensitive_variables(
+        [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,
+        [[maybe_unused]] const int  a_NUMBER_OF_THREADS) {
         auto &proxies = m_model_ptr->variable_proxies();
         std::vector<model_component::Variable<T_Variable, T_Expression> *>
             all_variables;
@@ -465,8 +466,9 @@ class ProblemSizeReducerBasic {
 
     /*************************************************************************/
     inline std::vector<ProblemReductionAction<T_Variable, T_Expression>>
-    extract_inactive_binary_variables(const bool a_IS_ENABLED_PARALLEL,
-                                      const int  a_NUMBER_OF_THREADS) {
+    extract_inactive_binary_variables(
+        [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,
+        [[maybe_unused]] const int  a_NUMBER_OF_THREADS) {
         auto &proxies = m_model_ptr->variable_proxies();
         std::vector<model_component::Variable<T_Variable, T_Expression> *>
             all_variables;
@@ -806,7 +808,8 @@ class ProblemSizeReducerBasic {
     /*************************************************************************/
     inline std::vector<ProblemReductionAction<T_Variable, T_Expression>>
     extract_redundant_constraints_with_tightening_variable_bounds(
-        const bool a_IS_ENABLED_PARALLEL, const int a_NUMBER_OF_THREADS) {
+        [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,
+        [[maybe_unused]] const int  a_NUMBER_OF_THREADS) {
         auto &proxies = m_model_ptr->constraint_proxies();
         std::vector<model_component::Constraint<T_Variable, T_Expression> *>
             all_constraints;
@@ -891,8 +894,9 @@ class ProblemSizeReducerBasic {
 
     /*************************************************************************/
     inline std::vector<ProblemReductionAction<T_Variable, T_Expression>>
-    extract_implicit_fixed_variables(const bool a_IS_ENABLED_PARALLEL,
-                                     const int  a_NUMBER_OF_THREADS) {
+    extract_implicit_fixed_variables(
+        [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,
+        [[maybe_unused]] const int  a_NUMBER_OF_THREADS) {
         auto &proxies = m_model_ptr->variable_proxies();
         std::vector<model_component::Variable<T_Variable, T_Expression> *>
             all_variables;

@@ -76,7 +76,7 @@ class CDCLController
              this->m_model_ptr->is_all_binary_or_pure_slack_variables());
 
         if (!CAN_RUN_CDCL) {
-            utility::print_info(
+            utility::print_message(
                 "CDCL was skipped because it is not applicable (problem must "
                 "be 0-1 integer programming).",
                 a_IS_ENABLED_PRINT);
@@ -84,7 +84,7 @@ class CDCLController
         }
 
         if (this->m_model_ptr->is_monotone()) {
-            utility::print_info(
+            utility::print_message(
                 "CDCL was skipped because a feasible solution may be found "
                 "by naive search.",
                 a_IS_ENABLED_PRINT);
@@ -282,14 +282,14 @@ class CDCLController
 
     /*************************************************************************/
     inline void run(void) {
-        utility::print_info("CDCL controller started...", true);
         const double TOTAL_ELAPSED_TIME = this->m_time_keeper.clock();
+        const bool   IS_ENABLED_PRINT =
+            this->m_option.output.verbose >= option::verbose::Outer;
 
         /**
          * Skip CDCL if already solved.
          */
-        if (this->satisfy_solved_skip_condition(this->m_option.output.verbose >=
-                                                option::verbose::Outer)) {
+        if (this->satisfy_solved_skip_condition(IS_ENABLED_PRINT)) {
             m_result.initialize();
             return;
         }
@@ -297,8 +297,7 @@ class CDCLController
         /**
          * Skip CDCL if the problem is not a 0-1 integer programming.
          */
-        if (this->satisfy_not_applicable_skip_condition(
-                this->m_option.output.verbose >= option::verbose::Outer)) {
+        if (this->satisfy_not_applicable_skip_condition(IS_ENABLED_PRINT)) {
             m_result.initialize();
             return;
         }
@@ -307,7 +306,7 @@ class CDCLController
          * Skip CDCL if a feasible solution has already been found.
          */
         if (this->satisfy_feasible_solution_found_skip_condition(
-                this->m_option.output.verbose >= option::verbose::Outer)) {
+                IS_ENABLED_PRINT)) {
             m_result.initialize();
             return;
         }
@@ -315,8 +314,7 @@ class CDCLController
         /**
          * Skip CDCL if interrupted.
          */
-        if (this->satisfy_interrupted_skip_condition(
-                this->m_option.output.verbose >= option::verbose::Outer)) {
+        if (this->satisfy_interrupted_skip_condition(IS_ENABLED_PRINT)) {
             m_result.initialize();
             return;
         }
@@ -324,9 +322,8 @@ class CDCLController
         /**
          * Skip CDCL if the time is over.
          */
-        if (this->satisfy_time_over_skip_condition(
-                TOTAL_ELAPSED_TIME,
-                this->m_option.output.verbose >= option::verbose::Outer)) {
+        if (this->satisfy_time_over_skip_condition(TOTAL_ELAPSED_TIME,
+                                                   IS_ENABLED_PRINT)) {
             m_result.initialize();
             return;
         }
@@ -335,8 +332,7 @@ class CDCLController
          * Skip CDCL if the objective value of the feasible
          * incumbent reaches the target value.
          */
-        if (this->satisfy_reach_target_skip_condition(
-                this->m_option.output.verbose >= option::verbose::Outer)) {
+        if (this->satisfy_reach_target_skip_condition(IS_ENABLED_PRINT)) {
             m_result.initialize();
             return;
         }
@@ -345,14 +341,13 @@ class CDCLController
             this->m_option.cdcl.is_enabled_pure_slack_variable_relaxation &&
             !this->m_model_ptr->pure_slack_variables().empty();
 
-        if (RELAX_SLACKS &&
-            this->m_option.output.verbose >= option::verbose::Outer) {
+        if (RELAX_SLACKS) {
             utility::print_message(
                 "Pure slack variables relaxed into matrix bounds (" +
                     std::to_string(
                         this->m_model_ptr->pure_slack_variables().size()) +
                     " variables).",
-                true);
+                IS_ENABLED_PRINT);
         }
 
         /**
@@ -397,12 +392,10 @@ class CDCLController
             winning_thread_id = 0;
         } else {
 #ifdef _OPENMP
-            if (this->m_option.output.verbose >= option::verbose::Outer) {
-                utility::print_message("Running CDCL with OpenMP portfolio (" +
-                                           std::to_string(NUMBER_OF_THREADS) +
-                                           " threads).",
-                                       true);
-            }
+            utility::print_message("Running CDCL with OpenMP portfolio (" +
+                                       std::to_string(NUMBER_OF_THREADS) +
+                                       " threads).",
+                                   IS_ENABLED_PRINT);
 
             /**
              * Cacheline-aligned atomic buffer for each thread to report
@@ -418,9 +411,8 @@ class CDCLController
             bool              has_solution = false;
             thread_results.resize(NUMBER_OF_THREADS);
 
-            const int  TOTAL_VARIABLES = static_model.number_of_variables();
-            const bool IS_ENABLED_MONITOR =
-                this->m_option.output.verbose >= option::verbose::Outer;
+            const int  TOTAL_VARIABLES    = static_model.number_of_variables();
+            const bool IS_ENABLED_MONITOR = IS_ENABLED_PRINT;
 
             /**
              * Launch the background monitor thread for search progress.
@@ -587,16 +579,13 @@ class CDCLController
         /**
          * Print the search summary.
          */
-        utility::print_info("CDCL finished (Reason: " +
-                                core::CDCLCoreTerminationStatusInverseMap.at(
-                                    cdcl_result.termination_status) +
-                                ").",
-                            true);
+        utility::print_message("CDCL finished (Reason: " +
+                                   core::CDCLCoreTerminationStatusInverseMap.at(
+                                       cdcl_result.termination_status) +
+                                   ").",
+                               IS_ENABLED_PRINT);
 
         if (NUMBER_OF_THREADS > 1) {
-            const bool IS_ENABLED_PRINT =
-                this->m_option.output.verbose >= option::verbose::Outer;
-
             utility::print(
                 "------+-------+--------------+--------+--------+-------+-----"
                 "--------+----------",
@@ -678,7 +667,7 @@ class CDCLController
                         " conflicts, " +
                         std::to_string(cdcl_result.number_of_decisions) +
                         " decisions).",
-                    this->m_option.output.verbose >= option::verbose::Outer);
+                    IS_ENABLED_PRINT);
             } else if (this->m_option.cdcl.is_enabled_evaluate_full_solutions &&
                        !std::isinf(cdcl_result.best_total_violation)) {
                 utility::print_info(
@@ -688,22 +677,15 @@ class CDCLController
                                            "%.5e") +
                         ", " + std::to_string(cdcl_result.number_of_conflicts) +
                         " conflicts).",
-                    this->m_option.output.verbose >= option::verbose::Outer);
+                    IS_ENABLED_PRINT);
             }
         }
 
         this->m_time_keeper.clock();
-        this->print_total_elapsed_time(  //
-            this->m_option.output.verbose >= option::verbose::Outer);
-
-        this->print_memory_usage(  //
-            this->m_option.output.verbose >= option::verbose::Outer);
-
-        this->print_incumbent_summary(  //
-            this->m_option.output.verbose >= option::verbose::Outer);
-
-        this->print_dual_bound(  //
-            this->m_option.output.verbose >= option::verbose::Outer);
+        this->print_total_elapsed_time(IS_ENABLED_PRINT);
+        this->print_memory_usage(IS_ENABLED_PRINT);
+        this->print_incumbent_summary(IS_ENABLED_PRINT);
+        this->print_dual_bound(IS_ENABLED_PRINT);
 
         /**
          * Run the call-back function if specified.

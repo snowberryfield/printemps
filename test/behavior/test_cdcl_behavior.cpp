@@ -629,6 +629,38 @@ TEST_F(TestCDCLBehavior, pure_slack_variable_relaxation_and_tightening) {
     EXPECT_EQ(s(0).value(), 1);
 }
 
+/*****************************************************************************/
+TEST_F(TestCDCLBehavior, pure_slack_variable_lower_relaxation_and_multiple_slacks) {
+    model::Model<int, double> model;
+    auto&                     x  = model.create_variables("x", 2, 0, 1);
+    auto&                     s1 = model.create_variable("s1", 0, constant::INT_HALF_MAX);
+    auto&                     s2 = model.create_variable("s2", 0, constant::INT_HALF_MAX);
+
+    // Requires x(0) + x(1) >= 1, and x(0) + x(1) + 100 * s1 + 100 * s2 <= 1000000000
+    model.create_constraint("c1", x(0) + x(1) >= 1);
+    model.create_constraint("c2", x(0) + x(1) + 100 * s1 + 100 * s2 <= 1000000000);
+    model.minimize(100 * s1 + 100 * s2 + x(0) + x(1));
+
+    option::Option option;
+    option.preprocess.is_enabled_presolve                 = false;
+    option.pdlp.is_enabled                                = false;
+    option.lagrange_dual.is_enabled                       = false;
+    option.local_search.is_enabled                        = false;
+    option.tabu_search.iteration_max                      = 0;
+    option.cdcl.is_enabled                                = true;
+    option.cdcl.is_enabled_pure_slack_variable_relaxation = true;
+    option.output.verbose                                 = option::verbose::Off;
+
+    solver::Solver<int, double> solver(&model, option);
+    auto                        result = solver.solve();
+
+    EXPECT_TRUE(result.solution.is_feasible());
+    EXPECT_EQ(solver.cdcl_controller().result().core.termination_status,
+              CDCLCoreTerminationStatus::FEASIBLE);
+    EXPECT_EQ(s1(0).value(), 0);
+    EXPECT_EQ(s2(0).value(), 0);
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

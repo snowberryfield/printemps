@@ -257,6 +257,7 @@ class DependentIntegerVariableExtractor {
             proxy(i) = a_result.additional_expressions[i];
             proxy(i).set_name(a_result.additional_expressions[i].name());
             proxy(i).set_flat_index(i);
+            proxy(i).disable();
             a_result.dependent_variable_ptrs[i]->set_dependent_expression_ptr(
                 &proxy(i));
         }
