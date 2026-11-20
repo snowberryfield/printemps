@@ -45,7 +45,6 @@ TEST_F(TestEvaluator, evaluate) {
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
         selection_extractor.run(option::selection_mode::Independent, false,
                                 false, 1);
-        model.builder().setup_fixed_sensitivities(false, false, 1);
 
         for (auto&& element : x.flat_indexed_variables()) {
             element = 1;
@@ -56,11 +55,13 @@ TEST_F(TestEvaluator, evaluate) {
 
         {
             neighborhood::Move<int, double> move;
+    move.as_general();
+    move.as_general();
             for (auto&& element : x.flat_indexed_variables()) {
-                move.alterations.emplace_back(&element, 1);
+                move.general.alterations.emplace_back(&element, 1);
                 for (auto&& constraint_ptr :
                      element.related_constraint_ptrs()) {
-                    move.related_constraint_ptrs.push_back(constraint_ptr);
+                    move.general.related_constraint_ptrs.push_back(constraint_ptr);
                 }
             }
             move.sort_and_unique_related_constraint_ptrs();
@@ -98,11 +99,13 @@ TEST_F(TestEvaluator, evaluate) {
 
         {
             neighborhood::Move<int, double> move;
+    move.as_general();
+    move.as_general();
             for (auto&& element : x.flat_indexed_variables()) {
-                move.alterations.emplace_back(&element, 0);
+                move.general.alterations.emplace_back(&element, 0);
                 for (auto&& constraint_ptr :
                      element.related_constraint_ptrs()) {
-                    move.related_constraint_ptrs.push_back(constraint_ptr);
+                    move.general.related_constraint_ptrs.push_back(constraint_ptr);
                 }
             }
             move.sort_and_unique_related_constraint_ptrs();
@@ -136,10 +139,12 @@ TEST_F(TestEvaluator, evaluate) {
 
         {
             neighborhood::Move<int, double> move;
+    move.as_general();
+    move.as_general();
             for (int i = 0; i < 5; i++) {
-                move.alterations.emplace_back(&x(i), 1);
+                move.general.alterations.emplace_back(&x(i), 1);
                 for (auto&& constraint_ptr : x(i).related_constraint_ptrs()) {
-                    move.related_constraint_ptrs.push_back(constraint_ptr);
+                    move.general.related_constraint_ptrs.push_back(constraint_ptr);
                 }
             }
             move.sort_and_unique_related_constraint_ptrs();
@@ -174,8 +179,10 @@ TEST_F(TestEvaluator, evaluate) {
         {
             /// Single
             neighborhood::Move<int, double> move;
-            move.alterations.emplace_back(&x(1), 0);
-            move.related_constraint_ptrs = x(1).related_constraint_ptrs();
+    move.as_general();
+    move.as_general();
+            move.general.alterations.emplace_back(&x(1), 0);
+            move.general.related_constraint_ptrs = x(1).related_constraint_ptrs();
 
             auto score_after_0 = model.evaluator().evaluate(move);
             auto score_after_1 = model.evaluator().evaluate(move, score_before);
@@ -229,7 +236,6 @@ TEST_F(TestEvaluator, evaluate) {
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
         selection_extractor.run(option::selection_mode::Independent, false,
                                 false, 1);
-        model.builder().setup_fixed_sensitivities(false, false, 1);
 
         for (auto&& element : x.flat_indexed_variables()) {
             element = 1;
@@ -239,11 +245,13 @@ TEST_F(TestEvaluator, evaluate) {
 
         {
             neighborhood::Move<int, double> move;
+    move.as_general();
+    move.as_general();
             for (auto&& element : x.flat_indexed_variables()) {
-                move.alterations.emplace_back(&element, 1);
+                move.general.alterations.emplace_back(&element, 1);
                 for (auto&& constraint_ptr :
                      element.related_constraint_ptrs()) {
-                    move.related_constraint_ptrs.push_back(constraint_ptr);
+                    move.general.related_constraint_ptrs.push_back(constraint_ptr);
                 }
             }
             move.sort_and_unique_related_constraint_ptrs();
@@ -280,11 +288,13 @@ TEST_F(TestEvaluator, evaluate) {
         }
         {
             neighborhood::Move<int, double> move;
+    move.as_general();
+    move.as_general();
             for (auto&& element : x.flat_indexed_variables()) {
-                move.alterations.emplace_back(&element, 0);
+                move.general.alterations.emplace_back(&element, 0);
                 for (auto&& constraint_ptr :
                      element.related_constraint_ptrs()) {
-                    move.related_constraint_ptrs.push_back(constraint_ptr);
+                    move.general.related_constraint_ptrs.push_back(constraint_ptr);
                 }
             }
             move.sort_and_unique_related_constraint_ptrs();
@@ -318,10 +328,12 @@ TEST_F(TestEvaluator, evaluate) {
 
         {
             neighborhood::Move<int, double> move;
+    move.as_general();
+    move.as_general();
             for (int i = 0; i < 5; i++) {
-                move.alterations.emplace_back(&x(i), 1);
+                move.general.alterations.emplace_back(&x(i), 1);
                 for (auto&& constraint_ptr : x(i).related_constraint_ptrs()) {
-                    move.related_constraint_ptrs.push_back(constraint_ptr);
+                    move.general.related_constraint_ptrs.push_back(constraint_ptr);
                 }
             }
             move.sort_and_unique_related_constraint_ptrs();
@@ -356,8 +368,10 @@ TEST_F(TestEvaluator, evaluate) {
         {
             /// Single
             neighborhood::Move<int, double> move;
-            move.alterations.emplace_back(&x(1), 0);
-            move.related_constraint_ptrs = x(1).related_constraint_ptrs();
+    move.as_general();
+    move.as_general();
+            move.general.alterations.emplace_back(&x(1), 0);
+            move.general.related_constraint_ptrs = x(1).related_constraint_ptrs();
 
             auto score_after_0 = model.evaluator().evaluate(move);
             auto score_after_1 = model.evaluator().evaluate(move, score_before);
@@ -463,7 +477,6 @@ TEST_F(TestEvaluator, evaluate_single) {
     model.set_global_penalty_coefficient(10000);
     model.builder().setup_unique_names();
     model.builder().update_derived_components(true, false, 1);
-    model.builder().setup_fixed_sensitivities(false, false, 1);
 
     for (auto&& element : x.flat_indexed_variables()) {
         element = 0;
@@ -474,16 +487,15 @@ TEST_F(TestEvaluator, evaluate_single) {
 
     // Univariable move: x(1) changed from 0 to 1
     neighborhood::Move<int, double> move;
-    move.alterations.emplace_back(&x(1), 1);
-    move.is_univariable_move = true;
+    move.univariable.variable_ptr = &x(1);
+    move.univariable.target_value = 1;
+    move.is_univariable_move      = true;
 
-    solution::SolutionScore score_default;
-    solution::SolutionScore score_true;
-    solution::SolutionScore score_false;
-
-    model.evaluator().evaluate_single(&score_default, move, score_before);
-    model.evaluator().evaluate_single<true>(&score_true, move, score_before);
-    model.evaluator().evaluate_single<false>(&score_false, move, score_before);
+    auto score_default = model.evaluator().evaluate_single(move, score_before);
+    auto score_true =
+        model.evaluator().evaluate_single<true>(move, score_before);
+    auto score_false =
+        model.evaluator().evaluate_single<false>(move, score_before);
 
     // Default template argument must equal evaluate_single<true>
     EXPECT_EQ(score_true.objective, score_default.objective);
@@ -520,9 +532,9 @@ TEST_F(TestEvaluator, evaluate_single) {
     model.updater().update();
     score_before = model.evaluator().evaluate({});
 
-    model.evaluator().evaluate_single(&score_default, move, score_before);
-    model.evaluator().evaluate_single<true>(&score_true, move, score_before);
-    model.evaluator().evaluate_single<false>(&score_false, move, score_before);
+    score_default = model.evaluator().evaluate_single(move, score_before);
+    score_true    = model.evaluator().evaluate_single<true>(move, score_before);
+    score_false = model.evaluator().evaluate_single<false>(move, score_before);
 
     EXPECT_EQ(score_true.objective, score_default.objective);
     EXPECT_EQ(score_true.total_violation, score_default.total_violation);

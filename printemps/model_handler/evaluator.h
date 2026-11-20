@@ -13,6 +13,77 @@ class Evaluator {
    private:
     const model::Model<T_Variable, T_Expression> *m_model_ptr;
 
+    /*************************************************************************/
+    inline solution::SolutionScore create_solution_score(
+        const double a_OBJECTIVE, const double a_TOTAL_VIOLATION,
+        const double a_LOCAL_PENALTY,
+        const bool   a_IS_FEASIBILITY_IMPROVABLE) const noexcept {
+        const auto  &MODEL = *m_model_ptr;
+        const double OBJECTIVE_IMPROVEMENT =
+            MODEL.m_objective.value() * MODEL.sign() - a_OBJECTIVE;
+
+        const double GLOBAL_PENALTY =
+            a_TOTAL_VIOLATION * MODEL.m_global_penalty_coefficient;
+
+        solution::SolutionScore score;
+        score.objective                  = a_OBJECTIVE;
+        score.objective_improvement      = OBJECTIVE_IMPROVEMENT;
+        score.total_violation            = a_TOTAL_VIOLATION;
+        score.local_penalty              = a_LOCAL_PENALTY;
+        score.global_penalty             = GLOBAL_PENALTY;
+        score.local_augmented_objective  = a_OBJECTIVE + a_LOCAL_PENALTY;
+        score.global_augmented_objective = a_OBJECTIVE + GLOBAL_PENALTY;
+        score.is_feasible = !(a_TOTAL_VIOLATION > constant::EPSILON);
+        score.is_objective_improvable =
+            OBJECTIVE_IMPROVEMENT > constant::EPSILON;
+        score.is_feasibility_improvable = a_IS_FEASIBILITY_IMPROVABLE;
+        return score;
+    }
+
+    /*************************************************************************/
+    inline solution::EvaluationScore create_evaluation_score(
+        const double a_OBJECTIVE, const double a_TOTAL_VIOLATION,
+        const double a_LOCAL_PENALTY,
+        const bool   a_IS_FEASIBILITY_IMPROVABLE) const noexcept {
+        const auto  &MODEL = *m_model_ptr;
+        const double OBJECTIVE_IMPROVEMENT =
+            MODEL.m_objective.value() * MODEL.sign() - a_OBJECTIVE;
+
+        solution::EvaluationScore score;
+        score.local_augmented_objective = a_OBJECTIVE + a_LOCAL_PENALTY;
+        score.global_augmented_objective =
+            a_OBJECTIVE +
+            a_TOTAL_VIOLATION * MODEL.m_global_penalty_coefficient;
+
+        score.flags = ((a_TOTAL_VIOLATION <= constant::EPSILON)
+                           ? solution::EVALUATION_FLAG_FEASIBLE
+                           : 0) |
+                      ((OBJECTIVE_IMPROVEMENT > constant::EPSILON)
+                           ? solution::EVALUATION_FLAG_OBJECTIVE_IMPROVABLE
+                           : 0) |
+                      (a_IS_FEASIBILITY_IMPROVABLE
+                           ? solution::EVALUATION_FLAG_FEASIBILITY_IMPROVABLE
+                           : 0);
+        return score;
+    }
+
+    /*************************************************************************/
+    template <class T_Score>
+    inline T_Score create_score_dispatch(
+        const double a_OBJECTIVE, const double a_TOTAL_VIOLATION,
+        const double a_LOCAL_PENALTY,
+        const bool   a_IS_FEASIBILITY_IMPROVABLE) const noexcept {
+        if constexpr (std::is_same_v<T_Score, solution::EvaluationScore>) {
+            return this->create_evaluation_score(a_OBJECTIVE, a_TOTAL_VIOLATION,
+                                                 a_LOCAL_PENALTY,
+                                                 a_IS_FEASIBILITY_IMPROVABLE);
+        } else {
+            return this->create_solution_score(a_OBJECTIVE, a_TOTAL_VIOLATION,
+                                               a_LOCAL_PENALTY,
+                                               a_IS_FEASIBILITY_IMPROVABLE);
+        }
+    }
+
    public:
     /*************************************************************************/
     Evaluator(void) {
@@ -40,28 +111,6 @@ class Evaluator {
     inline solution::SolutionScore evaluate(
         const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
         const noexcept {
-        solution::SolutionScore score;
-        this->evaluate(&score, a_MOVE);
-        return score;
-    }
-
-    /*************************************************************************/
-    inline solution::SolutionScore evaluate(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
-        const solution::SolutionScore &a_CURRENT_SCORE) const noexcept {
-        solution::SolutionScore score;
-        if (a_MOVE.alterations.size() == 1) {
-            this->evaluate_single(&score, a_MOVE, a_CURRENT_SCORE);
-        } else {
-            this->evaluate_multi(&score, a_MOVE, a_CURRENT_SCORE);
-        }
-        return score;
-    }
-
-    /*************************************************************************/
-    inline void evaluate(solution::SolutionScore *a_score_ptr,  //
-                         const neighborhood::Move<T_Variable, T_Expression>
-                             &a_MOVE) const noexcept {
         const auto &MODEL = *m_model_ptr;
 
         double total_violation = 0.0;
@@ -116,29 +165,45 @@ class Evaluator {
                 ? MODEL.m_objective.evaluate(a_MOVE) * MODEL.sign()
                 : 0.0;
 
-        const double OBJECTIVE_IMPROVEMENT =
-            MODEL.m_objective.value() * MODEL.sign() - OBJECTIVE;
-
-        const double GLOBAL_PENALTY =
-            total_violation * MODEL.m_global_penalty_coefficient;
-
-        a_score_ptr->objective                  = OBJECTIVE;
-        a_score_ptr->objective_improvement      = OBJECTIVE_IMPROVEMENT;
-        a_score_ptr->total_violation            = total_violation;
-        a_score_ptr->local_penalty              = local_penalty;
-        a_score_ptr->global_penalty             = GLOBAL_PENALTY;
-        a_score_ptr->local_augmented_objective  = OBJECTIVE + local_penalty;
-        a_score_ptr->global_augmented_objective = OBJECTIVE + GLOBAL_PENALTY;
-        a_score_ptr->is_feasible = !(total_violation > constant::EPSILON);
-        a_score_ptr->is_objective_improvable =
-            OBJECTIVE_IMPROVEMENT > constant::EPSILON;
-        a_score_ptr->is_feasibility_improvable = is_feasibility_improvable;
+        return this->create_solution_score(OBJECTIVE, total_violation,
+                                           local_penalty,
+                                           is_feasibility_improvable);
     }
 
     /*************************************************************************/
-    template <bool T_IgnoreEvaluation = true>
-    inline void evaluate_single(
-        solution::SolutionScore                            *a_score_ptr,  //
+    template <bool T_IgnoreEvaluation   = true,  //
+              bool T_AllCoefficientsOne = false,
+              class T_Score             = solution::SolutionScore>
+    inline T_Score evaluate(
+        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
+        const solution::SolutionScore &a_CURRENT_SCORE) const noexcept {
+        if (a_MOVE.is_binary_move) {
+            return this->evaluate_binary<T_IgnoreEvaluation,
+                                         T_AllCoefficientsOne, T_Score>(
+                a_MOVE, a_CURRENT_SCORE);
+        } else if (a_MOVE.is_univariable_move) {
+            return this->evaluate_single<T_IgnoreEvaluation,
+                                         T_AllCoefficientsOne, T_Score>(
+                a_MOVE, a_CURRENT_SCORE);
+        } else if (a_MOVE.is_selection_move) {
+            return this->evaluate_selection<T_IgnoreEvaluation,
+                                            T_AllCoefficientsOne, T_Score>(
+                a_MOVE, a_CURRENT_SCORE);
+        } else if (a_MOVE.general.alterations.size() == 2) {
+            return this->evaluate_two_variables<false, T_IgnoreEvaluation,
+                                                T_AllCoefficientsOne, T_Score>(
+                a_MOVE, a_CURRENT_SCORE);
+        } else {
+            return this->evaluate_multi<T_AllCoefficientsOne, T_Score>(
+                a_MOVE, a_CURRENT_SCORE);
+        }
+    }
+
+    /*************************************************************************/
+    template <bool T_IgnoreEvaluation   = true,  //
+              bool T_AllCoefficientsOne = false,
+              class T_Score             = solution::SolutionScore>
+    inline T_Score evaluate_binary(
         const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
         const solution::SolutionScore &a_CURRENT_SCORE) const noexcept {
         const auto &MODEL = *m_model_ptr;
@@ -147,279 +212,696 @@ class Evaluator {
         double local_penalty    = a_CURRENT_SCORE.local_penalty;
         double constraint_value = 0.0;
         double violation_diff   = 0.0;
-
-        const auto &variable_ptr = a_MOVE.alterations.front().first;
-        const auto  VARIABLE_VALUE_DIFF =
-            a_MOVE.alterations.front().second - variable_ptr->value();
-        const auto &constraint_sensitivities_compact =
-            variable_ptr->constraint_sensitivities_compact();
-
-        for (const auto &sensitivity : constraint_sensitivities_compact) {
-            const auto CONSTRAINT_COMPACT = *sensitivity.first;
-
-            if constexpr (T_IgnoreEvaluation) {
-                if (CONSTRAINT_COMPACT.flags &
-                    model_component::CONSTRAINT_COMPACT_EVALUATION_IGNORABLE) {
-                    continue;
-                }
-            } else {
-                /**
-                 * NOTE: When T_IgnoreEvaluation is false, this method does not skip the
-                 * evaluation of constraint function values based on the value of
-                 * CONSTRAINT_COMPACT_EVALUATION_IGNORABLE. In the local_search method
-                 * that calls this function, the final move is constructed by combining
-                 * multiple moves evaluated by this method. For such combined moves,
-                 * CONSTRAINT_COMPACT_EVALUATION_IGNORABLE does not function correctly.
-                 */
-                if ((CONSTRAINT_COMPACT.flags &
-                     model_component::CONSTRAINT_COMPACT_ENABLED) == 0) {
-                    continue;
-                }
-            }
-
-            constraint_value = CONSTRAINT_COMPACT.constraint_value +
-                               sensitivity.second * VARIABLE_VALUE_DIFF;
-
-            if (CONSTRAINT_COMPACT.flags &
-                model_component::CONSTRAINT_COMPACT_LESS_OR_EQUAL) {
-                total_violation +=
-                    (violation_diff =
-                         std::max(constraint_value, 0.0) -
-                         std::max(CONSTRAINT_COMPACT.constraint_value, 0.0));
-
-                local_penalty +=
-                    violation_diff *
-                    CONSTRAINT_COMPACT.local_penalty_coefficient_less;
-            }
-
-            if (CONSTRAINT_COMPACT.flags &
-                model_component::CONSTRAINT_COMPACT_GREATER_OR_EQUAL) {
-                total_violation -=
-                    (violation_diff =
-                         std::min(constraint_value, 0.0) -
-                         std::min(CONSTRAINT_COMPACT.constraint_value, 0.0));
-
-                local_penalty -=
-                    violation_diff *
-                    CONSTRAINT_COMPACT.local_penalty_coefficient_greater;
-            }
-        }
-
-        const double OBJECTIVE = MODEL.m_is_defined_objective
-                                     ? (MODEL.m_objective.value() +
-                                        variable_ptr->objective_sensitivity() *
-                                            VARIABLE_VALUE_DIFF) *
-                                           MODEL.sign()
-                                     : 0.0;
-
-        const double OBJECTIVE_IMPROVEMENT =
-            MODEL.m_objective.value() * MODEL.sign() - OBJECTIVE;
-
-        const double GLOBAL_PENALTY =
-            total_violation * MODEL.m_global_penalty_coefficient;
-
-        a_score_ptr->objective                  = OBJECTIVE;
-        a_score_ptr->objective_improvement      = OBJECTIVE_IMPROVEMENT;
-        a_score_ptr->total_violation            = total_violation;
-        a_score_ptr->local_penalty              = local_penalty;
-        a_score_ptr->global_penalty             = GLOBAL_PENALTY;
-        a_score_ptr->local_augmented_objective  = OBJECTIVE + local_penalty;
-        a_score_ptr->global_augmented_objective = OBJECTIVE + GLOBAL_PENALTY;
-        a_score_ptr->is_feasible = !(total_violation > constant::EPSILON);
-        a_score_ptr->is_objective_improvable =
-            OBJECTIVE_IMPROVEMENT > constant::EPSILON;
-        a_score_ptr->is_feasibility_improvable = true;  /// do not care.
-    }
-
-    /*************************************************************************/
-    inline void evaluate_selection(
-        solution::SolutionScore                            *a_score_ptr,  //
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
-        const solution::SolutionScore &a_CURRENT_SCORE) const noexcept {
-        const auto &MODEL = *m_model_ptr;
 
         bool is_feasibility_improvable = false;
 
-        double total_violation  = a_CURRENT_SCORE.total_violation;
-        double local_penalty    = a_CURRENT_SCORE.local_penalty;
-        double constraint_value = 0.0;
-        double violation_diff   = 0.0;
+        const auto *VARIABLE_PTR   = a_MOVE.univariable.variable_ptr;
+        const bool  IS_FLIP_TO_ONE = (VARIABLE_PTR->value() == 0);
 
-        const auto &RELATED_CONSTRAINT_PTRS = a_MOVE.alterations.front()
-                                                  .first->selection_ptr()
-                                                  ->related_constraint_ptrs;
+        const bool IS_UNIT_COEFFICIENT =
+            T_AllCoefficientsOne ||
+            VARIABLE_PTR->is_all_one_constraint_coefficients();
 
-        const auto &INDEX_MIN_FIRST =
-            a_MOVE.alterations[0]
-                .first->related_selection_constraint_ptr_index_min();
-        const auto &INDEX_MAX_FIRST =
-            a_MOVE.alterations[0]
-                .first->related_selection_constraint_ptr_index_max();
-        const auto &INDEX_MIN_SECOND =
-            a_MOVE.alterations[1]
-                .first->related_selection_constraint_ptr_index_min();
-        const auto &INDEX_MAX_SECOND =
-            a_MOVE.alterations[1]
-                .first->related_selection_constraint_ptr_index_max();
+        const int NUMBER_OF_CONSTRAINTS = VARIABLE_PTR->number_of_constraints();
 
-        int index_min = -1;
-        if (INDEX_MIN_FIRST == -1 && INDEX_MIN_SECOND >= 0) {
-            index_min = INDEX_MIN_SECOND;
-        } else if (INDEX_MIN_FIRST >= 0 && INDEX_MIN_SECOND == -1) {
-            index_min = INDEX_MIN_FIRST;
-        } else if (INDEX_MIN_FIRST >= 0 && INDEX_MIN_SECOND >= 0) {
-            index_min = std::min(INDEX_MIN_FIRST, INDEX_MIN_SECOND);
-        }
+        if (IS_UNIT_COEFFICIENT) {
+            const auto *const *constraint_ptrs =
+                VARIABLE_PTR->constraint_compact_ptrs_data();
 
-        int index_max = -1;
-        if (INDEX_MAX_FIRST == -1 && INDEX_MAX_SECOND >= 0) {
-            index_max = INDEX_MAX_SECOND;
-        } else if (INDEX_MAX_FIRST >= 0 && INDEX_MAX_SECOND == -1) {
-            index_max = INDEX_MAX_FIRST;
-        } else if (INDEX_MAX_FIRST >= 0 && INDEX_MAX_SECOND >= 0) {
-            index_max = std::max(INDEX_MAX_FIRST, INDEX_MAX_SECOND);
-        }
-        if (index_min >= 0 && index_max >= 0) {
-            if ((INDEX_MAX_FIRST < INDEX_MIN_SECOND) ||
-                (INDEX_MAX_SECOND < INDEX_MIN_FIRST)) {
-                for (const auto &alteration : a_MOVE.alterations) {
-                    const auto &variable_ptr = alteration.first;
-                    const auto  VARIABLE_VALUE_DIFF =
-                        alteration.second - variable_ptr->value();
-                    const auto &constraint_sensitivities_compact =
-                        variable_ptr->constraint_sensitivities_compact();
+            if (IS_FLIP_TO_ONE) {
+                for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
+                    const auto &CONSTRAINT_COMPACT = *constraint_ptrs[i];
 
-                    for (const auto &sensitivity :
-                         constraint_sensitivities_compact) {
-                        const auto CONSTRAINT_COMPACT = *sensitivity.first;
+                    if constexpr (T_IgnoreEvaluation) {
+                        if (CONSTRAINT_COMPACT.flags &
+                            model_component::
+                                CONSTRAINT_COMPACT_EVALUATION_IGNORABLE) {
+                            continue;
+                        }
+                    } else {
                         if ((CONSTRAINT_COMPACT.flags &
                              model_component::CONSTRAINT_COMPACT_ENABLED) ==
                             0) {
                             continue;
                         }
-                        constraint_value =
-                            CONSTRAINT_COMPACT.constraint_value +
-                            sensitivity.second * VARIABLE_VALUE_DIFF;
+                    }
 
-                        if (CONSTRAINT_COMPACT.flags &
-                            model_component::CONSTRAINT_COMPACT_LESS_OR_EQUAL) {
-                            total_violation +=
-                                (violation_diff =
-                                     std::max(constraint_value, 0.0) -
-                                     std::max(
-                                         CONSTRAINT_COMPACT.constraint_value,
-                                         0.0));
+                    constraint_value = CONSTRAINT_COMPACT.constraint_value + 1;
 
-                            local_penalty +=
-                                violation_diff *
-                                CONSTRAINT_COMPACT
-                                    .local_penalty_coefficient_less;
-                        }
+                    double violation_difference = 0.0;
+                    if (CONSTRAINT_COMPACT.flags &
+                        model_component::CONSTRAINT_COMPACT_LESS_OR_EQUAL) {
+                        total_violation +=
+                            (violation_diff =
+                                 std::max(constraint_value, 0.0) -
+                                 std::max(CONSTRAINT_COMPACT.constraint_value,
+                                          0.0));
 
+                        local_penalty +=
+                            violation_diff *
+                            CONSTRAINT_COMPACT.local_penalty_coefficient_less;
+                        violation_difference += violation_diff;
+                    }
+
+                    if (CONSTRAINT_COMPACT.flags &
+                        model_component::CONSTRAINT_COMPACT_GREATER_OR_EQUAL) {
+                        total_violation +=
+                            (violation_diff =
+                                 -(std::min(constraint_value, 0.0) -
+                                   std::min(CONSTRAINT_COMPACT.constraint_value,
+                                            0.0)));
+
+                        local_penalty += violation_diff *
+                                         CONSTRAINT_COMPACT
+                                             .local_penalty_coefficient_greater;
+                        violation_difference += violation_diff;
+                    }
+
+                    is_feasibility_improvable |=
+                        violation_difference < -constant::EPSILON;
+                }
+            } else {
+                for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
+                    const auto &CONSTRAINT_COMPACT = *constraint_ptrs[i];
+
+                    if constexpr (T_IgnoreEvaluation) {
                         if (CONSTRAINT_COMPACT.flags &
                             model_component::
-                                CONSTRAINT_COMPACT_GREATER_OR_EQUAL) {
-                            total_violation -=
-                                (violation_diff =
-                                     std::min(constraint_value, 0.0) -
-                                     std::min(
-                                         CONSTRAINT_COMPACT.constraint_value,
-                                         0.0));
-
-                            local_penalty -=
-                                violation_diff *
-                                CONSTRAINT_COMPACT
-                                    .local_penalty_coefficient_greater;
+                                CONSTRAINT_COMPACT_EVALUATION_IGNORABLE) {
+                            continue;
+                        }
+                    } else {
+                        if ((CONSTRAINT_COMPACT.flags &
+                             model_component::CONSTRAINT_COMPACT_ENABLED) ==
+                            0) {
+                            continue;
                         }
                     }
-                }
-                is_feasibility_improvable = true;
-            } else {
-                double violation_diff_negative = 0.0;
-                double violation_diff_positive = 0.0;
 
-                for (int i = index_min; i <= index_max; i++) {
-                    auto &constraint_ptr = RELATED_CONSTRAINT_PTRS[i];
-                    if (!constraint_ptr->is_enabled()) {
-                        continue;
+                    constraint_value = CONSTRAINT_COMPACT.constraint_value - 1;
+
+                    double violation_difference = 0.0;
+                    if (CONSTRAINT_COMPACT.flags &
+                        model_component::CONSTRAINT_COMPACT_LESS_OR_EQUAL) {
+                        total_violation +=
+                            (violation_diff =
+                                 std::max(constraint_value, 0.0) -
+                                 std::max(CONSTRAINT_COMPACT.constraint_value,
+                                          0.0));
+
+                        local_penalty +=
+                            violation_diff *
+                            CONSTRAINT_COMPACT.local_penalty_coefficient_less;
+                        violation_difference += violation_diff;
                     }
 
-                    constraint_value =
-                        constraint_ptr->evaluate_constraint(a_MOVE);
+                    if (CONSTRAINT_COMPACT.flags &
+                        model_component::CONSTRAINT_COMPACT_GREATER_OR_EQUAL) {
+                        total_violation +=
+                            (violation_diff =
+                                 -(std::min(constraint_value, 0.0) -
+                                   std::min(CONSTRAINT_COMPACT.constraint_value,
+                                            0.0)));
 
-                    if (std::fabs(constraint_value -
-                                  constraint_ptr->constraint_value()) <
-                        constant::EPSILON_10) {
-                        continue;
+                        local_penalty += violation_diff *
+                                         CONSTRAINT_COMPACT
+                                             .local_penalty_coefficient_greater;
+                        violation_difference += violation_diff;
                     }
 
-                    violation_diff_positive =
-                        constraint_ptr->is_less_or_equal()
-                            ? std::max(constraint_value, 0.0) -
-                                  constraint_ptr->positive_part()
-                            : 0.0;
-
-                    violation_diff_negative =
-                        constraint_ptr->is_greater_or_equal()
-                            ? std::max(-constraint_value, 0.0) -
-                                  constraint_ptr->negative_part()
-                            : 0.0;
-                    violation_diff =
-                        violation_diff_positive + violation_diff_negative;
-                    local_penalty +=
-                        violation_diff_positive *
-                            constraint_ptr->local_penalty_coefficient_less() +
-                        violation_diff_negative *
-                            constraint_ptr->local_penalty_coefficient_greater();
-
-                    total_violation += violation_diff;
                     is_feasibility_improvable |=
-                        violation_diff < -constant::EPSILON;
+                        violation_difference < -constant::EPSILON;
+                }
+            }
+        } else {
+            const auto *sensitivities =
+                VARIABLE_PTR->constraint_sensitivities_compact_data();
+
+            if (IS_FLIP_TO_ONE) {
+                for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
+                    const auto &sensitivity        = sensitivities[i];
+                    const auto &CONSTRAINT_COMPACT = *sensitivity.first;
+
+                    if constexpr (T_IgnoreEvaluation) {
+                        if (CONSTRAINT_COMPACT.flags &
+                            model_component::
+                                CONSTRAINT_COMPACT_EVALUATION_IGNORABLE) {
+                            continue;
+                        }
+                    } else {
+                        if ((CONSTRAINT_COMPACT.flags &
+                             model_component::CONSTRAINT_COMPACT_ENABLED) ==
+                            0) {
+                            continue;
+                        }
+                    }
+
+                    constraint_value = CONSTRAINT_COMPACT.constraint_value +
+                                       sensitivity.second;
+
+                    double violation_difference = 0.0;
+                    if (CONSTRAINT_COMPACT.flags &
+                        model_component::CONSTRAINT_COMPACT_LESS_OR_EQUAL) {
+                        total_violation +=
+                            (violation_diff =
+                                 std::max(constraint_value, 0.0) -
+                                 std::max(CONSTRAINT_COMPACT.constraint_value,
+                                          0.0));
+
+                        local_penalty +=
+                            violation_diff *
+                            CONSTRAINT_COMPACT.local_penalty_coefficient_less;
+                        violation_difference += violation_diff;
+                    }
+
+                    if (CONSTRAINT_COMPACT.flags &
+                        model_component::CONSTRAINT_COMPACT_GREATER_OR_EQUAL) {
+                        total_violation +=
+                            (violation_diff =
+                                 -(std::min(constraint_value, 0.0) -
+                                   std::min(CONSTRAINT_COMPACT.constraint_value,
+                                            0.0)));
+
+                        local_penalty += violation_diff *
+                                         CONSTRAINT_COMPACT
+                                             .local_penalty_coefficient_greater;
+                        violation_difference += violation_diff;
+                    }
+
+                    is_feasibility_improvable |=
+                        violation_difference < -constant::EPSILON;
+                }
+            } else {
+                for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
+                    const auto &sensitivity        = sensitivities[i];
+                    const auto &CONSTRAINT_COMPACT = *sensitivity.first;
+
+                    if constexpr (T_IgnoreEvaluation) {
+                        if (CONSTRAINT_COMPACT.flags &
+                            model_component::
+                                CONSTRAINT_COMPACT_EVALUATION_IGNORABLE) {
+                            continue;
+                        }
+                    } else {
+                        if ((CONSTRAINT_COMPACT.flags &
+                             model_component::CONSTRAINT_COMPACT_ENABLED) ==
+                            0) {
+                            continue;
+                        }
+                    }
+
+                    constraint_value = CONSTRAINT_COMPACT.constraint_value -
+                                       sensitivity.second;
+
+                    double violation_difference = 0.0;
+                    if (CONSTRAINT_COMPACT.flags &
+                        model_component::CONSTRAINT_COMPACT_LESS_OR_EQUAL) {
+                        total_violation +=
+                            (violation_diff =
+                                 std::max(constraint_value, 0.0) -
+                                 std::max(CONSTRAINT_COMPACT.constraint_value,
+                                          0.0));
+
+                        local_penalty +=
+                            violation_diff *
+                            CONSTRAINT_COMPACT.local_penalty_coefficient_less;
+                        violation_difference += violation_diff;
+                    }
+
+                    if (CONSTRAINT_COMPACT.flags &
+                        model_component::CONSTRAINT_COMPACT_GREATER_OR_EQUAL) {
+                        total_violation +=
+                            (violation_diff =
+                                 -(std::min(constraint_value, 0.0) -
+                                   std::min(CONSTRAINT_COMPACT.constraint_value,
+                                            0.0)));
+
+                        local_penalty += violation_diff *
+                                         CONSTRAINT_COMPACT
+                                             .local_penalty_coefficient_greater;
+                        violation_difference += violation_diff;
+                    }
+
+                    is_feasibility_improvable |=
+                        violation_difference < -constant::EPSILON;
                 }
             }
         }
 
         const double OBJECTIVE =
             MODEL.m_is_defined_objective
-                ? MODEL.m_objective.evaluate(a_MOVE) * MODEL.sign()
+                ? (MODEL.m_objective.value() +
+                   (IS_FLIP_TO_ONE ? VARIABLE_PTR->objective_sensitivity()
+                                   : -VARIABLE_PTR->objective_sensitivity())) *
+                      MODEL.sign()
                 : 0.0;
 
-        const double OBJECTIVE_IMPROVEMENT =
-            MODEL.m_objective.value() * MODEL.sign() - OBJECTIVE;
-
-        const double GLOBAL_PENALTY =
-            total_violation * MODEL.m_global_penalty_coefficient;
-
-        a_score_ptr->objective                  = OBJECTIVE;
-        a_score_ptr->objective_improvement      = OBJECTIVE_IMPROVEMENT;
-        a_score_ptr->total_violation            = total_violation;
-        a_score_ptr->local_penalty              = local_penalty;
-        a_score_ptr->global_penalty             = GLOBAL_PENALTY;
-        a_score_ptr->local_augmented_objective  = OBJECTIVE + local_penalty;
-        a_score_ptr->global_augmented_objective = OBJECTIVE + GLOBAL_PENALTY;
-        a_score_ptr->is_feasible = !(total_violation > constant::EPSILON);
-        a_score_ptr->is_objective_improvable =
-            OBJECTIVE_IMPROVEMENT > constant::EPSILON;
-        a_score_ptr->is_feasibility_improvable = is_feasibility_improvable;
+        return this->create_score_dispatch<T_Score>(OBJECTIVE, total_violation,
+                                                    local_penalty,
+                                                    is_feasibility_improvable);
     }
 
     /*************************************************************************/
-    inline void evaluate_multi(
-        solution::SolutionScore                            *a_score_ptr,  //
+    template <bool T_IgnoreEvaluation   = true,  //
+              bool T_AllCoefficientsOne = false,
+              class T_Score             = solution::SolutionScore>
+    inline T_Score evaluate_integer(
+        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
+        const solution::SolutionScore &a_CURRENT_SCORE) const noexcept {
+        return this->evaluate_single<T_IgnoreEvaluation, T_AllCoefficientsOne,
+                                     T_Score>(a_MOVE, a_CURRENT_SCORE);
+    }
+
+    /*************************************************************************/
+    template <bool T_IgnoreEvaluation   = true,  //
+              bool T_AllCoefficientsOne = false,
+              class T_Score             = solution::SolutionScore>
+    inline T_Score evaluate_single(
         const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
         const solution::SolutionScore &a_CURRENT_SCORE) const noexcept {
         const auto &MODEL = *m_model_ptr;
 
+        double total_violation  = a_CURRENT_SCORE.total_violation;
+        double local_penalty    = a_CURRENT_SCORE.local_penalty;
+        double constraint_value = 0.0;
+        double violation_diff   = 0.0;
+
         bool is_feasibility_improvable = false;
 
-        double total_violation         = a_CURRENT_SCORE.total_violation;
-        double local_penalty           = a_CURRENT_SCORE.local_penalty;
+        const auto *VARIABLE_PTR = a_MOVE.univariable.variable_ptr;
+        const auto  VARIABLE_VALUE_DIFF =
+            a_MOVE.univariable.target_value - VARIABLE_PTR->value();
+        const T_Expression VALUE_DIFF =
+            static_cast<T_Expression>(VARIABLE_VALUE_DIFF);
+
+        const bool IS_UNIT_COEFFICIENT =
+            T_AllCoefficientsOne ||
+            VARIABLE_PTR->is_all_one_constraint_coefficients();
+
+        const int NUMBER_OF_CONSTRAINTS = VARIABLE_PTR->number_of_constraints();
+
+        if (IS_UNIT_COEFFICIENT) {
+            const auto *const *constraint_ptrs =
+                VARIABLE_PTR->constraint_compact_ptrs_data();
+
+            for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
+                const auto &CONSTRAINT_COMPACT = *constraint_ptrs[i];
+
+                if constexpr (T_IgnoreEvaluation) {
+                    if (CONSTRAINT_COMPACT.flags &
+                        model_component::
+                            CONSTRAINT_COMPACT_EVALUATION_IGNORABLE) {
+                        continue;
+                    }
+                } else {
+                    if ((CONSTRAINT_COMPACT.flags &
+                         model_component::CONSTRAINT_COMPACT_ENABLED) == 0) {
+                        continue;
+                    }
+                }
+
+                constraint_value =
+                    CONSTRAINT_COMPACT.constraint_value + VALUE_DIFF;
+
+                double violation_difference = 0.0;
+                if (CONSTRAINT_COMPACT.flags &
+                    model_component::CONSTRAINT_COMPACT_LESS_OR_EQUAL) {
+                    total_violation +=
+                        (violation_diff =
+                             std::max(constraint_value, 0.0) -
+                             std::max(CONSTRAINT_COMPACT.constraint_value,
+                                      0.0));
+
+                    local_penalty +=
+                        violation_diff *
+                        CONSTRAINT_COMPACT.local_penalty_coefficient_less;
+                    violation_difference += violation_diff;
+                }
+
+                if (CONSTRAINT_COMPACT.flags &
+                    model_component::CONSTRAINT_COMPACT_GREATER_OR_EQUAL) {
+                    total_violation +=
+                        (violation_diff =
+                             -(std::min(constraint_value, 0.0) -
+                               std::min(CONSTRAINT_COMPACT.constraint_value,
+                                        0.0)));
+
+                    local_penalty +=
+                        violation_diff *
+                        CONSTRAINT_COMPACT.local_penalty_coefficient_greater;
+                    violation_difference += violation_diff;
+                }
+
+                is_feasibility_improvable |=
+                    violation_difference < -constant::EPSILON;
+            }
+        } else {
+            const auto *sensitivities =
+                VARIABLE_PTR->constraint_sensitivities_compact_data();
+
+            for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
+                const auto &sensitivity        = sensitivities[i];
+                const auto &CONSTRAINT_COMPACT = *sensitivity.first;
+
+                if constexpr (T_IgnoreEvaluation) {
+                    if (CONSTRAINT_COMPACT.flags &
+                        model_component::
+                            CONSTRAINT_COMPACT_EVALUATION_IGNORABLE) {
+                        continue;
+                    }
+                } else {
+                    if ((CONSTRAINT_COMPACT.flags &
+                         model_component::CONSTRAINT_COMPACT_ENABLED) == 0) {
+                        continue;
+                    }
+                }
+
+                constraint_value = CONSTRAINT_COMPACT.constraint_value +
+                                   sensitivity.second * VALUE_DIFF;
+
+                double violation_difference = 0.0;
+                if (CONSTRAINT_COMPACT.flags &
+                    model_component::CONSTRAINT_COMPACT_LESS_OR_EQUAL) {
+                    total_violation +=
+                        (violation_diff =
+                             std::max(constraint_value, 0.0) -
+                             std::max(CONSTRAINT_COMPACT.constraint_value,
+                                      0.0));
+
+                    local_penalty +=
+                        violation_diff *
+                        CONSTRAINT_COMPACT.local_penalty_coefficient_less;
+                    violation_difference += violation_diff;
+                }
+
+                if (CONSTRAINT_COMPACT.flags &
+                    model_component::CONSTRAINT_COMPACT_GREATER_OR_EQUAL) {
+                    total_violation +=
+                        (violation_diff =
+                             -(std::min(constraint_value, 0.0) -
+                               std::min(CONSTRAINT_COMPACT.constraint_value,
+                                        0.0)));
+
+                    local_penalty +=
+                        violation_diff *
+                        CONSTRAINT_COMPACT.local_penalty_coefficient_greater;
+                    violation_difference += violation_diff;
+                }
+
+                is_feasibility_improvable |=
+                    violation_difference < -constant::EPSILON;
+            }
+        }
+
+        const double OBJECTIVE = MODEL.m_is_defined_objective
+                                     ? (MODEL.m_objective.value() +
+                                        VARIABLE_PTR->objective_sensitivity() *
+                                            VARIABLE_VALUE_DIFF) *
+                                           MODEL.sign()
+                                     : 0.0;
+
+        return this->create_score_dispatch<T_Score>(OBJECTIVE, total_violation,
+                                                    local_penalty,
+                                                    is_feasibility_improvable);
+    }
+
+    /*************************************************************************/
+    template <bool T_IsSelectionMove = false, bool T_IgnoreEvaluation = true,
+              bool T_AllCoefficientsOne = false,
+              class T_Score             = solution::SolutionScore>
+    inline T_Score evaluate_two_variables(
+        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
+        const solution::SolutionScore &a_CURRENT_SCORE) const noexcept {
+        const auto &MODEL = *m_model_ptr;
+
+        double total_violation           = a_CURRENT_SCORE.total_violation;
+        double local_penalty             = a_CURRENT_SCORE.local_penalty;
+        bool   is_feasibility_improvable = false;
+
+        const auto *VARIABLE_PTR_FIRST  = a_MOVE.general.alterations[0].first;
+        const auto *VARIABLE_PTR_SECOND = a_MOVE.general.alterations[1].first;
+
+        const auto VARIABLE_VALUE_DIFF_FIRST =
+            a_MOVE.general.alterations[0].second - VARIABLE_PTR_FIRST->value();
+        const auto VARIABLE_VALUE_DIFF_SECOND =
+            a_MOVE.general.alterations[1].second - VARIABLE_PTR_SECOND->value();
+
+        auto evaluate_compact_constraint =
+            [&](const model_component::ConstraintCompact<
+                    T_Variable, T_Expression> &a_CONSTRAINT_COMPACT,
+                const T_Expression             a_CONSTRAINT_VALUE) {
+                if ((a_CONSTRAINT_COMPACT.flags &
+                     model_component::CONSTRAINT_COMPACT_ENABLED) == 0) {
+                    return;
+                }
+
+                double violation_difference = 0.0;
+                if (a_CONSTRAINT_COMPACT.flags &
+                    model_component::CONSTRAINT_COMPACT_LESS_OR_EQUAL) {
+                    const double VIOLATION_DIFF =
+                        std::max(a_CONSTRAINT_VALUE, 0.0) -
+                        std::max(a_CONSTRAINT_COMPACT.constraint_value, 0.0);
+                    total_violation += VIOLATION_DIFF;
+                    local_penalty +=
+                        VIOLATION_DIFF *
+                        a_CONSTRAINT_COMPACT.local_penalty_coefficient_less;
+                    violation_difference += VIOLATION_DIFF;
+                }
+
+                if (a_CONSTRAINT_COMPACT.flags &
+                    model_component::CONSTRAINT_COMPACT_GREATER_OR_EQUAL) {
+                    const double VIOLATION_DIFF =
+                        -(std::min(a_CONSTRAINT_VALUE, 0.0) -
+                          std::min(a_CONSTRAINT_COMPACT.constraint_value, 0.0));
+                    total_violation += VIOLATION_DIFF;
+                    local_penalty +=
+                        VIOLATION_DIFF *
+                        a_CONSTRAINT_COMPACT.local_penalty_coefficient_greater;
+                    violation_difference += VIOLATION_DIFF;
+                }
+
+                is_feasibility_improvable |=
+                    violation_difference < -constant::EPSILON;
+            };
+
+        int first_index  = 0;
+        int second_index = 0;
+
+        const bool IS_BOTH_UNIT_COEFFICIENT =
+            T_AllCoefficientsOne ||
+            (VARIABLE_PTR_FIRST->is_all_one_constraint_coefficients() &&
+             VARIABLE_PTR_SECOND->is_all_one_constraint_coefficients());
+
+        if (IS_BOTH_UNIT_COEFFICIENT) {
+            const auto &COMPACT_PTRS_FIRST =
+                VARIABLE_PTR_FIRST->constraint_compact_ptrs();
+            const auto &COMPACT_PTRS_SECOND =
+                VARIABLE_PTR_SECOND->constraint_compact_ptrs();
+
+            const int COMPACT_PTRS_FIRST_SIZE  = COMPACT_PTRS_FIRST.size();
+            const int COMPACT_PTRS_SECOND_SIZE = COMPACT_PTRS_SECOND.size();
+
+            const T_Expression VALUE_DIFF_FIRST =
+                static_cast<T_Expression>(VARIABLE_VALUE_DIFF_FIRST);
+            const T_Expression VALUE_DIFF_SECOND =
+                static_cast<T_Expression>(VARIABLE_VALUE_DIFF_SECOND);
+            const T_Expression VALUE_DIFF_SUM =
+                VALUE_DIFF_FIRST + VALUE_DIFF_SECOND;
+
+            while (first_index < COMPACT_PTRS_FIRST_SIZE &&
+                   second_index < COMPACT_PTRS_SECOND_SIZE) {
+                const auto *COMPACT_PTR_FIRST = COMPACT_PTRS_FIRST[first_index];
+                const auto *COMPACT_PTR_SECOND =
+                    COMPACT_PTRS_SECOND[second_index];
+
+                const int FIRST_GLOBAL_INDEX = COMPACT_PTR_FIRST->global_index;
+                const int SECOND_GLOBAL_INDEX =
+                    COMPACT_PTR_SECOND->global_index;
+
+                if (FIRST_GLOBAL_INDEX == SECOND_GLOBAL_INDEX) {
+                    if constexpr (!T_IsSelectionMove) {
+                        if (VALUE_DIFF_SUM != 0) {
+                            const auto CONSTRAINT_VALUE =
+                                COMPACT_PTR_FIRST->constraint_value +
+                                VALUE_DIFF_SUM;
+                            evaluate_compact_constraint(*COMPACT_PTR_FIRST,
+                                                        CONSTRAINT_VALUE);
+                        }
+                    }
+                    first_index++;
+                    second_index++;
+                } else if (FIRST_GLOBAL_INDEX < SECOND_GLOBAL_INDEX) {
+                    const auto CONSTRAINT_VALUE =
+                        COMPACT_PTR_FIRST->constraint_value + VALUE_DIFF_FIRST;
+                    evaluate_compact_constraint(*COMPACT_PTR_FIRST,
+                                                CONSTRAINT_VALUE);
+                    first_index++;
+                } else {
+                    const auto CONSTRAINT_VALUE =
+                        COMPACT_PTR_SECOND->constraint_value +
+                        VALUE_DIFF_SECOND;
+                    evaluate_compact_constraint(*COMPACT_PTR_SECOND,
+                                                CONSTRAINT_VALUE);
+                    second_index++;
+                }
+            }
+
+            while (first_index < COMPACT_PTRS_FIRST_SIZE) {
+                const auto *COMPACT_PTR_FIRST = COMPACT_PTRS_FIRST[first_index];
+                const auto  CONSTRAINT_VALUE =
+                    COMPACT_PTR_FIRST->constraint_value + VALUE_DIFF_FIRST;
+                evaluate_compact_constraint(*COMPACT_PTR_FIRST,
+                                            CONSTRAINT_VALUE);
+                first_index++;
+            }
+
+            while (second_index < COMPACT_PTRS_SECOND_SIZE) {
+                const auto *COMPACT_PTR_SECOND =
+                    COMPACT_PTRS_SECOND[second_index];
+                const auto CONSTRAINT_VALUE =
+                    COMPACT_PTR_SECOND->constraint_value + VALUE_DIFF_SECOND;
+                evaluate_compact_constraint(*COMPACT_PTR_SECOND,
+                                            CONSTRAINT_VALUE);
+                second_index++;
+            }
+        } else {
+            const auto &SENSITIVITIES_FIRST =
+                VARIABLE_PTR_FIRST->constraint_sensitivities_compact();
+            const auto &SENSITIVITIES_SECOND =
+                VARIABLE_PTR_SECOND->constraint_sensitivities_compact();
+
+            const int SENSITIVITIES_FIRST_SIZE  = SENSITIVITIES_FIRST.size();
+            const int SENSITIVITIES_SECOND_SIZE = SENSITIVITIES_SECOND.size();
+
+            const T_Expression VALUE_DIFF_FIRST =
+                static_cast<T_Expression>(VARIABLE_VALUE_DIFF_FIRST);
+            const T_Expression VALUE_DIFF_SECOND =
+                static_cast<T_Expression>(VARIABLE_VALUE_DIFF_SECOND);
+
+            while (first_index < SENSITIVITIES_FIRST_SIZE &&
+                   second_index < SENSITIVITIES_SECOND_SIZE) {
+                const auto *COMPACT_PTR_FIRST =
+                    SENSITIVITIES_FIRST[first_index].first;
+                const auto *COMPACT_PTR_SECOND =
+                    SENSITIVITIES_SECOND[second_index].first;
+
+                const int FIRST_GLOBAL_INDEX = COMPACT_PTR_FIRST->global_index;
+                const int SECOND_GLOBAL_INDEX =
+                    COMPACT_PTR_SECOND->global_index;
+
+                if (FIRST_GLOBAL_INDEX == SECOND_GLOBAL_INDEX) {
+                    const auto CONSTRAINT_VALUE =
+                        COMPACT_PTR_FIRST->constraint_value +
+                        (T_IsSelectionMove
+                             ? (SENSITIVITIES_SECOND[second_index].second -
+                                SENSITIVITIES_FIRST[first_index].second)
+                             : (SENSITIVITIES_FIRST[first_index].second *
+                                    VALUE_DIFF_FIRST +
+                                SENSITIVITIES_SECOND[second_index].second *
+                                    VALUE_DIFF_SECOND));
+                    evaluate_compact_constraint(*COMPACT_PTR_FIRST,
+                                                CONSTRAINT_VALUE);
+                    first_index++;
+                    second_index++;
+                } else if (FIRST_GLOBAL_INDEX < SECOND_GLOBAL_INDEX) {
+                    const auto CONSTRAINT_VALUE =
+                        COMPACT_PTR_FIRST->constraint_value +
+                        (T_IsSelectionMove
+                             ? -SENSITIVITIES_FIRST[first_index].second
+                             : (SENSITIVITIES_FIRST[first_index].second *
+                                VALUE_DIFF_FIRST));
+                    evaluate_compact_constraint(*COMPACT_PTR_FIRST,
+                                                CONSTRAINT_VALUE);
+                    first_index++;
+                } else {
+                    const auto CONSTRAINT_VALUE =
+                        COMPACT_PTR_SECOND->constraint_value +
+                        (T_IsSelectionMove
+                             ? SENSITIVITIES_SECOND[second_index].second
+                             : (SENSITIVITIES_SECOND[second_index].second *
+                                VALUE_DIFF_SECOND));
+                    evaluate_compact_constraint(*COMPACT_PTR_SECOND,
+                                                CONSTRAINT_VALUE);
+                    second_index++;
+                }
+            }
+
+            while (first_index < SENSITIVITIES_FIRST_SIZE) {
+                const auto *COMPACT_PTR_FIRST =
+                    SENSITIVITIES_FIRST[first_index].first;
+                const auto CONSTRAINT_VALUE =
+                    COMPACT_PTR_FIRST->constraint_value +
+                    (T_IsSelectionMove
+                         ? -SENSITIVITIES_FIRST[first_index].second
+                         : (SENSITIVITIES_FIRST[first_index].second *
+                            VALUE_DIFF_FIRST));
+                evaluate_compact_constraint(*COMPACT_PTR_FIRST,
+                                            CONSTRAINT_VALUE);
+                first_index++;
+            }
+
+            while (second_index < SENSITIVITIES_SECOND_SIZE) {
+                const auto *COMPACT_PTR_SECOND =
+                    SENSITIVITIES_SECOND[second_index].first;
+                const auto CONSTRAINT_VALUE =
+                    COMPACT_PTR_SECOND->constraint_value +
+                    (T_IsSelectionMove
+                         ? SENSITIVITIES_SECOND[second_index].second
+                         : (SENSITIVITIES_SECOND[second_index].second *
+                            VALUE_DIFF_SECOND));
+                evaluate_compact_constraint(*COMPACT_PTR_SECOND,
+                                            CONSTRAINT_VALUE);
+                second_index++;
+            }
+        }
+
+        double objective_difference = 0.0;
+        if (MODEL.m_is_defined_objective) {
+            if constexpr (T_IsSelectionMove) {
+                objective_difference = a_MOVE.general.alterations[1]
+                                           .first->objective_sensitivity() -
+                                       a_MOVE.general.alterations[0]
+                                           .first->objective_sensitivity();
+            } else {
+                const auto &alt0     = a_MOVE.general.alterations[0];
+                const auto &alt1     = a_MOVE.general.alterations[1];
+                objective_difference = alt0.first->objective_sensitivity() *
+                                           (alt0.second - alt0.first->value()) +
+                                       alt1.first->objective_sensitivity() *
+                                           (alt1.second - alt1.first->value());
+            }
+        }
+
+        const double OBJECTIVE =
+            MODEL.m_is_defined_objective
+                ? (MODEL.m_objective.value() + objective_difference) *
+                      MODEL.sign()
+                : 0.0;
+
+        return this->create_score_dispatch<T_Score>(OBJECTIVE, total_violation,
+                                                    local_penalty,
+                                                    is_feasibility_improvable);
+    }
+
+    /*************************************************************************/
+    template <bool T_AllCoefficientsOne = false,
+              class T_Score             = solution::SolutionScore>
+    inline T_Score evaluate_multi(
+        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
+        const solution::SolutionScore &a_CURRENT_SCORE) const noexcept {
+        const auto &MODEL = *m_model_ptr;
+
+        bool   is_feasibility_improvable = false;
+        double total_violation           = a_CURRENT_SCORE.total_violation;
+        double local_penalty             = a_CURRENT_SCORE.local_penalty;
+
         double constraint_value        = 0.0;
         double violation_diff_negative = 0.0;
         double violation_diff_positive = 0.0;
         double violation_diff          = 0.0;
 
-        for (const auto &constraint_ptr : a_MOVE.related_constraint_ptrs) {
+        for (const auto &constraint_ptr :
+             a_MOVE.general.related_constraint_ptrs) {
             if (!constraint_ptr->is_enabled()) {
                 continue;
             }
@@ -453,28 +935,45 @@ class Evaluator {
             is_feasibility_improvable |= violation_diff < -constant::EPSILON;
         }
 
+        double objective_difference = 0.0;
+        if (MODEL.m_is_defined_objective) {
+            for (const auto &alteration : a_MOVE.general.alterations) {
+                objective_difference +=
+                    alteration.first->objective_sensitivity() *
+                    (alteration.second - alteration.first->value());
+            }
+        }
+
         const double OBJECTIVE =
             MODEL.m_is_defined_objective
-                ? MODEL.m_objective.evaluate(a_MOVE) * MODEL.sign()
+                ? (MODEL.m_objective.value() + objective_difference) *
+                      MODEL.sign()
                 : 0.0;
 
-        const double OBJECTIVE_IMPROVEMENT =
-            MODEL.m_objective.value() * MODEL.sign() - OBJECTIVE;
+        return this->create_score_dispatch<T_Score>(OBJECTIVE, total_violation,
+                                                    local_penalty,
+                                                    is_feasibility_improvable);
+    }
 
-        const double GLOBAL_PENALTY =
-            total_violation * MODEL.m_global_penalty_coefficient;
+    /*************************************************************************/
+    template <bool T_IgnoreEvaluation = true, bool T_AllCoefficientsOne = false,
+              class T_Score = solution::SolutionScore>
+    inline T_Score evaluate_selection(
+        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
+        const solution::SolutionScore &a_CURRENT_SCORE) const noexcept {
+        return this->evaluate_two_variables<true, T_IgnoreEvaluation,
+                                            T_AllCoefficientsOne, T_Score>(
+            a_MOVE, a_CURRENT_SCORE);
+    }
 
-        a_score_ptr->objective                  = OBJECTIVE;
-        a_score_ptr->objective_improvement      = OBJECTIVE_IMPROVEMENT;
-        a_score_ptr->total_violation            = total_violation;
-        a_score_ptr->local_penalty              = local_penalty;
-        a_score_ptr->global_penalty             = GLOBAL_PENALTY;
-        a_score_ptr->local_augmented_objective  = OBJECTIVE + local_penalty;
-        a_score_ptr->global_augmented_objective = OBJECTIVE + GLOBAL_PENALTY;
-        a_score_ptr->is_feasible = !(total_violation > constant::EPSILON);
-        a_score_ptr->is_objective_improvable =
-            OBJECTIVE_IMPROVEMENT > constant::EPSILON;
-        a_score_ptr->is_feasibility_improvable = is_feasibility_improvable;
+    /*************************************************************************/
+    template <bool T_AllCoefficientsOne = false,
+              class T_Score             = solution::SolutionScore>
+    inline T_Score evaluate_general(
+        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
+        const solution::SolutionScore &a_CURRENT_SCORE) const noexcept {
+        return this->evaluate_multi<T_AllCoefficientsOne, T_Score>(
+            a_MOVE, a_CURRENT_SCORE);
     }
 
     /*************************************************************************/

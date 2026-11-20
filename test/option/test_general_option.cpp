@@ -42,10 +42,6 @@ TEST_F(TestGeneralOption, initialize) {
     EXPECT_EQ(                        //
         GeneralOption::DEFAULT_SEED,  //
         option.seed);
-
-    EXPECT_EQ(                                              //
-        GeneralOption::DEFAULT_IS_ENABLED_FAST_EVALUATION,  //
-        option.is_enabled_fast_evaluation);
 }
 }  // namespace
 /*****************************************************************************/

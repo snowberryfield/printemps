@@ -14,14 +14,12 @@ struct GeneralOption {
     double time_max;
     double target_objective_value;
     int    seed;
-    bool   is_enabled_fast_evaluation;
 
-    static constexpr int    DEFAULT_ITERATION_MAX              = 100;
-    static constexpr double DEFAULT_TIME_MAX                   = 120.0;
-    static constexpr double DEFAULT_TIME_OFFSET                = 0.0;
-    static constexpr double DEFAULT_TARGET_OBJECTIVE_VALUE     = -1E100;
-    static constexpr int    DEFAULT_SEED                       = 1;
-    static constexpr bool   DEFAULT_IS_ENABLED_FAST_EVALUATION = true;
+    static constexpr int    DEFAULT_ITERATION_MAX          = 100;
+    static constexpr double DEFAULT_TIME_MAX               = 120.0;
+    static constexpr double DEFAULT_TIME_OFFSET            = 0.0;
+    static constexpr double DEFAULT_TARGET_OBJECTIVE_VALUE = -1E100;
+    static constexpr int    DEFAULT_SEED                   = 1;
 
     /*************************************************************************/
     GeneralOption(void) {
@@ -35,12 +33,11 @@ struct GeneralOption {
 
     /*************************************************************************/
     void initialize(void) {
-        this->iteration_max              = DEFAULT_ITERATION_MAX;
-        this->time_max                   = DEFAULT_TIME_MAX;
-        this->time_offset                = DEFAULT_TIME_OFFSET;
-        this->target_objective_value     = DEFAULT_TARGET_OBJECTIVE_VALUE;
-        this->seed                       = DEFAULT_SEED;
-        this->is_enabled_fast_evaluation = DEFAULT_IS_ENABLED_FAST_EVALUATION;
+        this->iteration_max          = DEFAULT_ITERATION_MAX;
+        this->time_max               = DEFAULT_TIME_MAX;
+        this->time_offset            = DEFAULT_TIME_OFFSET;
+        this->target_objective_value = DEFAULT_TARGET_OBJECTIVE_VALUE;
+        this->seed                   = DEFAULT_SEED;
     }
 
     /*************************************************************************/
@@ -69,11 +66,6 @@ struct GeneralOption {
             " -- general.seed: " +  //
             utility::to_string(     //
                 this->seed, "%d"));
-
-        utility::print(                                   //
-            " -- general.is_enabled_fast_evaluation: " +  //
-            utility::to_true_or_false(                    //
-                this->is_enabled_fast_evaluation));
     }
 
     /**************************************************************************/
@@ -99,10 +91,6 @@ struct GeneralOption {
         read_json(        //
             &this->seed,  //
             "seed", a_OBJECT);
-
-        read_json(                              //
-            &this->is_enabled_fast_evaluation,  //
-            "is_enabled_fast_evaluation", a_OBJECT);
     }
 
     /**************************************************************************/
@@ -127,10 +115,6 @@ struct GeneralOption {
         object.emplace_back(  //
             "seed",           //
             this->seed);
-
-        object.emplace_back(               //
-            "is_enabled_fast_evaluation",  //
-            this->is_enabled_fast_evaluation);
 
         return object;
     }
