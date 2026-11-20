@@ -342,6 +342,27 @@ TEST_F(TestFixedSizeHashMap, bucket_size) {
     fixed_size_hash_map.setup(unordered_map, 64);
     EXPECT_EQ(512u, fixed_size_hash_map.bucket_size());
 }
+
+/*****************************************************************************/
+TEST_F(TestFixedSizeHashMap, custom_hash_and_default_value) {
+    struct CustomStringViewHash {
+        inline std::size_t operator()(
+            const std::string_view& a_KEY) const noexcept {
+            return std::hash<std::string_view>{}(a_KEY);
+        }
+    };
+
+    std::vector<std::pair<std::string_view, int>> pairs = {
+        {"c0", 0}, {"c1", 1}, {"c2", 2}};
+
+    utility::FixedSizeHashMap<std::string_view, int, CustomStringViewHash>
+        fixed_size_hash_map(pairs, 1);
+
+    EXPECT_EQ(0, fixed_size_hash_map.at("c0", -1));
+    EXPECT_EQ(1, fixed_size_hash_map.at("c1", -1));
+    EXPECT_EQ(2, fixed_size_hash_map.at("c2", -1));
+    EXPECT_EQ(-1, fixed_size_hash_map.at("not_found", -1));
+}
 }  // namespace
 /*****************************************************************************/
 // END

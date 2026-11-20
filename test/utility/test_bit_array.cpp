@@ -72,6 +72,56 @@ TEST_F(TestBitArray, clear) {
 }
 
 /*****************************************************************************/
+TEST_F(TestBitArray, reset) {
+    utility::BitArray array(130);
+
+    array.set(10, true);
+    array.set(70, true);
+    array.set_is_sparse_mode(true);
+
+    array.reset();
+    EXPECT_EQ(130, array.size());
+    EXPECT_FALSE(array.get(10));
+    EXPECT_FALSE(array.get(70));
+    EXPECT_FALSE(array.is_sparse_mode());
+    EXPECT_TRUE(array.active_word_indices().empty());
+}
+
+/*****************************************************************************/
+TEST_F(TestBitArray, reset_sparse_words) {
+    utility::BitArray array(130);
+
+    /// Case 1: Sparse mode
+    array.set_is_sparse_mode(true);
+    array.set(10, true);
+    EXPECT_TRUE(array.get(10));
+    EXPECT_FALSE(array.active_word_indices().empty());
+
+    array.reset_sparse_words();
+    EXPECT_FALSE(array.get(10));
+    EXPECT_TRUE(array.is_sparse_mode());
+    EXPECT_TRUE(array.active_word_indices().empty());
+
+    /// Case 2: Transition from non-sparse mode to sparse mode
+    array.set_is_sparse_mode(false);
+    array.set_word(0, ~0ULL);
+    array.set_word(1, ~0ULL);
+    EXPECT_FALSE(array.is_sparse_mode());
+
+    array.reset_sparse_words();
+    EXPECT_TRUE(array.is_sparse_mode());
+    EXPECT_EQ(0ULL, array.words()[0]);
+    EXPECT_EQ(0ULL, array.words()[1]);
+    EXPECT_TRUE(array.active_word_indices().empty());
+
+    /// Subsequent set should activate words correctly
+    array.set(10, true);
+    EXPECT_TRUE(array.get(10));
+    EXPECT_EQ(1u, array.active_word_indices().size());
+    EXPECT_EQ(0, array.active_word_indices()[0]);
+}
+
+/*****************************************************************************/
 TEST_F(TestBitArray, set) {
     utility::BitArray array(150);
 

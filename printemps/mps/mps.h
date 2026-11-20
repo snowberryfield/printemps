@@ -20,10 +20,13 @@ struct MPS {
     std::vector<MPSConstraint> constraints;
     MPSObjective               objective;
 
-    std::vector<std::string>                  variable_names;
-    std::vector<std::string>                  constraint_names;
-    std::unordered_map<std::string_view, int> variable_name_to_index_map;
-    std::unordered_map<std::string_view, int> constraint_name_to_index_map;
+    std::vector<std::string>                         variable_names;
+    std::vector<std::string>                         constraint_names;
+    utility::FixedSizeHashMap<std::string_view, int> variable_name_to_index_map;
+    utility::FixedSizeHashMap<std::string_view, int>
+        constraint_name_to_index_map;
+    int indexed_variables_size;
+    int indexed_constraints_size;
 
     std::string_view last_column_name;
     int              last_column_id;
@@ -48,32 +51,104 @@ struct MPS {
         this->objective.initialize();
         this->variable_names.clear();
         this->constraint_names.clear();
-        this->variable_name_to_index_map.clear();
-        this->constraint_name_to_index_map.clear();
-        this->last_column_name = "";
-        this->last_column_id   = -1;
+        this->variable_name_to_index_map.initialize();
+        this->constraint_name_to_index_map.initialize();
+        this->indexed_variables_size   = 0;
+        this->indexed_constraints_size = 0;
+        this->last_column_name         = "";
+        this->last_column_id           = -1;
         this->buffer.clear();
     }
 
     /*************************************************************************/
+    inline void setup_variable_name_to_index_map(void) {
+        const int VARIABLES_SIZE = static_cast<int>(this->variables.size());
+        std::vector<std::pair<std::string_view, int>> key_value_pairs(
+            VARIABLES_SIZE);
+        for (int i = 0; i < VARIABLES_SIZE; i++) {
+            key_value_pairs[i] = {this->variables[i].name, i};
+        }
+        this->variable_name_to_index_map.setup(key_value_pairs, 1);
+        this->indexed_variables_size = VARIABLES_SIZE;
+    }
+
+    /*************************************************************************/
+    inline void ensure_variable_name_to_index_map(void) {
+        if (this->indexed_variables_size !=
+            static_cast<int>(this->variables.size())) {
+            this->setup_variable_name_to_index_map();
+        }
+    }
+
+    /*************************************************************************/
+    inline void setup_constraint_name_to_index_map(void) {
+        const int CONSTRAINTS_SIZE = static_cast<int>(this->constraints.size());
+        std::vector<std::pair<std::string_view, int>> key_value_pairs(
+            CONSTRAINTS_SIZE);
+        for (int i = 0; i < CONSTRAINTS_SIZE; i++) {
+            key_value_pairs[i] = {this->constraints[i].name, i};
+        }
+        this->constraint_name_to_index_map.setup(key_value_pairs, 1);
+        this->indexed_constraints_size = CONSTRAINTS_SIZE;
+    }
+
+    /*************************************************************************/
+    inline void ensure_constraint_name_to_index_map(void) {
+        if (this->indexed_constraints_size !=
+            static_cast<int>(this->constraints.size())) {
+            this->setup_constraint_name_to_index_map();
+        }
+    }
+
+    /*************************************************************************/
     inline MPSVariable &variable(const std::string_view &a_NAME) {
-        return this->variables[this->variable_name_to_index_map.at(a_NAME)];
+        this->ensure_variable_name_to_index_map();
+        const int INDEX = this->variable_name_to_index_map.at(a_NAME, -1);
+        if (INDEX < 0) {
+            throw std::out_of_range(utility::format_error_location(
+                __FILE__, __LINE__, __func__,
+                "The specified variable name does not exist: " +
+                    std::string(a_NAME)));
+        }
+        return this->variables[INDEX];
     }
 
     /*************************************************************************/
     inline const MPSVariable &variable(const std::string_view &a_NAME) const {
-        return this->variables[this->variable_name_to_index_map.at(a_NAME)];
+        const int INDEX = this->variable_name_to_index_map.at(a_NAME, -1);
+        if (INDEX < 0) {
+            throw std::out_of_range(utility::format_error_location(
+                __FILE__, __LINE__, __func__,
+                "The specified variable name does not exist: " +
+                    std::string(a_NAME)));
+        }
+        return this->variables[INDEX];
     }
 
     /*************************************************************************/
     inline MPSConstraint &constraint(const std::string_view &a_NAME) {
-        return this->constraints[this->constraint_name_to_index_map.at(a_NAME)];
+        this->ensure_constraint_name_to_index_map();
+        const int INDEX = this->constraint_name_to_index_map.at(a_NAME, -1);
+        if (INDEX < 0) {
+            throw std::out_of_range(utility::format_error_location(
+                __FILE__, __LINE__, __func__,
+                "The specified constraint name does not exist: " +
+                    std::string(a_NAME)));
+        }
+        return this->constraints[INDEX];
     }
 
     /*************************************************************************/
     inline const MPSConstraint &constraint(
         const std::string_view &a_NAME) const {
-        return this->constraints[this->constraint_name_to_index_map.at(a_NAME)];
+        const int INDEX = this->constraint_name_to_index_map.at(a_NAME, -1);
+        if (INDEX < 0) {
+            throw std::out_of_range(utility::format_error_location(
+                __FILE__, __LINE__, __func__,
+                "The specified constraint name does not exist: " +
+                    std::string(a_NAME)));
+        }
+        return this->constraints[INDEX];
     }
 
     /*************************************************************************/
@@ -222,13 +297,11 @@ struct MPS {
             }
         }
 
-        const int ROW_ID = static_cast<int>(this->constraints.size());
         this->constraints.emplace_back();
         auto &constraint = this->constraints.back();
         constraint.sense = sense;
         constraint.name  = ROW_NAME;
         this->constraint_names.emplace_back(ROW_NAME);
-        this->constraint_name_to_index_map[ROW_NAME_SV] = ROW_ID;
     }
 
     /*************************************************************************/
@@ -252,25 +325,21 @@ struct MPS {
             }
         }
 
+        this->ensure_constraint_name_to_index_map();
+
         const auto &COLUMN_NAME_SV = a_ITEMS[0];
         int         column_id      = -1;
 
         if (this->last_column_name == COLUMN_NAME_SV) {
             column_id = this->last_column_id;
         } else {
-            auto it = this->variable_name_to_index_map.find(COLUMN_NAME_SV);
-            if (it != this->variable_name_to_index_map.end()) {
-                column_id = it->second;
-            } else {
-                column_id = static_cast<int>(this->variables.size());
-                this->variables.emplace_back();
-                auto &variable = this->variables.back();
-                variable.type  = *a_variable_type_ptr;
-                variable.name  = std::string(COLUMN_NAME_SV);
-                this->variable_names.emplace_back(variable.name);
-                this->variable_name_to_index_map[COLUMN_NAME_SV] = column_id;
-            }
-            this->last_column_name = COLUMN_NAME_SV;
+            column_id = static_cast<int>(this->variables.size());
+            this->variables.emplace_back();
+            auto &variable = this->variables.back();
+            variable.type  = *a_variable_type_ptr;
+            variable.name  = std::string(COLUMN_NAME_SV);
+            this->variable_names.emplace_back(variable.name);
+            this->last_column_name = variable.name;
             this->last_column_id   = column_id;
         }
 
@@ -292,10 +361,11 @@ struct MPS {
                 this->objective.sensitivities.emplace_back(column_id,
                                                            SENSITIVITY);
             } else {
-                auto it =
-                    this->constraint_name_to_index_map.find(EXPRESSION_NAME_SV);
-                if (it != this->constraint_name_to_index_map.end()) {
-                    this->constraints[it->second].sensitivities.emplace_back(
+                const int CONSTRAINT_ID =
+                    this->constraint_name_to_index_map.at(EXPRESSION_NAME_SV,
+                                                          -1);
+                if (CONSTRAINT_ID >= 0) {
+                    this->constraints[CONSTRAINT_ID].sensitivities.emplace_back(
                         column_id, SENSITIVITY);
                 } else {
                     throw std::runtime_error(utility::format_error_location(
@@ -318,6 +388,8 @@ struct MPS {
                 "The MPS file has something wrong in RHS section."));
         }
 
+        this->ensure_constraint_name_to_index_map();
+
         const int WIDTH = static_cast<int>((ITEMS_SIZE - 1) / 2);
         for (int i = 0; i < WIDTH; i++) {
             const int K = 2 * i;
@@ -325,9 +397,11 @@ struct MPS {
             const auto &ROW_NAME_SV = a_ITEMS[K + 1];
             const auto &RHS_SV      = a_ITEMS[K + 2];
 
-            auto it = this->constraint_name_to_index_map.find(ROW_NAME_SV);
-            if (it != this->constraint_name_to_index_map.end()) {
-                this->constraints[it->second].rhs = this->parse_value(RHS_SV);
+            const int CONSTRAINT_ID =
+                this->constraint_name_to_index_map.at(ROW_NAME_SV, -1);
+            if (CONSTRAINT_ID >= 0) {
+                this->constraints[CONSTRAINT_ID].rhs =
+                    this->parse_value(RHS_SV);
             }
         }
     }
@@ -340,6 +414,11 @@ struct MPS {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
                 "The MPS file has something wrong in RANGES section."));
+        }
+
+        if (this->indexed_constraints_size == 0 &&
+            !this->constraints.empty()) {
+            this->setup_constraint_name_to_index_map();
         }
 
         std::string name;
@@ -357,14 +436,16 @@ struct MPS {
             const auto &RANGE_SV = a_ITEMS[K + 2];
             range                = this->parse_value(RANGE_SV);
 
-            auto it = this->constraint_name_to_index_map.find(ROW_NAME_SV);
-            if (it == this->constraint_name_to_index_map.end()) {
+            const int CONSTRAINT_ID =
+                this->constraint_name_to_index_map.at(ROW_NAME_SV, -1);
+            if (CONSTRAINT_ID < 0) {
                 continue;
             }
 
-            const int CONSTRAINT_ID = it->second;
-            const int NEW_CONSTRAINT_ID =
-                static_cast<int>(this->constraints.size());
+            if (this->constraints.size() == this->constraints.capacity()) {
+                this->constraints.reserve(this->constraints.size() * 2 + 16);
+                this->setup_constraint_name_to_index_map();
+            }
             this->constraints.emplace_back();
             auto &constraint     = this->constraints[CONSTRAINT_ID];
             auto &constraint_new = this->constraints.back();
@@ -404,8 +485,6 @@ struct MPS {
             }
 
             this->constraint_names.emplace_back(name_new);
-            this->constraint_name_to_index_map[this->constraint_names.back()] =
-                NEW_CONSTRAINT_ID;
         }
     }
 
@@ -422,18 +501,26 @@ struct MPS {
         const auto &COLUMN_NAME_SV = a_ITEMS[2];
         const auto &BOUND_TYPE_SV  = a_ITEMS.front();
 
-        int  column_id = -1;
-        auto it        = this->variable_name_to_index_map.find(COLUMN_NAME_SV);
-        if (it != this->variable_name_to_index_map.end()) {
-            column_id = it->second;
+        if (this->indexed_variables_size == 0 && !this->variables.empty()) {
+            this->setup_variable_name_to_index_map();
+        }
+
+        int column_id = -1;
+        if (this->last_column_name == COLUMN_NAME_SV) {
+            column_id = this->last_column_id;
         } else {
-            column_id = static_cast<int>(this->variables.size());
-            this->variables.emplace_back();
-            auto &variable = this->variables.back();
-            variable.type  = MPSVariableType::Continuous;
-            variable.name  = std::string(COLUMN_NAME_SV);
-            this->variable_names.emplace_back(variable.name);
-            this->variable_name_to_index_map[COLUMN_NAME_SV] = column_id;
+            column_id = this->variable_name_to_index_map.at(COLUMN_NAME_SV, -1);
+            if (column_id < 0) {
+                column_id = static_cast<int>(this->variables.size());
+                this->variables.emplace_back();
+                auto &variable = this->variables.back();
+                variable.type  = MPSVariableType::Continuous;
+                variable.name  = std::string(COLUMN_NAME_SV);
+                this->variable_names.emplace_back(variable.name);
+                this->setup_variable_name_to_index_map();
+            }
+            this->last_column_name = this->variables[column_id].name;
+            this->last_column_id   = column_id;
         }
 
         const auto BOUND_TYPE = bound_type_map(BOUND_TYPE_SV);
@@ -564,8 +651,6 @@ struct MPS {
         this->variables.reserve(RESERVE_SIZE);
         this->variable_names.reserve(RESERVE_SIZE);
         this->constraint_names.reserve(RESERVE_SIZE);
-        this->variable_name_to_index_map.reserve(RESERVE_SIZE);
-        this->constraint_name_to_index_map.reserve(RESERVE_SIZE);
 
         this->last_column_name = "";
         this->last_column_id   = -1;
@@ -715,6 +800,9 @@ struct MPS {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__, "The MPS file is not valid."));
         }
+
+        this->ensure_variable_name_to_index_map();
+        this->ensure_constraint_name_to_index_map();
 
         // default bounds for integer variables
         for (auto &&variable : this->variables) {

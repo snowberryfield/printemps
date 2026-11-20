@@ -15,20 +15,22 @@ class BitArray {
 
    private:
     std::vector<std::uint64_t> m_words;
+    std::vector<int>           m_active_word_indices;
     int                        m_size;
+    bool                       m_is_sparse_mode;
 
    public:
     /*************************************************************************/
-    BitArray(void) : m_size(0) {
+    BitArray(void) : m_size(0), m_is_sparse_mode(false) {
     }
 
     /*************************************************************************/
-    explicit BitArray(const int a_SIZE) {
+    explicit BitArray(const int a_SIZE) : m_is_sparse_mode(false) {
         this->resize(a_SIZE);
     }
 
     /*************************************************************************/
-    BitArray(const std::vector<short> &a_FLAGS) {
+    BitArray(const std::vector<short> &a_FLAGS) : m_is_sparse_mode(false) {
         *this = a_FLAGS;
     }
 
@@ -37,12 +39,25 @@ class BitArray {
         m_size                    = a_SIZE;
         const int NUMBER_OF_WORDS = (a_SIZE + BIT_MASK) >> WORD_SHIFT;
         m_words.assign(NUMBER_OF_WORDS, 0ULL);
+        m_active_word_indices.clear();
+        m_is_sparse_mode = false;
+    }
+
+    /*************************************************************************/
+    inline void expand_to(const int a_SIZE) {
+        m_size                    = a_SIZE;
+        const int NUMBER_OF_WORDS = (a_SIZE + BIT_MASK) >> WORD_SHIFT;
+        if (static_cast<int>(m_words.size()) < NUMBER_OF_WORDS) {
+            m_words.resize(NUMBER_OF_WORDS, 0ULL);
+        }
     }
 
     /*************************************************************************/
     inline void clear(void) noexcept {
         m_size = 0;
         m_words.clear();
+        m_active_word_indices.clear();
+        m_is_sparse_mode = false;
     }
 
     /*************************************************************************/
@@ -63,6 +78,47 @@ class BitArray {
     /*************************************************************************/
     inline const std::vector<std::uint64_t> &words(void) const noexcept {
         return m_words;
+    }
+
+    /*************************************************************************/
+    inline bool is_sparse_mode(void) const noexcept {
+        return m_is_sparse_mode;
+    }
+
+    /*************************************************************************/
+    inline void set_is_sparse_mode(const bool a_IS_SPARSE_MODE) noexcept {
+        m_is_sparse_mode = a_IS_SPARSE_MODE;
+    }
+
+    /*************************************************************************/
+    inline std::vector<int> &active_word_indices(void) noexcept {
+        return m_active_word_indices;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<int> &active_word_indices(void) const noexcept {
+        return m_active_word_indices;
+    }
+
+    /*************************************************************************/
+    inline void reset(void) noexcept {
+        std::fill(m_words.begin(), m_words.end(), 0ULL);
+        m_active_word_indices.clear();
+        m_is_sparse_mode = false;
+    }
+
+    /*************************************************************************/
+    inline void reset_sparse_words(void) noexcept {
+        if (!m_is_sparse_mode) {
+            std::fill(m_words.begin(), m_words.end(), 0ULL);
+            m_active_word_indices.clear();
+            m_is_sparse_mode = true;
+        } else {
+            for (const int WORD_INDEX : m_active_word_indices) {
+                m_words[WORD_INDEX] = 0ULL;
+            }
+            m_active_word_indices.clear();
+        }
     }
 
     /*************************************************************************/
@@ -107,6 +163,9 @@ class BitArray {
     inline void set(const int a_INDEX, const bool a_VALUE) noexcept {
         const int WORD_INDEX = a_INDEX >> WORD_SHIFT;
         const int BIT_OFFSET = a_INDEX & BIT_MASK;
+        if (m_is_sparse_mode && a_VALUE && m_words[WORD_INDEX] == 0ULL) {
+            m_active_word_indices.push_back(WORD_INDEX);
+        }
         this->set_bit_to_word(&m_words[WORD_INDEX], BIT_OFFSET, a_VALUE);
     }
 

@@ -232,8 +232,7 @@ TEST_F(TestMPS, parse_rows) {
         std::vector<std::string_view> items = {"N", "obj"};
         mps.parse_rows(items);
         EXPECT_EQ("obj", mps.objective.name);
-        EXPECT_TRUE(mps.constraint_name_to_index_map.find("obj") ==
-                    mps.constraint_name_to_index_map.end());
+        EXPECT_EQ(-1, mps.constraint_name_to_index_map.at("obj", -1));
     }
 
     {
@@ -241,8 +240,7 @@ TEST_F(TestMPS, parse_rows) {
         std::vector<std::string_view> items = {"N", "obj", "extra"};
         mps.parse_rows(items);
         EXPECT_EQ("obj", mps.objective.name);
-        EXPECT_TRUE(mps.constraint_name_to_index_map.find("obj") ==
-                    mps.constraint_name_to_index_map.end());
+        EXPECT_EQ(-1, mps.constraint_name_to_index_map.at("obj", -1));
     }
 
     {
