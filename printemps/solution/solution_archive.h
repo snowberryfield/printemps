@@ -110,7 +110,14 @@ class SolutionArchive {
         for (auto&& sol : solutions) {
             bool is_duplicate = false;
             for (const auto& existing : unique_solutions) {
-                if (existing.variables == sol.variables) {
+                if (!existing.dense_variables.empty() &&
+                    existing.dense_variables.size() ==
+                        sol.dense_variables.size()) {
+                    if (existing.dense_variables == sol.dense_variables) {
+                        is_duplicate = true;
+                        break;
+                    }
+                } else if (existing.variables == sol.variables) {
                     is_duplicate = true;
                     break;
                 }

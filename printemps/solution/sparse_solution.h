@@ -18,6 +18,7 @@ struct SparseSolution {
     bool         is_feasible;
 
     std::unordered_map<std::string, T_Variable> variables;
+    std::vector<T_Variable>                     dense_variables;
 
     /*************************************************************************/
     SparseSolution(void) {
@@ -31,11 +32,23 @@ struct SparseSolution {
         this->global_augmented_objective = 0.0;
         this->is_feasible                = false;
         this->variables.clear();
+        this->dense_variables.clear();
     }
 
     /*************************************************************************/
     inline int distance(
         const SparseSolution<T_Variable, T_Expression> &a_SOLUTION) const {
+        if (!this->dense_variables.empty() &&
+            this->dense_variables.size() ==
+                a_SOLUTION.dense_variables.size()) {
+            int       distance            = 0;
+            const int NUMBER_OF_VARIABLES = this->dense_variables.size();
+            for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
+                distance += std::abs(this->dense_variables[i] -
+                                     a_SOLUTION.dense_variables[i]);
+            }
+            return distance;
+        }
         return utility::distance_l1(this->variables, a_SOLUTION.variables);
     }
 };

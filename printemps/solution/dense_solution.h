@@ -63,13 +63,22 @@ struct DenseSolution {
     inline SparseSolution<T_Variable, T_Expression> to_sparse(void) const {
         solution::SparseSolution<T_Variable, T_Expression> sparse_solution;
 
+        int number_of_variables = 0;
+        for (const auto &proxy : this->variable_value_proxies) {
+            number_of_variables += proxy.number_of_elements();
+        }
+        sparse_solution.dense_variables.reserve(number_of_variables);
+
         /// Decision variables
         for (const auto &proxy : this->variable_value_proxies) {
             const auto &NAMES              = proxy.flat_indexed_names();
             const auto &VALUES             = proxy.flat_indexed_values();
-            const int   NUMBER_OF_ELEMENTS = NAMES.size();
+            const int   NUMBER_OF_ELEMENTS = VALUES.size();
+            const bool  HAS_NAMES =
+                static_cast<int>(NAMES.size()) == NUMBER_OF_ELEMENTS;
             for (int i = 0; i < NUMBER_OF_ELEMENTS; i++) {
-                if (VALUES[i] != 0) {
+                sparse_solution.dense_variables.push_back(VALUES[i]);
+                if (HAS_NAMES && VALUES[i] != 0 && !NAMES[i].empty()) {
                     sparse_solution.variables[NAMES[i]] = VALUES[i];
                 }
             }
