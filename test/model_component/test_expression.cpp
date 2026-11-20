@@ -158,21 +158,19 @@ TEST_F(TestExpression,
 }
 
 /*****************************************************************************/
-TEST_F(TestExpression, setup_fixed_sensitivities) {
-    /// This test is covered by test_fixed_size_hash_map().
-}
-
-/*****************************************************************************/
 TEST_F(TestExpression, setup_hash) {
     auto expression =
         model_component::Expression<int, double>::create_instance();
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
-    expression      = variable_0 + variable_1;
+    variable_0.set_global_index(0);
+    variable_1.set_global_index(1);
+    expression = variable_0 + variable_1;
     expression.setup_hash();
 
-    std::uint64_t hash = reinterpret_cast<std::uint64_t>(&variable_0) +
-                         reinterpret_cast<std::uint64_t>(&variable_1);
+    std::uint64_t hash =
+        (static_cast<std::uint64_t>(0 + 1) * 0x9E3779B97F4A7C15ULL) +
+        (static_cast<std::uint64_t>(1 + 1) * 0x9E3779B97F4A7C15ULL);
     EXPECT_EQ(hash, expression.hash());
 }
 
@@ -231,7 +229,6 @@ TEST_F(TestExpression, evaluate_arg_move) {
 
     expression =
         sensitivity_0 * variable_0 + sensitivity_1 * variable_1 + constant;
-    expression.setup_fixed_sensitivities();
 
     auto v_value_0 = random_integer();
     auto v_value_1 = random_integer();
@@ -242,11 +239,13 @@ TEST_F(TestExpression, evaluate_arg_move) {
     expression.update();
 
     neighborhood::Move<int, double> move;
+    move.as_general();
+    move.as_general();
     v_value_0 = random_integer();
     v_value_1 = random_integer();
 
-    move.alterations.emplace_back(&variable_0, v_value_0);
-    move.alterations.emplace_back(&variable_1, v_value_1);
+    move.general.alterations.emplace_back(&variable_0, v_value_0);
+    move.general.alterations.emplace_back(&variable_1, v_value_1);
 
     auto expected_result =
         sensitivity_0 * v_value_0 + sensitivity_1 * v_value_1 + constant;
@@ -300,7 +299,6 @@ TEST_F(TestExpression, update_arg_move) {
 
     expression =
         sensitivity_0 * variable_0 + sensitivity_1 * variable_1 + constant;
-    expression.setup_fixed_sensitivities();
 
     auto v_value_0 = random_integer();
     auto v_value_1 = random_integer();
@@ -310,11 +308,13 @@ TEST_F(TestExpression, update_arg_move) {
 
     expression.update();
     neighborhood::Move<int, double> move;
+    move.as_general();
+    move.as_general();
     v_value_0 = random_integer();
     v_value_1 = random_integer();
 
-    move.alterations.emplace_back(&variable_0, v_value_0);
-    move.alterations.emplace_back(&variable_1, v_value_1);
+    move.general.alterations.emplace_back(&variable_0, v_value_0);
+    move.general.alterations.emplace_back(&variable_1, v_value_1);
 
     expression.update(move);
     auto expected_result =

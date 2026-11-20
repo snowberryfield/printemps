@@ -98,7 +98,6 @@ TEST_F(TestObjective, evaluate_expression_arg_void) {
 
     auto objective =
         model_component::Objective<int, double>::create_instance(expression);
-    objective.expression().setup_fixed_sensitivities();
 
     auto value = random_integer();
     variable   = value;
@@ -122,7 +121,6 @@ TEST_F(TestObjective, evaluate_expression_arg_move) {
 
     auto objective =
         model_component::Objective<int, double>::create_instance(expression);
-    objective.expression().setup_fixed_sensitivities();
 
     {
         auto value = random_integer();
@@ -137,7 +135,9 @@ TEST_F(TestObjective, evaluate_expression_arg_move) {
     {
         auto                            value = random_integer();
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&variable, value);
+    move.as_general();
+    move.as_general();
+        move.general.alterations.emplace_back(&variable, value);
 
         auto expected_value = sensitivity * value + constant;
         EXPECT_EQ(expected_value, objective.evaluate(move));

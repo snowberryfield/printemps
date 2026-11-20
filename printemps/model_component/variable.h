@@ -6,6 +6,11 @@
 #define PRINTEMPS_MODEL_COMPONENT_VARIABLE_H__
 
 #include <cassert>
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+#include <algorithm>
 #include "pure_slack_variable.h"
 
 namespace printemps::neighborhood {
@@ -25,6 +30,10 @@ class Constraint;
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
+struct ConstraintCompact;
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
 struct Selection;
 
 /*****************************************************************************/
@@ -33,10 +42,38 @@ struct VariableConstant {
 };
 
 /*****************************************************************************/
+struct VariableFlag {
+    static constexpr std::uint32_t HAS_BOUNDS                         = 1u << 0;
+    static constexpr std::uint32_t IS_FIXED                           = 1u << 1;
+    static constexpr std::uint32_t IS_OBJECTIVE_IMPROVABLE            = 1u << 2;
+    static constexpr std::uint32_t IS_FEASIBILITY_IMPROVABLE          = 1u << 3;
+    static constexpr std::uint32_t HAS_LOWER_BOUND_MARGIN             = 1u << 4;
+    static constexpr std::uint32_t HAS_UPPER_BOUND_MARGIN             = 1u << 5;
+    static constexpr std::uint32_t IS_ALL_ONE_CONSTRAINT_COEFFICIENTS = 1u << 6;
+};
+
+/*****************************************************************************/
 template <class T_Variable, class T_Expression>
 struct VariableExtension {
+    /// Multi-array shape metadata (COLD)
+    int              proxy_index;
+    int              flat_index;
+    std::vector<int> multi_dimensional_index;
+    std::string      name;
+
+    /// Index and status tracking metadata (COLD)
+    int objective_improvable_variable_position;
+    int global_last_update_iteration;
+
+    /// Constraint buffers (read-only during search)
+    std::vector<ConstraintCompact<T_Variable, T_Expression> *>
+        constraint_compact_ptrs;
+    std::vector<
+        std::pair<ConstraintCompact<T_Variable, T_Expression> *, T_Expression>>
+        constraint_sensitivities_compact;
+
+    /// Modeling, preprocessing, and slack data (COLD)
     VariableType                         type;
-    double                               lagrangian_coefficient;
     Selection<T_Variable, T_Expression> *selection_ptr;
 
     std::vector<std::pair<Constraint<T_Variable, T_Expression> *, T_Expression>>
@@ -44,11 +81,7 @@ struct VariableExtension {
     std::vector<Constraint<T_Variable, T_Expression> *> related_constraint_ptrs;
     Expression<T_Variable, T_Expression> *dependent_expression_ptr;
 
-    T_Expression objective_sensitivity;
-
     std::uint64_t hash;
-    int           related_selection_constraint_ptr_index_min;
-    int           related_selection_constraint_ptr_index_max;
 
     PureSlackType pure_slack_type;
     T_Variable    pure_slack_safe_value;
@@ -56,7 +89,7 @@ struct VariableExtension {
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
-class Variable : public multi_array::AbstractMultiArrayElement {
+class alignas(64) Variable {
     /**
      * [Access controls for special member functions]
      *  -- Default constructor : default, private
@@ -67,26 +100,25 @@ class Variable : public multi_array::AbstractMultiArrayElement {
      */
 
    private:
-    int        m_global_index;
-    T_Variable m_value;
-    T_Variable m_lower_bound;
-    T_Variable m_upper_bound;
-    int        m_local_last_update_iteration;
-    int        m_global_last_update_iteration;
-    long       m_update_count;
+    // =========================================================================
+    //  HOT BLOCK: Neighborhood evaluation and tabu checks (Offset 0-39: 40B)
+    // =========================================================================
+    T_Variable    m_value;
+    int           m_local_last_update_iteration;
+    int           m_number_of_constraints;
+    std::uint32_t m_flags;
+    void         *m_constraint_data_ptr;
+    T_Expression  m_objective_sensitivity;
+    double        m_lagrangian_coefficient;
 
-    std::vector<
-        std::pair<ConstraintCompact<T_Variable, T_Expression> *, T_Expression>>
-        m_constraint_sensitivities_compact;
-
+    // =========================================================================
+    //  WARM / COLD POINTER: State tracking (Offset 40-63: 24B)
+    // =========================================================================
+    int                                                          m_global_index;
+    int                                                          m_padding;
+    T_Variable                                                   m_lower_bound;
+    T_Variable                                                   m_upper_bound;
     std::unique_ptr<VariableExtension<T_Variable, T_Expression>> m_extension;
-
-    bool m_has_bounds;
-    bool m_is_fixed;
-    bool m_is_objective_improvable;
-    bool m_is_feasibility_improvable;
-    bool m_has_lower_bound_margin;
-    bool m_has_upper_bound_margin;
 
     /*************************************************************************/
     /// Default constructor
@@ -125,48 +157,85 @@ class Variable : public multi_array::AbstractMultiArrayElement {
 
     /*************************************************************************/
     void initialize(void) {
-        multi_array::AbstractMultiArrayElement::initialize();
-        m_global_index = -1;
-        m_is_fixed     = false;
-        m_value    = 0;
-
-        /**
-         * The default lower and upper bounds of a variable are set by
-         * sufficiently large negative and positive integer, respectively. The
-         * default bounds have margin to avoid overflows in calculating moves.
-         */
-        m_lower_bound = constant::INT_HALF_MIN;
-        m_upper_bound = constant::INT_HALF_MAX;
-        m_has_bounds  = false;
-
-        m_is_objective_improvable   = false;
-        m_is_feasibility_improvable = false;
-
-        m_has_lower_bound_margin = true;
-        m_has_upper_bound_margin = true;
-
+        m_value = 0;
         m_local_last_update_iteration =
             VariableConstant::INITIAL_LOCAL_LAST_UPDATE_ITERATION;
-        m_global_last_update_iteration = 0;
-        m_update_count                 = 0;
+        m_number_of_constraints  = 0;
+        m_flags                  = 0;
+        m_constraint_data_ptr    = nullptr;
+        m_objective_sensitivity  = 0.0;
+        m_lagrangian_coefficient = 0.0;
+
+        m_global_index = -1;
+        m_padding      = 0;
+        m_lower_bound  = constant::INT_HALF_MIN;
+        m_upper_bound  = constant::INT_HALF_MAX;
+
+        m_flags |= VariableFlag::HAS_LOWER_BOUND_MARGIN;
+        m_flags |= VariableFlag::HAS_UPPER_BOUND_MARGIN;
 
         m_extension =
             std::make_unique<VariableExtension<T_Variable, T_Expression>>();
 
-        m_extension->type                   = VariableType::Integer;
-        m_extension->lagrangian_coefficient = 0.0;
-        m_extension->selection_ptr          = nullptr;
+        m_extension->proxy_index                            = 0;
+        m_extension->flat_index                             = 0;
+        m_extension->multi_dimensional_index                = {0};
+        m_extension->name                                   = "";
+        m_extension->objective_improvable_variable_position = -1;
+        m_extension->global_last_update_iteration           = 0;
+        m_extension->constraint_compact_ptrs.clear();
+        m_extension->constraint_sensitivities_compact.clear();
+
+        m_extension->type          = VariableType::Integer;
+        m_extension->selection_ptr = nullptr;
         m_extension->related_constraint_ptrs.clear();
         m_extension->dependent_expression_ptr = nullptr;
         m_extension->constraint_sensitivities.clear();
-        m_extension->objective_sensitivity                      = 0.0;
-        m_extension->hash                                       = 0;
-        m_extension->related_selection_constraint_ptr_index_min = -1;
-        m_extension->related_selection_constraint_ptr_index_max = -1;
+        m_extension->hash                  = 0;
         m_extension->pure_slack_type       = PureSlackType::None;
         m_extension->pure_slack_safe_value = 0;
+    }
 
-        m_constraint_sensitivities_compact.clear();
+    /*************************************************************************/
+    inline void set_proxy_index(const int a_PROXY_INDEX) noexcept {
+        m_extension->proxy_index = a_PROXY_INDEX;
+    }
+
+    /*************************************************************************/
+    inline int proxy_index(void) const noexcept {
+        return m_extension->proxy_index;
+    }
+
+    /*************************************************************************/
+    inline void set_flat_index(const int a_FLAT_INDEX) noexcept {
+        m_extension->flat_index = a_FLAT_INDEX;
+    }
+
+    /*************************************************************************/
+    inline int flat_index(void) const noexcept {
+        return m_extension->flat_index;
+    }
+
+    /*************************************************************************/
+    inline void set_multi_dimensional_index(
+        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) {
+        m_extension->multi_dimensional_index = a_MULTI_DIMENSIONAL_INDEX;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<int> &multi_dimensional_index(
+        void) const noexcept {
+        return m_extension->multi_dimensional_index;
+    }
+
+    /*************************************************************************/
+    inline void set_name(const std::string &a_NAME) {
+        m_extension->name = a_NAME;
+    }
+
+    /*************************************************************************/
+    inline const std::string &name(void) const noexcept {
+        return m_extension->name;
     }
 
     /*************************************************************************/
@@ -177,7 +246,7 @@ class Variable : public multi_array::AbstractMultiArrayElement {
 
     /*************************************************************************/
     inline void set_value_if_mutable(const T_Variable a_VALUE) {
-        if (!m_is_fixed) {
+        if (!this->is_fixed()) {
             m_value = a_VALUE;
             this->update_margin();
         }
@@ -204,13 +273,24 @@ class Variable : public multi_array::AbstractMultiArrayElement {
     }
 
     /*************************************************************************/
+    inline int objective_improvable_variable_position(void) const noexcept {
+        return m_extension->objective_improvable_variable_position;
+    }
+
+    /*************************************************************************/
+    inline void set_objective_improvable_variable_position(
+        const int a_POSITION) noexcept {
+        m_extension->objective_improvable_variable_position = a_POSITION;
+    }
+
+    /*************************************************************************/
     inline T_Variable value(void) const noexcept {
         return m_value;
     }
 
     /*************************************************************************/
     inline void set_value(T_Variable a_VALUE) {
-        if (m_value != a_VALUE && m_is_fixed) {
+        if (m_value != a_VALUE && this->is_fixed()) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
                 "A fixed variable was attempted to be changed."));
@@ -228,11 +308,24 @@ class Variable : public multi_array::AbstractMultiArrayElement {
     inline T_Expression evaluate(
         const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
         const noexcept {
-        if (a_MOVE.alterations.size() == 0) {
+        if (a_MOVE.is_binary_move) {
+            if (this == a_MOVE.univariable.variable_ptr) {
+                return 1 - this->value();
+            }
+            return this->value();
+        }
+        if (a_MOVE.is_univariable_move) {
+            if (this == a_MOVE.univariable.variable_ptr) {
+                return a_MOVE.univariable.target_value;
+            }
             return this->value();
         }
 
-        for (const auto &alteration : a_MOVE.alterations) {
+        if (a_MOVE.general.alterations.size() == 0) {
+            return this->value();
+        }
+
+        for (const auto &alteration : a_MOVE.general.alterations) {
             if (this == alteration.first) {
                 return alteration.second;
             }
@@ -253,9 +346,9 @@ class Variable : public multi_array::AbstractMultiArrayElement {
         }
         m_lower_bound = a_LOWER_BOUND;
         m_upper_bound = a_UPPER_BOUND;
-        m_has_bounds  = true;
-        m_value       = std::min(m_value, m_upper_bound);
-        m_value       = std::max(m_value, m_lower_bound);
+        m_flags |= VariableFlag::HAS_BOUNDS;
+        m_value = std::min(m_value, m_upper_bound);
+        m_value = std::max(m_value, m_lower_bound);
 
         this->setup_type_binary_or_integer();
         this->update_margin();
@@ -263,9 +356,9 @@ class Variable : public multi_array::AbstractMultiArrayElement {
 
     /*************************************************************************/
     inline void reset_bound(void) {
-        m_lower_bound              = constant::INT_HALF_MIN;
-        m_upper_bound              = constant::INT_HALF_MAX;
-        m_has_bounds               = false;
+        m_lower_bound = constant::INT_HALF_MIN;
+        m_upper_bound = constant::INT_HALF_MAX;
+        m_flags &= ~VariableFlag::HAS_BOUNDS;
         m_extension->type          = VariableType::Integer;
         m_extension->selection_ptr = nullptr;
         this->update_margin();
@@ -282,8 +375,8 @@ class Variable : public multi_array::AbstractMultiArrayElement {
     }
 
     /*************************************************************************/
-    inline bool has_bounds(void) const {
-        return m_has_bounds;
+    inline bool has_bounds(void) const noexcept {
+        return (m_flags & VariableFlag::HAS_BOUNDS) != 0;
     }
 
     /*************************************************************************/
@@ -316,138 +409,159 @@ class Variable : public multi_array::AbstractMultiArrayElement {
     /*************************************************************************/
     inline void set_global_last_update_iteration(
         const int a_GLOBAL_LAST_UPDATE_ITERATION) noexcept {
-        m_global_last_update_iteration = a_GLOBAL_LAST_UPDATE_ITERATION;
+        m_extension->global_last_update_iteration =
+            a_GLOBAL_LAST_UPDATE_ITERATION;
     }
 
     /*************************************************************************/
     inline void reset_global_last_update_iteration(void) noexcept {
-        m_global_last_update_iteration = 0;
+        m_extension->global_last_update_iteration = 0;
     }
 
     /*************************************************************************/
     inline int global_last_update_iteration(void) const noexcept {
-        return m_global_last_update_iteration;
+        return m_extension->global_last_update_iteration;
     }
 
     /*************************************************************************/
-    inline void increment_update_count(void) noexcept {
-        m_update_count++;
+    inline void fix(void) noexcept {
+        m_flags |= VariableFlag::IS_FIXED;
     }
 
     /*************************************************************************/
-    inline void reset_update_count(void) noexcept {
-        m_update_count = 0;
+    inline void unfix(void) noexcept {
+        m_flags &= ~VariableFlag::IS_FIXED;
     }
 
     /*************************************************************************/
-    inline long update_count(void) const noexcept {
-        return m_update_count;
-    }
-
-    /*************************************************************************/
-    inline void fix(void) {
-        m_is_fixed = true;
-    }
-
-    /*************************************************************************/
-    inline void unfix(void) {
-        m_is_fixed = false;
-    }
-
-    /*************************************************************************/
-    inline bool is_fixed(void) const {
-        return m_is_fixed;
+    inline bool is_fixed(void) const noexcept {
+        return (m_flags & VariableFlag::IS_FIXED) != 0;
     }
 
     /*************************************************************************/
     inline void fix_by(const T_Variable a_VALUE) {
-        m_value    = a_VALUE;
-        m_is_fixed = true;
+        m_value = a_VALUE;
+        this->fix();
         this->update_margin();
     }
 
     /*************************************************************************/
-    inline bool is_fixed_at(const T_Variable a_VALUE) const {
-        return m_is_fixed && m_value == a_VALUE;
+    inline bool is_fixed_at(const T_Variable a_VALUE) const noexcept {
+        return this->is_fixed() && m_value == a_VALUE;
     }
 
     /*************************************************************************/
     inline void set_is_objective_improvable(
         const bool a_IS_OBJECTIVE_IMPROVABLE) noexcept {
-        m_is_objective_improvable = a_IS_OBJECTIVE_IMPROVABLE;
+        if (a_IS_OBJECTIVE_IMPROVABLE) {
+            m_flags |= VariableFlag::IS_OBJECTIVE_IMPROVABLE;
+        } else {
+            m_flags &= ~VariableFlag::IS_OBJECTIVE_IMPROVABLE;
+        }
     }
 
     /*************************************************************************/
     inline void set_is_objective_improvable_or(
         const bool a_IS_OBJECTIVE_IMPROVABLE) noexcept {
-        m_is_objective_improvable |= a_IS_OBJECTIVE_IMPROVABLE;
+        if (a_IS_OBJECTIVE_IMPROVABLE) {
+            m_flags |= VariableFlag::IS_OBJECTIVE_IMPROVABLE;
+        }
     }
 
     /*************************************************************************/
     inline void set_is_objective_improvable_and(
         const bool a_IS_OBJECTIVE_IMPROVABLE) noexcept {
-        m_is_objective_improvable &= a_IS_OBJECTIVE_IMPROVABLE;
+        if (!a_IS_OBJECTIVE_IMPROVABLE) {
+            m_flags &= ~VariableFlag::IS_OBJECTIVE_IMPROVABLE;
+        }
     }
 
     /*************************************************************************/
     inline bool is_objective_improvable(void) const noexcept {
-        return m_is_objective_improvable;
+        return (m_flags & VariableFlag::IS_OBJECTIVE_IMPROVABLE) != 0;
     }
 
     /*************************************************************************/
     inline void set_is_feasibility_improvable(
         const bool a_IS_FEASIBILITY_IMPROVABLE) noexcept {
-        m_is_feasibility_improvable = a_IS_FEASIBILITY_IMPROVABLE;
+        if (a_IS_FEASIBILITY_IMPROVABLE) {
+            m_flags |= VariableFlag::IS_FEASIBILITY_IMPROVABLE;
+        } else {
+            m_flags &= ~VariableFlag::IS_FEASIBILITY_IMPROVABLE;
+        }
     }
 
     /*************************************************************************/
     inline void set_is_feasibility_improvable_or(
         const bool a_IS_FEASIBILITY_IMPROVABLE) noexcept {
-        m_is_feasibility_improvable |= a_IS_FEASIBILITY_IMPROVABLE;
+        if (a_IS_FEASIBILITY_IMPROVABLE) {
+            m_flags |= VariableFlag::IS_FEASIBILITY_IMPROVABLE;
+        }
     }
 
     /*************************************************************************/
     inline void set_is_feasibility_improvable_and(
         const bool a_IS_FEASIBILITY_IMPROVABLE) noexcept {
-        m_is_feasibility_improvable &= a_IS_FEASIBILITY_IMPROVABLE;
+        if (!a_IS_FEASIBILITY_IMPROVABLE) {
+            m_flags &= ~VariableFlag::IS_FEASIBILITY_IMPROVABLE;
+        }
     }
 
     /*************************************************************************/
-    inline void set_is_feasibility_improvable_if_has_lower_bound_margin(
+    inline bool set_is_feasibility_improvable_if_has_lower_bound_margin(
         void) noexcept {
-        m_is_feasibility_improvable |= m_has_lower_bound_margin;
+        if (!this->is_feasibility_improvable() &&
+            this->has_lower_bound_margin()) {
+            this->set_is_feasibility_improvable(true);
+            return true;
+        }
+        return false;
     }
 
     /*************************************************************************/
-    inline void set_is_feasibility_improvable_if_has_upper_bound_margin(
+    inline bool set_is_feasibility_improvable_if_has_upper_bound_margin(
         void) noexcept {
-        m_is_feasibility_improvable |= m_has_upper_bound_margin;
+        if (!this->is_feasibility_improvable() &&
+            this->has_upper_bound_margin()) {
+            this->set_is_feasibility_improvable(true);
+            return true;
+        }
+        return false;
     }
 
     /*************************************************************************/
     inline bool is_feasibility_improvable(void) const noexcept {
-        return m_is_feasibility_improvable;
+        return (m_flags & VariableFlag::IS_FEASIBILITY_IMPROVABLE) != 0;
     }
 
     /*************************************************************************/
     inline bool is_improvable(void) const noexcept {
-        return m_is_feasibility_improvable || m_is_objective_improvable;
+        return this->is_feasibility_improvable() ||
+               this->is_objective_improvable();
     }
 
     /*************************************************************************/
-    inline void update_margin(void) {
-        m_has_lower_bound_margin = m_value > m_lower_bound;
-        m_has_upper_bound_margin = m_value < m_upper_bound;
+    inline void update_margin(void) noexcept {
+        if (m_value > m_lower_bound) {
+            m_flags |= VariableFlag::HAS_LOWER_BOUND_MARGIN;
+        } else {
+            m_flags &= ~VariableFlag::HAS_LOWER_BOUND_MARGIN;
+        }
+        if (m_value < m_upper_bound) {
+            m_flags |= VariableFlag::HAS_UPPER_BOUND_MARGIN;
+        } else {
+            m_flags &= ~VariableFlag::HAS_UPPER_BOUND_MARGIN;
+        }
     }
 
     /*************************************************************************/
     inline bool has_lower_bound_margin(void) const noexcept {
-        return m_has_lower_bound_margin;
+        return (m_flags & VariableFlag::HAS_LOWER_BOUND_MARGIN) != 0;
     }
 
     /*************************************************************************/
     inline bool has_upper_bound_margin(void) const noexcept {
-        return m_has_upper_bound_margin;
+        return (m_flags & VariableFlag::HAS_UPPER_BOUND_MARGIN) != 0;
     }
 
     /*************************************************************************/
@@ -483,13 +597,13 @@ class Variable : public multi_array::AbstractMultiArrayElement {
 
     /*************************************************************************/
     inline void set_lagrangian_coefficient(
-        const double a_LAGRANGIAN_COEFFICIENT) {
-        m_extension->lagrangian_coefficient = a_LAGRANGIAN_COEFFICIENT;
+        const double a_LAGRANGIAN_COEFFICIENT) noexcept {
+        m_lagrangian_coefficient = a_LAGRANGIAN_COEFFICIENT;
     }
 
     /*************************************************************************/
     inline double lagrangian_coefficient(void) const noexcept {
-        return m_extension->lagrangian_coefficient;
+        return m_lagrangian_coefficient;
     }
 
     /*************************************************************************/
@@ -532,12 +646,6 @@ class Variable : public multi_array::AbstractMultiArrayElement {
     }
 
     /*************************************************************************/
-    inline void reset_pure_slack(void) noexcept {
-        m_extension->pure_slack_type       = PureSlackType::None;
-        m_extension->pure_slack_safe_value = 0;
-    }
-
-    /*************************************************************************/
     inline void update(void) {
         m_value = m_extension->dependent_expression_ptr->value();
     }
@@ -555,7 +663,6 @@ class Variable : public multi_array::AbstractMultiArrayElement {
         m_extension->constraint_sensitivities.clear();
     }
 
-
     /*************************************************************************/
     inline const std::vector<
         std::pair<Constraint<T_Variable, T_Expression> *, T_Expression>> &
@@ -564,13 +671,14 @@ class Variable : public multi_array::AbstractMultiArrayElement {
     }
 
     /*************************************************************************/
-    inline void set_objective_sensitivity(const T_Expression a_SENSITIVITY) {
-        m_extension->objective_sensitivity = a_SENSITIVITY;
+    inline void set_objective_sensitivity(
+        const T_Expression a_SENSITIVITY) noexcept {
+        m_objective_sensitivity = a_SENSITIVITY;
     }
 
     /*************************************************************************/
     inline T_Expression objective_sensitivity(void) const noexcept {
-        return m_extension->objective_sensitivity;
+        return m_objective_sensitivity;
     }
 
     /*************************************************************************/
@@ -604,18 +712,83 @@ class Variable : public multi_array::AbstractMultiArrayElement {
 
     /*************************************************************************/
     inline void setup_constraint_sensitivities_compact(void) {
-        m_constraint_sensitivities_compact.clear();
+        m_extension->constraint_sensitivities_compact.clear();
+        m_extension->constraint_compact_ptrs.clear();
+        m_flags |= VariableFlag::IS_ALL_ONE_CONSTRAINT_COEFFICIENTS;
         for (const auto &sensitivity : m_extension->constraint_sensitivities) {
-            m_constraint_sensitivities_compact.push_back(
+            if (sensitivity.second != 1.0) {
+                m_flags &= ~VariableFlag::IS_ALL_ONE_CONSTRAINT_COEFFICIENTS;
+            }
+            m_extension->constraint_sensitivities_compact.push_back(
                 {sensitivity.first->compact_ptr(), sensitivity.second});
         }
+        std::sort(
+            m_extension->constraint_sensitivities_compact.begin(),
+            m_extension->constraint_sensitivities_compact.end(),
+            [](const auto &a_FIRST, const auto &a_SECOND) {
+                const int FIRST_INDEX =
+                    a_FIRST.first != nullptr ? a_FIRST.first->global_index : -1;
+                const int SECOND_INDEX = a_SECOND.first != nullptr
+                                             ? a_SECOND.first->global_index
+                                             : -1;
+                return FIRST_INDEX < SECOND_INDEX;
+            });
+        m_number_of_constraints = static_cast<int>(
+            m_extension->constraint_sensitivities_compact.size());
+
+        if (this->is_all_one_constraint_coefficients()) {
+            m_extension->constraint_compact_ptrs.reserve(
+                m_number_of_constraints);
+            for (const auto &pair :
+                 m_extension->constraint_sensitivities_compact) {
+                m_extension->constraint_compact_ptrs.push_back(pair.first);
+            }
+            m_constraint_data_ptr = m_extension->constraint_compact_ptrs.data();
+        } else {
+            m_constraint_data_ptr =
+                m_extension->constraint_sensitivities_compact.data();
+        }
+    }
+
+    /*************************************************************************/
+    inline bool is_all_one_constraint_coefficients(void) const noexcept {
+        return (m_flags & VariableFlag::IS_ALL_ONE_CONSTRAINT_COEFFICIENTS) !=
+               0;
+    }
+
+    /*************************************************************************/
+    inline const ConstraintCompact<T_Variable, T_Expression>
+        *const *constraint_compact_ptrs_data(void) const noexcept {
+        return static_cast<
+            const ConstraintCompact<T_Variable, T_Expression> *const *>(
+            m_constraint_data_ptr);
+    }
+
+    /*************************************************************************/
+    inline const std::pair<ConstraintCompact<T_Variable, T_Expression> *,
+                           T_Expression> *
+    constraint_sensitivities_compact_data(void) const noexcept {
+        return static_cast<const std::pair<
+            ConstraintCompact<T_Variable, T_Expression> *, T_Expression> *>(
+            m_constraint_data_ptr);
+    }
+
+    /*************************************************************************/
+    inline int number_of_constraints(void) const noexcept {
+        return m_number_of_constraints;
     }
 
     /*************************************************************************/
     inline const std::vector<std::pair<
         ConstraintCompact<T_Variable, T_Expression> *, T_Expression>> &
-    constraint_sensitivities_compact(void) const {
-        return m_constraint_sensitivities_compact;
+    constraint_sensitivities_compact(void) const noexcept {
+        return m_extension->constraint_sensitivities_compact;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<ConstraintCompact<T_Variable, T_Expression> *> &
+    constraint_compact_ptrs(void) const noexcept {
+        return m_extension->constraint_compact_ptrs;
     }
 
     /*************************************************************************/
@@ -655,7 +828,11 @@ class Variable : public multi_array::AbstractMultiArrayElement {
          */
         std::uint64_t hash = 0;
         for (const auto &sensitivity : m_extension->constraint_sensitivities) {
-            hash += reinterpret_cast<std::uint64_t>(sensitivity.first);
+            const auto KEY = static_cast<std::uint64_t>(
+                sensitivity.first->has_global_index()
+                    ? (sensitivity.first->global_index() + 1)
+                    : reinterpret_cast<std::uintptr_t>(sensitivity.first));
+            hash += (KEY * 0x9E3779B97F4A7C15ULL);
         }
         m_extension->hash = hash;
     }
@@ -663,52 +840,6 @@ class Variable : public multi_array::AbstractMultiArrayElement {
     /*************************************************************************/
     inline std::uint64_t hash(void) const noexcept {
         return m_extension->hash;
-    }
-
-    /*************************************************************************/
-    inline void setup_related_selection_constraint_ptr_index(void) noexcept {
-        if (m_extension->selection_ptr == nullptr) {
-            return;
-        }
-
-        const auto &RELATED_SELECTION_CONSTRAINT_PTRS =
-            m_extension->selection_ptr->related_constraint_ptrs;
-
-        const int CONSTRAINTS_SIZE = RELATED_SELECTION_CONSTRAINT_PTRS.size();
-        m_extension->related_selection_constraint_ptr_index_min = -1;
-        m_extension->related_selection_constraint_ptr_index_max = -1;
-
-        for (int i = 0; i < CONSTRAINTS_SIZE; i++) {
-            if (RELATED_SELECTION_CONSTRAINT_PTRS[i]->is_enabled() &&
-                std::find(m_extension->related_constraint_ptrs.begin(),
-                          m_extension->related_constraint_ptrs.end(),
-                          RELATED_SELECTION_CONSTRAINT_PTRS[i]) !=
-                    m_extension->related_constraint_ptrs.end()) {
-                m_extension->related_selection_constraint_ptr_index_min = i;
-                break;
-            }
-        }
-
-        for (int i = CONSTRAINTS_SIZE - 1; i >= 0; i--) {
-            if (RELATED_SELECTION_CONSTRAINT_PTRS[i]->is_enabled() &&
-                std::find(m_extension->related_constraint_ptrs.begin(),
-                          m_extension->related_constraint_ptrs.end(),
-                          RELATED_SELECTION_CONSTRAINT_PTRS[i]) !=
-                    m_extension->related_constraint_ptrs.end()) {
-                m_extension->related_selection_constraint_ptr_index_max = i;
-                break;
-            }
-        }
-    }
-
-    /*************************************************************************/
-    inline int related_selection_constraint_ptr_index_min(void) const noexcept {
-        return m_extension->related_selection_constraint_ptr_index_min;
-    }
-
-    /*************************************************************************/
-    inline int related_selection_constraint_ptr_index_max(void) const noexcept {
-        return m_extension->related_selection_constraint_ptr_index_max;
     }
 
     /*************************************************************************/
@@ -754,7 +885,7 @@ class Variable : public multi_array::AbstractMultiArrayElement {
     /*************************************************************************/
     inline Variable<T_Variable, T_Expression> &operator=(
         const T_Variable a_VALUE) {
-        if (m_value != a_VALUE && m_is_fixed) {
+        if (m_value != a_VALUE && this->is_fixed()) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
                 "A fixed variable was attempted to be changed."));
@@ -766,6 +897,9 @@ class Variable : public multi_array::AbstractMultiArrayElement {
 };
 
 using IPVariable = Variable<int, double>;
+
+static_assert(sizeof(IPVariable) == 64,
+              "Variable must fit within exactly one 64-byte cache line.");
 }  // namespace printemps::model_component
 #endif
 /*****************************************************************************/

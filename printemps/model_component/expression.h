@@ -6,6 +6,8 @@
 #ifndef PRINTEMPS_MODEL_COMPONENT_EXPRESSION_H__
 #define PRINTEMPS_MODEL_COMPONENT_EXPRESSION_H__
 
+#include "../utility/fixed_size_hash_map.h"
+
 namespace printemps::neighborhood {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
@@ -31,15 +33,23 @@ struct ExpressionConstant {
 };
 
 /*****************************************************************************/
+struct ExpressionExtension {
+    int              proxy_index             = 0;
+    int              flat_index              = 0;
+    std::vector<int> multi_dimensional_index = {0};
+    std::string      name                    = "";
+};
+
+/*****************************************************************************/
 template <class T_Variable, class T_Expression>
-class Expression : public multi_array::AbstractMultiArrayElement {
+class Expression {
     /**
      * [Access controls for special member functions]
      *  -- Default constructor : default, private
      *  -- Copy constructor    : delete, (private)
-     *  -- Copy assignment     : default  public
+     *  -- Copy assignment     : user-defined, public
      *  -- Move constructor    : default, public
-     *  -- Move assignment     : default, public
+     *  -- Move assignment     : user-defined, public
      *
      * NOTE: The Move constructor is enabled and active, so that declaring an
      * Expression object by Expression<int,int> e1 = e2.copy(); is permissible.
@@ -79,6 +89,15 @@ class Expression : public multi_array::AbstractMultiArrayElement {
 
     std::uint64_t m_hash;
 
+    std::unique_ptr<ExpressionExtension> m_extension;
+
+    /*************************************************************************/
+    inline void ensure_extension(void) {
+        if (!m_extension) {
+            m_extension = std::make_unique<ExpressionExtension>();
+        }
+    }
+
     /*************************************************************************/
     /// Default constructor
     Expression(void) {
@@ -101,13 +120,31 @@ class Expression : public multi_array::AbstractMultiArrayElement {
    public:
     /*************************************************************************/
     /// Copy assignment
-    /**
-     * NOTE: The members proxy_index and flat_index will be discarded in the
-     * copy assignment and related methods. It's not a problem because the
-     * program does not use flat_index at the moment.
-     */
     Expression<T_Variable, T_Expression> &operator=(
-        const Expression<T_Variable, T_Expression> &) = default;
+        const Expression<T_Variable, T_Expression> &a_EXPRESSION) {
+        if (this == &a_EXPRESSION) {
+            return *this;
+        }
+        m_constant_value = a_EXPRESSION.m_constant_value;
+        m_value          = a_EXPRESSION.m_value;
+        m_is_enabled     = a_EXPRESSION.m_is_enabled;
+        m_sensitivities  = a_EXPRESSION.m_sensitivities;
+        m_mutable_variable_sensitivities =
+            a_EXPRESSION.m_mutable_variable_sensitivities;
+        m_positive_coefficient_mutable_variable_sensitivities =
+            a_EXPRESSION.m_positive_coefficient_mutable_variable_sensitivities;
+        m_negative_coefficient_mutable_variable_sensitivities =
+            a_EXPRESSION.m_negative_coefficient_mutable_variable_sensitivities;
+        m_positive_coefficient_mutable_variable_ptrs =
+            a_EXPRESSION.m_positive_coefficient_mutable_variable_ptrs;
+        m_negative_coefficient_mutable_variable_ptrs =
+            a_EXPRESSION.m_negative_coefficient_mutable_variable_ptrs;
+        m_fixed_sensitivities = a_EXPRESSION.m_fixed_sensitivities;
+        m_hash = a_EXPRESSION.m_hash;
+
+        /// Preserves the target Expression's metadata (e.g. in ExpressionProxy)
+        return *this;
+    }
 
     /*************************************************************************/
     /// Move constructor
@@ -116,7 +153,35 @@ class Expression : public multi_array::AbstractMultiArrayElement {
     /*************************************************************************/
     /// Move assignment
     Expression<T_Variable, T_Expression> &operator=(
-        Expression<T_Variable, T_Expression> &&) = default;
+        Expression<T_Variable, T_Expression> &&a_expression) noexcept {
+        if (this == &a_expression) {
+            return *this;
+        }
+        m_constant_value = a_expression.m_constant_value;
+        m_value          = a_expression.m_value;
+        m_is_enabled     = a_expression.m_is_enabled;
+        m_sensitivities  = std::move(a_expression.m_sensitivities);
+        m_mutable_variable_sensitivities =
+            std::move(a_expression.m_mutable_variable_sensitivities);
+        m_positive_coefficient_mutable_variable_sensitivities =
+            std::move(a_expression
+                          .m_positive_coefficient_mutable_variable_sensitivities);
+        m_negative_coefficient_mutable_variable_sensitivities =
+            std::move(a_expression
+                          .m_negative_coefficient_mutable_variable_sensitivities);
+        m_positive_coefficient_mutable_variable_ptrs =
+            std::move(a_expression.m_positive_coefficient_mutable_variable_ptrs);
+        m_negative_coefficient_mutable_variable_ptrs =
+            std::move(a_expression.m_negative_coefficient_mutable_variable_ptrs);
+        m_fixed_sensitivities =
+            std::move(a_expression.m_fixed_sensitivities);
+        m_hash = a_expression.m_hash;
+
+        if (!m_extension && a_expression.m_extension) {
+            m_extension = std::move(a_expression.m_extension);
+        }
+        return *this;
+    }
 
     /*************************************************************************/
     inline static Expression<T_Variable, T_Expression> create_instance(void) {
@@ -144,7 +209,6 @@ class Expression : public multi_array::AbstractMultiArrayElement {
 
     /*************************************************************************/
     void initialize(void) {
-        multi_array::AbstractMultiArrayElement::initialize();
         m_constant_value = 0;
         m_value          = 0;
         m_is_enabled     = true;
@@ -157,6 +221,55 @@ class Expression : public multi_array::AbstractMultiArrayElement {
         m_fixed_sensitivities.initialize();
 
         m_hash = 0;
+    }
+
+    /*************************************************************************/
+    inline void set_proxy_index(const int a_PROXY_INDEX) noexcept {
+        this->ensure_extension();
+        m_extension->proxy_index = a_PROXY_INDEX;
+    }
+
+    /*************************************************************************/
+    inline int proxy_index(void) const noexcept {
+        return m_extension ? m_extension->proxy_index : 0;
+    }
+
+    /*************************************************************************/
+    inline void set_flat_index(const int a_FLAT_INDEX) noexcept {
+        this->ensure_extension();
+        m_extension->flat_index = a_FLAT_INDEX;
+    }
+
+    /*************************************************************************/
+    inline int flat_index(void) const noexcept {
+        return m_extension ? m_extension->flat_index : 0;
+    }
+
+    /*************************************************************************/
+    inline void set_multi_dimensional_index(
+        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) {
+        this->ensure_extension();
+        m_extension->multi_dimensional_index = a_MULTI_DIMENSIONAL_INDEX;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<int> &multi_dimensional_index(
+        void) const noexcept {
+        static const std::vector<int> DEFAULT_INDEX = {0};
+        return m_extension ? m_extension->multi_dimensional_index
+                           : DEFAULT_INDEX;
+    }
+
+    /*************************************************************************/
+    inline void set_name(const std::string &a_NAME) {
+        this->ensure_extension();
+        m_extension->name = a_NAME;
+    }
+
+    /*************************************************************************/
+    inline const std::string &name(void) const noexcept {
+        static const std::string DEFAULT_NAME = "";
+        return m_extension ? m_extension->name : DEFAULT_NAME;
     }
 
     /*************************************************************************/
@@ -225,18 +338,6 @@ class Expression : public multi_array::AbstractMultiArrayElement {
     }
 
     /*************************************************************************/
-    inline void setup_fixed_sensitivities(void) {
-        /**
-         * std::unordered_map is slow in hashing because it uses modulo
-         * operations. For efficient evaluations of solutions, a hash map
-         * without modulo operations is set up by converting from the
-         * std::unordered map.
-         */
-        m_fixed_sensitivities.setup(m_sensitivities,
-                                    sizeof(Variable<T_Variable, T_Expression>));
-    }
-
-    /*************************************************************************/
     inline void setup_hash(void) {
         /**
          * NOTE: This method is called in
@@ -247,7 +348,11 @@ class Expression : public multi_array::AbstractMultiArrayElement {
             if (sensitivity.first->is_fixed()) {
                 continue;
             }
-            hash += reinterpret_cast<std::uint64_t>(sensitivity.first);
+            const auto KEY = static_cast<std::uint64_t>(
+                sensitivity.first->has_global_index()
+                    ? (sensitivity.first->global_index() + 1)
+                    : reinterpret_cast<std::uintptr_t>(sensitivity.first));
+            hash += (KEY * 0x9E3779B97F4A7C15ULL);
         }
         m_hash = hash;
     }
@@ -268,13 +373,65 @@ class Expression : public multi_array::AbstractMultiArrayElement {
     }
 
     /*************************************************************************/
+    inline void setup_fixed_sensitivities(void) {
+        m_fixed_sensitivities.setup(m_sensitivities,
+                                    sizeof(Variable<T_Variable, T_Expression>));
+    }
+
+    /*************************************************************************/
     inline T_Expression evaluate(
         const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
         const noexcept {
         T_Expression new_value = m_value;
-        for (const auto &alteration : a_MOVE.alterations) {
-            new_value += m_fixed_sensitivities.at(alteration.first) *
-                         (alteration.second - alteration.first->value());
+        if (a_MOVE.is_binary_move) {
+            auto *var_ptr = a_MOVE.univariable.variable_ptr;
+            if (var_ptr == nullptr) {
+                return new_value;
+            }
+            const auto DIFF = 1 - 2 * var_ptr->value();
+            if (m_fixed_sensitivities.bucket_size() > 1) {
+                new_value += m_fixed_sensitivities.at(var_ptr) * DIFF;
+            } else {
+                const auto IT = m_sensitivities.find(var_ptr);
+                if (IT != m_sensitivities.end()) {
+                    new_value += IT->second * DIFF;
+                }
+            }
+            return new_value;
+        }
+
+        if (a_MOVE.is_univariable_move) {
+            auto *var_ptr = a_MOVE.univariable.variable_ptr;
+            if (var_ptr == nullptr) {
+                return new_value;
+            }
+            const auto DIFF = a_MOVE.univariable.target_value - var_ptr->value();
+            if (m_fixed_sensitivities.bucket_size() > 1) {
+                new_value += m_fixed_sensitivities.at(var_ptr) * DIFF;
+            } else {
+                const auto IT = m_sensitivities.find(var_ptr);
+                if (IT != m_sensitivities.end()) {
+                    new_value += IT->second * DIFF;
+                }
+            }
+            return new_value;
+        }
+
+        if (m_fixed_sensitivities.bucket_size() > 1) {
+            for (const auto &alteration : a_MOVE.general.alterations) {
+                new_value +=
+                    m_fixed_sensitivities.at(alteration.first) *
+                    (alteration.second - alteration.first->value());
+            }
+        } else {
+            for (const auto &alteration : a_MOVE.general.alterations) {
+                const auto IT = m_sensitivities.find(alteration.first);
+                if (IT != m_sensitivities.end()) {
+                    new_value +=
+                        IT->second *
+                        (alteration.second - alteration.first->value());
+                }
+            }
         }
         return new_value;
     }
@@ -288,6 +445,11 @@ class Expression : public multi_array::AbstractMultiArrayElement {
     inline void update(
         const neighborhood::Move<T_Variable, T_Expression> &a_MOVE) {
         m_value = this->evaluate(a_MOVE);
+    }
+
+    /*************************************************************************/
+    inline void set_value(const T_Expression a_VALUE) noexcept {
+        m_value = a_VALUE;
     }
 
     /*************************************************************************/

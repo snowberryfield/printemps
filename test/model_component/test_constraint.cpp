@@ -290,7 +290,6 @@ TEST_F(TestConstraint, initialize) {
     EXPECT_EQ(HUGE_VALF, constraint.global_penalty_coefficient());
 
     EXPECT_EQ(nullptr, constraint.key_variable_ptr());
-    EXPECT_EQ(0, constraint.violation_count());
 
     EXPECT_FALSE(constraint.is_user_defined_selection());
 
@@ -442,7 +441,6 @@ TEST_F(TestConstraint, update_arg_void) {
         model_component::Constraint<int, double>::create_instance();
     constraint.setup(expression - target,
                      model_component::ConstraintSense::Less);
-    constraint.expression().setup_fixed_sensitivities();
 
     auto value = random_integer();
     variable   = value;
@@ -472,7 +470,6 @@ TEST_F(TestConstraint, update_arg_move) {
         model_component::Constraint<int, double>::create_instance();
     constraint.setup(expression - target,
                      model_component::ConstraintSense::Less);
-    constraint.expression().setup_fixed_sensitivities();
     /// initial
     {
         auto value = random_integer();
@@ -492,7 +489,9 @@ TEST_F(TestConstraint, update_arg_move) {
         auto value = random_integer();
 
         neighborhood::Move<int, double> move;
-        move.alterations.emplace_back(&variable, value);
+        move.as_general();
+        move.as_general();
+        move.general.alterations.emplace_back(&variable, value);
 
         auto expected_value = sensitivity * value + constant - target;
         EXPECT_EQ(expected_value, constraint.evaluate_constraint(move));
@@ -769,75 +768,6 @@ TEST_F(TestConstraint, limit_local_penalty_coefficient) {
 /*****************************************************************************/
 TEST_F(TestConstraint, key_variable_ptr) {
     /// This test is covered in test_constraint_type_classifier.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, update_violation_count) {
-    model::Model<int, double> model;
-
-    auto& x = model.create_variable("x", 0, 1);
-    auto& f = model.create_constraint("f", x == 0);
-    x       = 0;
-    model.updater().update();
-    f(0).update_violation_count();
-
-    EXPECT_EQ(0, f(0).violation_count_less());
-    EXPECT_EQ(0, f(0).violation_count_greater());
-    EXPECT_EQ(0, f(0).violation_count());
-
-    x = 1;
-    model.updater().update();
-    f(0).update_violation_count();
-    EXPECT_EQ(1, f(0).violation_count_less());
-    EXPECT_EQ(0, f(0).violation_count_greater());
-    EXPECT_EQ(1, f(0).violation_count());
-
-    x = -1;
-    model.updater().update();
-    f(0).update_violation_count();
-    EXPECT_EQ(1, f(0).violation_count_less());
-    EXPECT_EQ(1, f(0).violation_count_greater());
-    EXPECT_EQ(2, f(0).violation_count());
-
-    x = 1;
-    model.updater().update();
-    f(0).update_violation_count();
-    EXPECT_EQ(2, f(0).violation_count_less());
-    EXPECT_EQ(1, f(0).violation_count_greater());
-    EXPECT_EQ(3, f(0).violation_count());
-
-    EXPECT_EQ(2, f(0).violation_count(1));
-    EXPECT_EQ(1, f(0).violation_count(-1));
-
-    f(0).reset_violation_count();
-    EXPECT_EQ(0, f(0).violation_count_less());
-    EXPECT_EQ(0, f(0).violation_count_greater());
-    EXPECT_EQ(0, f(0).violation_count());
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, reset_violation_count) {
-    /// This test is covered by update_violation_count().
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, violation_count_less) {
-    /// This test is covered by update_violation_count().
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, violation_count_greater) {
-    /// This test is covered by update_violation_count().
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, violation_count) {
-    /// This test is covered by update_violation_count().
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, violation_count_arg_constraint_value) {
-    /// This test is covered by update_violation_count().
 }
 
 /*****************************************************************************/

@@ -21,6 +21,7 @@ struct ConstraintCompact {
     T_Expression constraint_value;
     double       local_penalty_coefficient_less;
     double       local_penalty_coefficient_greater;
+    int          global_index;
     std::uint8_t flags;
     /// Bit flags
     /// 0x01 : is_enabled
@@ -38,9 +39,13 @@ struct ConstraintCompact {
         this->constraint_value                  = static_cast<T_Expression>(0);
         this->local_penalty_coefficient_less    = 0;
         this->local_penalty_coefficient_greater = 0;
+        this->global_index                      = -1;
         this->flags                             = 0;
     }
 };
+
+static_assert(sizeof(ConstraintCompact<int, double>) == 32,
+              "ConstraintCompact must be exactly 32 bytes");
 }  // namespace printemps::model_component
 #endif
 /*****************************************************************************/

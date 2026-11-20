@@ -90,9 +90,13 @@ TEST_F(TestVariableProxy, scalar_evaluate_arg_move) {
     variable_proxy_1 = value_1_before;
 
     neighborhood::Move<int, double> move_0;
+    move_0.as_general();
+    move_0.as_general();
     neighborhood::Move<int, double> move_1;
-    move_0.alterations.emplace_back(&variable_proxy_0[0], value_0_after);
-    move_1.alterations.emplace_back(&variable_proxy_1[0], value_1_after);
+    move_1.as_general();
+    move_1.as_general();
+    move_0.general.alterations.emplace_back(&variable_proxy_0[0], value_0_after);
+    move_1.general.alterations.emplace_back(&variable_proxy_1[0], value_1_after);
 
     EXPECT_EQ(value_0_after, variable_proxy_0.evaluate(move_0));
     EXPECT_EQ(value_0_before, variable_proxy_0.evaluate(move_1));

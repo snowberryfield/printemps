@@ -6,8 +6,7 @@
 #ifndef PRINTEMPS_MULTI_ARRAY_MULTI_ARRAY_H__
 #define PRINTEMPS_MULTI_ARRAY_MULTI_ARRAY_H__
 
-#include "abstract_multi_array.h"
-#include "abstract_multi_array_element.h"
+#include "multi_array_shape.h"
 #include "value_proxy.h"
 
 #endif

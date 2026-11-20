@@ -6,12 +6,14 @@
 #ifndef PRINTEMPS_MODEL_COMPONENT_CONSTRAINT_PROXY_H__
 #define PRINTEMPS_MODEL_COMPONENT_CONSTRAINT_PROXY_H__
 
+#include "../multi_array/multi_array_shape.h"
+#include "../multi_array/value_proxy.h"
 #include "constraint.h"
 
 namespace printemps ::model_component {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
-class ConstraintProxy : public multi_array::AbstractMultiArray {
+class ConstraintProxy : public multi_array::MultiArrayShape {
     /**
      * [Access controls for special member functions]
      *  -- Default constructor : default, private
@@ -41,19 +43,19 @@ class ConstraintProxy : public multi_array::AbstractMultiArray {
         const ConstraintProxy<T_Variable, T_Expression> &) = delete;
 
     /*************************************************************************/
-    ConstraintProxy(const int a_ID) : multi_array::AbstractMultiArray(a_ID) {
+    ConstraintProxy(const int a_ID) : multi_array::MultiArrayShape(a_ID) {
         this->setup_constraints();
     }
 
     /*************************************************************************/
     ConstraintProxy(const int a_ID, const int a_NUMBER_OF_ELEMENTS)
-        : multi_array::AbstractMultiArray(a_ID, a_NUMBER_OF_ELEMENTS) {
+        : multi_array::MultiArrayShape(a_ID, a_NUMBER_OF_ELEMENTS) {
         this->setup_constraints();
     }
 
     /*************************************************************************/
     ConstraintProxy(int a_ID, const std::vector<int> &a_SHAPE)
-        : multi_array::AbstractMultiArray(a_ID, a_SHAPE) {
+        : multi_array::MultiArrayShape(a_ID, a_SHAPE) {
         this->setup_constraints();
     }
 
@@ -75,7 +77,7 @@ class ConstraintProxy : public multi_array::AbstractMultiArray {
 
         std::vector<int> multi_dimensional_index(this->number_of_dimensions());
         for (auto &&constraint : m_constraints) {
-            constraint.set_proxy_index(m_index);
+            constraint.set_proxy_index(this->index());
             constraint.set_flat_index(flat_index);
             this->update_multi_dimensional_index(&multi_dimensional_index,
                                                  flat_index);
@@ -195,7 +197,8 @@ class ConstraintProxy : public multi_array::AbstractMultiArray {
     /*************************************************************************/
     inline multi_array::ValueProxy<T_Expression> export_values_and_names(
         void) const {
-        multi_array::ValueProxy<T_Expression> proxy(m_index, m_shape);
+        multi_array::ValueProxy<T_Expression> proxy(this->index(),
+                                                    this->shape());
 
         const int NUMBER_OF_ELEMENTS = this->number_of_elements();
         for (int i = 0; i < NUMBER_OF_ELEMENTS; i++) {
@@ -209,7 +212,8 @@ class ConstraintProxy : public multi_array::AbstractMultiArray {
     /*************************************************************************/
     inline multi_array::ValueProxy<T_Expression> export_violations_and_names(
         void) const {
-        multi_array::ValueProxy<T_Expression> proxy(m_index, m_shape);
+        multi_array::ValueProxy<T_Expression> proxy(this->index(),
+                                                    this->shape());
 
         const int NUMBER_OF_ELEMENTS = this->number_of_elements();
         for (int i = 0; i < NUMBER_OF_ELEMENTS; i++) {
@@ -267,9 +271,8 @@ class ConstraintProxy : public multi_array::AbstractMultiArray {
                 "The number of dimensions does not match."));
         }
 
-        auto flat_index = std::inner_product(a_MULTI_DIMENSIONAL_INDEX.begin(),
-                                             a_MULTI_DIMENSIONAL_INDEX.end(),
-                                             m_strides.begin(), 0);
+        auto flat_index =
+            this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
 
         return m_constraints[flat_index];
     }
@@ -283,9 +286,8 @@ class ConstraintProxy : public multi_array::AbstractMultiArray {
                 "The number of dimensions does not match."));
         }
 
-        auto flat_index = std::inner_product(a_MULTI_DIMENSIONAL_INDEX.begin(),
-                                             a_MULTI_DIMENSIONAL_INDEX.end(),
-                                             m_strides.begin(), 0);
+        auto flat_index =
+            this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
 
         return m_constraints[flat_index];
     }
@@ -312,7 +314,7 @@ class ConstraintProxy : public multi_array::AbstractMultiArray {
                 "The number of elements is not one."));
         }
         m_constraints[0] = a_CONSTRAINT;
-        m_constraints[0].set_proxy_index(m_index);
+        m_constraints[0].set_proxy_index(this->index());
         m_constraints[0].set_flat_index(0);
         m_constraints[0].set_multi_dimensional_index({0});
         return *this;

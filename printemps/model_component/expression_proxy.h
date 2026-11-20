@@ -11,7 +11,7 @@
 namespace printemps::model_component {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
-class ExpressionProxy : public multi_array::AbstractMultiArray {
+class ExpressionProxy : public multi_array::MultiArrayShape {
     /**
      * [Access controls for special member functions]
      *  -- Default constructor : default, private
@@ -26,7 +26,7 @@ class ExpressionProxy : public multi_array::AbstractMultiArray {
 
     /*************************************************************************/
     /// Default constructor
-    ExpressionProxy(void) {
+    ExpressionProxy(void) : multi_array::MultiArrayShape() {
         /* nothing to do*/
     }
 
@@ -36,19 +36,19 @@ class ExpressionProxy : public multi_array::AbstractMultiArray {
         default;
 
     /*************************************************************************/
-    ExpressionProxy(const int a_ID) : multi_array::AbstractMultiArray(a_ID) {
+    ExpressionProxy(const int a_ID) : multi_array::MultiArrayShape(a_ID) {
         this->setup_expressions();
     }
 
     /*************************************************************************/
     ExpressionProxy(const int a_ID, const int a_NUMBER_OF_ELEMENTS)
-        : multi_array::AbstractMultiArray(a_ID, a_NUMBER_OF_ELEMENTS) {
+        : multi_array::MultiArrayShape(a_ID, a_NUMBER_OF_ELEMENTS) {
         this->setup_expressions();
     }
 
     /*************************************************************************/
     ExpressionProxy(int a_ID, const std::vector<int> &a_SHAPE)
-        : multi_array::AbstractMultiArray(a_ID, a_SHAPE) {
+        : multi_array::MultiArrayShape(a_ID, a_SHAPE) {
         this->setup_expressions();
     }
 
@@ -70,7 +70,7 @@ class ExpressionProxy : public multi_array::AbstractMultiArray {
 
         std::vector<int> multi_dimensional_index(this->number_of_dimensions());
         for (auto &&expression : m_expressions) {
-            expression.set_proxy_index(m_index);
+            expression.set_proxy_index(this->index());
             expression.set_flat_index(flat_index);
             this->update_multi_dimensional_index(&multi_dimensional_index,
                                                  flat_index);
@@ -245,7 +245,8 @@ class ExpressionProxy : public multi_array::AbstractMultiArray {
     /*************************************************************************/
     inline multi_array::ValueProxy<T_Expression> export_values_and_names(
         void) const {
-        multi_array::ValueProxy<T_Expression> proxy(m_index, m_shape);
+        multi_array::ValueProxy<T_Expression> proxy(this->index(),
+                                                    this->shape());
 
         const int NUMBER_OF_ELEMENTS = this->number_of_elements();
         for (int i = 0; i < NUMBER_OF_ELEMENTS; i++) {
@@ -288,7 +289,7 @@ class ExpressionProxy : public multi_array::AbstractMultiArray {
         int number_of_partial_elements = 1;
         for (int j = 0; j < this->number_of_dimensions(); j++) {
             if (a_MULTI_DIMENSIONAL_INDEX[j] == Range::All) {
-                number_of_partial_elements *= m_shape[j];
+                number_of_partial_elements *= this->shape()[j];
             }
         }
 
@@ -364,7 +365,7 @@ class ExpressionProxy : public multi_array::AbstractMultiArray {
         int number_of_partial_elements = 1;
         for (int j = 0; j < this->number_of_dimensions(); j++) {
             if (a_MULTI_DIMENSIONAL_INDEX[j] == Range::All) {
-                number_of_partial_elements *= m_shape[j];
+                number_of_partial_elements *= this->shape()[j];
             }
         }
 
@@ -629,9 +630,8 @@ class ExpressionProxy : public multi_array::AbstractMultiArray {
                 "The number of dimensions does not match."));
         }
 
-        auto flat_index = std::inner_product(a_MULTI_DIMENSIONAL_INDEX.begin(),
-                                             a_MULTI_DIMENSIONAL_INDEX.end(),
-                                             m_strides.begin(), 0);
+        auto flat_index =
+            this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
         return m_expressions[flat_index];
     }
 
@@ -646,9 +646,8 @@ class ExpressionProxy : public multi_array::AbstractMultiArray {
                 "The number of dimensions does not match."));
         }
 
-        auto flat_index = std::inner_product(a_MULTI_DIMENSIONAL_INDEX.begin(),
-                                             a_MULTI_DIMENSIONAL_INDEX.end(),
-                                             m_strides.begin(), 0);
+        auto flat_index =
+            this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
 
         return m_expressions[flat_index];
     }

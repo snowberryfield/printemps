@@ -58,7 +58,6 @@ TEST_F(TestVariable, initialize) {
         model_component::VariableConstant::INITIAL_LOCAL_LAST_UPDATE_ITERATION,
         variable.local_last_update_iteration());
     EXPECT_EQ(0, variable.global_last_update_iteration());
-    EXPECT_EQ(0, variable.update_count());
 
     EXPECT_EQ(model_component::VariableType::Integer, variable.type());
     EXPECT_EQ(0.0, variable.lagrangian_coefficient());
@@ -68,8 +67,6 @@ TEST_F(TestVariable, initialize) {
     EXPECT_TRUE(variable.constraint_sensitivities().empty());
     EXPECT_EQ(0.0, variable.objective_sensitivity());
     EXPECT_EQ(0UL, variable.hash());
-    EXPECT_EQ(-1, variable.related_selection_constraint_ptr_index_min());
-    EXPECT_EQ(-1, variable.related_selection_constraint_ptr_index_max());
 }
 
 /*****************************************************************************/
@@ -145,9 +142,13 @@ TEST_F(TestVariable, evaluate_arg_move) {
     variable_1 = value_1_before;
 
     neighborhood::Move<int, double> move_0;
+    move_0.as_general();
+    move_0.as_general();
     neighborhood::Move<int, double> move_1;
-    move_0.alterations.emplace_back(&variable_0, value_0_after);
-    move_1.alterations.emplace_back(&variable_1, value_1_after);
+    move_1.as_general();
+    move_1.as_general();
+    move_0.general.alterations.emplace_back(&variable_0, value_0_after);
+    move_1.general.alterations.emplace_back(&variable_1, value_1_after);
 
     EXPECT_EQ(value_0_after, variable_0.evaluate(move_0));
     EXPECT_EQ(value_0_before, variable_0.evaluate(move_1));
@@ -254,29 +255,6 @@ TEST_F(TestVariable, reset_global_last_update_iteration) {
 /*****************************************************************************/
 TEST_F(TestVariable, global_last_update_iteration) {
     /// This test is covered by set_global_last_update_iteration().
-}
-
-/*****************************************************************************/
-TEST_F(TestVariable, increment_update_count) {
-    auto variable = model_component::Variable<int, double>::create_instance();
-
-    EXPECT_EQ(0, variable.update_count());
-    variable.increment_update_count();
-    EXPECT_EQ(1, variable.update_count());
-    variable.increment_update_count();
-    EXPECT_EQ(2, variable.update_count());
-    variable.reset_update_count();
-    EXPECT_EQ(0, variable.update_count());
-}
-
-/*****************************************************************************/
-TEST_F(TestVariable, reset_update_count) {
-    /// This test is covered by increment_update_count().
-}
-
-/*****************************************************************************/
-TEST_F(TestVariable, update_count) {
-    /// This test is covered by increment_update_count().
 }
 
 /*****************************************************************************/
@@ -599,6 +577,8 @@ TEST_F(TestVariable, register_constraint_sensitivity) {
     EXPECT_EQ(&constraint_1, variable.related_constraint_ptrs()[1]);
 
     variable.setup_constraint_sensitivities_compact();
+    EXPECT_FALSE(variable.is_all_one_constraint_coefficients());
+    EXPECT_TRUE(variable.constraint_compact_ptrs().empty());
     EXPECT_EQ(2, static_cast<int>(
                      variable.constraint_sensitivities_compact().size()));
     EXPECT_EQ(constraint_0.compact_ptr(),
@@ -634,7 +614,34 @@ TEST_F(TestVariable, related_constraint_ptrs) {
 
 /*****************************************************************************/
 TEST_F(TestVariable, setup_constraint_sensitivities_compact) {
-    /// This test is covered by register_related_constraint_ptr().
+    auto variable = model_component::Variable<int, double>::create_instance();
+    auto constraint_0 =
+        model_component::Constraint<int, double>::create_instance();
+    auto constraint_1 =
+        model_component::Constraint<int, double>::create_instance();
+    constraint_0.set_name("bb");
+    constraint_1.set_name("aa");
+
+    variable.register_constraint_sensitivity(&constraint_0, 1.0);
+    variable.register_constraint_sensitivity(&constraint_1, 1.0);
+    variable.setup_constraint_sensitivities_compact();
+
+    EXPECT_TRUE(variable.is_all_one_constraint_coefficients());
+    EXPECT_EQ(2, static_cast<int>(variable.constraint_compact_ptrs().size()));
+    EXPECT_EQ(constraint_0.compact_ptr(),
+              variable.constraint_compact_ptrs()[0]);
+    EXPECT_EQ(constraint_1.compact_ptr(),
+              variable.constraint_compact_ptrs()[1]);
+}
+
+/*****************************************************************************/
+TEST_F(TestVariable, is_all_one_constraint_coefficients) {
+    /// This test is covered by setup_constraint_sensitivities_compact().
+}
+
+/*****************************************************************************/
+TEST_F(TestVariable, constraint_compact_ptrs) {
+    /// This test is covered by setup_constraint_sensitivities_compact().
 }
 
 /*****************************************************************************/
@@ -697,14 +704,19 @@ TEST_F(TestVariable, setup_hash) {
     model.builder().update_derived_components(true, false, 1);
     {
         x(0).setup_hash();
-        std::uint64_t hash = reinterpret_cast<std::uint64_t>(&g(0)) +
-                             reinterpret_cast<std::uint64_t>(&g(1));
+        std::uint64_t hash =
+            (static_cast<std::uint64_t>(g(0).global_index() + 1) *
+             0x9E3779B97F4A7C15ULL) +
+            (static_cast<std::uint64_t>(g(1).global_index() + 1) *
+             0x9E3779B97F4A7C15ULL);
         EXPECT_EQ(hash, x(0).hash());
     }
 
     {
         x(1).setup_hash();
-        std::uint64_t hash = reinterpret_cast<std::uint64_t>(&g(0));
+        std::uint64_t hash =
+            (static_cast<std::uint64_t>(g(0).global_index() + 1) *
+             0x9E3779B97F4A7C15ULL);
         EXPECT_EQ(hash, x(1).hash());
     }
 }
@@ -712,24 +724,6 @@ TEST_F(TestVariable, setup_hash) {
 /*****************************************************************************/
 TEST_F(TestVariable, hash) {
     /// This test is covered by setup_hash().
-}
-
-/*****************************************************************************/
-TEST_F(TestVariable, setup_related_selection_constraint_ptr_index) {
-    /// This test is covered by
-    /// TestModel.setup_related_selection_constraint_ptr_index().
-}
-
-/*****************************************************************************/
-TEST_F(TestVariable, related_selection_constraint_ptr_index_min) {
-    /// This test is covered by
-    /// TestModel.setup_related_selection_constraint_ptr_index().
-}
-
-/*****************************************************************************/
-TEST_F(TestVariable, related_selection_constraint_ptr_index_max) {
-    /// This test is covered by
-    /// TestModel.setup_related_selection_constraint_ptr_index().
 }
 
 /*****************************************************************************/

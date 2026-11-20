@@ -110,10 +110,6 @@ TEST_F(TestExpressionProxy, scalar_evaluate_arg_move) {
     expression_proxy =
         sensitivity_0 * variable_0 + sensitivity_1 * variable_1 + constant;
 
-    for (auto&& expression : expression_proxy.flat_indexed_expressions()) {
-        expression.setup_fixed_sensitivities();
-    }
-
     auto value_0 = random_integer();
     auto value_1 = random_integer();
 
@@ -123,11 +119,13 @@ TEST_F(TestExpressionProxy, scalar_evaluate_arg_move) {
     expression_proxy.update();
 
     neighborhood::Move<int, double> move;
+    move.as_general();
+    move.as_general();
     value_0 = random_integer();
     value_1 = random_integer();
 
-    move.alterations.emplace_back(&variable_0, value_0);
-    move.alterations.emplace_back(&variable_1, value_1);
+    move.general.alterations.emplace_back(&variable_0, value_0);
+    move.general.alterations.emplace_back(&variable_1, value_1);
 
     auto expected_result =
         sensitivity_0 * value_0 + sensitivity_1 * value_1 + constant;
@@ -178,10 +176,6 @@ TEST_F(TestExpressionProxy, scalar_update_arg_move) {
     expression_proxy =
         sensitivity_0 * variable_0 + sensitivity_1 * variable_1 + constant;
 
-    for (auto&& expression : expression_proxy.flat_indexed_expressions()) {
-        expression.setup_fixed_sensitivities();
-    }
-
     auto value_0 = random_integer();
     auto value_1 = random_integer();
 
@@ -191,11 +185,13 @@ TEST_F(TestExpressionProxy, scalar_update_arg_move) {
     expression_proxy.update();
 
     neighborhood::Move<int, double> move;
+    move.as_general();
+    move.as_general();
     value_0 = random_integer();
     value_1 = random_integer();
 
-    move.alterations.emplace_back(&variable_0, value_0);
-    move.alterations.emplace_back(&variable_1, value_1);
+    move.general.alterations.emplace_back(&variable_0, value_0);
+    move.general.alterations.emplace_back(&variable_1, value_1);
 
     expression_proxy.update(move);
     auto expected_result =

@@ -3,16 +3,18 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_MULTI_ARRAY_ABSTRACT_MULTI_ARRAY_H__
-#define PRINTEMPS_MULTI_ARRAY_ABSTRACT_MULTI_ARRAY_H__
+#ifndef PRINTEMPS_MULTI_ARRAY_MULTI_ARRAY_SHAPE_H__
+#define PRINTEMPS_MULTI_ARRAY_MULTI_ARRAY_SHAPE_H__
+
+#include <vector>
+#include <string>
+#include <numeric>
+#include <algorithm>
+#include "../utility/utility.h"
 
 namespace printemps::multi_array {
 /*****************************************************************************/
-/**
- * This class was designed with reference to the following site.
- * https://stackoverflow.com/questions/47664127/create-a-multidimensional-array-dynamically-in-c/47664858
- */
-class AbstractMultiArray {
+class MultiArrayShape {
    protected:
     int              m_index;
     int              m_number_of_dimensions;
@@ -31,52 +33,54 @@ class AbstractMultiArray {
                          std::multiplies<int>());
     }
 
-    /*************************************************************************/
-    AbstractMultiArray(void) {
-        /// nothing to do
-    }
-
-    /*************************************************************************/
-    AbstractMultiArray(const int a_INDEX) {
-        m_index                = a_INDEX;
-        m_number_of_elements   = 1;
-        m_number_of_dimensions = 1;
-        m_shape                = {1};
-        m_max_digits           = 1;
-
-        this->compute_strides();
-    }
-
-    /*************************************************************************/
-    AbstractMultiArray(const int a_INDEX, const int a_NUMBER_OF_ELEMENTS) {
-        m_index                = a_INDEX;
-        m_number_of_elements   = a_NUMBER_OF_ELEMENTS;
-        m_number_of_dimensions = 1;
-        m_shape                = {a_NUMBER_OF_ELEMENTS};
-        m_max_digits           = std::to_string(a_NUMBER_OF_ELEMENTS).size();
-
-        this->compute_strides();
-    }
-    /*************************************************************************/
-    AbstractMultiArray(const int a_INDEX, const std::vector<int> &a_SHAPE) {
-        m_index                = a_INDEX;
-        m_number_of_elements   = std::accumulate(a_SHAPE.begin(), a_SHAPE.end(),
-                                                 1, std::multiplies<int>());
-        m_number_of_dimensions = (a_SHAPE.size());
-        m_shape                = a_SHAPE;
-        m_max_digits           = std::to_string(utility::max(a_SHAPE)).size();
-
-        this->compute_strides();
-    }
-
    public:
+    /*************************************************************************/
+    MultiArrayShape(void)
+        : m_index(0),
+          m_number_of_dimensions(1),
+          m_number_of_elements(1),
+          m_max_digits(1),
+          m_shape({1}),
+          m_strides({1}) {
+    }
+
+    /*************************************************************************/
+    MultiArrayShape(const int a_INDEX) {
+        this->setup(a_INDEX, {1});
+    }
+
+    /*************************************************************************/
+    MultiArrayShape(const int a_INDEX, const int a_NUMBER_OF_ELEMENTS) {
+        this->setup(a_INDEX, {a_NUMBER_OF_ELEMENTS});
+    }
+
+    /*************************************************************************/
+    MultiArrayShape(const int a_INDEX, const std::vector<int> &a_SHAPE) {
+        this->setup(a_INDEX, a_SHAPE);
+    }
+
+    /*************************************************************************/
+    void setup(const int a_INDEX, const std::vector<int> &a_SHAPE) {
+        m_index = a_INDEX;
+        if (a_SHAPE.empty()) {
+            m_number_of_elements   = 1;
+            m_number_of_dimensions = 1;
+            m_shape                = {1};
+            m_max_digits           = 1;
+        } else {
+            m_number_of_elements = std::accumulate(
+                a_SHAPE.begin(), a_SHAPE.end(), 1, std::multiplies<int>());
+            m_number_of_dimensions = static_cast<int>(a_SHAPE.size());
+            m_shape                = a_SHAPE;
+            m_max_digits =
+                std::to_string(std::max(1, utility::max(a_SHAPE))).size();
+        }
+        this->compute_strides();
+    }
+
     /*************************************************************************/
     inline int flat_index(
         const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) const {
-        /**
-         * NOTE: The flat_index computed in this method is for elements managed
-         * in a proxy object.
-         */
         return std::inner_product(a_MULTI_DIMENSIONAL_INDEX.begin(),
                                   a_MULTI_DIMENSIONAL_INDEX.end(),
                                   m_strides.begin(), 0);
@@ -85,10 +89,6 @@ class AbstractMultiArray {
     /*************************************************************************/
     inline std::vector<int> multi_dimensional_index(
         const int a_FLAT_INDEX) const {
-        /**
-         * NOTE: The flat_index computed in this method is for elements managed
-         * in a proxy object.
-         */
         std::vector<int> result(m_number_of_dimensions);
 
         int remain = a_FLAT_INDEX;
@@ -103,11 +103,6 @@ class AbstractMultiArray {
     inline void update_multi_dimensional_index(
         std::vector<int> *a_multi_dimensional_index,
         const int         a_FLAT_INDEX) const {
-        /**
-         * NOTE: The flat_index computed in this method is for elements managed
-         * in a proxy object. This method is used to reduce the number of
-         * generating std::vector<int>.
-         */
         int remain = a_FLAT_INDEX;
         for (int i = 0; i < m_number_of_dimensions; i++) {
             (*a_multi_dimensional_index)[i] = remain / m_strides[i];
@@ -137,33 +132,32 @@ class AbstractMultiArray {
     }
 
     /*************************************************************************/
-    inline int index(void) const {
+    inline int index(void) const noexcept {
         return m_index;
     }
 
     /*************************************************************************/
-    inline const std::vector<int> &shape(void) const {
+    inline const std::vector<int> &shape(void) const noexcept {
         return m_shape;
     }
 
     /*************************************************************************/
-    inline const std::vector<int> &strides(void) const {
+    inline const std::vector<int> &strides(void) const noexcept {
         return m_strides;
     }
 
     /*************************************************************************/
-    inline int number_of_dimensions(void) const {
+    inline int number_of_dimensions(void) const noexcept {
         return m_number_of_dimensions;
     }
 
     /*************************************************************************/
-    inline int number_of_elements(void) const {
+    inline int number_of_elements(void) const noexcept {
         return m_number_of_elements;
     }
 };
 }  // namespace printemps::multi_array
 #endif
-
 /*****************************************************************************/
 // END
 /*****************************************************************************/

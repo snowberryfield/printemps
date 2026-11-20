@@ -138,6 +138,11 @@ class Objective {
     }
 
     /*************************************************************************/
+    inline void set_value(const T_Expression a_VALUE) noexcept {
+        m_value = a_VALUE;
+    }
+
+    /*************************************************************************/
     inline Expression<T_Variable, T_Expression> &expression(void) {
         return m_expression;
     }

@@ -21,7 +21,20 @@ class Expression;
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
-class Constraint : public multi_array::AbstractMultiArrayElement {
+class Constraint;
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
+struct ConstraintExtension {
+    int              proxy_index             = 0;
+    int              flat_index              = 0;
+    std::vector<int> multi_dimensional_index = {0};
+    std::string      name                    = "";
+};
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
+class Constraint {
     /**
      * [Access controls for special member functions]
      *  -- Default constructor : default, public
@@ -42,7 +55,6 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
     T_Expression    m_margin_value;
     T_Expression    m_positive_part;
     T_Expression    m_negative_part;
-    T_Expression    m_max_abs_coefficient;
 
     double m_local_penalty_coefficient_less;
     double m_local_penalty_coefficient_greater;
@@ -50,10 +62,6 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
 
     Variable<T_Variable, T_Expression> *m_key_variable_ptr;
 
-    long m_violation_count_less;
-    long m_violation_count_greater;
-
-    bool m_is_integer;
     bool m_is_enabled;
     bool m_is_less_or_equal;     /// <= or ==
     bool m_is_greater_or_equal;  /// >= or ==
@@ -67,6 +75,16 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
 
     std::unique_ptr<ExpressionStructure<T_Variable, T_Expression>> m_structure;
     ConstraintCompact<T_Variable, T_Expression> *m_compact_ptr;
+
+    std::unique_ptr<ConstraintExtension<T_Variable, T_Expression>> m_extension;
+
+    /*************************************************************************/
+    inline void ensure_extension(void) {
+        if (!m_extension) {
+            m_extension = std::make_unique<
+                ConstraintExtension<T_Variable, T_Expression>>();
+        }
+    }
 
    public:
     /*************************************************************************/
@@ -86,14 +104,20 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
         this->setup(a_EXPRESSION, a_SENSE);
     }
 
-   public:
+    /*************************************************************************/
+    Constraint(Expression<T_Variable, T_Expression> &&a_expression,
+               const ConstraintSense                  a_SENSE) {
+        this->initialize();
+        this->setup(std::move(a_expression), a_SENSE);
+    }
+
     /*************************************************************************/
     /// Copy assignment
     Constraint<T_Variable, T_Expression> &operator=(
         const Constraint<T_Variable, T_Expression> &a_CONSTRAINT) {
-        this->initialize();
         this->setup(a_CONSTRAINT.m_expression, a_CONSTRAINT.m_sense);
         m_global_index = a_CONSTRAINT.m_global_index;
+        /// Preserves the target Constraint's metadata (e.g. in ConstraintProxy)
         return *this;
     }
 
@@ -104,15 +128,15 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
     /*************************************************************************/
     /// Move assignment
     Constraint<T_Variable, T_Expression> &operator=(
-        Constraint<T_Variable, T_Expression> &&a_constraint) {
-        /**
-         * Re-setup is required on move assignment.
-         */
+        Constraint<T_Variable, T_Expression> &&a_constraint) noexcept {
         if (this == &a_constraint) {
             return *this;
         }
-        this->setup(a_constraint.m_expression, a_constraint.m_sense);
+        this->setup(std::move(a_constraint.m_expression), a_constraint.m_sense);
         m_global_index = a_constraint.m_global_index;
+        if (!m_extension && a_constraint.m_extension) {
+            m_extension = std::move(a_constraint.m_extension);
+        }
         return *this;
     }
 
@@ -139,8 +163,20 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
     }
 
     /*************************************************************************/
+    inline static Constraint<T_Variable, T_Expression> create_instance(
+        Expression<T_Variable, T_Expression> &&a_expression,
+        const ConstraintSense                  a_SENSE) {
+        /**
+         * When instantiation, instead of constructor, create_instance() should
+         * be called.
+         */
+        Constraint<T_Variable, T_Expression> constraint(std::move(a_expression),
+                                                        a_SENSE);
+        return constraint;
+    }
+
+    /*************************************************************************/
     void initialize(void) {
-        multi_array::AbstractMultiArrayElement::initialize();
         m_global_index = -1;
         m_expression.initialize();
         m_sense            = ConstraintSense::Less;
@@ -155,9 +191,6 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
         m_global_penalty_coefficient        = HUGE_VALF;
 
         m_key_variable_ptr = nullptr;
-
-        m_violation_count_less    = 0;
-        m_violation_count_greater = 0;
 
         m_is_enabled                     = true;
         m_is_less_or_equal               = false;
@@ -189,6 +222,72 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
 
         this->update_structure();
         this->update_constraint_type();
+    }
+
+    /*************************************************************************/
+    inline void setup(Expression<T_Variable, T_Expression> &&a_expression,
+                      const ConstraintSense                  a_SENSE) {
+        m_expression       = std::move(a_expression);
+        m_sense            = a_SENSE;
+        m_constraint_value = static_cast<T_Expression>(0);
+        m_violation_value  = static_cast<T_Expression>(0);
+        m_margin_value     = static_cast<T_Expression>(0);
+        m_positive_part    = static_cast<T_Expression>(0);
+        m_negative_part    = static_cast<T_Expression>(0);
+        m_is_enabled       = true;
+        m_compact_ptr      = nullptr;
+
+        this->update_structure();
+        this->update_constraint_type();
+    }
+
+    /*************************************************************************/
+    inline void set_proxy_index(const int a_PROXY_INDEX) noexcept {
+        this->ensure_extension();
+        m_extension->proxy_index = a_PROXY_INDEX;
+    }
+
+    /*************************************************************************/
+    inline int proxy_index(void) const noexcept {
+        return m_extension ? m_extension->proxy_index : 0;
+    }
+
+    /*************************************************************************/
+    inline void set_flat_index(const int a_FLAT_INDEX) noexcept {
+        this->ensure_extension();
+        m_extension->flat_index = a_FLAT_INDEX;
+    }
+
+    /*************************************************************************/
+    inline int flat_index(void) const noexcept {
+        return m_extension ? m_extension->flat_index : 0;
+    }
+
+    /*************************************************************************/
+    inline void set_multi_dimensional_index(
+        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) {
+        this->ensure_extension();
+        m_extension->multi_dimensional_index = a_MULTI_DIMENSIONAL_INDEX;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<int> &multi_dimensional_index(
+        void) const noexcept {
+        static const std::vector<int> DEFAULT_INDEX = {0};
+        return m_extension ? m_extension->multi_dimensional_index
+                           : DEFAULT_INDEX;
+    }
+
+    /*************************************************************************/
+    inline void set_name(const std::string &a_NAME) {
+        this->ensure_extension();
+        m_extension->name = a_NAME;
+    }
+
+    /*************************************************************************/
+    inline const std::string &name(void) const noexcept {
+        static const std::string DEFAULT_NAME = "";
+        return m_extension ? m_extension->name : DEFAULT_NAME;
     }
 
     /*************************************************************************/
@@ -265,8 +364,21 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
         /**
          * m_expression must be updated at first.
          */
-        m_expression.update();
-        m_constraint_value = m_expression.evaluate({});
+        if (!m_structure->variable_ptrs.empty() ||
+            m_structure->number_of_mutable_variables == 0) {
+            T_Expression value      = m_structure->constant_value;
+            const auto  &VARIABLES  = m_structure->variable_ptrs;
+            const auto  &COEFFS     = m_structure->coefficients;
+            const int    TERMS_SIZE = VARIABLES.size();
+            for (int i = 0; i < TERMS_SIZE; i++) {
+                value += VARIABLES[i]->value() * COEFFS[i];
+            }
+            m_expression.set_value(value);
+            m_constraint_value = value;
+        } else {
+            m_expression.update();
+            m_constraint_value = m_expression.value();
+        }
 
         m_positive_part =
             std::max(m_constraint_value, static_cast<T_Expression>(0));
@@ -349,7 +461,58 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
         m_has_margin = m_structure->has_only_binary_or_selection_variable &&
                        (m_margin_value >= m_structure->max_abs_coefficient -
                                               constant::EPSILON_10);
-        m_expression.update(a_MOVE);
+        m_expression.set_value(m_constraint_value);
+
+        if (m_compact_ptr != nullptr) {
+            m_compact_ptr->constraint_value = m_constraint_value;
+            m_compact_ptr->local_penalty_coefficient_less =
+                m_local_penalty_coefficient_less;
+            m_compact_ptr->local_penalty_coefficient_greater =
+                m_local_penalty_coefficient_greater;
+
+            constexpr uint8_t MASK = CONSTRAINT_COMPACT_ENABLED |
+                                     CONSTRAINT_COMPACT_EVALUATION_IGNORABLE;
+
+            m_compact_ptr->flags =
+                (m_compact_ptr->flags & ~MASK) |
+                (m_is_enabled ? CONSTRAINT_COMPACT_ENABLED : 0) |
+                (this->is_evaluation_ignorable()
+                     ? CONSTRAINT_COMPACT_EVALUATION_IGNORABLE
+                     : 0);
+        }
+    }
+
+    /*************************************************************************/
+    inline void update_by_difference(const T_Expression a_DIFFERENCE) noexcept {
+        m_constraint_value += a_DIFFERENCE;
+        m_positive_part =
+            std::max(m_constraint_value, static_cast<T_Expression>(0));
+        m_negative_part =
+            -std::min(m_constraint_value, static_cast<T_Expression>(0));
+        switch (m_sense) {
+            case ConstraintSense::Less: {
+                m_violation_value = m_positive_part;
+                m_margin_value    = m_negative_part;
+                break;
+            }
+            case ConstraintSense::Equal: {
+                m_violation_value = m_positive_part + m_negative_part;
+                m_margin_value    = static_cast<T_Expression>(0);
+                break;
+            }
+            case ConstraintSense::Greater: {
+                m_violation_value = m_negative_part;
+                m_margin_value    = m_positive_part;
+                break;
+            }
+            default: {
+                break;
+            }
+        }
+        m_has_margin = m_structure->has_only_binary_or_selection_variable &&
+                       (m_margin_value >= m_structure->max_abs_coefficient -
+                                              constant::EPSILON_10);
+        m_expression.set_value(m_constraint_value);
 
         if (m_compact_ptr != nullptr) {
             m_compact_ptr->constraint_value = m_constraint_value;
@@ -402,6 +565,9 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
     inline void set_compact_ptr(
         ConstraintCompact<T_Variable, T_Expression> *a_compact_ptr) noexcept {
         m_compact_ptr = a_compact_ptr;
+        if (m_compact_ptr != nullptr) {
+            m_compact_ptr->global_index = m_global_index;
+        }
         this->update_structure();
     }
 
@@ -435,6 +601,9 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
     /*************************************************************************/
     inline void set_global_index(const int a_GLOBAL_INDEX) noexcept {
         m_global_index = a_GLOBAL_INDEX;
+        if (m_compact_ptr != nullptr) {
+            m_compact_ptr->global_index = a_GLOBAL_INDEX;
+        }
     }
 
     /*************************************************************************/
@@ -545,66 +714,6 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
     }
 
     /*************************************************************************/
-    inline void update_violation_count(void) noexcept {
-        if (m_is_less_or_equal && m_positive_part > constant::EPSILON) {
-            m_violation_count_less++;
-        }
-        if (m_is_greater_or_equal && m_negative_part > constant::EPSILON) {
-            m_violation_count_greater++;
-        }
-    }
-
-    /*************************************************************************/
-    inline void reset_violation_count(void) noexcept {
-        m_violation_count_less    = 0;
-        m_violation_count_greater = 0;
-    }
-
-    /*************************************************************************/
-    inline long violation_count_less(void) const noexcept {
-        return m_violation_count_less;
-    }
-
-    /*************************************************************************/
-    inline long violation_count_greater(void) const noexcept {
-        return m_violation_count_greater;
-    }
-
-    /*************************************************************************/
-    inline long violation_count(void) const noexcept {
-        return m_violation_count_less + m_violation_count_greater;
-    }
-
-    /*************************************************************************/
-    inline long violation_count(const T_Expression &a_CONSTRAINT_VALUE) const {
-        /**
-         * NOTE: For an equality constraint, the violation count is determined
-         * by the sign of the constraint value.
-         */
-        switch (m_sense) {
-            case ConstraintSense::Less: {
-                return m_violation_count_less;
-            }
-            case ConstraintSense::Greater: {
-                return m_violation_count_greater;
-            }
-            case ConstraintSense::Equal: {
-                if (a_CONSTRAINT_VALUE > 0) {
-                    return m_violation_count_less;
-                } else
-                    return m_violation_count_greater;
-            }
-
-            default: {
-                throw std::logic_error(utility::format_error_location(
-                    __FILE__, __LINE__, __func__,
-                    "The specified constraint type is invalid."));
-            }
-        }
-        return 0L;
-    }
-
-    /*************************************************************************/
     inline bool is_user_defined_selection(void) const noexcept {
         return m_is_user_defined_selection;
     }
@@ -624,13 +733,6 @@ class Constraint : public multi_array::AbstractMultiArrayElement {
     inline void set_is_defining_dependent_variable(
         const bool a_IS_DEFINING_DEPENDENT_VARIABLE) noexcept {
         m_is_defining_dependent_variable = a_IS_DEFINING_DEPENDENT_VARIABLE;
-    }
-
-    /*************************************************************************/
-    inline bool has_representative_variable(void) noexcept {
-        return (m_type ==
-                model_component::ConstraintType::TrinomialExclusiveNOR) ||
-               (m_type == model_component::ConstraintType::AllOrNothing);
     }
 
     /*************************************************************************/

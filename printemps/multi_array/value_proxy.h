@@ -3,44 +3,45 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-
 #ifndef PRINTEMPS_MULTI_ARRAY_VALUE_PROXY_H__
 #define PRINTEMPS_MULTI_ARRAY_VALUE_PROXY_H__
 
-#include "abstract_multi_array.h"
+#include <vector>
+#include <string>
+#include "multi_array_shape.h"
 
 namespace printemps::multi_array {
 /*****************************************************************************/
 template <class T_Value>
-class ValueProxy : public AbstractMultiArray {
+class ValueProxy : public MultiArrayShape {
    private:
     std::vector<T_Value>     m_values;
     std::vector<std::string> m_names;
 
    public:
     /*************************************************************************/
-    ValueProxy(void) {
+    ValueProxy(void) : MultiArrayShape() {
         /// nothing to do
     }
 
     /*************************************************************************/
-    ValueProxy(const int a_ID) : AbstractMultiArray(a_ID) {
-        m_values.resize(m_number_of_elements);
-        m_names.resize(m_number_of_elements);
+    ValueProxy(const int a_ID) : MultiArrayShape(a_ID) {
+        m_values.resize(this->number_of_elements());
+        m_names.resize(this->number_of_elements());
     }
 
     /*************************************************************************/
     ValueProxy(const int a_ID, const int a_NUMBER_OF_ELEMENTS)
-        : AbstractMultiArray(a_ID, a_NUMBER_OF_ELEMENTS) {
-        m_values.resize(m_number_of_elements);
-        m_names.resize(m_number_of_elements);
+        : MultiArrayShape(a_ID, a_NUMBER_OF_ELEMENTS) {
+        m_values.resize(this->number_of_elements());
+        m_names.resize(this->number_of_elements());
     }
 
     /*************************************************************************/
     ValueProxy(const int a_ID, const std::vector<int> &a_SHAPE)
-        : AbstractMultiArray(a_ID, a_SHAPE) {
-        m_values.resize(m_number_of_elements);
-        m_names.resize(m_number_of_elements);
+        : MultiArrayShape(a_ID, a_SHAPE) {
+        m_values.resize(this->number_of_elements());
+        m_names.resize(this->number_of_elements());
     }
 
     /*************************************************************************/
@@ -112,10 +113,7 @@ class ValueProxy : public AbstractMultiArray {
                 __FILE__, __LINE__, __func__,
                 "The number of dimensions does not match."));
         }
-
-        auto flat_index = std::inner_product(a_MULTI_DIMENSIONAL_INDEX.begin(),
-                                             a_MULTI_DIMENSIONAL_INDEX.end(),
-                                             m_strides.begin(), 0);
+        auto flat_index = this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
         return m_values[flat_index];
     }
 
@@ -129,10 +127,7 @@ class ValueProxy : public AbstractMultiArray {
                 __FILE__, __LINE__, __func__,
                 "The number of dimensions does not match."));
         }
-
-        auto flat_index = std::inner_product(a_MULTI_DIMENSIONAL_INDEX.begin(),
-                                             a_MULTI_DIMENSIONAL_INDEX.end(),
-                                             m_strides.begin(), 0);
+        auto flat_index = this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
         return m_values[flat_index];
     }
 
@@ -178,10 +173,7 @@ class ValueProxy : public AbstractMultiArray {
                 __FILE__, __LINE__, __func__,
                 "The number of dimensions does not match."));
         }
-
-        auto flat_index = std::inner_product(a_MULTI_DIMENSIONAL_INDEX.begin(),
-                                             a_MULTI_DIMENSIONAL_INDEX.end(),
-                                             m_strides.begin(), 0);
+        auto flat_index = this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
         return m_names[flat_index];
     }
 
@@ -195,10 +187,7 @@ class ValueProxy : public AbstractMultiArray {
                 __FILE__, __LINE__, __func__,
                 "The number of dimensions does not match."));
         }
-
-        auto flat_index = std::inner_product(a_MULTI_DIMENSIONAL_INDEX.begin(),
-                                             a_MULTI_DIMENSIONAL_INDEX.end(),
-                                             m_strides.begin(), 0);
+        auto flat_index = this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
         return m_names[flat_index];
     }
 
@@ -279,8 +268,8 @@ inline void print_values(
         int   number_of_elements = proxy.number_of_elements();
         for (int i = 0; i < number_of_elements; i++) {
             utility::print(a_CATEGORY + "." + proxy.flat_indexed_names(i) +
-                           " = " +
-                           std::to_string(proxy.flat_indexed_values(i)));
+                            " = " +
+                            std::to_string(proxy.flat_indexed_values(i)));
         }
     }
 }
@@ -353,7 +342,6 @@ utility::json::JsonObject create_json_array(
 }
 }  // namespace printemps::multi_array
 #endif
-
 /*****************************************************************************/
 // END
 /*****************************************************************************/

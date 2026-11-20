@@ -25,7 +25,7 @@ class Constraint;
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
-class VariableProxy : public multi_array::AbstractMultiArray {
+class VariableProxy : public multi_array::MultiArrayShape {
     /**
      * [Access controls for special member functions]
      *  -- Default constructor : default, private
@@ -52,19 +52,19 @@ class VariableProxy : public multi_array::AbstractMultiArray {
         const VariableProxy<T_Variable, T_Expression> &) = delete;
 
     /*************************************************************************/
-    VariableProxy(const int a_ID) : multi_array::AbstractMultiArray(a_ID) {
+    VariableProxy(const int a_ID) : multi_array::MultiArrayShape(a_ID) {
         this->setup_variables();
     }
 
     /*************************************************************************/
     VariableProxy(const int a_ID, const int a_NUMBER_OF_ELEMENTS)
-        : multi_array::AbstractMultiArray(a_ID, a_NUMBER_OF_ELEMENTS) {
+        : multi_array::MultiArrayShape(a_ID, a_NUMBER_OF_ELEMENTS) {
         this->setup_variables();
     }
 
     /*************************************************************************/
     VariableProxy(const int a_ID, const std::vector<int> &a_SHAPE)
-        : multi_array::AbstractMultiArray(a_ID, a_SHAPE) {
+        : multi_array::MultiArrayShape(a_ID, a_SHAPE) {
         this->setup_variables();
     }
 
@@ -84,7 +84,7 @@ class VariableProxy : public multi_array::AbstractMultiArray {
 
         std::vector<int> multi_dimensional_index(this->number_of_dimensions());
         for (auto &&variable : m_variables) {
-            variable.set_proxy_index(m_index);
+            variable.set_proxy_index(this->index());
             variable.set_flat_index(flat_index);
             this->update_multi_dimensional_index(&multi_dimensional_index,
                                                  flat_index);
@@ -328,7 +328,8 @@ class VariableProxy : public multi_array::AbstractMultiArray {
     /*************************************************************************/
     inline multi_array::ValueProxy<T_Variable> export_values_and_names(
         void) const {
-        multi_array::ValueProxy<T_Variable> proxy(m_index, m_shape);
+        multi_array::ValueProxy<T_Variable> proxy(this->index(),
+                                                  this->shape());
 
         const int NUMBER_OF_ELEMENTS = this->number_of_elements();
         for (int i = 0; i < NUMBER_OF_ELEMENTS; i++) {
@@ -377,7 +378,7 @@ class VariableProxy : public multi_array::AbstractMultiArray {
         int number_of_partial_elements = 1;
         for (int j = 0; j < this->number_of_dimensions(); j++) {
             if (a_MULTI_DIMENSIONAL_INDEX[j] == Range::All) {
-                number_of_partial_elements *= m_shape[j];
+                number_of_partial_elements *= this->shape()[j];
             }
         }
 
@@ -467,7 +468,7 @@ class VariableProxy : public multi_array::AbstractMultiArray {
         int number_of_partial_elements = 1;
         for (int j = 0; j < this->number_of_dimensions(); j++) {
             if (a_MULTI_DIMENSIONAL_INDEX[j] == Range::All) {
-                number_of_partial_elements *= m_shape[j];
+                number_of_partial_elements *= this->shape()[j];
             }
         }
 
@@ -576,9 +577,8 @@ class VariableProxy : public multi_array::AbstractMultiArray {
                 "The number of dimensions does not match."));
         }
 
-        auto flat_index = std::inner_product(a_MULTI_DIMENSIONAL_INDEX.begin(),
-                                             a_MULTI_DIMENSIONAL_INDEX.end(),
-                                             m_strides.begin(), 0);
+        auto flat_index =
+            this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
 
         return m_variables[flat_index];
     }
@@ -592,9 +592,8 @@ class VariableProxy : public multi_array::AbstractMultiArray {
                 "The number of dimensions does not match."));
         }
 
-        auto flat_index = std::inner_product(a_MULTI_DIMENSIONAL_INDEX.begin(),
-                                             a_MULTI_DIMENSIONAL_INDEX.end(),
-                                             m_strides.begin(), 0);
+        auto flat_index =
+            this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
 
         return m_variables[flat_index];
     }
