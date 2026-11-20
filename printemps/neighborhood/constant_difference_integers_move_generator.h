@@ -14,12 +14,48 @@ template <class T_Variable, class T_Expression>
 class ConstantDifferenceIntegersMoveGenerator
     : public AbstractMoveGenerator<T_Variable, T_Expression> {
    private:
+    std::vector<
+        model_component::ConstraintMultinomial<T_Variable, T_Expression>>
+        m_binomials;
+
    public:
     /*************************************************************************/
     ConstantDifferenceIntegersMoveGenerator(void) {
         /// nothing to do
     }
 
+    /*************************************************************************/
+    void setup_moves(void) {
+        const int BINOMIALS_SIZE = m_binomials.size();
+
+        this->m_moves.clear();
+        this->m_flags.clear();
+
+        this->m_moves.resize(2 * BINOMIALS_SIZE);
+        this->m_flags.resize(2 * BINOMIALS_SIZE);
+
+        for (int i = 0; i < BINOMIALS_SIZE; i++) {
+            auto &move = this->m_moves[2 * i];
+
+            move.as_general();
+            move.general.associated_constraint_ptr =
+                m_binomials[i].constraint_ptr;
+            move.type = MoveType::ConstantDifferenceIntegers;
+            move.general.alterations.emplace_back(
+                m_binomials[i].variable_ptrs[0], 0);
+            move.general.alterations.emplace_back(
+                m_binomials[i].variable_ptrs[1], 0);
+            move.is_univariable_move          = false;
+            move.is_selection_move            = false;
+            move.is_special_neighborhood_move = true;
+            move.is_available                 = true;
+            move.overlap_rate                 = 0.0;
+            move.setup_related_constraint_ptrs();
+
+            this->m_moves[2 * i + 1] = move;
+        }
+        this->setup_to_move_indices();
+    }
     /*************************************************************************/
     void setup(const std::vector<model_component::Constraint<
                    T_Variable, T_Expression> *> &a_RAW_CONSTRAINT_PTRS) {
@@ -28,141 +64,85 @@ class ConstantDifferenceIntegersMoveGenerator
          * Exclude constraints which contain fixed variables or selection
          * variables.
          */
-        auto constraint_ptrs =
+        const auto CONSTRAINT_PTRS =
             extract_effective_constraint_ptrs(a_RAW_CONSTRAINT_PTRS);
 
         /**
          * Convert constraint objects to BinomialConstraint objects.
          */
-        auto binomials =
-            convert_to_binomial_constraints(constraint_ptrs, false);
+        m_binomials = convert_to_binomial_constraints(CONSTRAINT_PTRS, false);
+        this->setup_moves();
+    }
 
-        /**
-         * Setup move objects.
-         */
-        const int BINOMIALS_SIZE = binomials.size();
+    /*************************************************************************/
+    inline void refresh_move(const int a_MOVE_INDEX) noexcept {
+        const int   BINOMIAL_INDEX = a_MOVE_INDEX / 2;
+        const int   DIRECTION      = (a_MOVE_INDEX % 2 == 0) ? 1 : -1;
+        auto       &move           = this->m_moves[a_MOVE_INDEX];
+        const auto &BINOMIAL       = m_binomials[BINOMIAL_INDEX];
+        move.general.alterations[0].second =
+            BINOMIAL.variable_ptrs[0]->value() + DIRECTION;
+        move.general.alterations[1].second =
+            BINOMIAL.constant_value + move.general.alterations[0].second;
+    }
 
-        this->m_moves.clear();
-        this->m_flags.clear();
-
-        this->m_moves.resize(2 * BINOMIALS_SIZE);
-        this->m_flags.resize(2 * BINOMIALS_SIZE);
-
-        std::vector<double> constant_values(BINOMIALS_SIZE);
-
-        for (int i = 0; i < BINOMIALS_SIZE; i++) {
-            auto &move = this->m_moves[2 * i];
-
-            move.associated_constraint_ptr = constraint_ptrs[i];
-            move.type = MoveType::ConstantDifferenceIntegers;
-            move.alterations.emplace_back(binomials[i].variable_ptrs[0], 0);
-            move.alterations.emplace_back(binomials[i].variable_ptrs[1], 0);
-            move.is_univariable_move          = false;
-            move.is_selection_move            = false;
-            move.is_special_neighborhood_move = true;
-            move.is_available                 = true;
-            move.overlap_rate                 = 0.0;
-            move.setup_related_constraint_ptrs();
-            constant_values[i] =
-                constraint_ptrs[i]->expression().constant_value();
-
-            this->m_moves[2 * i + 1] = move;
+    /*************************************************************************/
+    inline bool is_acceptable(
+        const Move<T_Variable, T_Expression> &a_MOVE) const noexcept {
+        if (!a_MOVE.is_available) {
+            return false;
         }
+        if (!a_MOVE.general.associated_constraint_ptr->is_feasible()) {
+            return false;
+        }
+        if (a_MOVE.has_bound_violation()) {
+            return false;
+        }
+        return true;
+    }
 
-        /**
-         * Setup move updater.
-         */
-        auto move_updater =  //
-            [binomials, constant_values, BINOMIALS_SIZE](
-                auto      *a_moves_ptr,                      //
-                auto      *a_flags,                          //
-                const bool a_ACCEPT_ALL,                     //
-                const bool a_ACCEPT_OBJECTIVE_IMPROVABLE,    //
-                const bool a_ACCEPT_FEASIBILITY_IMPROVABLE,  //
-#ifdef _OPENMP
-                const bool a_IS_ENABLED_PARALLEL,  //
-                const int  a_NUMBER_OF_THREADS     //
-#else
-                [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,  //
-                [[maybe_unused]] const int  a_NUMBER_OF_THREADS     //
-#endif
-            ) {
-#ifdef _OPENMP
-#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
-    num_threads(a_NUMBER_OF_THREADS)
-#endif
-                for (int i = 0; i < BINOMIALS_SIZE; i++) {
-                    {
-                        const int INDEX   = 2 * i;
-                        auto &alterations = (*a_moves_ptr)[INDEX].alterations;
+    /*************************************************************************/
+    inline void remove_moves_on_fixed_variables(void) override {
+        m_binomials.erase(
+            std::remove_if(m_binomials.begin(), m_binomials.end(),
+                           [](const auto &a_BINOMIAL) {
+                               return a_BINOMIAL.variable_ptrs[0]->is_fixed() ||
+                                      a_BINOMIAL.variable_ptrs[1]->is_fixed();
+                           }),
+            m_binomials.end());
+        this->setup_moves();
+    }
 
-                        alterations[0].second =
-                            binomials[i].variable_ptrs[0]->value() + 1;
-                        alterations[1].second =
-                            constant_values[i] + alterations[0].second;
-                    }
-                    {
-                        const int INDEX   = 2 * i + 1;
-                        auto &alterations = (*a_moves_ptr)[INDEX].alterations;
+    /*************************************************************************/
+    inline void collect_all_moves(
+        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs) override {
+        const int MOVES_SIZE = static_cast<int>(this->m_moves.size());
+        for (int i = 0; i < MOVES_SIZE; i++) {
+            this->refresh_move(i);
+            if (this->is_acceptable(this->m_moves[i])) {
+                a_move_ptrs->push_back(&this->m_moves[i]);
+            }
+        }
+    }
 
-                        alterations[0].second =
-                            binomials[i].variable_ptrs[0]->value() - 1;
-                        alterations[1].second =
-                            constant_values[i] + alterations[0].second;
-                    }
-                }
-                const int MOVES_SIZE      = a_moves_ptr->size();
-                const int NUMBER_OF_WORDS = (MOVES_SIZE + 63) / 64;
-
-#ifdef _OPENMP
-#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
-    num_threads(a_NUMBER_OF_THREADS)
-#endif
-                for (int w = 0; w < NUMBER_OF_WORDS; w++) {
-                    const int     START = w * 64;
-                    const int     END   = std::min(START + 64, MOVES_SIZE);
-                    std::uint64_t word  = 0;
-
-                    for (int i = START; i < END; i++) {
-                        if (!(*a_moves_ptr)[i]
-                                 .associated_constraint_ptr->is_feasible()) {
-                            continue;
-                        }
-
-                        if (!(*a_moves_ptr)[i].is_available) {
-                            continue;
-                        }
-
-                        if ((*a_moves_ptr)[i].has_fixed_variable()) {
-                            continue;
-                        }
-
-                        if ((*a_moves_ptr)[i].has_bound_violation()) {
-                            continue;
-                        }
-
-                        if (a_ACCEPT_ALL) {
-                            BitArray::set_bit_to_word(&word, i - START);
-                        } else {
-                            if (a_ACCEPT_OBJECTIVE_IMPROVABLE &&
-                                (*a_moves_ptr)[i]
-                                    .has_objective_improvable_variable()) {
-                                BitArray::set_bit_to_word(&word, i - START);
-                                continue;
-                            }
-
-                            if (a_ACCEPT_FEASIBILITY_IMPROVABLE &&
-                                (*a_moves_ptr)[i]
-                                    .has_feasibility_improvable_variable()) {
-                                BitArray::set_bit_to_word(&word, i - START);
-                                continue;
-                            }
-                        }
-                    }
-                    a_flags->set_word(w, word);
-                }
-            };
-        this->m_move_updater = move_updater;
+    /*************************************************************************/
+    inline void collect_moves(
+        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
+            *a_objective_improvable_variable_ptrs,
+        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
+            *a_feasibility_improvable_variable_ptrs,
+        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
+        const bool a_IS_GLOBAL_SEARCH = false) override {
+        this->collect_moves_implementation(
+            a_objective_improvable_variable_ptrs,
+            a_feasibility_improvable_variable_ptrs, a_move_ptrs,
+            a_IS_GLOBAL_SEARCH,
+            [this](const int                   a_MOVE_INDEX,
+                   auto                       &a_MOVE,
+                   [[maybe_unused]] const auto *a_VARIABLE_PTR) noexcept {
+                this->refresh_move(a_MOVE_INDEX);
+                return this->is_acceptable(a_MOVE);
+            });
     }
 };
 }  // namespace printemps::neighborhood

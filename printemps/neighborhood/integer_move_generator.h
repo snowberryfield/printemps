@@ -8,12 +8,21 @@
 
 #include "abstract_move_generator.h"
 
+namespace printemps::model {
+template <class T_Variable, class T_Expression>
+class Model;
+}
+
 namespace printemps::neighborhood {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 class IntegerMoveGenerator
     : public AbstractMoveGenerator<T_Variable, T_Expression> {
    private:
+    std::vector<model_component::Variable<T_Variable, T_Expression> *>
+                                            m_mutable_variable_ptrs;
+    model::Model<T_Variable, T_Expression> *m_model_ptr = nullptr;
+
    public:
     /*************************************************************************/
     IntegerMoveGenerator(void) {
@@ -21,10 +30,29 @@ class IntegerMoveGenerator
     }
 
     /*************************************************************************/
-    void setup(
+    inline void initialize(void) override {
+        AbstractMoveGenerator<T_Variable, T_Expression>::initialize();
+        m_mutable_variable_ptrs.clear();
+        m_model_ptr = nullptr;
+    }
+
+    /*************************************************************************/
+    inline void setup(
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            &a_RAW_VARIABLE_PTRS) {
+                                               &a_RAW_VARIABLE_PTRS,
+        model::Model<T_Variable, T_Expression> *a_model_ptr = nullptr) {
         this->initialize();
+        /**
+         * Extract mutable variables.
+         */
+        m_mutable_variable_ptrs =
+            extract_mutable_variable_ptrs(a_RAW_VARIABLE_PTRS);
+        m_model_ptr = a_model_ptr;
+        this->setup_moves();
+    }
+
+    /*************************************************************************/
+    inline void setup_moves(void) {
         /**
          *  "Shift" move for integer variables:
          *  e.g) integer variable 0 <= x <= 10 (x \in Z)
@@ -32,17 +60,7 @@ class IntegerMoveGenerator
          *        {(x = 1), (x = 5)} (if x = 0)
          *        {(x = 9), (x = 5)} (if x = 10)
          */
-
-        /**
-         * Extract mutable variables.
-         */
-        auto mutable_variable_ptrs =
-            extract_mutable_variable_ptrs(a_RAW_VARIABLE_PTRS);
-
-        /**
-         * Setup move objects.
-         */
-        const int VARIABLES_SIZE = mutable_variable_ptrs.size();
+        const int VARIABLES_SIZE = m_mutable_variable_ptrs.size();
 
         this->m_moves.clear();
         this->m_flags.clear();
@@ -53,109 +71,190 @@ class IntegerMoveGenerator
         for (int i = 0; i < VARIABLES_SIZE; i++) {
             auto &move = this->m_moves[4 * i];
 
-            move.associated_constraint_ptr = nullptr;
-            move.type                      = MoveType::Integer;
-            move.alterations.emplace_back(mutable_variable_ptrs[i], 0);
+            move.type                         = MoveType::Integer;
+            move.univariable.variable_ptr     = m_mutable_variable_ptrs[i];
+            move.univariable.target_value     = 0;
+            move.is_binary_move               = false;
             move.is_univariable_move          = true;
             move.is_selection_move            = false;
             move.is_special_neighborhood_move = false;
             move.is_available                 = true;
             move.overlap_rate                 = 0.0;
-            move.setup_related_constraint_ptrs();
 
             this->m_moves[4 * i + 1] = move;
             this->m_moves[4 * i + 2] = move;
             this->m_moves[4 * i + 3] = move;
         }
 
-        /**
-         * Setup move updater.
-         */
-        auto move_updater =  //
-            [mutable_variable_ptrs, VARIABLES_SIZE](
-                auto      *a_moves_ptr,                      //
-                auto      *a_flags,                          //
-                const bool a_ACCEPT_ALL,                     //
-                const bool a_ACCEPT_OBJECTIVE_IMPROVABLE,    //
-                const bool a_ACCEPT_FEASIBILITY_IMPROVABLE,  //
-#ifdef _OPENMP
-                const bool a_IS_ENABLED_PARALLEL,  //
-                const int  a_NUMBER_OF_THREADS     //
-#else
-                [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,  //
-                [[maybe_unused]] const int  a_NUMBER_OF_THREADS     //
-#endif
-            ) {
-                constexpr int DELTA_MAX       = 10000;
-                const int     MOVES_SIZE      = 4 * VARIABLES_SIZE;
-                const int     NUMBER_OF_WORDS = (MOVES_SIZE + 63) / 64;
+        const int TOTAL_VARIABLES =
+            (m_model_ptr != nullptr)
+                ? m_model_ptr->reference().number_of_variables()
+                : 0;
+        this->setup_to_move_index(m_mutable_variable_ptrs, TOTAL_VARIABLES, 1);
 
-#ifdef _OPENMP
-#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
-    num_threads(a_NUMBER_OF_THREADS)
-#endif
-                for (int w = 0; w < NUMBER_OF_WORDS; w++) {
-                    const int     START = w * 16;
-                    const int     END   = std::min(START + 16, VARIABLES_SIZE);
-                    std::uint64_t word  = 0;
+        for (int i = 0; i < VARIABLES_SIZE; i++) {
+            this->refresh_moves(m_mutable_variable_ptrs[i], i);
+        }
+    }
 
-                    for (int i = START; i < END; i++) {
-                        const int  BIT_OFFSET = (i - START) * 4;
-                        const auto VALUE = mutable_variable_ptrs[i]->value();
-                        const auto LOWER_BOUND =
-                            mutable_variable_ptrs[i]->lower_bound();
-                        const auto UPPER_BOUND =
-                            mutable_variable_ptrs[i]->upper_bound();
+    /*************************************************************************/
+    inline void refresh_moves(
+        const model_component::Variable<T_Variable, T_Expression>
+                 *a_VARIABLE_PTR,
+        const int a_VARIABLE_INDEX) noexcept {
+        constexpr int DELTA_MAX   = 10000;
+        const auto    VALUE       = a_VARIABLE_PTR->value();
+        const auto    LOWER_BOUND = a_VARIABLE_PTR->lower_bound();
+        const auto    UPPER_BOUND = a_VARIABLE_PTR->upper_bound();
+        const int     BASE_INDEX  = 4 * a_VARIABLE_INDEX;
 
-                        if (a_ACCEPT_ALL ||
-                            (a_ACCEPT_OBJECTIVE_IMPROVABLE &&
-                             mutable_variable_ptrs[i]
-                                 ->is_objective_improvable()) ||
-                            (a_ACCEPT_FEASIBILITY_IMPROVABLE &&
-                             mutable_variable_ptrs[i]
-                                 ->is_feasibility_improvable())) {
-                            if (VALUE != UPPER_BOUND) {
-                                (*a_moves_ptr)[4 * i]
-                                    .alterations.front()
-                                    .second = VALUE + 1;
-                                BitArray::set_bit_to_word(&word, BIT_OFFSET);
-                            }
+        if (VALUE != UPPER_BOUND) {
+            this->m_moves[BASE_INDEX].univariable.target_value = VALUE + 1;
+            this->m_moves[BASE_INDEX].is_available             = true;
+        } else {
+            this->m_moves[BASE_INDEX].is_available = false;
+        }
 
-                            if (VALUE != LOWER_BOUND) {
-                                (*a_moves_ptr)[4 * i + 1]
-                                    .alterations.front()
-                                    .second = VALUE - 1;
-                                BitArray::set_bit_to_word(&word,
-                                                          BIT_OFFSET + 1);
-                            }
+        if (VALUE != LOWER_BOUND) {
+            this->m_moves[BASE_INDEX + 1].univariable.target_value = VALUE - 1;
+            this->m_moves[BASE_INDEX + 1].is_available             = true;
+        } else {
+            this->m_moves[BASE_INDEX + 1].is_available = false;
+        }
 
-                            if (VALUE < UPPER_BOUND - 4 &&
-                                UPPER_BOUND != constant::INT_HALF_MAX) {
-                                const auto DELTA = std::min(
-                                    DELTA_MAX, (UPPER_BOUND - VALUE) / 2);
-                                (*a_moves_ptr)[4 * i + 2]
-                                    .alterations.front()
-                                    .second = VALUE + DELTA;
-                                BitArray::set_bit_to_word(&word,
-                                                          BIT_OFFSET + 2);
-                            }
+        if (VALUE < UPPER_BOUND - 4 && UPPER_BOUND != constant::INT_HALF_MAX) {
+            const auto DELTA = std::min(DELTA_MAX, (UPPER_BOUND - VALUE) / 2);
+            this->m_moves[BASE_INDEX + 2].univariable.target_value =
+                VALUE + DELTA;
+            this->m_moves[BASE_INDEX + 2].is_available = true;
+        } else {
+            this->m_moves[BASE_INDEX + 2].is_available = false;
+        }
 
-                            if (VALUE > LOWER_BOUND + 4 &&
-                                LOWER_BOUND != constant::INT_HALF_MIN) {
-                                const auto DELTA = std::max(
-                                    -DELTA_MAX, (LOWER_BOUND - VALUE) / 2);
-                                (*a_moves_ptr)[4 * i + 3]
-                                    .alterations.front()
-                                    .second = VALUE + DELTA;
-                                BitArray::set_bit_to_word(&word,
-                                                          BIT_OFFSET + 3);
-                            }
-                        }
+        if (VALUE > LOWER_BOUND + 4 && LOWER_BOUND != constant::INT_HALF_MIN) {
+            const auto DELTA = std::max(-DELTA_MAX, (LOWER_BOUND - VALUE) / 2);
+            this->m_moves[BASE_INDEX + 3].univariable.target_value =
+                VALUE + DELTA;
+            this->m_moves[BASE_INDEX + 3].is_available = true;
+        } else {
+            this->m_moves[BASE_INDEX + 3].is_available = false;
+        }
+    }
+
+    /*************************************************************************/
+    inline void refresh_moves(
+        const model_component::Variable<T_Variable, T_Expression>
+            *a_VARIABLE_PTR) noexcept {
+        const int VARIABLE_INDEX = this->move_index(a_VARIABLE_PTR);
+        if (VARIABLE_INDEX >= 0) {
+            this->refresh_moves(a_VARIABLE_PTR, VARIABLE_INDEX);
+        }
+    }
+
+    /*************************************************************************/
+    inline void refresh_all_moves(void) noexcept {
+        const int VARIABLES_SIZE =
+            static_cast<int>(m_mutable_variable_ptrs.size());
+        for (int i = 0; i < VARIABLES_SIZE; i++) {
+            this->refresh_moves(m_mutable_variable_ptrs[i], i);
+        }
+    }
+
+    /*************************************************************************/
+    inline void collect_all_moves(
+        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs) override {
+        this->refresh_all_moves();
+        const int MOVES_SIZE = static_cast<int>(this->m_moves.size());
+        for (int i = 0; i < MOVES_SIZE; i++) {
+            if (this->m_moves[i].is_available) {
+                a_move_ptrs->push_back(&this->m_moves[i]);
+            }
+        }
+    }
+
+    /*************************************************************************/
+    inline void collect_moves(
+        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
+            *a_objective_improvable_variable_ptrs,
+        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
+            *a_feasibility_improvable_variable_ptrs,
+        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
+        [[maybe_unused]] const bool a_IS_GLOBAL_SEARCH = false) override {
+        const bool HAS_OBJECTIVE =
+            (a_objective_improvable_variable_ptrs != nullptr) &&
+            (!a_objective_improvable_variable_ptrs->empty());
+        const bool HAS_FEASIBILITY =
+            (a_feasibility_improvable_variable_ptrs != nullptr) &&
+            (!a_feasibility_improvable_variable_ptrs->empty());
+
+        if (!HAS_OBJECTIVE && !HAS_FEASIBILITY) {
+            return;
+        }
+
+        auto collect_moves_without_check = [this, a_move_ptrs](
+                                               const auto *a_VARIABLE_PTR) {
+            const int VARIABLE_INDEX = this->move_index(a_VARIABLE_PTR);
+            if (VARIABLE_INDEX >= 0) {
+                this->refresh_moves(a_VARIABLE_PTR, VARIABLE_INDEX);
+                const int BASE_INDEX = 4 * VARIABLE_INDEX;
+                for (int k = 0; k < 4; k++) {
+                    if (this->m_moves[BASE_INDEX + k].is_available) {
+                        a_move_ptrs->push_back(&this->m_moves[BASE_INDEX + k]);
                     }
-                    a_flags->set_word(w, word);
                 }
-            };
-        this->m_move_updater = move_updater;
+            }
+        };
+
+        if (!HAS_OBJECTIVE && HAS_FEASIBILITY) {
+            for (const auto *variable_ptr :
+                 *a_feasibility_improvable_variable_ptrs) {
+                collect_moves_without_check(variable_ptr);
+            }
+            return;
+        }
+
+        if (HAS_OBJECTIVE && !HAS_FEASIBILITY) {
+            for (const auto *variable_ptr :
+                 *a_objective_improvable_variable_ptrs) {
+                collect_moves_without_check(variable_ptr);
+            }
+            return;
+        }
+
+        const int START = static_cast<int>(a_move_ptrs->size());
+        auto      collect_moves_for_variable = [this, a_move_ptrs](
+                                              const auto *a_VARIABLE_PTR) {
+            const int VARIABLE_INDEX = this->move_index(a_VARIABLE_PTR);
+            if (VARIABLE_INDEX >= 0 && !this->m_flags.get(VARIABLE_INDEX)) {
+                this->m_flags.set(VARIABLE_INDEX, true);
+                this->refresh_moves(a_VARIABLE_PTR, VARIABLE_INDEX);
+                const int BASE_INDEX = 4 * VARIABLE_INDEX;
+                for (int k = 0; k < 4; k++) {
+                    if (this->m_moves[BASE_INDEX + k].is_available) {
+                        a_move_ptrs->push_back(&this->m_moves[BASE_INDEX + k]);
+                    }
+                }
+            }
+        };
+
+        for (const auto *variable_ptr : *a_objective_improvable_variable_ptrs) {
+            collect_moves_for_variable(variable_ptr);
+        }
+        for (const auto *variable_ptr :
+             *a_feasibility_improvable_variable_ptrs) {
+            collect_moves_for_variable(variable_ptr);
+        }
+
+        const int NUMBER_OF_COLLECTED_MOVES =
+            static_cast<int>(a_move_ptrs->size());
+        if (!this->m_moves.empty()) {
+            const auto *MOVES_DATA = &this->m_moves[0];
+            for (int i = START; i < NUMBER_OF_COLLECTED_MOVES; i++) {
+                const int VARIABLE_INDEX =
+                    static_cast<int>((*a_move_ptrs)[i] - MOVES_DATA) / 4;
+                this->m_flags.set(VARIABLE_INDEX, false);
+            }
+        }
     }
 };
 }  // namespace printemps::neighborhood

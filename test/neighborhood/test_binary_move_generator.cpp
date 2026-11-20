@@ -33,35 +33,47 @@ TEST_F(TestBinaryMoveGenerator, setup) {
         model.reference().variable_type.binary_variable_ptrs;
 
     model.neighborhood().binary().setup(binary_variable_ptrs);
-    model.neighborhood().binary().update_moves(  //
-        true, false, false, false, 1);
+    std::vector<neighborhood::Move<int, double>*> move_ptrs;
+    model.neighborhood().binary().collect_all_moves(&move_ptrs);
 
     auto& moves = model.neighborhood().binary().moves();
-    auto& flags = model.neighborhood().binary().flags();
     EXPECT_EQ(9, static_cast<int>(moves.size()));
-    EXPECT_EQ(9, static_cast<int>(flags.size()));
-
-    for (int i = 0; i < flags.size(); i++) {
-        EXPECT_EQ(1, flags[i]);
-    }
+    EXPECT_EQ(9, static_cast<int>(move_ptrs.size()));
 
     for (const auto& move : moves) {
         EXPECT_EQ(neighborhood::MoveType::Binary, move.type);
-        EXPECT_FALSE(move.alterations.front().first->is_fixed());
-        EXPECT_EQ(move.alterations.front().second,
-                  1 - move.alterations.front().first->value());
-
+        EXPECT_FALSE(move.univariable.variable_ptr->is_fixed());
         EXPECT_TRUE(move.is_univariable_move);
-        EXPECT_EQ(1, static_cast<int>(move.alterations.size()));
-
-        for (auto& constraint_ptr :
-             move.alterations.front().first->related_constraint_ptrs()) {
-            EXPECT_TRUE(std::find(move.related_constraint_ptrs.begin(),
-                                  move.related_constraint_ptrs.end(),
-                                  constraint_ptr) !=
-                        move.related_constraint_ptrs.end());
-        }
+        EXPECT_TRUE(move.is_binary_move);
     }
+}
+
+/*****************************************************************************/
+TEST_F(TestBinaryMoveGenerator, sparse_update) {
+    model::Model<int, double> model;
+
+    constexpr int N = 5;
+    auto&         x = model.create_variables("x", N, 0, 1);
+    auto&         p = model.create_expression("p", -x(2));
+    model.minimize(p);
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    auto binary_variable_ptrs =
+        model.reference().variable_type.binary_variable_ptrs;
+
+    model.neighborhood().binary().setup(binary_variable_ptrs, &model);
+    model.updater().update();
+    model.updater().update_variable_objective_improvabilities();
+
+    EXPECT_TRUE(x(2).is_objective_improvable());
+
+    std::vector<neighborhood::Move<int, double>*> move_ptrs;
+    model.neighborhood().binary().collect_moves(
+        &model.objective_improvable_variable_ptrs(), nullptr, &move_ptrs);
+    EXPECT_EQ(1, static_cast<int>(move_ptrs.size()));
+    EXPECT_EQ(x(2).reference(), move_ptrs[0]->univariable.variable_ptr);
 }
 
 }  // namespace

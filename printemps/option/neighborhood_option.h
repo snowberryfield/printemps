@@ -26,7 +26,6 @@ struct NeighborhoodOption {
     bool is_enabled_chain_move;
     bool is_enabled_two_flip_move;
     bool is_enabled_partial_feasible_enumeration_move;
-    bool is_enabled_user_defined_move;
 
     int                                         chain_move_capacity;
     chain_move_reduce_mode::ChainMoveReduceMode chain_move_reduce_mode;
@@ -59,7 +58,6 @@ struct NeighborhoodOption {
     static constexpr bool DEFAULT_IS_ENABLED_TWO_FLIP_MOVE       = false;
     static constexpr bool DEFAULT_IS_ENABLED_PARTIAL_FEASIBLE_ENUMERATION_MOVE =
         true;
-    static constexpr bool DEFAULT_IS_ENABLED_USER_DEFINED_MOVE = false;
     static constexpr int  DEFAULT_CHAIN_MOVE_CAPACITY          = 100000;
     static constexpr chain_move_reduce_mode::ChainMoveReduceMode
         DEFAULT_CHAIN_MOVE_REDUCE_MODE = chain_move_reduce_mode::OverlapRate;
@@ -114,8 +112,6 @@ struct NeighborhoodOption {
         this->is_enabled_two_flip_move = DEFAULT_IS_ENABLED_TWO_FLIP_MOVE;
         this->is_enabled_partial_feasible_enumeration_move =
             DEFAULT_IS_ENABLED_PARTIAL_FEASIBLE_ENUMERATION_MOVE;
-        this->is_enabled_user_defined_move =
-            DEFAULT_IS_ENABLED_USER_DEFINED_MOVE;
         this->chain_move_capacity    = DEFAULT_CHAIN_MOVE_CAPACITY;
         this->chain_move_reduce_mode = DEFAULT_CHAIN_MOVE_REDUCE_MODE;
         this->chain_move_overlap_rate_threshold =
@@ -164,9 +160,10 @@ struct NeighborhoodOption {
             utility::to_true_or_false(                                    //
                 this->is_enabled_constant_sum_integers_move));
 
-        utility::print(  //
-            " -- neighborhood.is_enabled_constant_difference_integers_move: " +  //
-            utility::to_true_or_false(  //
+        utility::print(                                                  //
+            " -- neighborhood."                                          //
+            "is_enabled_constant_difference_integers_move: " +           //
+            utility::to_true_or_false(                                   //
                 this->is_enabled_constant_difference_integers_move));
 
         utility::print(                                                     //
@@ -209,15 +206,11 @@ struct NeighborhoodOption {
             utility::to_true_or_false(                       //
                 this->is_enabled_two_flip_move));
 
-        utility::print(  //
-            " -- neighborhood.is_enabled_partial_feasible_enumeration_move: " +  //
-            utility::to_true_or_false(  //
+        utility::print(                                                  //
+            " -- neighborhood."                                          //
+            "is_enabled_partial_feasible_enumeration_move: " +           //
+            utility::to_true_or_false(                                   //
                 this->is_enabled_partial_feasible_enumeration_move));
-
-        utility::print(                                          //
-            " -- neighborhood.is_enabled_user_defined_move: " +  //
-            utility::to_true_or_false(                           //
-                this->is_enabled_user_defined_move));
 
         utility::print(                                 //
             " -- neighborhood.chain_move_capacity: " +  //
@@ -321,10 +314,6 @@ struct NeighborhoodOption {
             &this->is_enabled_partial_feasible_enumeration_move,  //
             "is_enabled_partial_feasible_enumeration_move", a_OBJECT);
 
-        read_json(                                //
-            &this->is_enabled_user_defined_move,  //
-            "is_enabled_user_defined_move", a_OBJECT);
-
         read_json(                       //
             &this->chain_move_capacity,  //
             "chain_move_capacity", a_OBJECT);
@@ -420,10 +409,6 @@ struct NeighborhoodOption {
         object.emplace_back(                                 //
             "is_enabled_partial_feasible_enumeration_move",  //
             this->is_enabled_partial_feasible_enumeration_move);
-
-        object.emplace_back(                 //
-            "is_enabled_user_defined_move",  //
-            this->is_enabled_user_defined_move);
 
         object.emplace_back(        //
             "chain_move_capacity",  //

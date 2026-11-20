@@ -58,14 +58,15 @@ TEST_F(TestUpdater, update_arg_move) {
     preprocess::SelectionExtractor<int, double> selection_extractor(&model);
     selection_extractor.run(option::selection_mode::Independent, false, false,
                             1);
-    model.builder().setup_fixed_sensitivities(false, false, 1);
 
     model.updater().update();
 
     neighborhood::Move<int, double> move;
+    move.as_general();
+    move.as_general();
     move.type = neighborhood::MoveType::Selection;
-    move.alterations.emplace_back(&x(0), 0);
-    move.alterations.emplace_back(&x(9), 1);
+    move.general.alterations.emplace_back(&x(0), 0);
+    move.general.alterations.emplace_back(&x(9), 1);
 
     model.updater().update(move);
 
@@ -229,8 +230,6 @@ TEST_F(TestUpdater, update_violative_constraint_ptrs_and_feasibility) {
     x = 5;
     model.updater().update();
     EXPECT_TRUE(model.is_feasible());
-    EXPECT_EQ(
-        1, static_cast<int>(model.previous_violative_constraint_ptrs().size()));
     EXPECT_TRUE(model.current_violative_constraint_ptrs().empty());
 }
 
@@ -246,7 +245,6 @@ TEST_F(TestUpdater, update_variable_improvability) {
 
         model.minimize(-x + y);
         model.builder().update_derived_components(true, false, 1);
-        model.builder().setup_fixed_sensitivities(false, false, 1);
         model.builder()
             .setup_positive_and_negative_coefficient_mutable_variable_ptrs(
                 false, 1);
@@ -291,7 +289,6 @@ TEST_F(TestUpdater, update_variable_improvability) {
 
         model.minimize(-x + y);
         model.builder().update_derived_components(true, false, 1);
-        model.builder().setup_fixed_sensitivities(false, false, 1);
         model.builder()
             .setup_positive_and_negative_coefficient_mutable_variable_ptrs(
                 false, 1);
@@ -336,7 +333,6 @@ TEST_F(TestUpdater, update_variable_improvability) {
 
         model.minimize(-x + y);
         model.builder().update_derived_components(true, false, 1);
-        model.builder().setup_fixed_sensitivities(false, false, 1);
         model.builder()
             .setup_positive_and_negative_coefficient_mutable_variable_ptrs(
                 false, 1);
@@ -381,7 +377,6 @@ TEST_F(TestUpdater, update_variable_improvability) {
 
         model.maximize(-x + y);
         model.builder().update_derived_components(true, false, 1);
-        model.builder().setup_fixed_sensitivities(false, false, 1);
         model.builder()
             .setup_positive_and_negative_coefficient_mutable_variable_ptrs(
                 false, 1);
@@ -427,7 +422,6 @@ TEST_F(TestUpdater, update_variable_improvability) {
 
         model.maximize(-x + y);
         model.builder().update_derived_components(true, false, 1);
-        model.builder().setup_fixed_sensitivities(false, false, 1);
         model.builder()
             .setup_positive_and_negative_coefficient_mutable_variable_ptrs(
                 false, 1);
@@ -473,7 +467,6 @@ TEST_F(TestUpdater, update_variable_improvability) {
 
         model.maximize(-x + y);
         model.builder().update_derived_components(true, false, 1);
-        model.builder().setup_fixed_sensitivities(false, false, 1);
         model.builder()
             .setup_positive_and_negative_coefficient_mutable_variable_ptrs(
                 false, 1);
@@ -517,12 +510,21 @@ TEST_F(TestUpdater, reset_variable_objective_improvabilities_arg_void) {
 
     auto& x = model.create_variable("x", 0, 1);
     auto& y = model.create_variables("y", 10, 0, 1);
+    model.minimize(x + y.sum());
     model.builder().update_derived_components(true, false, 1);
+    model.builder()
+        .setup_positive_and_negative_coefficient_mutable_variable_ptrs(
+            false, 1);
 
-    x(0).set_is_objective_improvable(true);
+    x(0) = 1;
+    for (int i = 0; i < 10; i++) {
+        y(i) = 1;
+    }
+    model.updater().update();
+    model.updater().update_variable_objective_improvabilities();
+
     EXPECT_TRUE(x(0).is_objective_improvable());
     for (int i = 0; i < 10; i++) {
-        y(i).set_is_objective_improvable(true);
         EXPECT_TRUE(y(i).is_objective_improvable());
     }
     model.updater().reset_variable_objective_improvabilities();
@@ -534,43 +536,30 @@ TEST_F(TestUpdater, reset_variable_objective_improvabilities_arg_void) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUpdater,
-       reset_variable_objective_improvabilities_arg_variable_ptrs) {
-    model::Model<int, double> model;
-
-    auto& x = model.create_variable("x", 0, 1);
-    auto& y = model.create_variables("y", 10, 0, 1);
-    model.builder().update_derived_components(true, false, 1);
-
-    x(0).set_is_objective_improvable(true);
-    EXPECT_TRUE(x(0).is_objective_improvable());
-    for (int i = 0; i < 10; i++) {
-        y(i).set_is_objective_improvable(true);
-        EXPECT_TRUE(y(i).is_objective_improvable());
-    }
-    model.updater().reset_variable_objective_improvabilities(
-        {&x(0), &y(0), &y(9)});
-
-    EXPECT_FALSE(x(0).is_objective_improvable());
-    EXPECT_FALSE(y(0).is_objective_improvable());
-    EXPECT_FALSE(y(9).is_objective_improvable());
-    for (int i = 1; i < 9; i++) {
-        EXPECT_TRUE(y(i).is_objective_improvable());
-    }
-}
-
-/*****************************************************************************/
 TEST_F(TestUpdater, reset_variable_feasibility_improvabilities_arg_void) {
     model::Model<int, double> model;
 
     auto& x = model.create_variable("x", 0, 1);
     auto& y = model.create_variables("y", 10, 0, 1);
+    auto& g = model.create_constraints("g", 11);
+    g(0)    = x <= 0;
+    for (int i = 0; i < 10; i++) {
+        g(i + 1) = y(i) <= 0;
+    }
     model.builder().update_derived_components(true, false, 1);
+    model.builder()
+        .setup_positive_and_negative_coefficient_mutable_variable_ptrs(
+            false, 1);
 
-    x(0).set_is_feasibility_improvable(true);
+    x(0) = 1;
+    for (int i = 0; i < 10; i++) {
+        y(i) = 1;
+    }
+    model.updater().update();
+    model.updater().update_variable_feasibility_improvabilities();
+
     EXPECT_TRUE(x(0).is_feasibility_improvable());
     for (int i = 0; i < 10; i++) {
-        y(i).set_is_feasibility_improvable(true);
         EXPECT_TRUE(y(i).is_feasibility_improvable());
     }
     model.updater().reset_variable_feasibility_improvabilities();
@@ -578,65 +567,6 @@ TEST_F(TestUpdater, reset_variable_feasibility_improvabilities_arg_void) {
     EXPECT_FALSE(x(0).is_feasibility_improvable());
     for (int i = 0; i < 10; i++) {
         EXPECT_FALSE(y(i).is_feasibility_improvable());
-    }
-}
-
-/*****************************************************************************/
-TEST_F(TestUpdater,
-       reset_variable_feasibility_improvabilities_arg_variable_ptrs) {
-    model::Model<int, double> model;
-
-    auto& x = model.create_variable("x", 0, 1);
-    auto& y = model.create_variables("y", 10, 0, 1);
-    model.builder().update_derived_components(true, false, 1);
-
-    x(0).set_is_feasibility_improvable(true);
-    EXPECT_TRUE(x(0).is_feasibility_improvable());
-    for (int i = 0; i < 10; i++) {
-        y(i).set_is_feasibility_improvable(true);
-        EXPECT_TRUE(y(i).is_feasibility_improvable());
-    }
-    model.updater().reset_variable_feasibility_improvabilities(
-        {&x(0), &y(0), &y(9)});
-
-    EXPECT_FALSE(x(0).is_feasibility_improvable());
-    EXPECT_FALSE(y(0).is_feasibility_improvable());
-    EXPECT_FALSE(y(9).is_feasibility_improvable());
-    for (int i = 1; i < 9; i++) {
-        EXPECT_TRUE(y(i).is_feasibility_improvable());
-    }
-}
-
-/*****************************************************************************/
-TEST_F(TestUpdater,
-       reset_variable_feasibility_improvabilities_arg_constraint_ptrs) {
-    model::Model<int, double> model;
-
-    auto& x = model.create_variable("x", 0, 1);
-    auto& y = model.create_variables("y", 10, 0, 1);
-    auto& g = model.create_constraints("g", 2);
-
-    g(0) = x <= y(0);
-    g(1) = y(1) == y(9);
-
-    model.builder().update_derived_components(true, false, 1);
-
-    x(0).set_is_feasibility_improvable(true);
-    EXPECT_TRUE(x(0).is_feasibility_improvable());
-    for (int i = 0; i < 10; i++) {
-        y(i).set_is_feasibility_improvable(true);
-        EXPECT_TRUE(y(i).is_feasibility_improvable());
-    }
-    std::vector<model_component::Constraint<int, double>*> constraint_ptrs = {
-        &g(0), &g(1)};
-    model.updater().reset_variable_feasibility_improvabilities(constraint_ptrs);
-
-    EXPECT_FALSE(x(0).is_feasibility_improvable());
-    EXPECT_FALSE(y(0).is_feasibility_improvable());
-    EXPECT_FALSE(y(1).is_feasibility_improvable());
-    EXPECT_FALSE(y(9).is_feasibility_improvable());
-    for (int i = 2; i < 9; i++) {
-        EXPECT_TRUE(y(i).is_feasibility_improvable());
     }
 }
 

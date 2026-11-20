@@ -64,13 +64,27 @@ class InitialSolutionHandler {
         const bool a_IS_ENABLED_VERIFY) {
         auto &model = *m_model_ptr;
 
-        const auto &VARIABLES = a_SOLUTION.variables;
-        for (auto &&proxy : model.variable_proxies()) {
-            for (auto &&variable : proxy.flat_indexed_variables()) {
-                if (VARIABLES.find(variable.name()) != VARIABLES.end()) {
-                    variable = VARIABLES.at(variable.name());
-                } else {
-                    variable = 0;
+        const auto &VARIABLE_PTRS =
+            model.reference().variable.variable_ptrs;
+        const int NUMBER_OF_VARIABLES = VARIABLE_PTRS.size();
+
+        if (!a_SOLUTION.dense_variables.empty() &&
+            static_cast<int>(a_SOLUTION.dense_variables.size()) ==
+                NUMBER_OF_VARIABLES) {
+            for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
+                VARIABLE_PTRS[i]->set_value_if_mutable(
+                    a_SOLUTION.dense_variables[i]);
+            }
+        } else {
+            const auto &VARIABLES = a_SOLUTION.variables;
+            for (auto &&proxy : model.variable_proxies()) {
+                for (auto &&variable : proxy.flat_indexed_variables()) {
+                    const auto ITERATOR = VARIABLES.find(variable.name());
+                    if (ITERATOR != VARIABLES.end()) {
+                        variable.set_value_if_mutable(ITERATOR->second);
+                    } else {
+                        variable.set_value_if_mutable(0);
+                    }
                 }
             }
         }

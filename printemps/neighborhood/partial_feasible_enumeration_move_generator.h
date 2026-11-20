@@ -14,6 +14,9 @@ template <class T_Variable, class T_Expression>
 class PartialFeasibleEnumerationMoveGenerator
     : public AbstractMoveGenerator<T_Variable, T_Expression> {
    private:
+    std::vector<model_component::ConstraintGroup<T_Variable, T_Expression>>
+        m_constraint_groups;
+
    public:
     /*************************************************************************/
     PartialFeasibleEnumerationMoveGenerator(void) {
@@ -21,14 +24,12 @@ class PartialFeasibleEnumerationMoveGenerator
     }
 
     /*************************************************************************/
-    void setup(const std::vector<model_component::ConstraintGroup<
-                   T_Variable, T_Expression>> &a_SMALL_CONSTRAINT_GROUPS) {
-        this->initialize();
+    void setup_moves(void) {
         /**
          * Setup move objects.
          */
         int moves_size = 0;
-        for (const auto &constraint_group : a_SMALL_CONSTRAINT_GROUPS) {
+        for (const auto &constraint_group : m_constraint_groups) {
             moves_size += constraint_group.solutions.size();
         }
 
@@ -39,13 +40,14 @@ class PartialFeasibleEnumerationMoveGenerator
         this->m_flags.resize(moves_size);
 
         int index = 0;
-        for (const auto &constraint_group : a_SMALL_CONSTRAINT_GROUPS) {
+        for (const auto &constraint_group : m_constraint_groups) {
             for (const auto &solution : constraint_group.solutions) {
                 auto &move = this->m_moves[index++];
 
-                move.associated_constraint_ptr = nullptr;
+                move.as_general();
+                move.general.associated_constraint_ptr = nullptr;
                 move.type                = MoveType::PartialFeasibleEnumeration;
-                move.alterations         = solution;
+                move.general.alterations = solution;
                 move.is_univariable_move = false;
                 move.is_selection_move   = false;
                 move.is_special_neighborhood_move = true;
@@ -54,71 +56,85 @@ class PartialFeasibleEnumerationMoveGenerator
                 move.setup_related_constraint_ptrs();
             }
         }
+        this->setup_to_move_indices();
+    }
+    /*************************************************************************/
+    void setup(const std::vector<model_component::ConstraintGroup<
+                   T_Variable, T_Expression>> &a_SMALL_CONSTRAINT_GROUPS) {
+        this->initialize();
+        m_constraint_groups = a_SMALL_CONSTRAINT_GROUPS;
+        this->setup_moves();
+    }
 
-        /**
-         * Setup move objects.
-         */
-        auto move_updater =                                 //
-            [](auto      *a_moves_ptr,                      //
-               auto      *a_flags,                          //
-               const bool a_ACCEPT_ALL,                     //
-               const bool a_ACCEPT_OBJECTIVE_IMPROVABLE,    //
-               const bool a_ACCEPT_FEASIBILITY_IMPROVABLE,  //
-#ifdef _OPENMP
-               const bool a_IS_ENABLED_PARALLEL,  //
-               const int  a_NUMBER_OF_THREADS     //
-#else
-               [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,  //
-               [[maybe_unused]] const int  a_NUMBER_OF_THREADS     //
-#endif
-            ) {
-                const int MOVES_SIZE      = a_moves_ptr->size();
-                const int NUMBER_OF_WORDS = (MOVES_SIZE + 63) / 64;
-
-#ifdef _OPENMP
-#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
-    num_threads(a_NUMBER_OF_THREADS)
-#endif
-                for (int w = 0; w < NUMBER_OF_WORDS; w++) {
-                    const int     START = w * 64;
-                    const int     END   = std::min(START + 64, MOVES_SIZE);
-                    std::uint64_t word  = 0;
-
-                    for (int i = START; i < END; i++) {
-                        if (!(*a_moves_ptr)[i].is_available) {
-                            continue;
-                        }
-
-                        if ((*a_moves_ptr)[i].has_selection_variable()) {
-                            continue;
-                        }
-
-                        if ((*a_moves_ptr)[i].has_fixed_variable()) {
-                            continue;
-                        }
-
-                        if (a_ACCEPT_ALL) {
-                            BitArray::set_bit_to_word(&word, i - START);
-                        } else {
-                            if (a_ACCEPT_OBJECTIVE_IMPROVABLE &&
-                                (*a_moves_ptr)[i]
-                                    .has_objective_improvable_variable_with_value_check()) {
-                                BitArray::set_bit_to_word(&word, i - START);
-                                continue;
-                            }
-
-                            if (a_ACCEPT_FEASIBILITY_IMPROVABLE &&
-                                (*a_moves_ptr)[i]
-                                    .has_feasibility_improvable_variable_with_value_check()) {
-                                BitArray::set_bit_to_word(&word, i - START);
-                                continue;
-                            }
-                        }
-                    }
-                    a_flags->set_word(w, word);
+    /*************************************************************************/
+    inline bool is_acceptable(
+        const Move<T_Variable, T_Expression> &a_MOVE,
+        const model_component::Variable<T_Variable, T_Expression>
+            *a_VARIABLE_PTR = nullptr) const noexcept {
+        if (!a_MOVE.is_available) {
+            return false;
+        }
+        if (a_VARIABLE_PTR != nullptr) {
+            for (const auto &alteration : a_MOVE.general.alterations) {
+                if (alteration.first == a_VARIABLE_PTR) {
+                    return alteration.first->value() != alteration.second;
                 }
-            };
-        this->m_move_updater = move_updater;
+            }
+        }
+        for (const auto &alteration : a_MOVE.general.alterations) {
+            if (alteration.first->value() != alteration.second) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /*************************************************************************/
+    inline void remove_moves_on_fixed_variables(void) override {
+        for (auto &group : m_constraint_groups) {
+            group.solutions.erase(
+                std::remove_if(group.solutions.begin(), group.solutions.end(),
+                               [](const auto &a_SOLUTION) {
+                                   for (const auto &alteration : a_SOLUTION) {
+                                       if (alteration.first->is_fixed()) {
+                                           return true;
+                                       }
+                                   }
+                                   return false;
+                               }),
+                group.solutions.end());
+        }
+        this->setup_moves();
+    }
+
+    /*************************************************************************/
+    inline void collect_all_moves(
+        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs) override {
+        const int MOVES_SIZE = static_cast<int>(this->m_moves.size());
+        for (int i = 0; i < MOVES_SIZE; i++) {
+            if (this->is_acceptable(this->m_moves[i])) {
+                a_move_ptrs->push_back(&this->m_moves[i]);
+            }
+        }
+    }
+
+    /*************************************************************************/
+    inline void collect_moves(
+        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
+            *a_objective_improvable_variable_ptrs,
+        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
+            *a_feasibility_improvable_variable_ptrs,
+        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
+        const bool a_IS_GLOBAL_SEARCH = false) override {
+        this->collect_moves_implementation(
+            a_objective_improvable_variable_ptrs,
+            a_feasibility_improvable_variable_ptrs, a_move_ptrs,
+            a_IS_GLOBAL_SEARCH,
+            [this]([[maybe_unused]] const int a_MOVE_INDEX,
+                   const auto                &a_MOVE,
+                   const auto                *a_VARIABLE_PTR) noexcept {
+                return this->is_acceptable(a_MOVE, a_VARIABLE_PTR);
+            });
     }
 };
 }  // namespace printemps::neighborhood

@@ -43,8 +43,9 @@ TEST_F(TestPartialFeasibleEnumerationMoveGenerator, setup) {
 
     model.neighborhood().partial_feasible_enumeration().setup(
         SMALL_CONSTRAINT_GROUPS);
-    model.neighborhood().partial_feasible_enumeration().update_moves(
-        true, false, false, false, 1);
+    std::vector<neighborhood::Move<int, double>*> move_ptrs;
+    model.neighborhood().partial_feasible_enumeration().collect_all_moves(
+        &move_ptrs);
 
     auto& moves = model.neighborhood().partial_feasible_enumeration().moves();
     auto& flags = model.neighborhood().partial_feasible_enumeration().flags();
@@ -52,7 +53,7 @@ TEST_F(TestPartialFeasibleEnumerationMoveGenerator, setup) {
     EXPECT_EQ(2, static_cast<int>(flags.size()));
 
     EXPECT_TRUE(moves[0].is_special_neighborhood_move);
-    EXPECT_EQ(4, static_cast<int>(moves[0].alterations.size()));
+    EXPECT_EQ(4, static_cast<int>(moves[0].general.alterations.size()));
     EXPECT_FALSE(moves[0].is_univariable_move);
     EXPECT_EQ(neighborhood::MoveType::PartialFeasibleEnumeration,
               moves[0].type);

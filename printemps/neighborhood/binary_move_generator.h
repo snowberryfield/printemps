@@ -8,12 +8,22 @@
 
 #include "abstract_move_generator.h"
 
+namespace printemps::model {
+template <class T_Variable, class T_Expression>
+class Model;
+}
+
 namespace printemps::neighborhood {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 class BinaryMoveGenerator
     : public AbstractMoveGenerator<T_Variable, T_Expression> {
    private:
+    std::vector<model_component::Variable<T_Variable, T_Expression> *>
+                                                  m_mutable_variable_ptrs;
+    std::vector<Move<T_Variable, T_Expression> *> m_all_move_ptrs;
+    model::Model<T_Variable, T_Expression>       *m_model_ptr = nullptr;
+
    public:
     /*************************************************************************/
     BinaryMoveGenerator(void) {
@@ -21,152 +31,151 @@ class BinaryMoveGenerator
     }
 
     /*************************************************************************/
-    void setup(
+    inline void initialize(void) override {
+        AbstractMoveGenerator<T_Variable, T_Expression>::initialize();
+        m_mutable_variable_ptrs.clear();
+        m_all_move_ptrs.clear();
+        m_model_ptr = nullptr;
+    }
+
+    /*************************************************************************/
+    inline void setup(
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            &a_RAW_VARIABLE_PTRS) {
+                                               &a_RAW_VARIABLE_PTRS,
+        model::Model<T_Variable, T_Expression> *a_model_ptr = nullptr) {
         this->initialize();
+        /**
+         * Extract mutable variables.
+         */
+        m_mutable_variable_ptrs =
+            extract_mutable_variable_ptrs(a_RAW_VARIABLE_PTRS);
+        m_model_ptr = a_model_ptr;
+        this->setup_moves();
+    }
+
+    /*************************************************************************/
+    inline void setup_moves(void) {
         /**
          * "Flip" move for binary variables:
          * e.g) binary variable x \in {0, 1}
          *  move: {(x = 1)} (if x = 0)
          *        {(x = 0)} (if x = 1)
          */
-
-        /**
-         * Extract mutable variables.
-         */
-        auto mutable_variable_ptrs =
-            extract_mutable_variable_ptrs(a_RAW_VARIABLE_PTRS);
-
-        /**
-         * Setup move objects.
-         */
-        const int VARIABLES_SIZE = mutable_variable_ptrs.size();
+        const int VARIABLES_SIZE = m_mutable_variable_ptrs.size();
 
         this->m_moves.clear();
         this->m_flags.clear();
 
         this->m_moves.resize(VARIABLES_SIZE);
         this->m_flags.resize(VARIABLES_SIZE);
+        this->m_all_move_ptrs.resize(VARIABLES_SIZE);
 
         for (int i = 0; i < VARIABLES_SIZE; i++) {
             auto &move = this->m_moves[i];
 
-            move.associated_constraint_ptr = nullptr;
-            move.type                      = MoveType::Binary;
-            move.alterations.emplace_back(mutable_variable_ptrs[i], 0);
+            move.type                         = MoveType::Binary;
+            move.univariable.variable_ptr     = m_mutable_variable_ptrs[i];
+            move.univariable.target_value     = 0;
+            move.is_binary_move               = true;
             move.is_univariable_move          = true;
             move.is_selection_move            = false;
             move.is_special_neighborhood_move = false;
             move.is_available                 = true;
             move.overlap_rate                 = 0.0;
-            move.setup_related_constraint_ptrs();
+
+            this->m_all_move_ptrs[i] = &move;
         }
 
-        /**
-         * Setup move updater.
-         */
-        auto move_updater =  //
-            [mutable_variable_ptrs, VARIABLES_SIZE](
-                auto      *a_moves_ptr,                      //
-                auto      *a_flags,                          //
-                const bool a_ACCEPT_ALL,                     //
-                const bool a_ACCEPT_OBJECTIVE_IMPROVABLE,    //
-                const bool a_ACCEPT_FEASIBILITY_IMPROVABLE,  //
-#ifdef _OPENMP
-                const bool a_IS_ENABLED_PARALLEL,  //
-                const int  a_NUMBER_OF_THREADS     //
-#else
-                [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,  //
-                [[maybe_unused]] const int  a_NUMBER_OF_THREADS     //
-#endif
-            ) {
-                const int NUMBER_OF_WORDS = (VARIABLES_SIZE + 63) / 64;
+        const int TOTAL_VARIABLES =
+            (m_model_ptr != nullptr)
+                ? m_model_ptr->reference().number_of_variables()
+                : 0;
+        this->setup_to_move_index(m_mutable_variable_ptrs, TOTAL_VARIABLES, 1);
+    }
 
-                if (a_ACCEPT_ALL) {
-#ifdef _OPENMP
-#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
-    num_threads(a_NUMBER_OF_THREADS)
-#endif
-                    for (int w = 0; w < NUMBER_OF_WORDS; w++) {
-                        const int START = w * 64;
-                        const int END   = std::min(START + 64, VARIABLES_SIZE);
-                        std::uint64_t word = 0;
-                        for (int i = START; i < END; i++) {
-                            (*a_moves_ptr)[i].alterations.front().second =
-                                1 - mutable_variable_ptrs[i]->value();
-                            BitArray::set_bit_to_word(&word, i - START);
-                        }
-                        a_flags->set_word(w, word);
-                    }
-                    return;
-                }
+    /*************************************************************************/
+    inline void collect_all_moves(
+        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs) override {
+        a_move_ptrs->insert(a_move_ptrs->end(),  //
+                            m_all_move_ptrs.begin(), m_all_move_ptrs.end());
+    }
 
-                if (a_ACCEPT_OBJECTIVE_IMPROVABLE &&
-                    !a_ACCEPT_FEASIBILITY_IMPROVABLE) {
-#ifdef _OPENMP
-#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
-    num_threads(a_NUMBER_OF_THREADS)
-#endif
-                    for (int w = 0; w < NUMBER_OF_WORDS; w++) {
-                        const int START = w * 64;
-                        const int END   = std::min(START + 64, VARIABLES_SIZE);
-                        std::uint64_t word = 0;
-                        for (int i = START; i < END; i++) {
-                            if (mutable_variable_ptrs[i]
-                                    ->is_objective_improvable()) {
-                                (*a_moves_ptr)[i].alterations.front().second =
-                                    1 - mutable_variable_ptrs[i]->value();
-                                BitArray::set_bit_to_word(&word, i - START);
-                            }
-                        }
-                        a_flags->set_word(w, word);
-                    }
-                    return;
-                }
+    /*************************************************************************/
+    inline void collect_moves(
+        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
+            *a_objective_improvable_variable_ptrs,
+        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
+            *a_feasibility_improvable_variable_ptrs,
+        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
+        [[maybe_unused]] const bool a_IS_GLOBAL_SEARCH = false) override {
+        const bool HAS_OBJECTIVE =
+            (a_objective_improvable_variable_ptrs != nullptr) &&
+            (!a_objective_improvable_variable_ptrs->empty());
+        const bool HAS_FEASIBILITY =
+            (a_feasibility_improvable_variable_ptrs != nullptr) &&
+            (!a_feasibility_improvable_variable_ptrs->empty());
 
-                if (!a_ACCEPT_OBJECTIVE_IMPROVABLE &&
-                    a_ACCEPT_FEASIBILITY_IMPROVABLE) {
-#ifdef _OPENMP
-#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
-    num_threads(a_NUMBER_OF_THREADS)
-#endif
-                    for (int w = 0; w < NUMBER_OF_WORDS; w++) {
-                        const int START = w * 64;
-                        const int END   = std::min(START + 64, VARIABLES_SIZE);
-                        std::uint64_t word = 0;
-                        for (int i = START; i < END; i++) {
-                            if (mutable_variable_ptrs[i]
-                                    ->is_feasibility_improvable()) {
-                                (*a_moves_ptr)[i].alterations.front().second =
-                                    1 - mutable_variable_ptrs[i]->value();
-                                BitArray::set_bit_to_word(&word, i - START);
-                            }
-                        }
-                        a_flags->set_word(w, word);
-                    }
-                    return;
-                }
+        if (!HAS_OBJECTIVE && !HAS_FEASIBILITY) {
+            return;
+        }
 
-#ifdef _OPENMP
-#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
-    num_threads(a_NUMBER_OF_THREADS)
-#endif
-                for (int w = 0; w < NUMBER_OF_WORDS; w++) {
-                    const int     START = w * 64;
-                    const int     END   = std::min(START + 64, VARIABLES_SIZE);
-                    std::uint64_t word  = 0;
-                    for (int i = START; i < END; i++) {
-                        if (mutable_variable_ptrs[i]->is_improvable()) {
-                            (*a_moves_ptr)[i].alterations.front().second =
-                                1 - mutable_variable_ptrs[i]->value();
-                            BitArray::set_bit_to_word(&word, i - START);
-                        }
-                    }
-                    a_flags->set_word(w, word);
+        if (!HAS_OBJECTIVE && HAS_FEASIBILITY) {
+            for (const auto *variable_ptr :
+                 *a_feasibility_improvable_variable_ptrs) {
+                const int VARIABLE_INDEX = this->move_index(variable_ptr);
+                if (VARIABLE_INDEX >= 0) {
+                    a_move_ptrs->push_back(
+                        this->m_all_move_ptrs[VARIABLE_INDEX]);
                 }
-            };
-        this->m_move_updater = move_updater;
+            }
+            return;
+        }
+
+        if (HAS_OBJECTIVE && !HAS_FEASIBILITY) {
+            for (const auto *variable_ptr :
+                 *a_objective_improvable_variable_ptrs) {
+                const int VARIABLE_INDEX = this->move_index(variable_ptr);
+                if (VARIABLE_INDEX >= 0) {
+                    a_move_ptrs->push_back(
+                        this->m_all_move_ptrs[VARIABLE_INDEX]);
+                }
+            }
+            return;
+        }
+
+        const int START = static_cast<int>(a_move_ptrs->size());
+        auto      collect_moves_for_variable = [this, a_move_ptrs](
+                                              const auto *a_VARIABLE_PTR) {
+            const int VARIABLE_INDEX = this->move_index(a_VARIABLE_PTR);
+            if (VARIABLE_INDEX >= 0 && !this->m_flags.get(VARIABLE_INDEX)) {
+                this->m_flags.set(VARIABLE_INDEX, true);
+                a_move_ptrs->push_back(this->m_all_move_ptrs[VARIABLE_INDEX]);
+            }
+        };
+
+        for (const auto *variable_ptr : *a_objective_improvable_variable_ptrs) {
+            collect_moves_for_variable(variable_ptr);
+        }
+        for (const auto *variable_ptr :
+             *a_feasibility_improvable_variable_ptrs) {
+            collect_moves_for_variable(variable_ptr);
+        }
+
+        const int END = static_cast<int>(a_move_ptrs->size());
+        if (!this->m_moves.empty()) {
+            const auto *MOVES_DATA = &this->m_moves[0];
+            for (int i = START; i < END; i++) {
+                const int MOVE_INDEX =
+                    static_cast<int>((*a_move_ptrs)[i] - MOVES_DATA);
+                this->m_flags.set(MOVE_INDEX, false);
+            }
+        }
+    }
+
+    /*************************************************************************/
+    inline const std::vector<Move<T_Variable, T_Expression> *> &all_move_ptrs(
+        void) const noexcept {
+        return m_all_move_ptrs;
     }
 };
 }  // namespace printemps::neighborhood
