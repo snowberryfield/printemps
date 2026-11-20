@@ -27,7 +27,6 @@ enum class MoveType : std::uint8_t {
     Chain,                       //
     TwoFlip,                     //
     PartialFeasibleEnumeration,  //
-    UserDefined,                 //
     General,
 };
 
@@ -51,7 +50,6 @@ static std::unordered_map<std::string, MoveType> MoveTypeMap = {
     {"Chain", MoveType::Chain},
     {"Two Flip", MoveType::TwoFlip},
     {"Partial Feasible Enumeration", MoveType::PartialFeasibleEnumeration},
-    {"User Defined", MoveType::UserDefined},
     {"General", MoveType::General}};
 
 /*****************************************************************************/
@@ -74,7 +72,6 @@ static std::unordered_map<MoveType, std::string> MoveTypeInverseMap = {
     {MoveType::Chain, "Chain"},
     {MoveType::TwoFlip, "Two Flip"},
     {MoveType::PartialFeasibleEnumeration, "Partial Feasible Enumeration"},
-    {MoveType::UserDefined, "User Defined"},
     {MoveType::General, "General"}};
 }  // namespace printemps::neighborhood
 #endif
