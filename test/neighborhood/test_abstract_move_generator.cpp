@@ -29,7 +29,7 @@ TEST_F(TestAbstractMoveGenerator, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestAbstractMoveGenerator, update_moves) {
+TEST_F(TestAbstractMoveGenerator, collect_moves) {
     /// The test for this method is omitted.
 }
 
@@ -136,14 +136,12 @@ TEST_F(TestNeighborhood, enable_default_moves) {
     EXPECT_FALSE(model.neighborhood().binary().is_enabled());
     EXPECT_FALSE(model.neighborhood().integer().is_enabled());
     EXPECT_FALSE(model.neighborhood().selection().is_enabled());
-    EXPECT_FALSE(model.neighborhood().user_defined().is_enabled());
 
     // 1. Enable all default moves
     {
         option::NeighborhoodOption neighborhood_option;
-        neighborhood_option.is_enabled_binary_move       = true;
-        neighborhood_option.is_enabled_integer_move      = true;
-        neighborhood_option.is_enabled_user_defined_move = true;
+        neighborhood_option.is_enabled_binary_move  = true;
+        neighborhood_option.is_enabled_integer_move = true;
         neighborhood_option.selection_mode = option::selection_mode::Defined;
 
         model.neighborhood().enable_default_moves(neighborhood_option);
@@ -151,7 +149,6 @@ TEST_F(TestNeighborhood, enable_default_moves) {
         EXPECT_TRUE(model.neighborhood().binary().is_enabled());
         EXPECT_TRUE(model.neighborhood().integer().is_enabled());
         EXPECT_TRUE(model.neighborhood().selection().is_enabled());
-        EXPECT_TRUE(model.neighborhood().user_defined().is_enabled());
     }
 
     // 2. Selectively enable default moves
@@ -159,21 +156,47 @@ TEST_F(TestNeighborhood, enable_default_moves) {
         model.neighborhood().binary().disable();
         model.neighborhood().integer().disable();
         model.neighborhood().selection().disable();
-        model.neighborhood().user_defined().disable();
 
         option::NeighborhoodOption neighborhood_option;
-        neighborhood_option.is_enabled_binary_move       = true;
-        neighborhood_option.is_enabled_integer_move      = false;
-        neighborhood_option.is_enabled_user_defined_move = false;
-        neighborhood_option.selection_mode = option::selection_mode::Off;
+        neighborhood_option.is_enabled_binary_move  = true;
+        neighborhood_option.is_enabled_integer_move = false;
+        neighborhood_option.selection_mode          =  //
+            option::selection_mode::Off;
 
         model.neighborhood().enable_default_moves(neighborhood_option);
 
         EXPECT_TRUE(model.neighborhood().binary().is_enabled());
         EXPECT_FALSE(model.neighborhood().integer().is_enabled());
         EXPECT_FALSE(model.neighborhood().selection().is_enabled());
-        EXPECT_FALSE(model.neighborhood().user_defined().is_enabled());
     }
+}
+
+/*****************************************************************************/
+TEST_F(TestNeighborhood, remove_moves_on_fixed_variables) {
+    model::Model<int, double> model;
+
+    auto&                  x  = model.create_variables("x", 4, -10, 10);
+    [[maybe_unused]] auto& c0 = model.create_constraint("c0", x[0] <= x[1]);
+    auto&                  c1 = model.create_constraint("c1", x[2] <= x[3]);
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    auto precedence_ptrs = model.reference().constraint_type.precedence_ptrs;
+
+    model.neighborhood().precedence().setup(precedence_ptrs);
+    EXPECT_EQ(
+        4, static_cast<int>(model.neighborhood().precedence().moves().size()));
+
+    x[0].fix();
+    model.neighborhood().remove_moves_on_fixed_variables();
+
+    EXPECT_EQ(
+        2, static_cast<int>(model.neighborhood().precedence().moves().size()));
+    EXPECT_EQ(&c1[0], model.neighborhood()
+                          .precedence()
+                          .moves()[0]
+                          .general.associated_constraint_ptr);
 }
 }  // namespace
 /*****************************************************************************/

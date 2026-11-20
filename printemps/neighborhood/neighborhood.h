@@ -27,7 +27,6 @@
 #include "chain_move_generator.h"
 #include "two_flip_move_generator.h"
 #include "partial_feasible_enumeration_move_generator.h"
-#include "user_defined_move_generator.h"
 
 namespace printemps::neighborhood {
 /*****************************************************************************/
@@ -59,7 +58,6 @@ class Neighborhood {
     TwoFlipMoveGenerator<T_Variable, T_Expression> m_two_flip;
     PartialFeasibleEnumerationMoveGenerator<T_Variable, T_Expression>
         m_partial_feasible_enumeration;
-    UserDefinedMoveGenerator<T_Variable, T_Expression> m_user_defined;
 
     std::vector<AbstractMoveGenerator<T_Variable, T_Expression> *>
         m_move_generator_ptrs;
@@ -67,6 +65,8 @@ class Neighborhood {
         m_special_move_generator_ptrs;
 
     std::vector<Move<T_Variable, T_Expression> *> m_move_ptrs;
+
+    const model::Model<T_Variable, T_Expression> *m_model_ptr;
 
     int m_number_of_updated_moves;
 
@@ -78,6 +78,7 @@ class Neighborhood {
 
     /*************************************************************************/
     void initialize(void) {
+        m_model_ptr = nullptr;
         m_binary.initialize();
         m_integer.initialize();
         m_selection.initialize();
@@ -96,43 +97,41 @@ class Neighborhood {
         m_chain.initialize();
         m_two_flip.initialize();
         m_partial_feasible_enumeration.initialize();
-        m_user_defined.initialize();
 
         m_move_generator_ptrs = {&m_binary,                        //
                                  &m_integer,                       //
                                  &m_selection,                     //
+                                 &m_two_flip,                      //
                                  &m_exclusive_or,                  //
                                  &m_exclusive_nor,                 //
+                                 &m_trinomial_exclusive_nor,       //
+                                 &m_soft_selection,                //
+                                 &m_partial_feasible_enumeration,  //
                                  &m_inverted_integers,             //
                                  &m_balanced_integers,             //
-                                 &m_constant_sum_integers,         //
                                  &m_constant_difference_integers,  //
                                  &m_constant_ratio_integers,       //
-                                 &m_aggregation,                   //
+                                 &m_constant_sum_integers,         //
                                  &m_precedence,                    //
+                                 &m_aggregation,                   //
                                  &m_variable_bound,                //
-                                 &m_soft_selection,                //
-                                 &m_trinomial_exclusive_nor,       //
-                                 &m_chain,                         //
-                                 &m_two_flip,                      //
-                                 &m_partial_feasible_enumeration,  //
-                                 &m_user_defined};
+                                 &m_chain};
 
-        m_special_move_generator_ptrs = {&m_exclusive_or,                  //
+        m_special_move_generator_ptrs = {&m_two_flip,                      //
+                                         &m_exclusive_or,                  //
                                          &m_exclusive_nor,                 //
+                                         &m_trinomial_exclusive_nor,       //
+                                         &m_soft_selection,                //
+                                         &m_partial_feasible_enumeration,  //
                                          &m_inverted_integers,             //
                                          &m_balanced_integers,             //
-                                         &m_constant_sum_integers,         //
                                          &m_constant_difference_integers,  //
                                          &m_constant_ratio_integers,       //
-                                         &m_aggregation,                   //
+                                         &m_constant_sum_integers,         //
                                          &m_precedence,                    //
+                                         &m_aggregation,                   //
                                          &m_variable_bound,                //
-                                         &m_soft_selection,                //
-                                         &m_trinomial_exclusive_nor,       //
-                                         &m_chain,                         //
-                                         &m_two_flip,                      //
-                                         &m_partial_feasible_enumeration};
+                                         &m_chain};
 
         m_move_ptrs.clear();
 
@@ -142,12 +141,13 @@ class Neighborhood {
     /*************************************************************************/
     inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr,
                       const option::Option                   &a_OPTION) {
+        m_model_ptr           = a_model_ptr;
         auto &variable_type   = a_model_ptr->reference().variable_type;
         auto &constraint_type = a_model_ptr->reference().constraint_type;
 
-        m_binary.setup(variable_type.binary_variable_ptrs);
-        m_integer.setup(variable_type.integer_variable_ptrs);
-        m_selection.setup(variable_type.selection_variable_ptrs);
+        m_binary.setup(variable_type.binary_variable_ptrs, a_model_ptr);
+        m_integer.setup(variable_type.integer_variable_ptrs, a_model_ptr);
+        m_selection.setup(variable_type.selection_variable_ptrs, a_model_ptr);
 
         if (a_OPTION.neighborhood.is_enabled_exclusive_or_move) {
             m_exclusive_or.setup(constraint_type.exclusive_or_ptrs);
@@ -203,7 +203,7 @@ class Neighborhood {
         }
 
         if (a_OPTION.neighborhood.is_enabled_chain_move) {
-            m_chain.setup();
+            m_chain.setup(a_model_ptr);
         }
 
         if (a_OPTION.neighborhood.is_enabled_two_flip_move &&
@@ -218,11 +218,7 @@ class Neighborhood {
                     .small_constraint_groups());
         }
 
-        if (a_OPTION.neighborhood.is_enabled_user_defined_move) {
-            m_user_defined.setup();
-        }
-
-        auto total_max_moves = 0;
+        int total_max_moves = 0;
         for (const auto &move_generator_ptr : m_move_generator_ptrs) {
             if (move_generator_ptr->is_enabled()) {
                 total_max_moves += move_generator_ptr->moves().size();
@@ -232,44 +228,76 @@ class Neighborhood {
     }
 
     /*************************************************************************/
+    inline void notify_move_applied(
+        const Move<T_Variable, T_Expression> &a_MOVE) noexcept {
+        if (a_MOVE.is_univariable_move) {
+            auto *VARIABLE_PTR = a_MOVE.univariable.variable_ptr;
+            if (VARIABLE_PTR != nullptr) {
+                m_integer.refresh_moves(VARIABLE_PTR);
+                m_selection.refresh_moves(VARIABLE_PTR);
+            }
+        } else {
+            for (const auto &ALTERATION : a_MOVE.general.alterations) {
+                auto *VARIABLE_PTR = ALTERATION.first;
+                if (VARIABLE_PTR != nullptr) {
+                    m_integer.refresh_moves(VARIABLE_PTR);
+                    m_selection.refresh_moves(VARIABLE_PTR);
+                }
+            }
+        }
+    }
+
+    /*************************************************************************/
     inline void update_moves(const bool a_ACCEPT_ALL,                     //
                              const bool a_ACCEPT_OBJECTIVE_IMPROVABLE,    //
                              const bool a_ACCEPT_FEASIBILITY_IMPROVABLE,  //
-                             const bool a_IS_ENABLED_PARALLEL,            //
-                             const int  a_NUMBER_OF_THREADS) {
+                             [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,
+                             [[maybe_unused]] const int  a_NUMBER_OF_THREADS,
+                             const bool                  a_IS_GLOBAL_SEARCH = false) {
         m_move_ptrs.clear();
         int number_of_updated_moves = 0;
 
-        for (auto &&move_generator_ptr : m_move_generator_ptrs) {
-            if (move_generator_ptr->is_enabled()) {
-                move_generator_ptr->update_moves(
-                    a_ACCEPT_ALL,                     //
-                    a_ACCEPT_OBJECTIVE_IMPROVABLE,    //
-                    a_ACCEPT_FEASIBILITY_IMPROVABLE,  //
-                    a_IS_ENABLED_PARALLEL,            //
-                    a_NUMBER_OF_THREADS);
-
-                auto     &moves           = move_generator_ptr->moves();
-                auto     &flag_words      = move_generator_ptr->flags().words();
-                const int NUMBER_OF_WORDS = flag_words.size();
-
-                for (int w = 0; w < NUMBER_OF_WORDS; w++) {
-                    auto word = flag_words[w];
-                    if (word == 0) {
-                        continue;
-                    }
-                    const int BASE_INDEX = w * 64;
-                    while (word != 0) {
-                        const int BIT_POSITION = utility::countr_zero(word);
-                        m_move_ptrs.push_back(
-                            &moves[BASE_INDEX + BIT_POSITION]);
-                        word &= (word - 1);
-                    }
+        if (a_ACCEPT_ALL) {
+            for (auto *move_generator_ptr : m_move_generator_ptrs) {
+                if (move_generator_ptr->is_enabled()) {
+                    move_generator_ptr->collect_all_moves(&m_move_ptrs);
+                    number_of_updated_moves +=
+                        move_generator_ptr->moves().size();
                 }
-                number_of_updated_moves += moves.size();
+            }
+            m_number_of_updated_moves = number_of_updated_moves;
+            return;
+        }
+
+        if (m_model_ptr != nullptr) {
+            const auto *OBJECTIVE_IMPROVABLE_VARIABLES_PTR =
+                a_ACCEPT_OBJECTIVE_IMPROVABLE
+                    ? &m_model_ptr->objective_improvable_variable_ptrs()
+                    : nullptr;
+            const auto *FEASIBILITY_IMPROVABLE_VARIABLES_PTR =
+                a_ACCEPT_FEASIBILITY_IMPROVABLE
+                    ? &m_model_ptr->feasibility_improvable_variable_ptrs()
+                    : nullptr;
+
+            for (auto *move_generator_ptr : m_move_generator_ptrs) {
+                if (move_generator_ptr->is_enabled()) {
+                    move_generator_ptr->collect_moves(
+                        OBJECTIVE_IMPROVABLE_VARIABLES_PTR,
+                        FEASIBILITY_IMPROVABLE_VARIABLES_PTR, &m_move_ptrs,
+                        a_IS_GLOBAL_SEARCH);
+                    number_of_updated_moves +=
+                        move_generator_ptr->moves().size();
+                }
             }
         }
         m_number_of_updated_moves = number_of_updated_moves;
+    }
+
+    /*************************************************************************/
+    inline void remove_moves_on_fixed_variables(void) {
+        for (auto &&move_generator_ptr : m_special_move_generator_ptrs) {
+            move_generator_ptr->remove_moves_on_fixed_variables();
+        }
     }
 
     /*************************************************************************/
@@ -285,8 +313,8 @@ class Neighborhood {
     }
 
     /*************************************************************************/
-    inline void shuffle_moves(std::mt19937 *a_rand) noexcept {
-        std::shuffle(m_move_ptrs.begin(), m_move_ptrs.end(), *a_rand);
+    inline void shuffle_moves(std::mt19937 *a_mt19937_ptr) noexcept {
+        std::shuffle(m_move_ptrs.begin(), m_move_ptrs.end(), *a_mt19937_ptr);
     }
 
     /*************************************************************************/
@@ -332,10 +360,6 @@ class Neighborhood {
 
         if (a_OPTION.is_enabled_integer_move && m_integer.moves().size() > 0) {
             m_integer.enable();
-        }
-
-        if (a_OPTION.is_enabled_user_defined_move) {
-            m_user_defined.enable();
         }
 
         if (a_OPTION.selection_mode != option::selection_mode::Off &&
@@ -594,20 +618,6 @@ class Neighborhood {
         <T_Variable, T_Expression>                        //
             &partial_feasible_enumeration(void) const noexcept {
         return m_partial_feasible_enumeration;
-    }
-
-    /*************************************************************************/
-    inline UserDefinedMoveGenerator  //
-        <T_Variable, T_Expression>   //
-            &user_defined(void) noexcept {
-        return m_user_defined;
-    }
-
-    /*************************************************************************/
-    inline const UserDefinedMoveGenerator  //
-        <T_Variable, T_Expression> &
-        user_defined(void) const noexcept {
-        return m_user_defined;
     }
 
     /*************************************************************************/

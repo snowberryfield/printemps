@@ -42,41 +42,114 @@ TEST_F(TestSelectionMoveGenerator, setup) {
         model.reference().variable_type.selection_variable_ptrs;
 
     model.neighborhood().selection().setup(selection_variable_ptrs);
-    model.neighborhood().selection().update_moves(true, false, false, false, 1);
+    std::vector<neighborhood::Move<int, double>*> move_ptrs;
+    model.neighborhood().selection().collect_all_moves(&move_ptrs);
 
     auto& moves = model.neighborhood().selection().moves();
-    auto& flags = model.neighborhood().selection().flags();
     EXPECT_EQ(N, static_cast<int>(moves.size()));
-    EXPECT_EQ(N, static_cast<int>(flags.size()));
+    EXPECT_EQ(N - 1, static_cast<int>(move_ptrs.size()));
 
     for (int i = 0; i < N; i++) {
-        if (moves[i].alterations[1].first->value() == 1) {
-            EXPECT_EQ(0, flags[i]);
+        if (moves[i].general.alterations[1].first->value() == 1) {
+            EXPECT_FALSE(moves[i].is_available);
         } else {
-            EXPECT_EQ(1, flags[i]);
+            EXPECT_TRUE(moves[i].is_available);
         }
     }
 
     for (auto& move : moves) {
         EXPECT_EQ(neighborhood::MoveType::Selection, move.type);
-        EXPECT_EQ(2, static_cast<int>(move.alterations.size()));
+        EXPECT_EQ(2, static_cast<int>(move.general.alterations.size()));
 
-        EXPECT_EQ(1, move.alterations.front().first->value());
-        EXPECT_EQ(0, move.alterations.front().second);
+        EXPECT_EQ(1, move.general.alterations.front().first->value());
+        EXPECT_EQ(0, move.general.alterations.front().second);
 
-        if (move.alterations[0].first != move.alterations[1].first) {
-            EXPECT_EQ(0, move.alterations[1].first->value());
-            EXPECT_EQ(1, move.alterations[1].second);
+        if (move.general.alterations[0].first !=
+            move.general.alterations[1].first) {
+            EXPECT_EQ(0, move.general.alterations[1].first->value());
+            EXPECT_EQ(1, move.general.alterations[1].second);
         }
         EXPECT_FALSE(move.is_univariable_move);
 
-        EXPECT_TRUE(std::find(move.related_constraint_ptrs.begin(),
-                              move.related_constraint_ptrs.end(),
-                              &(g(0))) != move.related_constraint_ptrs.end());
+        EXPECT_TRUE(std::find(move.general.related_constraint_ptrs.begin(),
+                              move.general.related_constraint_ptrs.end(),
+                              &(g(0))) !=
+                    move.general.related_constraint_ptrs.end());
 
-        EXPECT_TRUE(std::find(move.related_constraint_ptrs.begin(),
-                              move.related_constraint_ptrs.end(),
-                              &(g(0))) != move.related_constraint_ptrs.end());
+        EXPECT_TRUE(std::find(move.general.related_constraint_ptrs.begin(),
+                              move.general.related_constraint_ptrs.end(),
+                              &(g(0))) !=
+                    move.general.related_constraint_ptrs.end());
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestSelectionMoveGenerator, sparse_update) {
+    model::Model<int, double> model;
+
+    constexpr int N = 5;
+    auto&         x = model.create_variables("x", N, 0, 1);
+    model.create_constraint("f", x.selection());
+    auto& p = model.create_expression("p", -x(2));
+    model.minimize(p);
+
+    x(0) = 1;
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    preprocess::SelectionExtractor<int, double> selection_extractor(&model);
+    selection_extractor.run(option::selection_mode::Larger, false, false, 1);
+    x(0).select();
+    model.builder().update_derived_components(true, false, 1);
+
+    auto selection_variable_ptrs =
+        model.reference().variable_type.selection_variable_ptrs;
+
+    model.neighborhood().selection().setup(selection_variable_ptrs, &model);
+
+    /// When target variable x(2) is objective improvable:
+    model.updater().update();
+    model.updater().update_variable_objective_improvabilities();
+    std::vector<neighborhood::Move<int, double>*> move_ptrs_target;
+    model.neighborhood().selection().collect_moves(
+        &model.objective_improvable_variable_ptrs(), nullptr,
+        &move_ptrs_target);
+    EXPECT_EQ(1, static_cast<int>(move_ptrs_target.size()));
+    EXPECT_EQ(x(2).reference(),
+              move_ptrs_target[0]->general.alterations[1].first);
+
+    /// When selected variable x(0) is objective improvable:
+    {
+        model::Model<int, double> model2;
+        auto&                     x2 = model2.create_variables("x", N, 0, 1);
+        model2.create_constraint("f", x2.selection());
+        auto& p2 = model2.create_expression("p", x2(0));
+        model2.minimize(p2);
+
+        x2(0) = 1;
+
+        model2.builder().setup_unique_names();
+        model2.builder().update_derived_components(true, false, 1);
+
+        preprocess::SelectionExtractor<int, double> extractor2(&model2);
+        extractor2.run(option::selection_mode::Larger, false, false, 1);
+        x2(0).select();
+        model2.builder().update_derived_components(true, false, 1);
+
+        auto sel_vars =
+            model2.reference().variable_type.selection_variable_ptrs;
+
+        model2.neighborhood().selection().setup(sel_vars, &model2);
+        model2.updater().update();
+        model2.updater().update_variable_objective_improvabilities();
+        EXPECT_TRUE(x2(0).is_objective_improvable());
+
+        std::vector<neighborhood::Move<int, double>*> move_ptrs_sel;
+        model2.neighborhood().selection().collect_moves(
+            &model2.objective_improvable_variable_ptrs(), nullptr,
+            &move_ptrs_sel);
+        EXPECT_EQ(N - 1, static_cast<int>(move_ptrs_sel.size()));
     }
 }
 }  // namespace

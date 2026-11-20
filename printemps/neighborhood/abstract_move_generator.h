@@ -16,13 +16,12 @@ using utility::BitFlags;
 template <class T_Variable, class T_Expression>
 class AbstractMoveGenerator {
    protected:
-    std::function<void(std::vector<Move<T_Variable, T_Expression>> *,
-                       utility::BitArray *, const bool, const bool, const bool,
-                       const bool, const int)>
-        m_move_updater;
-
     std::vector<Move<T_Variable, T_Expression>> m_moves;
     utility::BitArray                           m_flags;
+    std::vector<int>                            m_to_move_index;
+    std::vector<std::vector<int>>               m_to_move_indices;
+    std::vector<std::uint32_t>                  m_collected_epochs;
+    std::uint32_t                               m_current_epoch;
     bool                                        m_is_enabled;
 
    public:
@@ -33,31 +32,34 @@ class AbstractMoveGenerator {
 
     /*************************************************************************/
     virtual void initialize(void) {
-        m_move_updater = [](std::vector<Move<T_Variable, T_Expression>> *,  //
-                            utility::BitArray *,                            //
-                            const bool,                                     //
-                            const bool,                                     //
-                            const bool,                                     //
-                            const bool,                                     //
-                            const int) {};
         m_moves.clear();
         m_flags.clear();
-        m_is_enabled = false;
+        m_to_move_index.clear();
+        m_to_move_indices.clear();
+        m_collected_epochs.clear();
+        m_current_epoch = 0;
+        m_is_enabled    = false;
     }
 
     /*************************************************************************/
-    inline void update_moves(const bool a_ACCEPT_ALL,                     //
-                             const bool a_ACCEPT_OBJECTIVE_IMPROVABLE,    //
-                             const bool a_ACCEPT_FEASIBILITY_IMPROVABLE,  //
-                             const bool a_IS_ENABLED_PARALLEL,            //
-                             const int  a_NUMBER_OF_THREADS) {
-        m_move_updater(&m_moves,                         //
-                       &m_flags,                         //
-                       a_ACCEPT_ALL,                     //
-                       a_ACCEPT_OBJECTIVE_IMPROVABLE,    //
-                       a_ACCEPT_FEASIBILITY_IMPROVABLE,  //
-                       a_IS_ENABLED_PARALLEL,            //
-                       a_NUMBER_OF_THREADS);
+    virtual void collect_all_moves(
+        [[maybe_unused]] std::vector<Move<T_Variable, T_Expression> *>
+            *a_move_ptrs) {
+        /// Default implementation does nothing.
+    }
+
+    /*************************************************************************/
+    virtual void collect_moves(
+        [[maybe_unused]] const std::vector<
+            model_component::Variable<T_Variable, T_Expression> *>
+            *a_objective_improvable_variable_ptrs,
+        [[maybe_unused]] const std::vector<
+            model_component::Variable<T_Variable, T_Expression> *>
+            *a_feasibility_improvable_variable_ptrs,
+        [[maybe_unused]] std::vector<Move<T_Variable, T_Expression> *>
+                           *a_move_ptrs,
+        [[maybe_unused]] const bool a_IS_GLOBAL_SEARCH = false) {
+        /// Default implementation does nothing.
     }
 
     /*************************************************************************/
@@ -127,6 +129,222 @@ class AbstractMoveGenerator {
             move.is_available = true;
         }
     }
+
+    /*************************************************************************/
+    inline void setup_epochs(void) {
+        m_collected_epochs.assign(this->m_moves.size(), 0);
+        m_current_epoch = 0;
+    }
+
+    /*************************************************************************/
+    inline void advance_epoch(void) noexcept {
+        m_current_epoch++;
+        if (m_current_epoch == 0) {
+            std::fill(m_collected_epochs.begin(), m_collected_epochs.end(), 0);
+            m_current_epoch = 1;
+        }
+    }
+
+    /*************************************************************************/
+    inline virtual void remove_moves_on_fixed_variables(void) {
+        m_moves.erase(std::remove_if(m_moves.begin(), m_moves.end(),
+                                     [](const auto &a_MOVE) {
+                                         return a_MOVE.has_fixed_variable();
+                                     }),
+                      m_moves.end());
+        m_flags.resize(m_moves.size());
+        this->setup_epochs();
+    }
+
+    /*************************************************************************/
+    inline void setup_to_move_index(
+        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
+                 &a_VARIABLES,
+        const int a_TOTAL_NUMBER_OF_VARIABLES = 0,
+        const int a_MOVES_PER_VARIABLE        = 1) {
+        int total_variables = a_TOTAL_NUMBER_OF_VARIABLES;
+        if (total_variables <= 0) {
+            int max_global_index = -1;
+            for (const auto *variable_ptr : a_VARIABLES) {
+                if (variable_ptr != nullptr && variable_ptr->has_global_index()) {
+                    max_global_index =
+                        std::max(max_global_index, variable_ptr->global_index());
+                }
+            }
+            total_variables =
+                (max_global_index >= 0) ? (max_global_index + 1) : 0;
+        }
+        m_to_move_index.assign(total_variables, -1);
+        const int VARIABLES_SIZE = static_cast<int>(a_VARIABLES.size());
+        for (int i = 0; i < VARIABLES_SIZE; i++) {
+            auto *variable_ptr = a_VARIABLES[i];
+            if (variable_ptr != nullptr && variable_ptr->has_global_index()) {
+                m_to_move_index[variable_ptr->global_index()] =
+                    i * a_MOVES_PER_VARIABLE;
+            }
+        }
+        this->setup_epochs();
+    }
+
+    /*************************************************************************/
+    inline int move_index(
+        const model_component::Variable<T_Variable, T_Expression>
+            *a_VARIABLE_PTR) const noexcept {
+        const int index = a_VARIABLE_PTR->global_index();
+        if (index >= 0 && index < static_cast<int>(m_to_move_index.size())) {
+            return m_to_move_index[index];
+        }
+        return -1;
+    }
+
+    /*************************************************************************/
+    inline bool has_move_index(
+        const model_component::Variable<T_Variable, T_Expression>
+            *a_VARIABLE_PTR) const noexcept {
+        return this->move_index(a_VARIABLE_PTR) >= 0;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<int> &to_move_index(void) const noexcept {
+        return m_to_move_index;
+    }
+
+    /*************************************************************************/
+    inline void setup_to_move_indices(void) {
+        int       max_global_index = -1;
+        const int MOVES_SIZE       = static_cast<int>(this->m_moves.size());
+        for (int i = 0; i < MOVES_SIZE; i++) {
+            for (const auto &alteration :
+                 this->m_moves[i].general.alterations) {
+                if (alteration.first != nullptr &&
+                    alteration.first->has_global_index()) {
+                    max_global_index = std::max(
+                        max_global_index, alteration.first->global_index());
+                }
+            }
+        }
+        m_to_move_indices.clear();
+        if (max_global_index >= 0) {
+            m_to_move_indices.resize(max_global_index + 1);
+            for (int i = 0; i < MOVES_SIZE; i++) {
+                for (const auto &alteration :
+                     this->m_moves[i].general.alterations) {
+                    if (alteration.first != nullptr &&
+                        alteration.first->has_global_index()) {
+                        m_to_move_indices[alteration.first->global_index()]
+                            .push_back(i);
+                    }
+                }
+            }
+        }
+        this->setup_epochs();
+    }
+
+    /*************************************************************************/
+    template <class T_IsAcceptable>
+    inline void collect_moves_implementation(
+        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
+            *a_objective_improvable_variable_ptrs,
+        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
+            *a_feasibility_improvable_variable_ptrs,
+        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
+        const bool                                     a_IS_GLOBAL_SEARCH,
+        T_IsAcceptable                               &&a_IS_ACCEPTABLE) {
+        const bool ACCEPT_OBJECTIVE =
+            (a_objective_improvable_variable_ptrs != nullptr) &&
+            (!a_objective_improvable_variable_ptrs->empty());
+        const bool ACCEPT_FEASIBILITY =
+            (a_feasibility_improvable_variable_ptrs != nullptr) &&
+            (!a_feasibility_improvable_variable_ptrs->empty());
+
+        if (!ACCEPT_OBJECTIVE && !ACCEPT_FEASIBILITY) {
+            return;
+        }
+
+        const int MOVES_SIZE = static_cast<int>(this->m_moves.size());
+        if (MOVES_SIZE == 0) {
+            return;
+        }
+
+        auto is_move_improvable = [&](const auto &a_MOVE) noexcept {
+            if (ACCEPT_OBJECTIVE && a_MOVE.has_objective_improvable_variable()) {
+                return true;
+            }
+            if (ACCEPT_FEASIBILITY &&
+                a_MOVE.has_feasibility_improvable_variable()) {
+                return true;
+            }
+            return false;
+        };
+
+        /**
+         * Global search (dense scan): Scan all moves directly without sparse
+         * push when global search is requested (e.g. at iteration 0).
+         */
+        if (a_IS_GLOBAL_SEARCH) {
+            constexpr const model_component::Variable<T_Variable, T_Expression>
+                *NULL_VARIABLE_PTR = nullptr;
+            for (int i = 0; i < MOVES_SIZE; i++) {
+                if (is_move_improvable(this->m_moves[i]) &&
+                    a_IS_ACCEPTABLE(i, this->m_moves[i], NULL_VARIABLE_PTR)) {
+                    a_move_ptrs->push_back(&this->m_moves[i]);
+                }
+            }
+            return;
+        }
+
+        /**
+         * Sparse push with epoch stamping.
+         */
+        this->advance_epoch();
+        auto collect_moves_for_variable =
+            [this, a_move_ptrs, &a_IS_ACCEPTABLE](const auto *a_VARIABLE_PTR) {
+                for (const int MOVE_INDEX :
+                     this->related_move_indices(a_VARIABLE_PTR)) {
+                    if (this->m_collected_epochs[MOVE_INDEX] !=
+                        this->m_current_epoch) {
+                        this->m_collected_epochs[MOVE_INDEX] =
+                            this->m_current_epoch;
+                        if (a_IS_ACCEPTABLE(MOVE_INDEX,
+                                            this->m_moves[MOVE_INDEX],
+                                            a_VARIABLE_PTR)) {
+                            a_move_ptrs->push_back(&this->m_moves[MOVE_INDEX]);
+                        }
+                    }
+                }
+            };
+
+        if (ACCEPT_OBJECTIVE) {
+            for (const auto *variable_ptr :
+                 *a_objective_improvable_variable_ptrs) {
+                collect_moves_for_variable(variable_ptr);
+            }
+        }
+        if (ACCEPT_FEASIBILITY) {
+            for (const auto *variable_ptr :
+                 *a_feasibility_improvable_variable_ptrs) {
+                collect_moves_for_variable(variable_ptr);
+            }
+        }
+    }
+
+    /*************************************************************************/
+    inline const std::vector<int> &related_move_indices(
+        const model_component::Variable<T_Variable, T_Expression>
+            *a_VARIABLE_PTR) const noexcept {
+        const int GLOBAL_INDEX = a_VARIABLE_PTR->global_index();
+        if (GLOBAL_INDEX < static_cast<int>(m_to_move_indices.size())) {
+            return m_to_move_indices[GLOBAL_INDEX];
+        }
+        static const std::vector<int> EMPTY_INDICES;
+        return EMPTY_INDICES;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<std::vector<int>> &to_move_indices(
+        void) const noexcept {
+        return m_to_move_indices;
+    }
 };
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
@@ -156,9 +374,9 @@ extract_effective_constraint_ptrs(
             continue;
         }
 
-        bool  has_fixed_or_selection_variables = false;
-        auto &expression                       = constraint_ptr->expression();
-        for (const auto &sensitivity : expression.sensitivities()) {
+        bool        has_fixed_or_selection_variables = false;
+        const auto &EXPRESSION = constraint_ptr->expression();
+        for (const auto &sensitivity : EXPRESSION.sensitivities()) {
             if (sensitivity.first->is_fixed() ||
                 sensitivity.first->type() ==
                     model_component::VariableType::Selection) {
