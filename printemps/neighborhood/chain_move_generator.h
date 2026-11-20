@@ -8,107 +8,482 @@
 
 #include "abstract_move_generator.h"
 
+namespace printemps::model {
+template <class T_Variable, class T_Expression>
+class Model;
+}  // namespace printemps::model
+
 namespace printemps::neighborhood {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 class ChainMoveGenerator
     : public AbstractMoveGenerator<T_Variable, T_Expression> {
    private:
+    struct BinaryChainMoveEntry {
+        const model_component::Variable<T_Variable, T_Expression>
+            *other_variable_ptr;
+        int  move_index;
+    };
+
+    struct MultiChainMoveEntry {
+        const model_component::Variable<T_Variable, T_Expression>
+                  *other_variable_ptr;
+        int        move_index;
+        T_Variable other_target_value;
+    };
+
+    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    std::vector<const model_component::Variable<T_Variable, T_Expression> *>
+                                      m_pivot_variable_ptrs;
+    std::vector<int>                  m_variable_bucket_ids;
+    std::vector<int>                  m_bucket_offsets;
+    std::vector<int>                  m_work_offsets;
+    std::vector<BinaryChainMoveEntry> m_bucket_entries;
+    std::vector<int>                  m_multi_bucket_offsets;
+    std::vector<int>                  m_work_multi_offsets;
+    std::vector<MultiChainMoveEntry>  m_multi_bucket_entries;
+    std::vector<int>                  m_fallback_move_indices;
+    int                               m_indexed_moves_size;
+    bool                              m_is_index_dirty;
+    bool                              m_is_modified;
+
+    /*************************************************************************/
+    inline static bool is_indexed_binary_variable(
+        const model_component::Variable<T_Variable, T_Expression>
+            *a_VARIABLE_PTR) noexcept {
+        return a_VARIABLE_PTR->has_global_index() &&
+               a_VARIABLE_PTR->lower_bound() >= 0 &&
+               a_VARIABLE_PTR->upper_bound() <= 1;
+    }
+
+    /*************************************************************************/
+    inline static bool is_canonical_two_variable_chain_move(
+        const Move<T_Variable, T_Expression> &a_MOVE) noexcept {
+        return a_MOVE.general.alterations.size() == 2 &&
+               ((a_MOVE.general.alterations[0].second == 1 &&
+                 a_MOVE.general.alterations[1].second == 0) ||
+                (a_MOVE.general.alterations[0].second == 0 &&
+                 a_MOVE.general.alterations[1].second == 1)) &&
+               is_indexed_binary_variable(
+                   a_MOVE.general.alterations[0].first) &&
+               is_indexed_binary_variable(a_MOVE.general.alterations[1].first);
+    }
+
+    /*************************************************************************/
+    inline static int find_zero_target_alteration_index(
+        const Move<T_Variable, T_Expression> &a_MOVE) noexcept {
+        const int ALTERATIONS_SIZE =
+            static_cast<int>(a_MOVE.general.alterations.size());
+        if (ALTERATIONS_SIZE < 2) {
+            return -1;
+        }
+        for (int i = 0; i < ALTERATIONS_SIZE; i++) {
+            const auto &ALTERATION = a_MOVE.general.alterations[i];
+            if (ALTERATION.second == 0 &&
+                is_indexed_binary_variable(ALTERATION.first)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /*************************************************************************/
+    inline void rebuild_index(void) {
+        m_pivot_variable_ptrs.clear();
+        m_bucket_offsets.clear();
+        m_bucket_entries.clear();
+        m_multi_bucket_offsets.clear();
+        m_multi_bucket_entries.clear();
+        m_fallback_move_indices.clear();
+
+        const int MOVES_SIZE = static_cast<int>(this->m_moves.size());
+        m_indexed_moves_size = MOVES_SIZE;
+        m_is_index_dirty     = false;
+
+        if (m_model_ptr == nullptr || MOVES_SIZE == 0) {
+            return;
+        }
+
+        int number_of_entries       = 0;
+        int number_of_multi_entries = 0;
+
+        auto register_pivot_variable =
+            [this](const model_component::Variable<T_Variable, T_Expression>
+                       *a_PIVOT_VARIABLE_PTR) {
+                const int GLOBAL_INDEX = a_PIVOT_VARIABLE_PTR->global_index();
+                if (GLOBAL_INDEX >=
+                    static_cast<int>(m_variable_bucket_ids.size())) {
+                    m_variable_bucket_ids.resize(GLOBAL_INDEX + 1, -1);
+                }
+
+                int bucket_id = m_variable_bucket_ids[GLOBAL_INDEX];
+                if (bucket_id < 0) {
+                    bucket_id = static_cast<int>(m_pivot_variable_ptrs.size());
+                    m_variable_bucket_ids[GLOBAL_INDEX] = bucket_id;
+                    m_pivot_variable_ptrs.push_back(a_PIVOT_VARIABLE_PTR);
+                    m_bucket_offsets.push_back(0);
+                    m_multi_bucket_offsets.push_back(0);
+                }
+                return bucket_id;
+            };
+
+        for (int i = 0; i < MOVES_SIZE; i++) {
+            const auto &MOVE = this->m_moves[i];
+            if (is_canonical_two_variable_chain_move(MOVE)) {
+                const int PIVOT_INDEX =
+                    (MOVE.general.alterations[0].second == 0) ? 0 : 1;
+                const int BUCKET_ID = register_pivot_variable(
+                    MOVE.general.alterations[PIVOT_INDEX].first);
+                m_bucket_offsets[BUCKET_ID]++;
+                number_of_entries++;
+                continue;
+            }
+
+            const int PIVOT_INDEX = find_zero_target_alteration_index(MOVE);
+            if (PIVOT_INDEX < 0) {
+                m_fallback_move_indices.push_back(i);
+                continue;
+            }
+
+            const int BUCKET_ID = register_pivot_variable(
+                MOVE.general.alterations[PIVOT_INDEX].first);
+            m_multi_bucket_offsets[BUCKET_ID]++;
+            number_of_multi_entries++;
+        }
+
+        const int NUMBER_OF_BUCKETS =
+            static_cast<int>(m_pivot_variable_ptrs.size());
+        m_bucket_offsets.push_back(0);
+        m_multi_bucket_offsets.push_back(0);
+
+        int running_offset       = 0;
+        int running_multi_offset = 0;
+        for (int b = 0; b <= NUMBER_OF_BUCKETS; b++) {
+            const int COUNT     = m_bucket_offsets[b];
+            m_bucket_offsets[b] = running_offset;
+            running_offset += COUNT;
+
+            const int MULTI_COUNT     = m_multi_bucket_offsets[b];
+            m_multi_bucket_offsets[b] = running_multi_offset;
+            running_multi_offset += MULTI_COUNT;
+        }
+
+        m_bucket_entries.resize(number_of_entries);
+        m_multi_bucket_entries.resize(number_of_multi_entries);
+        m_work_offsets       = m_bucket_offsets;
+        m_work_multi_offsets = m_multi_bucket_offsets;
+
+        for (int i = 0; i < MOVES_SIZE; i++) {
+            const auto &MOVE = this->m_moves[i];
+            if (is_canonical_two_variable_chain_move(MOVE)) {
+                const int PIVOT_INDEX =
+                    (MOVE.general.alterations[0].second == 0) ? 0 : 1;
+                const int BUCKET_ID =
+                    m_variable_bucket_ids[MOVE.general.alterations[PIVOT_INDEX]
+                                              .first->global_index()];
+                m_bucket_entries[m_work_offsets[BUCKET_ID]++] = {
+                    MOVE.general.alterations[1 - PIVOT_INDEX].first, i};
+                continue;
+            }
+
+            const int PIVOT_INDEX = find_zero_target_alteration_index(MOVE);
+            if (PIVOT_INDEX < 0) {
+                continue;
+            }
+            const auto *PIVOT_VARIABLE_PTR =
+                MOVE.general.alterations[PIVOT_INDEX].first;
+            const int BUCKET_ID =
+                m_variable_bucket_ids[PIVOT_VARIABLE_PTR->global_index()];
+
+            int       other_index = (PIVOT_INDEX == 0) ? 1 : 0;
+            const int ALTERATIONS_SIZE =
+                static_cast<int>(MOVE.general.alterations.size());
+            for (int j = 0; j < ALTERATIONS_SIZE; j++) {
+                if (j != PIVOT_INDEX &&
+                    MOVE.general.alterations[j].second == 0) {
+                    other_index = j;
+                    break;
+                }
+            }
+            const auto &OTHER_ALTERATION =
+                MOVE.general.alterations[other_index];
+            m_multi_bucket_entries[m_work_multi_offsets[BUCKET_ID]++] = {
+                OTHER_ALTERATION.first, i, OTHER_ALTERATION.second};
+        }
+
+        for (const auto *PIVOT_VARIABLE_PTR : m_pivot_variable_ptrs) {
+            m_variable_bucket_ids[PIVOT_VARIABLE_PTR->global_index()] = -1;
+        }
+    }
+
    public:
     /*************************************************************************/
     ChainMoveGenerator(void) {
+        this->initialize();
+    }
+
+    /*************************************************************************/
+    inline void initialize(void) override {
+        AbstractMoveGenerator<T_Variable, T_Expression>::initialize();
+        m_model_ptr = nullptr;
+        m_pivot_variable_ptrs.clear();
+        m_variable_bucket_ids.clear();
+        m_bucket_offsets.clear();
+        m_work_offsets.clear();
+        m_bucket_entries.clear();
+        m_multi_bucket_offsets.clear();
+        m_work_multi_offsets.clear();
+        m_multi_bucket_entries.clear();
+        m_fallback_move_indices.clear();
+        this->setup_epochs();
+        m_indexed_moves_size = 0;
+        m_is_index_dirty     = false;
+        m_is_modified        = false;
+    }
+
+    /*************************************************************************/
+    inline void setup_moves(void) {
         /// nothing to do
     }
 
     /*************************************************************************/
-    void setup(void) {
-        this->initialize();
-        auto move_updater =                                 //
-            [](auto      *a_moves_ptr,                      //
-               auto      *a_flags,                          //
-               const bool a_ACCEPT_ALL,                     //
-               const bool a_ACCEPT_OBJECTIVE_IMPROVABLE,    //
-               const bool a_ACCEPT_FEASIBILITY_IMPROVABLE,  //
-#ifdef _OPENMP
-               const bool a_IS_ENABLED_PARALLEL,  //
-               const int  a_NUMBER_OF_THREADS     //
-#else
-               [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,  //
-               [[maybe_unused]] const int  a_NUMBER_OF_THREADS     //
-#endif
-            ) {
-                const int MOVES_SIZE      = a_moves_ptr->size();
-                const int NUMBER_OF_WORDS = (MOVES_SIZE + 63) / 64;
+    inline void collect_all_moves(
+        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs) override {
+        const int MOVES_SIZE = static_cast<int>(this->m_moves.size());
+        for (int i = 0; i < MOVES_SIZE; i++) {
+            auto &move = this->m_moves[i];
+            if (!move.is_available) {
+                continue;
+            }
+            bool is_acceptable = true;
+            for (const auto &alteration : move.general.alterations) {
+                if (alteration.first->value() == alteration.second) {
+                    is_acceptable = false;
+                    break;
+                }
+            }
+            if (is_acceptable) {
+                a_move_ptrs->push_back(&move);
+            }
+        }
+    }
 
-#ifdef _OPENMP
-#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
-    num_threads(a_NUMBER_OF_THREADS)
-#endif
-                for (int w = 0; w < NUMBER_OF_WORDS; w++) {
-                    const int     START = w * 64;
-                    const int     END   = std::min(START + 64, MOVES_SIZE);
-                    std::uint64_t word  = 0;
+    /*************************************************************************/
+    inline void collect_moves(
+        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
+            *a_objective_improvable_variable_ptrs,
+        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
+            *a_feasibility_improvable_variable_ptrs,
+        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
+        [[maybe_unused]] const bool a_IS_GLOBAL_SEARCH = false) override {
+        const bool ACCEPT_OBJECTIVE =
+            a_objective_improvable_variable_ptrs != nullptr;
+        const bool ACCEPT_FEASIBILITY =
+            a_feasibility_improvable_variable_ptrs != nullptr;
+        if (!ACCEPT_OBJECTIVE && !ACCEPT_FEASIBILITY) {
+            return;
+        }
 
-                    for (int i = START; i < END; i++) {
-                        if (!(*a_moves_ptr)[i].is_available) {
-                            continue;
-                        }
+        const int MOVES_SIZE = static_cast<int>(this->m_moves.size());
+        if (m_model_ptr != nullptr) {
+            for (int i = m_indexed_moves_size; i < MOVES_SIZE; i++) {
+                if (this->m_moves[i].is_available) {
+                    m_is_index_dirty = true;
+                    break;
+                }
+            }
+            if (m_is_index_dirty) {
+                this->rebuild_index();
+            }
 
-                        bool has_same_value = false;
-                        for (const auto &alteration :
-                             (*a_moves_ptr)[i].alterations) {
-                            if (alteration.first->value() ==
-                                alteration.second) {
-                                has_same_value = true;
-                                break;
-                            }
-                        }
-                        if (has_same_value) {
-                            continue;
-                        }
-
-                        if (a_ACCEPT_ALL) {
-                            BitArray::set_bit_to_word(&word, i - START);
-                        } else {
-                            if (a_ACCEPT_OBJECTIVE_IMPROVABLE &&
-                                (*a_moves_ptr)[i]
-                                    .has_objective_improvable_variable()) {
-                                BitArray::set_bit_to_word(&word, i - START);
-                                continue;
-                            }
-
-                            if (a_ACCEPT_FEASIBILITY_IMPROVABLE &&
-                                (*a_moves_ptr)[i]
-                                    .has_feasibility_improvable_variable()) {
-                                BitArray::set_bit_to_word(&word, i - START);
-                                continue;
-                            }
-                        }
+            auto is_acceptable = [&](const auto &a_MOVE) {
+                if (!a_MOVE.is_available) {
+                    return false;
+                }
+                for (const auto &alteration : a_MOVE.general.alterations) {
+                    if (alteration.first->value() == alteration.second) {
+                        return false;
                     }
-                    a_flags->set_word(w, word);
+                }
+                if (ACCEPT_OBJECTIVE &&
+                    a_MOVE.has_objective_improvable_variable()) {
+                    return true;
+                }
+                if (ACCEPT_FEASIBILITY &&
+                    a_MOVE.has_feasibility_improvable_variable()) {
+                    return true;
+                }
+                return false;
+            };
+
+            auto is_variable_improvable = [&](const auto *a_VARIABLE_PTR) {
+                if (ACCEPT_OBJECTIVE &&
+                    a_VARIABLE_PTR->is_objective_improvable()) {
+                    return true;
+                }
+                if (ACCEPT_FEASIBILITY &&
+                    a_VARIABLE_PTR->is_feasibility_improvable()) {
+                    return true;
+                }
+                return false;
+            };
+
+            this->advance_epoch();
+            auto add_move_if_acceptable = [&](const int a_MOVE_INDEX) {
+                if (this->m_collected_epochs[a_MOVE_INDEX] !=
+                    this->m_current_epoch) {
+                    this->m_collected_epochs[a_MOVE_INDEX] =
+                        this->m_current_epoch;
+                    a_move_ptrs->push_back(&this->m_moves[a_MOVE_INDEX]);
                 }
             };
-        this->m_move_updater = move_updater;
+
+            const int NUMBER_OF_PIVOT_BUCKETS =
+                static_cast<int>(m_pivot_variable_ptrs.size());
+            for (int j = 0; j < NUMBER_OF_PIVOT_BUCKETS; ++j) {
+                const auto *PIVOT_VARIABLE_PTR = m_pivot_variable_ptrs[j];
+                if (PIVOT_VARIABLE_PTR->value() != 1) {
+                    continue;
+                }
+                const bool IS_PIVOT_IMPROVABLE =
+                    is_variable_improvable(PIVOT_VARIABLE_PTR);
+
+                const int START = m_bucket_offsets[j];
+                const int END   = m_bucket_offsets[j + 1];
+                if (IS_PIVOT_IMPROVABLE) {
+                    for (int k = START; k < END; k++) {
+                        const auto &ENTRY = m_bucket_entries[k];
+                        if (ENTRY.other_variable_ptr->value() == 0 &&
+                            this->m_moves[ENTRY.move_index].is_available) {
+                            add_move_if_acceptable(ENTRY.move_index);
+                        }
+                    }
+                } else {
+                    for (int k = START; k < END; k++) {
+                        const auto &ENTRY = m_bucket_entries[k];
+                        if (ENTRY.other_variable_ptr->value() == 0 &&
+                            is_variable_improvable(ENTRY.other_variable_ptr) &&
+                            this->m_moves[ENTRY.move_index].is_available) {
+                            add_move_if_acceptable(ENTRY.move_index);
+                        }
+                    }
+                }
+
+                const int MULTI_START = m_multi_bucket_offsets[j];
+                const int MULTI_END   = m_multi_bucket_offsets[j + 1];
+                for (int k = MULTI_START; k < MULTI_END; k++) {
+                    const auto &ENTRY = m_multi_bucket_entries[k];
+                    if (ENTRY.other_variable_ptr->value() ==
+                        ENTRY.other_target_value) {
+                        continue;
+                    }
+                    const auto &MOVE = this->m_moves[ENTRY.move_index];
+                    if (is_acceptable(MOVE)) {
+                        add_move_if_acceptable(ENTRY.move_index);
+                    }
+                }
+            }
+
+            for (const int MOVE_INDEX : m_fallback_move_indices) {
+                if (is_acceptable(this->m_moves[MOVE_INDEX])) {
+                    add_move_if_acceptable(MOVE_INDEX);
+                }
+            }
+            return;
+        }
+
+        for (int i = 0; i < MOVES_SIZE; i++) {
+            auto &move = this->m_moves[i];
+            if (!move.is_available) {
+                continue;
+            }
+            bool is_acceptable = false;
+            for (const auto &alteration : move.general.alterations) {
+                if (alteration.first->value() == alteration.second) {
+                    is_acceptable = false;
+                    break;
+                }
+            }
+            if (ACCEPT_OBJECTIVE && move.has_objective_improvable_variable()) {
+                is_acceptable = true;
+            }
+            if (ACCEPT_FEASIBILITY &&
+                move.has_feasibility_improvable_variable()) {
+                is_acceptable = true;
+            }
+            if (is_acceptable) {
+                a_move_ptrs->push_back(&move);
+            }
+        }
+    }
+    /*************************************************************************/
+    void setup(model::Model<T_Variable, T_Expression> *a_model_ptr = nullptr) {
+        this->initialize();
+        m_model_ptr = a_model_ptr;
+        this->setup_moves();
     }
 
     /*************************************************************************/
     inline void register_move(const Move<T_Variable, T_Expression> &a_MOVE) {
+        if (a_MOVE.is_available) {
+            m_is_index_dirty = true;
+        }
         this->m_moves.push_back(a_MOVE);
-        this->m_flags.resize(this->m_moves.size());
+        this->m_flags.expand_to(this->m_moves.size());
+        this->m_collected_epochs.push_back(0);
+        m_is_modified = true;
     }
 
     /*************************************************************************/
-    inline void clear_moves() {
+    inline void register_move(Move<T_Variable, T_Expression> &&a_move) {
+        if (a_move.is_available) {
+            m_is_index_dirty = true;
+        }
+        this->m_moves.push_back(std::move(a_move));
+        this->m_flags.expand_to(this->m_moves.size());
+        this->m_collected_epochs.push_back(0);
+        m_is_modified = true;
+    }
+
+    /*************************************************************************/
+    inline void clear_moves(void) {
         this->m_moves.clear();
         this->m_flags.clear();
+        for (const auto *PIVOT_VARIABLE_PTR : m_pivot_variable_ptrs) {
+            m_variable_bucket_ids[PIVOT_VARIABLE_PTR->global_index()] = -1;
+        }
+        m_pivot_variable_ptrs.clear();
+        m_bucket_offsets.clear();
+        m_work_offsets.clear();
+        m_bucket_entries.clear();
+        m_multi_bucket_offsets.clear();
+        m_work_multi_offsets.clear();
+        m_multi_bucket_entries.clear();
+        m_fallback_move_indices.clear();
+        this->setup_epochs();
+        m_indexed_moves_size = 0;
+        m_is_index_dirty     = false;
+        m_is_modified        = false;
     }
 
     /*************************************************************************/
-    inline void deduplicate_moves() {
+    inline bool is_modified(void) const noexcept {
+        return m_is_modified;
+    }
+
+    /*************************************************************************/
+    inline void reset_is_modified(void) noexcept {
+        m_is_modified = false;
+    }
+
+    /*************************************************************************/
+    inline void deduplicate_moves(void) {
         this->m_moves.erase(std::unique(this->m_moves.begin(),  //
                                         this->m_moves.end()),
                             this->m_moves.end());
         this->m_flags.resize(this->m_moves.size());
+        this->setup_epochs();
+        m_is_index_dirty = true;
     }
 
     /*************************************************************************/
@@ -119,61 +494,65 @@ class ChainMoveGenerator
                 /**
                  * Firstly, compare the overlap rates.
                  */
-                auto overlap_difference =
+                const auto OVERLAP_DIFFERENCE =
                     a_LHS.overlap_rate - a_RHS.overlap_rate;
-                if (overlap_difference > constant::EPSILON_10) {
+                if (OVERLAP_DIFFERENCE > constant::EPSILON_10) {
                     return true;
-                } else if (overlap_difference < -constant::EPSILON_10) {
+                } else if (OVERLAP_DIFFERENCE < -constant::EPSILON_10) {
                     return false;
                 }
 
                 /**
                  * Secondly, compare the hashes
                  */
-                if (a_LHS.hash > a_LHS.hash) {
+                if (a_LHS.hash > a_RHS.hash) {
                     return true;
-                } else if (a_LHS.hash < a_LHS.hash) {
+                } else if (a_LHS.hash < a_RHS.hash) {
                     return false;
                 }
 
                 /**
                  * Thirdly, compare the number of alterations.
                  */
-                int alterations_size_difference =
-                    a_LHS.alterations.size() - a_RHS.alterations.size();
-                if (alterations_size_difference > 0) {
+                const int ALTERATIONS_SIZE_DIFFERENCE =
+                    a_LHS.general.alterations.size() -
+                    a_RHS.general.alterations.size();
+                if (ALTERATIONS_SIZE_DIFFERENCE > 0) {
                     return true;
-                } else if (alterations_size_difference < 0) {
+                } else if (ALTERATIONS_SIZE_DIFFERENCE < 0) {
                     return false;
                 }
 
                 /**
                  * Fourthly, compare the number of related constraints.
                  */
-                int related_constraints_size_difference =
-                    a_LHS.related_constraint_ptrs.size() -
-                    a_RHS.related_constraint_ptrs.size();
+                const int RELATED_CONSTRAINTS_SIZE_DIFFERENCE =
+                    a_LHS.general.related_constraint_ptrs.size() -
+                    a_RHS.general.related_constraint_ptrs.size();
 
-                if (related_constraints_size_difference > 0) {
+                if (RELATED_CONSTRAINTS_SIZE_DIFFERENCE > 0) {
                     return true;
-                } else if (related_constraints_size_difference < 0) {
+                } else if (RELATED_CONSTRAINTS_SIZE_DIFFERENCE < 0) {
                     return false;
                 }
 
                 /**
-                 * Fifthly, compare the addresses of variables.
+                 * Fifthly, compare the global indices of variables.
                  */
-                const int ALTERATIONS_SIZE = a_LHS.alterations.size();
+                const int ALTERATIONS_SIZE = a_LHS.general.alterations.size();
 
                 for (int i = 0; i < ALTERATIONS_SIZE; i++) {
-                    int address_difference  //
-                        = reinterpret_cast<std::uint_fast64_t>(
-                              a_LHS.alterations[i].first) -
-                          reinterpret_cast<std::uint_fast64_t>(
-                              a_RHS.alterations[i].first);
-                    if (address_difference > 0) {
+                    const int LHS_INDEX =
+                        a_LHS.general.alterations[i].first->has_global_index()
+                            ? a_LHS.general.alterations[i].first->global_index()
+                            : 0;
+                    const int RHS_INDEX =
+                        a_RHS.general.alterations[i].first->has_global_index()
+                            ? a_RHS.general.alterations[i].first->global_index()
+                            : 0;
+                    if (LHS_INDEX > RHS_INDEX) {
                         return true;
-                    } else if (address_difference < 0) {
+                    } else if (LHS_INDEX < RHS_INDEX) {
                         return false;
                     }
                 }
@@ -184,8 +563,8 @@ class ChainMoveGenerator
 
                 for (int i = 0; i < ALTERATIONS_SIZE; i++) {
                     int value_difference  //
-                        = a_LHS.alterations[i].second -
-                          a_RHS.alterations[i].second;
+                        = a_LHS.general.alterations[i].second -
+                          a_RHS.general.alterations[i].second;
 
                     if (value_difference > 0) {
                         return true;
@@ -195,11 +574,14 @@ class ChainMoveGenerator
                 }
                 return false;
             });
+        m_is_index_dirty = true;
     }
 
     /*************************************************************************/
-    inline void shuffle_moves(std::mt19937 *a_rand) {
-        std::shuffle(this->m_moves.begin(), this->m_moves.end(), *a_rand);
+    inline void shuffle_moves(std::mt19937 *a_mt19937_ptr) {
+        std::shuffle(this->m_moves.begin(), this->m_moves.end(),
+                     *a_mt19937_ptr);
+        m_is_index_dirty = true;
     }
 
     /*************************************************************************/
@@ -210,16 +592,20 @@ class ChainMoveGenerator
 
         this->m_moves.resize(a_NUMBER_OF_MOVES);
         this->m_flags.resize(a_NUMBER_OF_MOVES);
+        this->setup_epochs();
+        m_is_index_dirty = true;
     }
 
     /*************************************************************************/
-    inline void remove_moves_on_fixed_variables(void) {
+    inline void remove_moves_on_fixed_variables(void) override {
         this->m_moves.erase(
             std::remove_if(
                 this->m_moves.begin(), this->m_moves.end(),
                 [](const auto &a_MOVE) { return a_MOVE.has_fixed_variable(); }),
             this->m_moves.end());
         this->m_flags.resize(this->m_moves.size());
+        this->setup_epochs();
+        m_is_index_dirty = true;
     }
 };
 }  // namespace printemps::neighborhood

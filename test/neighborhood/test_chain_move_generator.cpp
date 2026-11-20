@@ -48,12 +48,15 @@ TEST_F(TestChainMoveGenerator, deduplicate_moves) {
     model::Model<int, double> model;
 
     neighborhood::Move<int, double> move_0;
+    move_0.as_general();
     move_0.overlap_rate = 0.1;
 
     neighborhood::Move<int, double> move_1;
+    move_1.as_general();
     move_1.overlap_rate = 0.2;
 
     neighborhood::Move<int, double> move_2;
+    move_2.as_general();
     move_2.overlap_rate = 0.3;
 
     for (int i = 0; i < 3; i++) {
@@ -83,7 +86,25 @@ TEST_F(TestChainMoveGenerator, deduplicate_moves) {
 
 /*****************************************************************************/
 TEST_F(TestChainMoveGenerator, sort_moves) {
-    /// This test is covered by deduplicate_moves().
+    model::Model<int, double> model;
+
+    neighborhood::Move<int, double> move_0;
+    move_0.as_general();
+    move_0.overlap_rate = 0.5f;
+    move_0.hash         = 100;
+
+    neighborhood::Move<int, double> move_1;
+    move_1.as_general();
+    move_1.overlap_rate = 0.5f;
+    move_1.hash         = 200;
+
+    model.neighborhood().chain().register_move(move_0);
+    model.neighborhood().chain().register_move(move_1);
+
+    model.neighborhood().chain().sort_moves();
+    auto& moves = model.neighborhood().chain().moves();
+    EXPECT_EQ(200, moves[0].hash);
+    EXPECT_EQ(100, moves[1].hash);
 }
 
 /*****************************************************************************/
@@ -126,6 +147,134 @@ TEST_F(TestChainMoveGenerator, reduce_moves) {
               static_cast<int>(model.neighborhood().chain().moves().size()));
     EXPECT_EQ(CHAIN_MOVE_CAPACITY,
               static_cast<int>(model.neighborhood().chain().flags().size()));
+}
+
+/*****************************************************************************/
+TEST_F(TestChainMoveGenerator, collect_moves) {
+    model::Model<int, double> model;
+
+    auto& x = model.create_variables("x", 4, 0, 1);
+    model.create_constraint("g", x(0) + x(1) + x(2) <= 1);
+    model.minimize(-x(0) + x(1) - 2 * x(2) + x(3));
+
+    x(0) = 0;
+    x(1) = 1;
+    x(2) = 1;
+    x(3) = 0;
+
+    option::Option option;
+    option.preprocess.is_enabled_presolve     = false;
+    option.neighborhood.is_enabled_chain_move = true;
+    model.build(option, false);
+    model.neighborhood().setup(&model, option);
+    model.updater().update();
+    model.updater().update_variable_objective_improvabilities();
+    model.updater().update_variable_feasibility_improvabilities();
+
+    /// x(0)=0 (obj improvable: flip to 1 decreases -x(0))
+    /// x(1)=1 (obj improvable: flip to 0 decreases +x(1); feas improvable:
+    /// g=2>1) x(2)=1 (feas improvable: g=2>1) x(3)=0 (neither obj nor feas
+    /// improvable)
+    EXPECT_TRUE(x(0).is_objective_improvable());
+    EXPECT_FALSE(x(0).is_feasibility_improvable());
+    EXPECT_TRUE(x(1).is_objective_improvable());
+    EXPECT_TRUE(x(1).is_feasibility_improvable());
+    EXPECT_FALSE(x(2).is_objective_improvable());
+    EXPECT_TRUE(x(2).is_feasibility_improvable());
+    EXPECT_FALSE(x(3).is_objective_improvable());
+    EXPECT_FALSE(x(3).is_feasibility_improvable());
+
+    /// Move 0 (2-var): x(0)->1, x(3)->1 (valid values, x(0) is obj improvable)
+    neighborhood::Move<int, double> move_0;
+    move_0.as_general();
+    move_0.type                = neighborhood::MoveType::Chain;
+    move_0.is_available        = true;
+    move_0.general.alterations = {{&x(0), 1}, {&x(3), 1}};
+
+    /// Move 1 (2-var): x(2)->0, x(3)->1 (valid values, x(2) is feas improvable)
+    neighborhood::Move<int, double> move_1;
+    move_1.as_general();
+    move_1.type                = neighborhood::MoveType::Chain;
+    move_1.is_available        = true;
+    move_1.general.alterations = {{&x(2), 0}, {&x(3), 1}};
+
+    /// Move 2 (2-var): x(0)->1, x(1)->1 (invalid: x(1) already has value 1)
+    neighborhood::Move<int, double> move_2;
+    move_2.as_general();
+    move_2.type                = neighborhood::MoveType::Chain;
+    move_2.is_available        = true;
+    move_2.general.alterations = {{&x(0), 1}, {&x(1), 1}};
+
+    /// Move 3 (3-var): x(0)->1, x(2)->0, x(3)->1 (valid 3-var fallback move)
+    neighborhood::Move<int, double> move_3;
+    move_3.as_general();
+    move_3.type                = neighborhood::MoveType::Chain;
+    move_3.is_available        = true;
+    move_3.general.alterations = {{&x(0), 1}, {&x(2), 0}, {&x(3), 1}};
+
+    auto& chain = model.neighborhood().chain();
+    chain.enable();
+    chain.register_move(move_0);
+    chain.register_move(move_1);
+    chain.register_move(move_2);
+    chain.register_move(move_3);
+
+    /// Objective improvable only: move_0 and move_3
+    std::vector<neighborhood::Move<int, double>*> move_ptrs;
+    chain.collect_moves(&model.objective_improvable_variable_ptrs(), nullptr,
+                        &move_ptrs);
+    EXPECT_EQ(2, static_cast<int>(move_ptrs.size()));
+    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
+                          &chain.moves()[0]) != move_ptrs.end());
+    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
+                          &chain.moves()[3]) != move_ptrs.end());
+
+    /// Feasibility improvable only: move_1 and move_3
+    move_ptrs.clear();
+    chain.collect_moves(nullptr, &model.feasibility_improvable_variable_ptrs(),
+                        &move_ptrs);
+    EXPECT_EQ(2, static_cast<int>(move_ptrs.size()));
+    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
+                          &chain.moves()[1]) != move_ptrs.end());
+    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
+                          &chain.moves()[3]) != move_ptrs.end());
+
+    /// Both objective and feasibility improvable: move_0, move_1, move_3
+    move_ptrs.clear();
+    chain.collect_moves(&model.objective_improvable_variable_ptrs(),
+                        &model.feasibility_improvable_variable_ptrs(),
+                        &move_ptrs);
+    EXPECT_EQ(3, static_cast<int>(move_ptrs.size()));
+    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
+                          &chain.moves()[0]) != move_ptrs.end());
+    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
+                          &chain.moves()[1]) != move_ptrs.end());
+    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
+                          &chain.moves()[3]) != move_ptrs.end());
+
+    /// Disable move_0 availability and verify
+    chain.moves()[0].is_available = false;
+    move_ptrs.clear();
+    chain.collect_moves(&model.objective_improvable_variable_ptrs(),
+                        &model.feasibility_improvable_variable_ptrs(),
+                        &move_ptrs);
+    EXPECT_EQ(2, static_cast<int>(move_ptrs.size()));
+    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
+                          &chain.moves()[1]) != move_ptrs.end());
+    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
+                          &chain.moves()[3]) != move_ptrs.end());
+
+    /// Reset availability and test accept_all (dense mode)
+    chain.reset_availability();
+    move_ptrs.clear();
+    chain.collect_all_moves(&move_ptrs);
+    EXPECT_EQ(3, static_cast<int>(move_ptrs.size()));
+    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
+                          &chain.moves()[0]) != move_ptrs.end());
+    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
+                          &chain.moves()[1]) != move_ptrs.end());
+    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
+                          &chain.moves()[3]) != move_ptrs.end());
 }
 
 }  // namespace
