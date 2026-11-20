@@ -13,7 +13,8 @@ class TabuSearchCoreMoveEvaluator {
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
     Memory<T_Variable, T_Expression>       *m_memory_ptr;
-    option::Option                          m_option;
+    double         m_current_frequency_penalty_coefficient;
+    option::Option m_option;
 
    public:
     /*************************************************************************/
@@ -41,15 +42,32 @@ class TabuSearchCoreMoveEvaluator {
 
     /*************************************************************************/
     inline void initialize(void) {
-        m_model_ptr  = nullptr;
-        m_memory_ptr = nullptr;
+        m_model_ptr                             = nullptr;
+        m_memory_ptr                            = nullptr;
+        m_current_frequency_penalty_coefficient = 0.0;
         m_option.initialize();
+    }
+
+    /*************************************************************************/
+    inline void update_iteration_coefficient(const int a_ITERATION) noexcept {
+        if (a_ITERATION == 0) {
+            m_current_frequency_penalty_coefficient = 0.0;
+        } else {
+            m_current_frequency_penalty_coefficient =
+                m_memory_ptr->total_update_count_reciprocal() *
+                m_option.tabu_search.frequency_penalty_coefficient;
+        }
     }
 
     /*************************************************************************/
     inline bool compute_permissibility(
         const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,  //
         const int a_DURATION) const noexcept {
+        if (a_MOVE.is_univariable_move) {
+            return a_DURATION >= a_MOVE.univariable.variable_ptr
+                                     ->local_last_update_iteration();
+        }
+
         if (m_option.tabu_search.tabu_mode == option::tabu_mode::All &&
             a_MOVE.type != neighborhood::MoveType::Selection) {
             /**
@@ -57,7 +75,7 @@ class TabuSearchCoreMoveEvaluator {
              * The move is regarded as "tabu" if all of the variable to
              * be altered are included in the tabu list.
              */
-            for (const auto &alteration : a_MOVE.alterations) {
+            for (const auto &alteration : a_MOVE.general.alterations) {
                 if (a_DURATION >=
                     alteration.first->local_last_update_iteration()) {
                     return true;
@@ -70,7 +88,7 @@ class TabuSearchCoreMoveEvaluator {
              * The move is regarded as "tabu" if it includes any alteration
              * about a variable in the tabu list.
              */
-            for (const auto &alteration : a_MOVE.alterations) {
+            for (const auto &alteration : a_MOVE.general.alterations) {
                 if (a_DURATION <
                     alteration.first->local_last_update_iteration()) {
                     return false;
@@ -88,9 +106,20 @@ class TabuSearchCoreMoveEvaluator {
     inline long compute_total_update_count(
         const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
         const noexcept {
+        if (a_MOVE.is_univariable_move) {
+            return (a_MOVE.univariable.variable_ptr != nullptr &&
+                    m_memory_ptr != nullptr)
+                       ? m_memory_ptr->update_count(
+                             a_MOVE.univariable.variable_ptr)
+                       : 0;
+        }
+
         long total_update_count = 0;
-        for (const auto &alteration : a_MOVE.alterations) {
-            total_update_count += alteration.first->update_count();
+        if (m_memory_ptr != nullptr) {
+            for (const auto &alteration : a_MOVE.general.alterations) {
+                total_update_count +=
+                    m_memory_ptr->update_count(alteration.first);
+            }
         }
 
         return total_update_count;
@@ -100,10 +129,24 @@ class TabuSearchCoreMoveEvaluator {
     inline long compute_minimum_update_count(
         const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
         const noexcept {
+        if (a_MOVE.is_univariable_move) {
+            return (a_MOVE.univariable.variable_ptr != nullptr &&
+                    m_memory_ptr != nullptr)
+                       ? m_memory_ptr->update_count(
+                             a_MOVE.univariable.variable_ptr)
+                       : 0;
+        }
+
         long minimum_update_count = std::numeric_limits<long>::max();
-        for (const auto &alteration : a_MOVE.alterations) {
-            minimum_update_count = std::min(minimum_update_count,
-                                            alteration.first->update_count());
+        if (m_memory_ptr != nullptr) {
+            for (const auto &alteration : a_MOVE.general.alterations) {
+                minimum_update_count =
+                    std::min(minimum_update_count,
+                             static_cast<long>(
+                                 m_memory_ptr->update_count(alteration.first)));
+            }
+        } else {
+            minimum_update_count = 0;
         }
 
         return minimum_update_count;
@@ -113,26 +156,54 @@ class TabuSearchCoreMoveEvaluator {
     inline double compute_frequency_penalty(
         const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
         const int a_ITERATION) const noexcept {
-        if (a_ITERATION == 0) {
+        if (a_ITERATION == 0 ||
+            m_current_frequency_penalty_coefficient == 0.0) {
             return 0.0;
         }
 
-        int total_update_count = 0;
-        for (const auto &alteration : a_MOVE.alterations) {
-            total_update_count += alteration.first->update_count();
+        if (a_MOVE.is_univariable_move) {
+            return ((a_MOVE.univariable.variable_ptr != nullptr &&
+                     m_memory_ptr != nullptr)
+                        ? m_memory_ptr->update_count(
+                              a_MOVE.univariable.variable_ptr)
+                        : 0) *
+                   m_current_frequency_penalty_coefficient;
         }
 
-        return total_update_count *
-               m_memory_ptr->total_update_count_reciprocal() *
-               m_option.tabu_search.frequency_penalty_coefficient;
+        int total_update_count = 0;
+        if (m_memory_ptr != nullptr) {
+            for (const auto &alteration : a_MOVE.general.alterations) {
+                total_update_count +=
+                    m_memory_ptr->update_count(alteration.first);
+            }
+        }
+
+        return total_update_count * m_current_frequency_penalty_coefficient;
     }
 
     /*************************************************************************/
     inline double compute_lagrangian_penalty(
         const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
         const noexcept {
+        if (a_MOVE.is_binary_move) {
+            const auto *var_ptr = a_MOVE.univariable.variable_ptr;
+            return (var_ptr != nullptr)
+                       ? var_ptr->lagrangian_coefficient() *
+                             (1 - var_ptr->value()) *
+                             m_option.tabu_search.lagrangian_penalty_coefficient
+                       : 0.0;
+        }
+        if (a_MOVE.is_univariable_move) {
+            const auto *var_ptr = a_MOVE.univariable.variable_ptr;
+            return (var_ptr != nullptr)
+                       ? var_ptr->lagrangian_coefficient() *
+                             a_MOVE.univariable.target_value *
+                             m_option.tabu_search.lagrangian_penalty_coefficient
+                       : 0.0;
+        }
+
         double lagrangian_penalty = 0.0;
-        for (const auto &alteration : a_MOVE.alterations) {
+        for (const auto &alteration : a_MOVE.general.alterations) {
             lagrangian_penalty +=
                 alteration.first->lagrangian_coefficient() * alteration.second;
         }
@@ -141,31 +212,76 @@ class TabuSearchCoreMoveEvaluator {
     }
 
     /*************************************************************************/
-    inline void evaluate(
-        TabuSearchCoreMoveScore                            *a_score_ptr,  //
+    inline TabuSearchCoreMoveScore evaluate_single(
+        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
+        const int a_DURATION) const noexcept {
+        const auto *VARIABLE_PTR = a_MOVE.univariable.variable_ptr;
+        return {a_DURATION >= VARIABLE_PTR->local_last_update_iteration(),
+                (m_current_frequency_penalty_coefficient == 0.0 ||
+                 m_memory_ptr == nullptr)
+                    ? 0.0
+                    : m_memory_ptr->update_count(VARIABLE_PTR) *
+                          m_current_frequency_penalty_coefficient,
+                m_option.lagrange_dual.is_enabled
+                    ? VARIABLE_PTR->lagrangian_coefficient() *
+                          a_MOVE.univariable.target_value *
+                          m_option.tabu_search.lagrangian_penalty_coefficient
+                    : 0.0};
+    }
+
+    /*************************************************************************/
+    inline TabuSearchCoreMoveScore evaluate_binary(
+        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
+        const int a_DURATION) const noexcept {
+        const auto *VARIABLE_PTR = a_MOVE.univariable.variable_ptr;
+        return {a_DURATION >= VARIABLE_PTR->local_last_update_iteration(),
+                (m_current_frequency_penalty_coefficient == 0.0 ||
+                 m_memory_ptr == nullptr)
+                    ? 0.0
+                    : m_memory_ptr->update_count(VARIABLE_PTR) *
+                          m_current_frequency_penalty_coefficient,
+                m_option.lagrange_dual.is_enabled
+                    ? VARIABLE_PTR->lagrangian_coefficient() *
+                          (1 - VARIABLE_PTR->value()) *
+                          m_option.tabu_search.lagrangian_penalty_coefficient
+                    : 0.0};
+    }
+
+    /*************************************************************************/
+    inline TabuSearchCoreMoveScore evaluate(
+        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
+        const int a_DURATION) const noexcept {
+        if (a_MOVE.is_binary_move) {
+            return this->evaluate_binary(a_MOVE, a_DURATION);
+        }
+        if (a_MOVE.is_univariable_move) {
+            return this->evaluate_single(a_MOVE, a_DURATION);
+        }
+
+        const bool is_permissible =
+            this->compute_permissibility(a_MOVE, a_DURATION);
+
+        const double frequency_penalty =
+            (m_current_frequency_penalty_coefficient == 0.0)
+                ? 0.0
+                : this->compute_total_update_count(a_MOVE) *
+                      m_current_frequency_penalty_coefficient;
+
+        const double lagrangian_penalty =
+            m_option.lagrange_dual.is_enabled
+                ? this->compute_lagrangian_penalty(a_MOVE)
+                : 0.0;
+
+        return {is_permissible, frequency_penalty, lagrangian_penalty};
+    }
+
+    /*************************************************************************/
+    inline TabuSearchCoreMoveScore evaluate(
         const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,       //
         const int                                           a_ITERATION,  //
-        const int a_DURATION) const noexcept {
-        /**
-         * Check if the move is permissible or not.
-         */
-        a_score_ptr->is_permissible  //
-            = this->compute_permissibility(a_MOVE, a_DURATION);
-
-        /**
-         * Compute the frequency penalty of the move.
-         */
-        a_score_ptr->frequency_penalty  //
-            = this->compute_frequency_penalty(a_MOVE, a_ITERATION);
-
-        /**
-         * Compute the lagrangian penalty of the move.
-         */
-        a_score_ptr->lagrangian_penalty = 0.0;
-        if (m_option.lagrange_dual.is_enabled) {
-            a_score_ptr->lagrangian_penalty  //
-                = this->compute_lagrangian_penalty(a_MOVE);
-        }
+        const int a_DURATION) noexcept {
+        this->update_iteration_coefficient(a_ITERATION);
+        return this->evaluate(a_MOVE, a_DURATION);
     }
 };
 }  // namespace printemps::solver::tabu_search::core

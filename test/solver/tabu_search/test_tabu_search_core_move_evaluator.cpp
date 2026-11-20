@@ -49,6 +49,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, setup) {
     EXPECT_NO_THROW(evaluator.setup(&model, &memory, option));
 
     neighborhood::Move<int, double> move;
+    move.as_general();
     EXPECT_EQ(evaluator.compute_total_update_count(move), 0);
 }
 
@@ -67,7 +68,8 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_permissibility) {
     TabuSearchCoreMoveEvaluator<int, double> evaluator(&model, &memory, option);
 
     neighborhood::Move<int, double> move;
-    move.alterations.emplace_back(x.flat_indexed_variables(0).reference(), 1);
+    move.as_general();
+    move.general.alterations.emplace_back(x.flat_indexed_variables(0).reference(), 1);
 
     // Initial local_last_update_iteration is -1000, duration 0 >= -1000 ->
     // permissible
@@ -89,9 +91,38 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_total_update_count) {
     TabuSearchCoreMoveEvaluator<int, double> evaluator(&model, &memory, option);
 
     neighborhood::Move<int, double> move;
-    move.alterations.emplace_back(x.flat_indexed_variables(0).reference(), 1);
+    move.as_general();
+    move.general.alterations.emplace_back(x.flat_indexed_variables(0).reference(), 1);
 
     EXPECT_EQ(evaluator.compute_total_update_count(move), 0);
+}
+
+/*****************************************************************************/
+TEST_F(TestTabuSearchCoreMoveEvaluator, evaluate) {
+    model::IPModel model;
+    auto&          x = model.create_variable("x", 0, 1);
+    model.minimize(x);
+
+    option::Option                      option;
+    model_handler::Builder<int, double> builder(&model);
+    builder.build(option, false);
+
+    Memory<int, double> memory(&model);
+
+    TabuSearchCoreMoveEvaluator<int, double> evaluator(&model, &memory, option);
+
+    neighborhood::Move<int, double> move;
+    move.univariable.variable_ptr = x.flat_indexed_variables(0).reference();
+    move.univariable.target_value = 1;
+    move.is_univariable_move      = true;
+
+    auto score = evaluator.evaluate(move, 0);
+    EXPECT_TRUE(score.is_permissible);
+    EXPECT_EQ(score.frequency_penalty, 0.0);
+    EXPECT_EQ(score.lagrangian_penalty, 0.0);
+
+    auto score_with_iteration = evaluator.evaluate(move, 1, 0);
+    EXPECT_TRUE(score_with_iteration.is_permissible);
 }
 
 }  // namespace
