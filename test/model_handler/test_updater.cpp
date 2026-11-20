@@ -63,7 +63,6 @@ TEST_F(TestUpdater, update_arg_move) {
 
     neighborhood::Move<int, double> move;
     move.as_general();
-    move.as_general();
     move.type = neighborhood::MoveType::Selection;
     move.general.alterations.emplace_back(&x(0), 0);
     move.general.alterations.emplace_back(&x(9), 1);
@@ -74,6 +73,56 @@ TEST_F(TestUpdater, update_arg_move) {
     EXPECT_EQ(10, p(0).value());
     EXPECT_EQ(10, model.objective().value());
     EXPECT_EQ(&x(9), model.selections().front().selected_variable_ptr);
+}
+
+/*****************************************************************************/
+TEST_F(TestUpdater, update_fast) {
+    model::Model<int, double> model;
+
+    auto sequence = utility::sequence(10);
+
+    auto& x = model.create_variables("x", 10, 0, 1);
+    auto& p = model.create_expression("p", x.dot(sequence) + 1);
+    model.create_constraint("g", x.selection());
+
+    x(0) = 1;
+
+    model.minimize(p);
+    model.builder().update_derived_components(true, false, 1);
+    preprocess::SelectionExtractor<int, double> selection_extractor(&model);
+    selection_extractor.run(option::selection_mode::Independent, false, false,
+                            1);
+
+    model.updater().update();
+
+    neighborhood::Move<int, double> move;
+    move.as_general();
+    move.type = neighborhood::MoveType::Selection;
+    move.general.alterations.emplace_back(&x(0), 0);
+    move.general.alterations.emplace_back(&x(9), 1);
+
+    /// 1. update_fast with is_off_screening = false
+    model.updater().update_fast(move, 10.0, true, false);
+
+    EXPECT_EQ(10, model.objective().value());
+    EXPECT_EQ(0, x(0).value());
+    EXPECT_EQ(1, x(9).value());
+    EXPECT_EQ(&x(9), model.selections().front().selected_variable_ptr);
+    EXPECT_TRUE(model.is_feasible());
+
+    /// 2. update_fast with is_off_screening = true
+    neighborhood::Move<int, double> move_back;
+    move_back.as_general();
+    move_back.type = neighborhood::MoveType::Selection;
+    move_back.general.alterations.emplace_back(&x(9), 0);
+    move_back.general.alterations.emplace_back(&x(0), 1);
+
+    model.updater().update_fast(move_back, 1.0, true, true);
+    EXPECT_EQ(1, model.objective().value());
+    EXPECT_EQ(1, x(0).value());
+    EXPECT_EQ(0, x(9).value());
+    EXPECT_EQ(&x(0), model.selections().front().selected_variable_ptr);
+    EXPECT_TRUE(model.is_feasible());
 }
 
 /*****************************************************************************/

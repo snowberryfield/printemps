@@ -9,6 +9,22 @@
 namespace {
 using namespace printemps;
 /*****************************************************************************/
+class DummyMoveGenerator
+    : public neighborhood::AbstractMoveGenerator<int, double> {
+   public:
+    inline std::uint32_t current_epoch(void) const noexcept {
+        return this->m_current_epoch;
+    }
+    inline const std::vector<std::uint32_t> &collected_epochs(
+        void) const noexcept {
+        return this->m_collected_epochs;
+    }
+    inline void set_current_epoch(const std::uint32_t a_EPOCH) noexcept {
+        this->m_current_epoch = a_EPOCH;
+    }
+};
+
+/*****************************************************************************/
 class TestAbstractMoveGenerator : public ::testing::Test {
    protected:
     virtual void SetUp(void) {
@@ -92,6 +108,62 @@ TEST_F(TestAbstractMoveGenerator, reset_availability) {
     move_generator.reset_availability();
     for (const auto& move : move_generator.moves()) {
         EXPECT_TRUE(move.is_available);
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestAbstractMoveGenerator, move_index) {
+    DummyMoveGenerator        generator;
+    model::Model<int, double> model;
+
+    auto& x = model.create_variables("x", 5, 0, 1);
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    // Uninitialized generator: move_index safely returns -1 without crash
+    EXPECT_EQ(-1, generator.move_index(&x(0)));
+    EXPECT_FALSE(generator.has_move_index(&x(0)));
+
+    // Setup to_move_index for variables x(0), x(1), x(2) with 2 moves per variable
+    std::vector<model_component::Variable<int, double>*> variables = {
+        &x(0), &x(1), &x(2)};
+    generator.setup_to_move_index(variables, 5, 2);
+
+    EXPECT_EQ(0, generator.move_index(&x(0)));
+    EXPECT_EQ(2, generator.move_index(&x(1)));
+    EXPECT_EQ(4, generator.move_index(&x(2)));
+    EXPECT_TRUE(generator.has_move_index(&x(0)));
+    EXPECT_TRUE(generator.has_move_index(&x(1)));
+    EXPECT_TRUE(generator.has_move_index(&x(2)));
+
+    // Variables not in the generator
+    EXPECT_EQ(-1, generator.move_index(&x(3)));
+    EXPECT_EQ(-1, generator.move_index(&x(4)));
+    EXPECT_FALSE(generator.has_move_index(&x(3)));
+    EXPECT_FALSE(generator.has_move_index(&x(4)));
+}
+
+/*****************************************************************************/
+TEST_F(TestAbstractMoveGenerator, advance_epoch) {
+    DummyMoveGenerator generator;
+    generator.moves().resize(3);
+    generator.setup_epochs();
+
+    EXPECT_EQ(0u, generator.current_epoch());
+    EXPECT_EQ(3u, generator.collected_epochs().size());
+    for (auto epoch : generator.collected_epochs()) {
+        EXPECT_EQ(0u, epoch);
+    }
+
+    generator.advance_epoch();
+    EXPECT_EQ(1u, generator.current_epoch());
+
+    // Wraparound reset test
+    generator.set_current_epoch(std::numeric_limits<std::uint32_t>::max());
+    generator.advance_epoch();
+    EXPECT_EQ(1u, generator.current_epoch());
+    for (auto epoch : generator.collected_epochs()) {
+        EXPECT_EQ(0u, epoch);
     }
 }
 
@@ -197,6 +269,43 @@ TEST_F(TestNeighborhood, remove_moves_on_fixed_variables) {
                           .precedence()
                           .moves()[0]
                           .general.associated_constraint_ptr);
+}
+
+/*****************************************************************************/
+TEST_F(TestNeighborhood, update_moves) {
+    model::Model<int, double> model;
+
+    auto& x = model.create_variables("x", 4, 0, 1);
+    auto& p = model.create_expression("p", -x(0) + x(1));
+    model.minimize(p);
+
+    x(0) = 0;  // obj improvable (flip to 1 decreases -x(0))
+    x(1) = 1;  // obj improvable (flip to 0 decreases x(1))
+    x(2) = 0;
+    x(3) = 1;
+
+    option::Option option;
+    option.preprocess.is_enabled_presolve       = false;
+    option.neighborhood.is_enabled_binary_move  = true;
+    option.neighborhood.is_enabled_integer_move = false;
+    model.build(option, false);
+    model.neighborhood().setup(&model, option);
+    model.neighborhood().enable_default_moves(option.neighborhood);
+
+    model.updater().update();
+    model.updater().update_variable_objective_improvabilities();
+
+    // 1. Accept all mode
+    model.neighborhood().update_moves(true, false, false, false, 1);
+    EXPECT_EQ(4, static_cast<int>(model.neighborhood().move_ptrs().size()));
+
+    // 2. Accept only objective improvable variables (x(0) and x(1))
+    model.neighborhood().update_moves(false, true, false, false, 1);
+    EXPECT_EQ(2, static_cast<int>(model.neighborhood().move_ptrs().size()));
+
+    // 3. Global search
+    model.neighborhood().update_moves(false, true, false, false, 1, true);
+    EXPECT_GE(static_cast<int>(model.neighborhood().move_ptrs().size()), 2);
 }
 }  // namespace
 /*****************************************************************************/

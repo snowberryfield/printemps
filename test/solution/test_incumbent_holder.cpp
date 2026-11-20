@@ -347,6 +347,74 @@ TEST_F(TestIncumbentHolder, feasible_incumbent_score) {
     /// This test is covered by try_update_incumbent_arg_solution().
 }
 
+/*****************************************************************************/
+TEST_F(TestIncumbentHolder, incumbent_sparse_solution_and_variables) {
+    solution::IncumbentHolder<int, double> incumbent_holder;
+    model::Model<int, double>              model;
+
+    auto &x = model.create_variables("x", 2, 0, 1);
+    model.create_constraint("g", x(0) + x(1) <= 1);
+    model.minimize(x(0) + x(1));
+    model.builder().update_derived_components(true, false, 1);
+
+    x(0) = 1;
+    x(1) = 0;
+    model.updater().update();
+
+    solution::SolutionScore score;
+    score.is_feasible                = true;
+    score.objective                  = 1.0;
+    score.local_augmented_objective  = 1.0;
+    score.global_augmented_objective = 1.0;
+    incumbent_holder.try_update_incumbent(&model, score);
+
+    EXPECT_EQ(2u,
+              incumbent_holder.local_augmented_incumbent_variables().size());
+    EXPECT_EQ(1, incumbent_holder.local_augmented_incumbent_variables()[0]);
+    EXPECT_EQ(0, incumbent_holder.local_augmented_incumbent_variables()[1]);
+
+    EXPECT_EQ(2u, incumbent_holder.feasible_incumbent_variables().size());
+    EXPECT_EQ(1, incumbent_holder.feasible_incumbent_variables()[0]);
+    EXPECT_EQ(0, incumbent_holder.feasible_incumbent_variables()[1]);
+
+    auto sparse = incumbent_holder.feasible_incumbent_sparse_solution();
+    EXPECT_TRUE(sparse.is_feasible);
+    EXPECT_DOUBLE_EQ(1.0, sparse.objective);
+}
+
+/*****************************************************************************/
+TEST_F(TestIncumbentHolder, restore_local_augmented_incumbent_to_model) {
+    solution::IncumbentHolder<int, double> incumbent_holder;
+    model::Model<int, double>              model;
+
+    auto &x = model.create_variables("x", 2, 0, 1);
+    model.minimize(x(0) + x(1));
+    model.builder().update_derived_components(true, false, 1);
+
+    x(0) = 1;
+    x(1) = 0;
+    model.updater().update();
+
+    solution::SolutionScore score;
+    score.is_feasible                = true;
+    score.objective                  = 1.0;
+    score.local_augmented_objective  = 1.0;
+    score.global_augmented_objective = 1.0;
+    incumbent_holder.try_update_incumbent(&model, score);
+
+    /// Modify model variables
+    x(0) = 0;
+    x(1) = 1;
+    model.updater().update();
+    EXPECT_EQ(0, x(0).value());
+    EXPECT_EQ(1, x(1).value());
+
+    /// Restore back
+    incumbent_holder.restore_local_augmented_incumbent_to_model();
+    EXPECT_EQ(1, x(0).value());
+    EXPECT_EQ(0, x(1).value());
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

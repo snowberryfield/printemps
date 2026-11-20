@@ -94,6 +94,41 @@ TEST_F(TestIntegerMoveGenerator, setup) {
         }
     }
 }
+
+/*****************************************************************************/
+TEST_F(TestIntegerMoveGenerator, sparse_update) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 4, 0, 10);
+    auto&                     p = model.create_expression("p", -x(1));
+    model.minimize(p);
+
+    for (int i = 0; i < 4; i++) {
+        x(i) = 5;
+    }
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    auto integer_variable_ptrs =
+        model.reference().variable_type.integer_variable_ptrs;
+
+    model.neighborhood().integer().setup(integer_variable_ptrs, &model);
+    model.updater().update();
+    model.updater().update_variable_objective_improvabilities();
+
+    EXPECT_TRUE(x(1).is_objective_improvable());
+    EXPECT_FALSE(x(0).is_objective_improvable());
+
+    std::vector<neighborhood::Move<int, double>*> move_ptrs;
+    model.neighborhood().integer().collect_moves(
+        &model.objective_improvable_variable_ptrs(), nullptr, &move_ptrs);
+
+    EXPECT_GT(static_cast<int>(move_ptrs.size()), 0);
+    for (const auto* move_ptr : move_ptrs) {
+        EXPECT_EQ(neighborhood::MoveType::Integer, move_ptr->type);
+        EXPECT_EQ(x(1).reference(), move_ptr->univariable.variable_ptr);
+    }
+}
 }  // namespace
 /*****************************************************************************/
 // END

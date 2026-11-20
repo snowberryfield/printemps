@@ -125,6 +125,102 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, evaluate) {
     EXPECT_TRUE(score_with_iteration.is_permissible);
 }
 
+/*****************************************************************************/
+TEST_F(TestTabuSearchCoreMoveEvaluator, evaluate_binary) {
+    model::IPModel model;
+    auto&          x = model.create_variable("x", 0, 1);
+    model.minimize(x);
+
+    option::Option                      option;
+    model_handler::Builder<int, double> builder(&model);
+    builder.build(option, false);
+
+    Memory<int, double> memory(&model);
+
+    TabuSearchCoreMoveEvaluator<int, double> evaluator(&model, &memory, option);
+
+    neighborhood::Move<int, double> move;
+    move.univariable.variable_ptr = x.flat_indexed_variables(0).reference();
+    move.univariable.target_value = 1;
+    move.is_univariable_move      = true;
+    move.is_binary_move           = true;
+
+    auto score = evaluator.evaluate(move, 0);
+    EXPECT_TRUE(score.is_permissible);
+    EXPECT_EQ(score.frequency_penalty, 0.0);
+    EXPECT_EQ(score.lagrangian_penalty, 0.0);
+
+    auto direct_score = evaluator.evaluate_binary(move, 0);
+    EXPECT_TRUE(direct_score.is_permissible);
+    EXPECT_EQ(direct_score.frequency_penalty, 0.0);
+    EXPECT_EQ(direct_score.lagrangian_penalty, 0.0);
+}
+
+/*****************************************************************************/
+TEST_F(TestTabuSearchCoreMoveEvaluator, compute_minimum_update_count) {
+    model::IPModel model;
+    auto&          x = model.create_variable("x", 0, 1);
+    model.minimize(x);
+
+    option::Option                      option;
+    model_handler::Builder<int, double> builder(&model);
+    builder.build(option, false);
+
+    Memory<int, double> memory(&model);
+
+    TabuSearchCoreMoveEvaluator<int, double> evaluator(&model, &memory, option);
+
+    neighborhood::Move<int, double> move;
+    move.univariable.variable_ptr = x.flat_indexed_variables(0).reference();
+    move.is_univariable_move      = true;
+
+    EXPECT_EQ(0, evaluator.compute_minimum_update_count(move));
+}
+
+/*****************************************************************************/
+TEST_F(TestTabuSearchCoreMoveEvaluator, compute_frequency_penalty) {
+    model::IPModel model;
+    auto&          x = model.create_variable("x", 0, 1);
+    model.minimize(x);
+
+    option::Option                      option;
+    model_handler::Builder<int, double> builder(&model);
+    builder.build(option, false);
+
+    Memory<int, double> memory(&model);
+
+    TabuSearchCoreMoveEvaluator<int, double> evaluator(&model, &memory, option);
+
+    neighborhood::Move<int, double> move;
+    move.univariable.variable_ptr = x.flat_indexed_variables(0).reference();
+    move.is_univariable_move      = true;
+
+    EXPECT_EQ(0.0, evaluator.compute_frequency_penalty(move, 0));
+    EXPECT_EQ(0.0, evaluator.compute_frequency_penalty(move, 1));
+}
+
+/*****************************************************************************/
+TEST_F(TestTabuSearchCoreMoveEvaluator, compute_lagrangian_penalty) {
+    model::IPModel model;
+    auto&          x = model.create_variable("x", 0, 1);
+    model.minimize(x);
+
+    option::Option                      option;
+    model_handler::Builder<int, double> builder(&model);
+    builder.build(option, false);
+
+    Memory<int, double> memory(&model);
+
+    TabuSearchCoreMoveEvaluator<int, double> evaluator(&model, &memory, option);
+
+    neighborhood::Move<int, double> move;
+    move.univariable.variable_ptr = x.flat_indexed_variables(0).reference();
+    move.univariable.target_value = 1;
+    move.is_univariable_move      = true;
+    move.is_binary_move           = true;
+
+    EXPECT_EQ(0.0, evaluator.compute_lagrangian_penalty(move));
+}
 }  // namespace
 /*****************************************************************************/
 // END

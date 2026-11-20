@@ -55,8 +55,7 @@ TEST_F(TestEvaluator, evaluate) {
 
         {
             neighborhood::Move<int, double> move;
-    move.as_general();
-    move.as_general();
+            move.as_general();
             for (auto&& element : x.flat_indexed_variables()) {
                 move.general.alterations.emplace_back(&element, 1);
                 for (auto&& constraint_ptr :
@@ -99,8 +98,7 @@ TEST_F(TestEvaluator, evaluate) {
 
         {
             neighborhood::Move<int, double> move;
-    move.as_general();
-    move.as_general();
+            move.as_general();
             for (auto&& element : x.flat_indexed_variables()) {
                 move.general.alterations.emplace_back(&element, 0);
                 for (auto&& constraint_ptr :
@@ -139,8 +137,7 @@ TEST_F(TestEvaluator, evaluate) {
 
         {
             neighborhood::Move<int, double> move;
-    move.as_general();
-    move.as_general();
+            move.as_general();
             for (int i = 0; i < 5; i++) {
                 move.general.alterations.emplace_back(&x(i), 1);
                 for (auto&& constraint_ptr : x(i).related_constraint_ptrs()) {
@@ -179,8 +176,7 @@ TEST_F(TestEvaluator, evaluate) {
         {
             /// Single
             neighborhood::Move<int, double> move;
-    move.as_general();
-    move.as_general();
+            move.as_general();
             move.general.alterations.emplace_back(&x(1), 0);
             move.general.related_constraint_ptrs = x(1).related_constraint_ptrs();
 
@@ -245,8 +241,7 @@ TEST_F(TestEvaluator, evaluate) {
 
         {
             neighborhood::Move<int, double> move;
-    move.as_general();
-    move.as_general();
+            move.as_general();
             for (auto&& element : x.flat_indexed_variables()) {
                 move.general.alterations.emplace_back(&element, 1);
                 for (auto&& constraint_ptr :
@@ -288,8 +283,7 @@ TEST_F(TestEvaluator, evaluate) {
         }
         {
             neighborhood::Move<int, double> move;
-    move.as_general();
-    move.as_general();
+            move.as_general();
             for (auto&& element : x.flat_indexed_variables()) {
                 move.general.alterations.emplace_back(&element, 0);
                 for (auto&& constraint_ptr :
@@ -328,8 +322,7 @@ TEST_F(TestEvaluator, evaluate) {
 
         {
             neighborhood::Move<int, double> move;
-    move.as_general();
-    move.as_general();
+            move.as_general();
             for (int i = 0; i < 5; i++) {
                 move.general.alterations.emplace_back(&x(i), 1);
                 for (auto&& constraint_ptr : x(i).related_constraint_ptrs()) {
@@ -368,8 +361,7 @@ TEST_F(TestEvaluator, evaluate) {
         {
             /// Single
             neighborhood::Move<int, double> move;
-    move.as_general();
-    move.as_general();
+            move.as_general();
             move.general.alterations.emplace_back(&x(1), 0);
             move.general.related_constraint_ptrs = x(1).related_constraint_ptrs();
 
@@ -556,6 +548,68 @@ TEST_F(TestEvaluator, evaluate_single) {
     EXPECT_EQ(2.0 + 100.0, score_false.local_augmented_objective);
     EXPECT_EQ(2.0 + 10000.0, score_false.global_augmented_objective);
     EXPECT_FALSE(score_false.is_feasible);
+}
+
+/*****************************************************************************/
+TEST_F(TestEvaluator, evaluate_selection) {
+    model::Model<int, double> model;
+
+    auto sequence = utility::sequence(3);
+
+    auto& x = model.create_variables("x", 3, 0, 1);
+    auto& p = model.create_expression("p", x.dot(sequence) + 1);
+    model.create_constraint("g", x.selection());
+    auto& h = model.create_constraint("h", 2 * x(1) + x(2) <= 1);
+    h(0).local_penalty_coefficient_less()    = 100;
+    h(0).local_penalty_coefficient_greater() = 100;
+
+    model.minimize(p);
+    model.set_global_penalty_coefficient(10000);
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    preprocess::SelectionExtractor<int, double> selection_extractor(&model);
+    selection_extractor.run(option::selection_mode::Independent, false, false,
+                            1);
+
+    x(0) = 1;
+    x(1) = 0;
+    x(2) = 0;
+    x(0).select();
+
+    model.updater().update();
+    auto score_before = model.evaluator().evaluate({});
+
+    /// Selection move: swap from x(0)=1, x(1)=0 to x(0)=0, x(1)=1
+    neighborhood::Move<int, double> move;
+    move.as_general();
+    move.type              = neighborhood::MoveType::Selection;
+    move.is_selection_move = true;
+    move.general.alterations.emplace_back(&x(0), 0);
+    move.general.alterations.emplace_back(&x(1), 1);
+    move.general.related_constraint_ptrs =
+        x(0).selection_ptr()->related_constraint_ptrs;
+
+    auto score_full = model.evaluator().evaluate(move);
+    auto score_selection =
+        model.evaluator().evaluate_selection(move, score_before);
+    auto score_selection_false =
+        model.evaluator().evaluate_selection<false>(move, score_before);
+
+    /// evaluate_selection must match full evaluation
+    EXPECT_EQ(score_full.objective, score_selection.objective);
+    EXPECT_EQ(score_full.total_violation, score_selection.total_violation);
+    EXPECT_EQ(score_full.local_penalty, score_selection.local_penalty);
+    EXPECT_EQ(score_full.global_penalty, score_selection.global_penalty);
+    EXPECT_EQ(score_full.local_augmented_objective,
+              score_selection.local_augmented_objective);
+    EXPECT_EQ(score_full.global_augmented_objective,
+              score_selection.global_augmented_objective);
+    EXPECT_EQ(score_full.is_feasible, score_selection.is_feasible);
+
+    EXPECT_EQ(score_selection.objective, score_selection_false.objective);
+    EXPECT_EQ(score_selection.total_violation,
+              score_selection_false.total_violation);
 }
 
 }  // namespace

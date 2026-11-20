@@ -152,6 +152,86 @@ TEST_F(TestSelectionMoveGenerator, sparse_update) {
         EXPECT_EQ(N - 1, static_cast<int>(move_ptrs_sel.size()));
     }
 }
+
+/*****************************************************************************/
+TEST_F(TestSelectionMoveGenerator, global_search) {
+    model::Model<int, double> model;
+
+    constexpr int N = 4;
+    auto&         x = model.create_variables("x", N, 0, 1);
+    model.create_constraint("f", x.selection());
+    auto& p = model.create_expression("p", x(0));
+    model.minimize(p);
+
+    x(0) = 1;
+    x(1) = 0;
+    x(2) = 0;
+    x(3) = 0;
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    preprocess::SelectionExtractor<int, double> selection_extractor(&model);
+    selection_extractor.run(option::selection_mode::Larger, false, false, 1);
+    x(0).select();
+    model.builder().update_derived_components(true, false, 1);
+
+    auto selection_variable_ptrs =
+        model.reference().variable_type.selection_variable_ptrs;
+
+    model.neighborhood().selection().setup(selection_variable_ptrs, &model);
+    model.updater().update();
+    model.updater().update_variable_objective_improvabilities();
+    EXPECT_TRUE(x(0).is_objective_improvable());
+
+    /// Global search with selected variable improvable collects all other N-1 swap moves
+    std::vector<neighborhood::Move<int, double>*> move_ptrs;
+    model.neighborhood().selection().collect_moves(
+        &model.objective_improvable_variable_ptrs(), nullptr, &move_ptrs, true);
+
+    EXPECT_EQ(N - 1, static_cast<int>(move_ptrs.size()));
+    for (auto* move_ptr : move_ptrs) {
+        EXPECT_EQ(neighborhood::MoveType::Selection, move_ptr->type);
+        EXPECT_EQ(x(0).reference(), move_ptr->general.alterations[0].first);
+        EXPECT_EQ(0, move_ptr->general.alterations[0].second);
+        EXPECT_EQ(1, move_ptr->general.alterations[1].second);
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestSelectionMoveGenerator, deduplication) {
+    model::Model<int, double> model;
+
+    constexpr int N = 3;
+    auto&         x = model.create_variables("x", N, 0, 1);
+    model.create_constraint("f", x.selection());
+    x(0) = 1;
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    preprocess::SelectionExtractor<int, double> selection_extractor(&model);
+    selection_extractor.run(option::selection_mode::Larger, false, false, 1);
+    x(0).select();
+    model.builder().update_derived_components(true, false, 1);
+
+    auto selection_variable_ptrs =
+        model.reference().variable_type.selection_variable_ptrs;
+
+    model.neighborhood().selection().setup(selection_variable_ptrs, &model);
+
+    /// Both objective and feasibility improvable lists contain x(1)
+    std::vector<model_component::Variable<int, double>*> obj_improvable  = {&x(1)};
+    std::vector<model_component::Variable<int, double>*> feas_improvable = {&x(1)};
+
+    std::vector<neighborhood::Move<int, double>*> move_ptrs;
+    model.neighborhood().selection().collect_moves(
+        &obj_improvable, &feas_improvable, &move_ptrs, false);
+
+    /// Should not be duplicated in move_ptrs
+    EXPECT_EQ(1, static_cast<int>(move_ptrs.size()));
+    EXPECT_EQ(x(1).reference(), move_ptrs[0]->general.alterations[1].first);
+}
 }  // namespace
 /*****************************************************************************/
 // END
