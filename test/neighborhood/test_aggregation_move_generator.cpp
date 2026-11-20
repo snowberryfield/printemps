@@ -96,9 +96,66 @@ TEST_F(TestAggregationMoveGenerator, setup) {
                           moves[3].general.related_constraint_ptrs.end(),
                           &c[0]) !=
                 moves[3].general.related_constraint_ptrs.end());
+}
 
-}  // namespace
+/*****************************************************************************/
+TEST_F(TestAggregationMoveGenerator, remove_moves_on_fixed_variables) {
+    model::Model<int, double> model;
 
+    auto&                  x = model.create_variables("x", 4, -10, 10);
+    [[maybe_unused]] auto& c0 =
+        model.create_constraint("c0", 2 * x[0] + 4 * x[1] == 10);
+    auto& c1 = model.create_constraint("c1", 2 * x[2] + 4 * x[3] == 10);
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    auto aggregation_ptrs = model.reference().constraint_type.aggregation_ptrs;
+
+    model.neighborhood().aggregation().setup(aggregation_ptrs);
+    EXPECT_EQ(
+        8, static_cast<int>(model.neighborhood().aggregation().moves().size()));
+
+    x[0].fix();
+    model.neighborhood().aggregation().remove_moves_on_fixed_variables();
+
+    EXPECT_EQ(
+        4, static_cast<int>(model.neighborhood().aggregation().moves().size()));
+    EXPECT_EQ(&c1[0], model.neighborhood()
+                          .aggregation()
+                          .moves()[0]
+                          .general.associated_constraint_ptr);
+}
+
+/*****************************************************************************/
+TEST_F(TestAggregationMoveGenerator, sparse_update) {
+    model::Model<int, double> model;
+
+    auto& x = model.create_variables("x", 2, -10, 10);
+    model.create_constraint("c", 2 * x[0] + 4 * x[1] == 10);
+    auto& p = model.create_expression("p", x[0] + x[1]);
+    model.minimize(p);
+
+    x(0) = 1;
+    x(1) = 2;
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    auto aggregation_ptrs = model.reference().constraint_type.aggregation_ptrs;
+
+    model.neighborhood().aggregation().setup(aggregation_ptrs);
+    model.updater().update();
+    model.updater().update_variable_objective_improvabilities();
+
+    EXPECT_TRUE(x(0).is_objective_improvable());
+
+    std::vector<neighborhood::Move<int, double>*> move_ptrs;
+    model.neighborhood().aggregation().collect_moves(
+        &model.objective_improvable_variable_ptrs(), nullptr, &move_ptrs);
+
+    EXPECT_EQ(4, static_cast<int>(move_ptrs.size()));
+}
 }  // namespace
 /*****************************************************************************/
 // END

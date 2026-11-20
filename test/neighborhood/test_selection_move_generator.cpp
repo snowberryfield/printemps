@@ -184,7 +184,8 @@ TEST_F(TestSelectionMoveGenerator, global_search) {
     model.updater().update_variable_objective_improvabilities();
     EXPECT_TRUE(x(0).is_objective_improvable());
 
-    /// Global search with selected variable improvable collects all other N-1 swap moves
+    /// Global search with selected variable improvable collects all other N-1
+    /// swap moves
     std::vector<neighborhood::Move<int, double>*> move_ptrs;
     model.neighborhood().selection().collect_moves(
         &model.objective_improvable_variable_ptrs(), nullptr, &move_ptrs, true);
@@ -221,8 +222,10 @@ TEST_F(TestSelectionMoveGenerator, deduplication) {
     model.neighborhood().selection().setup(selection_variable_ptrs, &model);
 
     /// Both objective and feasibility improvable lists contain x(1)
-    std::vector<model_component::Variable<int, double>*> obj_improvable  = {&x(1)};
-    std::vector<model_component::Variable<int, double>*> feas_improvable = {&x(1)};
+    std::vector<model_component::Variable<int, double>*> obj_improvable = {
+        &x(1)};
+    std::vector<model_component::Variable<int, double>*> feas_improvable = {
+        &x(1)};
 
     std::vector<neighborhood::Move<int, double>*> move_ptrs;
     model.neighborhood().selection().collect_moves(

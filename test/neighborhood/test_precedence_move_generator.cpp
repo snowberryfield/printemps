@@ -97,6 +97,40 @@ TEST_F(TestPrecedenceMoveGenerator, remove_moves_on_fixed_variables) {
                           .moves()[0]
                           .general.associated_constraint_ptr);
 }
+
+/*****************************************************************************/
+TEST_F(TestPrecedenceMoveGenerator, sparse_update) {
+    model::Model<int, double> model;
+
+    auto& x = model.create_variables("x", 2, -10, 10);
+    model.create_constraint("c", x[0] <= x[1]);
+    auto& p = model.create_expression("p", x[0] + x[1]);
+    model.minimize(p);
+
+    x(0) = 0;
+    x(1) = 0;
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    auto precedence_ptrs = model.reference().constraint_type.precedence_ptrs;
+
+    model.neighborhood().precedence().setup(precedence_ptrs);
+    model.updater().update();
+    model.updater().update_variable_objective_improvabilities();
+
+    EXPECT_TRUE(x(0).is_objective_improvable());
+
+    std::vector<neighborhood::Move<int, double>*> move_ptrs;
+    model.neighborhood().precedence().collect_moves(
+        &model.objective_improvable_variable_ptrs(), nullptr, &move_ptrs);
+
+    EXPECT_EQ(2, static_cast<int>(move_ptrs.size()));
+    EXPECT_EQ(1, move_ptrs[0]->general.alterations[0].second);
+    EXPECT_EQ(1, move_ptrs[0]->general.alterations[1].second);
+    EXPECT_EQ(-1, move_ptrs[1]->general.alterations[0].second);
+    EXPECT_EQ(-1, move_ptrs[1]->general.alterations[1].second);
+}
 }  // namespace
 /*****************************************************************************/
 // END

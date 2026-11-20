@@ -21,7 +21,11 @@ class TestChainMoveGenerator : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestChainMoveGenerator, setup) {
-}  // namespace
+    model::Model<int, double> model;
+    model.neighborhood().chain().setup(&model);
+    EXPECT_TRUE(model.neighborhood().chain().moves().empty());
+    EXPECT_TRUE(model.neighborhood().chain().flags().empty());
+}
 
 /*****************************************************************************/
 TEST_F(TestChainMoveGenerator, register_move) {
@@ -109,7 +113,52 @@ TEST_F(TestChainMoveGenerator, sort_moves) {
 
 /*****************************************************************************/
 TEST_F(TestChainMoveGenerator, shuffle_moves) {
-    /// This test is skipped.
+    model::Model<int, double> model;
+    for (int i = 0; i < 20; i++) {
+        neighborhood::Move<int, double> move;
+        move.as_general();
+        move.hash = i;
+        model.neighborhood().chain().register_move(move);
+    }
+    EXPECT_EQ(20, static_cast<int>(model.neighborhood().chain().moves().size()));
+
+    std::mt19937 engine(12345);
+    model.neighborhood().chain().shuffle_moves(&engine);
+
+    EXPECT_EQ(20, static_cast<int>(model.neighborhood().chain().moves().size()));
+    bool is_different_order = false;
+    for (int i = 0; i < 20; i++) {
+        if (model.neighborhood().chain().moves()[i].hash != static_cast<std::uint_fast64_t>(i)) {
+            is_different_order = true;
+            break;
+        }
+    }
+    EXPECT_TRUE(is_different_order);
+}
+
+/*****************************************************************************/
+TEST_F(TestChainMoveGenerator, remove_moves_on_fixed_variables) {
+    model::Model<int, double> model;
+    auto& x = model.create_variables("x", 4, 0, 1);
+
+    neighborhood::Move<int, double> move_0;
+    move_0.as_general();
+    move_0.general.alterations = {{&x(0), 1}, {&x(1), 0}};
+
+    neighborhood::Move<int, double> move_1;
+    move_1.as_general();
+    move_1.general.alterations = {{&x(2), 1}, {&x(3), 0}};
+
+    model.neighborhood().chain().register_move(move_0);
+    model.neighborhood().chain().register_move(move_1);
+    EXPECT_EQ(2, static_cast<int>(model.neighborhood().chain().moves().size()));
+
+    x(0).fix();
+    model.neighborhood().chain().remove_moves_on_fixed_variables();
+
+    EXPECT_EQ(1, static_cast<int>(model.neighborhood().chain().moves().size()));
+    EXPECT_EQ(&x(2),
+              model.neighborhood().chain().moves()[0].general.alterations[0].first);
 }
 
 /*****************************************************************************/

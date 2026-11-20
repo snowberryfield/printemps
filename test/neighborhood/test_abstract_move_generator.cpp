@@ -15,7 +15,7 @@ class DummyMoveGenerator
     inline std::uint32_t current_epoch(void) const noexcept {
         return this->m_current_epoch;
     }
-    inline const std::vector<std::uint32_t> &collected_epochs(
+    inline const std::vector<std::uint32_t>& collected_epochs(
         void) const noexcept {
         return this->m_collected_epochs;
     }
@@ -124,7 +124,8 @@ TEST_F(TestAbstractMoveGenerator, move_index) {
     EXPECT_EQ(-1, generator.move_index(&x(0)));
     EXPECT_FALSE(generator.has_move_index(&x(0)));
 
-    // Setup to_move_index for variables x(0), x(1), x(2) with 2 moves per variable
+    // Setup to_move_index for variables x(0), x(1), x(2) with 2 moves per
+    // variable
     std::vector<model_component::Variable<int, double>*> variables = {
         &x(0), &x(1), &x(2)};
     generator.setup_to_move_index(variables, 5, 2);

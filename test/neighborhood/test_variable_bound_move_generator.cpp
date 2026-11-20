@@ -168,6 +168,67 @@ TEST_F(TestVariableBoundMoveGenerator, setup) {
                     moves[3].general.related_constraint_ptrs.end());
     }
 }
+
+/*****************************************************************************/
+TEST_F(TestVariableBoundMoveGenerator, remove_moves_on_fixed_variables) {
+    model::Model<int, double> model;
+
+    auto&                  x = model.create_variables("x", 4, -10, 10);
+    [[maybe_unused]] auto& c0 =
+        model.create_constraint("c0", 2 * x[0] + 3 * x[1] <= 10);
+    auto& c1 = model.create_constraint("c1", 2 * x[2] + 3 * x[3] <= 10);
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    auto variable_bound_ptrs =
+        model.reference().constraint_type.variable_bound_ptrs;
+
+    model.neighborhood().variable_bound().setup(variable_bound_ptrs);
+    EXPECT_EQ(8, static_cast<int>(
+                     model.neighborhood().variable_bound().moves().size()));
+
+    x[0].fix();
+    model.neighborhood().variable_bound().remove_moves_on_fixed_variables();
+
+    EXPECT_EQ(4, static_cast<int>(
+                     model.neighborhood().variable_bound().moves().size()));
+    EXPECT_EQ(&c1[0], model.neighborhood()
+                          .variable_bound()
+                          .moves()[0]
+                          .general.associated_constraint_ptr);
+}
+
+/*****************************************************************************/
+TEST_F(TestVariableBoundMoveGenerator, sparse_update) {
+    model::Model<int, double> model;
+
+    auto& x = model.create_variables("x", 2, -10, 10);
+    model.create_constraint("c", 2 * x[0] + 3 * x[1] <= 10);
+    auto& p = model.create_expression("p", x[0] + x[1]);
+    model.minimize(p);
+
+    x(0) = 0;
+    x(1) = 0;
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    auto variable_bound_ptrs =
+        model.reference().constraint_type.variable_bound_ptrs;
+
+    model.neighborhood().variable_bound().setup(variable_bound_ptrs);
+    model.updater().update();
+    model.updater().update_variable_objective_improvabilities();
+
+    EXPECT_TRUE(x(0).is_objective_improvable());
+
+    std::vector<neighborhood::Move<int, double>*> move_ptrs;
+    model.neighborhood().variable_bound().collect_moves(
+        &model.objective_improvable_variable_ptrs(), nullptr, &move_ptrs);
+
+    EXPECT_EQ(4, static_cast<int>(move_ptrs.size()));
+}
 }  // namespace
 /*****************************************************************************/
 // END

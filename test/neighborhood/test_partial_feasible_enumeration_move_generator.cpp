@@ -58,6 +58,87 @@ TEST_F(TestPartialFeasibleEnumerationMoveGenerator, setup) {
     EXPECT_EQ(neighborhood::MoveType::PartialFeasibleEnumeration,
               moves[0].type);
 }
+
+/*****************************************************************************/
+TEST_F(TestPartialFeasibleEnumerationMoveGenerator,
+       remove_moves_on_fixed_variables) {
+    model::Model<int, double> model;
+
+    auto& x = model.create_variables("x", 4, 0, 1);
+    auto& y = model.create_variables("y", 4, 0, 1);
+    auto& f = model.create_constraints("f", 2);
+    f(0)    = x(0) + x(1) - x(2) - x(3) == 1;
+    f(1)    = x(0) + x(1) + x(2) + x(3) == 3;
+    auto& g = model.create_constraints("g", 2);
+    g(0)    = y(0) + y(1) - y(2) - y(3) == 1;
+    g(1)    = y(0) + y(1) + y(2) + y(3) == 3;
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+    model.partial_feasible_enumerator().run(false, false, 1);
+
+    const auto SMALL_CONSTRAINT_GROUPS =
+        model.partial_feasible_enumerator().small_constraint_groups();
+
+    EXPECT_EQ(2, static_cast<int>(SMALL_CONSTRAINT_GROUPS.size()));
+
+    model.neighborhood().partial_feasible_enumeration().setup(
+        SMALL_CONSTRAINT_GROUPS);
+    EXPECT_EQ(4, static_cast<int>(model.neighborhood()
+                                      .partial_feasible_enumeration()
+                                      .moves()
+                                      .size()));
+
+    x[0].fix();
+    model.neighborhood()
+        .partial_feasible_enumeration()
+        .remove_moves_on_fixed_variables();
+
+    EXPECT_EQ(2, static_cast<int>(model.neighborhood()
+                                      .partial_feasible_enumeration()
+                                      .moves()
+                                      .size()));
+}
+
+/*****************************************************************************/
+TEST_F(TestPartialFeasibleEnumerationMoveGenerator, sparse_update) {
+    model::Model<int, double> model;
+
+    auto& x = model.create_variables("x", 4, 0, 1);
+    auto& f = model.create_constraints("f", 2);
+    f(0)    = x(0) + x(1) - x(2) - x(3) == 1;
+    f(1)    = x(0) + x(1) + x(2) + x(3) == 3;
+
+    auto& p = model.create_expression("p", x[2] - x[3]);
+    model.minimize(p);
+
+    x(0) = 1;
+    x(1) = 1;
+    x(2) = 1;
+    x(3) = 0;
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+    model.partial_feasible_enumerator().run(false, false, 1);
+
+    const auto SMALL_CONSTRAINT_GROUPS =
+        model.partial_feasible_enumerator().small_constraint_groups();
+
+    model.neighborhood().partial_feasible_enumeration().setup(
+        SMALL_CONSTRAINT_GROUPS);
+    model.updater().update();
+    model.updater().update_variable_objective_improvabilities();
+
+    EXPECT_TRUE(x(3).is_objective_improvable());
+
+    std::vector<neighborhood::Move<int, double>*> move_ptrs;
+    model.neighborhood().partial_feasible_enumeration().collect_moves(
+        &model.objective_improvable_variable_ptrs(), nullptr, &move_ptrs);
+
+    EXPECT_EQ(1, static_cast<int>(move_ptrs.size()));
+    EXPECT_EQ(0, move_ptrs[0]->general.alterations[2].second);
+    EXPECT_EQ(1, move_ptrs[0]->general.alterations[3].second);
+}
 }  // namespace
 /*****************************************************************************/
 // END

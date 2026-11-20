@@ -74,6 +74,77 @@ TEST_F(TestConstantDifferenceIntegersMoveGenerator, setup) {
                           &c[0]) !=
                 moves[1].general.related_constraint_ptrs.end());
 }
+
+/*****************************************************************************/
+TEST_F(TestConstantDifferenceIntegersMoveGenerator,
+       remove_moves_on_fixed_variables) {
+    model::Model<int, double> model;
+
+    auto&                  x  = model.create_variables("x", 4, -10, 10);
+    [[maybe_unused]] auto& c0 = model.create_constraint("c0", x[0] - x[1] == 5);
+    auto&                  c1 = model.create_constraint("c1", x[2] - x[3] == 5);
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    auto& constant_difference_integers_ptrs =
+        model.reference().constraint_type.constant_difference_integers_ptrs;
+
+    model.neighborhood().constant_difference_integers().setup(
+        constant_difference_integers_ptrs);
+    EXPECT_EQ(
+        4,
+        static_cast<int>(
+            model.neighborhood().constant_difference_integers().moves().size()));
+
+    x[0].fix();
+    model.neighborhood().constant_difference_integers().remove_moves_on_fixed_variables();
+
+    EXPECT_EQ(
+        2,
+        static_cast<int>(
+            model.neighborhood().constant_difference_integers().moves().size()));
+    EXPECT_EQ(&c1[0], model.neighborhood()
+                          .constant_difference_integers()
+                          .moves()[0]
+                          .general.associated_constraint_ptr);
+}
+
+/*****************************************************************************/
+TEST_F(TestConstantDifferenceIntegersMoveGenerator, sparse_update) {
+    model::Model<int, double> model;
+
+    auto& x = model.create_variables("x", 2, -10, 10);
+    model.create_constraint("c", x[0] - x[1] == 5);
+    auto& p = model.create_expression("p", x[0] + x[1]);
+    model.minimize(p);
+
+    x(0) = 1;
+    x(1) = -4;
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    auto& constant_difference_integers_ptrs =
+        model.reference().constraint_type.constant_difference_integers_ptrs;
+
+    model.neighborhood().constant_difference_integers().setup(
+        constant_difference_integers_ptrs);
+    model.updater().update();
+    model.updater().update_variable_objective_improvabilities();
+
+    EXPECT_TRUE(x(0).is_objective_improvable());
+
+    std::vector<neighborhood::Move<int, double>*> move_ptrs;
+    model.neighborhood().constant_difference_integers().collect_moves(
+        &model.objective_improvable_variable_ptrs(), nullptr, &move_ptrs);
+
+    EXPECT_EQ(2, static_cast<int>(move_ptrs.size()));
+    EXPECT_EQ(2, move_ptrs[0]->general.alterations[0].second);
+    EXPECT_EQ(-3, move_ptrs[0]->general.alterations[1].second);
+    EXPECT_EQ(0, move_ptrs[1]->general.alterations[0].second);
+    EXPECT_EQ(-5, move_ptrs[1]->general.alterations[1].second);
+}
 }  // namespace
 /*****************************************************************************/
 // END
