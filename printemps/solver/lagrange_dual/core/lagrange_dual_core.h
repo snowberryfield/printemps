@@ -29,7 +29,7 @@ class LagrangeDualCore {
 
     LagrangeDualCoreStateManager<T_Variable, T_Expression> m_state_manager;
     LagrangeDualCoreResult<T_Variable, T_Expression>       m_result;
-    std::mt19937                                           m_get_rand_mt;
+    std::mt19937                                           m_mt19937;
 
     /*************************************************************************/
     inline void preprocess(void) {
@@ -352,7 +352,7 @@ class LagrangeDualCore {
 
         m_state_manager.initialize();
         m_result.initialize();
-        m_get_rand_mt.seed(0);
+        m_mt19937.seed(0);
     }
 
     /*************************************************************************/
@@ -537,8 +537,7 @@ class LagrangeDualCore {
                 STATUS_GLOBAL_AUGMENTED_INCUMBENT_UPDATE) {
             m_incumbent_solutions.push_back(
                 m_global_state_ptr->incumbent_holder
-                    .global_augmented_incumbent_solution()
-                    .to_sparse());
+                    .global_augmented_incumbent_sparse_solution());
         }
 
         /**

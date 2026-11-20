@@ -55,7 +55,8 @@ struct TabuSearchOption {
         true;
     static constexpr bool DEFAULT_IS_ENABLED_AUTOMATIC_ITERATION_ADJUSTMENT =
         true;
-    static constexpr bool   DEFAULT_IS_ENABLED_INITIAL_MODIFICATION    = true;
+    static constexpr bool DEFAULT_IS_ENABLED_INITIAL_MODIFICATION = true;
+
     static constexpr int    DEFAULT_INTENSITY_INCREASE_COUNT_THRESHOLD = 10;
     static constexpr int    DEFAULT_INTENSITY_DECREASE_COUNT_THRESHOLD = 10;
     static constexpr double DEFAULT_ITERATION_INCREASE_RATE            = 1.5;

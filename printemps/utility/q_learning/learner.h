@@ -24,7 +24,7 @@ class Learner {
 
     State<T_StateBody, T_ActionBody>  *m_current_state_ptr;
     Action<T_StateBody, T_ActionBody> *m_current_action_ptr;
-    std::mt19937                       m_get_rand_mt;
+    std::mt19937                       m_mt19937;
 
    public:
     /*************************************************************************/
@@ -34,12 +34,12 @@ class Learner {
 
     /*************************************************************************/
     void set_seed(const int a_SEED) {
-        m_get_rand_mt.seed(static_cast<unsigned int>(a_SEED));
+        m_mt19937.seed(static_cast<unsigned int>(a_SEED));
     }
 
     /*************************************************************************/
     void set_seed(const unsigned int a_SEED) {
-        m_get_rand_mt.seed(a_SEED);
+        m_mt19937.seed(a_SEED);
     }
 
     /*************************************************************************/
@@ -47,7 +47,7 @@ class Learner {
         m_states.clear();
         m_current_state_ptr  = nullptr;
         m_current_action_ptr = nullptr;
-        m_get_rand_mt.seed(0);
+        m_mt19937.seed(0);
     }
 
     /*************************************************************************/
@@ -102,7 +102,7 @@ class Learner {
         const double a_RATIO) {
         m_current_action_ptr =
             m_current_state_ptr->epsilon_greedy_selected_action_ptr(
-                a_RATIO, &m_get_rand_mt);
+                a_RATIO, &m_mt19937);
         return *m_current_action_ptr;
     }
 };

@@ -63,7 +63,9 @@ TEST_F(TestMemory, update) {
     Memory<int, double> memory(&model);
 
     neighborhood::Move<int, double> move;
-    move.alterations.emplace_back(x(0).reference(), 1);
+    move.as_general();
+    move.as_general();
+    move.general.alterations.emplace_back(x(0).reference(), 1);
 
     memory.update(move, 1);
 
@@ -71,7 +73,8 @@ TEST_F(TestMemory, update) {
     EXPECT_EQ(memory.total_update_count(), 1);
     EXPECT_DOUBLE_EQ(memory.total_update_count_reciprocal(), 1.0);
     EXPECT_EQ(x(0).local_last_update_iteration(), 1);
-    EXPECT_EQ(x(0).update_count(), 1);
+    EXPECT_EQ(memory.update_count(x(0).reference()), 1);
+    EXPECT_EQ(memory.update_count(x(0).global_index()), 1);
 }
 
 /*****************************************************************************/
@@ -87,7 +90,9 @@ TEST_F(TestMemory, reset_local_last_update_iterations) {
     Memory<int, double> memory(&model);
 
     neighborhood::Move<int, double> move;
-    move.alterations.emplace_back(x(0).reference(), 1);
+    move.as_general();
+    move.as_general();
+    move.general.alterations.emplace_back(x(0).reference(), 1);
     memory.update(move, 5);
     EXPECT_EQ(x(0).local_last_update_iteration(), 5);
 

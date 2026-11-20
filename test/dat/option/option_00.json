@@ -4,8 +4,7 @@
         "time_max": 0.1,
         "time_offset": 0.1,
         "target_objective_value": 1E100,
-        "seed": 2,
-        "is_enabled_fast_evaluation": false
+        "seed": 2
     },
     "penalty": {
         "penalty_coefficient_relaxing_rate": 0.1,
@@ -74,7 +73,6 @@
         "is_enabled_chain_move": false,
         "is_enabled_two_flip_move": true,
         "is_enabled_partial_feasible_enumeration_move": false,
-        "is_enabled_user_defined_move": true,
         "chain_move_capacity": 1,
         "chain_move_reduce_mode": 1,
         "chain_move_overlap_rate_threshold": 0.1,

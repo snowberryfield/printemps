@@ -114,6 +114,8 @@ class Solver {
             m_model_ptr->initial_solution_handler().import_solution(incumbent,
                                                                     true);
             m_model_ptr->updater().update();
+            m_model_ptr->updater()
+                .update_dependent_variables_and_disabled_constraints();
         }
 
         auto named_solution =
@@ -156,8 +158,7 @@ class Solver {
                                 m_option);
         m_cdcl_controller.run();
         m_current_solution = m_global_state.incumbent_holder
-                                 .global_augmented_incumbent_solution()
-                                 .to_sparse();
+                                 .global_augmented_incumbent_sparse_solution();
     }
 
     /*************************************************************************/
@@ -171,8 +172,7 @@ class Solver {
                                          m_option);
         m_lagrange_dual_controller.run();
         m_current_solution = m_global_state.incumbent_holder
-                                 .global_augmented_incumbent_solution()
-                                 .to_sparse();
+                                 .global_augmented_incumbent_sparse_solution();
     }
 
     /*************************************************************************/
@@ -186,8 +186,7 @@ class Solver {
                                         m_option);
         m_local_search_controller.run();
         m_current_solution = m_global_state.incumbent_holder
-                                 .global_augmented_incumbent_solution()
-                                 .to_sparse();
+                                 .global_augmented_incumbent_sparse_solution();
     }
 
     /*************************************************************************/
@@ -201,8 +200,7 @@ class Solver {
                                        m_option);
         m_tabu_search_controller.run();
         m_current_solution = m_global_state.incumbent_holder
-                                 .global_augmented_incumbent_solution()
-                                 .to_sparse();
+                                 .global_augmented_incumbent_sparse_solution();
     }
 
    public:
@@ -385,6 +383,7 @@ class Solver {
             m_global_state.termination_status = TerminationStatus::INFEASIBLE;
             m_global_state.model_ptr          = m_model_ptr;
             m_global_state.solver_ptr         = this;
+            m_global_state.memory.setup(m_model_ptr);
             m_global_state.feasible_solution_archive.setup(
                 m_option.output.feasible_solutions_capacity,  //
                 m_model_ptr->is_minimization()
@@ -469,6 +468,8 @@ class Solver {
          * function according to the initial solution.
          */
         m_model_ptr->updater().update();
+        m_model_ptr->updater()
+            .update_dependent_variables_and_disabled_constraints();
 
         /**
          * Update the state.
@@ -500,8 +501,7 @@ class Solver {
                 "Preprocessing proved infeasibility. Skipping remaining "
                 "phases.",
                 m_option.output.verbose >= option::verbose::Outer);
-            auto result = this->postprocess();
-            return result;
+            return this->postprocess();
         }
 
         /**
@@ -532,8 +532,7 @@ class Solver {
             utility::print_message(
                 "PDLP terminated early. Skipping remaining phases.",
                 m_option.output.verbose >= option::verbose::Outer);
-            auto result = this->postprocess();
-            return result;
+            return this->postprocess();
         }
 
         /**
@@ -554,8 +553,7 @@ class Solver {
             utility::print_message(
                 "CDCL terminated early. Skipping remaining phases.",
                 m_option.output.verbose >= option::verbose::Outer);
-            auto result = this->postprocess();
-            return result;
+            return this->postprocess();
         }
 
         /**
@@ -575,6 +573,7 @@ class Solver {
                 "Lagrange dual terminated early. Skipping remaining phases.",
                 m_option.output.verbose >= option::verbose::Outer);
             auto result = this->postprocess();
+            utility::profiler::set_active_profiler(nullptr);
             return result;
         }
 
@@ -595,6 +594,7 @@ class Solver {
                 "Local search terminated early. Skipping remaining phases.",
                 m_option.output.verbose >= option::verbose::Outer);
             auto result = this->postprocess();
+            utility::profiler::set_active_profiler(nullptr);
             return result;
         }
 
@@ -608,9 +608,7 @@ class Solver {
         /**
          * Postprocessing; create the result object.
          */
-        auto result = this->postprocess();
-
-        return result;
+        return this->postprocess();
     }
 
     /*************************************************************************/

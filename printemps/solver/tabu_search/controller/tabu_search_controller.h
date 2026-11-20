@@ -168,6 +168,9 @@ class TabuSearchController
 
     /*************************************************************************/
     inline void print_basic_summary(const bool a_IS_ENABLED_PRINT) {
+        if (!a_IS_ENABLED_PRINT) {
+            return;
+        }
         this->print_outer_loop_iteration(a_IS_ENABLED_PRINT);
 
         /**
@@ -186,6 +189,9 @@ class TabuSearchController
 
     /*************************************************************************/
     inline void print_optional_summary(const bool a_IS_ENABLED_PRINT) {
+        if (!a_IS_ENABLED_PRINT) {
+            return;
+        }
         if (this->m_option.output.is_enabled_print_search_behavior_summary) {
             /**
              * Print the search behavior summary.
@@ -528,7 +534,7 @@ class TabuSearchController
             "----------+--------+---------+---------+----------+--------+------"
             "---+---------";
         const std::string HEADER_2 =
-            " Name     | Type   |Frequency| Density | Name     | Type   | "
+            " Name     | Type   |Frequency| Density | Name     | Type   |"
             "Frequency| Density ";
         const std::string EMPTY_BLOCK =
             "          |        |         |         ";
@@ -604,11 +610,12 @@ class TabuSearchController
 
         const int VARIABLES_SIZE = variable_ptrs.size();
 
-        std::stable_sort(variable_ptrs.begin(), variable_ptrs.end(),
-                         [](const auto& a_FIRST, const auto& a_SECOND) {
-                             return a_FIRST->update_count() <
-                                    a_SECOND->update_count();
-                         });
+        std::stable_sort(
+            variable_ptrs.begin(), variable_ptrs.end(),
+            [this](const auto& a_FIRST, const auto& a_SECOND) {
+                return this->m_global_state_ptr->memory.update_count(a_FIRST) <
+                       this->m_global_state_ptr->memory.update_count(a_SECOND);
+            });
 
         std::vector<SummaryTableItem> low_items;
         for (int i = 0; i < VARIABLES_SIZE; i++) {
@@ -616,8 +623,9 @@ class TabuSearchController
                 MAX_NUMBER_OF_PRINT_ITEMS) {
                 break;
             }
-            double update_rate =
-                variable_ptrs[i]->update_count() / TOTAL_UPDATE_COUNT;
+            double update_rate = this->m_global_state_ptr->memory.update_count(
+                                     variable_ptrs[i]) /
+                                 TOTAL_UPDATE_COUNT;
             update_rate = std::max(0.0, std::min(1.0, update_rate));
             double density =
                 variable_ptrs[i]->related_constraint_ptrs().size() /
@@ -635,8 +643,9 @@ class TabuSearchController
                 MAX_NUMBER_OF_PRINT_ITEMS) {
                 break;
             }
-            double update_rate =
-                variable_ptrs[i]->update_count() / TOTAL_UPDATE_COUNT;
+            double update_rate = this->m_global_state_ptr->memory.update_count(
+                                     variable_ptrs[i]) /
+                                 TOTAL_UPDATE_COUNT;
             update_rate = std::max(0.0, std::min(1.0, update_rate));
             double density =
                 variable_ptrs[i]->related_constraint_ptrs().size() /
@@ -676,8 +685,11 @@ class TabuSearchController
 
         std::stable_sort(
             enabled_constraint_ptrs.begin(), enabled_constraint_ptrs.end(),
-            [](const auto& a_FIRST, const auto& a_SECOND) {
-                return a_FIRST->violation_count() > a_SECOND->violation_count();
+            [this](const auto& a_FIRST, const auto& a_SECOND) {
+                return this->m_global_state_ptr->memory.violation_count(
+                           a_FIRST) >
+                       this->m_global_state_ptr->memory.violation_count(
+                           a_SECOND);
             });
 
         std::vector<SummaryTableItem> low_items;
@@ -687,7 +699,8 @@ class TabuSearchController
                 break;
             }
             double satisfaction_rate =
-                1.0 - enabled_constraint_ptrs[i]->violation_count() /
+                1.0 - this->m_global_state_ptr->memory.violation_count(
+                          enabled_constraint_ptrs[i]) /
                           TOTAL_UPDATE_COUNT;
             satisfaction_rate = std::max(0.0, std::min(1.0, satisfaction_rate));
 
@@ -715,7 +728,8 @@ class TabuSearchController
                 break;
             }
             double satisfaction_rate =
-                1.0 - enabled_constraint_ptrs[i]->violation_count() /
+                1.0 - this->m_global_state_ptr->memory.violation_count(
+                          enabled_constraint_ptrs[i]) /
                           TOTAL_UPDATE_COUNT;
             satisfaction_rate = std::max(0.0, std::min(1.0, satisfaction_rate));
 
@@ -743,10 +757,16 @@ class TabuSearchController
     /*************************************************************************/
     inline void print_violative_constraints(
         const bool a_IS_ENABLED_PRINT) const {
-        const auto& SOLUTION = this->m_global_state_ptr->incumbent_holder
-                                   .local_augmented_incumbent_solution();
+        if (!a_IS_ENABLED_PRINT) {
+            return;
+        }
+        const auto& SCORE = this->m_global_state_ptr->incumbent_holder
+                                .local_augmented_incumbent_score();
 
-        if (!SOLUTION.is_feasible) {
+        if (!SCORE.is_feasible) {
+            this->m_global_state_ptr->incumbent_holder
+                .restore_local_augmented_incumbent_to_model();
+
             int number_of_violative_constraints = 0;
             /**
              * Due to the slow speed of standard output in the Windows DOS,
@@ -761,14 +781,9 @@ class TabuSearchController
                 "constraints:",
                 a_IS_ENABLED_PRINT);
 
-            const auto& VIOLATION_VALUE_PROXIES =
-                SOLUTION.violation_value_proxies;
-
             for (auto&& proxy : this->m_model_ptr->constraint_proxies()) {
                 for (auto&& constraint : proxy.flat_indexed_constraints()) {
-                    const double VIOLATION =
-                        VIOLATION_VALUE_PROXIES[proxy.index()]
-                                               [constraint.flat_index()];
+                    const double VIOLATION = constraint.violation_value();
 
                     if (VIOLATION > 0) {
                         number_of_violative_constraints++;
@@ -1000,6 +1015,10 @@ class TabuSearchController
         m_state_manager.reset_iteration();
 
         PROFILE("iterations") {
+            core::TabuSearchCore<T_Variable, T_Expression> tabu_search(
+                this->m_model_ptr,         //
+                this->m_global_state_ptr,  //
+                this->m_check_interrupt);
             while (true) {
                 m_state_manager.set_total_elapsed_time(
                     this->m_time_keeper.clock());
@@ -1063,7 +1082,7 @@ class TabuSearchController
                 /**
                  * Prepare an option object for tabu search.
                  */
-                decltype(m_state_manager.create_option()) option;
+                option::Option option;
                 PROFILE("create_option") {
                     option = m_state_manager.create_option();
                 }
@@ -1071,12 +1090,7 @@ class TabuSearchController
                 /**
                  * Run the tabu search.
                  */
-                core::TabuSearchCore<T_Variable, T_Expression> tabu_search(
-                    this->m_model_ptr,         //
-                    this->m_global_state_ptr,  //
-                    state.current_solution,    //
-                    this->m_check_interrupt,   //
-                    option);
+                tabu_search.reset(state.current_solution, option);
 
                 PROFILE("core") {
                     tabu_search.run();

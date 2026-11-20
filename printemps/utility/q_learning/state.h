@@ -71,14 +71,14 @@ struct State {
     /**************************************************************************/
     inline Action<T_StateBody, T_ActionBody> *
     epsilon_greedy_selected_action_ptr(const double  a_RATIO,
-                                       std::mt19937 *a_get_rand_mt) {
+                                       std::mt19937 *a_mt19937_ptr) {
         constexpr std::uint_fast32_t RAND_MAX_UINT_32 =
             std::numeric_limits<std::uint_fast32_t>::max();
-        if (static_cast<double>((*a_get_rand_mt)()) / RAND_MAX_UINT_32 <
+        if (static_cast<double>((*a_mt19937_ptr)()) / RAND_MAX_UINT_32 <
             a_RATIO) {
             return this->best_action_ptr;
         }
-        return &(this->actions[(*a_get_rand_mt)() % this->actions.size()]);
+        return &(this->actions[(*a_mt19937_ptr)() % this->actions.size()]);
     }
 
     /**************************************************************************/

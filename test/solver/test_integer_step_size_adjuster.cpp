@@ -55,14 +55,18 @@ TEST_F(TestIntegerStepSizeAdjuster, adjust) {
     IntegerStepSizeAdjuster<int, double> adjuster(&model, option);
 
     neighborhood::Move<int, double> move;
-    move.alterations.emplace_back(x.flat_indexed_variables(0).reference(), 1);
+    move.as_general();
+    move.as_general();
+    move.is_univariable_move = true;
+    move.type                = neighborhood::MoveType::Integer;
+    move.general.alterations.emplace_back(x.flat_indexed_variables(0).reference(), 1);
 
     solution::SolutionScore reference_score;
     adjuster.adjust(&move, reference_score);
 
     // Initial move target was 1, with step size adjustment it should increase
     // towards upper bound
-    EXPECT_GE(move.alterations.back().second, 1);
+    EXPECT_GE(move.general.alterations.front().second, 1);
 }
 
 }  // namespace

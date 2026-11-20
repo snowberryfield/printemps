@@ -70,8 +70,7 @@ class TabuSearchControllerStateManager {
          */
         m_state.global_augmented_incumbent_solution =
             m_global_state_ptr->incumbent_holder
-                .global_augmented_incumbent_solution()
-                .to_sparse();
+                .global_augmented_incumbent_sparse_solution(false);
 
         /**
          * Initialize the pending solution. The pending solution is a solution
@@ -238,33 +237,47 @@ class TabuSearchControllerStateManager {
          * solutions. This method must be called before
          * update_last_tabu_search_result().
          */
-        this->update_distance();
+        PROFILE("update_distance") {
+            this->update_distance();
+        }
 
         /**
          * Update the last tabu search update status.
          */
-        this->update_last_tabu_search_result(a_RESULT);
+        PROFILE("update_last_tabu_search_result") {
+            this->update_last_tabu_search_result(a_RESULT);
+        }
 
         /**
          * Update the intensity.
          */
-        this->update_intensity();
+        PROFILE("update_intensity") {
+            this->update_intensity();
+        }
 
         /**
          * Keep the previous solution.
          */
-        this->keep_previous_solution();
+        PROFILE("keep_previous_solution") {
+            this->keep_previous_solution();
+        }
 
         /**
          * Update the status of improvement in the last tabu search.
          */
-        this->update_is_improved();
+        PROFILE("update_is_improved") {
+            this->update_is_improved();
+        }
 
         /**
          * Update the status of stagnation.
          */
-        this->update_is_inner_stagnation();
-        this->update_is_outer_stagnation();
+        PROFILE("update_is_inner_stagnation") {
+            this->update_is_inner_stagnation();
+        }
+        PROFILE("update_is_outer_stagnation") {
+            this->update_is_outer_stagnation();
+        }
 
         /**
          * Turn off the flags for parameter control.
@@ -277,85 +290,97 @@ class TabuSearchControllerStateManager {
          */
         if (m_option.neighborhood.improvability_screening_mode ==
             option::improvability_screening_mode::Automatic) {
-            this->update_improvability_screening_mode();
+            PROFILE("update_improvability_screening_mode") {
+                this->update_improvability_screening_mode();
+            }
         }
 
         /**
          * Determine the initial solution for the next loop and whether penalty
          * coefficients are to be relaxed or tightened.
          */
-
-        switch (m_option.restart.restart_mode) {
-            case option::restart_mode::Simple: {
-                this->update_initial_solution_and_penalty_coefficient_flags_simple();
-                break;
-            }
-            case option::restart_mode::Smart: {
-                this->update_initial_solution_and_penalty_coefficient_flags_smart();
-                break;
-            }
-            default: {
-                throw std::logic_error(utility::format_error_location(
-                    __FILE__, __LINE__, __func__,
-                    "The specified restart mode is invalid."));
+        PROFILE("update_restart_mode") {
+            switch (m_option.restart.restart_mode) {
+                case option::restart_mode::Simple: {
+                    this->update_initial_solution_and_penalty_coefficient_flags_simple();
+                    break;
+                }
+                case option::restart_mode::Smart: {
+                    this->update_initial_solution_and_penalty_coefficient_flags_smart();
+                    break;
+                }
+                default: {
+                    throw std::logic_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "The specified restart mode is invalid."));
+                }
             }
         }
 
         /**
-         * Additional processes for cases when the penalty coefficients are
-         * relaxed.
+         * Update the penalty coefficients.
          */
-        if (m_state.penalty_coefficient_update_mode ==
-            PenaltyCoefficientUpdateMode::Relax) {
-            this->update_penalty_coefficient_relaxing_rate();
+        PROFILE("update_penalty_coefficients") {
+            /**
+             * Additional processes for cases when the penalty coefficients are
+             * relaxed.
+             */
+            if (m_state.penalty_coefficient_update_mode ==
+                PenaltyCoefficientUpdateMode::Relax) {
+                this->update_penalty_coefficient_relaxing_rate();
+            }
+
+            /**
+             * Update the local penalty coefficients.
+             */
+            switch (m_state.penalty_coefficient_update_mode) {
+                case PenaltyCoefficientUpdateMode::Keep: {
+                    break;
+                }
+                case PenaltyCoefficientUpdateMode::Relax: {
+                    this->relax_local_penalty_coefficient();
+                    break;
+                }
+                case PenaltyCoefficientUpdateMode::Tighten: {
+                    this->tighten_local_penalty_coefficient();
+                    break;
+                }
+                case PenaltyCoefficientUpdateMode::Reset: {
+                    this->reset_local_penalty_coefficient();
+                    break;
+                }
+                default: {
+                    throw std::logic_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "The specified penalty coefficient update mode is "
+                        "invalid."));
+                }
+            }
+
+            this->pullback_local_penalty_coefficient();
+
+            /**
+             * Update the local penalty coefficient range.
+             */
+            this->update_local_penalty_coefficient_range();
         }
-
-        /**
-         * Update the local penalty coefficients.
-         */
-        switch (m_state.penalty_coefficient_update_mode) {
-            case PenaltyCoefficientUpdateMode::Keep: {
-                break;
-            }
-            case PenaltyCoefficientUpdateMode::Relax: {
-                this->relax_local_penalty_coefficient();
-                break;
-            }
-            case PenaltyCoefficientUpdateMode::Tighten: {
-                this->tighten_local_penalty_coefficient();
-                break;
-            }
-            case PenaltyCoefficientUpdateMode::Reset: {
-                this->reset_local_penalty_coefficient();
-                break;
-            }
-            default: {
-                throw std::logic_error(utility::format_error_location(
-                    __FILE__, __LINE__, __func__,
-                    "The specified penalty coefficient update mode is "
-                    "invalid."));
-            }
-        }
-
-        this->pullback_local_penalty_coefficient();
-
-        /**
-         * Update the local penalty coefficient range.
-         */
-        this->update_local_penalty_coefficient_range();
 
         /**
          * Update the initial tabu tenure for the next loop.
          */
         if (m_option.tabu_search.is_enabled_automatic_tabu_tenure_adjustment) {
-            this->update_initial_tabu_tenure();
+            PROFILE("update_initial_tabu_tenure") {
+                this->update_initial_tabu_tenure();
+            }
         }
 
         /**
          * Update the number of initial modification for the next loop.
          */
         if (m_option.tabu_search.is_enabled_initial_modification) {
-            this->update_number_of_initial_modification(a_mt19937_ptr);
+            PROFILE("update_number_of_initial_modification") {
+                this->update_number_of_initial_modification(a_mt19937_ptr);
+            }
         }
 
         /**
@@ -363,78 +388,91 @@ class TabuSearchControllerStateManager {
          * for the next loop.
          */
         if (m_option.tabu_search.is_enabled_automatic_iteration_adjustment) {
-            this->update_iteration_max();
-            this->update_pruning_rate_threshold();
+            PROFILE("update_iteration_max") {
+                this->update_iteration_max();
+            }
+            PROFILE("update_pruning_rate_threshold") {
+                this->update_pruning_rate_threshold();
+            }
         }
 
         /**
          * Update the neighborhood moves to be employed for the next loop.
          */
-        if (m_state.is_global_augmented_incumbent_updated) {
-            /**
-             * Disable the special neighborhood moves if the incumbent was
-             * updated.
-             */
-            this->disable_special_neighborhood_moves();
-        } else {
-            /**
-             * Enable the special neighborhood moves if the incumbent was
-             * not updated.
-             */
-            if (m_state.tabu_search_result.number_of_iterations ==
-                m_option.tabu_search.iteration_max) {
-                this->enable_special_neighborhood_moves();
+        PROFILE("update_special_neighborhood_moves") {
+            if (m_state.is_global_augmented_incumbent_updated) {
+                /**
+                 * Disable the special neighborhood moves if the incumbent was
+                 * updated.
+                 */
+                this->disable_special_neighborhood_moves();
+            } else {
+                /**
+                 * Enable the special neighborhood moves if the incumbent was
+                 * not updated.
+                 */
+                if (m_state.tabu_search_result.number_of_iterations ==
+                    m_option.tabu_search.iteration_max) {
+                    this->enable_special_neighborhood_moves();
+                }
             }
         }
 
         /**
-         * Reset chain moves if the global augmented objective was updated.
+         * Update chain moves.
          */
-        if (m_state.is_global_augmented_incumbent_updated) {
-            if (m_option.neighborhood.is_enabled_chain_move) {
-                this->clear_chain_moves();
+        PROFILE("update_chain_moves") {
+            /**
+             * Reset chain moves if the global augmented objective was updated.
+             */
+            if (m_state.is_global_augmented_incumbent_updated) {
+                if (m_option.neighborhood.is_enabled_chain_move) {
+                    this->clear_chain_moves();
+                }
             }
-        }
 
-        /**
-         * Sort and deduplicate registered chain moves.
-         */
-        if (m_model_ptr->neighborhood().chain().is_enabled() &&
-            m_option.neighborhood.chain_move_capacity > 0) {
-            this->sort_and_deduplicate_chain_moves();
-        }
+            /**
+             * Sort and deduplicate registered chain moves.
+             */
+            if (m_model_ptr->neighborhood().chain().is_enabled() &&
+                m_option.neighborhood.chain_move_capacity > 0) {
+                this->sort_and_deduplicate_chain_moves();
+            }
 
-        /**
-         * Reduce the registered chain moves.
-         */
-        if (static_cast<int>(
-                this->m_model_ptr->neighborhood().chain().moves().size()) >
-            m_option.neighborhood.chain_move_capacity) {
-            this->reduce_chain_moves(a_mt19937_ptr);
+            /**
+             * Reduce the registered chain moves.
+             */
+            if (static_cast<int>(
+                    this->m_model_ptr->neighborhood().chain().moves().size()) >
+                m_option.neighborhood.chain_move_capacity) {
+                this->reduce_chain_moves(a_mt19937_ptr);
+            }
         }
 
         /**
          * Update the current solution as the initial solution in the next tabu
          * search loop.
          */
-        this->update_current_solution();
+        PROFILE("update_current_solution") {
+            this->update_current_solution();
+        }
 
         /**
          * Update the various counts about penalty coefficients relaxation.
          */
-        this->update_relaxation_status();
-
-/**
- * Update parallelization controllers.
- */
-#ifdef _OPENMP
-        this->update_thread_count_optimizers();
-#endif
+        PROFILE("update_relaxation_status") {
+            this->update_relaxation_status();
+        }
 
         /**
-         * Update parallelization.
+         * Update parallelization controllers.
          */
-        this->update_parallelization();
+        PROFILE("update_parallelization") {
+#ifdef _OPENMP
+            this->update_thread_count_optimizers();
+#endif
+            this->update_parallelization();
+        }
     }
 
     /*************************************************************************/
@@ -465,8 +503,7 @@ class TabuSearchControllerStateManager {
             m_state.iteration_after_global_augmented_incumbent_update = 0;
             m_state.global_augmented_incumbent_solution =
                 m_global_state_ptr->incumbent_holder
-                    .global_augmented_incumbent_solution()
-                    .to_sparse();
+                    .global_augmented_incumbent_sparse_solution(false);
             m_state.pending_solution =
                 m_state.global_augmented_incumbent_solution;
         } else {
@@ -515,8 +552,7 @@ class TabuSearchControllerStateManager {
     inline void update_distance(void) {
         const auto LOCAL_AUGMENTED_INCUMBENT_SOLUTION_SPARSE =
             m_global_state_ptr->incumbent_holder
-                .local_augmented_incumbent_solution()
-                .to_sparse();
+                .local_augmented_incumbent_sparse_solution(false);
 
         m_state.distance_from_current_solution =
             LOCAL_AUGMENTED_INCUMBENT_SOLUTION_SPARSE.distance(
@@ -567,15 +603,17 @@ class TabuSearchControllerStateManager {
 
     /*************************************************************************/
     inline void update_is_improved(void) {
+        const auto& LOCAL_AUGMENTED_INCUMBENT_SCORE =
+            m_global_state_ptr->incumbent_holder
+                .local_augmented_incumbent_score();
+
         m_state.is_objective_improved =
-            (m_global_state_ptr->incumbent_holder
-                 .local_augmented_incumbent_solution()
-                 .objective < m_state.previous_solution.objective);
+            (LOCAL_AUGMENTED_INCUMBENT_SCORE.objective <
+             m_state.previous_solution.objective);
 
         m_state.is_feasibility_improved =
-            (m_global_state_ptr->incumbent_holder
-                 .local_augmented_incumbent_solution()
-                 .total_violation < m_state.previous_solution.total_violation);
+            (LOCAL_AUGMENTED_INCUMBENT_SCORE.total_violation <
+             m_state.previous_solution.total_violation);
 
         m_state.is_improved =
             m_state.is_objective_improved || m_state.is_feasibility_improved;
@@ -885,35 +923,45 @@ class TabuSearchControllerStateManager {
         double total_violation         = 0.0;
         double total_squared_violation = 0.0;
 
-        const auto& LOCAL_AUGMENTED_INCUMBENT_SOLUTION =
+        const auto& ENABLED_CONSTRAINT_PTRS =
+            m_model_ptr->reference().constraint.enabled_constraint_ptrs;
+        const int NUMBER_OF_ENABLED_CONSTRAINTS =
+            ENABLED_CONSTRAINT_PTRS.size();
+
+        const auto& CAPTURED_CONSTRAINT_VALUES =
             m_global_state_ptr->incumbent_holder
-                .local_augmented_incumbent_solution();
-        const auto& CONSTRAINT_VALUE_PROXIES =
-            LOCAL_AUGMENTED_INCUMBENT_SOLUTION.constraint_value_proxies;
-        const auto& VIOLATION_VALUE_PROXIES =
-            LOCAL_AUGMENTED_INCUMBENT_SOLUTION.violation_value_proxies;
+                .local_augmented_incumbent_constraint_values();
+        const auto& CAPTURED_VIOLATION_VALUES =
+            m_global_state_ptr->incumbent_holder
+                .local_augmented_incumbent_violation_values();
+        const bool HAS_CAPTURED_CONSTRAINT_VALUES =
+            static_cast<int>(CAPTURED_CONSTRAINT_VALUES.size()) ==
+            NUMBER_OF_ENABLED_CONSTRAINTS;
 
-        for (auto&& proxy : this->m_model_ptr->constraint_proxies()) {
-            const int PROXY_INDEX = proxy.index();
-            for (auto&& constraint : proxy.flat_indexed_constraints()) {
-                if (!constraint.is_enabled()) {
-                    continue;
-                }
-                const int CONSTRAINT_INDEX = constraint.flat_index();
+        if (!HAS_CAPTURED_CONSTRAINT_VALUES) {
+            m_global_state_ptr->incumbent_holder
+                .restore_local_augmented_incumbent_to_model();
+        }
 
-                const double CONSTRAINT_VALUE =
-                    CONSTRAINT_VALUE_PROXIES[PROXY_INDEX][CONSTRAINT_INDEX];
-                const double VIOLATION_VALUE =
-                    VIOLATION_VALUE_PROXIES[PROXY_INDEX][CONSTRAINT_INDEX];
-                const long VIOLATION_COUNT =
-                    constraint.violation_count(CONSTRAINT_VALUE);
+        for (int i = 0; i < NUMBER_OF_ENABLED_CONSTRAINTS; i++) {
+            auto*        constraint_ptr = ENABLED_CONSTRAINT_PTRS[i];
+            const double CONSTRAINT_VALUE =
+                HAS_CAPTURED_CONSTRAINT_VALUES
+                    ? CAPTURED_CONSTRAINT_VALUES[i]
+                    : constraint_ptr->constraint_value();
+            const double VIOLATION_VALUE =
+                HAS_CAPTURED_CONSTRAINT_VALUES
+                    ? CAPTURED_VIOLATION_VALUES[i]
+                    : constraint_ptr->violation_value();
+            const long VIOLATION_COUNT =
+                m_global_state_ptr->memory.violation_count(constraint_ptr,
+                                                           CONSTRAINT_VALUE);
 
-                const double WEIGHT = 1.0 + std::log(1.0 + VIOLATION_COUNT);
+            const double WEIGHT = 1.0 + std::log(1.0 + VIOLATION_COUNT);
 
-                total_violation += VIOLATION_VALUE;
-                total_squared_violation +=
-                    WEIGHT * VIOLATION_VALUE * VIOLATION_VALUE;
-            }
+            total_violation += VIOLATION_VALUE;
+            total_squared_violation +=
+                WEIGHT * VIOLATION_VALUE * VIOLATION_VALUE;
         }
 
         const double BALANCE =
@@ -922,84 +970,83 @@ class TabuSearchControllerStateManager {
                                .global_augmented_incumbent_objective() -
                            m_global_state_ptr->incumbent_holder
                                .local_augmented_incumbent_objective();
+        const double POSITIVE_GAP = std::max(0.0, GAP);
+        const double DELTA_PENALTY_COEFFICIENT_CONSTANT =
+            POSITIVE_GAP / total_violation;
+        const double PROPORTIONAL_FACTOR =
+            POSITIVE_GAP / total_squared_violation;
 
-        for (auto&& proxy : this->m_model_ptr->constraint_proxies()) {
-            const int PROXY_INDEX = proxy.index();
-            for (auto&& constraint : proxy.flat_indexed_constraints()) {
-                if (!constraint.is_enabled()) {
-                    continue;
+        for (int i = 0; i < NUMBER_OF_ENABLED_CONSTRAINTS; i++) {
+            auto*        constraint_ptr = ENABLED_CONSTRAINT_PTRS[i];
+            const double CONSTRAINT_VALUE =
+                HAS_CAPTURED_CONSTRAINT_VALUES
+                    ? CAPTURED_CONSTRAINT_VALUES[i]
+                    : constraint_ptr->constraint_value();
+            const double VIOLATION_VALUE =
+                HAS_CAPTURED_CONSTRAINT_VALUES
+                    ? CAPTURED_VIOLATION_VALUES[i]
+                    : constraint_ptr->violation_value();
+            const long VIOLATION_COUNT =
+                m_global_state_ptr->memory.violation_count(constraint_ptr);
+            const double WEIGHT = 1.0 + std::log(1.0 + VIOLATION_COUNT);
+
+            const double DELTA_PENALTY_COEFFICIENT_PROPORTIONAL =
+                PROPORTIONAL_FACTOR * WEIGHT * VIOLATION_VALUE;
+
+            switch (constraint_ptr->sense()) {
+                case model_component::ConstraintSense::Less: {
+                    const double DELTA_PENALTY_COEFFICIENT =
+                        (BALANCE * DELTA_PENALTY_COEFFICIENT_CONSTANT +
+                         (1.0 - BALANCE) *
+                             DELTA_PENALTY_COEFFICIENT_PROPORTIONAL);
+                    constraint_ptr->local_penalty_coefficient_less() +=
+                        m_state.penalty_coefficient_tightening_rate *
+                        DELTA_PENALTY_COEFFICIENT;
+                    break;
                 }
-
-                const int CONSTRAINT_INDEX = constraint.flat_index();
-
-                const double CONSTRAINT_VALUE =
-                    CONSTRAINT_VALUE_PROXIES[PROXY_INDEX][CONSTRAINT_INDEX];
-                const double VIOLATION_VALUE =
-                    VIOLATION_VALUE_PROXIES[PROXY_INDEX][CONSTRAINT_INDEX];
-                const long   VIOLATION_COUNT = constraint.violation_count();
-                const double WEIGHT = 1.0 + std::log(1.0 + VIOLATION_COUNT);
-
-                const double DELTA_PENALTY_COEFFICIENT_CONSTANT =
-                    std::max(0.0, GAP) / total_violation;
-                const double DELTA_PENALTY_COEFFICIENT_PROPORTIONAL =
-                    std::max(0.0, GAP) / total_squared_violation * WEIGHT *
-                    VIOLATION_VALUE;
-
-                switch (constraint.sense()) {
-                    case model_component::ConstraintSense::Less: {
-                        const double DELTA_PENALTY_COEFFICIENT =
+                case model_component::ConstraintSense::Greater: {
+                    const double DELTA_PENALTY_COEFFICIENT =
+                        (BALANCE * DELTA_PENALTY_COEFFICIENT_CONSTANT +
+                         (1.0 - BALANCE) *
+                             DELTA_PENALTY_COEFFICIENT_PROPORTIONAL);
+                    constraint_ptr->local_penalty_coefficient_greater() +=
+                        m_state.penalty_coefficient_tightening_rate *
+                        DELTA_PENALTY_COEFFICIENT;
+                    break;
+                }
+                case model_component::ConstraintSense::Equal: {
+                    double delta_penalty_coefficient_less    = 0.0;
+                    double delta_penalty_coefficient_greater = 0.0;
+                    if (CONSTRAINT_VALUE > 0) {
+                        delta_penalty_coefficient_less =
                             (BALANCE * DELTA_PENALTY_COEFFICIENT_CONSTANT +
                              (1.0 - BALANCE) *
                                  DELTA_PENALTY_COEFFICIENT_PROPORTIONAL);
-                        constraint.local_penalty_coefficient_less() +=
-                            m_state.penalty_coefficient_tightening_rate *
-                            DELTA_PENALTY_COEFFICIENT;
-                        break;
-                    }
-                    case model_component::ConstraintSense::Greater: {
-                        const double DELTA_PENALTY_COEFFICIENT =
+                        delta_penalty_coefficient_greater =
+                            BALANCE * DELTA_PENALTY_COEFFICIENT_CONSTANT;
+
+                    } else {
+                        delta_penalty_coefficient_less =
+                            BALANCE * DELTA_PENALTY_COEFFICIENT_CONSTANT;
+
+                        delta_penalty_coefficient_greater =
                             (BALANCE * DELTA_PENALTY_COEFFICIENT_CONSTANT +
                              (1.0 - BALANCE) *
                                  DELTA_PENALTY_COEFFICIENT_PROPORTIONAL);
-                        constraint.local_penalty_coefficient_greater() +=
-                            m_state.penalty_coefficient_tightening_rate *
-                            DELTA_PENALTY_COEFFICIENT;
-                        break;
                     }
-                    case model_component::ConstraintSense::Equal: {
-                        double delta_penalty_coefficient_less    = 0.0;
-                        double delta_penalty_coefficient_greater = 0.0;
-                        if (CONSTRAINT_VALUE > 0) {
-                            delta_penalty_coefficient_less =
-                                (BALANCE * DELTA_PENALTY_COEFFICIENT_CONSTANT +
-                                 (1.0 - BALANCE) *
-                                     DELTA_PENALTY_COEFFICIENT_PROPORTIONAL);
-                            delta_penalty_coefficient_greater =
-                                BALANCE * DELTA_PENALTY_COEFFICIENT_CONSTANT;
 
-                        } else {
-                            delta_penalty_coefficient_less =
-                                BALANCE * DELTA_PENALTY_COEFFICIENT_CONSTANT;
-
-                            delta_penalty_coefficient_greater =
-                                (BALANCE * DELTA_PENALTY_COEFFICIENT_CONSTANT +
-                                 (1.0 - BALANCE) *
-                                     DELTA_PENALTY_COEFFICIENT_PROPORTIONAL);
-                        }
-
-                        constraint.local_penalty_coefficient_less() +=
-                            m_state.penalty_coefficient_tightening_rate *
-                            delta_penalty_coefficient_less;
-                        constraint.local_penalty_coefficient_greater() +=
-                            m_state.penalty_coefficient_tightening_rate *
-                            delta_penalty_coefficient_greater;
-                        break;
-                    }
-                    default: {
-                        throw std::logic_error(utility::format_error_location(
-                            __FILE__, __LINE__, __func__,
-                            "Invalid constraint sense."));
-                    }
+                    constraint_ptr->local_penalty_coefficient_less() +=
+                        m_state.penalty_coefficient_tightening_rate *
+                        delta_penalty_coefficient_less;
+                    constraint_ptr->local_penalty_coefficient_greater() +=
+                        m_state.penalty_coefficient_tightening_rate *
+                        delta_penalty_coefficient_greater;
+                    break;
+                }
+                default: {
+                    throw std::logic_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Invalid constraint sense."));
                 }
             }
         }
@@ -1036,8 +1083,6 @@ class TabuSearchControllerStateManager {
          */
         const double INITIAL_PENALTY_COEFFICIENT =
             m_model_ptr->global_penalty_coefficient();
-        const auto& ENABLED_CONSTRAINT_PTRS =
-            m_model_ptr->reference().constraint.enabled_constraint_ptrs;
         for (auto&& constraint_ptr : ENABLED_CONSTRAINT_PTRS) {
             if (constraint_ptr->local_penalty_coefficient_less() >
                 INITIAL_PENALTY_COEFFICIENT) {
@@ -1070,31 +1115,41 @@ class TabuSearchControllerStateManager {
             }
         }
 
-        const auto& LOCAL_AUGMENTED_INCUMBENT_SOLUTION =
+        const auto& ENABLED_CONSTRAINT_PTRS =
+            m_model_ptr->reference().constraint.enabled_constraint_ptrs;
+        const int NUMBER_OF_ENABLED_CONSTRAINTS =
+            ENABLED_CONSTRAINT_PTRS.size();
+
+        const auto& CAPTURED_CONSTRAINT_VALUES =
             m_global_state_ptr->incumbent_holder
-                .local_augmented_incumbent_solution();
-        const auto& CONSTRAINT_VALUE_PROXIES =
-            LOCAL_AUGMENTED_INCUMBENT_SOLUTION.constraint_value_proxies;
+                .local_augmented_incumbent_constraint_values();
+        const bool HAS_CAPTURED_CONSTRAINT_VALUES =
+            static_cast<int>(CAPTURED_CONSTRAINT_VALUES.size()) ==
+            NUMBER_OF_ENABLED_CONSTRAINTS;
 
-        for (auto&& proxy : m_model_ptr->constraint_proxies()) {
-            const int PROXY_INDEX = proxy.index();
-            for (auto&& constraint : proxy.flat_indexed_constraints()) {
-                const int    CONSTRAINT_INDEX = constraint.flat_index();
-                const double CONSTRAINT_VALUE =
-                    CONSTRAINT_VALUE_PROXIES[PROXY_INDEX][CONSTRAINT_INDEX];
-                const double POSITIVE_PART = std::max(CONSTRAINT_VALUE, 0.0);
-                const double NEGATIVE_PART = std::max(-CONSTRAINT_VALUE, 0.0);
+        if (!HAS_CAPTURED_CONSTRAINT_VALUES) {
+            m_global_state_ptr->incumbent_holder
+                .restore_local_augmented_incumbent_to_model();
+        }
 
-                if (constraint.is_less_or_equal() &&
-                    POSITIVE_PART < constant::EPSILON) {
-                    constraint.local_penalty_coefficient_less() *=
-                        corrected_penalty_coefficient_relaxing_rate;
-                }
-                if (constraint.is_greater_or_equal() &&
-                    NEGATIVE_PART < constant::EPSILON) {
-                    constraint.local_penalty_coefficient_greater() *=
-                        corrected_penalty_coefficient_relaxing_rate;
-                }
+        for (int i = 0; i < NUMBER_OF_ENABLED_CONSTRAINTS; i++) {
+            auto*        constraint_ptr = ENABLED_CONSTRAINT_PTRS[i];
+            const double CONSTRAINT_VALUE =
+                HAS_CAPTURED_CONSTRAINT_VALUES
+                    ? CAPTURED_CONSTRAINT_VALUES[i]
+                    : constraint_ptr->constraint_value();
+            const double POSITIVE_PART = std::max(CONSTRAINT_VALUE, 0.0);
+            const double NEGATIVE_PART = std::max(-CONSTRAINT_VALUE, 0.0);
+
+            if (constraint_ptr->is_less_or_equal() &&
+                POSITIVE_PART < constant::EPSILON) {
+                constraint_ptr->local_penalty_coefficient_less() *=
+                    corrected_penalty_coefficient_relaxing_rate;
+            }
+            if (constraint_ptr->is_greater_or_equal() &&
+                NEGATIVE_PART < constant::EPSILON) {
+                constraint_ptr->local_penalty_coefficient_greater() *=
+                    corrected_penalty_coefficient_relaxing_rate;
             }
         }
     }
@@ -1106,42 +1161,54 @@ class TabuSearchControllerStateManager {
             return;
         }
         const double RATE = m_option.penalty.penalty_coefficient_pullback_rate;
+        const double ONE_MINUS_RATE = 1.0 - RATE;
         const double INITIAL_PENALTY_COEFFICIENT =
             m_model_ptr->global_penalty_coefficient();
         const auto& ENABLED_CONSTRAINT_PTRS =
             m_model_ptr->reference().constraint.enabled_constraint_ptrs;
 
+        if (INITIAL_PENALTY_COEFFICIENT <= constant::EPSILON) {
+            for (auto&& constraint_ptr : ENABLED_CONSTRAINT_PTRS) {
+                if (constraint_ptr->is_less_or_equal()) {
+                    constraint_ptr->local_penalty_coefficient_less() = 0.0;
+                }
+                if (constraint_ptr->is_greater_or_equal()) {
+                    constraint_ptr->local_penalty_coefficient_greater() = 0.0;
+                }
+            }
+            return;
+        }
+
+        const double INITIAL_PENALTY_POWER =
+            std::pow(INITIAL_PENALTY_COEFFICIENT, RATE);
+
         for (auto&& constraint_ptr : ENABLED_CONSTRAINT_PTRS) {
             if (constraint_ptr->is_less_or_equal()) {
-                const double BASELINE =  //
-                    (constraint_ptr->sense() ==
-                     model_component::ConstraintSense::Greater)
-                        ? 0.0
-                        : INITIAL_PENALTY_COEFFICIENT;
-                if (BASELINE > constant::EPSILON) {
-                    const double CURRENT_PENALTY_COEFFICIENT =
-                        constraint_ptr->local_penalty_coefficient_less();
+                const double CURRENT_PENALTY_COEFFICIENT =
+                    constraint_ptr->local_penalty_coefficient_less();
+                if (std::fabs(CURRENT_PENALTY_COEFFICIENT -
+                              INITIAL_PENALTY_COEFFICIENT) <=
+                    constant::EPSILON) {
                     constraint_ptr->local_penalty_coefficient_less() =
-                        std::pow(CURRENT_PENALTY_COEFFICIENT, 1.0 - RATE) *
-                        std::pow(BASELINE, RATE);
+                        INITIAL_PENALTY_COEFFICIENT;
                 } else {
-                    constraint_ptr->local_penalty_coefficient_less() = 0.0;
+                    constraint_ptr->local_penalty_coefficient_less() =
+                        std::pow(CURRENT_PENALTY_COEFFICIENT, ONE_MINUS_RATE) *
+                        INITIAL_PENALTY_POWER;
                 }
             }
             if (constraint_ptr->is_greater_or_equal()) {
-                const double BASELINE =  //
-                    (constraint_ptr->sense() ==
-                     model_component::ConstraintSense::Less)
-                        ? 0.0
-                        : INITIAL_PENALTY_COEFFICIENT;
-                if (BASELINE > constant::EPSILON) {
-                    const double CURRENT_PENALTY_COEFFICIENT =
-                        constraint_ptr->local_penalty_coefficient_greater();
+                const double CURRENT_PENALTY_COEFFICIENT =
+                    constraint_ptr->local_penalty_coefficient_greater();
+                if (std::fabs(CURRENT_PENALTY_COEFFICIENT -
+                              INITIAL_PENALTY_COEFFICIENT) <=
+                    constant::EPSILON) {
                     constraint_ptr->local_penalty_coefficient_greater() =
-                        std::pow(CURRENT_PENALTY_COEFFICIENT, 1.0 - RATE) *
-                        std::pow(BASELINE, RATE);
+                        INITIAL_PENALTY_COEFFICIENT;
                 } else {
-                    constraint_ptr->local_penalty_coefficient_greater() = 0.0;
+                    constraint_ptr->local_penalty_coefficient_greater() =
+                        std::pow(CURRENT_PENALTY_COEFFICIENT, ONE_MINUS_RATE) *
+                        INITIAL_PENALTY_POWER;
                 }
             }
         }
@@ -1291,8 +1358,12 @@ class TabuSearchControllerStateManager {
 
     /*************************************************************************/
     inline void sort_and_deduplicate_chain_moves(void) {
+        if (!m_model_ptr->neighborhood().chain().is_modified()) {
+            return;
+        }
         m_model_ptr->neighborhood().chain().sort_moves();
         m_model_ptr->neighborhood().chain().deduplicate_moves();
+        m_model_ptr->neighborhood().chain().reset_is_modified();
     }
 
     /*************************************************************************/
@@ -1324,16 +1395,14 @@ class TabuSearchControllerStateManager {
             case InitialSolutionMode::Global: {
                 m_state.current_solution =  //
                     m_global_state_ptr->incumbent_holder
-                        .global_augmented_incumbent_solution()
-                        .to_sparse();
+                        .global_augmented_incumbent_sparse_solution(false);
                 m_state.employing_global_solution_count_after_relaxation++;
                 break;
             }
             case InitialSolutionMode::Local: {
                 m_state.current_solution =  //
                     m_global_state_ptr->incumbent_holder
-                        .local_augmented_incumbent_solution()
-                        .to_sparse();
+                        .local_augmented_incumbent_sparse_solution(false);
                 m_state.employing_local_solution_count_after_relaxation++;
                 break;
             }

@@ -17,11 +17,50 @@
 
 namespace printemps::solver::tabu_search::core {
 /*****************************************************************************/
+struct TabuSearchCoreConstant {
+    static constexpr int MOVE_EVALUATION_PARALLELIZATION_THRESHOLD = 0;
+};
+
+/*****************************************************************************/
+struct TotalScoreReduction {
+    double score = constant::LARGE_VALUE_100;
+    int    index = std::numeric_limits<int>::max();
+};
+
+/*****************************************************************************/
+struct GlobalAugmentedObjectiveReduction {
+    double objective      = constant::LARGE_VALUE_100;
+    int    index          = std::numeric_limits<int>::max();
+    bool   is_permissible = false;
+};
+
+#ifdef _OPENMP
+#pragma omp declare reduction(                                \
+    min_total_score : TotalScoreReduction : omp_out =         \
+        (omp_in.score < omp_out.score ||                      \
+         (omp_in.score == omp_out.score &&                    \
+          omp_in.index < omp_out.index))                      \
+            ? omp_in                                          \
+            : omp_out)                                        \
+    initializer(omp_priv = TotalScoreReduction())
+
+#pragma omp declare reduction(                                           \
+    min_global_objective : GlobalAugmentedObjectiveReduction : omp_out = \
+        (omp_in.objective < omp_out.objective ||                         \
+         (omp_in.objective == omp_out.objective &&                       \
+          omp_in.index < omp_out.index))                                 \
+            ? omp_in                                                     \
+            : omp_out)                                                   \
+    initializer(omp_priv = GlobalAugmentedObjectiveReduction())
+#endif
+
+/*****************************************************************************/
 template <class T_Variable, class T_Expression>
 class TabuSearchCore {
    private:
-    model::Model<T_Variable, T_Expression>*            m_model_ptr;
-    GlobalState<T_Variable, T_Expression>*             m_global_state_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
+    GlobalState<T_Variable, T_Expression>*  m_global_state_ptr;
+
     solution::SparseSolution<T_Variable, T_Expression> m_initial_solution;
     std::optional<std::function<bool()>>               m_check_interrupt;
     option::Option                                     m_option;
@@ -33,7 +72,7 @@ class TabuSearchCore {
 
     TabuSearchCoreStateManager<T_Variable, T_Expression> m_state_manager;
     TabuSearchCoreResult<T_Variable, T_Expression>       m_result;
-    std::mt19937                                         m_get_rand_mt;
+    std::mt19937                                         m_mt19937;
 
     /*************************************************************************/
     inline void preprocess(void) {
@@ -60,13 +99,16 @@ class TabuSearchCore {
         /**
          * Prepare a random generator, which is used for shuffling moves.
          */
-        m_get_rand_mt.seed(m_option.tabu_search.seed);
+        m_mt19937.seed(m_option.tabu_search.seed);
 
         /**
          * Initialize the solution and update the model.
          */
         m_model_ptr->initial_solution_handler().import_solution(
-            m_initial_solution, true);
+            m_initial_solution, false);
+
+        m_model_ptr->verifier().verify_and_correct(false, false);
+
         m_model_ptr->updater().update();
 
         /**
@@ -82,6 +124,13 @@ class TabuSearchCore {
 
     /*************************************************************************/
     inline void postprocess(void) {
+        /**
+         * Update model to complete consistent state upon exiting tabu search.
+         */
+        m_model_ptr->updater().update();
+        m_model_ptr->updater()
+            .update_dependent_variables_and_disabled_constraints();
+
         /**
          * Prepare the result.
          */
@@ -204,8 +253,6 @@ class TabuSearchCore {
     inline void initial_modification(void) {
         const auto& STATE = m_state_manager.state();
 
-        std::vector<TabuSearchCoreMoveScore> trial_move_scores;
-
         std::vector<neighborhood::Move<T_Variable, T_Expression>*>
                             candidate_move_ptrs;
         std::vector<double> candidate_move_weights;
@@ -213,7 +260,7 @@ class TabuSearchCore {
         TabuSearchCoreMoveEvaluator<T_Variable, T_Expression> move_evaluator(
             m_model_ptr, &(m_global_state_ptr->memory), m_option);
 
-        for (auto i = 0;
+        for (int i = 0;
              i < m_option.tabu_search.number_of_initial_modification; i++) {
             m_model_ptr->neighborhood().update_moves(
                 true,  //
@@ -225,7 +272,6 @@ class TabuSearchCore {
             auto& trial_move_ptrs = m_model_ptr->neighborhood().move_ptrs();
 
             const int TRIAL_MOVES_SIZE = trial_move_ptrs.size();
-            trial_move_scores.resize(TRIAL_MOVES_SIZE);
 
             candidate_move_ptrs.clear();
             candidate_move_weights.clear();
@@ -240,11 +286,11 @@ class TabuSearchCore {
 
                 if (trial_move_ptrs[j]->type ==
                     neighborhood::MoveType::Integer) {
-                    auto variable_ptr =
-                        trial_move_ptrs[j]->alterations.front().first;
-                    const T_Variable CURRENT_VALUE = variable_ptr->value();
+                    const auto* VARIABLE_PTR =
+                        trial_move_ptrs[j]->univariable.variable_ptr;
+                    const T_Variable CURRENT_VALUE = VARIABLE_PTR->value();
                     const T_Variable TARGET_VALUE =
-                        trial_move_ptrs[j]->alterations.front().second;
+                        trial_move_ptrs[j]->univariable.target_value;
 
                     if (std::abs(CURRENT_VALUE - TARGET_VALUE) > 1) {
                         continue;
@@ -268,42 +314,46 @@ class TabuSearchCore {
             std::discrete_distribution<> dist(candidate_move_weights.begin(),
                                               candidate_move_weights.end());
 
-            const int SELECTED_INDEX = dist(m_get_rand_mt);
+            const int SELECTED_INDEX = dist(m_mt19937);
 
-            auto selected_move_ptr = candidate_move_ptrs[SELECTED_INDEX];
-            solution::SolutionScore selected_solution_score;
-            TabuSearchCoreMoveScore selected_move_score;
+            auto* selected_move_ptr = candidate_move_ptrs[SELECTED_INDEX];
 
             const auto& CURRENT_SOLUTION_SCORE = STATE.current_solution_score;
             const auto& EVALUATOR              = m_model_ptr->evaluator();
 
-            if (selected_move_ptr->is_univariable_move) {
-                EVALUATOR.evaluate_single(&selected_solution_score,  //
-                                          *selected_move_ptr,        //
-                                          CURRENT_SOLUTION_SCORE);
-            } else if (selected_move_ptr->is_selection_move) {
-                EVALUATOR.evaluate_selection(  //
-                    &selected_solution_score,  //
-                    *selected_move_ptr,        //
-                    CURRENT_SOLUTION_SCORE);
-            } else {
-                EVALUATOR.evaluate_multi(      //
-                    &selected_solution_score,  //
-                    *selected_move_ptr,        //
-                    CURRENT_SOLUTION_SCORE);
+            const auto SELECTED_SOLUTION_SCORE =
+                EVALUATOR.evaluate(*selected_move_ptr, CURRENT_SOLUTION_SCORE);
+
+            neighborhood::Move<T_Variable, T_Expression> transition_move;
+            auto* move_to_apply = selected_move_ptr;
+            if (selected_move_ptr->is_binary_move) {
+                transition_move =
+                    selected_move_ptr->create_binary_flip_move();
+                move_to_apply = &transition_move;
+            } else if (selected_move_ptr->is_univariable_move) {
+                transition_move =
+                    selected_move_ptr->create_integer_transition_move();
+                move_to_apply = &transition_move;
             }
 
-            move_evaluator.evaluate(&selected_move_score,  //
-                                    *selected_move_ptr,    //
-                                    0, 0);
+            this->update_memory(move_to_apply);
 
-            this->update_memory(selected_move_ptr);
+            m_model_ptr->updater().update_fast(
+                *move_to_apply, SELECTED_SOLUTION_SCORE.objective,
+                SELECTED_SOLUTION_SCORE.is_feasible,
+                m_option.neighborhood.improvability_screening_mode ==
+                    option::improvability_screening_mode::Off);
 
-            m_model_ptr->updater().update(*selected_move_ptr);
-
-            m_state_manager.update(selected_move_ptr, 0, false,
-                                   {selected_move_score},
-                                   {selected_solution_score});
+            m_state_manager.update(
+                move_to_apply,            //
+                false,                    //
+                SELECTED_SOLUTION_SCORE,  //
+                SELECTED_SOLUTION_SCORE.is_feasible ? 1 : 0,
+                1,
+                (SELECTED_SOLUTION_SCORE.is_objective_improvable ||
+                 SELECTED_SOLUTION_SCORE.is_feasibility_improvable)
+                    ? 1
+                    : 0);
         }
     }
 
@@ -316,12 +366,18 @@ class TabuSearchCore {
         bool accept_feasibility_improvable = true;
         if (m_option.neighborhood.improvability_screening_mode ==
             option::improvability_screening_mode::Off) {
+            const double START_TIME = a_time_keeper_ptr->clock();
             m_model_ptr->neighborhood().update_moves(
                 accept_all,                     //
                 accept_objective_improvable,    //
                 accept_feasibility_improvable,  //
                 m_option.parallel.is_enabled_move_update_parallelization,
                 m_option.parallel.number_of_threads_move_update);
+            const double END_TIME = a_time_keeper_ptr->clock();
+
+            m_state_manager.update_move_update_statistics(
+                m_model_ptr->neighborhood().number_of_updated_moves(),
+                END_TIME - START_TIME);
 
             m_state_manager.set_number_of_moves(
                 m_model_ptr->neighborhood().move_ptrs().size());
@@ -348,6 +404,7 @@ class TabuSearchCore {
                 } else {
                     m_model_ptr->updater()
                         .reset_variable_feasibility_improvabilities();
+
                     m_model_ptr->updater()
                         .update_variable_feasibility_improvabilities(
                             m_model_ptr->current_violative_constraint_ptrs());
@@ -364,23 +421,12 @@ class TabuSearchCore {
                     accept_objective_improvable   = true;
                     accept_feasibility_improvable = false;
                 } else {
-                    if (m_model_ptr->previous_is_feasible() ||
-                        STATE.iteration == 0) {
-                        m_model_ptr->updater()
-                            .reset_variable_feasibility_improvabilities();
-                        m_model_ptr->updater()
-                            .update_variable_feasibility_improvabilities(
-                                m_model_ptr
-                                    ->current_violative_constraint_ptrs());
-                    } else {
-                        m_model_ptr->updater()
-                            .reset_variable_feasibility_improvabilities(
-                                STATE.current_move.related_constraint_ptrs);
-                        m_model_ptr->updater()
-                            .update_variable_feasibility_improvabilities(
-                                m_model_ptr
-                                    ->current_violative_constraint_ptrs());
-                    }
+                    m_model_ptr->updater()
+                        .reset_variable_feasibility_improvabilities();
+
+                    m_model_ptr->updater()
+                        .update_variable_feasibility_improvabilities(
+                            m_model_ptr->current_violative_constraint_ptrs());
 
                     accept_all                    = false;
                     accept_objective_improvable   = false;
@@ -394,18 +440,17 @@ class TabuSearchCore {
                     accept_objective_improvable   = true;
                     accept_feasibility_improvable = false;
                 } else {
+                    m_model_ptr->updater()
+                        .reset_variable_feasibility_improvabilities();
+
                     if (STATE.iteration == 0) {
-                        m_model_ptr->updater()
-                            .reset_variable_feasibility_improvabilities();
                         m_model_ptr->updater()
                             .update_variable_feasibility_improvabilities();
                     } else {
                         m_model_ptr->updater()
-                            .reset_variable_feasibility_improvabilities(
-                                STATE.current_move.related_constraint_ptrs);
-                        m_model_ptr->updater()
                             .update_variable_feasibility_improvabilities(
-                                STATE.current_move.related_constraint_ptrs);
+                                STATE.current_move.general
+                                    .related_constraint_ptrs);
                     }
 
                     accept_all                    = false;
@@ -422,13 +467,15 @@ class TabuSearchCore {
             }
         }
 
-        const double START_TIME = a_time_keeper_ptr->clock();
+        const double START_TIME      = a_time_keeper_ptr->clock();
+        const bool   is_global_search = (STATE.iteration == 0);
         m_model_ptr->neighborhood().update_moves(
             accept_all,                                                //
             accept_objective_improvable,                               //
             accept_feasibility_improvable,                             //
             m_option.parallel.is_enabled_move_update_parallelization,  //
-            m_option.parallel.number_of_threads_move_update);
+            m_option.parallel.number_of_threads_move_update,           //
+            is_global_search);
         const double END_TIME = a_time_keeper_ptr->clock();
 
         m_state_manager.update_move_update_statistics(
@@ -447,38 +494,135 @@ class TabuSearchCore {
     }
 
     /*************************************************************************/
-    inline std::pair<int, bool> select_move(
-        const std::vector<double>&                  a_TOTAL_SCORES,
-        const std::vector<TabuSearchCoreMoveScore>& a_TRIAL_MOVE_SCORES,
-        const std::vector<solution::SolutionScore>& a_TRIAL_SOLUTION_SCORES) {
-        int  selected_index = 0;
-        bool is_aspirated   = false;
+    template <bool T_AllCoefficientsOne>
+    inline std::pair<int, bool> evaluate_and_select_move(
+        const int                      a_NUMBER_OF_MOVES,
+        const solution::SolutionScore& a_CURRENT_SOLUTION_SCORE,
+        const int                      a_DURATION,
+        const std::vector<neighborhood::Move<T_Variable, T_Expression>*>&
+                                 a_TRIAL_MOVE_PTRS,
+        solution::SolutionScore* a_selected_solution_score_ptr,
+        int* a_number_of_feasible_ptr, int* a_number_of_permissible_ptr,
+        int* a_number_of_improvable_ptr,
+        TabuSearchCoreMoveEvaluator<T_Variable, T_Expression>*
+            a_move_evaluator_ptr) {
+        auto&       move_evaluator = *a_move_evaluator_ptr;
+        const auto& EVALUATOR      = m_model_ptr->evaluator();
 
-        selected_index = utility::argmin(a_TOTAL_SCORES);
-        is_aspirated   = false;
+        int number_of_feasible_neighborhoods    = 0;
+        int number_of_permissible_neighborhoods = 0;
+        int number_of_improvable_neighborhoods  = 0;
 
-        /**
-         * A move which improves the augmented incumbent solution can be
-         * accepted (optional).
-         */
-        if (!m_option.tabu_search.ignore_tabu_if_global_incumbent) {
-            return std::make_pair(selected_index, is_aspirated);
-        }
+        TotalScoreReduction               best_total;
+        GlobalAugmentedObjectiveReduction best_global;
 
-        const int ARGMIN_GLOBAL_AUGMENTED_OBJECTIVE =
-            solution::argmin_index_global_augmented_objective(
-                a_TRIAL_SOLUTION_SCORES);
+#ifdef _OPENMP
+#pragma omp parallel for if (                                                \
+        m_option.parallel.is_enabled_move_evaluation_parallelization &&      \
+        a_NUMBER_OF_MOVES >=                                                 \
+            TabuSearchCoreConstant::                                         \
+                MOVE_EVALUATION_PARALLELIZATION_THRESHOLD)                   \
+    schedule(static)                                                         \
+    num_threads(m_option.parallel.number_of_threads_move_evaluation)         \
+    reduction(+ : number_of_feasible_neighborhoods,                          \
+                  number_of_permissible_neighborhoods,                       \
+                  number_of_improvable_neighborhoods)                        \
+    reduction(min_total_score : best_total)                                  \
+    reduction(min_global_objective : best_global)
+#endif
+        for (int i = 0; i < a_NUMBER_OF_MOVES; i++) {
+            const auto *move_ptr = a_TRIAL_MOVE_PTRS[i];
+            solution::EvaluationScore EVALUATION_SCORE;
+            TabuSearchCoreMoveScore   MOVE_SCORE;
 
-        if (a_TRIAL_SOLUTION_SCORES[ARGMIN_GLOBAL_AUGMENTED_OBJECTIVE]
-                    .global_augmented_objective +
-                constant::EPSILON <
-            m_global_state_ptr->incumbent_holder
-                .global_augmented_incumbent_objective()) {
-            selected_index = ARGMIN_GLOBAL_AUGMENTED_OBJECTIVE;
-            if (!a_TRIAL_MOVE_SCORES[selected_index].is_permissible) {
-                is_aspirated = true;
+            if (move_ptr->is_binary_move) {
+                EVALUATION_SCORE =
+                    EVALUATOR.template evaluate_binary<true, T_AllCoefficientsOne,
+                                                       solution::EvaluationScore>(
+                        *move_ptr, a_CURRENT_SOLUTION_SCORE);
+                MOVE_SCORE = move_evaluator.evaluate_binary(*move_ptr, a_DURATION);
+            } else {
+                EVALUATION_SCORE =
+                    EVALUATOR.template evaluate<true, T_AllCoefficientsOne,
+                                                solution::EvaluationScore>(
+                        *move_ptr, a_CURRENT_SOLUTION_SCORE);
+                MOVE_SCORE = move_evaluator.evaluate(*move_ptr, a_DURATION);
+            }
+
+            double total_score = EVALUATION_SCORE.local_augmented_objective +
+                                 MOVE_SCORE.frequency_penalty +
+                                 MOVE_SCORE.lagrangian_penalty;
+
+            if (!MOVE_SCORE.is_permissible) {
+                total_score += constant::LARGE_VALUE_50;
+            }
+
+            if (move_ptr->is_special_neighborhood_move &&
+                !EVALUATION_SCORE.is_improvable()) {
+                total_score += constant::LARGE_VALUE_100;
+            }
+
+            if (EVALUATION_SCORE.is_feasible()) {
+                number_of_feasible_neighborhoods++;
+            }
+
+            if (EVALUATION_SCORE.is_improvable()) {
+                number_of_improvable_neighborhoods++;
+            }
+
+            if (MOVE_SCORE.is_permissible) {
+                number_of_permissible_neighborhoods++;
+            }
+
+            if (total_score < best_total.score) {
+                best_total.score = total_score;
+                best_total.index = i;
+            }
+
+            if (EVALUATION_SCORE.global_augmented_objective <
+                best_global.objective) {
+                best_global.objective =
+                    EVALUATION_SCORE.global_augmented_objective;
+                best_global.index          = i;
+                best_global.is_permissible = MOVE_SCORE.is_permissible;
             }
         }
+
+        if (best_total.index == std::numeric_limits<int>::max()) {
+            best_total.index = 0;
+        }
+
+        if (best_global.index == std::numeric_limits<int>::max()) {
+            best_global.index = 0;
+        }
+
+        *a_number_of_feasible_ptr    = number_of_feasible_neighborhoods;
+        *a_number_of_permissible_ptr = number_of_permissible_neighborhoods;
+        *a_number_of_improvable_ptr  = number_of_improvable_neighborhoods;
+
+        int  selected_index = best_total.index;
+        bool is_aspirated   = false;
+
+        if (m_option.tabu_search.ignore_tabu_if_global_incumbent) {
+            if (best_global.objective + constant::EPSILON <
+                m_global_state_ptr->incumbent_holder
+                    .global_augmented_incumbent_objective()) {
+                selected_index = best_global.index;
+                if (!best_global.is_permissible) {
+                    is_aspirated = true;
+                }
+            }
+        }
+
+        /**
+         * Evaluate the selected move lazily to populate the full solution
+         * score for state management.
+         */
+        *a_selected_solution_score_ptr =
+            EVALUATOR.template evaluate<false, T_AllCoefficientsOne,
+                                        solution::SolutionScore>(
+                *a_TRIAL_MOVE_PTRS[selected_index], a_CURRENT_SOLUTION_SCORE);
+
         return std::make_pair(selected_index, is_aspirated);
     }
 
@@ -493,42 +637,53 @@ class TabuSearchCore {
         m_global_state_ptr->memory.update(*a_move_ptr,      //
                                           STATE.iteration,  //
                                           RANDOM_WIDTH,     //
-                                          &m_get_rand_mt);
+                                          &m_mt19937);
     }
 
     /*************************************************************************/
     inline void update_chain_moves(void) {
-        auto& STATE = m_state_manager.state();
+        const auto& STATE = m_state_manager.state();
 
-        if ((STATE.previous_move.type == neighborhood::MoveType::Binary &&
+        const bool IS_BINARY_PAIR =
+            (STATE.previous_move.type == neighborhood::MoveType::Binary &&
              STATE.current_move.type == neighborhood::MoveType::Binary &&
-             STATE.previous_move.alterations.front().second !=
-                 STATE.current_move.alterations.front().second) ||
-            (STATE.previous_move.type == neighborhood::MoveType::Chain &&
-             STATE.current_move.type == neighborhood::MoveType::Chain) ||
-            (STATE.previous_move.type == neighborhood::MoveType::TwoFlip &&
-             STATE.current_move.type == neighborhood::MoveType::TwoFlip)) {
-            neighborhood::Move<T_Variable, T_Expression> chain_move;
-            if (STATE.previous_move.alterations.front().first <
-                STATE.current_move.alterations.front().first)
-                chain_move = STATE.previous_move + STATE.current_move;
-            else {
-                chain_move = STATE.current_move + STATE.previous_move;
-            }
+             STATE.previous_move.general.alterations.front().second !=
+                 STATE.current_move.general.alterations.front().second);
 
-            if (chain_move.overlap_rate >
-                    static_cast<float>(
-                        m_option.neighborhood
-                            .chain_move_overlap_rate_threshold) &&
-                !chain_move.has_duplicate_variable()) {
-                auto back_chain_move = chain_move;
-                for (auto&& alteration : back_chain_move.alterations) {
-                    alteration.second = 1 - alteration.second;
-                }
-                m_model_ptr->neighborhood().chain().register_move(chain_move);
-                m_model_ptr->neighborhood().chain().register_move(
-                    back_chain_move);
+        const bool IS_CHAIN_PAIR =
+            (STATE.previous_move.type == neighborhood::MoveType::Chain &&
+             STATE.current_move.type == neighborhood::MoveType::Chain);
+
+        const bool IS_TWO_FLIP_PAIR =
+            (STATE.previous_move.type == neighborhood::MoveType::TwoFlip &&
+             STATE.current_move.type == neighborhood::MoveType::TwoFlip);
+
+        if (!IS_BINARY_PAIR && !IS_CHAIN_PAIR && !IS_TWO_FLIP_PAIR) {
+            return;
+        }
+
+        const auto THRESHOLD = static_cast<float>(
+            m_option.neighborhood.chain_move_overlap_rate_threshold);
+
+        const bool FIRST_IS_PREVIOUS =
+            STATE.previous_move.general.alterations.front().first->global_index() <
+            STATE.current_move.general.alterations.front().first->global_index();
+
+        const auto& FIRST_MOVE =
+            FIRST_IS_PREVIOUS ? STATE.previous_move : STATE.current_move;
+        const auto& SECOND_MOVE =
+            FIRST_IS_PREVIOUS ? STATE.current_move : STATE.previous_move;
+
+        if (auto chain_move = neighborhood::try_create_chain_move(
+                FIRST_MOVE, SECOND_MOVE, THRESHOLD)) {
+            auto back_chain_move = *chain_move;
+            for (auto&& alteration : back_chain_move.general.alterations) {
+                alteration.second = 1 - alteration.second;
             }
+            m_model_ptr->neighborhood().chain().register_move(
+                std::move(*chain_move));
+            m_model_ptr->neighborhood().chain().register_move(
+                std::move(back_chain_move));
         }
     }
 
@@ -736,6 +891,17 @@ class TabuSearchCore {
 
     /*************************************************************************/
     TabuSearchCore(
+        model::Model<T_Variable, T_Expression>* a_model_ptr,
+        GlobalState<T_Variable, T_Expression>*  a_global_state_ptr,
+        const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT) {
+        this->initialize();
+        m_model_ptr        = a_model_ptr;
+        m_global_state_ptr = a_global_state_ptr;
+        m_check_interrupt  = a_CHECK_INTERRUPT;
+    }
+
+    /*************************************************************************/
+    TabuSearchCore(
         model::Model<T_Variable, T_Expression>* a_model_ptr,             //
         GlobalState<T_Variable, T_Expression>*  a_global_state_ptr,      //
         const solution::SparseSolution<T_Variable, T_Expression>&        //
@@ -763,7 +929,23 @@ class TabuSearchCore {
 
         m_state_manager.initialize();
         m_result.initialize();
-        m_get_rand_mt.seed(0);
+        m_mt19937.seed(0);
+    }
+
+    /*************************************************************************/
+    inline void reset(
+        const solution::SparseSolution<T_Variable, T_Expression>&
+                              a_INITIAL_SOLUTION,
+        const option::Option& a_OPTION) {
+        m_initial_solution = a_INITIAL_SOLUTION;
+        m_option           = a_OPTION;
+
+        m_feasible_solutions.clear();
+        m_incumbent_solutions.clear();
+
+        m_state_manager.initialize();
+        m_result.initialize();
+        m_mt19937.seed(0);
     }
 
     /*************************************************************************/
@@ -774,13 +956,10 @@ class TabuSearchCore {
                                                     a_INITIAL_SOLUTION,  //
         const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,   //
         const option::Option&                       a_OPTION) {
-        this->initialize();
-
         m_model_ptr        = a_model_ptr;
         m_global_state_ptr = a_global_state_ptr;
-        m_initial_solution = a_INITIAL_SOLUTION;
         m_check_interrupt  = a_CHECK_INTERRUPT;
-        m_option           = a_OPTION;
+        this->reset(a_INITIAL_SOLUTION, a_OPTION);
     }
 
     /*************************************************************************/
@@ -812,10 +991,6 @@ class TabuSearchCore {
         IntegerStepSizeAdjuster integer_step_size_adjuster(m_model_ptr,
                                                            m_option);
 
-        std::vector<solution::SolutionScore> trial_solution_scores;
-        std::vector<TabuSearchCoreMoveScore> trial_move_scores;
-        std::vector<double>                  total_scores;
-
         /**
          * Print the header of optimization progress table and print the initial
          * solution status.
@@ -826,7 +1001,8 @@ class TabuSearchCore {
             "Tabu Search starts.",
             m_option.output.verbose >= option::verbose::Outer);
 
-        this->print_table_header(m_option.output.verbose >= option::verbose::Inner);
+        this->print_table_header(m_option.output.verbose >=
+                                 option::verbose::Inner);
         this->print_table_initial(m_option.output.verbose >=
                                   option::verbose::Inner);
 
@@ -887,7 +1063,7 @@ class TabuSearchCore {
                  */
                 PROFILE("shuffle_and_curtail") {
                     if (m_option.tabu_search.is_enabled_shuffle) {
-                        m_model_ptr->neighborhood().shuffle_moves(&m_get_rand_mt);
+                        m_model_ptr->neighborhood().shuffle_moves(&m_mt19937);
                     }
 
                     /**
@@ -899,157 +1075,134 @@ class TabuSearchCore {
                 }
 
                 /**
-                 * Terminate the loop if the optimal solution is found or there are
-                 * no improving moves.
+                 * Terminate the loop if the optimal solution is found or there
+                 * are no improving moves.
                  */
                 if (this->satisfy_optimal_or_no_move_terminate_condition()) {
                     break;
                 }
 
-            /**
-             * Reserve elements for vectors by the number of the moves.
-             */
-            const auto& TRIAL_MOVE_PTRS =
-                m_model_ptr->neighborhood().move_ptrs();
-            trial_solution_scores.resize(STATE.number_of_moves);
-            trial_move_scores.resize(STATE.number_of_moves);
-            total_scores.resize(STATE.number_of_moves);
+                /**
+                 * Evaluate the moves and select the best move for the next
+                 * solution.
+                 */
+                const auto& TRIAL_MOVE_PTRS =
+                    m_model_ptr->neighborhood().move_ptrs();
 
-            const double START_TIME = time_keeper.clock();
+                const double START_TIME = time_keeper.clock();
 
-            const auto  NUMBER_OF_MOVES        = STATE.number_of_moves;
-            const auto& CURRENT_SOLUTION_SCORE = STATE.current_solution_score;
-            const auto  ITERATION              = STATE.iteration;
-            const auto  TABU_TENURE            = STATE.tabu_tenure;
-            const auto  DURATION               = ITERATION - TABU_TENURE;
-            const auto& EVALUATOR              = m_model_ptr->evaluator();
+                const auto  NUMBER_OF_MOVES = STATE.number_of_moves;
+                const auto& CURRENT_SOLUTION_SCORE =
+                    STATE.current_solution_score;
+                const auto ITERATION   = STATE.iteration;
+                const auto TABU_TENURE = STATE.tabu_tenure;
+                const auto DURATION    = ITERATION - TABU_TENURE;
 
+                int number_of_feasible_neighborhoods    = 0;
+                int number_of_permissible_neighborhoods = 0;
+                int number_of_improvable_neighborhoods  = 0;
+
+                move_evaluator.update_iteration_coefficient(ITERATION);
+
+                solution::SolutionScore selected_solution_score;
+                std::pair<int, bool>    select_result;
                 PROFILE("evaluate_moves") {
-#ifdef _OPENMP
-#pragma omp parallel for if (m_option.parallel                                \
-                                 .is_enabled_move_evaluation_parallelization) \
-    schedule(static)                                                          \
-    num_threads(m_option.parallel.number_of_threads_move_evaluation)
-#endif
-                    for (int i = 0; i < NUMBER_OF_MOVES; i++) {
-                        /**
-                         * The neighborhood solutions will be evaluated in parallel by
-                         * fast or ordinary(slow) evaluation methods.
-                         */
-#ifdef _PRINTEMPS_DISABLE_FAST_EVALUATION
-                        if (m_option.general.is_enabled_fast_evaluation) {
-#endif
-                            if (TRIAL_MOVE_PTRS[i]->is_univariable_move) {
-                                EVALUATOR.evaluate_single(&trial_solution_scores[i],  //
-                                                          *TRIAL_MOVE_PTRS[i],        //
-                                                          CURRENT_SOLUTION_SCORE);
-                            } else if (TRIAL_MOVE_PTRS[i]->is_selection_move) {
-                                EVALUATOR.evaluate_selection(   //
-                                    &trial_solution_scores[i],  //
-                                    *TRIAL_MOVE_PTRS[i],        //
-                                    CURRENT_SOLUTION_SCORE);
-                            } else {
-                                EVALUATOR.evaluate_multi(       //
-                                    &trial_solution_scores[i],  //
-                                    *TRIAL_MOVE_PTRS[i],        //
-                                    CURRENT_SOLUTION_SCORE);
-                            }
-
-#ifdef _PRINTEMPS_DISABLE_FAST_EVALUATION
-                        } else {
-                            EVALUATOR.evaluate(&trial_solution_scores[i],  //
-                                               *TRIAL_MOVE_PTRS[i]);
-                        }
-#endif
-                        move_evaluator.evaluate(&trial_move_scores[i],  //
-                                                *TRIAL_MOVE_PTRS[i],    //
-                                                ITERATION,              //
-                                                DURATION);
-
-                        total_scores[i] =
-                            trial_solution_scores[i].local_augmented_objective +
-                            trial_move_scores[i].frequency_penalty +
-                            trial_move_scores[i].lagrangian_penalty;
-
-                        /**
-                         * If the move is "tabu", it will be set lower priorities in
-                         * selecting a move for the next solution.
-                         */
-                        if (!trial_move_scores[i].is_permissible) {
-                            total_scores[i] += constant::LARGE_VALUE_50;
-                        }
-
-                        /**
-                         * If the move is special neighborhood moves, it must improves
-                         * objective or feasibility.
-                         */
-                        if (TRIAL_MOVE_PTRS[i]->is_special_neighborhood_move &&
-                            !(trial_solution_scores[i].is_objective_improvable ||
-                              trial_solution_scores[i].is_feasibility_improvable)) {
-                            total_scores[i] += constant::LARGE_VALUE_100;
-                        }
+                    if (m_model_ptr->is_all_one_constraint_coefficients()) {
+                        select_result = this->evaluate_and_select_move<true>(
+                            NUMBER_OF_MOVES, CURRENT_SOLUTION_SCORE, DURATION,
+                            TRIAL_MOVE_PTRS, &selected_solution_score,
+                            &number_of_feasible_neighborhoods,
+                            &number_of_permissible_neighborhoods,
+                            &number_of_improvable_neighborhoods,
+                            &move_evaluator);
+                    } else {
+                        select_result = this->evaluate_and_select_move<false>(
+                            NUMBER_OF_MOVES, CURRENT_SOLUTION_SCORE, DURATION,
+                            TRIAL_MOVE_PTRS, &selected_solution_score,
+                            &number_of_feasible_neighborhoods,
+                            &number_of_permissible_neighborhoods,
+                            &number_of_improvable_neighborhoods,
+                            &move_evaluator);
                     }
                 }
+
                 const double END_TIME = time_keeper.clock();
 
                 m_state_manager.update_move_evaluation_statistics(
                     NUMBER_OF_MOVES, END_TIME - START_TIME);
 
+                const auto SELECTED_INDEX = select_result.first;
+                const auto IS_ASPIRATED   = select_result.second;
+
+                /**
+                 * Update the model and state by the selected move.
+                 */
+                auto* selected_move_ptr = TRIAL_MOVE_PTRS[SELECTED_INDEX];
+
                 PROFILE("select_and_update") {
                     /**
-                     * Select moves for the next solution.
+                     * If the selected move updates the global incumbent
+                     * solution and its type is "Integer", adjust the step size
+                     * to obtain better solution.
                      */
-                    const auto SELECT_RESULT = this->select_move(
-                        total_scores, trial_move_scores, trial_solution_scores);
-                    const auto SELECTED_INDEX = SELECT_RESULT.first;
-                    const auto IS_ASPIRATED   = SELECT_RESULT.second;
-
-                    /**
-                     * Update the model by the selected move.
-                     */
-                    auto move_ptr = TRIAL_MOVE_PTRS[SELECTED_INDEX];
-
-                    /**
-                     * If the selected move updates the global incumbent solution and
-                     * its type is "Integer", adjust the step size to obtain better
-                     * solution.
-                     */
-                    if (m_option.neighborhood.is_enabled_integer_step_size_adjuster &&
-                        move_ptr->type == neighborhood::MoveType::Integer &&
-                        trial_solution_scores[SELECTED_INDEX]
-                                .global_augmented_objective <
+                    if (m_option.neighborhood
+                            .is_enabled_integer_step_size_adjuster &&
+                        selected_move_ptr->type ==
+                            neighborhood::MoveType::Integer &&
+                        selected_solution_score.global_augmented_objective <
                             m_global_state_ptr->incumbent_holder
                                 .global_augmented_incumbent_objective()) {
-                        integer_step_size_adjuster.adjust(move_ptr,
-                                                          CURRENT_SOLUTION_SCORE);
-                        m_model_ptr->evaluator().evaluate_multi(     //
-                            &trial_solution_scores[SELECTED_INDEX],  //
-                            *move_ptr,                               //
-                            CURRENT_SOLUTION_SCORE);
+                        integer_step_size_adjuster.adjust(
+                            selected_move_ptr, CURRENT_SOLUTION_SCORE);
+                        selected_solution_score =
+                            m_model_ptr->evaluator().evaluate_multi(
+                                *selected_move_ptr, CURRENT_SOLUTION_SCORE);
+                    }
+
+                    /**
+                     * Create transition move if the selected move is a binary move or an integer move
+                     * (ensures immutability of binary moves in the pool and general representation for updater).
+                     */
+                    neighborhood::Move<T_Variable, T_Expression> transition_move;
+                    auto* move_to_apply = selected_move_ptr;
+                    if (selected_move_ptr->is_binary_move) {
+                        transition_move =
+                            selected_move_ptr->create_binary_flip_move();
+                        move_to_apply = &transition_move;
+                    } else if (selected_move_ptr->is_univariable_move) {
+                        transition_move =
+                            selected_move_ptr->create_integer_transition_move();
+                        move_to_apply = &transition_move;
                     }
 
                     /**
                      * Update the memory.
                      */
-                    this->update_memory(move_ptr);
+                    this->update_memory(move_to_apply);
 
-                    m_model_ptr->updater().update(*move_ptr);
+                    m_model_ptr->updater().update_fast(
+                        *move_to_apply, selected_solution_score.objective,
+                        selected_solution_score.is_feasible,
+                        m_option.neighborhood.improvability_screening_mode ==
+                            option::improvability_screening_mode::Off);
 
                     /**
                      * Update the state.
                      */
-                    m_state_manager.update(move_ptr,           //
-                                           SELECTED_INDEX,     //
-                                           IS_ASPIRATED,       //
-                                           trial_move_scores,  //
-                                           trial_solution_scores);
+                    m_state_manager.update(
+                        move_to_apply,                        //
+                        IS_ASPIRATED,                         //
+                        selected_solution_score,              //
+                        number_of_feasible_neighborhoods,     //
+                        number_of_permissible_neighborhoods,  //
+                        number_of_improvable_neighborhoods);
 
                     /**
-                     * To avoid cycling, each special neighborhood can be used only once
-                     * in one tabu search loop.
+                     * To avoid cycling, each special neighborhood can be used
+                     * only once in one tabu search loop.
                      */
-                    if (move_ptr->is_special_neighborhood_move) {
-                        move_ptr->is_available = false;
+                    if (selected_move_ptr->is_special_neighborhood_move) {
+                        selected_move_ptr->is_available = false;
                     }
 
                     /**
@@ -1059,30 +1212,30 @@ class TabuSearchCore {
                         m_option.neighborhood.is_enabled_chain_move) {
                         this->update_chain_moves();
                     }
-
-                    /**
-                     * Store the current feasible solution.
-                     */
-                    if (m_option.output.is_enabled_store_feasible_solutions &&
-                        STATE.current_solution_score.is_feasible) {
-                        m_model_ptr->updater()
-                            .update_dependent_variables_and_disabled_constraints();
-                        m_feasible_solutions.push_back(
-                            m_model_ptr->state_exporter().export_sparse_solution());
-                    }
-
-                    /**
-                     * Print the optimization progress.
-                     */
-                    if ((STATE.iteration %
-                         std::max(m_option.tabu_search.log_interval, 1)) == 0 ||
-                        STATE.update_status > 0) {
-                        this->print_table_body(m_option.output.verbose >=
-                                               option::verbose::Inner);
-                    }
-
-                    m_state_manager.next_iteration();
                 }
+
+                /**
+                 * Store the current feasible solution.
+                 */
+                if (m_option.output.is_enabled_store_feasible_solutions &&
+                    STATE.current_solution_score.is_feasible) {
+                    m_model_ptr->updater()
+                        .update_dependent_variables_and_disabled_constraints();
+                    m_feasible_solutions.push_back(
+                        m_model_ptr->state_exporter().export_sparse_solution());
+                }
+
+                /**
+                 * Print the optimization progress.
+                 */
+                if ((STATE.iteration %
+                     std::max(m_option.tabu_search.log_interval, 1)) == 0 ||
+                    STATE.update_status > 0) {
+                    this->print_table_body(m_option.output.verbose >=
+                                           option::verbose::Inner);
+                }
+
+                m_state_manager.next_iteration();
             }
         }
 
@@ -1100,14 +1253,13 @@ class TabuSearchCore {
                 STATUS_GLOBAL_AUGMENTED_INCUMBENT_UPDATE) {
             m_incumbent_solutions.push_back(
                 m_global_state_ptr->incumbent_holder
-                    .global_augmented_incumbent_solution()
-                    .to_sparse());
+                    .global_augmented_incumbent_sparse_solution());
         }
         /**
          * Postprocess.
          */
+        m_state_manager.set_elapsed_time(time_keeper.clock());
         PROFILE("postprocess") {
-            m_state_manager.set_elapsed_time(time_keeper.clock());
             this->postprocess();
         }
     }

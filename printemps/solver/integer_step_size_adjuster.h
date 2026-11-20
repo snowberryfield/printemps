@@ -43,9 +43,9 @@ class IntegerStepSizeAdjuster {
     inline void adjust(
         neighborhood::Move<T_Variable, T_Expression> *a_move_ptr,
         const solution::SolutionScore &a_REFERENCE_SOLUTION_SCORE) const {
-        auto     &variable_ptr   = a_move_ptr->alterations.back().first;
+        auto     &variable_ptr   = a_move_ptr->general.alterations.back().first;
         const int ORIGINAL       = variable_ptr->value();
-        const int INITIAL_TARGET = a_move_ptr->alterations.back().second;
+        const int INITIAL_TARGET = a_move_ptr->general.alterations.back().second;
         const int DIRECTION      = INITIAL_TARGET - ORIGINAL > 0 ? 1 : -1;
         auto      move_trial     = *a_move_ptr;
         int       step_size      = 2;
@@ -57,11 +57,9 @@ class IntegerStepSizeAdjuster {
             return;
         }
 
-        solution::SolutionScore solution_score_trial;
         const auto             &EVALUATOR = m_model_ptr->evaluator();
-
-        EVALUATOR.evaluate_multi(&solution_score_trial, move_trial,
-                                 a_REFERENCE_SOLUTION_SCORE);
+        solution::SolutionScore solution_score_trial =
+            EVALUATOR.evaluate_multi(move_trial, a_REFERENCE_SOLUTION_SCORE);
 
         int    target_candidate = INITIAL_TARGET;
         double score_min = solution_score_trial.global_augmented_objective;
@@ -72,9 +70,9 @@ class IntegerStepSizeAdjuster {
         int target = ORIGINAL + DIRECTION * step_size;
 
         while (true) {
-            move_trial.alterations.back().second = target;
-            EVALUATOR.evaluate_multi(&solution_score_trial, move_trial,
-                                     a_REFERENCE_SOLUTION_SCORE);
+            move_trial.general.alterations.back().second = target;
+            solution_score_trial                         = EVALUATOR.evaluate_multi(
+                move_trial, a_REFERENCE_SOLUTION_SCORE);
 
             if (solution_score_trial.global_augmented_objective < score_min) {
                 if (DIRECTION > 0) {
@@ -107,9 +105,9 @@ class IntegerStepSizeAdjuster {
 
         while (upper_bound - lower_bound > 1) {
             target = (lower_bound + upper_bound) / 2;
-            move_trial.alterations.back().second = target;
-            EVALUATOR.evaluate_multi(&solution_score_trial, move_trial,
-                                     a_REFERENCE_SOLUTION_SCORE);
+            move_trial.general.alterations.back().second = target;
+            solution_score_trial                         = EVALUATOR.evaluate_multi(
+                move_trial, a_REFERENCE_SOLUTION_SCORE);
 
             if (solution_score_trial.global_augmented_objective < score_min) {
                 if (DIRECTION > 0) {
@@ -129,7 +127,7 @@ class IntegerStepSizeAdjuster {
             }
         }
 
-        a_move_ptr->alterations.back().second = target_candidate;
+        a_move_ptr->general.alterations.back().second = target_candidate;
     }
 };
 }  // namespace printemps::solver

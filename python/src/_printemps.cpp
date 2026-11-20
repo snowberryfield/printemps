@@ -18,16 +18,16 @@ namespace py = pybind11;
 namespace pp = printemps;
 namespace mc = printemps::model_component;
 
-using Var       = mc::Variable<int, double>;
-using VarProxy  = mc::VariableProxy<int, double>;
-using Expr      = mc::Expression<int, double>;
-using ExprProxy = mc::ExpressionProxy<int, double>;
-using Cons      = mc::Constraint<int, double>;
-using ConsProxy = mc::ConstraintProxy<int, double>;
-using Model     = pp::model::Model<int, double>;
-using Result    = pp::solver::Result<int, double>;
-using Status    = pp::solver::Status<int, double>;
-using NamedSol  = pp::solution::NamedSolution<int, double>;
+using Var              = mc::Variable<int, double>;
+using VarProxy         = mc::VariableProxy<int, double>;
+using Expr             = mc::Expression<int, double>;
+using ExprProxy        = mc::ExpressionProxy<int, double>;
+using Cons             = mc::Constraint<int, double>;
+using ConsProxy        = mc::ConstraintProxy<int, double>;
+using Model            = pp::model::Model<int, double>;
+using Result           = pp::solver::Result<int, double>;
+using Status           = pp::solver::Status<int, double>;
+using NamedSol         = pp::solution::NamedSolution<int, double>;
 using IntValueProxy    = pp::multi_array::ValueProxy<int>;
 using DoubleValueProxy = pp::multi_array::ValueProxy<double>;
 
@@ -42,7 +42,8 @@ static std::vector<int> key_to_index(const py::object &key) {
     std::vector<int> idx;
     if (py::isinstance<py::int_>(key)) {
         idx.push_back(key.cast<int>());
-    } else if (py::isinstance<py::tuple>(key) || py::isinstance<py::list>(key)) {
+    } else if (py::isinstance<py::tuple>(key) ||
+               py::isinstance<py::list>(key)) {
         for (auto k : key) {
             idx.push_back(k.cast<int>());
         }
@@ -58,12 +59,12 @@ static std::vector<int> key_to_index(const py::object &key) {
 static Expr to_expr(const py::object &obj) {
     if (py::isinstance<py::int_>(obj)) {
         Expr e = Expr::create_instance();
-        e = obj.cast<int>();
+        e      = obj.cast<int>();
         return e;
     }
     if (py::isinstance<py::float_>(obj)) {
         Expr e = Expr::create_instance();
-        e = obj.cast<double>();
+        e      = obj.cast<double>();
         return e;
     }
     try {
@@ -129,7 +130,8 @@ PYBIND11_MODULE(_printemps, m) {
         .value("Simple", pp::option::restart_mode::Simple)
         .value("Smart", pp::option::restart_mode::Smart);
 
-    py::enum_<pp::option::cdcl_restart_mode::CDCLRestartMode>(m, "CDCLRestartMode")
+    py::enum_<pp::option::cdcl_restart_mode::CDCLRestartMode>(m,
+                                                              "CDCLRestartMode")
         .value("Geometric", pp::option::cdcl_restart_mode::Geometric)
         .value("Luby", pp::option::cdcl_restart_mode::Luby)
         .value("Adaptive", pp::option::cdcl_restart_mode::Adaptive);
@@ -158,8 +160,7 @@ PYBIND11_MODULE(_printemps, m) {
         .def("fix_by", &Var::fix_by, py::arg("value"))
         .def("lower_bound", &Var::lower_bound)
         .def("upper_bound", &Var::upper_bound)
-        .def("set_bound", &Var::set_bound,
-             py::arg("lower"), py::arg("upper"))
+        .def("set_bound", &Var::set_bound, py::arg("lower"), py::arg("upper"))
         .def("to_expression", &Var::to_expression)
         // Unary operators
         .def("__neg__", [](const Var &v) { return -v.to_expression(); })
@@ -198,10 +199,9 @@ PYBIND11_MODULE(_printemps, m) {
              [](const Var &v, const py::object &o) {
                  return v.to_expression() - to_expr(o) >= 0;
              })
-        .def("__eq__",
-             [](const Var &v, const py::object &o) {
-                 return v.to_expression() - to_expr(o) == 0;
-             });
+        .def("__eq__", [](const Var &v, const py::object &o) {
+            return v.to_expression() - to_expr(o) == 0;
+        });
 
     // ----- Expression -----------------------------------------------------
     // Expression has private default ctor; build via Expr::create_instance.
@@ -236,43 +236,42 @@ PYBIND11_MODULE(_printemps, m) {
         // with reference_internal on proxy::__call__ this lets users write
         //     expr_proxy(i, j, k) += x(n, m, k)
         // mirroring the C++ Expression& += Variable usage in sudoku.cpp.
-        .def("__iadd__",
-             [](Expr &self, const py::object &o) -> Expr & {
-                 self += to_expr(o);
-                 return self;
-             },
-             py::return_value_policy::reference)
-        .def("__isub__",
-             [](Expr &self, const py::object &o) -> Expr & {
-                 self -= to_expr(o);
-                 return self;
-             },
-             py::return_value_policy::reference)
-        .def("__imul__",
-             [](Expr &self, int c) -> Expr & {
-                 self *= c;
-                 return self;
-             },
-             py::return_value_policy::reference)
-        .def("__imul__",
-             [](Expr &self, double c) -> Expr & {
-                 self *= c;
-                 return self;
-             },
-             py::return_value_policy::reference)
+        .def(
+            "__iadd__",
+            [](Expr &self, const py::object &o) -> Expr & {
+                self += to_expr(o);
+                return self;
+            },
+            py::return_value_policy::reference)
+        .def(
+            "__isub__",
+            [](Expr &self, const py::object &o) -> Expr & {
+                self -= to_expr(o);
+                return self;
+            },
+            py::return_value_policy::reference)
+        .def(
+            "__imul__",
+            [](Expr &self, int c) -> Expr & {
+                self *= c;
+                return self;
+            },
+            py::return_value_policy::reference)
+        .def(
+            "__imul__",
+            [](Expr &self, double c) -> Expr & {
+                self *= c;
+                return self;
+            },
+            py::return_value_policy::reference)
         // Comparison
-        .def("__le__",
-             [](const Expr &e, const py::object &o) {
-                 return e - to_expr(o) <= 0;
-             })
-        .def("__ge__",
-             [](const Expr &e, const py::object &o) {
-                 return e - to_expr(o) >= 0;
-             })
-        .def("__eq__",
-             [](const Expr &e, const py::object &o) {
-                 return e - to_expr(o) == 0;
-             });
+        .def("__le__", [](const Expr       &e,
+                          const py::object &o) { return e - to_expr(o) <= 0; })
+        .def("__ge__", [](const Expr       &e,
+                          const py::object &o) { return e - to_expr(o) >= 0; })
+        .def("__eq__", [](const Expr &e, const py::object &o) {
+            return e - to_expr(o) == 0;
+        });
 
     // ----- VariableProxy --------------------------------------------------
     // VariableProxy is owned by Model; never let pybind11 own it.
@@ -281,23 +280,26 @@ PYBIND11_MODULE(_printemps, m) {
         .def("number_of_elements", &VarProxy::number_of_elements)
         .def("number_of_dimensions", &VarProxy::number_of_dimensions)
         .def("shape", &VarProxy::shape)
-        .def("set_bound", &VarProxy::set_bound,
-             py::arg("lower"), py::arg("upper"))
+        .def("set_bound", &VarProxy::set_bound, py::arg("lower"),
+             py::arg("upper"))
         // Multi-dim element access via __call__(*args)
-        .def("__call__",
-             [](VarProxy &self, py::args args) -> Var & {
-                 std::vector<int> idx;
-                 idx.reserve(args.size());
-                 for (auto a : args) idx.push_back(a.cast<int>());
-                 return self(idx);
-             },
-             py::return_value_policy::reference_internal)
+        .def(
+            "__call__",
+            [](VarProxy &self, py::args args) -> Var & {
+                std::vector<int> idx;
+                idx.reserve(args.size());
+                for (auto a : args)
+                    idx.push_back(a.cast<int>());
+                return self(idx);
+            },
+            py::return_value_policy::reference_internal)
         // Pythonic indexing via __getitem__ (int or tuple)
-        .def("__getitem__",
-             [](VarProxy &self, const py::object &key) -> Var & {
-                 return self(key_to_index(key));
-             },
-             py::return_value_policy::reference_internal)
+        .def(
+            "__getitem__",
+            [](VarProxy &self, const py::object &key) -> Var & {
+                return self(key_to_index(key));
+            },
+            py::return_value_policy::reference_internal)
         // x[i] = 0 to assign initial value, mirrors C++ x(i) = 0.
         .def("__setitem__",
              [](VarProxy &self, const py::object &key, int value) {
@@ -309,30 +311,33 @@ PYBIND11_MODULE(_printemps, m) {
              py::overload_cast<const std::vector<int> &>(&VarProxy::sum,
                                                          py::const_),
              py::arg("indices"))
-        .def("dot",
-             [](VarProxy &self, const std::vector<double> &coeffs) {
-                 return self.dot(coeffs);
-             },
-             py::arg("coefficients"))
-        .def("dot",
-             [](VarProxy &self, const std::vector<int> &coeffs) {
-                 return self.dot(coeffs);
-             },
-             py::arg("coefficients"))
-        .def("dot",
-             [](VarProxy &self, const std::vector<int> &indices,
-                const std::vector<double> &coeffs) {
-                 return self.dot(indices, coeffs);
-             },
-             py::arg("indices"), py::arg("coefficients"))
-        .def("dot",
-             [](VarProxy &self, const std::vector<int> &indices,
-                const std::vector<int> &coeffs) {
-                 return self.dot(indices, coeffs);
-             },
-             py::arg("indices"), py::arg("coefficients"))
-        .def("selection",
-             py::overload_cast<>(&VarProxy::selection, py::const_))
+        .def(
+            "dot",
+            [](VarProxy &self, const std::vector<double> &coeffs) {
+                return self.dot(coeffs);
+            },
+            py::arg("coefficients"))
+        .def(
+            "dot",
+            [](VarProxy &self, const std::vector<int> &coeffs) {
+                return self.dot(coeffs);
+            },
+            py::arg("coefficients"))
+        .def(
+            "dot",
+            [](VarProxy &self, const std::vector<int> &indices,
+               const std::vector<double> &coeffs) {
+                return self.dot(indices, coeffs);
+            },
+            py::arg("indices"), py::arg("coefficients"))
+        .def(
+            "dot",
+            [](VarProxy &self, const std::vector<int> &indices,
+               const std::vector<int> &coeffs) {
+                return self.dot(indices, coeffs);
+            },
+            py::arg("indices"), py::arg("coefficients"))
+        .def("selection", py::overload_cast<>(&VarProxy::selection, py::const_))
         .def("selection",
              py::overload_cast<const std::vector<int> &>(&VarProxy::selection,
                                                          py::const_),
@@ -366,14 +371,14 @@ PYBIND11_MODULE(_printemps, m) {
              [](const VarProxy &self, const py::object &o) {
                  return to_expr(o) - self.to_expression();
              })
-        .def("__mul__",
-             [](const VarProxy &self, int c) { return self.to_expression() * c; })
-        .def("__mul__",
-             [](const VarProxy &self, double c) { return self.to_expression() * c; })
-        .def("__rmul__",
-             [](const VarProxy &self, int c) { return self.to_expression() * c; })
-        .def("__rmul__",
-             [](const VarProxy &self, double c) { return self.to_expression() * c; })
+        .def("__mul__", [](const VarProxy &self,
+                           int c) { return self.to_expression() * c; })
+        .def("__mul__", [](const VarProxy &self,
+                           double c) { return self.to_expression() * c; })
+        .def("__rmul__", [](const VarProxy &self,
+                            int c) { return self.to_expression() * c; })
+        .def("__rmul__", [](const VarProxy &self,
+                            double c) { return self.to_expression() * c; })
         .def("__le__",
              [](const VarProxy &self, const py::object &o) {
                  return self.to_expression() - to_expr(o) <= 0;
@@ -382,10 +387,9 @@ PYBIND11_MODULE(_printemps, m) {
              [](const VarProxy &self, const py::object &o) {
                  return self.to_expression() - to_expr(o) >= 0;
              })
-        .def("__eq__",
-             [](const VarProxy &self, const py::object &o) {
-                 return self.to_expression() - to_expr(o) == 0;
-             });
+        .def("__eq__", [](const VarProxy &self, const py::object &o) {
+            return self.to_expression() - to_expr(o) == 0;
+        });
 
     // ----- ExpressionProxy -----------------------------------------------
     py::class_<ExprProxy, std::unique_ptr<ExprProxy, py::nodelete>>(
@@ -395,19 +399,22 @@ PYBIND11_MODULE(_printemps, m) {
         .def("shape", &ExprProxy::shape)
         .def("disable", py::overload_cast<>(&ExprProxy::disable))
         .def("enable", py::overload_cast<>(&ExprProxy::enable))
-        .def("__call__",
-             [](ExprProxy &self, py::args args) -> Expr & {
-                 std::vector<int> idx;
-                 idx.reserve(args.size());
-                 for (auto a : args) idx.push_back(a.cast<int>());
-                 return self(idx);
-             },
-             py::return_value_policy::reference_internal)
-        .def("__getitem__",
-             [](ExprProxy &self, const py::object &key) -> Expr & {
-                 return self(key_to_index(key));
-             },
-             py::return_value_policy::reference_internal)
+        .def(
+            "__call__",
+            [](ExprProxy &self, py::args args) -> Expr & {
+                std::vector<int> idx;
+                idx.reserve(args.size());
+                for (auto a : args)
+                    idx.push_back(a.cast<int>());
+                return self(idx);
+            },
+            py::return_value_policy::reference_internal)
+        .def(
+            "__getitem__",
+            [](ExprProxy &self, const py::object &key) -> Expr & {
+                return self(key_to_index(key));
+            },
+            py::return_value_policy::reference_internal)
         // f[i] = expr  →  proxy(idx) = expr  (mirrors C++ f(i) = expr)
         .def("__setitem__",
              [](ExprProxy &self, const py::object &key,
@@ -417,12 +424,13 @@ PYBIND11_MODULE(_printemps, m) {
         .def("sum", py::overload_cast<>(&ExprProxy::sum, py::const_))
         // Singleton helpers for `objective += term` style usage.
         .def("to_expression", &ExprProxy::to_expression)
-        .def("__iadd__",
-             [](ExprProxy &self, const py::object &o) -> ExprProxy & {
-                 self += to_expr(o);
-                 return self;
-             },
-             py::return_value_policy::reference)
+        .def(
+            "__iadd__",
+            [](ExprProxy &self, const py::object &o) -> ExprProxy & {
+                self += to_expr(o);
+                return self;
+            },
+            py::return_value_policy::reference)
         .def("__neg__",
              [](const ExprProxy &self) { return -self.to_expression(); })
         .def("__pos__",
@@ -443,14 +451,14 @@ PYBIND11_MODULE(_printemps, m) {
              [](const ExprProxy &self, const py::object &o) {
                  return to_expr(o) - self.to_expression();
              })
-        .def("__mul__",
-             [](const ExprProxy &self, int c) { return self.to_expression() * c; })
-        .def("__mul__",
-             [](const ExprProxy &self, double c) { return self.to_expression() * c; })
-        .def("__rmul__",
-             [](const ExprProxy &self, int c) { return self.to_expression() * c; })
-        .def("__rmul__",
-             [](const ExprProxy &self, double c) { return self.to_expression() * c; })
+        .def("__mul__", [](const ExprProxy &self,
+                           int c) { return self.to_expression() * c; })
+        .def("__mul__", [](const ExprProxy &self,
+                           double c) { return self.to_expression() * c; })
+        .def("__rmul__", [](const ExprProxy &self,
+                            int c) { return self.to_expression() * c; })
+        .def("__rmul__", [](const ExprProxy &self,
+                            double c) { return self.to_expression() * c; })
         .def("__le__",
              [](const ExprProxy &self, const py::object &o) {
                  return self.to_expression() - to_expr(o) <= 0;
@@ -459,10 +467,9 @@ PYBIND11_MODULE(_printemps, m) {
              [](const ExprProxy &self, const py::object &o) {
                  return self.to_expression() - to_expr(o) >= 0;
              })
-        .def("__eq__",
-             [](const ExprProxy &self, const py::object &o) {
-                 return self.to_expression() - to_expr(o) == 0;
-             });
+        .def("__eq__", [](const ExprProxy &self, const py::object &o) {
+            return self.to_expression() - to_expr(o) == 0;
+        });
 
     // ----- Constraint -----------------------------------------------------
     // Constraint has private default ctor; build via Cons::create_instance.
@@ -481,24 +488,25 @@ PYBIND11_MODULE(_printemps, m) {
         .def("shape", &ConsProxy::shape)
         .def("disable", py::overload_cast<>(&ConsProxy::disable))
         .def("enable", py::overload_cast<>(&ConsProxy::enable))
-        .def("__call__",
-             [](ConsProxy &self, py::args args) -> Cons & {
-                 std::vector<int> idx;
-                 idx.reserve(args.size());
-                 for (auto a : args) idx.push_back(a.cast<int>());
-                 return self(idx);
-             },
-             py::return_value_policy::reference_internal)
-        .def("__getitem__",
-             [](ConsProxy &self, const py::object &key) -> Cons & {
-                 return self(key_to_index(key));
-             },
-             py::return_value_policy::reference_internal)
+        .def(
+            "__call__",
+            [](ConsProxy &self, py::args args) -> Cons & {
+                std::vector<int> idx;
+                idx.reserve(args.size());
+                for (auto a : args)
+                    idx.push_back(a.cast<int>());
+                return self(idx);
+            },
+            py::return_value_policy::reference_internal)
+        .def(
+            "__getitem__",
+            [](ConsProxy &self, const py::object &key) -> Cons & {
+                return self(key_to_index(key));
+            },
+            py::return_value_policy::reference_internal)
         // g[i] = constraint  →  proxy(idx) = constraint
-        .def("__setitem__",
-             [](ConsProxy &self, const py::object &key, const Cons &c) {
-                 self(key_to_index(key)) = c;
-             });
+        .def("__setitem__", [](ConsProxy &self, const py::object &key,
+                               const Cons &c) { self(key_to_index(key)) = c; });
 
     // ----- ValueProxy<int> / <double> ------------------------------------
     // These are returned by NamedSolution::variables(name) etc. They live as
@@ -514,14 +522,16 @@ PYBIND11_MODULE(_printemps, m) {
              [](const IntValueProxy &self, py::args args) {
                  std::vector<int> idx;
                  idx.reserve(args.size());
-                 for (auto a : args) idx.push_back(a.cast<int>());
+                 for (auto a : args)
+                     idx.push_back(a.cast<int>());
                  return self.values(idx);
              })
-        .def("values",
-             [](const IntValueProxy &self, const std::vector<int> &idx) {
-                 return self.values(idx);
-             },
-             py::arg("indices"))
+        .def(
+            "values",
+            [](const IntValueProxy &self, const std::vector<int> &idx) {
+                return self.values(idx);
+            },
+            py::arg("indices"))
         .def("__getitem__",
              [](const IntValueProxy &self, const py::object &key) {
                  return self.values(key_to_index(key));
@@ -538,14 +548,16 @@ PYBIND11_MODULE(_printemps, m) {
              [](const DoubleValueProxy &self, py::args args) {
                  std::vector<int> idx;
                  idx.reserve(args.size());
-                 for (auto a : args) idx.push_back(a.cast<int>());
+                 for (auto a : args)
+                     idx.push_back(a.cast<int>());
                  return self.values(idx);
              })
-        .def("values",
-             [](const DoubleValueProxy &self, const std::vector<int> &idx) {
-                 return self.values(idx);
-             },
-             py::arg("indices"))
+        .def(
+            "values",
+            [](const DoubleValueProxy &self, const std::vector<int> &idx) {
+                return self.values(idx);
+            },
+            py::arg("indices"))
         .def("__getitem__",
              [](const DoubleValueProxy &self, const py::object &key) {
                  return self.values(key_to_index(key));
@@ -561,116 +573,125 @@ PYBIND11_MODULE(_printemps, m) {
         // throughout the create_* family to avoid py::overload_cast picking
         // up Model's templated overloads, whose instantiations would
         // collide with the non-templated Expression& / Constraint& versions.
-        .def("create_variable",
-             [](Model &self, const std::string &name) -> VarProxy & {
-                 return self.create_variable(name);
-             },
-             py::arg("name"),
-             py::return_value_policy::reference_internal)
-        .def("create_variable",
-             [](Model &self, const std::string &name, int lower,
-                int upper) -> VarProxy & {
-                 return self.create_variable(name, lower, upper);
-             },
-             py::arg("name"), py::arg("lower"), py::arg("upper"),
-             py::return_value_policy::reference_internal)
-        .def("create_variables",
-             [](Model &self, const std::string &name,
-                int number_of_elements) -> VarProxy & {
-                 return self.create_variables(name, number_of_elements);
-             },
-             py::arg("name"), py::arg("number_of_elements"),
-             py::return_value_policy::reference_internal)
-        .def("create_variables",
-             [](Model &self, const std::string &name, int number_of_elements,
-                int lower, int upper) -> VarProxy & {
-                 return self.create_variables(name, number_of_elements, lower,
-                                              upper);
-             },
-             py::arg("name"), py::arg("number_of_elements"),
-             py::arg("lower"), py::arg("upper"),
-             py::return_value_policy::reference_internal)
-        .def("create_variables",
-             [](Model &self, const std::string &name,
-                const std::vector<int> &shape) -> VarProxy & {
-                 return self.create_variables(name, shape);
-             },
-             py::arg("name"), py::arg("shape"),
-             py::return_value_policy::reference_internal)
-        .def("create_variables",
-             [](Model &self, const std::string &name,
-                const std::vector<int> &shape, int lower,
-                int upper) -> VarProxy & {
-                 return self.create_variables(name, shape, lower, upper);
-             },
-             py::arg("name"), py::arg("shape"),
-             py::arg("lower"), py::arg("upper"),
-             py::return_value_policy::reference_internal)
-        .def("create_expression",
-             [](Model &self, const std::string &name) -> ExprProxy & {
-                 return self.create_expression(name);
-             },
-             py::arg("name"),
-             py::return_value_policy::reference_internal)
-        .def("create_expression",
-             [](Model &self, const std::string &name,
-                const Expr &expr) -> ExprProxy & {
-                 return self.create_expression(name, expr);
-             },
-             py::arg("name"), py::arg("expression"),
-             py::return_value_policy::reference_internal)
-        .def("create_expressions",
-             [](Model &self, const std::string &name,
-                int number_of_elements) -> ExprProxy & {
-                 return self.create_expressions(name, number_of_elements);
-             },
-             py::arg("name"), py::arg("number_of_elements"),
-             py::return_value_policy::reference_internal)
-        .def("create_expressions",
-             [](Model &self, const std::string &name,
-                const std::vector<int> &shape) -> ExprProxy & {
-                 return self.create_expressions(name, shape);
-             },
-             py::arg("name"), py::arg("shape"),
-             py::return_value_policy::reference_internal)
-        .def("create_constraint",
-             [](Model &self, const std::string &name) -> ConsProxy & {
-                 return self.create_constraint(name);
-             },
-             py::arg("name"),
-             py::return_value_policy::reference_internal)
-        .def("create_constraint",
-             [](Model &self, const std::string &name,
-                const Cons &constraint) -> ConsProxy & {
-                 return self.create_constraint(name, constraint);
-             },
-             py::arg("name"), py::arg("constraint"),
-             py::return_value_policy::reference_internal)
-        .def("create_constraints",
-             [](Model &self, const std::string &name,
-                int number_of_elements) -> ConsProxy & {
-                 return self.create_constraints(name, number_of_elements);
-             },
-             py::arg("name"), py::arg("number_of_elements"),
-             py::return_value_policy::reference_internal)
-        .def("create_constraints",
-             [](Model &self, const std::string &name,
-                const std::vector<int> &shape) -> ConsProxy & {
-                 return self.create_constraints(name, shape);
-             },
-             py::arg("name"), py::arg("shape"),
-             py::return_value_policy::reference_internal)
+        .def(
+            "create_variable",
+            [](Model &self, const std::string &name) -> VarProxy & {
+                return self.create_variable(name);
+            },
+            py::arg("name"), py::return_value_policy::reference_internal)
+        .def(
+            "create_variable",
+            [](Model &self, const std::string &name, int lower,
+               int upper) -> VarProxy & {
+                return self.create_variable(name, lower, upper);
+            },
+            py::arg("name"), py::arg("lower"), py::arg("upper"),
+            py::return_value_policy::reference_internal)
+        .def(
+            "create_variables",
+            [](Model &self, const std::string &name,
+               int number_of_elements) -> VarProxy & {
+                return self.create_variables(name, number_of_elements);
+            },
+            py::arg("name"), py::arg("number_of_elements"),
+            py::return_value_policy::reference_internal)
+        .def(
+            "create_variables",
+            [](Model &self, const std::string &name, int number_of_elements,
+               int lower, int upper) -> VarProxy & {
+                return self.create_variables(name, number_of_elements, lower,
+                                             upper);
+            },
+            py::arg("name"), py::arg("number_of_elements"), py::arg("lower"),
+            py::arg("upper"), py::return_value_policy::reference_internal)
+        .def(
+            "create_variables",
+            [](Model &self, const std::string &name,
+               const std::vector<int> &shape) -> VarProxy & {
+                return self.create_variables(name, shape);
+            },
+            py::arg("name"), py::arg("shape"),
+            py::return_value_policy::reference_internal)
+        .def(
+            "create_variables",
+            [](Model &self, const std::string &name,
+               const std::vector<int> &shape, int lower,
+               int upper) -> VarProxy & {
+                return self.create_variables(name, shape, lower, upper);
+            },
+            py::arg("name"), py::arg("shape"), py::arg("lower"),
+            py::arg("upper"), py::return_value_policy::reference_internal)
+        .def(
+            "create_expression",
+            [](Model &self, const std::string &name) -> ExprProxy & {
+                return self.create_expression(name);
+            },
+            py::arg("name"), py::return_value_policy::reference_internal)
+        .def(
+            "create_expression",
+            [](Model &self, const std::string &name, const Expr &expr)
+                -> ExprProxy & { return self.create_expression(name, expr); },
+            py::arg("name"), py::arg("expression"),
+            py::return_value_policy::reference_internal)
+        .def(
+            "create_expressions",
+            [](Model &self, const std::string &name,
+               int number_of_elements) -> ExprProxy & {
+                return self.create_expressions(name, number_of_elements);
+            },
+            py::arg("name"), py::arg("number_of_elements"),
+            py::return_value_policy::reference_internal)
+        .def(
+            "create_expressions",
+            [](Model &self, const std::string &name,
+               const std::vector<int> &shape) -> ExprProxy & {
+                return self.create_expressions(name, shape);
+            },
+            py::arg("name"), py::arg("shape"),
+            py::return_value_policy::reference_internal)
+        .def(
+            "create_constraint",
+            [](Model &self, const std::string &name) -> ConsProxy & {
+                return self.create_constraint(name);
+            },
+            py::arg("name"), py::return_value_policy::reference_internal)
+        .def(
+            "create_constraint",
+            [](Model &self, const std::string &name,
+               const Cons &constraint) -> ConsProxy & {
+                return self.create_constraint(name, constraint);
+            },
+            py::arg("name"), py::arg("constraint"),
+            py::return_value_policy::reference_internal)
+        .def(
+            "create_constraints",
+            [](Model &self, const std::string &name,
+               int number_of_elements) -> ConsProxy & {
+                return self.create_constraints(name, number_of_elements);
+            },
+            py::arg("name"), py::arg("number_of_elements"),
+            py::return_value_policy::reference_internal)
+        .def(
+            "create_constraints",
+            [](Model &self, const std::string &name,
+               const std::vector<int> &shape) -> ConsProxy & {
+                return self.create_constraints(name, shape);
+            },
+            py::arg("name"), py::arg("shape"),
+            py::return_value_policy::reference_internal)
         // Objective
-        .def("minimize",
-             [](Model &self, const py::object &obj) {
-                 self.minimize(to_expr(obj));
-             },
-             py::arg("expression"))
-        .def("maximize",
-             [](Model &self, const py::object &obj) {
-                 self.maximize(to_expr(obj));
-             },
-             py::arg("expression"));
+        .def(
+            "minimize",
+            [](Model &self, const py::object &obj) {
+                self.minimize(to_expr(obj));
+            },
+            py::arg("expression"))
+        .def(
+            "maximize",
+            [](Model &self, const py::object &obj) {
+                self.maximize(to_expr(obj));
+            },
+            py::arg("expression"));
 
     // ----- Option (top-level + nested structs + JSON setup) --------------
     py::class_<pp::option::GeneralOption>(m, "GeneralOption")
@@ -680,9 +701,7 @@ PYBIND11_MODULE(_printemps, m) {
         .def_readwrite("time_offset", &pp::option::GeneralOption::time_offset)
         .def_readwrite("target_objective_value",
                        &pp::option::GeneralOption::target_objective_value)
-        .def_readwrite("seed", &pp::option::GeneralOption::seed)
-        .def_readwrite("is_enabled_fast_evaluation",
-                       &pp::option::GeneralOption::is_enabled_fast_evaluation);
+        .def_readwrite("seed", &pp::option::GeneralOption::seed);
 
     py::class_<pp::option::OutputOption>(m, "OutputOption")
         .def_readwrite("verbose", &pp::option::OutputOption::verbose);
@@ -700,110 +719,133 @@ PYBIND11_MODULE(_printemps, m) {
         .def_readwrite("tabu_mode", &pp::option::TabuSearchOption::tabu_mode);
 
     py::class_<pp::option::ParallelOption>(m, "ParallelOption")
-        .def_readwrite("is_enabled_move_update_parallelization",
-                       &pp::option::ParallelOption::is_enabled_move_update_parallelization)
+        .def_readwrite(
+            "is_enabled_move_update_parallelization",
+            &pp::option::ParallelOption::is_enabled_move_update_parallelization)
         .def_readwrite("is_enabled_move_evaluation_parallelization",
-                       &pp::option::ParallelOption::is_enabled_move_evaluation_parallelization)
-        .def_readwrite("is_enabled_cdcl_parallelization",
-                       &pp::option::ParallelOption::is_enabled_cdcl_parallelization)
-        .def_readwrite("number_of_threads_move_update",
-                       &pp::option::ParallelOption::number_of_threads_move_update)
-        .def_readwrite("number_of_threads_move_evaluation",
-                       &pp::option::ParallelOption::number_of_threads_move_evaluation)
+                       &pp::option::ParallelOption::
+                           is_enabled_move_evaluation_parallelization)
+        .def_readwrite(
+            "is_enabled_cdcl_parallelization",
+            &pp::option::ParallelOption::is_enabled_cdcl_parallelization)
+        .def_readwrite(
+            "number_of_threads_move_update",
+            &pp::option::ParallelOption::number_of_threads_move_update)
+        .def_readwrite(
+            "number_of_threads_move_evaluation",
+            &pp::option::ParallelOption::number_of_threads_move_evaluation)
         .def_readwrite("number_of_threads_cdcl",
                        &pp::option::ParallelOption::number_of_threads_cdcl)
-        .def_readwrite("is_enabled_thread_count_optimization",
-                       &pp::option::ParallelOption::is_enabled_thread_count_optimization)
+        .def_readwrite(
+            "is_enabled_thread_count_optimization",
+            &pp::option::ParallelOption::is_enabled_thread_count_optimization)
         .def_readwrite("thread_count_optimization_decay_factor",
-                       &pp::option::ParallelOption::thread_count_optimization_decay_factor);
+                       &pp::option::ParallelOption::
+                           thread_count_optimization_decay_factor);
 
     py::class_<pp::option::PenaltyOption>(m, "PenaltyOption")
-        .def_readwrite("penalty_coefficient_relaxing_rate",
-                       &pp::option::PenaltyOption::penalty_coefficient_relaxing_rate)
-        .def_readwrite("penalty_coefficient_tightening_rate",
-                       &pp::option::PenaltyOption::penalty_coefficient_tightening_rate)
-        .def_readwrite("penalty_coefficient_pullback_rate",
-                       &pp::option::PenaltyOption::penalty_coefficient_pullback_rate)
-        .def_readwrite("penalty_coefficient_updating_balance",
-                       &pp::option::PenaltyOption::penalty_coefficient_updating_balance)
+        .def_readwrite(
+            "penalty_coefficient_relaxing_rate",
+            &pp::option::PenaltyOption::penalty_coefficient_relaxing_rate)
+        .def_readwrite(
+            "penalty_coefficient_tightening_rate",
+            &pp::option::PenaltyOption::penalty_coefficient_tightening_rate)
+        .def_readwrite(
+            "penalty_coefficient_pullback_rate",
+            &pp::option::PenaltyOption::penalty_coefficient_pullback_rate)
+        .def_readwrite(
+            "penalty_coefficient_updating_balance",
+            &pp::option::PenaltyOption::penalty_coefficient_updating_balance)
         .def_readwrite("initial_penalty_coefficient",
                        &pp::option::PenaltyOption::initial_penalty_coefficient)
-        .def_readwrite("penalty_coefficient_relaxing_rate_min",
-                       &pp::option::PenaltyOption::penalty_coefficient_relaxing_rate_min)
-        .def_readwrite("penalty_coefficient_relaxing_rate_max",
-                       &pp::option::PenaltyOption::penalty_coefficient_relaxing_rate_max)
+        .def_readwrite(
+            "penalty_coefficient_relaxing_rate_min",
+            &pp::option::PenaltyOption::penalty_coefficient_relaxing_rate_min)
+        .def_readwrite(
+            "penalty_coefficient_relaxing_rate_max",
+            &pp::option::PenaltyOption::penalty_coefficient_relaxing_rate_max)
         .def_readwrite("inner_stagnation_threshold",
                        &pp::option::PenaltyOption::inner_stagnation_threshold)
         .def_readwrite("outer_stagnation_threshold",
                        &pp::option::PenaltyOption::outer_stagnation_threshold)
-        .def_readwrite("is_enabled_inner_stagnation_breaker",
-                       &pp::option::PenaltyOption::is_enabled_inner_stagnation_breaker)
-        .def_readwrite("is_enabled_outer_stagnation_breaker",
-                       &pp::option::PenaltyOption::is_enabled_outer_stagnation_breaker)
-        .def_readwrite("is_enabled_group_penalty_coefficient",
-                       &pp::option::PenaltyOption::is_enabled_group_penalty_coefficient)
-        .def_readwrite("is_enabled_shrink_penalty_coefficient",
-                       &pp::option::PenaltyOption::is_enabled_shrink_penalty_coefficient);
+        .def_readwrite(
+            "is_enabled_inner_stagnation_breaker",
+            &pp::option::PenaltyOption::is_enabled_inner_stagnation_breaker)
+        .def_readwrite(
+            "is_enabled_outer_stagnation_breaker",
+            &pp::option::PenaltyOption::is_enabled_outer_stagnation_breaker)
+        .def_readwrite(
+            "is_enabled_group_penalty_coefficient",
+            &pp::option::PenaltyOption::is_enabled_group_penalty_coefficient)
+        .def_readwrite(
+            "is_enabled_shrink_penalty_coefficient",
+            &pp::option::PenaltyOption::is_enabled_shrink_penalty_coefficient);
 
     py::class_<pp::option::PreprocessOption>(m, "PreprocessOption")
         .def_readwrite("is_enabled_presolve",
                        &pp::option::PreprocessOption::is_enabled_presolve)
         .def_readwrite("is_enabled_remove_duplicated_constraints",
-                       &pp::option::PreprocessOption::is_enabled_remove_duplicated_constraints)
+                       &pp::option::PreprocessOption::
+                           is_enabled_remove_duplicated_constraints)
         .def_readwrite("is_enabled_remove_implicit_fixed_variables",
-                       &pp::option::PreprocessOption::is_enabled_remove_implicit_fixed_variables)
+                       &pp::option::PreprocessOption::
+                           is_enabled_remove_implicit_fixed_variables)
         .def_readwrite("is_enabled_remove_redundant_set_variables",
-                       &pp::option::PreprocessOption::is_enabled_remove_redundant_set_variables)
+                       &pp::option::PreprocessOption::
+                           is_enabled_remove_redundant_set_variables)
         .def_readwrite("is_enabled_remove_redundant_set_constraints",
-                       &pp::option::PreprocessOption::is_enabled_remove_redundant_set_constraints)
+                       &pp::option::PreprocessOption::
+                           is_enabled_remove_redundant_set_constraints)
         .def_readwrite("is_enabled_extract_implicit_equality_constraints",
-                       &pp::option::PreprocessOption::is_enabled_extract_implicit_equality_constraints)
-        .def_readwrite("is_enabled_online_bounding",
-                       &pp::option::PreprocessOption::is_enabled_online_bounding)
-        .def_readwrite("is_enabled_initial_value_correction",
-                       &pp::option::PreprocessOption::is_enabled_initial_value_correction)
+                       &pp::option::PreprocessOption::
+                           is_enabled_extract_implicit_equality_constraints)
+        .def_readwrite(
+            "is_enabled_online_bounding",
+            &pp::option::PreprocessOption::is_enabled_online_bounding)
+        .def_readwrite(
+            "is_enabled_initial_value_correction",
+            &pp::option::PreprocessOption::is_enabled_initial_value_correction)
         .def_readwrite("is_enabled_partial_feasible_enumeration",
-                       &pp::option::PreprocessOption::is_enabled_partial_feasible_enumeration);
+                       &pp::option::PreprocessOption::
+                           is_enabled_partial_feasible_enumeration);
 
     py::class_<pp::option::RestartOption>(m, "RestartOption")
         .def_readwrite("restart_mode",
                        &pp::option::RestartOption::restart_mode);
 
     py::class_<pp::option::CDCLOption>(m, "CDCLOption")
-        .def_readwrite("is_enabled",
-                       &pp::option::CDCLOption::is_enabled)
-        .def_readwrite("iteration_max",
-                       &pp::option::CDCLOption::iteration_max)
-        .def_readwrite("time_max",
-                       &pp::option::CDCLOption::time_max)
-        .def_readwrite("time_offset",
-                       &pp::option::CDCLOption::time_offset)
-        .def_readwrite("log_interval",
-                       &pp::option::CDCLOption::log_interval)
-        .def_readwrite("conflict_max",
-                       &pp::option::CDCLOption::conflict_max)
-        .def_readwrite("seed",
-                       &pp::option::CDCLOption::seed)
+        .def_readwrite("is_enabled", &pp::option::CDCLOption::is_enabled)
+        .def_readwrite("iteration_max", &pp::option::CDCLOption::iteration_max)
+        .def_readwrite("time_max", &pp::option::CDCLOption::time_max)
+        .def_readwrite("time_offset", &pp::option::CDCLOption::time_offset)
+        .def_readwrite("log_interval", &pp::option::CDCLOption::log_interval)
+        .def_readwrite("conflict_max", &pp::option::CDCLOption::conflict_max)
+        .def_readwrite("seed", &pp::option::CDCLOption::seed)
         .def_readwrite("is_enabled_restart",
                        &pp::option::CDCLOption::is_enabled_restart)
-        .def_readwrite("restart_mode",
-                       &pp::option::CDCLOption::restart_mode)
+        .def_readwrite("restart_mode", &pp::option::CDCLOption::restart_mode)
         .def_readwrite("initial_conflict_limit",
                        &pp::option::CDCLOption::initial_conflict_limit)
-        .def_readwrite("restart_exponential_increase_rate",
-                       &pp::option::CDCLOption::restart_exponential_increase_rate)
+        .def_readwrite(
+            "restart_exponential_increase_rate",
+            &pp::option::CDCLOption::restart_exponential_increase_rate)
         .def_readwrite("restart_adaptive_window",
                        &pp::option::CDCLOption::restart_adaptive_window)
-        .def_readwrite("restart_adaptive_literal_block_distance_ratio_threshold",
-                       &pp::option::CDCLOption::restart_adaptive_literal_block_distance_ratio_threshold)
-        .def_readwrite("is_enabled_learned_constraint_reduction",
-                       &pp::option::CDCLOption::is_enabled_learned_constraint_reduction)
+        .def_readwrite(
+            "restart_adaptive_literal_block_distance_ratio_threshold",
+            &pp::option::CDCLOption::
+                restart_adaptive_literal_block_distance_ratio_threshold)
+        .def_readwrite(
+            "is_enabled_learned_constraint_reduction",
+            &pp::option::CDCLOption::is_enabled_learned_constraint_reduction)
         .def_readwrite("learned_constraint_capacity",
                        &pp::option::CDCLOption::learned_constraint_capacity)
-        .def_readwrite("learned_constraint_reduction_rate",
-                       &pp::option::CDCLOption::learned_constraint_reduction_rate)
+        .def_readwrite(
+            "learned_constraint_reduction_rate",
+            &pp::option::CDCLOption::learned_constraint_reduction_rate)
         .def_readwrite("literal_block_distance_protection_threshold",
-                       &pp::option::CDCLOption::literal_block_distance_protection_threshold)
+                       &pp::option::CDCLOption::
+                           literal_block_distance_protection_threshold)
         .def_readwrite("variable_activity_decay_rate",
                        &pp::option::CDCLOption::variable_activity_decay_rate)
         .def_readwrite("variable_activity_feedback_rate",
@@ -818,40 +860,33 @@ PYBIND11_MODULE(_printemps, m) {
                        &pp::option::CDCLOption::initial_activity_noise_ratio)
         .def_readwrite("initial_phase_perturbation_rate",
                        &pp::option::CDCLOption::initial_phase_perturbation_rate)
-        .def_readwrite("is_enabled_evaluate_full_solutions",
-                       &pp::option::CDCLOption::is_enabled_evaluate_full_solutions);
+        .def_readwrite(
+            "is_enabled_evaluate_full_solutions",
+            &pp::option::CDCLOption::is_enabled_evaluate_full_solutions);
 
     py::class_<pp::option::PDLPOption>(m, "PDLPOption")
-        .def_readwrite("is_enabled",
-                       &pp::option::PDLPOption::is_enabled)
-        .def_readwrite("iteration_max",
-                       &pp::option::PDLPOption::iteration_max)
-        .def_readwrite("time_max",
-                       &pp::option::PDLPOption::time_max)
-        .def_readwrite("time_offset",
-                       &pp::option::PDLPOption::time_offset)
-        .def_readwrite("log_interval",
-                       &pp::option::PDLPOption::log_interval);
+        .def_readwrite("is_enabled", &pp::option::PDLPOption::is_enabled)
+        .def_readwrite("iteration_max", &pp::option::PDLPOption::iteration_max)
+        .def_readwrite("time_max", &pp::option::PDLPOption::time_max)
+        .def_readwrite("time_offset", &pp::option::PDLPOption::time_offset)
+        .def_readwrite("log_interval", &pp::option::PDLPOption::log_interval);
 
     py::class_<pp::option::LagrangeDualOption>(m, "LagrangeDualOption")
         .def_readwrite("is_enabled",
                        &pp::option::LagrangeDualOption::is_enabled)
         .def_readwrite("iteration_max",
                        &pp::option::LagrangeDualOption::iteration_max)
-        .def_readwrite("time_max",
-                       &pp::option::LagrangeDualOption::time_max)
+        .def_readwrite("time_max", &pp::option::LagrangeDualOption::time_max)
         .def_readwrite("time_offset",
                        &pp::option::LagrangeDualOption::time_offset)
         .def_readwrite("log_interval",
                        &pp::option::LagrangeDualOption::log_interval);
 
     py::class_<pp::option::LocalSearchOption>(m, "LocalSearchOption")
-        .def_readwrite("is_enabled",
-                       &pp::option::LocalSearchOption::is_enabled)
+        .def_readwrite("is_enabled", &pp::option::LocalSearchOption::is_enabled)
         .def_readwrite("iteration_max",
                        &pp::option::LocalSearchOption::iteration_max)
-        .def_readwrite("time_max",
-                       &pp::option::LocalSearchOption::time_max)
+        .def_readwrite("time_max", &pp::option::LocalSearchOption::time_max)
         .def_readwrite("time_offset",
                        &pp::option::LocalSearchOption::time_offset)
         .def_readwrite("log_interval",
@@ -887,23 +922,19 @@ PYBIND11_MODULE(_printemps, m) {
         .def("variables",
              py::overload_cast<const std::string &>(&NamedSol::variables,
                                                     py::const_),
-             py::arg("name"),
-             py::return_value_policy::reference_internal)
+             py::arg("name"), py::return_value_policy::reference_internal)
         .def("expressions",
              py::overload_cast<const std::string &>(&NamedSol::expressions,
                                                     py::const_),
-             py::arg("name"),
-             py::return_value_policy::reference_internal)
+             py::arg("name"), py::return_value_policy::reference_internal)
         .def("constraints",
              py::overload_cast<const std::string &>(&NamedSol::constraints,
                                                     py::const_),
-             py::arg("name"),
-             py::return_value_policy::reference_internal)
+             py::arg("name"), py::return_value_policy::reference_internal)
         .def("violations",
              py::overload_cast<const std::string &>(&NamedSol::violations,
                                                     py::const_),
-             py::arg("name"),
-             py::return_value_policy::reference_internal)
+             py::arg("name"), py::return_value_policy::reference_internal)
         .def("print_variable_values", &NamedSol::print_variable_values)
         .def("print_expression_values", &NamedSol::print_expression_values)
         .def("print_constraint_values", &NamedSol::print_constraint_values)
@@ -921,7 +952,7 @@ PYBIND11_MODULE(_printemps, m) {
                       &Status::is_found_feasible_solution)
         .def_readonly("termination_status", &Status::termination_status)
         .def_property_readonly("is_proven_infeasible",
-                                &Status::is_proven_infeasible)
+                               &Status::is_proven_infeasible)
         .def_readonly("elapsed_time", &Status::elapsed_time)
         .def_readonly("number_of_variables", &Status::number_of_variables)
         .def_readonly("number_of_constraints", &Status::number_of_constraints)
@@ -937,17 +968,18 @@ PYBIND11_MODULE(_printemps, m) {
         .def_readonly("status", &Result::status);
 
     // ----- solve() --------------------------------------------------------
-    m.def("solve",
-          [](Model *model, const pp::option::Option *option) {
-              py::gil_scoped_release release;
-              if (option == nullptr) {
-                  return pp::solver::solve(model);
-              }
-              return pp::solver::solve(model, *option);
-          },
-          py::arg("model"), py::arg("option") = nullptr,
-          "Solve the given model. Returns a Result containing the named "
-          "solution and solver status.");
+    m.def(
+        "solve",
+        [](Model *model, const pp::option::Option *option) {
+            py::gil_scoped_release release;
+            if (option == nullptr) {
+                return pp::solver::solve(model);
+            }
+            return pp::solver::solve(model, *option);
+        },
+        py::arg("model"), py::arg("option") = nullptr,
+        "Solve the given model. Returns a Result containing the named "
+        "solution and solver status.");
 
     // ----- Standalone executable wrapper ---------------------------------
     // A small Python-side wrapper class that owns the argv strings and
@@ -972,9 +1004,8 @@ PYBIND11_MODULE(_printemps, m) {
                      const_cast<const char **>(argv_ptrs.data()));
              }),
              py::arg("argv"))
-        .def("run",
-             [](pp::standalone::Standalone &self) {
-                 py::gil_scoped_release release;
-                 self.run();
-             });
+        .def("run", [](pp::standalone::Standalone &self) {
+            py::gil_scoped_release release;
+            self.run();
+        });
 }
