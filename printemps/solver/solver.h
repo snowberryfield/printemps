@@ -26,6 +26,7 @@ class Solver {
 
     solution::SparseSolution<T_Variable, T_Expression> m_current_solution;
     utility::TimeKeeper                                m_time_keeper;
+    utility::profiler::Profiler                        m_profiler;
     std::optional<std::function<bool()>>               m_check_interrupt;
 
     std::function<void(solver::GlobalState<T_Variable, T_Expression>*)>
@@ -487,7 +488,9 @@ class Solver {
         /**
          * Preprocessing; setup the model and the solver.
          */
-        this->preprocess();
+        PROFILE("preprocess") {
+            this->preprocess();
+        }
 
         /**
          * If preprocessing proved the problem infeasible, skip optimization.
@@ -515,7 +518,9 @@ class Solver {
          * Solve relaxed LP to obtain a dual bound (Optional).
          */
         if (m_option.pdlp.is_enabled) {
-            this->run_pdlp();
+            PROFILE("pdlp") {
+                this->run_pdlp();
+            }
         }
 
         /**
@@ -535,7 +540,9 @@ class Solver {
          * Solve using CDCL to find a feasible solution (Optional).
          */
         if (m_option.cdcl.is_enabled) {
-            this->run_cdcl();
+            PROFILE("cdcl") {
+                this->run_cdcl();
+            }
         }
 
         /**
@@ -555,7 +562,9 @@ class Solver {
          * Solve Lagrange dual to obtain a better initial solution (Optional).
          */
         if (m_option.lagrange_dual.is_enabled) {
-            this->run_lagrange_dual();
+            PROFILE("lagrange_dual") {
+                this->run_lagrange_dual();
+            }
         }
 
         /**
@@ -573,7 +582,9 @@ class Solver {
          * Run a local search to improve the initial solution (optional).
          */
         if (m_option.local_search.is_enabled) {
-            this->run_local_search();
+            PROFILE("local_search") {
+                this->run_local_search();
+            }
         }
 
         /**
@@ -590,7 +601,9 @@ class Solver {
         /**
          * Run tabu searches to find better solutions.
          */
-        this->run_tabu_search();
+        PROFILE("tabu_search") {
+            this->run_tabu_search();
+        }
 
         /**
          * Postprocessing; create the result object.
@@ -605,7 +618,9 @@ class Solver {
         /**
          * Preprocessing; setup the model and the solver.
          */
-        this->preprocess();
+        PROFILE("preprocess") {
+            this->preprocess();
+        }
 
         /**
          * If preprocessing proved the problem infeasible, skip optimization.
@@ -632,7 +647,9 @@ class Solver {
          * Solve relaxed LP to obtain a dual bound (Optional).
          */
         if (m_option.pdlp.is_enabled) {
-            this->run_pdlp();
+            PROFILE("pdlp") {
+                this->run_pdlp();
+            }
         }
 
         /**
@@ -649,7 +666,9 @@ class Solver {
          * Solve using CDCL to find a feasible solution (Optional).
          */
         if (m_option.cdcl.is_enabled) {
-            this->run_cdcl();
+            PROFILE("cdcl") {
+                this->run_cdcl();
+            }
         }
 
         /**
@@ -666,7 +685,9 @@ class Solver {
          * Solve Lagrange dual to obtain a better initial solution (Optional).
          */
         if (m_option.lagrange_dual.is_enabled) {
-            this->run_lagrange_dual();
+            PROFILE("lagrange_dual") {
+                this->run_lagrange_dual();
+            }
         }
 
         /**
@@ -683,7 +704,9 @@ class Solver {
          * Run a local search to improve the initial solution (optional).
          */
         if (m_option.local_search.is_enabled) {
-            this->run_local_search();
+            PROFILE("local_search") {
+                this->run_local_search();
+            }
         }
 
         /**
@@ -699,7 +722,9 @@ class Solver {
         /**
          * Run tabu searches to find better solutions.
          */
-        this->run_tabu_search();
+        PROFILE("tabu_search") {
+            this->run_tabu_search();
+        }
     }
 
     /*************************************************************************/
@@ -732,6 +757,16 @@ class Solver {
     /*************************************************************************/
     inline const utility::TimeKeeper& time_keeper(void) const {
         return m_time_keeper;
+    }
+
+    /*************************************************************************/
+    inline const utility::profiler::Profiler& profiler(void) const {
+        return m_profiler;
+    }
+
+    /*************************************************************************/
+    inline utility::profiler::Profiler& profiler(void) {
+        return m_profiler;
     }
 
     /*************************************************************************/

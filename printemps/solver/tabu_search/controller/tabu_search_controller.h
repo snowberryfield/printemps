@@ -990,150 +990,178 @@ class TabuSearchController
 
     /*************************************************************************/
     inline void run(void) {
-        this->preprocess();
+        PROFILE("preprocess") {
+            this->preprocess();
+        }
 
         auto& state = m_state_manager.state();
 
         m_state_manager.set_tabu_search_start_time(this->m_time_keeper.clock());
         m_state_manager.reset_iteration();
 
-        while (true) {
-            m_state_manager.set_total_elapsed_time(this->m_time_keeper.clock());
+        PROFILE("iterations") {
+            while (true) {
+                m_state_manager.set_total_elapsed_time(
+                    this->m_time_keeper.clock());
 
-            /**
-             * Terminate the loop if interrupted.
-             */
-            if (this->satisfy_interrupted_terminate_condition(
-                    this->m_option.output.verbose >= option::verbose::Outer)) {
-                this->m_global_state_ptr->termination_status =
-                    TerminationStatus::INTERRUPTION;
-                break;
+                /**
+                 * Terminate the loop if interrupted.
+                 */
+                if (this->satisfy_interrupted_terminate_condition(
+                        this->m_option.output.verbose >=
+                        option::verbose::Outer)) {
+                    this->m_global_state_ptr->termination_status =
+                        TerminationStatus::INTERRUPTION;
+                    break;
+                }
+
+                /**
+                 * Terminate the loop if the time is over.
+                 */
+                if (this->satisfy_time_over_terminate_condition(  //
+                        this->m_option.output.verbose >=
+                        option::verbose::Outer)) {
+                    this->m_global_state_ptr->termination_status =
+                        TerminationStatus::TIME_OVER;
+                    break;
+                }
+
+                /**
+                 * Terminate the loop if the iteration is over.
+                 */
+                if (this->satisfy_iteration_over_terminate_condition(  //
+                        this->m_option.output.verbose >=
+                        option::verbose::Outer)) {
+                    this->m_global_state_ptr->termination_status =
+                        TerminationStatus::ITERATION_OVER;
+                    break;
+                }
+
+                /**
+                 * Terminate the loop if the objective value of the feasible
+                 * incumbent reaches the target value.
+                 */
+                if (this->satisfy_reach_target_terminate_condition(  //
+                        this->m_option.output.verbose >=
+                        option::verbose::Outer)) {
+                    this->m_global_state_ptr->termination_status =
+                        TerminationStatus::REACH_TARGET;
+                    break;
+                }
+
+                /**
+                 * Terminate the loop if the optimal solution is found.
+                 */
+                if (this->satisfy_optimal_terminate_condition(  //
+                        this->m_option.output.verbose >=
+                        option::verbose::Outer)) {
+                    this->m_global_state_ptr->termination_status =
+                        TerminationStatus::OPTIMAL;
+                    break;
+                }
+
+                /**
+                 * Prepare an option object for tabu search.
+                 */
+                decltype(m_state_manager.create_option()) option;
+                PROFILE("create_option") {
+                    option = m_state_manager.create_option();
+                }
+
+                /**
+                 * Run the tabu search.
+                 */
+                core::TabuSearchCore<T_Variable, T_Expression> tabu_search(
+                    this->m_model_ptr,         //
+                    this->m_global_state_ptr,  //
+                    state.current_solution,    //
+                    this->m_check_interrupt,   //
+                    option);
+
+                PROFILE("core") {
+                    tabu_search.run();
+                }
+
+                /**
+                 * Update variable bounds.
+                 */
+                PROFILE("update_bounds") {
+                    if (this->m_option.preprocess.is_enabled_presolve &&
+                        this->m_option.preprocess.is_enabled_online_bounding &&
+                        state.current_is_feasible_incumbent_updated &&
+                        !state.previous_is_feasible_incumbent_updated) {
+                        this->update_variable_bounds(
+                            this->m_global_state_ptr->incumbent_holder
+                                .feasible_incumbent_objective(),
+                            true,
+                            this->m_option.output.verbose >=
+                                option::verbose::Outer);
+                    }
+                }
+
+                /**
+                 * Update the feasible solutions archive.
+                 */
+                PROFILE("update_archives") {
+                    if (this->m_option.output
+                            .is_enabled_store_feasible_solutions) {
+                        this->update_feasible_solution_archive(
+                            tabu_search.feasible_solutions());
+                    }
+
+                    /**
+                     * Update the incumbent solutions archive.
+                     */
+                    this->update_incumbent_solution_archive_and_search_tree(
+                        tabu_search.incumbent_solutions());
+                }
+
+                /**
+                 * Update the elapsed time.
+                 */
+                m_state_manager.set_total_elapsed_time(
+                    this->m_time_keeper.clock());
+
+                /**
+                 * Update the state by tabu search result.
+                 */
+                PROFILE("update_state") {
+                    m_state_manager.update(tabu_search.result(), &m_mt19937);
+                }
+
+                /**
+                 * Print basic summary.
+                 */
+                PROFILE("print_and_log") {
+                    this->print_basic_summary(this->m_option.output.verbose >=
+                                              option::verbose::Outer);
+
+                    /**
+                     * Print optional summary.
+                     */
+                    this->print_optional_summary(
+                        this->m_option.output.verbose >= option::verbose::Full);
+
+                    /**
+                     * Logging.
+                     */
+                    if (this->m_option.output.is_enabled_write_trend) {
+                        m_logger.write_log();
+                    }
+                }
+
+                /**
+                 * Run the call-back function if specified.
+                 */
+                this->m_callback(this->m_global_state_ptr);
+
+                m_state_manager.next_iteration();
             }
-
-            /**
-             * Terminate the loop if the time is over.
-             */
-            if (this->satisfy_time_over_terminate_condition(  //
-                    this->m_option.output.verbose >= option::verbose::Outer)) {
-                this->m_global_state_ptr->termination_status =
-                    TerminationStatus::TIME_OVER;
-                break;
-            }
-
-            /**
-             * Terminate the loop if the iteration is over.
-             */
-            if (this->satisfy_iteration_over_terminate_condition(  //
-                    this->m_option.output.verbose >= option::verbose::Outer)) {
-                this->m_global_state_ptr->termination_status =
-                    TerminationStatus::ITERATION_OVER;
-                break;
-            }
-
-            /**
-             * Terminate the loop if the objective value of the feasible
-             * incumbent reaches the target value.
-             */
-            if (this->satisfy_reach_target_terminate_condition(  //
-                    this->m_option.output.verbose >= option::verbose::Outer)) {
-                this->m_global_state_ptr->termination_status =
-                    TerminationStatus::REACH_TARGET;
-                break;
-            }
-
-            /**
-             * Terminate the loop if the optimal solution is found.
-             */
-            if (this->satisfy_optimal_terminate_condition(  //
-                    this->m_option.output.verbose >= option::verbose::Outer)) {
-                this->m_global_state_ptr->termination_status =
-                    TerminationStatus::OPTIMAL;
-                break;
-            }
-
-            /**
-             * Prepare an option object for tabu search.
-             */
-            auto option = m_state_manager.create_option();
-
-            /**
-             * Run the tabu search.
-             */
-            core::TabuSearchCore<T_Variable, T_Expression> tabu_search(
-                this->m_model_ptr,         //
-                this->m_global_state_ptr,  //
-                state.current_solution,    //
-                this->m_check_interrupt,   //
-                option);
-
-            tabu_search.run();
-
-            /**
-             * Update variable bounds.
-             */
-            if (this->m_option.preprocess.is_enabled_presolve &&
-                this->m_option.preprocess.is_enabled_online_bounding &&
-                state.current_is_feasible_incumbent_updated &&
-                !state.previous_is_feasible_incumbent_updated) {
-                this->update_variable_bounds(
-                    this->m_global_state_ptr->incumbent_holder
-                        .feasible_incumbent_objective(),
-                    true,
-                    this->m_option.output.verbose >= option::verbose::Outer);
-            }
-
-            /**
-             * Update the feasible solutions archive.
-             */
-            if (this->m_option.output.is_enabled_store_feasible_solutions) {
-                this->update_feasible_solution_archive(
-                    tabu_search.feasible_solutions());
-            }
-
-            /**
-             * Update the incumbent solutions archive.
-             */
-            this->update_incumbent_solution_archive_and_search_tree(
-                tabu_search.incumbent_solutions());
-
-            /**
-             * Update the elapsed time.
-             */
-            m_state_manager.set_total_elapsed_time(this->m_time_keeper.clock());
-
-            /**
-             * Update the state by tabu search result.
-             */
-            m_state_manager.update(tabu_search.result(), &m_mt19937);
-
-            /**
-             * Print basic summary.
-             */
-            this->print_basic_summary(this->m_option.output.verbose >=
-                                      option::verbose::Outer);
-
-            /**
-             * Print optional summary.
-             */
-            this->print_optional_summary(this->m_option.output.verbose >=
-                                         option::verbose::Full);
-
-            /**
-             * Logging.
-             */
-            if (this->m_option.output.is_enabled_write_trend) {
-                m_logger.write_log();
-            }
-
-            /**
-             * Run the call-back function if specified.
-             */
-            this->m_callback(this->m_global_state_ptr);
-
-            m_state_manager.next_iteration();
         }
 
-        this->postprocess();
+        PROFILE("postprocess") {
+            this->postprocess();
+        }
     }
 
     /*************************************************************************/

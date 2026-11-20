@@ -7,6 +7,8 @@
 #ifndef PRINTEMPS_UTILITY_TIME_KEEPER_H__
 #define PRINTEMPS_UTILITY_TIME_KEEPER_H__
 
+#include <chrono>
+
 namespace printemps::utility {
 /*****************************************************************************/
 class TimeKeeper {
@@ -15,17 +17,18 @@ class TimeKeeper {
     double m_elapsed_time;
     bool   m_is_started;
 
+   public:
     /*************************************************************************/
-    inline double get_time(void) {
+    inline static double get_time(void) noexcept {
 #ifdef _OPENMP
         return omp_get_wtime();
 #else
-        clock_t now = std::clock();
-        return static_cast<double>(now) / CLOCKS_PER_SEC;
+        return std::chrono::duration<double>(
+                   std::chrono::steady_clock::now().time_since_epoch())
+            .count();
 #endif
     }
 
-   public:
     /*************************************************************************/
     TimeKeeper(void) {
         this->initialize();

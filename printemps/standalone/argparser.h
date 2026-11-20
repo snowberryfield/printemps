@@ -24,6 +24,7 @@ struct Argparser {
     bool export_json_instance;
     bool is_minimization_explicit;
     bool is_maximization_explicit;
+    bool is_enabled_profile;
 
     double                   iteration_max;
     double                   time_max;
@@ -44,6 +45,7 @@ struct Argparser {
     static constexpr bool DEFAULT_EXPORT_JSON_INSTANCE             = false;
     static constexpr bool DEFAULT_IS_MINIMIZATION_EXPLICIT         = false;
     static constexpr bool DEFAULT_IS_MAXIMIZATION_EXPLICIT         = false;
+    static constexpr bool DEFAULT_IS_ENABLED_PROFILE               = false;
     static constexpr int  DEFAULT_NUMBER_OF_THREADS                = -1;
 
     /*************************************************************************/
@@ -69,6 +71,7 @@ struct Argparser {
         this->export_json_instance     = DEFAULT_EXPORT_JSON_INSTANCE;
         this->is_minimization_explicit = DEFAULT_IS_MINIMIZATION_EXPLICIT;
         this->is_maximization_explicit = DEFAULT_IS_MAXIMIZATION_EXPLICIT;
+        this->is_enabled_profile       = DEFAULT_IS_ENABLED_PROFILE;
 
         this->iteration_max     = option::GeneralOption::DEFAULT_ITERATION_MAX;
         this->time_max          = option::GeneralOption::DEFAULT_TIME_MAX;
@@ -196,6 +199,9 @@ struct Argparser {
                "objective function value regardless of the settings in the "
                "instance file."
             << std::endl;
+        std::cout  //
+            << "  --profile: Profile the solver execution."
+            << std::endl;
     }
 
     /*************************************************************************/
@@ -264,6 +270,9 @@ struct Argparser {
             } else if (args[i] == "--maximization" || args[i] == "--maximize" ||
                        args[i] == "--max") {
                 this->is_maximization_explicit = true;
+                i++;
+            } else if (args[i] == "--profile") {
+                this->is_enabled_profile = true;
                 i++;
             } else {
                 this->instance_file_name = args[i];

@@ -260,7 +260,25 @@ class Standalone {
         }
         solver.set_check_interrupt([]() { return interrupted; });
 
+        std::unique_ptr<printemps::utility::profiler::Profiler> profiler;
+        if (m_argparser.is_enabled_profile) {
+            profiler =
+                std::make_unique<printemps::utility::profiler::Profiler>();
+            printemps::utility::profiler::set_active_profiler(profiler.get());
+        }
+
         const auto RESULT = solver.solve();
+
+        if (m_argparser.is_enabled_profile && profiler != nullptr) {
+            profiler->write_json("profile.json");
+            printemps::utility::profiler::set_active_profiler(nullptr);
+            if (m_option.output.verbose >=
+                printemps::option::verbose::Warning) {
+                printemps::utility::print_single_line(true);
+                printemps::utility::print("# Profiling report", true);
+                std::cout << profiler->create_report_table() << std::endl;
+            }
+        }
 
         if (RESULT.status.is_proven_infeasible()) {
             printemps::utility::print_info(

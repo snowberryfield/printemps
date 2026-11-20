@@ -26,6 +26,7 @@
 #include "intensity.h"
 #include "graph/graph.h"
 #include "json/json.h"
+#include "profiler/profiler.h"
 #include "binary_matrix.h"
 #include "q_learning/q_learning.h"
 #include "ucb1/ucb1.h"
