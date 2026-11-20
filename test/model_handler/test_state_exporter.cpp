@@ -229,23 +229,27 @@ TEST_F(TestStateExporter, export_update_count_proxies) {
     auto& z = model.create_variables("z", {10, 10});
 
     model.builder().setup_unique_names();
-    x(0).increment_update_count();
+    model.reference().update_variable_reference();
+    solver::Memory<int, double> memory;
+    memory.setup(&model);
+
+    memory.increment_update_count(x(0).global_index());
 
     for (int i = 0; i < 10; i++) {
-        y(i).increment_update_count();
-        y(i).increment_update_count();
+        memory.increment_update_count(y(i).global_index());
+        memory.increment_update_count(y(i).global_index());
     }
 
     for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 10; j++) {
-            z(i, j).increment_update_count();
-            z(i, j).increment_update_count();
-            z(i, j).increment_update_count();
+            memory.increment_update_count(z(i, j).global_index());
+            memory.increment_update_count(z(i, j).global_index());
+            memory.increment_update_count(z(i, j).global_index());
         }
     }
 
     auto update_count_proxies =
-        model.state_exporter().export_update_count_proxies();
+        model.state_exporter().export_update_count_proxies(&memory);
 
     EXPECT_EQ(x.index(), update_count_proxies[0].index());
     EXPECT_EQ(1, update_count_proxies[0].number_of_dimensions());
@@ -285,8 +289,6 @@ TEST_F(TestStateExporter, export_violation_count_proxies) {
     auto& h = model.create_constraints("h", 10);
     auto& v = model.create_constraints("v", {10, 10});
 
-    model.builder().setup_unique_names();
-
     x = 0;
 
     g(0) = x >= 1.0;
@@ -300,25 +302,31 @@ TEST_F(TestStateExporter, export_violation_count_proxies) {
         }
     }
 
+    model.builder().setup_unique_names();
+    model.reference().update_variable_reference();
+    model.reference().update_constraint_reference();
     model.updater().update();
 
-    g(0).update_violation_count();
+    solver::Memory<int, double> memory;
+    memory.setup(&model);
+
+    memory.increment_violation_count_less(g(0).global_index());
 
     for (int i = 0; i < 10; i++) {
-        h(i).update_violation_count();
-        h(i).update_violation_count();
+        memory.increment_violation_count_less(h(i).global_index());
+        memory.increment_violation_count_less(h(i).global_index());
     }
 
     for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 10; j++) {
-            v(i, j).update_violation_count();
-            v(i, j).update_violation_count();
-            v(i, j).update_violation_count();
+            memory.increment_violation_count_less(v(i, j).global_index());
+            memory.increment_violation_count_less(v(i, j).global_index());
+            memory.increment_violation_count_less(v(i, j).global_index());
         }
     }
 
     auto violation_count_proxies =
-        model.state_exporter().export_violation_count_proxies();
+        model.state_exporter().export_violation_count_proxies(&memory);
 
     EXPECT_EQ(g.index(), violation_count_proxies[0].index());
     EXPECT_EQ(1, violation_count_proxies[0].number_of_dimensions());
@@ -693,23 +701,27 @@ TEST_F(TestStateExporter, export_named_update_counts) {
     auto& z = model.create_variables("z", {10, 10});
 
     model.builder().setup_unique_names();
-    x(0).increment_update_count();
+    model.reference().update_variable_reference();
+    solver::Memory<int, double> memory;
+    memory.setup(&model);
+
+    memory.increment_update_count(x(0).global_index());
 
     for (int i = 0; i < 10; i++) {
-        y(i).increment_update_count();
-        y(i).increment_update_count();
+        memory.increment_update_count(y(i).global_index());
+        memory.increment_update_count(y(i).global_index());
     }
 
     for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 10; j++) {
-            z(i, j).increment_update_count();
-            z(i, j).increment_update_count();
-            z(i, j).increment_update_count();
+            memory.increment_update_count(z(i, j).global_index());
+            memory.increment_update_count(z(i, j).global_index());
+            memory.increment_update_count(z(i, j).global_index());
         }
     }
 
     auto named_update_counts =
-        model.state_exporter().export_named_update_counts();
+        model.state_exporter().export_named_update_counts(&memory);
 
     EXPECT_EQ(1, named_update_counts["x"](0));
     EXPECT_EQ(2, named_update_counts["y"](0));
@@ -727,8 +739,6 @@ TEST_F(TestStateExporter, export_named_violation_counts) {
     auto& h = model.create_constraints("h", 10);
     auto& v = model.create_constraints("v", {10, 10});
 
-    model.builder().setup_unique_names();
-
     x = 0;
 
     g(0) = x >= 1.0;
@@ -742,25 +752,31 @@ TEST_F(TestStateExporter, export_named_violation_counts) {
         }
     }
 
+    model.builder().setup_unique_names();
+    model.reference().update_variable_reference();
+    model.reference().update_constraint_reference();
     model.updater().update();
 
-    g(0).update_violation_count();
+    solver::Memory<int, double> memory;
+    memory.setup(&model);
+
+    memory.increment_violation_count_less(g(0).global_index());
 
     for (int i = 0; i < 10; i++) {
-        h(i).update_violation_count();
-        h(i).update_violation_count();
+        memory.increment_violation_count_less(h(i).global_index());
+        memory.increment_violation_count_less(h(i).global_index());
     }
 
     for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 10; j++) {
-            v(i, j).update_violation_count();
-            v(i, j).update_violation_count();
-            v(i, j).update_violation_count();
+            memory.increment_violation_count_less(v(i, j).global_index());
+            memory.increment_violation_count_less(v(i, j).global_index());
+            memory.increment_violation_count_less(v(i, j).global_index());
         }
     }
 
     auto violation_counts =
-        model.state_exporter().export_named_violation_counts();
+        model.state_exporter().export_named_violation_counts(&memory);
 
     EXPECT_EQ(1, violation_counts["g"](0));
     EXPECT_EQ(2, violation_counts["h"](0));

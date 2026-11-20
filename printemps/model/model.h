@@ -23,6 +23,8 @@ class Model {
         m_variable_proxies;
     std::vector<model_component::ExpressionProxy<T_Variable, T_Expression>>
         m_expression_proxies;
+    std::vector<model_component::Expression<T_Variable, T_Expression> *>
+        m_enabled_expression_ptrs;
     std::vector<model_component::ConstraintProxy<T_Variable, T_Expression>>
         m_constraint_proxies;
 
@@ -41,10 +43,15 @@ class Model {
     bool m_is_all_integer_coefficients;
     bool m_is_all_binary_variables;
     bool m_is_all_binary_or_pure_slack_variables;
+    bool m_is_all_one_constraint_coefficients;
     bool m_is_monotone;
 
     bool m_current_is_feasible;
     bool m_previous_is_feasible;
+
+    int m_number_of_violative_constraints;
+
+    std::vector<int> m_violative_constraint_positions;
 
     double m_global_penalty_coefficient;
     double m_sign;
@@ -54,8 +61,11 @@ class Model {
 
     std::vector<model_component::Constraint<T_Variable, T_Expression> *>
         m_current_violative_constraint_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
-        m_previous_violative_constraint_ptrs;
+
+    std::vector<model_component::Variable<T_Variable, T_Expression> *>
+        m_objective_improvable_variable_ptrs;
+    std::vector<model_component::Variable<T_Variable, T_Expression> *>
+        m_feasibility_improvable_variable_ptrs;
 
     std::vector<
         std::pair<model_component::Variable<T_Variable, T_Expression> *,
@@ -142,10 +152,14 @@ class Model {
         m_is_all_integer_coefficients           = false;
         m_is_all_binary_variables               = false;
         m_is_all_binary_or_pure_slack_variables = false;
+        m_is_all_one_constraint_coefficients    = false;
         m_is_monotone                           = false;
 
         m_current_is_feasible  = false;
         m_previous_is_feasible = false;
+
+        m_number_of_violative_constraints = 0;
+        m_violative_constraint_positions.clear();
 
         m_global_penalty_coefficient = 0.0;
         m_sign                       = 1.0;
@@ -153,7 +167,8 @@ class Model {
         m_selections.clear();
         m_pure_slack_variables.clear();
         m_current_violative_constraint_ptrs.clear();
-        m_previous_violative_constraint_ptrs.clear();
+        m_objective_improvable_variable_ptrs.clear();
+        m_feasibility_improvable_variable_ptrs.clear();
         m_flippable_variable_ptr_pairs.clear();
 
         m_neighborhood.initialize();
@@ -381,6 +396,13 @@ class Model {
     }
 
     /*************************************************************************/
+    inline const std::vector<
+        model_component::Expression<T_Variable, T_Expression> *> &
+    enabled_expression_ptrs(void) const noexcept {
+        return m_enabled_expression_ptrs;
+    }
+
+    /*************************************************************************/
     inline std::vector<
         model_component::ConstraintProxy<T_Variable, T_Expression>> &
     constraint_proxies(void) {
@@ -479,6 +501,11 @@ class Model {
     }
 
     /*************************************************************************/
+    inline bool is_all_one_constraint_coefficients(void) const noexcept {
+        return m_is_all_one_constraint_coefficients;
+    }
+
+    /*************************************************************************/
     inline bool is_monotone(void) const noexcept {
         return m_is_monotone;
     }
@@ -553,11 +580,36 @@ class Model {
         return m_current_violative_constraint_ptrs;
     }
 
+
+    /*************************************************************************/
+    inline int number_of_violative_constraints(void) const noexcept {
+        return m_number_of_violative_constraints;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<int> &violative_constraint_positions(
+        void) const noexcept {
+        return m_violative_constraint_positions;
+    }
+
+    /*************************************************************************/
+    inline bool is_violative_constraint(
+        const int a_GLOBAL_INDEX) const noexcept {
+        return m_violative_constraint_positions[a_GLOBAL_INDEX] >= 0;
+    }
+
     /*************************************************************************/
     inline const std::vector<
-        model_component::Constraint<T_Variable, T_Expression> *> &
-    previous_violative_constraint_ptrs(void) const noexcept {
-        return m_previous_violative_constraint_ptrs;
+        model_component::Variable<T_Variable, T_Expression> *> &
+    objective_improvable_variable_ptrs(void) const noexcept {
+        return m_objective_improvable_variable_ptrs;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<
+        model_component::Variable<T_Variable, T_Expression> *> &
+    feasibility_improvable_variable_ptrs(void) const noexcept {
+        return m_feasibility_improvable_variable_ptrs;
     }
 
     /*************************************************************************/

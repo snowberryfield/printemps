@@ -59,7 +59,6 @@ TEST_F(TestModel, initialize) {
 
     EXPECT_TRUE(model.selections().empty());
     EXPECT_TRUE(model.current_violative_constraint_ptrs().empty());
-    EXPECT_TRUE(model.previous_violative_constraint_ptrs().empty());
 
     EXPECT_TRUE(model.flippable_variable_ptr_pairs().empty());
 }
@@ -257,11 +256,6 @@ TEST_F(TestModel, selections) {
 
 /*****************************************************************************/
 TEST_F(TestModel, current_violative_constraint_ptrs) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST_F(TestModel, previous_violative_constraint_ptrs) {
     /// This test is covered by initialize().
 }
 

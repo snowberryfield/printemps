@@ -183,50 +183,6 @@ TEST_F(TestBuilder, setup_variable_constraint_sensitivities) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBuilder, setup_related_selection_constraint_ptr_index) {
-    model::Model<int, double> model;
-
-    auto& x = model.create_variables("x", 4, 0, 1);
-
-    model.create_constraint("selection", x.selection());
-
-    /**
-     * Constraints are defined in the order of c_1 -> c_2 -> c_0, which will be
-     * sorted by index (c_1 -> c_0 -> c_2) in related_constraint_ptrs.
-     */
-    auto& c_1 = model.create_constraint("c_1", x(1) + x(2) <= 1);
-    auto& c_2 = model.create_constraint("c_2", x(2) + x(3) <= 1);
-    auto& c_0 = model.create_constraint("c_0", x(0) + x(1) <= 1);
-
-    model.builder().setup_unique_names();
-    model.builder().update_derived_components(true, false, 1);
-    preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-    selection_extractor.run(option::selection_mode::Defined, false, false, 1);
-    model.builder().update_derived_components(true, false, 1);
-    model.builder().setup_variable_related_selection_constraint_ptr_index();
-
-    EXPECT_EQ(1, static_cast<int>(model.selections().size()));
-
-    EXPECT_EQ(3, static_cast<int>(
-                     model.selections()[0].related_constraint_ptrs.size()));
-    EXPECT_EQ(&c_1[0], model.selections()[0].related_constraint_ptrs[0]);
-    EXPECT_EQ(&c_0[0], model.selections()[0].related_constraint_ptrs[1]);
-    EXPECT_EQ(&c_2[0], model.selections()[0].related_constraint_ptrs[2]);
-
-    EXPECT_EQ(1, x(0).related_selection_constraint_ptr_index_min());
-    EXPECT_EQ(1, x(0).related_selection_constraint_ptr_index_max());
-
-    EXPECT_EQ(0, x(1).related_selection_constraint_ptr_index_min());
-    EXPECT_EQ(1, x(1).related_selection_constraint_ptr_index_max());
-
-    EXPECT_EQ(0, x(2).related_selection_constraint_ptr_index_min());
-    EXPECT_EQ(2, x(2).related_selection_constraint_ptr_index_max());
-
-    EXPECT_EQ(2, x(3).related_selection_constraint_ptr_index_min());
-    EXPECT_EQ(2, x(3).related_selection_constraint_ptr_index_max());
-}
-
-/*****************************************************************************/
 TEST_F(TestBuilder, setup_variable_related_binary_coefficient_constraints) {
     /// This test is covered by setup_variable_related_constraint_ptrs().
 }
@@ -234,11 +190,6 @@ TEST_F(TestBuilder, setup_variable_related_binary_coefficient_constraints) {
 /*****************************************************************************/
 TEST_F(TestBuilder, setup_neighborhood) {
     /// This test is covered by test_neighborhood.h
-}
-
-/*****************************************************************************/
-TEST_F(TestBuilder, setup_fixed_sensitivities) {
-    /// This test is covered by test_expression.h
 }
 
 /*****************************************************************************/

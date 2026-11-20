@@ -219,22 +219,11 @@ class Builder {
             a_IS_ENABLED_PRINT);
 
         /**
-         * Set up the fixed sensitivities.
-         */
-        this->setup_fixed_sensitivities(a_IS_ENABLED_PRINT, IS_ENABLED_PARALLEL,
-                                        NUMBER_OF_THREADS);
-
-        /**
          * Set up the pointers to mutable variable with positive and negative
          * coefficients for efficient improvability screening.
          */
         this->setup_positive_and_negative_coefficient_mutable_variable_ptrs(
             IS_ENABLED_PARALLEL, NUMBER_OF_THREADS);
-
-        /**
-         * Set up the indices of related constraints for selection variables.
-         */
-        this->setup_variable_related_selection_constraint_ptr_index();
 
         /**
          * Set up pure slack variables.
@@ -250,6 +239,11 @@ class Builder {
          * Set up the integrity of constraints.
          */
         this->setup_is_all_integer_coefficients();
+
+        /**
+         * Set up the unit nature of constraint coefficients.
+         */
+        this->setup_is_all_one_constraint_coefficients();
 
         /**
          * Set up the monotonicity of constraints.
@@ -315,6 +309,7 @@ class Builder {
         this->setup_variable_constraint_sensitivities();
         this->setup_variable_related_constraint_ptrs();
         this->setup_variable_constraint_sensitivities_compact();
+        this->setup_enabled_expressions();
     }
 
     /*************************************************************************/
@@ -396,6 +391,13 @@ class Builder {
     }
 
     /*************************************************************************/
+    inline void setup_is_all_one_constraint_coefficients(void) {
+        auto &model = *m_model_ptr;
+        model.m_is_all_one_constraint_coefficients =
+            model.inspector().compute_is_all_one_constraint_coefficients();
+    }
+
+    /*************************************************************************/
     inline void setup_is_monotone(void) {
         auto &model         = *m_model_ptr;
         model.m_is_monotone = model.inspector().compute_is_monotone();
@@ -417,8 +419,16 @@ class Builder {
             for (auto &&constraint : proxy.flat_indexed_constraints()) {
                 constraint.set_compact_ptr(
                     &model.m_constraint_compacts[count++]);
+                constraint.expression().setup_fixed_sensitivities();
             }
         }
+
+        for (auto &&proxy : model.expression_proxies()) {
+            for (auto &&expression : proxy.flat_indexed_expressions()) {
+                expression.setup_fixed_sensitivities();
+            }
+        }
+        model.objective().expression().setup_fixed_sensitivities();
     }
 
     /*************************************************************************/
@@ -494,14 +504,15 @@ class Builder {
     }
 
     /*************************************************************************/
-    inline void setup_variable_related_selection_constraint_ptr_index(void) {
+    inline void setup_enabled_expressions(void) {
         auto &model = *m_model_ptr;
-
-        const auto &REFERENCE     = model.reference();
-        const auto &VARIABLE_TYPE = REFERENCE.variable_type;
-
-        for (auto &&variable_ptr : VARIABLE_TYPE.selection_variable_ptrs) {
-            variable_ptr->setup_related_selection_constraint_ptr_index();
+        model.m_enabled_expression_ptrs.clear();
+        for (auto &&proxy : model.expression_proxies()) {
+            for (auto &&expression : proxy.flat_indexed_expressions()) {
+                if (expression.is_enabled()) {
+                    model.m_enabled_expression_ptrs.push_back(&expression);
+                }
+            }
         }
     }
 
@@ -514,48 +525,6 @@ class Builder {
         auto &model = *m_model_ptr;
         model.neighborhood().setup(m_model_ptr, a_OPTION);
 
-        utility::print_message("Done.", a_IS_ENABLED_PRINT);
-    }
-
-    /*************************************************************************/
-    inline void setup_fixed_sensitivities(
-        const bool                  a_IS_ENABLED_PRINT,     //
-        [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,  //
-        [[maybe_unused]] const int  a_NUMBER_OF_THREADS) {
-        utility::print_single_line(a_IS_ENABLED_PRINT);
-        utility::print_message("Creating the sensitivity matrix...",
-                               a_IS_ENABLED_PRINT);
-
-        auto &model = *m_model_ptr;
-        for (auto &&proxy : model.expression_proxies()) {
-            const int SIZE = proxy.number_of_elements();
-#ifdef _OPENMP
-#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
-    num_threads(a_NUMBER_OF_THREADS)
-#endif
-            for (int i = 0; i < SIZE; i++) {
-                proxy.flat_indexed_expressions()[i].setup_fixed_sensitivities();
-            }
-        }
-
-        for (auto &&proxy : model.constraint_proxies()) {
-            const int SIZE = proxy.number_of_elements();
-#ifdef _OPENMP
-#pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
-    num_threads(a_NUMBER_OF_THREADS)
-#endif
-            for (int i = 0; i < SIZE; i++) {
-                proxy.flat_indexed_constraints()[i]
-                    .expression()
-                    .setup_fixed_sensitivities();
-            }
-        }
-        model.objective().expression().setup_fixed_sensitivities();
-
-        /**
-         * The fixed sensitivities for the constraints and the objective are
-         * build in their own setup() methods.
-         */
         utility::print_message("Done.", a_IS_ENABLED_PRINT);
     }
 

@@ -104,6 +104,27 @@ class Inspector {
     }
 
     /*************************************************************************/
+    inline bool compute_is_all_one_constraint_coefficients(void) const {
+        if (this->m_model_ptr == nullptr) {
+            return false;
+        }
+
+        auto &model = *this->m_model_ptr;
+        for (auto &&proxy : model.constraint_proxies()) {
+            for (auto &&constraint : proxy.flat_indexed_constraints()) {
+                if (!constraint.is_enabled()) {
+                    continue;
+                }
+
+                if (!constraint.structure().has_only_binary_coefficient) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /*************************************************************************/
     inline bool compute_is_monotone(void) const {
         if (this->m_model_ptr == nullptr) {
             return false;
