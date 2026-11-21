@@ -189,7 +189,8 @@ class Evaluator {
             return this->evaluate_selection<T_IgnoreEvaluation,
                                             T_AllCoefficientsOne, T_Score>(
                 a_MOVE, a_CURRENT_SCORE);
-        } else if (a_MOVE.general.alterations.size() == 2) {
+        } else if (a_MOVE.is_bivariable_move ||
+                   a_MOVE.general.alterations.size() == 2) {
             return this->evaluate_two_variables<false, T_IgnoreEvaluation,
                                                 T_AllCoefficientsOne, T_Score>(
                 a_MOVE, a_CURRENT_SCORE);
@@ -638,13 +639,24 @@ class Evaluator {
         double local_penalty             = a_CURRENT_SCORE.local_penalty;
         bool   is_feasibility_improvable = false;
 
-        const auto *VARIABLE_PTR_FIRST  = a_MOVE.general.alterations[0].first;
-        const auto *VARIABLE_PTR_SECOND = a_MOVE.general.alterations[1].first;
+        const auto *VARIABLE_PTR_FIRST =
+            a_MOVE.is_bivariable_move ? a_MOVE.bivariable.alterations[0].first
+                                      : a_MOVE.general.alterations[0].first;
+        const auto *VARIABLE_PTR_SECOND =
+            a_MOVE.is_bivariable_move ? a_MOVE.bivariable.alterations[1].first
+                                      : a_MOVE.general.alterations[1].first;
+
+        const auto TARGET_VALUE_FIRST =
+            a_MOVE.is_bivariable_move ? a_MOVE.bivariable.alterations[0].second
+                                      : a_MOVE.general.alterations[0].second;
+        const auto TARGET_VALUE_SECOND =
+            a_MOVE.is_bivariable_move ? a_MOVE.bivariable.alterations[1].second
+                                      : a_MOVE.general.alterations[1].second;
 
         const auto VARIABLE_VALUE_DIFF_FIRST =
-            a_MOVE.general.alterations[0].second - VARIABLE_PTR_FIRST->value();
+            TARGET_VALUE_FIRST - VARIABLE_PTR_FIRST->value();
         const auto VARIABLE_VALUE_DIFF_SECOND =
-            a_MOVE.general.alterations[1].second - VARIABLE_PTR_SECOND->value();
+            TARGET_VALUE_SECOND - VARIABLE_PTR_SECOND->value();
 
         auto evaluate_compact_constraint =
             [&](const model_component::ConstraintCompact<
@@ -858,17 +870,15 @@ class Evaluator {
         double objective_difference = 0.0;
         if (MODEL.m_is_defined_objective) {
             if constexpr (T_IsSelectionMove) {
-                objective_difference = a_MOVE.general.alterations[1]
-                                           .first->objective_sensitivity() -
-                                       a_MOVE.general.alterations[0]
-                                           .first->objective_sensitivity();
+                objective_difference =
+                    VARIABLE_PTR_SECOND->objective_sensitivity() -
+                    VARIABLE_PTR_FIRST->objective_sensitivity();
             } else {
-                const auto &alt0     = a_MOVE.general.alterations[0];
-                const auto &alt1     = a_MOVE.general.alterations[1];
-                objective_difference = alt0.first->objective_sensitivity() *
-                                           (alt0.second - alt0.first->value()) +
-                                       alt1.first->objective_sensitivity() *
-                                           (alt1.second - alt1.first->value());
+                objective_difference =
+                    VARIABLE_PTR_FIRST->objective_sensitivity() *
+                        VARIABLE_VALUE_DIFF_FIRST +
+                    VARIABLE_PTR_SECOND->objective_sensitivity() *
+                        VARIABLE_VALUE_DIFF_SECOND;
             }
         }
 

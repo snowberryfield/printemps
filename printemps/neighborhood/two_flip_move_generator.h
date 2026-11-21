@@ -16,7 +16,7 @@ class TwoFlipMoveGenerator
    private:
     using VariablePtr = model_component::Variable<T_Variable, T_Expression> *;
     std::vector<std::pair<VariablePtr, VariablePtr>>
-                     m_flippable_variable_ptr_pairs;
+        m_flippable_variable_ptr_pairs;
 
    public:
     /*************************************************************************/
@@ -40,24 +40,27 @@ class TwoFlipMoveGenerator
         for (int i = 0; i < PAIRS_SIZE; i++) {
             auto &move = this->m_moves[2 * i];
 
-            move.as_general();
-            move.general.associated_constraint_ptr = nullptr;
-            move.type                              = MoveType::TwoFlip;
-            move.general.alterations.emplace_back(
-                m_flippable_variable_ptr_pairs[i].first, 1);
-            move.general.alterations.emplace_back(
-                m_flippable_variable_ptr_pairs[i].second, 0);
-            move.is_univariable_move          = false;
-            move.is_selection_move            = false;
-            move.is_special_neighborhood_move = true;
-            move.is_available                 = true;
-            move.overlap_rate                 = 0.0;
-            move.setup_related_constraint_ptrs();
+            move.as_bivariable();
+            move.type = MoveType::TwoFlip;
+            move.bivariable.alterations[0].first =
+                m_flippable_variable_ptr_pairs[i].first;
+            move.bivariable.alterations[0].second = 1;
+            move.bivariable.alterations[1].first =
+                m_flippable_variable_ptr_pairs[i].second;
+            move.bivariable.alterations[1].second     = 0;
+            move.bivariable.associated_constraint_ptr = nullptr;
+            move.is_univariable_move                  = false;
+            move.is_bivariable_move                   = true;
+            move.is_selection_move                    = false;
+            move.is_special_neighborhood_move         = true;
+            move.is_available                         = true;
+            move.overlap_rate                         = 0.0;
+            move.setup_hash();
 
             this->m_moves[2 * i + 1] = move;
 
-            this->m_moves[2 * i + 1].general.alterations[0].second = 0;
-            this->m_moves[2 * i + 1].general.alterations[1].second = 1;
+            this->m_moves[2 * i + 1].bivariable.alterations[0].second = 0;
+            this->m_moves[2 * i + 1].bivariable.alterations[1].second = 1;
         }
         this->setup_to_move_indices();
     }
@@ -76,6 +79,12 @@ class TwoFlipMoveGenerator
         const Move<T_Variable, T_Expression> &a_MOVE) const noexcept {
         if (!a_MOVE.is_available) {
             return false;
+        }
+        if (a_MOVE.is_bivariable_move) {
+            return a_MOVE.bivariable.alterations[0].first->value() !=
+                       a_MOVE.bivariable.alterations[0].second &&
+                   a_MOVE.bivariable.alterations[1].first->value() !=
+                       a_MOVE.bivariable.alterations[1].second;
         }
         for (const auto &alteration : a_MOVE.general.alterations) {
             if (alteration.first->value() == alteration.second) {
@@ -121,8 +130,7 @@ class TwoFlipMoveGenerator
             a_objective_improvable_variable_ptrs,
             a_feasibility_improvable_variable_ptrs, a_move_ptrs,
             a_IS_GLOBAL_SEARCH,
-            [this]([[maybe_unused]] const int a_MOVE_INDEX,
-                   const auto                &a_MOVE,
+            [this]([[maybe_unused]] const int a_MOVE_INDEX, const auto &a_MOVE,
                    [[maybe_unused]] const auto *a_VARIABLE_PTR) noexcept {
                 return this->is_acceptable(a_MOVE);
             });

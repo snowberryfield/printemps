@@ -57,7 +57,7 @@ class AbstractMoveGenerator {
             model_component::Variable<T_Variable, T_Expression> *>
             *a_feasibility_improvable_variable_ptrs,
         [[maybe_unused]] std::vector<Move<T_Variable, T_Expression> *>
-                           *a_move_ptrs,
+                                   *a_move_ptrs,
         [[maybe_unused]] const bool a_IS_GLOBAL_SEARCH = false) {
         /// Default implementation does nothing.
     }
@@ -166,9 +166,10 @@ class AbstractMoveGenerator {
         if (total_variables <= 0) {
             int max_global_index = -1;
             for (const auto *variable_ptr : a_VARIABLES) {
-                if (variable_ptr != nullptr && variable_ptr->has_global_index()) {
-                    max_global_index =
-                        std::max(max_global_index, variable_ptr->global_index());
+                if (variable_ptr != nullptr &&
+                    variable_ptr->has_global_index()) {
+                    max_global_index = std::max(max_global_index,
+                                                variable_ptr->global_index());
                 }
             }
             total_variables =
@@ -214,12 +215,29 @@ class AbstractMoveGenerator {
         int       max_global_index = -1;
         const int MOVES_SIZE       = static_cast<int>(this->m_moves.size());
         for (int i = 0; i < MOVES_SIZE; i++) {
-            for (const auto &alteration :
-                 this->m_moves[i].general.alterations) {
-                if (alteration.first != nullptr &&
-                    alteration.first->has_global_index()) {
-                    max_global_index = std::max(
-                        max_global_index, alteration.first->global_index());
+            const auto &move = this->m_moves[i];
+            if (move.is_bivariable_move) {
+                for (const auto &alteration : move.bivariable.alterations) {
+                    if (alteration.first != nullptr &&
+                        alteration.first->has_global_index()) {
+                        max_global_index = std::max(
+                            max_global_index, alteration.first->global_index());
+                    }
+                }
+            } else if (move.is_univariable_move) {
+                if (move.univariable.variable_ptr != nullptr &&
+                    move.univariable.variable_ptr->has_global_index()) {
+                    max_global_index =
+                        std::max(max_global_index,
+                                 move.univariable.variable_ptr->global_index());
+                }
+            } else {
+                for (const auto &alteration : move.general.alterations) {
+                    if (alteration.first != nullptr &&
+                        alteration.first->has_global_index()) {
+                        max_global_index = std::max(
+                            max_global_index, alteration.first->global_index());
+                    }
                 }
             }
         }
@@ -227,12 +245,29 @@ class AbstractMoveGenerator {
         if (max_global_index >= 0) {
             m_to_move_indices.resize(max_global_index + 1);
             for (int i = 0; i < MOVES_SIZE; i++) {
-                for (const auto &alteration :
-                     this->m_moves[i].general.alterations) {
-                    if (alteration.first != nullptr &&
-                        alteration.first->has_global_index()) {
-                        m_to_move_indices[alteration.first->global_index()]
+                const auto &move = this->m_moves[i];
+                if (move.is_bivariable_move) {
+                    for (const auto &alteration : move.bivariable.alterations) {
+                        if (alteration.first != nullptr &&
+                            alteration.first->has_global_index()) {
+                            m_to_move_indices[alteration.first->global_index()]
+                                .push_back(i);
+                        }
+                    }
+                } else if (move.is_univariable_move) {
+                    if (move.univariable.variable_ptr != nullptr &&
+                        move.univariable.variable_ptr->has_global_index()) {
+                        m_to_move_indices[move.univariable.variable_ptr
+                                              ->global_index()]
                             .push_back(i);
+                    }
+                } else {
+                    for (const auto &alteration : move.general.alterations) {
+                        if (alteration.first != nullptr &&
+                            alteration.first->has_global_index()) {
+                            m_to_move_indices[alteration.first->global_index()]
+                                .push_back(i);
+                        }
                     }
                 }
             }
@@ -248,8 +283,7 @@ class AbstractMoveGenerator {
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
             *a_feasibility_improvable_variable_ptrs,
         std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
-        const bool                                     a_IS_GLOBAL_SEARCH,
-        T_IsAcceptable                               &&a_IS_ACCEPTABLE) {
+        const bool a_IS_GLOBAL_SEARCH, T_IsAcceptable &&a_IS_ACCEPTABLE) {
         const bool ACCEPT_OBJECTIVE =
             (a_objective_improvable_variable_ptrs != nullptr) &&
             (!a_objective_improvable_variable_ptrs->empty());
@@ -267,7 +301,8 @@ class AbstractMoveGenerator {
         }
 
         auto is_move_improvable = [&](const auto &a_MOVE) noexcept {
-            if (ACCEPT_OBJECTIVE && a_MOVE.has_objective_improvable_variable()) {
+            if (ACCEPT_OBJECTIVE &&
+                a_MOVE.has_objective_improvable_variable()) {
                 return true;
             }
             if (ACCEPT_FEASIBILITY &&
@@ -297,22 +332,21 @@ class AbstractMoveGenerator {
          * Sparse push with epoch stamping.
          */
         this->advance_epoch();
-        auto collect_moves_for_variable =
-            [this, a_move_ptrs, &a_IS_ACCEPTABLE](const auto *a_VARIABLE_PTR) {
-                for (const int MOVE_INDEX :
-                     this->related_move_indices(a_VARIABLE_PTR)) {
-                    if (this->m_collected_epochs[MOVE_INDEX] !=
-                        this->m_current_epoch) {
-                        this->m_collected_epochs[MOVE_INDEX] =
-                            this->m_current_epoch;
-                        if (a_IS_ACCEPTABLE(MOVE_INDEX,
-                                            this->m_moves[MOVE_INDEX],
-                                            a_VARIABLE_PTR)) {
-                            a_move_ptrs->push_back(&this->m_moves[MOVE_INDEX]);
-                        }
+        auto collect_moves_for_variable = [this, a_move_ptrs, &a_IS_ACCEPTABLE](
+                                              const auto *a_VARIABLE_PTR) {
+            for (const int MOVE_INDEX :
+                 this->related_move_indices(a_VARIABLE_PTR)) {
+                if (this->m_collected_epochs[MOVE_INDEX] !=
+                    this->m_current_epoch) {
+                    this->m_collected_epochs[MOVE_INDEX] =
+                        this->m_current_epoch;
+                    if (a_IS_ACCEPTABLE(MOVE_INDEX, this->m_moves[MOVE_INDEX],
+                                        a_VARIABLE_PTR)) {
+                        a_move_ptrs->push_back(&this->m_moves[MOVE_INDEX]);
                     }
                 }
-            };
+            }
+        };
 
         if (ACCEPT_OBJECTIVE) {
             for (const auto *variable_ptr :

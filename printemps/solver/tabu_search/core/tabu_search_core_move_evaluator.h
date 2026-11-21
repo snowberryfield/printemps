@@ -68,6 +68,27 @@ class TabuSearchCoreMoveEvaluator {
                                      ->local_last_update_iteration();
         }
 
+        if (a_MOVE.is_bivariable_move) {
+            auto *variable_ptr_first  = a_MOVE.bivariable.alterations[0].first;
+            auto *variable_ptr_second = a_MOVE.bivariable.alterations[1].first;
+            if (m_option.tabu_search.tabu_mode == option::tabu_mode::All &&
+                a_MOVE.type != neighborhood::MoveType::Selection) {
+                return (variable_ptr_first != nullptr &&
+                        a_DURATION >= variable_ptr_first
+                                          ->local_last_update_iteration()) ||
+                       (variable_ptr_second != nullptr &&
+                        a_DURATION >=
+                            variable_ptr_second->local_last_update_iteration());
+            } else {
+                return (variable_ptr_first == nullptr ||
+                        a_DURATION >= variable_ptr_first
+                                          ->local_last_update_iteration()) &&
+                       (variable_ptr_second == nullptr ||
+                        a_DURATION >=
+                            variable_ptr_second->local_last_update_iteration());
+            }
+        }
+
         if (m_option.tabu_search.tabu_mode == option::tabu_mode::All &&
             a_MOVE.type != neighborhood::MoveType::Selection) {
             /**
@@ -114,6 +135,21 @@ class TabuSearchCoreMoveEvaluator {
                        : 0;
         }
 
+        if (a_MOVE.is_bivariable_move) {
+            long total = 0;
+            if (m_memory_ptr != nullptr) {
+                if (a_MOVE.bivariable.alterations[0].first != nullptr) {
+                    total += m_memory_ptr->update_count(
+                        a_MOVE.bivariable.alterations[0].first);
+                }
+                if (a_MOVE.bivariable.alterations[1].first != nullptr) {
+                    total += m_memory_ptr->update_count(
+                        a_MOVE.bivariable.alterations[1].first);
+                }
+            }
+            return total;
+        }
+
         long total_update_count = 0;
         if (m_memory_ptr != nullptr) {
             for (const auto &alteration : a_MOVE.general.alterations) {
@@ -135,6 +171,27 @@ class TabuSearchCoreMoveEvaluator {
                        ? m_memory_ptr->update_count(
                              a_MOVE.univariable.variable_ptr)
                        : 0;
+        }
+
+        if (a_MOVE.is_bivariable_move) {
+            long min_count = std::numeric_limits<long>::max();
+            if (m_memory_ptr != nullptr) {
+                if (a_MOVE.bivariable.alterations[0].first != nullptr) {
+                    min_count =
+                        std::min(min_count,
+                                 static_cast<long>(m_memory_ptr->update_count(
+                                     a_MOVE.bivariable.alterations[0].first)));
+                }
+                if (a_MOVE.bivariable.alterations[1].first != nullptr) {
+                    min_count =
+                        std::min(min_count,
+                                 static_cast<long>(m_memory_ptr->update_count(
+                                     a_MOVE.bivariable.alterations[1].first)));
+                }
+            } else {
+                min_count = 0;
+            }
+            return min_count;
         }
 
         long minimum_update_count = std::numeric_limits<long>::max();
@@ -170,6 +227,11 @@ class TabuSearchCoreMoveEvaluator {
                    m_current_frequency_penalty_coefficient;
         }
 
+        if (a_MOVE.is_bivariable_move) {
+            return this->compute_total_update_count(a_MOVE) *
+                   m_current_frequency_penalty_coefficient;
+        }
+
         int total_update_count = 0;
         if (m_memory_ptr != nullptr) {
             for (const auto &alteration : a_MOVE.general.alterations) {
@@ -200,6 +262,18 @@ class TabuSearchCoreMoveEvaluator {
                              a_MOVE.univariable.target_value *
                              m_option.tabu_search.lagrangian_penalty_coefficient
                        : 0.0;
+        }
+        if (a_MOVE.is_bivariable_move) {
+            double lagrangian_penalty = 0.0;
+            for (const auto &alteration : a_MOVE.bivariable.alterations) {
+                if (alteration.first != nullptr) {
+                    lagrangian_penalty +=
+                        alteration.first->lagrangian_coefficient() *
+                        alteration.second;
+                }
+            }
+            return lagrangian_penalty *
+                   m_option.tabu_search.lagrangian_penalty_coefficient;
         }
 
         double lagrangian_penalty = 0.0;

@@ -70,22 +70,19 @@ class SelectionMoveGenerator
         for (int i = 0; i < VARIABLES_SIZE; i++) {
             auto &move = this->m_moves[i];
 
-            move.as_general();
-            move.general.associated_constraint_ptr = nullptr;
-            move.type                              = MoveType::Selection;
-            move.is_univariable_move               = false;
-            move.is_selection_move                 = true;
-            move.is_special_neighborhood_move      = false;
-            move.is_available                      = true;
-            move.overlap_rate                      = 0.0;
-            move.general.alterations.resize(2);
-            move.general.alterations[0].second = 0;
-            move.general.alterations[1].first  = m_mutable_variable_ptrs[i];
-            move.general.alterations[1].second = 1;
-            move.general.related_constraint_ptrs =
-                m_mutable_variable_ptrs[i]
-                    ->selection_ptr()
-                    ->related_constraint_ptrs;
+            move.as_bivariable();
+            move.type                             = MoveType::Selection;
+            move.bivariable.alterations[0].first  = nullptr;
+            move.bivariable.alterations[0].second = 0;
+            move.bivariable.alterations[1].first  = m_mutable_variable_ptrs[i];
+            move.bivariable.alterations[1].second = 1;
+            move.bivariable.associated_constraint_ptr = nullptr;
+            move.is_univariable_move                  = false;
+            move.is_bivariable_move                   = true;
+            move.is_selection_move                    = true;
+            move.is_special_neighborhood_move         = false;
+            move.is_available                         = true;
+            move.overlap_rate                         = 0.0;
         }
 
         const int TOTAL_VARIABLES =
@@ -122,8 +119,8 @@ class SelectionMoveGenerator
             if (INDEX < 0) {
                 continue;
             }
-            auto &move                        = this->m_moves[INDEX];
-            move.general.alterations[0].first = selected_ptr;
+            auto &move                           = this->m_moves[INDEX];
+            move.bivariable.alterations[0].first = selected_ptr;
             move.is_available =
                 (selected_ptr != nullptr && selected_ptr != variable_ptr);
         }
@@ -182,7 +179,8 @@ class SelectionMoveGenerator
          */
         if (a_IS_GLOBAL_SEARCH) {
             auto is_variable_improvable =
-                [HAS_OBJECTIVE, HAS_FEASIBILITY](const auto *a_VARIABLE_PTR) noexcept {
+                [HAS_OBJECTIVE,
+                 HAS_FEASIBILITY](const auto *a_VARIABLE_PTR) noexcept {
                     if (HAS_OBJECTIVE &&
                         a_VARIABLE_PTR->is_objective_improvable()) {
                         return true;
@@ -215,7 +213,7 @@ class SelectionMoveGenerator
                                 this->move_index(variable_ptr);
                             if (VARIABLE_INDEX >= 0) {
                                 auto &move = this->m_moves[VARIABLE_INDEX];
-                                move.general.alterations[0].first =
+                                move.bivariable.alterations[0].first =
                                     selected_variable_ptr;
                                 a_move_ptrs->push_back(&move);
                             }
@@ -230,7 +228,7 @@ class SelectionMoveGenerator
                                 this->move_index(variable_ptr);
                             if (VARIABLE_INDEX >= 0) {
                                 auto &move = this->m_moves[VARIABLE_INDEX];
-                                move.general.alterations[0].first =
+                                move.bivariable.alterations[0].first =
                                     selected_variable_ptr;
                                 a_move_ptrs->push_back(&move);
                             }
@@ -264,8 +262,9 @@ class SelectionMoveGenerator
                     this->m_current_epoch) {
                     this->m_collected_epochs[VARIABLE_INDEX] =
                         this->m_current_epoch;
-                    this->m_moves[VARIABLE_INDEX].general.alterations[0].first =
-                        selected_variable_ptr;
+                    this->m_moves[VARIABLE_INDEX]
+                        .bivariable.alterations[0]
+                        .first = selected_variable_ptr;
                     a_move_ptrs->push_back(&this->m_moves[VARIABLE_INDEX]);
                 }
             } else {
@@ -280,7 +279,7 @@ class SelectionMoveGenerator
                             this->m_collected_epochs[OTHER_INDEX] =
                                 this->m_current_epoch;
                             this->m_moves[OTHER_INDEX]
-                                .general.alterations[0]
+                                .bivariable.alterations[0]
                                 .first = selected_variable_ptr;
                             a_move_ptrs->push_back(&this->m_moves[OTHER_INDEX]);
                         }

@@ -37,20 +37,22 @@ class ConstantDifferenceIntegersMoveGenerator
         for (int i = 0; i < BINOMIALS_SIZE; i++) {
             auto &move = this->m_moves[2 * i];
 
-            move.as_general();
-            move.general.associated_constraint_ptr =
-                m_binomials[i].constraint_ptr;
+            move.as_bivariable();
             move.type = MoveType::ConstantDifferenceIntegers;
-            move.general.alterations.emplace_back(
-                m_binomials[i].variable_ptrs[0], 0);
-            move.general.alterations.emplace_back(
-                m_binomials[i].variable_ptrs[1], 0);
+            move.bivariable.alterations[0].first =
+                m_binomials[i].variable_ptrs[0];
+            move.bivariable.alterations[0].second = 0;
+            move.bivariable.alterations[1].first =
+                m_binomials[i].variable_ptrs[1];
+            move.bivariable.alterations[1].second = 0;
+            move.bivariable.associated_constraint_ptr =
+                m_binomials[i].constraint_ptr;
             move.is_univariable_move          = false;
+            move.is_bivariable_move           = true;
             move.is_selection_move            = false;
             move.is_special_neighborhood_move = true;
             move.is_available                 = true;
             move.overlap_rate                 = 0.0;
-            move.setup_related_constraint_ptrs();
 
             this->m_moves[2 * i + 1] = move;
         }
@@ -80,10 +82,10 @@ class ConstantDifferenceIntegersMoveGenerator
         const int   DIRECTION      = (a_MOVE_INDEX % 2 == 0) ? 1 : -1;
         auto       &move           = this->m_moves[a_MOVE_INDEX];
         const auto &BINOMIAL       = m_binomials[BINOMIAL_INDEX];
-        move.general.alterations[0].second =
+        move.bivariable.alterations[0].second =
             BINOMIAL.variable_ptrs[0]->value() + DIRECTION;
-        move.general.alterations[1].second =
-            BINOMIAL.constant_value + move.general.alterations[0].second;
+        move.bivariable.alterations[1].second =
+            BINOMIAL.constant_value + move.bivariable.alterations[0].second;
     }
 
     /*************************************************************************/
@@ -92,7 +94,7 @@ class ConstantDifferenceIntegersMoveGenerator
         if (!a_MOVE.is_available) {
             return false;
         }
-        if (!a_MOVE.general.associated_constraint_ptr->is_feasible()) {
+        if (!a_MOVE.bivariable.associated_constraint_ptr->is_feasible()) {
             return false;
         }
         if (a_MOVE.has_bound_violation()) {
@@ -137,8 +139,7 @@ class ConstantDifferenceIntegersMoveGenerator
             a_objective_improvable_variable_ptrs,
             a_feasibility_improvable_variable_ptrs, a_move_ptrs,
             a_IS_GLOBAL_SEARCH,
-            [this](const int                   a_MOVE_INDEX,
-                   auto                       &a_MOVE,
+            [this](const int a_MOVE_INDEX, auto &a_MOVE,
                    [[maybe_unused]] const auto *a_VARIABLE_PTR) noexcept {
                 this->refresh_move(a_MOVE_INDEX);
                 return this->is_acceptable(a_MOVE);

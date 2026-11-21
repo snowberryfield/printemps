@@ -50,7 +50,7 @@ TEST_F(TestSelectionMoveGenerator, setup) {
     EXPECT_EQ(N - 1, static_cast<int>(move_ptrs.size()));
 
     for (int i = 0; i < N; i++) {
-        if (moves[i].general.alterations[1].first->value() == 1) {
+        if (moves[i].bivariable.alterations[1].first->value() == 1) {
             EXPECT_FALSE(moves[i].is_available);
         } else {
             EXPECT_TRUE(moves[i].is_available);
@@ -59,27 +59,24 @@ TEST_F(TestSelectionMoveGenerator, setup) {
 
     for (auto& move : moves) {
         EXPECT_EQ(neighborhood::MoveType::Selection, move.type);
-        EXPECT_EQ(2, static_cast<int>(move.general.alterations.size()));
+        EXPECT_TRUE(move.is_bivariable_move);
 
-        EXPECT_EQ(1, move.general.alterations.front().first->value());
-        EXPECT_EQ(0, move.general.alterations.front().second);
+        EXPECT_EQ(1, move.bivariable.alterations[0].first->value());
+        EXPECT_EQ(0, move.bivariable.alterations[0].second);
 
-        if (move.general.alterations[0].first !=
-            move.general.alterations[1].first) {
-            EXPECT_EQ(0, move.general.alterations[1].first->value());
-            EXPECT_EQ(1, move.general.alterations[1].second);
+        if (move.bivariable.alterations[0].first !=
+            move.bivariable.alterations[1].first) {
+            EXPECT_EQ(0, move.bivariable.alterations[1].first->value());
+            EXPECT_EQ(1, move.bivariable.alterations[1].second);
         }
         EXPECT_FALSE(move.is_univariable_move);
 
-        EXPECT_TRUE(std::find(move.general.related_constraint_ptrs.begin(),
-                              move.general.related_constraint_ptrs.end(),
-                              &(g(0))) !=
-                    move.general.related_constraint_ptrs.end());
-
-        EXPECT_TRUE(std::find(move.general.related_constraint_ptrs.begin(),
-                              move.general.related_constraint_ptrs.end(),
-                              &(g(0))) !=
-                    move.general.related_constraint_ptrs.end());
+        auto transition_move = move.create_bivariable_transition_move();
+        EXPECT_TRUE(
+            std::find(transition_move.general.related_constraint_ptrs.begin(),
+                      transition_move.general.related_constraint_ptrs.end(),
+                      &(g(0))) !=
+            transition_move.general.related_constraint_ptrs.end());
     }
 }
 
@@ -117,7 +114,7 @@ TEST_F(TestSelectionMoveGenerator, sparse_update) {
         &move_ptrs_target);
     EXPECT_EQ(1, static_cast<int>(move_ptrs_target.size()));
     EXPECT_EQ(x(2).reference(),
-              move_ptrs_target[0]->general.alterations[1].first);
+              move_ptrs_target[0]->bivariable.alterations[1].first);
 
     /// When selected variable x(0) is objective improvable:
     {
@@ -193,9 +190,10 @@ TEST_F(TestSelectionMoveGenerator, global_search) {
     EXPECT_EQ(N - 1, static_cast<int>(move_ptrs.size()));
     for (auto* move_ptr : move_ptrs) {
         EXPECT_EQ(neighborhood::MoveType::Selection, move_ptr->type);
-        EXPECT_EQ(x(0).reference(), move_ptr->general.alterations[0].first);
-        EXPECT_EQ(0, move_ptr->general.alterations[0].second);
-        EXPECT_EQ(1, move_ptr->general.alterations[1].second);
+        EXPECT_TRUE(move_ptr->is_bivariable_move);
+        EXPECT_EQ(x(0).reference(), move_ptr->bivariable.alterations[0].first);
+        EXPECT_EQ(0, move_ptr->bivariable.alterations[0].second);
+        EXPECT_EQ(1, move_ptr->bivariable.alterations[1].second);
     }
 }
 
@@ -233,7 +231,7 @@ TEST_F(TestSelectionMoveGenerator, deduplication) {
 
     /// Should not be duplicated in move_ptrs
     EXPECT_EQ(1, static_cast<int>(move_ptrs.size()));
-    EXPECT_EQ(x(1).reference(), move_ptrs[0]->general.alterations[1].first);
+    EXPECT_EQ(x(1).reference(), move_ptrs[0]->bivariable.alterations[1].first);
 }
 }  // namespace
 /*****************************************************************************/

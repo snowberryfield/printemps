@@ -321,6 +321,16 @@ class alignas(64) Variable {
             return this->value();
         }
 
+        if (a_MOVE.is_bivariable_move) {
+            if (this == a_MOVE.bivariable.alterations[0].first) {
+                return a_MOVE.bivariable.alterations[0].second;
+            }
+            if (this == a_MOVE.bivariable.alterations[1].first) {
+                return a_MOVE.bivariable.alterations[1].second;
+            }
+            return this->value();
+        }
+
         if (a_MOVE.general.alterations.size() == 0) {
             return this->value();
         }

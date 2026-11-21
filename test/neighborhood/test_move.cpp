@@ -31,6 +31,7 @@ TEST_F(TestMove, constructor) {
     EXPECT_EQ(neighborhood::MoveType::General, move.type);
     EXPECT_FALSE(move.is_selection_move);
     EXPECT_TRUE(move.is_univariable_move);
+    EXPECT_FALSE(move.is_bivariable_move);
     EXPECT_FALSE(move.is_special_neighborhood_move);
     EXPECT_TRUE(move.is_available);
 }
@@ -762,11 +763,11 @@ TEST_F(TestMove, try_create_chain_move) {
     ASSERT_TRUE(result_opt.has_value());
 
     const auto& chain_move = *result_opt;
-    EXPECT_EQ(2, static_cast<int>(chain_move.general.alterations.size()));
-    EXPECT_EQ(&x(0), chain_move.general.alterations[0].first);
-    EXPECT_EQ(1, chain_move.general.alterations[0].second);
-    EXPECT_EQ(&x(1), chain_move.general.alterations[1].first);
-    EXPECT_EQ(1, chain_move.general.alterations[1].second);
+    EXPECT_TRUE(chain_move.is_bivariable_move);
+    EXPECT_EQ(&x(0), chain_move.bivariable.alterations[0].first);
+    EXPECT_EQ(1, chain_move.bivariable.alterations[0].second);
+    EXPECT_EQ(&x(1), chain_move.bivariable.alterations[1].first);
+    EXPECT_EQ(1, chain_move.bivariable.alterations[1].second);
 
     EXPECT_FLOAT_EQ(2.0f / 3.0f, chain_move.overlap_rate);
     EXPECT_EQ(neighborhood::MoveType::Chain, chain_move.type);
@@ -774,13 +775,6 @@ TEST_F(TestMove, try_create_chain_move) {
     EXPECT_FALSE(chain_move.is_available);
     EXPECT_TRUE(chain_move.is_special_neighborhood_move);
     EXPECT_NE(0, static_cast<int>(chain_move.hash));
-
-    /// Related constraints should be union: g(0), g(1), g(2)
-    ASSERT_EQ(
-        3, static_cast<int>(chain_move.general.related_constraint_ptrs.size()));
-    EXPECT_EQ(&g(0), chain_move.general.related_constraint_ptrs[0]);
-    EXPECT_EQ(&g(1), chain_move.general.related_constraint_ptrs[1]);
-    EXPECT_EQ(&g(2), chain_move.general.related_constraint_ptrs[2]);
 
     /// 7. Three-variable move chaining:
     /// Chain (x(0), x(1)) with x(2):
@@ -797,6 +791,61 @@ TEST_F(TestMove, try_create_chain_move) {
     /// Fails when threshold is too high (e.g. 0.6f)
     EXPECT_FALSE(neighborhood::try_create_chain_move(chain_move, move_2, 0.6f)
                      .has_value());
+}
+
+/*****************************************************************************/
+TEST_F(TestMove, bivariable_move) {
+    auto variable_0 = model_component::Variable<int, double>::create_instance();
+    auto variable_1 = model_component::Variable<int, double>::create_instance();
+
+    variable_0.set_bound(0, 10);
+    variable_1.set_bound(0, 10);
+
+    neighborhood::Move<int, double> move;
+    move.as_bivariable();
+    move.bivariable.alterations[0] = {&variable_0, 3};
+    move.bivariable.alterations[1] = {&variable_1, 7};
+    move.setup_hash();
+
+    EXPECT_FALSE(move.is_univariable_move);
+    EXPECT_TRUE(move.is_bivariable_move);
+    EXPECT_EQ(&variable_0, move.bivariable.alterations[0].first);
+    EXPECT_EQ(&variable_1, move.bivariable.alterations[1].first);
+    EXPECT_EQ(3, move.bivariable.alterations[0].second);
+    EXPECT_EQ(7, move.bivariable.alterations[1].second);
+
+    EXPECT_FALSE(move.has_duplicate_variable());
+    EXPECT_FALSE(move.has_bound_violation());
+    EXPECT_FALSE(move.has_fixed_variable());
+
+    /// Test bound violation
+    move.bivariable.alterations[1].second = 15;
+    EXPECT_TRUE(move.has_bound_violation());
+    move.bivariable.alterations[1].second = 7;
+
+    /// Test duplicate variable
+    move.bivariable.alterations[1].first = &variable_0;
+    EXPECT_TRUE(move.has_duplicate_variable());
+    move.bivariable.alterations[1].first = &variable_1;
+
+    /// Test copy & move
+    auto copy_move = move;
+    EXPECT_TRUE(copy_move.is_bivariable_move);
+    EXPECT_EQ(move, copy_move);
+
+    auto moved_move = std::move(copy_move);
+    EXPECT_TRUE(moved_move.is_bivariable_move);
+    EXPECT_EQ(move, moved_move);
+
+    /// Test transition move creation
+    auto transition = move.create_bivariable_transition_move();
+    EXPECT_FALSE(transition.is_bivariable_move);
+    EXPECT_FALSE(transition.is_univariable_move);
+    ASSERT_EQ(2u, transition.general.alterations.size());
+    EXPECT_EQ(&variable_0, transition.general.alterations[0].first);
+    EXPECT_EQ(3, transition.general.alterations[0].second);
+    EXPECT_EQ(&variable_1, transition.general.alterations[1].first);
+    EXPECT_EQ(7, transition.general.alterations[1].second);
 }
 }  // namespace
 /*****************************************************************************/

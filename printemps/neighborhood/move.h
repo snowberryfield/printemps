@@ -47,9 +47,18 @@ struct UnivariableMoveData {
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
+struct BivariableMoveData {
+    Alteration<T_Variable, T_Expression> alterations[2];
+    model_component::Constraint<T_Variable, T_Expression>
+        *associated_constraint_ptr;
+};
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
 struct Move {
     union {
         UnivariableMoveData<T_Variable, T_Expression> univariable;
+        BivariableMoveData<T_Variable, T_Expression>  bivariable;
         GeneralMoveData<T_Variable, T_Expression>     general;
     };
 
@@ -59,9 +68,14 @@ struct Move {
 
     std::uint8_t is_binary_move : 1;
     std::uint8_t is_univariable_move : 1;
+    std::uint8_t is_bivariable_move : 1;
     std::uint8_t is_selection_move : 1;
     std::uint8_t is_special_neighborhood_move : 1;
     std::uint8_t is_available : 1;
+
+    inline bool is_general_move(void) const noexcept {
+        return !this->is_univariable_move && !this->is_bivariable_move;
+    }
 
     /*************************************************************************/
     Move(void) {
@@ -72,6 +86,7 @@ struct Move {
         this->type                         = MoveType::General;
         this->is_binary_move               = false;
         this->is_univariable_move          = true;
+        this->is_bivariable_move           = false;
         this->is_selection_move            = false;
         this->is_special_neighborhood_move = false;
         this->is_available                 = true;
@@ -79,7 +94,7 @@ struct Move {
 
     /*************************************************************************/
     ~Move() {
-        if (!this->is_univariable_move) {
+        if (this->is_general_move()) {
             this->general.~GeneralMoveData();
         }
     }
@@ -91,6 +106,7 @@ struct Move {
           type(a_OTHER.type),
           is_binary_move(a_OTHER.is_binary_move),
           is_univariable_move(a_OTHER.is_univariable_move),
+          is_bivariable_move(a_OTHER.is_bivariable_move),
           is_selection_move(a_OTHER.is_selection_move),
           is_special_neighborhood_move(a_OTHER.is_special_neighborhood_move),
           is_available(a_OTHER.is_available) {
@@ -98,6 +114,10 @@ struct Move {
             std::memset(static_cast<void *>(&this->general), 0,
                         sizeof(GeneralMoveData<T_Variable, T_Expression>));
             this->univariable = a_OTHER.univariable;
+        } else if (this->is_bivariable_move) {
+            std::memset(static_cast<void *>(&this->general), 0,
+                        sizeof(GeneralMoveData<T_Variable, T_Expression>));
+            this->bivariable = a_OTHER.bivariable;
         } else {
             new (&this->general)
                 GeneralMoveData<T_Variable, T_Expression>(a_OTHER.general);
@@ -111,6 +131,7 @@ struct Move {
           type(a_OTHER.type),
           is_binary_move(a_OTHER.is_binary_move),
           is_univariable_move(a_OTHER.is_univariable_move),
+          is_bivariable_move(a_OTHER.is_bivariable_move),
           is_selection_move(a_OTHER.is_selection_move),
           is_special_neighborhood_move(a_OTHER.is_special_neighborhood_move),
           is_available(a_OTHER.is_available) {
@@ -118,6 +139,10 @@ struct Move {
             std::memset(static_cast<void *>(&this->general), 0,
                         sizeof(GeneralMoveData<T_Variable, T_Expression>));
             this->univariable = a_OTHER.univariable;
+        } else if (this->is_bivariable_move) {
+            std::memset(static_cast<void *>(&this->general), 0,
+                        sizeof(GeneralMoveData<T_Variable, T_Expression>));
+            this->bivariable = a_OTHER.bivariable;
         } else {
             new (&this->general) GeneralMoveData<T_Variable, T_Expression>(
                 std::move(a_OTHER.general));
@@ -129,24 +154,35 @@ struct Move {
         if (this == &a_OTHER) {
             return *this;
         }
-        if (this->is_univariable_move && a_OTHER.is_univariable_move) {
-            this->univariable = a_OTHER.univariable;
-        } else if (!this->is_univariable_move && !a_OTHER.is_univariable_move) {
-            this->general = a_OTHER.general;
-        } else if (this->is_univariable_move && !a_OTHER.is_univariable_move) {
-            new (&this->general)
-                GeneralMoveData<T_Variable, T_Expression>(a_OTHER.general);
+        if (this->is_general_move()) {
+            if (a_OTHER.is_general_move()) {
+                this->general = a_OTHER.general;
+            } else {
+                this->general.~GeneralMoveData();
+                std::memset(static_cast<void *>(&this->general), 0,
+                            sizeof(GeneralMoveData<T_Variable, T_Expression>));
+                if (a_OTHER.is_univariable_move) {
+                    this->univariable = a_OTHER.univariable;
+                } else {
+                    this->bivariable = a_OTHER.bivariable;
+                }
+            }
         } else {
-            this->general.~GeneralMoveData();
-            std::memset(static_cast<void *>(&this->general), 0,
-                        sizeof(GeneralMoveData<T_Variable, T_Expression>));
-            this->univariable = a_OTHER.univariable;
+            if (a_OTHER.is_general_move()) {
+                new (&this->general)
+                    GeneralMoveData<T_Variable, T_Expression>(a_OTHER.general);
+            } else if (a_OTHER.is_univariable_move) {
+                this->univariable = a_OTHER.univariable;
+            } else {
+                this->bivariable = a_OTHER.bivariable;
+            }
         }
         this->overlap_rate        = a_OTHER.overlap_rate;
         this->hash                = a_OTHER.hash;
         this->type                = a_OTHER.type;
         this->is_binary_move      = a_OTHER.is_binary_move;
         this->is_univariable_move = a_OTHER.is_univariable_move;
+        this->is_bivariable_move  = a_OTHER.is_bivariable_move;
         this->is_selection_move   = a_OTHER.is_selection_move;
         this->is_special_neighborhood_move =
             a_OTHER.is_special_neighborhood_move;
@@ -159,24 +195,35 @@ struct Move {
         if (this == &a_OTHER) {
             return *this;
         }
-        if (this->is_univariable_move && a_OTHER.is_univariable_move) {
-            this->univariable = a_OTHER.univariable;
-        } else if (!this->is_univariable_move && !a_OTHER.is_univariable_move) {
-            this->general = std::move(a_OTHER.general);
-        } else if (this->is_univariable_move && !a_OTHER.is_univariable_move) {
-            new (&this->general) GeneralMoveData<T_Variable, T_Expression>(
-                std::move(a_OTHER.general));
+        if (this->is_general_move()) {
+            if (a_OTHER.is_general_move()) {
+                this->general = std::move(a_OTHER.general);
+            } else {
+                this->general.~GeneralMoveData();
+                std::memset(static_cast<void *>(&this->general), 0,
+                            sizeof(GeneralMoveData<T_Variable, T_Expression>));
+                if (a_OTHER.is_univariable_move) {
+                    this->univariable = a_OTHER.univariable;
+                } else {
+                    this->bivariable = a_OTHER.bivariable;
+                }
+            }
         } else {
-            this->general.~GeneralMoveData();
-            std::memset(static_cast<void *>(&this->general), 0,
-                        sizeof(GeneralMoveData<T_Variable, T_Expression>));
-            this->univariable = a_OTHER.univariable;
+            if (a_OTHER.is_general_move()) {
+                new (&this->general) GeneralMoveData<T_Variable, T_Expression>(
+                    std::move(a_OTHER.general));
+            } else if (a_OTHER.is_univariable_move) {
+                this->univariable = a_OTHER.univariable;
+            } else {
+                this->bivariable = a_OTHER.bivariable;
+            }
         }
         this->overlap_rate        = a_OTHER.overlap_rate;
         this->hash                = a_OTHER.hash;
         this->type                = a_OTHER.type;
         this->is_binary_move      = a_OTHER.is_binary_move;
         this->is_univariable_move = a_OTHER.is_univariable_move;
+        this->is_bivariable_move  = a_OTHER.is_bivariable_move;
         this->is_selection_move   = a_OTHER.is_selection_move;
         this->is_special_neighborhood_move =
             a_OTHER.is_special_neighborhood_move;
@@ -186,15 +233,19 @@ struct Move {
 
     /*************************************************************************/
     friend void swap(Move &a, Move &b) noexcept {
-        if (a.is_univariable_move && b.is_univariable_move) {
-            std::swap(a.univariable, b.univariable);
-        } else if (!a.is_univariable_move && !b.is_univariable_move) {
-            std::swap(a.general, b.general);
-        } else {
+        if (a.is_general_move() != b.is_general_move() ||
+            a.is_univariable_move != b.is_univariable_move) {
             Move tmp(std::move(a));
             a = std::move(b);
             b = std::move(tmp);
             return;
+        }
+        if (a.is_univariable_move && b.is_univariable_move) {
+            std::swap(a.univariable, b.univariable);
+        } else if (a.is_bivariable_move && b.is_bivariable_move) {
+            std::swap(a.bivariable, b.bivariable);
+        } else {
+            std::swap(a.general, b.general);
         }
         std::swap(a.overlap_rate, b.overlap_rate);
         std::swap(a.hash, b.hash);
@@ -207,6 +258,10 @@ struct Move {
         const auto TEMP_UNIVAR = a.is_univariable_move;
         a.is_univariable_move  = b.is_univariable_move;
         b.is_univariable_move  = TEMP_UNIVAR;
+
+        const auto TEMP_BIVAR = a.is_bivariable_move;
+        a.is_bivariable_move  = b.is_bivariable_move;
+        b.is_bivariable_move  = TEMP_BIVAR;
 
         const auto TEMP_SELECTION = a.is_selection_move;
         a.is_selection_move       = b.is_selection_move;
@@ -223,16 +278,29 @@ struct Move {
 
     /*************************************************************************/
     inline GeneralMoveData<T_Variable, T_Expression> &as_general(void) {
-        if (this->is_univariable_move) {
+        if (!this->is_general_move()) {
             this->is_univariable_move = false;
+            this->is_bivariable_move  = false;
             new (&this->general) GeneralMoveData<T_Variable, T_Expression>();
         }
         return this->general;
     }
 
     /*************************************************************************/
+    inline BivariableMoveData<T_Variable, T_Expression> &as_bivariable(void) {
+        if (this->is_general_move()) {
+            this->general.~GeneralMoveData();
+        }
+        std::memset(static_cast<void *>(&this->general), 0,
+                    sizeof(GeneralMoveData<T_Variable, T_Expression>));
+        this->is_univariable_move = false;
+        this->is_bivariable_move  = true;
+        return this->bivariable;
+    }
+
+    /*************************************************************************/
     inline void initialize(void) {
-        if (!this->is_univariable_move) {
+        if (this->is_general_move()) {
             this->general.~GeneralMoveData();
         }
         this->univariable.variable_ptr     = nullptr;
@@ -242,6 +310,7 @@ struct Move {
         this->type                         = MoveType::General;
         this->is_binary_move               = false;
         this->is_univariable_move          = true;
+        this->is_bivariable_move           = false;
         this->is_selection_move            = false;
         this->is_special_neighborhood_move = false;
         this->is_available                 = true;
@@ -258,6 +327,12 @@ struct Move {
             return this->univariable.variable_ptr != nullptr &&
                    this->univariable.variable_ptr->is_fixed();
         }
+        if (this->is_bivariable_move) {
+            return (this->bivariable.alterations[0].first != nullptr &&
+                    this->bivariable.alterations[0].first->is_fixed()) ||
+                   (this->bivariable.alterations[1].first != nullptr &&
+                    this->bivariable.alterations[1].first->is_fixed());
+        }
         for (const auto &alteration : this->general.alterations) {
             if (alteration.first->is_fixed()) {
                 return true;
@@ -272,6 +347,14 @@ struct Move {
             return this->univariable.variable_ptr != nullptr &&
                    this->univariable.variable_ptr->type() ==
                        model_component::VariableType::Selection;
+        }
+        if (this->is_bivariable_move) {
+            return (this->bivariable.alterations[0].first != nullptr &&
+                    this->bivariable.alterations[0].first->type() ==
+                        model_component::VariableType::Selection) ||
+                   (this->bivariable.alterations[1].first != nullptr &&
+                    this->bivariable.alterations[1].first->type() ==
+                        model_component::VariableType::Selection);
         }
         for (const auto &alteration : this->general.alterations) {
             if (alteration.first->type() ==
@@ -301,6 +384,18 @@ struct Move {
             }
             return false;
         }
+        if (this->is_bivariable_move) {
+            for (const auto &alt : this->bivariable.alterations) {
+                if (alt.first == nullptr) {
+                    continue;
+                }
+                if (alt.second < alt.first->lower_bound() ||
+                    alt.second > alt.first->upper_bound()) {
+                    return true;
+                }
+            }
+            return false;
+        }
         for (const auto &alteration : this->general.alterations) {
             if (alteration.second < alteration.first->lower_bound()) {
                 return true;
@@ -318,6 +413,14 @@ struct Move {
             return this->univariable.variable_ptr != nullptr &&
                    this->univariable.variable_ptr->is_objective_improvable();
         }
+        if (this->is_bivariable_move) {
+            return (this->bivariable.alterations[0].first != nullptr &&
+                    this->bivariable.alterations[0]
+                        .first->is_objective_improvable()) ||
+                   (this->bivariable.alterations[1].first != nullptr &&
+                    this->bivariable.alterations[1]
+                        .first->is_objective_improvable());
+        }
         for (const auto &alteration : this->general.alterations) {
             if (alteration.first->is_objective_improvable()) {
                 return true;
@@ -331,6 +434,14 @@ struct Move {
         if (this->is_univariable_move) {
             return this->univariable.variable_ptr != nullptr &&
                    this->univariable.variable_ptr->is_feasibility_improvable();
+        }
+        if (this->is_bivariable_move) {
+            return (this->bivariable.alterations[0].first != nullptr &&
+                    this->bivariable.alterations[0]
+                        .first->is_feasibility_improvable()) ||
+                   (this->bivariable.alterations[1].first != nullptr &&
+                    this->bivariable.alterations[1]
+                        .first->is_feasibility_improvable());
         }
         for (const auto &alteration : this->general.alterations) {
             if (alteration.first->is_feasibility_improvable()) {
@@ -353,6 +464,17 @@ struct Move {
                 return false;
             }
             return this->univariable.variable_ptr->is_objective_improvable();
+        }
+        if (this->is_bivariable_move) {
+            for (const auto &alt : this->bivariable.alterations) {
+                if (alt.first == nullptr || alt.first->value() == alt.second) {
+                    continue;
+                }
+                if (alt.first->is_objective_improvable()) {
+                    return true;
+                }
+            }
+            return false;
         }
         for (const auto &alteration : this->general.alterations) {
             if (alteration.first->value() == alteration.second) {
@@ -380,6 +502,17 @@ struct Move {
             }
             return this->univariable.variable_ptr->is_feasibility_improvable();
         }
+        if (this->is_bivariable_move) {
+            for (const auto &alt : this->bivariable.alterations) {
+                if (alt.first == nullptr || alt.first->value() == alt.second) {
+                    continue;
+                }
+                if (alt.first->is_feasibility_improvable()) {
+                    return true;
+                }
+            }
+            return false;
+        }
         for (const auto &alteration : this->general.alterations) {
             if (alteration.first->value() == alteration.second) {
                 continue;
@@ -395,6 +528,11 @@ struct Move {
     inline bool has_duplicate_variable(void) const {
         if (this->is_univariable_move) {
             return false;
+        }
+        if (this->is_bivariable_move) {
+            return this->bivariable.alterations[0].first != nullptr &&
+                   this->bivariable.alterations[0].first ==
+                       this->bivariable.alterations[1].first;
         }
         const int ALTERATIONS_SIZE = this->general.alterations.size();
         for (int i = 0; i < ALTERATIONS_SIZE; i++) {
@@ -462,6 +600,17 @@ struct Move {
             this->overlap_rate = 0.0f;
             return;
         }
+        if (this->is_bivariable_move) {
+            if (this->bivariable.alterations[0].first == nullptr ||
+                this->bivariable.alterations[1].first == nullptr) {
+                this->overlap_rate = 0.0f;
+                return;
+            }
+            this->overlap_rate =
+                compute_overlap_rate(this->bivariable.alterations[0].first,
+                                     this->bivariable.alterations[1].first);
+            return;
+        }
         const int ALTERATIONS_SIZE = this->general.alterations.size();
         if (ALTERATIONS_SIZE <= 1) {
             this->overlap_rate = 0.0f;
@@ -519,7 +668,8 @@ struct Move {
     /*************************************************************************/
     inline void setup_hash(void) {
         if (this->is_univariable_move) {
-            if (this->univariable.variable_ptr != nullptr) {
+            if (this->univariable.variable_ptr != nullptr &&
+                this->univariable.variable_ptr->has_global_index()) {
                 const auto KEY = static_cast<std::uint_fast64_t>(
                     this->univariable.variable_ptr->global_index());
                 std::uint_fast64_t hash = KEY * 0x9E3779B97F4A7C15ULL;
@@ -531,11 +681,32 @@ struct Move {
             }
             return;
         }
+        if (this->is_bivariable_move) {
+            std::uint_fast64_t hash = 0;
+            if (this->bivariable.alterations[0].first != nullptr &&
+                this->bivariable.alterations[0].first->has_global_index()) {
+                const auto KEY = static_cast<std::uint_fast64_t>(
+                    this->bivariable.alterations[0].first->global_index());
+                hash ^= (KEY * 0x9E3779B97F4A7C15ULL);
+            }
+            if (this->bivariable.alterations[1].first != nullptr &&
+                this->bivariable.alterations[1].first->has_global_index()) {
+                const auto KEY = static_cast<std::uint_fast64_t>(
+                    this->bivariable.alterations[1].first->global_index());
+                hash ^= (KEY * 0x9E3779B97F4A7C15ULL);
+            }
+            this->hash = static_cast<std::uint16_t>(
+                (hash ^ (hash >> 16) ^ (hash >> 32) ^ (hash >> 48)) & 0xFFFF);
+            return;
+        }
         std::uint_fast64_t hash = 0;
         for (const auto &alteration : this->general.alterations) {
-            const auto KEY = static_cast<std::uint_fast64_t>(
-                alteration.first->global_index());
-            hash ^= (KEY * 0x9E3779B97F4A7C15ULL);
+            if (alteration.first != nullptr &&
+                alteration.first->has_global_index()) {
+                const auto KEY = static_cast<std::uint_fast64_t>(
+                    alteration.first->global_index());
+                hash ^= (KEY * 0x9E3779B97F4A7C15ULL);
+            }
         }
         this->hash = static_cast<std::uint16_t>(
             (hash ^ (hash >> 16) ^ (hash >> 32) ^ (hash >> 48)) & 0xFFFF);
@@ -543,7 +714,7 @@ struct Move {
 
     /*************************************************************************/
     inline void setup_related_constraint_ptrs(void) {
-        if (this->is_univariable_move) {
+        if (!this->is_general_move()) {
             return;
         }
         std::vector<model_component::Constraint<T_Variable, T_Expression> *>
@@ -568,6 +739,17 @@ struct Move {
             }
             return {};
         }
+        if (this->is_bivariable_move) {
+            std::vector<model_component::Variable<T_Variable, T_Expression> *>
+                result;
+            if (this->bivariable.alterations[0].first != nullptr) {
+                result.push_back(this->bivariable.alterations[0].first);
+            }
+            if (this->bivariable.alterations[1].first != nullptr) {
+                result.push_back(this->bivariable.alterations[1].first);
+            }
+            return result;
+        }
         std::vector<model_component::Variable<T_Variable, T_Expression> *>
             result;
         for (const auto &alteration : this->general.alterations) {
@@ -578,7 +760,7 @@ struct Move {
 
     /*************************************************************************/
     void sort_and_unique_related_constraint_ptrs(void) {
-        if (this->is_univariable_move) {
+        if (!this->is_general_move()) {
             return;
         }
         std::stable_sort(this->general.related_constraint_ptrs.begin(),
@@ -618,6 +800,7 @@ struct Move {
         flip_move.type                         = this->type;
         flip_move.is_binary_move               = false;
         flip_move.is_univariable_move          = false;
+        flip_move.is_bivariable_move           = false;
         flip_move.is_selection_move            = false;
         flip_move.is_special_neighborhood_move = false;
         flip_move.is_available                 = true;
@@ -655,6 +838,7 @@ struct Move {
         transition_move.type                         = this->type;
         transition_move.is_binary_move               = false;
         transition_move.is_univariable_move          = false;
+        transition_move.is_bivariable_move           = false;
         transition_move.is_selection_move            = false;
         transition_move.is_special_neighborhood_move = false;
         transition_move.is_available                 = true;
@@ -667,6 +851,72 @@ struct Move {
             variable_ptr, this->univariable.target_value);
         transition_move.general.related_constraint_ptrs =
             variable_ptr->related_constraint_ptrs();
+        return transition_move;
+    }
+
+    /*************************************************************************/
+    /**
+     * Create a concrete transition move from a bivariable move.
+     * Bivariable moves store variable pointers and target values directly
+     * without vector allocations. When adopting a bivariable move, this method
+     * instantiates a general move populated with alterations and merged
+     * related constraints to safely apply the state transition via updater.
+     *
+     * @note This method must ONLY be called on bivariable moves.
+     */
+    inline Move create_bivariable_transition_move(void) const {
+        if (!this->is_bivariable_move) {
+            throw std::logic_error(
+                "create_bivariable_transition_move() can only be called on a "
+                "bivariable move.");
+        }
+
+        Move transition_move;
+        transition_move.type                = this->type;
+        transition_move.is_binary_move      = false;
+        transition_move.is_univariable_move = false;
+        transition_move.is_bivariable_move  = false;
+        transition_move.is_selection_move   = this->is_selection_move;
+        transition_move.is_special_neighborhood_move =
+            this->is_special_neighborhood_move;
+        transition_move.is_available = true;
+        transition_move.hash         = this->hash;
+        transition_move.overlap_rate = this->overlap_rate;
+        transition_move.as_general();
+
+        auto *variable_first_ptr  = this->bivariable.alterations[0].first;
+        auto *variable_second_ptr = this->bivariable.alterations[1].first;
+
+        transition_move.general.alterations.emplace_back(
+            variable_first_ptr, this->bivariable.alterations[0].second);
+        transition_move.general.alterations.emplace_back(
+            variable_second_ptr, this->bivariable.alterations[1].second);
+
+        const auto &first_constraints =
+            variable_first_ptr != nullptr
+                ? variable_first_ptr->related_constraint_ptrs()
+                : std::vector<model_component::Constraint<T_Variable,
+                                                          T_Expression> *>{};
+        const auto &second_constraints =
+            variable_second_ptr != nullptr
+                ? variable_second_ptr->related_constraint_ptrs()
+                : std::vector<model_component::Constraint<T_Variable,
+                                                          T_Expression> *>{};
+
+        transition_move.general.related_constraint_ptrs.clear();
+        transition_move.general.related_constraint_ptrs.reserve(
+            first_constraints.size() + second_constraints.size());
+        std::set_union(
+            first_constraints.begin(), first_constraints.end(),
+            second_constraints.begin(), second_constraints.end(),
+            std::back_inserter(transition_move.general.related_constraint_ptrs),
+            [](const auto *a_FIRST, const auto *a_SECOND) {
+                return a_FIRST->global_index() < a_SECOND->global_index();
+            });
+
+        transition_move.general.associated_constraint_ptr =
+            this->bivariable.associated_constraint_ptr;
+
         return transition_move;
     }
 };
@@ -689,6 +939,12 @@ inline Move<T_Variable, T_Expression> operator+(
                                                          .variable_ptr,
                                                      a_MOVE_FIRST.univariable
                                                          .target_value}}
+        : a_MOVE_FIRST.is_bivariable_move
+            ? std::vector<
+                  Alteration<T_Variable, T_Expression>>{a_MOVE_FIRST.bivariable
+                                                            .alterations[0],
+                                                        a_MOVE_FIRST.bivariable
+                                                            .alterations[1]}
             : a_MOVE_FIRST.general.alterations;
 
     const auto &second_alterations =
@@ -698,6 +954,12 @@ inline Move<T_Variable, T_Expression> operator+(
                                                          .variable_ptr,
                                                      a_MOVE_SECOND.univariable
                                                          .target_value}}
+        : a_MOVE_SECOND.is_bivariable_move
+            ? std::vector<
+                  Alteration<T_Variable, T_Expression>>{a_MOVE_SECOND.bivariable
+                                                            .alterations[0],
+                                                        a_MOVE_SECOND.bivariable
+                                                            .alterations[1]}
             : a_MOVE_SECOND.general.alterations;
 
     result.general.alterations = first_alterations;
@@ -705,14 +967,66 @@ inline Move<T_Variable, T_Expression> operator+(
                                       second_alterations.begin(),
                                       second_alterations.end());
 
+    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+        bivar_first_constraints;
+    if (a_MOVE_FIRST.is_bivariable_move) {
+        auto       *v0 = a_MOVE_FIRST.bivariable.alterations[0].first;
+        auto       *v1 = a_MOVE_FIRST.bivariable.alterations[1].first;
+        const auto &c0 =
+            v0 != nullptr
+                ? v0->related_constraint_ptrs()
+                : std::vector<model_component::Constraint<T_Variable,
+                                                          T_Expression> *>{};
+        const auto &c1 =
+            v1 != nullptr
+                ? v1->related_constraint_ptrs()
+                : std::vector<model_component::Constraint<T_Variable,
+                                                          T_Expression> *>{};
+        bivar_first_constraints.reserve(c0.size() + c1.size());
+        std::set_union(c0.begin(), c0.end(), c1.begin(), c1.end(),
+                       std::back_inserter(bivar_first_constraints),
+                       [](const auto *a_FIRST, const auto *a_SECOND) {
+                           return a_FIRST->global_index() <
+                                  a_SECOND->global_index();
+                       });
+    }
+
+    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+        bivar_second_constraints;
+    if (a_MOVE_SECOND.is_bivariable_move) {
+        auto       *v0 = a_MOVE_SECOND.bivariable.alterations[0].first;
+        auto       *v1 = a_MOVE_SECOND.bivariable.alterations[1].first;
+        const auto &c0 =
+            v0 != nullptr
+                ? v0->related_constraint_ptrs()
+                : std::vector<model_component::Constraint<T_Variable,
+                                                          T_Expression> *>{};
+        const auto &c1 =
+            v1 != nullptr
+                ? v1->related_constraint_ptrs()
+                : std::vector<model_component::Constraint<T_Variable,
+                                                          T_Expression> *>{};
+        bivar_second_constraints.reserve(c0.size() + c1.size());
+        std::set_union(c0.begin(), c0.end(), c1.begin(), c1.end(),
+                       std::back_inserter(bivar_second_constraints),
+                       [](const auto *a_FIRST, const auto *a_SECOND) {
+                           return a_FIRST->global_index() <
+                                  a_SECOND->global_index();
+                       });
+    }
+
     const auto &first_constraints =
         a_MOVE_FIRST.is_univariable_move
             ? a_MOVE_FIRST.univariable.variable_ptr->related_constraint_ptrs()
+        : a_MOVE_FIRST.is_bivariable_move
+            ? bivar_first_constraints
             : a_MOVE_FIRST.general.related_constraint_ptrs;
 
     const auto &second_constraints =
         a_MOVE_SECOND.is_univariable_move
             ? a_MOVE_SECOND.univariable.variable_ptr->related_constraint_ptrs()
+        : a_MOVE_SECOND.is_bivariable_move
+            ? bivar_second_constraints
             : a_MOVE_SECOND.general.related_constraint_ptrs;
 
     result.general.related_constraint_ptrs.clear();
@@ -729,6 +1043,7 @@ inline Move<T_Variable, T_Expression> operator+(
     result.general.associated_constraint_ptr = nullptr;
     result.type                              = MoveType::Chain;
     result.is_univariable_move               = false;
+    result.is_bivariable_move                = false;
     result.is_available                      = false;
     result.is_special_neighborhood_move      = true;
 
@@ -750,13 +1065,18 @@ inline std::optional<Move<T_Variable, T_Expression>> try_create_chain_move(
         if (a_MOVE.is_univariable_move) {
             return a_INDEX == 0 ? a_MOVE.univariable.variable_ptr : nullptr;
         }
+        if (a_MOVE.is_bivariable_move) {
+            return a_INDEX < 2 ? a_MOVE.bivariable.alterations[a_INDEX].first
+                               : nullptr;
+        }
         return a_MOVE.general.alterations[a_INDEX].first;
     };
     auto get_alterations_size =
         [](const Move<T_Variable, T_Expression> &a_MOVE) -> int {
         return a_MOVE.is_univariable_move
                    ? (a_MOVE.univariable.variable_ptr != nullptr ? 1 : 0)
-                   : a_MOVE.general.alterations.size();
+               : a_MOVE.is_bivariable_move ? 2
+                                           : a_MOVE.general.alterations.size();
     };
 
     const int FIRST_ALTERATIONS_SIZE  = get_alterations_size(a_MOVE_FIRST);
@@ -861,6 +1181,33 @@ inline std::optional<Move<T_Variable, T_Expression>> try_create_chain_move(
         }
     }
 
+    if (TOTAL_ALTERATIONS_SIZE == 2) {
+        Move<T_Variable, T_Expression> result;
+        result.as_bivariable();
+        auto get_first_alt = [](const Move<T_Variable, T_Expression> &a_MOVE)
+            -> Alteration<T_Variable, T_Expression> {
+            if (a_MOVE.is_univariable_move) {
+                return {a_MOVE.univariable.variable_ptr,
+                        a_MOVE.univariable.target_value};
+            } else if (a_MOVE.is_bivariable_move) {
+                return a_MOVE.bivariable.alterations[0];
+            } else {
+                return a_MOVE.general.alterations[0];
+            }
+        };
+        result.bivariable.alterations[0] = get_first_alteration(a_MOVE_FIRST);
+        result.bivariable.alterations[1] = get_first_alteration(a_MOVE_SECOND);
+        result.bivariable.associated_constraint_ptr = nullptr;
+        result.type                                 = MoveType::Chain;
+        result.is_univariable_move                  = false;
+        result.is_bivariable_move                   = true;
+        result.is_available                         = false;
+        result.is_special_neighborhood_move         = true;
+        result.overlap_rate                         = overlap_rate;
+        result.setup_hash();
+        return result;
+    }
+
     Move<T_Variable, T_Expression> result;
     result.as_general();
     result.general.alterations.reserve(TOTAL_ALTERATIONS_SIZE);
@@ -868,6 +1215,11 @@ inline std::optional<Move<T_Variable, T_Expression>> try_create_chain_move(
         result.general.alterations.emplace_back(
             a_MOVE_FIRST.univariable.variable_ptr,
             a_MOVE_FIRST.univariable.target_value);
+    } else if (a_MOVE_FIRST.is_bivariable_move) {
+        result.general.alterations.emplace_back(
+            a_MOVE_FIRST.bivariable.alterations[0]);
+        result.general.alterations.emplace_back(
+            a_MOVE_FIRST.bivariable.alterations[1]);
     } else {
         result.general.alterations.insert(
             result.general.alterations.end(),
@@ -879,6 +1231,11 @@ inline std::optional<Move<T_Variable, T_Expression>> try_create_chain_move(
         result.general.alterations.emplace_back(
             a_MOVE_SECOND.univariable.variable_ptr,
             a_MOVE_SECOND.univariable.target_value);
+    } else if (a_MOVE_SECOND.is_bivariable_move) {
+        result.general.alterations.emplace_back(
+            a_MOVE_SECOND.bivariable.alterations[0]);
+        result.general.alterations.emplace_back(
+            a_MOVE_SECOND.bivariable.alterations[1]);
     } else {
         result.general.alterations.insert(
             result.general.alterations.end(),
@@ -886,14 +1243,66 @@ inline std::optional<Move<T_Variable, T_Expression>> try_create_chain_move(
             a_MOVE_SECOND.general.alterations.end());
     }
 
+    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+        bivar_first_constraints;
+    if (a_MOVE_FIRST.is_bivariable_move) {
+        auto       *v0 = a_MOVE_FIRST.bivariable.alterations[0].first;
+        auto       *v1 = a_MOVE_FIRST.bivariable.alterations[1].first;
+        const auto &c0 =
+            v0 != nullptr
+                ? v0->related_constraint_ptrs()
+                : std::vector<model_component::Constraint<T_Variable,
+                                                          T_Expression> *>{};
+        const auto &c1 =
+            v1 != nullptr
+                ? v1->related_constraint_ptrs()
+                : std::vector<model_component::Constraint<T_Variable,
+                                                          T_Expression> *>{};
+        bivar_first_constraints.reserve(c0.size() + c1.size());
+        std::set_union(c0.begin(), c0.end(), c1.begin(), c1.end(),
+                       std::back_inserter(bivar_first_constraints),
+                       [](const auto *a_FIRST, const auto *a_SECOND) {
+                           return a_FIRST->global_index() <
+                                  a_SECOND->global_index();
+                       });
+    }
+
+    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+        bivar_second_constraints;
+    if (a_MOVE_SECOND.is_bivariable_move) {
+        auto       *v0 = a_MOVE_SECOND.bivariable.alterations[0].first;
+        auto       *v1 = a_MOVE_SECOND.bivariable.alterations[1].first;
+        const auto &c0 =
+            v0 != nullptr
+                ? v0->related_constraint_ptrs()
+                : std::vector<model_component::Constraint<T_Variable,
+                                                          T_Expression> *>{};
+        const auto &c1 =
+            v1 != nullptr
+                ? v1->related_constraint_ptrs()
+                : std::vector<model_component::Constraint<T_Variable,
+                                                          T_Expression> *>{};
+        bivar_second_constraints.reserve(c0.size() + c1.size());
+        std::set_union(c0.begin(), c0.end(), c1.begin(), c1.end(),
+                       std::back_inserter(bivar_second_constraints),
+                       [](const auto *a_FIRST, const auto *a_SECOND) {
+                           return a_FIRST->global_index() <
+                                  a_SECOND->global_index();
+                       });
+    }
+
     const auto &first_constraints =
         a_MOVE_FIRST.is_univariable_move
             ? a_MOVE_FIRST.univariable.variable_ptr->related_constraint_ptrs()
+        : a_MOVE_FIRST.is_bivariable_move
+            ? bivar_first_constraints
             : a_MOVE_FIRST.general.related_constraint_ptrs;
 
     const auto &second_constraints =
         a_MOVE_SECOND.is_univariable_move
             ? a_MOVE_SECOND.univariable.variable_ptr->related_constraint_ptrs()
+        : a_MOVE_SECOND.is_bivariable_move
+            ? bivar_second_constraints
             : a_MOVE_SECOND.general.related_constraint_ptrs;
 
     result.general.related_constraint_ptrs.clear();
@@ -910,6 +1319,7 @@ inline std::optional<Move<T_Variable, T_Expression>> try_create_chain_move(
     result.general.associated_constraint_ptr = nullptr;
     result.type                              = MoveType::Chain;
     result.is_univariable_move               = false;
+    result.is_bivariable_move                = false;
     result.is_available                      = false;
     result.is_special_neighborhood_move      = true;
 
@@ -923,7 +1333,8 @@ inline std::optional<Move<T_Variable, T_Expression>> try_create_chain_move(
 template <class T_Variable, class T_Expression>
 inline bool operator==(const Move<T_Variable, T_Expression> &a_MOVE_FIRST,
                        const Move<T_Variable, T_Expression> &a_MOVE_SECOND) {
-    if (a_MOVE_FIRST.is_univariable_move != a_MOVE_SECOND.is_univariable_move) {
+    if (a_MOVE_FIRST.is_univariable_move != a_MOVE_SECOND.is_univariable_move ||
+        a_MOVE_FIRST.is_bivariable_move != a_MOVE_SECOND.is_bivariable_move) {
         return false;
     }
 
@@ -941,6 +1352,13 @@ inline bool operator==(const Move<T_Variable, T_Expression> &a_MOVE_FIRST,
                    a_MOVE_SECOND.univariable.variable_ptr &&
                a_MOVE_FIRST.univariable.target_value ==
                    a_MOVE_SECOND.univariable.target_value;
+    }
+
+    if (a_MOVE_FIRST.is_bivariable_move) {
+        return a_MOVE_FIRST.bivariable.alterations[0] ==
+                   a_MOVE_SECOND.bivariable.alterations[0] &&
+               a_MOVE_FIRST.bivariable.alterations[1] ==
+                   a_MOVE_SECOND.bivariable.alterations[1];
     }
 
     if (a_MOVE_FIRST.general.alterations.size() !=

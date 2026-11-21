@@ -43,28 +43,27 @@ class SoftSelectionMoveGenerator
                 }
 
                 Move<T_Variable, T_Expression> move_first;
-                move_first.as_general();
+                move_first.as_bivariable();
 
-                move_first.general.associated_constraint_ptr = constraint_ptr;
-                move_first.type                = MoveType::SoftSelection;
-                move_first.is_univariable_move = false;
-                move_first.is_selection_move   = false;
+                move_first.type = MoveType::SoftSelection;
+                move_first.bivariable.alterations[0].first  = VARIABLE_PTR;
+                move_first.bivariable.alterations[0].second = 0;
+                move_first.bivariable.alterations[1].first  = KEY_VARIABLE_PTR;
+                move_first.bivariable.alterations[1].second = 0;
+                move_first.bivariable.associated_constraint_ptr =
+                    constraint_ptr;
+                move_first.is_univariable_move          = false;
+                move_first.is_bivariable_move           = true;
+                move_first.is_selection_move            = false;
                 move_first.is_special_neighborhood_move = true;
                 move_first.is_available                 = true;
                 move_first.overlap_rate                 = 0.0;
 
                 Move<T_Variable, T_Expression> move_second = move_first;
 
-                move_first.general.alterations.emplace_back(VARIABLE_PTR, 0);
-                move_first.general.alterations.emplace_back(KEY_VARIABLE_PTR,
-                                                            0);
+                move_second.bivariable.alterations[0].second = 1;
+                move_second.bivariable.alterations[1].second = 1;
 
-                move_second.general.alterations.emplace_back(VARIABLE_PTR, 1);
-                move_second.general.alterations.emplace_back(KEY_VARIABLE_PTR,
-                                                             1);
-
-                move_first.setup_related_constraint_ptrs();
-                move_second.setup_related_constraint_ptrs();
                 moves.push_back(move_first);
                 moves.push_back(move_second);
             }
@@ -79,12 +78,27 @@ class SoftSelectionMoveGenerator
          */
         const std::size_t MAX_MOVES = 100000;
         if (this->m_moves.size() > MAX_MOVES) {
+            auto get_related_size = [](const auto &a_MOVE) -> int {
+                const int SIZE_0 =
+                    a_MOVE.bivariable.alterations[0].first != nullptr
+                        ? a_MOVE.bivariable.alterations[0]
+                              .first->related_constraint_ptrs()
+                              .size()
+                        : 0;
+                const int SIZE_1 =
+                    a_MOVE.bivariable.alterations[1].first != nullptr
+                        ? a_MOVE.bivariable.alterations[1]
+                              .first->related_constraint_ptrs()
+                              .size()
+                        : 0;
+                return SIZE_0 + SIZE_1;
+            };
             std::stable_sort(
                 this->m_moves.begin(), this->m_moves.end(),
-                [](const Move<T_Variable, T_Expression> &a_FIRST,
-                   const Move<T_Variable, T_Expression> &a_SECOND) {
-                    return a_FIRST.general.related_constraint_ptrs.size() <
-                           a_SECOND.general.related_constraint_ptrs.size();
+                [&](const Move<T_Variable, T_Expression> &a_FIRST,
+                    const Move<T_Variable, T_Expression> &a_SECOND) {
+                    return get_related_size(a_FIRST) <
+                           get_related_size(a_SECOND);
                 });
 
             this->m_moves.resize(MAX_MOVES);
@@ -111,13 +125,14 @@ class SoftSelectionMoveGenerator
         if (!a_MOVE.is_available) {
             return false;
         }
-        if (!a_MOVE.general.associated_constraint_ptr->is_feasible()) {
+        if (!a_MOVE.bivariable.associated_constraint_ptr->is_feasible()) {
             return false;
         }
-        for (const auto &alteration : a_MOVE.general.alterations) {
-            if (alteration.first->value() == alteration.second) {
-                return false;
-            }
+        if (a_MOVE.bivariable.alterations[0].first->value() ==
+                a_MOVE.bivariable.alterations[0].second ||
+            a_MOVE.bivariable.alterations[1].first->value() ==
+                a_MOVE.bivariable.alterations[1].second) {
+            return false;
         }
         return true;
     }
@@ -163,8 +178,7 @@ class SoftSelectionMoveGenerator
             a_objective_improvable_variable_ptrs,
             a_feasibility_improvable_variable_ptrs, a_move_ptrs,
             a_IS_GLOBAL_SEARCH,
-            [this]([[maybe_unused]] const int a_MOVE_INDEX,
-                   const auto                &a_MOVE,
+            [this]([[maybe_unused]] const int a_MOVE_INDEX, const auto &a_MOVE,
                    [[maybe_unused]] const auto *a_VARIABLE_PTR) noexcept {
                 return this->is_acceptable(a_MOVE);
             });

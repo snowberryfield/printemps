@@ -40,36 +40,28 @@ TEST_F(TestSoftSelectionMoveGenerator, setup) {
     EXPECT_EQ(20, static_cast<int>(moves.size()));
     EXPECT_EQ(20, static_cast<int>(flags.size()));
 
-    EXPECT_EQ(&c[0], moves[0].general.associated_constraint_ptr);
-    EXPECT_EQ(&c[0], moves[20 - 1].general.associated_constraint_ptr);
+    EXPECT_EQ(&c[0], moves[0].bivariable.associated_constraint_ptr);
+    EXPECT_EQ(&c[0], moves[20 - 1].bivariable.associated_constraint_ptr);
 
     /// (x_0,y) = (0,0) -> (1,1)
     EXPECT_FALSE(moves[0].is_univariable_move);
+    EXPECT_TRUE(moves[0].is_bivariable_move);
     EXPECT_TRUE(moves[0].is_special_neighborhood_move);
     EXPECT_EQ(0, moves[0].overlap_rate);
-    EXPECT_EQ(2, static_cast<int>(moves[0].general.alterations.size()));
-    EXPECT_EQ(&(y[0]), moves[0].general.alterations[1].first);
-    EXPECT_EQ(0, moves[0].general.alterations[0].second);
-    EXPECT_EQ(0, moves[0].general.alterations[1].second);
+    EXPECT_EQ(&(y[0]), moves[0].bivariable.alterations[1].first);
+    EXPECT_EQ(0, moves[0].bivariable.alterations[0].second);
+    EXPECT_EQ(0, moves[0].bivariable.alterations[1].second);
     EXPECT_EQ(neighborhood::MoveType::SoftSelection, moves[0].type);
-    EXPECT_TRUE(std::find(moves[0].general.related_constraint_ptrs.begin(),
-                          moves[0].general.related_constraint_ptrs.end(),
-                          &c[0]) !=
-                moves[0].general.related_constraint_ptrs.end());
 
     /// (x_0,y) = (1,1) -> (0,0)
     EXPECT_FALSE(moves[1].is_univariable_move);
+    EXPECT_TRUE(moves[1].is_bivariable_move);
     EXPECT_TRUE(moves[1].is_special_neighborhood_move);
     EXPECT_EQ(0, moves[1].overlap_rate);
-    EXPECT_EQ(2, static_cast<int>(moves[1].general.alterations.size()));
-    EXPECT_EQ(&(y[0]), moves[1].general.alterations[1].first);
-    EXPECT_EQ(1, moves[1].general.alterations[0].second);
-    EXPECT_EQ(1, moves[1].general.alterations[1].second);
+    EXPECT_EQ(&(y[0]), moves[1].bivariable.alterations[1].first);
+    EXPECT_EQ(1, moves[1].bivariable.alterations[0].second);
+    EXPECT_EQ(1, moves[1].bivariable.alterations[1].second);
     EXPECT_EQ(neighborhood::MoveType::SoftSelection, moves[1].type);
-    EXPECT_TRUE(std::find(moves[1].general.related_constraint_ptrs.begin(),
-                          moves[1].general.related_constraint_ptrs.end(),
-                          &c[0]) !=
-                moves[1].general.related_constraint_ptrs.end());
 }
 
 /*****************************************************************************/
@@ -101,7 +93,7 @@ TEST_F(TestSoftSelectionMoveGenerator, remove_moves_on_fixed_variables) {
     EXPECT_EQ(&c1[0], model.neighborhood()
                           .soft_selection()
                           .moves()[0]
-                          .general.associated_constraint_ptr);
+                          .bivariable.associated_constraint_ptr);
 }
 
 /*****************************************************************************/

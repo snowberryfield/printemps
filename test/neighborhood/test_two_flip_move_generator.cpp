@@ -42,38 +42,38 @@ TEST_F(TestTwoFlipMoveGenerator, setup) {
     EXPECT_EQ(4, static_cast<int>(flags.size()));
 
     EXPECT_TRUE(moves[0].is_special_neighborhood_move);
-    EXPECT_EQ(2, static_cast<int>(moves[0].general.alterations.size()));
-    EXPECT_EQ(&x(0), moves[0].general.alterations[0].first);
-    EXPECT_EQ(1, moves[0].general.alterations[0].second);
-    EXPECT_EQ(&x(1), moves[0].general.alterations[1].first);
-    EXPECT_EQ(0, moves[0].general.alterations[1].second);
+    EXPECT_TRUE(moves[0].is_bivariable_move);
+    EXPECT_EQ(&x(0), moves[0].bivariable.alterations[0].first);
+    EXPECT_EQ(1, moves[0].bivariable.alterations[0].second);
+    EXPECT_EQ(&x(1), moves[0].bivariable.alterations[1].first);
+    EXPECT_EQ(0, moves[0].bivariable.alterations[1].second);
     EXPECT_FALSE(moves[0].is_univariable_move);
     EXPECT_EQ(neighborhood::MoveType::TwoFlip, moves[0].type);
 
     EXPECT_TRUE(moves[1].is_special_neighborhood_move);
-    EXPECT_EQ(2, static_cast<int>(moves[1].general.alterations.size()));
-    EXPECT_EQ(&x(0), moves[1].general.alterations[0].first);
-    EXPECT_EQ(0, moves[1].general.alterations[0].second);
-    EXPECT_EQ(&x(1), moves[1].general.alterations[1].first);
-    EXPECT_EQ(1, moves[1].general.alterations[1].second);
+    EXPECT_TRUE(moves[1].is_bivariable_move);
+    EXPECT_EQ(&x(0), moves[1].bivariable.alterations[0].first);
+    EXPECT_EQ(0, moves[1].bivariable.alterations[0].second);
+    EXPECT_EQ(&x(1), moves[1].bivariable.alterations[1].first);
+    EXPECT_EQ(1, moves[1].bivariable.alterations[1].second);
     EXPECT_FALSE(moves[1].is_univariable_move);
     EXPECT_EQ(neighborhood::MoveType::TwoFlip, moves[1].type);
 
     EXPECT_TRUE(moves[2].is_special_neighborhood_move);
-    EXPECT_EQ(2, static_cast<int>(moves[2].general.alterations.size()));
-    EXPECT_EQ(&x(1), moves[2].general.alterations[0].first);
-    EXPECT_EQ(1, moves[2].general.alterations[0].second);
-    EXPECT_EQ(&x(2), moves[2].general.alterations[1].first);
-    EXPECT_EQ(0, moves[2].general.alterations[1].second);
+    EXPECT_TRUE(moves[2].is_bivariable_move);
+    EXPECT_EQ(&x(1), moves[2].bivariable.alterations[0].first);
+    EXPECT_EQ(1, moves[2].bivariable.alterations[0].second);
+    EXPECT_EQ(&x(2), moves[2].bivariable.alterations[1].first);
+    EXPECT_EQ(0, moves[2].bivariable.alterations[1].second);
     EXPECT_FALSE(moves[2].is_univariable_move);
     EXPECT_EQ(neighborhood::MoveType::TwoFlip, moves[2].type);
 
     EXPECT_TRUE(moves[3].is_special_neighborhood_move);
-    EXPECT_EQ(2, static_cast<int>(moves[3].general.alterations.size()));
-    EXPECT_EQ(&x(1), moves[3].general.alterations[0].first);
-    EXPECT_EQ(0, moves[3].general.alterations[0].second);
-    EXPECT_EQ(&x(2), moves[3].general.alterations[1].first);
-    EXPECT_EQ(1, moves[3].general.alterations[1].second);
+    EXPECT_TRUE(moves[3].is_bivariable_move);
+    EXPECT_EQ(&x(1), moves[3].bivariable.alterations[0].first);
+    EXPECT_EQ(0, moves[3].bivariable.alterations[0].second);
+    EXPECT_EQ(&x(2), moves[3].bivariable.alterations[1].first);
+    EXPECT_EQ(1, moves[3].bivariable.alterations[1].second);
     EXPECT_FALSE(moves[3].is_univariable_move);
     EXPECT_EQ(neighborhood::MoveType::TwoFlip, moves[3].type);
 }
@@ -104,12 +104,12 @@ TEST_F(TestTwoFlipMoveGenerator, remove_moves_on_fixed_variables) {
     EXPECT_EQ(&x(3), model.neighborhood()
                          .two_flip()
                          .moves()[0]
-                         .general.alterations[0]
+                         .bivariable.alterations[0]
                          .first);
     EXPECT_EQ(&x(4), model.neighborhood()
                          .two_flip()
                          .moves()[0]
-                         .general.alterations[1]
+                         .bivariable.alterations[1]
                          .first);
 }
 

@@ -59,6 +59,16 @@ class ChainMoveGenerator
     /*************************************************************************/
     inline static bool is_canonical_two_variable_chain_move(
         const Move<T_Variable, T_Expression> &a_MOVE) noexcept {
+        if (a_MOVE.is_bivariable_move) {
+            return ((a_MOVE.bivariable.alterations[0].second == 1 &&
+                     a_MOVE.bivariable.alterations[1].second == 0) ||
+                    (a_MOVE.bivariable.alterations[0].second == 0 &&
+                     a_MOVE.bivariable.alterations[1].second == 1)) &&
+                   is_indexed_binary_variable(
+                       a_MOVE.bivariable.alterations[0].first) &&
+                   is_indexed_binary_variable(
+                       a_MOVE.bivariable.alterations[1].first);
+        }
         return a_MOVE.general.alterations.size() == 2 &&
                ((a_MOVE.general.alterations[0].second == 1 &&
                  a_MOVE.general.alterations[1].second == 0) ||
@@ -72,6 +82,16 @@ class ChainMoveGenerator
     /*************************************************************************/
     inline static int find_zero_target_alteration_index(
         const Move<T_Variable, T_Expression> &a_MOVE) noexcept {
+        if (a_MOVE.is_bivariable_move) {
+            for (int i = 0; i < 2; i++) {
+                const auto &ALTERATION = a_MOVE.bivariable.alterations[i];
+                if (ALTERATION.second == 0 &&
+                    is_indexed_binary_variable(ALTERATION.first)) {
+                    return i;
+                }
+            }
+            return -1;
+        }
         const int ALTERATIONS_SIZE =
             static_cast<int>(a_MOVE.general.alterations.size());
         if (ALTERATIONS_SIZE < 2) {
@@ -127,13 +147,21 @@ class ChainMoveGenerator
                 return bucket_id;
             };
 
+        auto get_alteration =
+            [](const auto &a_MOVE,
+               int a_INDEX) -> const Alteration<T_Variable, T_Expression> & {
+            return a_MOVE.is_bivariable_move
+                       ? a_MOVE.bivariable.alterations[a_INDEX]
+                       : a_MOVE.general.alterations[a_INDEX];
+        };
+
         for (int i = 0; i < MOVES_SIZE; i++) {
             const auto &MOVE = this->m_moves[i];
             if (is_canonical_two_variable_chain_move(MOVE)) {
                 const int PIVOT_INDEX =
-                    (MOVE.general.alterations[0].second == 0) ? 0 : 1;
+                    (get_alteration(MOVE, 0).second == 0) ? 0 : 1;
                 const int BUCKET_ID = register_pivot_variable(
-                    MOVE.general.alterations[PIVOT_INDEX].first);
+                    get_alteration(MOVE, PIVOT_INDEX).first);
                 m_bucket_offsets[BUCKET_ID]++;
                 number_of_entries++;
                 continue;
@@ -146,7 +174,7 @@ class ChainMoveGenerator
             }
 
             const int BUCKET_ID = register_pivot_variable(
-                MOVE.general.alterations[PIVOT_INDEX].first);
+                get_alteration(MOVE, PIVOT_INDEX).first);
             m_multi_bucket_offsets[BUCKET_ID]++;
             number_of_multi_entries++;
         }
@@ -177,12 +205,12 @@ class ChainMoveGenerator
             const auto &MOVE = this->m_moves[i];
             if (is_canonical_two_variable_chain_move(MOVE)) {
                 const int PIVOT_INDEX =
-                    (MOVE.general.alterations[0].second == 0) ? 0 : 1;
+                    (get_alteration(MOVE, 0).second == 0) ? 0 : 1;
                 const int BUCKET_ID =
-                    m_variable_bucket_ids[MOVE.general.alterations[PIVOT_INDEX]
+                    m_variable_bucket_ids[get_alteration(MOVE, PIVOT_INDEX)
                                               .first->global_index()];
                 m_bucket_entries[m_work_offsets[BUCKET_ID]++] = {
-                    MOVE.general.alterations[1 - PIVOT_INDEX].first, i};
+                    get_alteration(MOVE, 1 - PIVOT_INDEX).first, i};
                 continue;
             }
 
@@ -191,22 +219,22 @@ class ChainMoveGenerator
                 continue;
             }
             const auto *PIVOT_VARIABLE_PTR =
-                MOVE.general.alterations[PIVOT_INDEX].first;
+                get_alteration(MOVE, PIVOT_INDEX).first;
             const int BUCKET_ID =
                 m_variable_bucket_ids[PIVOT_VARIABLE_PTR->global_index()];
 
             int       other_index = (PIVOT_INDEX == 0) ? 1 : 0;
             const int ALTERATIONS_SIZE =
-                static_cast<int>(MOVE.general.alterations.size());
+                MOVE.is_bivariable_move
+                    ? 2
+                    : static_cast<int>(MOVE.general.alterations.size());
             for (int j = 0; j < ALTERATIONS_SIZE; j++) {
-                if (j != PIVOT_INDEX &&
-                    MOVE.general.alterations[j].second == 0) {
+                if (j != PIVOT_INDEX && get_alteration(MOVE, j).second == 0) {
                     other_index = j;
                     break;
                 }
             }
-            const auto &OTHER_ALTERATION =
-                MOVE.general.alterations[other_index];
+            const auto &OTHER_ALTERATION = get_alteration(MOVE, other_index);
             m_multi_bucket_entries[m_work_multi_offsets[BUCKET_ID]++] = {
                 OTHER_ALTERATION.first, i, OTHER_ALTERATION.second};
         }
@@ -256,10 +284,19 @@ class ChainMoveGenerator
                 continue;
             }
             bool is_acceptable = true;
-            for (const auto &alteration : move.general.alterations) {
-                if (alteration.first->value() == alteration.second) {
+            if (move.is_bivariable_move) {
+                if (move.bivariable.alterations[0].first->value() ==
+                        move.bivariable.alterations[0].second ||
+                    move.bivariable.alterations[1].first->value() ==
+                        move.bivariable.alterations[1].second) {
                     is_acceptable = false;
-                    break;
+                }
+            } else {
+                for (const auto &alteration : move.general.alterations) {
+                    if (alteration.first->value() == alteration.second) {
+                        is_acceptable = false;
+                        break;
+                    }
                 }
             }
             if (is_acceptable) {
@@ -300,9 +337,18 @@ class ChainMoveGenerator
                 if (!a_MOVE.is_available) {
                     return false;
                 }
-                for (const auto &alteration : a_MOVE.general.alterations) {
-                    if (alteration.first->value() == alteration.second) {
+                if (a_MOVE.is_bivariable_move) {
+                    if (a_MOVE.bivariable.alterations[0].first->value() ==
+                            a_MOVE.bivariable.alterations[0].second ||
+                        a_MOVE.bivariable.alterations[1].first->value() ==
+                            a_MOVE.bivariable.alterations[1].second) {
                         return false;
+                    }
+                } else {
+                    for (const auto &alteration : a_MOVE.general.alterations) {
+                        if (alteration.first->value() == alteration.second) {
+                            return false;
+                        }
                     }
                 }
                 if (ACCEPT_OBJECTIVE &&
@@ -397,21 +443,34 @@ class ChainMoveGenerator
             if (!move.is_available) {
                 continue;
             }
-            bool is_acceptable = false;
-            for (const auto &alteration : move.general.alterations) {
-                if (alteration.first->value() == alteration.second) {
+            bool is_acceptable = true;
+            if (move.is_bivariable_move) {
+                if (move.bivariable.alterations[0].first->value() ==
+                        move.bivariable.alterations[0].second ||
+                    move.bivariable.alterations[1].first->value() ==
+                        move.bivariable.alterations[1].second) {
                     is_acceptable = false;
-                    break;
+                }
+            } else {
+                for (const auto &alteration : move.general.alterations) {
+                    if (alteration.first->value() == alteration.second) {
+                        is_acceptable = false;
+                        break;
+                    }
                 }
             }
+            if (!is_acceptable) {
+                continue;
+            }
+            bool improvable = false;
             if (ACCEPT_OBJECTIVE && move.has_objective_improvable_variable()) {
-                is_acceptable = true;
+                improvable = true;
             }
             if (ACCEPT_FEASIBILITY &&
                 move.has_feasibility_improvable_variable()) {
-                is_acceptable = true;
+                improvable = true;
             }
-            if (is_acceptable) {
+            if (improvable) {
                 a_move_ptrs->push_back(&move);
             }
         }
@@ -488,9 +547,41 @@ class ChainMoveGenerator
 
     /*************************************************************************/
     inline void sort_moves(void) {
+        auto get_alterations_size = [](const auto &m) -> int {
+            return m.is_bivariable_move
+                       ? 2
+                       : static_cast<int>(m.general.alterations.size());
+        };
+        auto get_alteration =
+            [](const auto &a_MOVE,
+               int a_INDEX) -> const Alteration<T_Variable, T_Expression> & {
+            return a_MOVE.is_bivariable_move
+                       ? a_MOVE.bivariable.alterations[a_INDEX]
+                       : a_MOVE.general.alterations[a_INDEX];
+        };
+        auto get_related_size = [](const auto &a_MOVE) -> int {
+            if (a_MOVE.is_bivariable_move) {
+                const int SIZE_0 =
+                    a_MOVE.bivariable.alterations[0].first != nullptr
+                        ? a_MOVE.bivariable.alterations[0]
+                              .first->related_constraint_ptrs()
+                              .size()
+                        : 0;
+                const int SIZE_1 =
+                    a_MOVE.bivariable.alterations[1].first != nullptr
+                        ? a_MOVE.bivariable.alterations[1]
+                              .first->related_constraint_ptrs()
+                              .size()
+                        : 0;
+                return SIZE_0 + SIZE_1;
+            }
+            return static_cast<int>(
+                a_MOVE.general.related_constraint_ptrs.size());
+        };
+
         std::stable_sort(
             this->m_moves.begin(), this->m_moves.end(),
-            [](const auto &a_LHS, const auto &a_RHS) {
+            [&](const auto &a_LHS, const auto &a_RHS) {
                 /**
                  * Firstly, compare the overlap rates.
                  */
@@ -514,9 +605,10 @@ class ChainMoveGenerator
                 /**
                  * Thirdly, compare the number of alterations.
                  */
+                const int LHS_ALTERATIONS_SIZE = get_alterations_size(a_LHS);
+                const int RHS_ALTERATIONS_SIZE = get_alterations_size(a_RHS);
                 const int ALTERATIONS_SIZE_DIFFERENCE =
-                    a_LHS.general.alterations.size() -
-                    a_RHS.general.alterations.size();
+                    LHS_ALTERATIONS_SIZE - RHS_ALTERATIONS_SIZE;
                 if (ALTERATIONS_SIZE_DIFFERENCE > 0) {
                     return true;
                 } else if (ALTERATIONS_SIZE_DIFFERENCE < 0) {
@@ -527,8 +619,7 @@ class ChainMoveGenerator
                  * Fourthly, compare the number of related constraints.
                  */
                 const int RELATED_CONSTRAINTS_SIZE_DIFFERENCE =
-                    a_LHS.general.related_constraint_ptrs.size() -
-                    a_RHS.general.related_constraint_ptrs.size();
+                    get_related_size(a_LHS) - get_related_size(a_RHS);
 
                 if (RELATED_CONSTRAINTS_SIZE_DIFFERENCE > 0) {
                     return true;
@@ -539,16 +630,17 @@ class ChainMoveGenerator
                 /**
                  * Fifthly, compare the global indices of variables.
                  */
-                const int ALTERATIONS_SIZE = a_LHS.general.alterations.size();
-
+                const int ALTERATIONS_SIZE = LHS_ALTERATIONS_SIZE;
                 for (int i = 0; i < ALTERATIONS_SIZE; i++) {
-                    const int LHS_INDEX =
-                        a_LHS.general.alterations[i].first->has_global_index()
-                            ? a_LHS.general.alterations[i].first->global_index()
-                            : 0;
+                    const auto &LHS_ALTERATION = get_alteration(a_LHS, i);
+                    const auto &RHS_ALTERATION = get_alteration(a_RHS, i);
+                    const int   LHS_INDEX =
+                        LHS_ALTERATION.first->has_global_index()
+                              ? LHS_ALTERATION.first->global_index()
+                              : 0;
                     const int RHS_INDEX =
-                        a_RHS.general.alterations[i].first->has_global_index()
-                            ? a_RHS.general.alterations[i].first->global_index()
+                        RHS_ALTERATION.first->has_global_index()
+                            ? RHS_ALTERATION.first->global_index()
                             : 0;
                     if (LHS_INDEX > RHS_INDEX) {
                         return true;
@@ -560,15 +652,15 @@ class ChainMoveGenerator
                 /**
                  * Finally, compare the values of variables.
                  */
-
                 for (int i = 0; i < ALTERATIONS_SIZE; i++) {
-                    int value_difference  //
-                        = a_LHS.general.alterations[i].second -
-                          a_RHS.general.alterations[i].second;
+                    const auto &LHS_ALTERATION = get_alteration(a_LHS, i);
+                    const auto &RHS_ALTERATION = get_alteration(a_RHS, i);
+                    const int   VALUE_DIFFERENCE =
+                        LHS_ALTERATION.second - RHS_ALTERATION.second;
 
-                    if (value_difference > 0) {
+                    if (VALUE_DIFFERENCE > 0) {
                         return true;
-                    } else if (value_difference < 0) {
+                    } else if (VALUE_DIFFERENCE < 0) {
                         return false;
                     }
                 }

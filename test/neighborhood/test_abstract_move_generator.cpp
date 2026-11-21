@@ -269,7 +269,7 @@ TEST_F(TestNeighborhood, remove_moves_on_fixed_variables) {
     EXPECT_EQ(&c1[0], model.neighborhood()
                           .precedence()
                           .moves()[0]
-                          .general.associated_constraint_ptr);
+                          .bivariable.associated_constraint_ptr);
 }
 
 /*****************************************************************************/

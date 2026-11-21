@@ -140,7 +140,7 @@ class Expression {
         m_negative_coefficient_mutable_variable_ptrs =
             a_EXPRESSION.m_negative_coefficient_mutable_variable_ptrs;
         m_fixed_sensitivities = a_EXPRESSION.m_fixed_sensitivities;
-        m_hash = a_EXPRESSION.m_hash;
+        m_hash                = a_EXPRESSION.m_hash;
 
         /// Preserves the target Expression's metadata (e.g. in ExpressionProxy)
         return *this;
@@ -163,19 +163,16 @@ class Expression {
         m_sensitivities  = std::move(a_expression.m_sensitivities);
         m_mutable_variable_sensitivities =
             std::move(a_expression.m_mutable_variable_sensitivities);
-        m_positive_coefficient_mutable_variable_sensitivities =
-            std::move(a_expression
-                          .m_positive_coefficient_mutable_variable_sensitivities);
-        m_negative_coefficient_mutable_variable_sensitivities =
-            std::move(a_expression
-                          .m_negative_coefficient_mutable_variable_sensitivities);
-        m_positive_coefficient_mutable_variable_ptrs =
-            std::move(a_expression.m_positive_coefficient_mutable_variable_ptrs);
-        m_negative_coefficient_mutable_variable_ptrs =
-            std::move(a_expression.m_negative_coefficient_mutable_variable_ptrs);
-        m_fixed_sensitivities =
-            std::move(a_expression.m_fixed_sensitivities);
-        m_hash = a_expression.m_hash;
+        m_positive_coefficient_mutable_variable_sensitivities = std::move(
+            a_expression.m_positive_coefficient_mutable_variable_sensitivities);
+        m_negative_coefficient_mutable_variable_sensitivities = std::move(
+            a_expression.m_negative_coefficient_mutable_variable_sensitivities);
+        m_positive_coefficient_mutable_variable_ptrs = std::move(
+            a_expression.m_positive_coefficient_mutable_variable_ptrs);
+        m_negative_coefficient_mutable_variable_ptrs = std::move(
+            a_expression.m_negative_coefficient_mutable_variable_ptrs);
+        m_fixed_sensitivities = std::move(a_expression.m_fixed_sensitivities);
+        m_hash                = a_expression.m_hash;
 
         if (!m_extension && a_expression.m_extension) {
             m_extension = std::move(a_expression.m_extension);
@@ -405,7 +402,8 @@ class Expression {
             if (var_ptr == nullptr) {
                 return new_value;
             }
-            const auto DIFF = a_MOVE.univariable.target_value - var_ptr->value();
+            const auto DIFF =
+                a_MOVE.univariable.target_value - var_ptr->value();
             if (m_fixed_sensitivities.bucket_size() > 1) {
                 new_value += m_fixed_sensitivities.at(var_ptr) * DIFF;
             } else {
@@ -417,19 +415,36 @@ class Expression {
             return new_value;
         }
 
+        if (a_MOVE.is_bivariable_move) {
+            for (const auto &alteration : a_MOVE.bivariable.alterations) {
+                auto *variable_ptr = alteration.first;
+                if (variable_ptr == nullptr) {
+                    continue;
+                }
+                const auto DIFF = alteration.second - variable_ptr->value();
+                if (m_fixed_sensitivities.bucket_size() > 1) {
+                    new_value += m_fixed_sensitivities.at(variable_ptr) * DIFF;
+                } else {
+                    const auto IT = m_sensitivities.find(variable_ptr);
+                    if (IT != m_sensitivities.end()) {
+                        new_value += IT->second * DIFF;
+                    }
+                }
+            }
+            return new_value;
+        }
+
         if (m_fixed_sensitivities.bucket_size() > 1) {
             for (const auto &alteration : a_MOVE.general.alterations) {
-                new_value +=
-                    m_fixed_sensitivities.at(alteration.first) *
-                    (alteration.second - alteration.first->value());
+                new_value += m_fixed_sensitivities.at(alteration.first) *
+                             (alteration.second - alteration.first->value());
             }
         } else {
             for (const auto &alteration : a_MOVE.general.alterations) {
                 const auto IT = m_sensitivities.find(alteration.first);
                 if (IT != m_sensitivities.end()) {
-                    new_value +=
-                        IT->second *
-                        (alteration.second - alteration.first->value());
+                    new_value += IT->second * (alteration.second -
+                                               alteration.first->value());
                 }
             }
         }

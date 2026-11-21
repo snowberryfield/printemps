@@ -35,22 +35,21 @@ struct GlobalAugmentedObjectiveReduction {
 };
 
 #ifdef _OPENMP
-#pragma omp declare reduction(                                \
-    min_total_score : TotalScoreReduction : omp_out =         \
-        (omp_in.score < omp_out.score ||                      \
-         (omp_in.score == omp_out.score &&                    \
-          omp_in.index < omp_out.index))                      \
-            ? omp_in                                          \
-            : omp_out)                                        \
+#pragma omp declare reduction(min_total_score:TotalScoreReduction : omp_out = \
+                                  (omp_in.score < omp_out.score ||            \
+                                       (omp_in.score == omp_out.score &&      \
+                                            omp_in.index < omp_out.index))    \
+                                          ? omp_in                            \
+                                          : omp_out)                          \
     initializer(omp_priv = TotalScoreReduction())
 
-#pragma omp declare reduction(                                           \
-    min_global_objective : GlobalAugmentedObjectiveReduction : omp_out = \
-        (omp_in.objective < omp_out.objective ||                         \
-         (omp_in.objective == omp_out.objective &&                       \
-          omp_in.index < omp_out.index))                                 \
-            ? omp_in                                                     \
-            : omp_out)                                                   \
+#pragma omp declare reduction(                                             \
+        min_global_objective:GlobalAugmentedObjectiveReduction : omp_out = \
+            (omp_in.objective < omp_out.objective ||                       \
+                 (omp_in.objective == omp_out.objective &&                 \
+                      omp_in.index < omp_out.index))                       \
+                    ? omp_in                                               \
+                    : omp_out)                                             \
     initializer(omp_priv = GlobalAugmentedObjectiveReduction())
 #endif
 
@@ -260,8 +259,8 @@ class TabuSearchCore {
         TabuSearchCoreMoveEvaluator<T_Variable, T_Expression> move_evaluator(
             m_model_ptr, &(m_global_state_ptr->memory), m_option);
 
-        for (int i = 0;
-             i < m_option.tabu_search.number_of_initial_modification; i++) {
+        for (int i = 0; i < m_option.tabu_search.number_of_initial_modification;
+             i++) {
             m_model_ptr->neighborhood().update_moves(
                 true,  //
                 true,  //
@@ -327,12 +326,15 @@ class TabuSearchCore {
             neighborhood::Move<T_Variable, T_Expression> transition_move;
             auto* move_to_apply = selected_move_ptr;
             if (selected_move_ptr->is_binary_move) {
-                transition_move =
-                    selected_move_ptr->create_binary_flip_move();
-                move_to_apply = &transition_move;
+                transition_move = selected_move_ptr->create_binary_flip_move();
+                move_to_apply   = &transition_move;
             } else if (selected_move_ptr->is_univariable_move) {
                 transition_move =
                     selected_move_ptr->create_integer_transition_move();
+                move_to_apply = &transition_move;
+            } else if (selected_move_ptr->is_bivariable_move) {
+                transition_move =
+                    selected_move_ptr->create_bivariable_transition_move();
                 move_to_apply = &transition_move;
             }
 
@@ -348,8 +350,7 @@ class TabuSearchCore {
                 move_to_apply,            //
                 false,                    //
                 SELECTED_SOLUTION_SCORE,  //
-                SELECTED_SOLUTION_SCORE.is_feasible ? 1 : 0,
-                1,
+                SELECTED_SOLUTION_SCORE.is_feasible ? 1 : 0, 1,
                 (SELECTED_SOLUTION_SCORE.is_objective_improvable ||
                  SELECTED_SOLUTION_SCORE.is_feasibility_improvable)
                     ? 1
@@ -467,7 +468,7 @@ class TabuSearchCore {
             }
         }
 
-        const double START_TIME      = a_time_keeper_ptr->clock();
+        const double START_TIME       = a_time_keeper_ptr->clock();
         const bool   is_global_search = (STATE.iteration == 0);
         m_model_ptr->neighborhood().update_moves(
             accept_all,                                                //
@@ -517,30 +518,30 @@ class TabuSearchCore {
         GlobalAugmentedObjectiveReduction best_global;
 
 #ifdef _OPENMP
-#pragma omp parallel for if (                                                \
-        m_option.parallel.is_enabled_move_evaluation_parallelization &&      \
-        a_NUMBER_OF_MOVES >=                                                 \
-            TabuSearchCoreConstant::                                         \
-                MOVE_EVALUATION_PARALLELIZATION_THRESHOLD)                   \
-    schedule(static)                                                         \
-    num_threads(m_option.parallel.number_of_threads_move_evaluation)         \
-    reduction(+ : number_of_feasible_neighborhoods,                          \
-                  number_of_permissible_neighborhoods,                       \
-                  number_of_improvable_neighborhoods)                        \
-    reduction(min_total_score : best_total)                                  \
+#pragma omp                                                                 \
+    parallel for if (m_option.parallel                                      \
+                         .is_enabled_move_evaluation_parallelization &&     \
+                         a_NUMBER_OF_MOVES >= TabuSearchCoreConstant::      \
+                                 MOVE_EVALUATION_PARALLELIZATION_THRESHOLD) \
+    schedule(static)                                                        \
+    num_threads(m_option.parallel.number_of_threads_move_evaluation)        \
+    reduction(+ : number_of_feasible_neighborhoods,                         \
+                  number_of_permissible_neighborhoods,                      \
+                  number_of_improvable_neighborhoods)                       \
+    reduction(min_total_score : best_total)                                 \
     reduction(min_global_objective : best_global)
 #endif
         for (int i = 0; i < a_NUMBER_OF_MOVES; i++) {
-            const auto *move_ptr = a_TRIAL_MOVE_PTRS[i];
+            const auto*               move_ptr = a_TRIAL_MOVE_PTRS[i];
             solution::EvaluationScore EVALUATION_SCORE;
             TabuSearchCoreMoveScore   MOVE_SCORE;
 
             if (move_ptr->is_binary_move) {
-                EVALUATION_SCORE =
-                    EVALUATOR.template evaluate_binary<true, T_AllCoefficientsOne,
-                                                       solution::EvaluationScore>(
-                        *move_ptr, a_CURRENT_SOLUTION_SCORE);
-                MOVE_SCORE = move_evaluator.evaluate_binary(*move_ptr, a_DURATION);
+                EVALUATION_SCORE = EVALUATOR.template evaluate_binary<
+                    true, T_AllCoefficientsOne, solution::EvaluationScore>(
+                    *move_ptr, a_CURRENT_SOLUTION_SCORE);
+                MOVE_SCORE =
+                    move_evaluator.evaluate_binary(*move_ptr, a_DURATION);
             } else {
                 EVALUATION_SCORE =
                     EVALUATOR.template evaluate<true, T_AllCoefficientsOne,
@@ -644,11 +645,28 @@ class TabuSearchCore {
     inline void update_chain_moves(void) {
         const auto& STATE = m_state_manager.state();
 
+        auto get_first_alteration = [](const auto& a_MOVE)
+            -> std::pair<
+                const model_component::Variable<T_Variable, T_Expression>*,
+                T_Variable> {
+            if (a_MOVE.is_univariable_move) {
+                return {a_MOVE.univariable.variable_ptr,
+                        a_MOVE.univariable.target_value};
+            } else if (a_MOVE.is_bivariable_move) {
+                return {a_MOVE.bivariable.alterations[0].first,
+                        a_MOVE.bivariable.alterations[0].second};
+            } else if (!a_MOVE.general.alterations.empty()) {
+                return {a_MOVE.general.alterations.front().first,
+                        a_MOVE.general.alterations.front().second};
+            }
+            return {nullptr, 0};
+        };
+
         const bool IS_BINARY_PAIR =
             (STATE.previous_move.type == neighborhood::MoveType::Binary &&
              STATE.current_move.type == neighborhood::MoveType::Binary &&
-             STATE.previous_move.general.alterations.front().second !=
-                 STATE.current_move.general.alterations.front().second);
+             get_first_alteration(STATE.previous_move).second !=
+                 get_first_alteration(STATE.current_move).second);
 
         const bool IS_CHAIN_PAIR =
             (STATE.previous_move.type == neighborhood::MoveType::Chain &&
@@ -662,12 +680,17 @@ class TabuSearchCore {
             return;
         }
 
+        const auto PREV_FIRST = get_first_alteration(STATE.previous_move);
+        const auto CURR_FIRST = get_first_alteration(STATE.current_move);
+        if (PREV_FIRST.first == nullptr || CURR_FIRST.first == nullptr) {
+            return;
+        }
+
         const auto THRESHOLD = static_cast<float>(
             m_option.neighborhood.chain_move_overlap_rate_threshold);
 
         const bool FIRST_IS_PREVIOUS =
-            STATE.previous_move.general.alterations.front().first->global_index() <
-            STATE.current_move.general.alterations.front().first->global_index();
+            PREV_FIRST.first->global_index() < CURR_FIRST.first->global_index();
 
         const auto& FIRST_MOVE =
             FIRST_IS_PREVIOUS ? STATE.previous_move : STATE.current_move;
@@ -677,9 +700,17 @@ class TabuSearchCore {
         if (auto chain_move = neighborhood::try_create_chain_move(
                 FIRST_MOVE, SECOND_MOVE, THRESHOLD)) {
             auto back_chain_move = *chain_move;
-            for (auto&& alteration : back_chain_move.general.alterations) {
-                alteration.second = 1 - alteration.second;
+            if (back_chain_move.is_bivariable_move) {
+                back_chain_move.bivariable.alterations[0].second =
+                    1 - back_chain_move.bivariable.alterations[0].second;
+                back_chain_move.bivariable.alterations[1].second =
+                    1 - back_chain_move.bivariable.alterations[1].second;
+            } else {
+                for (auto&& alteration : back_chain_move.general.alterations) {
+                    alteration.second = 1 - alteration.second;
+                }
             }
+            back_chain_move.setup_hash();
             m_model_ptr->neighborhood().chain().register_move(
                 std::move(*chain_move));
             m_model_ptr->neighborhood().chain().register_move(
@@ -891,8 +922,8 @@ class TabuSearchCore {
 
     /*************************************************************************/
     TabuSearchCore(
-        model::Model<T_Variable, T_Expression>* a_model_ptr,
-        GlobalState<T_Variable, T_Expression>*  a_global_state_ptr,
+        model::Model<T_Variable, T_Expression>*     a_model_ptr,
+        GlobalState<T_Variable, T_Expression>*      a_global_state_ptr,
         const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT) {
         this->initialize();
         m_model_ptr        = a_model_ptr;
@@ -933,10 +964,9 @@ class TabuSearchCore {
     }
 
     /*************************************************************************/
-    inline void reset(
-        const solution::SparseSolution<T_Variable, T_Expression>&
-                              a_INITIAL_SOLUTION,
-        const option::Option& a_OPTION) {
+    inline void reset(const solution::SparseSolution<T_Variable, T_Expression>&
+                                            a_INITIAL_SOLUTION,
+                      const option::Option& a_OPTION) {
         m_initial_solution = a_INITIAL_SOLUTION;
         m_option           = a_OPTION;
 
@@ -1160,10 +1190,13 @@ class TabuSearchCore {
                     }
 
                     /**
-                     * Create transition move if the selected move is a binary move or an integer move
-                     * (ensures immutability of binary moves in the pool and general representation for updater).
+                     * Create transition move if the selected move is a binary
+                     * move or an integer move (ensures immutability of binary
+                     * moves in the pool and general representation for
+                     * updater).
                      */
-                    neighborhood::Move<T_Variable, T_Expression> transition_move;
+                    neighborhood::Move<T_Variable, T_Expression>
+                          transition_move;
                     auto* move_to_apply = selected_move_ptr;
                     if (selected_move_ptr->is_binary_move) {
                         transition_move =
@@ -1172,6 +1205,11 @@ class TabuSearchCore {
                     } else if (selected_move_ptr->is_univariable_move) {
                         transition_move =
                             selected_move_ptr->create_integer_transition_move();
+                        move_to_apply = &transition_move;
+                    } else if (selected_move_ptr->is_bivariable_move) {
+                        transition_move =
+                            selected_move_ptr
+                                ->create_bivariable_transition_move();
                         move_to_apply = &transition_move;
                     }
 

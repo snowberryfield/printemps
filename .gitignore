@@ -18,6 +18,7 @@
 
 obsolete/
 bench_compare/
+benchmark*/
 
 result.json
 miplib/

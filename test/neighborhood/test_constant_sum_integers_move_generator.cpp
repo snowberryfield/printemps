@@ -42,34 +42,26 @@ TEST_F(TestConstantSumIntegersMoveGenerator, setup) {
     EXPECT_EQ(2, static_cast<int>(moves.size()));
     EXPECT_EQ(2, static_cast<int>(flags.size()));
 
-    EXPECT_EQ(&c[0], moves[0].general.associated_constraint_ptr);
-    EXPECT_EQ(&c[0], moves[1].general.associated_constraint_ptr);
+    EXPECT_EQ(&c[0], moves[0].bivariable.associated_constraint_ptr);
+    EXPECT_EQ(&c[0], moves[1].bivariable.associated_constraint_ptr);
 
     /// (x0,x1) = (1,4)
     EXPECT_FALSE(moves[0].is_univariable_move);
+    EXPECT_TRUE(moves[0].is_bivariable_move);
     EXPECT_TRUE(moves[0].is_special_neighborhood_move);
     EXPECT_EQ(0, moves[0].overlap_rate);
-    EXPECT_EQ(2, static_cast<int>(moves[0].general.alterations.size()));
-    EXPECT_EQ(1, moves[0].general.alterations[0].second);
-    EXPECT_EQ(4, moves[0].general.alterations[1].second);
+    EXPECT_EQ(1, moves[0].bivariable.alterations[0].second);
+    EXPECT_EQ(4, moves[0].bivariable.alterations[1].second);
     EXPECT_EQ(neighborhood::MoveType::ConstantSumIntegers, moves[0].type);
-    EXPECT_TRUE(std::find(moves[0].general.related_constraint_ptrs.begin(),
-                          moves[0].general.related_constraint_ptrs.end(),
-                          &c[0]) !=
-                moves[0].general.related_constraint_ptrs.end());
 
     /// (x0,x1) = (-1,6)
     EXPECT_FALSE(moves[1].is_univariable_move);
+    EXPECT_TRUE(moves[1].is_bivariable_move);
     EXPECT_TRUE(moves[1].is_special_neighborhood_move);
     EXPECT_EQ(0, moves[1].overlap_rate);
-    EXPECT_EQ(2, static_cast<int>(moves[0].general.alterations.size()));
-    EXPECT_EQ(-1, moves[1].general.alterations[0].second);
-    EXPECT_EQ(6, moves[1].general.alterations[1].second);
+    EXPECT_EQ(-1, moves[1].bivariable.alterations[0].second);
+    EXPECT_EQ(6, moves[1].bivariable.alterations[1].second);
     EXPECT_EQ(neighborhood::MoveType::ConstantSumIntegers, moves[1].type);
-    EXPECT_TRUE(std::find(moves[1].general.related_constraint_ptrs.begin(),
-                          moves[1].general.related_constraint_ptrs.end(),
-                          &c[0]) !=
-                moves[1].general.related_constraint_ptrs.end());
 }
 
 /*****************************************************************************/
@@ -103,7 +95,7 @@ TEST_F(TestConstantSumIntegersMoveGenerator, remove_moves_on_fixed_variables) {
     EXPECT_EQ(&c1[0], model.neighborhood()
                           .constant_sum_integers()
                           .moves()[0]
-                          .general.associated_constraint_ptr);
+                          .bivariable.associated_constraint_ptr);
 }
 
 /*****************************************************************************/
@@ -136,10 +128,10 @@ TEST_F(TestConstantSumIntegersMoveGenerator, sparse_update) {
         &model.objective_improvable_variable_ptrs(), nullptr, &move_ptrs);
 
     EXPECT_EQ(2, static_cast<int>(move_ptrs.size()));
-    EXPECT_EQ(2, move_ptrs[0]->general.alterations[0].second);
-    EXPECT_EQ(3, move_ptrs[0]->general.alterations[1].second);
-    EXPECT_EQ(0, move_ptrs[1]->general.alterations[0].second);
-    EXPECT_EQ(5, move_ptrs[1]->general.alterations[1].second);
+    EXPECT_EQ(2, move_ptrs[0]->bivariable.alterations[0].second);
+    EXPECT_EQ(3, move_ptrs[0]->bivariable.alterations[1].second);
+    EXPECT_EQ(0, move_ptrs[1]->bivariable.alterations[0].second);
+    EXPECT_EQ(5, move_ptrs[1]->bivariable.alterations[1].second);
 }
 }  // namespace
 /*****************************************************************************/
