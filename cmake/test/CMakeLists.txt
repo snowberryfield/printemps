@@ -15,6 +15,18 @@ endif()
 include(${TOP_DIR}/cmake/common.cmake)
 
 # ------------------------------------------------------------------------------
+# Override optimization level to -O1 for test targets to reduce compilation time
+# ------------------------------------------------------------------------------
+if(MSVC)
+    string(REGEX REPLACE "/O[0-9fasts]+" "" COMMON_COMPILE_OPTIONS "${COMMON_COMPILE_OPTIONS}")
+    list(APPEND COMMON_COMPILE_OPTIONS /O1)
+else()
+    list(FILTER COMMON_COMPILE_OPTIONS EXCLUDE REGEX "^-O[0-9fasts]+")
+    list(APPEND COMMON_COMPILE_OPTIONS -O1)
+    string(REGEX REPLACE "-O[0-9fasts]+" "-O1" CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE}")
+endif()
+
+# ------------------------------------------------------------------------------
 # Enable CTest for running tests
 # ------------------------------------------------------------------------------
 enable_testing()
@@ -51,10 +63,16 @@ file(COPY ${TOP_DIR}/test/dat DESTINATION ${CMAKE_BINARY_DIR})
 # ------------------------------------------------------------------------------
 # Automatically detect test groups and create targets
 # ------------------------------------------------------------------------------
+set(TEST_GROUPS "" CACHE STRING "Semicolon-separated list of test groups to include (empty for all)")
+
 file(GLOB TEST_GROUP_DIRS RELATIVE ${TOP_DIR}/test ${TOP_DIR}/test/*)
 
 foreach(group ${TEST_GROUP_DIRS})
     if(NOT IS_DIRECTORY ${TOP_DIR}/test/${group})
+        continue()
+    endif()
+
+    if(TEST_GROUPS AND NOT group IN_LIST TEST_GROUPS)
         continue()
     endif()
 

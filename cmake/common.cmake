@@ -6,6 +6,16 @@ cmake_minimum_required(VERSION 3.15)
 project(printemps LANGUAGES C CXX)
 
 # ##############################################################################
+# Compiler launcher (ccache)
+# ##############################################################################
+find_program(CCACHE_PROGRAM ccache)
+if(CCACHE_PROGRAM)
+    message(STATUS "ccache found: ${CCACHE_PROGRAM}")
+    set(CMAKE_C_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
+    set(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
+endif()
+
+# ##############################################################################
 # C++ language standard
 # ##############################################################################
 set(CMAKE_CXX_STANDARD 17)
