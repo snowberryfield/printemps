@@ -219,11 +219,9 @@ class LocalSearchCore {
 
         const bool is_global_search = (STATE.iteration == 0);
         m_model_ptr->neighborhood().update_moves(
-            accept_all,                                                //
-            accept_objective_improvable,                               //
-            accept_feasibility_improvable,                             //
-            m_option.parallel.is_enabled_move_update_parallelization,  //
-            m_option.parallel.number_of_threads_move_update,           //
+            accept_all,                     //
+            accept_objective_improvable,    //
+            accept_feasibility_improvable,  //
             is_global_search);
 
         m_state_manager.set_number_of_moves(

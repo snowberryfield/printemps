@@ -112,19 +112,11 @@ TEST_F(TestOption, setup) {
         /// parallel
         EXPECT_EQ(  //
             false,  //
-            option.parallel.is_enabled_move_update_parallelization);
-
-        EXPECT_EQ(  //
-            false,  //
             option.parallel.is_enabled_move_evaluation_parallelization);
 
         EXPECT_EQ(  //
             false,  //
             option.parallel.is_enabled_cdcl_parallelization);
-
-        EXPECT_EQ(  //
-            2,      //
-            option.parallel.number_of_threads_move_update);
 
         EXPECT_EQ(  //
             2,      //
@@ -818,19 +810,11 @@ TEST_F(TestOption, to_json) {
 
     EXPECT_EQ(  //
         false,  //
-        to_bool(parallel.at("is_enabled_move_update_parallelization")));
-
-    EXPECT_EQ(  //
-        false,  //
         to_bool(parallel.at("is_enabled_move_evaluation_parallelization")));
 
     EXPECT_EQ(  //
         false,  //
         to_bool(parallel.at("is_enabled_cdcl_parallelization")));
-
-    EXPECT_EQ(  //
-        2,      //
-        to_int(parallel.at("number_of_threads_move_update")));
 
     EXPECT_EQ(  //
         2,      //

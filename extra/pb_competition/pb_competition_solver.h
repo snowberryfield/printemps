@@ -53,9 +53,6 @@ class PBCompetitionSolver {
         std::cout << "c iteration_max: " << m_option.general.iteration_max
                   << std::endl;
         std::cout << "c time_max: " << m_option.general.time_max << std::endl;
-        std::cout << "c number_of_threads(move update): "
-                  << m_option.parallel.number_of_threads_move_update
-                  << std::endl;
         std::cout << "c number_of_threads(move evaluation): "
                   << m_option.parallel.number_of_threads_move_evaluation
                   << std::endl;
@@ -197,8 +194,6 @@ class PBCompetitionSolver {
         }
         if (m_argparser.is_specified_number_of_threads) {
             m_option.parallel.number_of_threads_move_evaluation =
-                m_argparser.number_of_threads;
-            m_option.parallel.number_of_threads_move_update =
                 m_argparser.number_of_threads;
 #ifdef _OPENMP
             omp_set_num_threads(m_argparser.number_of_threads);

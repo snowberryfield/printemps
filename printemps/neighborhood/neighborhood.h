@@ -251,9 +251,7 @@ class Neighborhood {
     inline void update_moves(const bool a_ACCEPT_ALL,                     //
                              const bool a_ACCEPT_OBJECTIVE_IMPROVABLE,    //
                              const bool a_ACCEPT_FEASIBILITY_IMPROVABLE,  //
-                             [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,
-                             [[maybe_unused]] const int  a_NUMBER_OF_THREADS,
-                             const bool                  a_IS_GLOBAL_SEARCH = false) {
+                             const bool a_IS_GLOBAL_SEARCH = false) {
         m_move_ptrs.clear();
         int number_of_updated_moves = 0;
 

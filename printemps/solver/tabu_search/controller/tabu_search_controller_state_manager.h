@@ -102,8 +102,6 @@ class TabuSearchControllerStateManager {
         }
 
 #ifdef _OPENMP
-        m_state.max_number_of_threads_move_update =
-            m_option.parallel.number_of_threads_move_update;
         m_state.max_number_of_threads_move_evaluation =
             m_option.parallel.number_of_threads_move_evaluation;
 #pragma omp parallel
@@ -111,13 +109,6 @@ class TabuSearchControllerStateManager {
 #pragma omp single
             {
                 const int MAX_THREADS = omp_get_max_threads();
-                if (m_state.max_number_of_threads_move_update <= 0) {
-                    m_state.max_number_of_threads_move_update = MAX_THREADS;
-                } else {
-                    m_state.max_number_of_threads_move_update = std::min(
-                        m_state.max_number_of_threads_move_update, MAX_THREADS);
-                }
-
                 if (m_state.max_number_of_threads_move_evaluation <= 0) {
                     m_state.max_number_of_threads_move_evaluation = MAX_THREADS;
                 } else {
@@ -128,60 +119,31 @@ class TabuSearchControllerStateManager {
             }
         }
 
-        if (m_option.parallel.is_enabled_move_update_parallelization &&
-            m_option.parallel.is_enabled_move_evaluation_parallelization &&
+        if (m_option.parallel.is_enabled_move_evaluation_parallelization &&
             m_option.parallel.is_enabled_thread_count_optimization) {
-            std::vector<std::pair<int, int>> thread_patterns;
+            std::vector<int> thread_patterns;
 
-            int number_of_threads_move_update     = 1;
             int number_of_threads_move_evaluation = 1;
-
-            while (number_of_threads_move_update <
-                   m_state.max_number_of_threads_move_update) {
-                number_of_threads_move_evaluation = 1;
-                while (number_of_threads_move_evaluation <
-                       m_state.max_number_of_threads_move_evaluation) {
-                    thread_patterns.push_back(
-                        std::make_pair(number_of_threads_move_update,
-                                       number_of_threads_move_evaluation));
-                    number_of_threads_move_evaluation <<= 1;
-                }
-                thread_patterns.push_back(std::make_pair(
-                    number_of_threads_move_update,
-                    m_state.max_number_of_threads_move_evaluation));
-                number_of_threads_move_update <<= 1;
+            while (number_of_threads_move_evaluation <
+                   m_state.max_number_of_threads_move_evaluation) {
+                thread_patterns.push_back(number_of_threads_move_evaluation);
+                number_of_threads_move_evaluation <<= 1;
             }
             thread_patterns.push_back(
-                std::make_pair(m_state.max_number_of_threads_move_update,
-                               m_state.max_number_of_threads_move_evaluation));
+                m_state.max_number_of_threads_move_evaluation);
 
-            std::vector<utility::ucb1::Action<std::pair<int, int>>> actions;
-
-            const int THREAD_PATTERNS_SIZE = thread_patterns.size();
-            for (int i = 0; i < THREAD_PATTERNS_SIZE; i++) {
-                if (thread_patterns[i].first == thread_patterns[i].second ||
-                    thread_patterns[i].first == 1) {
-                    actions.push_back(thread_patterns[i]);
-                }
+            std::vector<utility::ucb1::Action<int>> actions;
+            for (const auto threads : thread_patterns) {
+                actions.push_back(threads);
             }
             m_state.thread_count_optimizer.setup(
                 actions,
                 m_option.parallel.thread_count_optimization_decay_factor);
 
-            m_state.number_of_threads_move_update =
-                m_state.thread_count_optimizer.best_action().body.first;
-
             m_state.number_of_threads_move_evaluation =
-                m_state.thread_count_optimizer.best_action().body.second;
+                m_state.thread_count_optimizer.best_action().body;
 
         } else {
-            if (m_option.parallel.is_enabled_move_update_parallelization) {
-                m_state.number_of_threads_move_update =
-                    m_state.max_number_of_threads_move_update;
-            } else {
-                m_state.number_of_threads_move_update = 1;
-            }
-
             if (m_option.parallel.is_enabled_move_evaluation_parallelization) {
                 m_state.number_of_threads_move_evaluation =
                     m_state.max_number_of_threads_move_evaluation;
@@ -190,11 +152,8 @@ class TabuSearchControllerStateManager {
             }
         }
 #else
-        m_state.number_of_threads_move_update     = 1;
         m_state.number_of_threads_move_evaluation = 1;
 #endif
-        m_state.is_enabled_move_update_parallelization =
-            m_state.number_of_threads_move_update > 1;
 
         m_state.is_enabled_move_evaluation_parallelization =
             m_state.number_of_threads_move_evaluation > 1;
@@ -203,11 +162,6 @@ class TabuSearchControllerStateManager {
     /*************************************************************************/
     inline option::Option create_option() const {
         option::Option option = m_option;
-
-        option.parallel.is_enabled_move_update_parallelization =
-            m_state.is_enabled_move_update_parallelization;
-        option.parallel.number_of_threads_move_update =
-            m_state.number_of_threads_move_update;
 
         option.parallel.is_enabled_move_evaluation_parallelization =
             m_state.is_enabled_move_evaluation_parallelization;
@@ -1453,8 +1407,7 @@ class TabuSearchControllerStateManager {
     inline void update_thread_count_optimizers(void) {
         const auto& TABU_SEARCH_RESULT = m_state.tabu_search_result;
 
-        if (m_option.parallel.is_enabled_move_update_parallelization &&
-            m_option.parallel.is_enabled_move_evaluation_parallelization &&
+        if (m_option.parallel.is_enabled_move_evaluation_parallelization &&
             m_option.parallel.is_enabled_thread_count_optimization) {
             const double SCORE =
                 TABU_SEARCH_RESULT.number_of_evaluated_moves /
@@ -1468,13 +1421,6 @@ class TabuSearchControllerStateManager {
 
     /*************************************************************************/
     inline void update_parallelization(void) {
-        m_state.total_number_of_threads_move_update +=
-            m_state.number_of_threads_move_update;
-
-        m_state.averaged_number_of_threads_move_update =
-            m_state.total_number_of_threads_move_update /
-            static_cast<double>(m_state.iteration + 1);
-
         m_state.total_number_of_threads_move_evaluation +=
             m_state.number_of_threads_move_evaluation;
 
@@ -1483,22 +1429,13 @@ class TabuSearchControllerStateManager {
             static_cast<double>(m_state.iteration + 1);
 
 #ifdef _OPENMP
-        if (m_option.parallel.is_enabled_move_update_parallelization &&
-            m_option.parallel.is_enabled_move_evaluation_parallelization &&
+        if (m_option.parallel.is_enabled_move_evaluation_parallelization &&
             m_option.parallel.is_enabled_thread_count_optimization) {
             auto& best_action = m_state.thread_count_optimizer.best_action();
 
-            m_state.number_of_threads_move_update     = best_action.body.first;
-            m_state.number_of_threads_move_evaluation = best_action.body.second;
+            m_state.number_of_threads_move_evaluation = best_action.body;
 
         } else {
-            if (m_option.parallel.is_enabled_move_update_parallelization) {
-                m_state.number_of_threads_move_update =
-                    m_state.max_number_of_threads_move_update;
-            } else {
-                m_state.number_of_threads_move_update = 1;
-            }
-
             if (m_option.parallel.is_enabled_move_evaluation_parallelization) {
                 m_state.number_of_threads_move_evaluation =
                     m_state.max_number_of_threads_move_evaluation;
@@ -1507,12 +1444,8 @@ class TabuSearchControllerStateManager {
             }
         }
 #else
-        m_state.number_of_threads_move_update     = 1;
         m_state.number_of_threads_move_evaluation = 1;
 #endif
-
-        m_state.is_enabled_move_update_parallelization =
-            m_state.number_of_threads_move_update > 1;
 
         m_state.is_enabled_move_evaluation_parallelization =
             m_state.number_of_threads_move_evaluation > 1;

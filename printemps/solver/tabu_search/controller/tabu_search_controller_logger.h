@@ -98,8 +98,6 @@ class TabuSearchControllerLogger {
             << "is_enabled_forcibly_initial_modification "    //
             << "number_of_initial_modification "              //
             << "initial_tabu_tenure "                         //
-            << "number_of_threads_move_update; "              //
-            << "averaged_number_of_threads_move_update; "     //
             << "number_of_threads_move_evaluation "           //
             << "averaged_number_of_threads_move_evaluation "  //
             << '\n';                                          //
@@ -163,8 +161,6 @@ class TabuSearchControllerLogger {
             << s.is_enabled_forcibly_initial_modification << " "  //
             << s.number_of_initial_modification << " "            //
             << s.initial_tabu_tenure << " "                       //
-            << s.number_of_threads_move_update << " "             //
-            << s.averaged_number_of_threads_move_update << " "    //
             << s.number_of_threads_move_evaluation << " "         //
             << s.averaged_number_of_threads_move_evaluation       //
             << '\n';

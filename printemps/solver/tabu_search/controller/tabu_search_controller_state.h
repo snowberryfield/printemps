@@ -84,16 +84,12 @@ struct TabuSearchControllerState {
     option::improvability_screening_mode::ImprovabilityScreeningMode
         improvability_screening_mode;
 
-    bool is_enabled_move_update_parallelization;
     bool is_enabled_move_evaluation_parallelization;
 
-    int number_of_threads_move_update;
     int number_of_threads_move_evaluation;
 
-    long total_number_of_threads_move_update;
     long total_number_of_threads_move_evaluation;
 
-    double averaged_number_of_threads_move_update;
     double averaged_number_of_threads_move_evaluation;
 
     utility::Range<double> local_penalty_coefficient_range;
@@ -101,9 +97,8 @@ struct TabuSearchControllerState {
     /**
      * Learner
      */
-    utility::ucb1::Learner<std::pair<int, int>> thread_count_optimizer;
-    int max_number_of_threads_move_update;
-    int max_number_of_threads_move_evaluation;
+    utility::ucb1::Learner<int> thread_count_optimizer;
+    int                         max_number_of_threads_move_evaluation;
 
     /*************************************************************************/
     TabuSearchControllerState(void) {
@@ -181,22 +176,17 @@ struct TabuSearchControllerState {
         this->improvability_screening_mode =
             option::improvability_screening_mode::Off;
 
-        this->is_enabled_move_update_parallelization     = false;
         this->is_enabled_move_evaluation_parallelization = false;
 
-        this->number_of_threads_move_update     = 1;
         this->number_of_threads_move_evaluation = 1;
 
-        this->total_number_of_threads_move_update     = 0;
         this->total_number_of_threads_move_evaluation = 0;
 
-        this->averaged_number_of_threads_move_update     = 0.0;
         this->averaged_number_of_threads_move_evaluation = 0.0;
 
         this->local_penalty_coefficient_range.initialize();
         this->thread_count_optimizer.initialize();
 
-        this->max_number_of_threads_move_update     = 1;
         this->max_number_of_threads_move_evaluation = 1;
     }
 };

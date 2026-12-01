@@ -719,18 +719,12 @@ PYBIND11_MODULE(_printemps, m) {
         .def_readwrite("tabu_mode", &pp::option::TabuSearchOption::tabu_mode);
 
     py::class_<pp::option::ParallelOption>(m, "ParallelOption")
-        .def_readwrite(
-            "is_enabled_move_update_parallelization",
-            &pp::option::ParallelOption::is_enabled_move_update_parallelization)
         .def_readwrite("is_enabled_move_evaluation_parallelization",
                        &pp::option::ParallelOption::
                            is_enabled_move_evaluation_parallelization)
         .def_readwrite(
             "is_enabled_cdcl_parallelization",
             &pp::option::ParallelOption::is_enabled_cdcl_parallelization)
-        .def_readwrite(
-            "number_of_threads_move_update",
-            &pp::option::ParallelOption::number_of_threads_move_update)
         .def_readwrite(
             "number_of_threads_move_evaluation",
             &pp::option::ParallelOption::number_of_threads_move_evaluation)

@@ -160,8 +160,6 @@ class Standalone {
         if (m_argparser.is_specified_number_of_threads) {
             m_option.parallel.number_of_threads_move_evaluation =
                 m_argparser.number_of_threads;
-            m_option.parallel.number_of_threads_move_update =
-                m_argparser.number_of_threads;
             m_option.parallel.number_of_threads_cdcl =
                 m_argparser.number_of_threads;
             m_option.parallel.number_of_threads_preprocess =

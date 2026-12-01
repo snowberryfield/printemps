@@ -9,12 +9,10 @@
 namespace printemps::option {
 /*****************************************************************************/
 struct ParallelOption {
-    bool is_enabled_move_update_parallelization;
     bool is_enabled_move_evaluation_parallelization;
     bool is_enabled_cdcl_parallelization;
     bool is_enabled_preprocess_parallelization;
 
-    int number_of_threads_move_update;
     int number_of_threads_move_evaluation;
     int number_of_threads_cdcl;
     int number_of_threads_preprocess;
@@ -22,8 +20,6 @@ struct ParallelOption {
     bool   is_enabled_thread_count_optimization;
     double thread_count_optimization_decay_factor;
 
-    static constexpr bool  //
-        DEFAULT_IS_ENABLED_MOVE_UPDATE_PARALLELIZATION = true;
     static constexpr bool  //
         DEFAULT_IS_ENABLED_MOVE_EVALUATION_PARALLELIZATION = true;
     static constexpr bool  //
@@ -33,8 +29,6 @@ struct ParallelOption {
 
     static constexpr int                                 //
         DEFAULT_NUMBER_OF_THREADS_MOVE_EVALUATION = -1;  // Adjust to max
-    static constexpr int                                 //
-        DEFAULT_NUMBER_OF_THREADS_MOVE_UPDATE = -1;      // Adjust to max
     static constexpr int                                 //
         DEFAULT_NUMBER_OF_THREADS_CDCL = 4;         // Max 4, clipped to max
     static constexpr int                            //
@@ -57,9 +51,6 @@ struct ParallelOption {
 
     /*************************************************************************/
     void initialize(void) {
-        this->is_enabled_move_update_parallelization  //
-            = DEFAULT_IS_ENABLED_MOVE_UPDATE_PARALLELIZATION;
-
         this->is_enabled_move_evaluation_parallelization  //
             = DEFAULT_IS_ENABLED_MOVE_EVALUATION_PARALLELIZATION;
 
@@ -68,9 +59,6 @@ struct ParallelOption {
 
         this->is_enabled_preprocess_parallelization  //
             = DEFAULT_IS_ENABLED_PREPROCESS_PARALLELIZATION;
-
-        this->number_of_threads_move_update  //
-            = DEFAULT_NUMBER_OF_THREADS_MOVE_UPDATE;
 
         this->number_of_threads_move_evaluation  //
             = DEFAULT_NUMBER_OF_THREADS_MOVE_EVALUATION;
@@ -90,11 +78,6 @@ struct ParallelOption {
 
     /*************************************************************************/
     void print(void) const {
-        utility::print(                                                //
-            " -- parallel.is_enabled_move_update_parallelization: " +  //
-            utility::to_true_or_false(                                 //
-                this->is_enabled_move_update_parallelization));
-
         utility::print(                                                    //
             " -- parallel.is_enabled_move_evaluation_parallelization: " +  //
             utility::to_true_or_false(                                     //
@@ -109,11 +92,6 @@ struct ParallelOption {
             " -- parallel.is_enabled_preprocess_parallelization: " +  //
             utility::to_true_or_false(                                //
                 this->is_enabled_preprocess_parallelization));
-
-        utility::print(                                       //
-            " -- parallel.number_of_threads_move_update: " +  //
-            utility::to_string(                               //
-                this->number_of_threads_move_update, "%d"));
 
         utility::print(                                           //
             " -- parallel.number_of_threads_move_evaluation: " +  //
@@ -146,11 +124,6 @@ struct ParallelOption {
     inline void setup(const utility::json::JsonObject &a_OBJECT) {
         this->initialize();
 
-        read_json(                                          //
-            &this->is_enabled_move_update_parallelization,  //
-            "is_enabled_move_update_parallelization",       //
-            a_OBJECT);
-
         read_json(                                              //
             &this->is_enabled_move_evaluation_parallelization,  //
             "is_enabled_move_evaluation_parallelization",       //
@@ -164,11 +137,6 @@ struct ParallelOption {
         read_json(                                         //
             &this->is_enabled_preprocess_parallelization,  //
             "is_enabled_preprocess_parallelization",       //
-            a_OBJECT);
-
-        read_json(                                 //
-            &this->number_of_threads_move_update,  //
-            "number_of_threads_move_update",       //
             a_OBJECT);
 
         read_json(                                     //
@@ -200,10 +168,6 @@ struct ParallelOption {
     /**************************************************************************/
     inline utility::json::JsonObject to_json(void) const {
         utility::json::JsonObject object;
-        object.emplace_back(                           //
-            "is_enabled_move_update_parallelization",  //
-            this->is_enabled_move_update_parallelization);
-
         object.emplace_back(                               //
             "is_enabled_move_evaluation_parallelization",  //
             this->is_enabled_move_evaluation_parallelization);
@@ -215,10 +179,6 @@ struct ParallelOption {
         object.emplace_back(                          //
             "is_enabled_preprocess_parallelization",  //
             this->is_enabled_preprocess_parallelization);
-
-        object.emplace_back(                  //
-            "number_of_threads_move_update",  //
-            this->number_of_threads_move_update);
 
         object.emplace_back(                      //
             "number_of_threads_move_evaluation",  //

@@ -86,7 +86,6 @@ class MaxSATEvaluationSolver {
          */
         m_option.output.verbose = option::verbose::Off;
         m_option.parallel.number_of_threads_move_evaluation = 1;
-        m_option.parallel.number_of_threads_move_update     = 1;
 #ifdef _OPENMP
         omp_set_num_threads(1);
 #endif

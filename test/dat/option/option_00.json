@@ -24,10 +24,8 @@
         "is_enabled_shrink_penalty_coefficient": false
     },
     "parallel": {
-        "is_enabled_move_update_parallelization": false,
         "is_enabled_move_evaluation_parallelization": false,
         "is_enabled_cdcl_parallelization": false,
-        "number_of_threads_move_update": 2,
         "number_of_threads_move_evaluation": 2,
         "number_of_threads_cdcl": 2,
         "is_enabled_thread_count_optimization": false,

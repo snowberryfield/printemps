@@ -234,8 +234,6 @@ class TabuSearchController
              */
 #ifdef _OPENMP
             if (this->m_option.parallel
-                    .is_enabled_move_update_parallelization &&
-                this->m_option.parallel
                     .is_enabled_move_evaluation_parallelization &&
                 this->m_option.parallel.is_enabled_thread_count_optimization) {
                 utility::print_dot_line(a_IS_ENABLED_PRINT);
@@ -471,18 +469,18 @@ class TabuSearchController
         const auto& CONTROLLER = STATE.thread_count_optimizer;
 
         utility::print_message(  //
-            "The state of the thread count optimization (U: Update moves, E: "
-            "Evaluate moves, '*': Selected pattern for the next loop):",
+            "The state of the thread count optimization ('*': Selected thread "
+            "count for the next loop):",
             a_IS_ENABLED_PRINT);
 
         for (const auto& action : CONTROLLER.actions()) {
             char flag =
                 CONTROLLER.best_action().body == action.body ? '*' : ' ';
             utility::print_info(
-                utility::to_string(flag, " -- %c(U,E)=") +
-                    utility::to_string(action.body.first, "(%03d,") +
-                    utility::to_string(action.body.second, "%03d), ") +
-                    "Mean/Conf.: " + utility::to_string(action.mean, "%.1e/") +
+                utility::to_string(flag, " -- %cThreads") +
+                    utility::to_string(action.body, "%3d, ") +
+                    "Mean / Conf.: " +
+                    utility::to_string(action.mean, "%.1e / ") +
                     utility::to_string(action.confidence, "%.1e, ") +
                     utility::to_string(action.number_of_samples, "N: %d") +
                     utility::to_string(
@@ -492,11 +490,6 @@ class TabuSearchController
                         "(%.3f)"),
                 a_IS_ENABLED_PRINT);
         }
-        utility::print_info(  //
-            " -- Averaged number of threads for move update: " +
-                utility::to_string(  //
-                    STATE.averaged_number_of_threads_move_update, "%.3e"),
-            a_IS_ENABLED_PRINT);
         utility::print_info(  //
             " -- Averaged number of threads for move evaluation: " +
                 utility::to_string(

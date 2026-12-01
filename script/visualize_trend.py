@@ -526,13 +526,14 @@ def create_parallelization_control_chart(trend_data: pd.DataFrame) -> bokeh.plot
         height=300,
     )
 
-    fig.line(
-        x=trend_data["#iteration"],
-        y=trend_data["averaged_number_of_threads_move_update;"],
-        legend_label="Neighborhood Update",
-        width=3,
-        color=colors[0],
-    )
+    if "averaged_number_of_threads_move_update;" in trend_data:
+        fig.line(
+            x=trend_data["#iteration"],
+            y=trend_data["averaged_number_of_threads_move_update;"],
+            legend_label="Neighborhood Update",
+            width=3,
+            color=colors[0],
+        )
 
     fig.line(
         x=trend_data["#iteration"],

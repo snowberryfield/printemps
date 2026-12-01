@@ -264,9 +264,7 @@ class TabuSearchCore {
             m_model_ptr->neighborhood().update_moves(
                 true,  //
                 true,  //
-                true,  //
-                m_option.parallel.is_enabled_move_update_parallelization,
-                m_option.parallel.number_of_threads_move_update);
+                true);
 
             auto& trial_move_ptrs = m_model_ptr->neighborhood().move_ptrs();
 
@@ -369,11 +367,9 @@ class TabuSearchCore {
             option::improvability_screening_mode::Off) {
             const double START_TIME = a_time_keeper_ptr->clock();
             m_model_ptr->neighborhood().update_moves(
-                accept_all,                     //
-                accept_objective_improvable,    //
-                accept_feasibility_improvable,  //
-                m_option.parallel.is_enabled_move_update_parallelization,
-                m_option.parallel.number_of_threads_move_update);
+                accept_all,                   //
+                accept_objective_improvable,  //
+                accept_feasibility_improvable);
             const double END_TIME = a_time_keeper_ptr->clock();
 
             m_state_manager.update_move_update_statistics(
@@ -471,11 +467,9 @@ class TabuSearchCore {
         const double START_TIME       = a_time_keeper_ptr->clock();
         const bool   is_global_search = (STATE.iteration == 0);
         m_model_ptr->neighborhood().update_moves(
-            accept_all,                                                //
-            accept_objective_improvable,                               //
-            accept_feasibility_improvable,                             //
-            m_option.parallel.is_enabled_move_update_parallelization,  //
-            m_option.parallel.number_of_threads_move_update,           //
+            accept_all,                     //
+            accept_objective_improvable,    //
+            accept_feasibility_improvable,  //
             is_global_search);
         const double END_TIME = a_time_keeper_ptr->clock();
 

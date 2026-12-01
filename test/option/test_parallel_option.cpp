@@ -23,10 +23,6 @@ class TestParallelOption : public ::testing::Test {
 TEST_F(TestParallelOption, initialize) {
     using namespace printemps::option;
     ParallelOption option;
-    EXPECT_EQ(                                                           //
-        ParallelOption::DEFAULT_IS_ENABLED_MOVE_UPDATE_PARALLELIZATION,  //
-        option.is_enabled_move_update_parallelization);
-
     EXPECT_EQ(                                                               //
         ParallelOption::DEFAULT_IS_ENABLED_MOVE_EVALUATION_PARALLELIZATION,  //
         option.is_enabled_move_evaluation_parallelization);
@@ -34,10 +30,6 @@ TEST_F(TestParallelOption, initialize) {
     EXPECT_EQ(                                                    //
         ParallelOption::DEFAULT_IS_ENABLED_CDCL_PARALLELIZATION,  //
         option.is_enabled_cdcl_parallelization);
-
-    EXPECT_EQ(                                                  //
-        ParallelOption::DEFAULT_NUMBER_OF_THREADS_MOVE_UPDATE,  //
-        option.number_of_threads_move_update);
 
     EXPECT_EQ(                                                      //
         ParallelOption::DEFAULT_NUMBER_OF_THREADS_MOVE_EVALUATION,  //

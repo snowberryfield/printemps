@@ -46,7 +46,6 @@ struct Status {
     double averaged_inner_iteration_speed;
     double averaged_move_evaluation_speed;
 
-    double averaged_number_of_threads_move_update;
     double averaged_number_of_threads_move_evaluation;
 
     std::unordered_map<std::string, multi_array::ValueProxy<double>>
@@ -92,7 +91,6 @@ struct Status {
 
         this->averaged_inner_iteration_speed             = 0.0;
         this->averaged_move_evaluation_speed             = 0.0;
-        this->averaged_number_of_threads_move_update     = 0.0;
         this->averaged_number_of_threads_move_evaluation = 0.0;
 
         this->penalty_coefficients.clear();
@@ -160,8 +158,6 @@ struct Status {
             TABU_SEARCH_RESULT.state.averaged_inner_iteration_speed;
         this->averaged_move_evaluation_speed =
             TABU_SEARCH_RESULT.state.averaged_move_evaluation_speed;
-        this->averaged_number_of_threads_move_update =
-            TABU_SEARCH_RESULT.state.averaged_number_of_threads_move_update;
         this->averaged_number_of_threads_move_evaluation =
             TABU_SEARCH_RESULT.state.averaged_number_of_threads_move_evaluation;
 
@@ -254,10 +250,6 @@ struct Status {
         a_object->emplace_back(                //
             "averaged_move_evaluation_speed",  //
             this->averaged_move_evaluation_speed);
-
-        a_object->emplace_back(                        //
-            "averaged_number_of_threads_move_update",  //
-            this->averaged_number_of_threads_move_update);
 
         a_object->emplace_back(                            //
             "averaged_number_of_threads_move_evaluation",  //

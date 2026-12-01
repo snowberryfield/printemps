@@ -297,15 +297,15 @@ TEST_F(TestNeighborhood, update_moves) {
     model.updater().update_variable_objective_improvabilities();
 
     // 1. Accept all mode
-    model.neighborhood().update_moves(true, false, false, false, 1);
+    model.neighborhood().update_moves(true, false, false);
     EXPECT_EQ(4, static_cast<int>(model.neighborhood().move_ptrs().size()));
 
     // 2. Accept only objective improvable variables (x(0) and x(1))
-    model.neighborhood().update_moves(false, true, false, false, 1);
+    model.neighborhood().update_moves(false, true, false);
     EXPECT_EQ(2, static_cast<int>(model.neighborhood().move_ptrs().size()));
 
     // 3. Global search
-    model.neighborhood().update_moves(false, true, false, false, 1, true);
+    model.neighborhood().update_moves(false, true, false, true);
     EXPECT_GE(static_cast<int>(model.neighborhood().move_ptrs().size()), 2);
 }
 }  // namespace
