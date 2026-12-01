@@ -9,34 +9,10 @@
 #include <cstdint>
 #include <vector>
 
+#include "evaluation_score.h"
+#include "evaluation_score_diff.h"
+
 namespace printemps::solution {
-/*****************************************************************************/
-constexpr std::uint8_t EVALUATION_FLAG_FEASIBLE               = 1u << 0;
-constexpr std::uint8_t EVALUATION_FLAG_OBJECTIVE_IMPROVABLE   = 1u << 1;
-constexpr std::uint8_t EVALUATION_FLAG_FEASIBILITY_IMPROVABLE = 1u << 2;
-constexpr std::uint8_t EVALUATION_FLAG_IMPROVABLE =
-    EVALUATION_FLAG_OBJECTIVE_IMPROVABLE |
-    EVALUATION_FLAG_FEASIBILITY_IMPROVABLE;
-
-struct EvaluationScore {
-    double       local_augmented_objective  = 0.0;
-    double       global_augmented_objective = 0.0;
-    std::uint8_t flags                      = 0;
-
-    inline bool is_feasible(void) const noexcept {
-        return (flags & EVALUATION_FLAG_FEASIBLE) != 0;
-    }
-    inline bool is_objective_improvable(void) const noexcept {
-        return (flags & EVALUATION_FLAG_OBJECTIVE_IMPROVABLE) != 0;
-    }
-    inline bool is_feasibility_improvable(void) const noexcept {
-        return (flags & EVALUATION_FLAG_FEASIBILITY_IMPROVABLE) != 0;
-    }
-    inline bool is_improvable(void) const noexcept {
-        return (flags & EVALUATION_FLAG_IMPROVABLE) != 0;
-    }
-};
-
 /*****************************************************************************/
 struct SolutionScore {
     double objective             = 0.0;

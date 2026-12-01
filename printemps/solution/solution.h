@@ -21,6 +21,8 @@ class StateExporter;
 #include "sparse_solution.h"
 #include "dense_solution.h"
 #include "named_solution.h"
+#include "evaluation_score.h"
+#include "evaluation_score_diff.h"
 #include "solution_score.h"
 #include "solution_archive.h"
 #include "incumbent_holder.h"

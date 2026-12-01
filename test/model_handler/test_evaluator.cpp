@@ -60,7 +60,8 @@ TEST_F(TestEvaluator, evaluate) {
                 move.general.alterations.emplace_back(&element, 1);
                 for (auto&& constraint_ptr :
                      element.related_constraint_ptrs()) {
-                    move.general.related_constraint_ptrs.push_back(constraint_ptr);
+                    move.general.related_constraint_ptrs.push_back(
+                        constraint_ptr);
                 }
             }
             move.sort_and_unique_related_constraint_ptrs();
@@ -103,7 +104,8 @@ TEST_F(TestEvaluator, evaluate) {
                 move.general.alterations.emplace_back(&element, 0);
                 for (auto&& constraint_ptr :
                      element.related_constraint_ptrs()) {
-                    move.general.related_constraint_ptrs.push_back(constraint_ptr);
+                    move.general.related_constraint_ptrs.push_back(
+                        constraint_ptr);
                 }
             }
             move.sort_and_unique_related_constraint_ptrs();
@@ -141,7 +143,8 @@ TEST_F(TestEvaluator, evaluate) {
             for (int i = 0; i < 5; i++) {
                 move.general.alterations.emplace_back(&x(i), 1);
                 for (auto&& constraint_ptr : x(i).related_constraint_ptrs()) {
-                    move.general.related_constraint_ptrs.push_back(constraint_ptr);
+                    move.general.related_constraint_ptrs.push_back(
+                        constraint_ptr);
                 }
             }
             move.sort_and_unique_related_constraint_ptrs();
@@ -178,7 +181,8 @@ TEST_F(TestEvaluator, evaluate) {
             neighborhood::Move<int, double> move;
             move.as_general();
             move.general.alterations.emplace_back(&x(1), 0);
-            move.general.related_constraint_ptrs = x(1).related_constraint_ptrs();
+            move.general.related_constraint_ptrs =
+                x(1).related_constraint_ptrs();
 
             auto score_after_0 = model.evaluator().evaluate(move);
             auto score_after_1 = model.evaluator().evaluate(move, score_before);
@@ -246,7 +250,8 @@ TEST_F(TestEvaluator, evaluate) {
                 move.general.alterations.emplace_back(&element, 1);
                 for (auto&& constraint_ptr :
                      element.related_constraint_ptrs()) {
-                    move.general.related_constraint_ptrs.push_back(constraint_ptr);
+                    move.general.related_constraint_ptrs.push_back(
+                        constraint_ptr);
                 }
             }
             move.sort_and_unique_related_constraint_ptrs();
@@ -288,7 +293,8 @@ TEST_F(TestEvaluator, evaluate) {
                 move.general.alterations.emplace_back(&element, 0);
                 for (auto&& constraint_ptr :
                      element.related_constraint_ptrs()) {
-                    move.general.related_constraint_ptrs.push_back(constraint_ptr);
+                    move.general.related_constraint_ptrs.push_back(
+                        constraint_ptr);
                 }
             }
             move.sort_and_unique_related_constraint_ptrs();
@@ -326,7 +332,8 @@ TEST_F(TestEvaluator, evaluate) {
             for (int i = 0; i < 5; i++) {
                 move.general.alterations.emplace_back(&x(i), 1);
                 for (auto&& constraint_ptr : x(i).related_constraint_ptrs()) {
-                    move.general.related_constraint_ptrs.push_back(constraint_ptr);
+                    move.general.related_constraint_ptrs.push_back(
+                        constraint_ptr);
                 }
             }
             move.sort_and_unique_related_constraint_ptrs();
@@ -363,7 +370,8 @@ TEST_F(TestEvaluator, evaluate) {
             neighborhood::Move<int, double> move;
             move.as_general();
             move.general.alterations.emplace_back(&x(1), 0);
-            move.general.related_constraint_ptrs = x(1).related_constraint_ptrs();
+            move.general.related_constraint_ptrs =
+                x(1).related_constraint_ptrs();
 
             auto score_after_0 = model.evaluator().evaluate(move);
             auto score_after_1 = model.evaluator().evaluate(move, score_before);
@@ -610,6 +618,283 @@ TEST_F(TestEvaluator, evaluate_selection) {
     EXPECT_EQ(score_selection.objective, score_selection_false.objective);
     EXPECT_EQ(score_selection.total_violation,
               score_selection_false.total_violation);
+}
+
+/*****************************************************************************/
+TEST_F(TestEvaluator, evaluate_binary_diff) {
+    model::Model<int, double> model;
+
+    auto& x = model.create_variables("x", 4, 0, 1);
+    auto& p =
+        model.create_expression("p", 2 * x(0) + 3 * x(1) + 4 * x(2) + 5 * x(3));
+    auto& g = model.create_constraint("g", x(0) + x(1) <= 1);
+    g(0).local_penalty_coefficient_less()    = 100;
+    g(0).local_penalty_coefficient_greater() = 100;
+
+    model.minimize(p);
+    model.set_global_penalty_coefficient(10000);
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    for (auto&& element : x.flat_indexed_variables()) {
+        element = 0;
+    }
+    model.updater().update();
+
+    const auto SCORE_BEFORE = model.evaluator().evaluate({});
+
+    // Binary move: flip x(0) from 0 to 1
+    neighborhood::Move<int, double> move;
+    move.is_univariable_move      = true;
+    move.is_binary_move           = true;
+    move.univariable.variable_ptr = &x(0);
+    move.univariable.target_value = 1;
+
+    const auto DIFF = model.evaluator().evaluate_binary_diff(move);
+
+    x(0) = 1;
+    model.updater().update();
+    const auto SCORE_AFTER = model.evaluator().evaluate({});
+
+    EXPECT_DOUBLE_EQ(SCORE_AFTER.local_augmented_objective -
+                         SCORE_BEFORE.local_augmented_objective,
+                     DIFF.diff_local_augmented_objective);
+    EXPECT_DOUBLE_EQ(SCORE_AFTER.global_augmented_objective -
+                         SCORE_BEFORE.global_augmented_objective,
+                     DIFF.diff_global_augmented_objective);
+}
+
+/*****************************************************************************/
+TEST_F(TestEvaluator, evaluate_integer_diff) {
+    model::Model<int, double> model;
+
+    auto& y = model.create_variables("y", 2, 0, 10);
+    auto& p = model.create_expression("p", 3 * y(0) + 5 * y(1));
+    auto& g = model.create_constraint("g", y(0) + y(1) <= 5);
+    g(0).local_penalty_coefficient_less()    = 50;
+    g(0).local_penalty_coefficient_greater() = 50;
+
+    model.minimize(p);
+    model.set_global_penalty_coefficient(5000);
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    y(0) = 2;
+    y(1) = 1;
+    model.updater().update();
+
+    const auto SCORE_BEFORE = model.evaluator().evaluate({});
+
+    // Integer move: change y(0) from 2 to 5
+    neighborhood::Move<int, double> move;
+    move.is_univariable_move      = true;
+    move.is_binary_move           = false;
+    move.type                     = neighborhood::MoveType::Integer;
+    move.univariable.variable_ptr = &y(0);
+    move.univariable.target_value = 5;
+
+    const auto DIFF = model.evaluator().evaluate_integer_diff(move);
+
+    y(0) = 5;
+    model.updater().update();
+    const auto SCORE_AFTER = model.evaluator().evaluate({});
+
+    EXPECT_DOUBLE_EQ(SCORE_AFTER.local_augmented_objective -
+                         SCORE_BEFORE.local_augmented_objective,
+                     DIFF.diff_local_augmented_objective);
+    EXPECT_DOUBLE_EQ(SCORE_AFTER.global_augmented_objective -
+                         SCORE_BEFORE.global_augmented_objective,
+                     DIFF.diff_global_augmented_objective);
+}
+
+/*****************************************************************************/
+TEST_F(TestEvaluator, evaluate_bivariable_diff) {
+    model::Model<int, double> model;
+
+    auto& x = model.create_variables("x", 2, 0, 1);
+    auto& y = model.create_variables("y", 2, 0, 10);
+    auto& p = model.create_expression("p", 2 * x(0) + 3 * y(0));
+    auto& g = model.create_constraint("g", x(0) + y(0) <= 4);
+    g(0).local_penalty_coefficient_less()    = 100;
+    g(0).local_penalty_coefficient_greater() = 100;
+
+    model.minimize(p);
+    model.set_global_penalty_coefficient(10000);
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    x(0) = 0;
+    y(0) = 2;
+    model.updater().update();
+
+    const auto SCORE_BEFORE = model.evaluator().evaluate({});
+
+    // Bivariable move: alter x(0) to 1, y(0) to 5
+    neighborhood::Move<int, double> move;
+    move.is_univariable_move              = false;
+    move.is_bivariable_move               = true;
+    move.bivariable.alterations[0].first  = &x(0);
+    move.bivariable.alterations[0].second = 1;
+    move.bivariable.alterations[1].first  = &y(0);
+    move.bivariable.alterations[1].second = 5;
+
+    const auto DIFF = model.evaluator().evaluate_bivariable_diff(move);
+
+    x(0) = 1;
+    y(0) = 5;
+    model.updater().update();
+    const auto SCORE_AFTER = model.evaluator().evaluate({});
+
+    EXPECT_DOUBLE_EQ(SCORE_AFTER.local_augmented_objective -
+                         SCORE_BEFORE.local_augmented_objective,
+                     DIFF.diff_local_augmented_objective);
+    EXPECT_DOUBLE_EQ(SCORE_AFTER.global_augmented_objective -
+                         SCORE_BEFORE.global_augmented_objective,
+                     DIFF.diff_global_augmented_objective);
+}
+
+/*****************************************************************************/
+TEST_F(TestEvaluator, evaluate_selection_diff) {
+    model::Model<int, double> model;
+
+    auto sequence = utility::sequence(3);
+
+    auto& x = model.create_variables("x", 3, 0, 1);
+    auto& p = model.create_expression("p", x.dot(sequence) + 1);
+    model.create_constraint("g", x.selection());
+    auto& h = model.create_constraint("h", 2 * x(1) + x(2) <= 1);
+    h(0).local_penalty_coefficient_less()    = 100;
+    h(0).local_penalty_coefficient_greater() = 100;
+
+    model.minimize(p);
+    model.set_global_penalty_coefficient(10000);
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    preprocess::SelectionExtractor<int, double> selection_extractor(&model);
+    selection_extractor.run(option::selection_mode::Independent, false, false,
+                            1);
+
+    x(0) = 1;
+    x(1) = 0;
+    x(2) = 0;
+    x(0).select();
+
+    model.updater().update();
+    const auto SCORE_BEFORE = model.evaluator().evaluate({});
+
+    // Selection move: swap from x(0)=1, x(1)=0 to x(0)=0, x(1)=1
+    neighborhood::Move<int, double> move;
+    move.is_univariable_move              = false;
+    move.is_selection_move                = true;
+    move.is_bivariable_move               = true;
+    move.type                             = neighborhood::MoveType::Selection;
+    move.bivariable.alterations[0].first  = &x(0);
+    move.bivariable.alterations[0].second = 0;
+    move.bivariable.alterations[1].first  = &x(1);
+    move.bivariable.alterations[1].second = 1;
+
+    const auto DIFF = model.evaluator().evaluate_selection_diff(move);
+
+    x(0) = 0;
+    x(1) = 1;
+    x(1).select();
+    model.updater().update();
+    const auto SCORE_AFTER = model.evaluator().evaluate({});
+
+    EXPECT_DOUBLE_EQ(SCORE_AFTER.local_augmented_objective -
+                         SCORE_BEFORE.local_augmented_objective,
+                     DIFF.diff_local_augmented_objective);
+    EXPECT_DOUBLE_EQ(SCORE_AFTER.global_augmented_objective -
+                         SCORE_BEFORE.global_augmented_objective,
+                     DIFF.diff_global_augmented_objective);
+}
+
+/*****************************************************************************/
+TEST_F(TestEvaluator, create_evaluation_score) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 2, 0, 1);
+    model.minimize(x(0) + x(1));
+    model.create_constraint("c", x(0) + x(1) >= 1);
+    model.set_global_penalty_coefficient(1000.0);
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    x(0) = 1;
+    x(1) = 1;
+    model.updater().update();
+
+    const auto SCORE_IMPROVING =
+        model.evaluator().create_evaluation_score(1.0, 0.0, 0.0, true);
+    EXPECT_TRUE(SCORE_IMPROVING.is_feasible());
+    EXPECT_TRUE(SCORE_IMPROVING.is_objective_improvable());
+    EXPECT_TRUE(SCORE_IMPROVING.is_feasibility_improvable());
+    EXPECT_TRUE(SCORE_IMPROVING.is_improvable());
+    EXPECT_DOUBLE_EQ(1.0, SCORE_IMPROVING.local_augmented_objective);
+    EXPECT_DOUBLE_EQ(1.0, SCORE_IMPROVING.global_augmented_objective);
+
+    const auto SCORE_INFEASIBLE =
+        model.evaluator().create_evaluation_score(3.0, 2.0, 50.0, false);
+    EXPECT_FALSE(SCORE_INFEASIBLE.is_feasible());
+    EXPECT_FALSE(SCORE_INFEASIBLE.is_objective_improvable());
+    EXPECT_FALSE(SCORE_INFEASIBLE.is_feasibility_improvable());
+    EXPECT_FALSE(SCORE_INFEASIBLE.is_improvable());
+    EXPECT_DOUBLE_EQ(53.0, SCORE_INFEASIBLE.local_augmented_objective);
+    EXPECT_DOUBLE_EQ(2003.0, SCORE_INFEASIBLE.global_augmented_objective);
+}
+
+/*****************************************************************************/
+TEST_F(TestEvaluator, evaluate_multi_diff) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 3, 0, 5);
+    auto&                     c = model.create_constraint("c", x.sum() >= 5);
+    c(0).local_penalty_coefficient_less()    = 100.0;
+    c(0).local_penalty_coefficient_greater() = 100.0;
+    model.minimize(x(0) + 2 * x(1) + 3 * x(2));
+    model.set_global_penalty_coefficient(1000.0);
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    x(0) = 1;
+    x(1) = 1;
+    x(2) = 0;
+    model.updater().update();
+    const auto SCORE_BEFORE = model.evaluator().evaluate({});
+
+    neighborhood::Move<int, double> move;
+    move.as_general();
+    move.general.alterations.emplace_back(&x(0), 2);
+    move.general.alterations.emplace_back(&x(1), 2);
+    move.general.alterations.emplace_back(&x(2), 1);
+    move.general.related_constraint_ptrs.push_back(&c(0));
+
+    const auto DIFF            = model.evaluator().evaluate_multi_diff(move);
+    const auto DIFF_DISPATCHED = model.evaluator().evaluate_diff(move);
+
+    x(0) = 2;
+    x(1) = 2;
+    x(2) = 1;
+    model.updater().update();
+    const auto SCORE_AFTER = model.evaluator().evaluate({});
+
+    EXPECT_DOUBLE_EQ(SCORE_AFTER.local_augmented_objective -
+                         SCORE_BEFORE.local_augmented_objective,
+                     DIFF.diff_local_augmented_objective);
+    EXPECT_DOUBLE_EQ(SCORE_AFTER.global_augmented_objective -
+                         SCORE_BEFORE.global_augmented_objective,
+                     DIFF.diff_global_augmented_objective);
+    EXPECT_TRUE(DIFF.is_feasibility_improvable());
+    EXPECT_FALSE(DIFF.is_objective_improvable());
+    EXPECT_DOUBLE_EQ(DIFF.diff_local_augmented_objective,
+                     DIFF_DISPATCHED.diff_local_augmented_objective);
+    EXPECT_DOUBLE_EQ(DIFF.diff_global_augmented_objective,
+                     DIFF_DISPATCHED.diff_global_augmented_objective);
+    EXPECT_EQ(DIFF.flags, DIFF_DISPATCHED.flags);
+}
+
+/*****************************************************************************/
+TEST_F(TestEvaluator, evaluate_diff) {
+    /// This test is covered by evaluate_multi_diff().
 }
 
 }  // namespace
