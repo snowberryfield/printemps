@@ -97,8 +97,7 @@ class Updater {
 
         for (const auto &alteration : a_MOVE.general.alterations) {
             const auto *VARIABLE_PTR = alteration.first;
-            const auto  DIFFERENCE =
-                alteration.second - VARIABLE_PTR->value();
+            const auto  DIFFERENCE = alteration.second - VARIABLE_PTR->value();
             if (DIFFERENCE == 0) {
                 continue;
             }
@@ -110,8 +109,8 @@ class Updater {
             } else {
                 for (const auto &sensitivity :
                      VARIABLE_PTR->constraint_sensitivities()) {
-                    sensitivity.first->update_by_difference(
-                        sensitivity.second * DIFFERENCE);
+                    sensitivity.first->update_by_difference(sensitivity.second *
+                                                            DIFFERENCE);
                 }
             }
         }
@@ -144,8 +143,7 @@ class Updater {
 
         for (const auto &alteration : a_MOVE.general.alterations) {
             const auto *VARIABLE_PTR = alteration.first;
-            const auto  DIFFERENCE =
-                alteration.second - VARIABLE_PTR->value();
+            const auto  DIFFERENCE = alteration.second - VARIABLE_PTR->value();
             if (DIFFERENCE == 0) {
                 continue;
             }
@@ -157,8 +155,8 @@ class Updater {
             } else {
                 for (const auto &sensitivity :
                      VARIABLE_PTR->constraint_sensitivities()) {
-                    sensitivity.first->update_by_difference(
-                        sensitivity.second * DIFFERENCE);
+                    sensitivity.first->update_by_difference(sensitivity.second *
+                                                            DIFFERENCE);
                 }
             }
         }
@@ -254,10 +252,11 @@ class Updater {
             const bool IS_ENABLED_SELECTION =
                 neighborhood.selection().is_enabled();
 
-            neighborhood.binary().setup(
-                VARIABLE_TYPE.binary_variable_ptrs, m_model_ptr);
+            neighborhood.binary().setup(VARIABLE_TYPE.binary_variable_ptrs,
+                                        m_model_ptr);
             neighborhood.integer().setup(
-                VARIABLE_TYPE.integer_variable_ptrs, m_model_ptr);
+                VARIABLE_TYPE.integer_variable_ptrs, m_model_ptr,
+                static_cast<int>(neighborhood.binary().moves().size()));
             neighborhood.selection().setup(
                 VARIABLE_TYPE.selection_variable_ptrs, m_model_ptr);
             neighborhood.remove_moves_on_fixed_variables();
@@ -407,8 +406,8 @@ class Updater {
                     model.m_objective_improvable_variable_ptrs.back();
                 model.m_objective_improvable_variable_ptrs[POSITION] =
                     LAST_VARIABLE_PTR;
-                LAST_VARIABLE_PTR
-                    ->set_objective_improvable_variable_position(POSITION);
+                LAST_VARIABLE_PTR->set_objective_improvable_variable_position(
+                    POSITION);
                 model.m_objective_improvable_variable_ptrs.pop_back();
                 VARIABLE_PTR->set_objective_improvable_variable_position(-1);
             }
@@ -418,8 +417,7 @@ class Updater {
     /*************************************************************************/
     inline void reset_variable_objective_improvabilities(void) {
         auto &model = *m_model_ptr;
-        for (auto &&variable_ptr :
-             model.m_objective_improvable_variable_ptrs) {
+        for (auto &&variable_ptr : model.m_objective_improvable_variable_ptrs) {
             variable_ptr->set_is_objective_improvable(false);
             variable_ptr->set_objective_improvable_variable_position(-1);
         }

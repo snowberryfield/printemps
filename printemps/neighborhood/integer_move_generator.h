@@ -11,9 +11,10 @@
 namespace printemps::model {
 template <class T_Variable, class T_Expression>
 class Model;
-}
+}  // namespace printemps::model
 
 namespace printemps::neighborhood {
+
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 class IntegerMoveGenerator
@@ -21,7 +22,8 @@ class IntegerMoveGenerator
    private:
     std::vector<model_component::Variable<T_Variable, T_Expression> *>
                                             m_mutable_variable_ptrs;
-    model::Model<T_Variable, T_Expression> *m_model_ptr = nullptr;
+    model::Model<T_Variable, T_Expression> *m_model_ptr         = nullptr;
+    int                                     m_move_index_offset = 0;
 
    public:
     /*************************************************************************/
@@ -33,18 +35,18 @@ class IntegerMoveGenerator
     inline void initialize(void) override {
         AbstractMoveGenerator<T_Variable, T_Expression>::initialize();
         m_mutable_variable_ptrs.clear();
-        m_model_ptr = nullptr;
+        m_model_ptr         = nullptr;
+        m_move_index_offset = 0;
     }
 
     /*************************************************************************/
     inline void setup(
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
                                                &a_RAW_VARIABLE_PTRS,
-        model::Model<T_Variable, T_Expression> *a_model_ptr = nullptr) {
+        model::Model<T_Variable, T_Expression> *a_model_ptr         = nullptr,
+        const int                               a_MOVE_INDEX_OFFSET = 0) {
         this->initialize();
-        /**
-         * Extract mutable variables.
-         */
+        m_move_index_offset = a_MOVE_INDEX_OFFSET;
         m_mutable_variable_ptrs =
             extract_mutable_variable_ptrs(a_RAW_VARIABLE_PTRS);
         m_model_ptr = a_model_ptr;
@@ -74,6 +76,7 @@ class IntegerMoveGenerator
             move.type                         = MoveType::Integer;
             move.univariable.variable_ptr     = m_mutable_variable_ptrs[i];
             move.univariable.target_value     = 0;
+            move.univariable.move_index       = m_move_index_offset + 4 * i;
             move.is_binary_move               = false;
             move.is_univariable_move          = true;
             move.is_selection_move            = false;
@@ -82,8 +85,14 @@ class IntegerMoveGenerator
             move.overlap_rate                 = 0.0;
 
             this->m_moves[4 * i + 1] = move;
+            this->m_moves[4 * i + 1].univariable.move_index =
+                m_move_index_offset + 4 * i + 1;
             this->m_moves[4 * i + 2] = move;
+            this->m_moves[4 * i + 2].univariable.move_index =
+                m_move_index_offset + 4 * i + 2;
             this->m_moves[4 * i + 3] = move;
+            this->m_moves[4 * i + 3].univariable.move_index =
+                m_move_index_offset + 4 * i + 3;
         }
 
         const int TOTAL_VARIABLES =
@@ -256,7 +265,15 @@ class IntegerMoveGenerator
             }
         }
     }
+
+    /*************************************************************************/
+    inline const std::vector<
+        model_component::Variable<T_Variable, T_Expression> *> &
+    mutable_variable_ptrs(void) const noexcept {
+        return m_mutable_variable_ptrs;
+    }
 };
+
 }  // namespace printemps::neighborhood
 #endif
 /*****************************************************************************/

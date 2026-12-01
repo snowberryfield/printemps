@@ -308,6 +308,78 @@ TEST_F(TestNeighborhood, update_moves) {
     model.neighborhood().update_moves(false, true, false, true);
     EXPECT_GE(static_cast<int>(model.neighborhood().move_ptrs().size()), 2);
 }
+
+/*****************************************************************************/
+TEST_F(TestNeighborhood, setup_cache_parameters) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 4, 0, 1);
+    model.minimize(x(0) + x(1) + x(2) + x(3));
+    model.create_constraint("c0", x(0) + x(1) >= 1);
+    model.create_constraint("c1", x(2) + x(3) >= 1);
+
+    option::Option option;
+    option.evaluation_cache.is_enabled              = true;
+    option.evaluation_cache.survival_rate_threshold = 0.25;
+    model.build(option, false);
+    model.neighborhood().setup(&model, option);
+
+    EXPECT_TRUE(model.neighborhood().is_cache_enabled());
+    EXPECT_EQ(evaluation_cache::EvaluationCacheDisabledReason::None,
+              model.neighborhood().cache_disabled_reason());
+
+    model.neighborhood().reset_cache();
+    const auto& CONST_NEIGHBORHOOD = model.neighborhood();
+    EXPECT_EQ(model.neighborhood().evaluation_cache().number_of_moves(),
+              CONST_NEIGHBORHOOD.evaluation_cache().number_of_moves());
+
+    neighborhood::Move<int, double> move;
+    move.as_general();
+    move.general.alterations.emplace_back(&x(0), 1);
+    EXPECT_NO_THROW(model.neighborhood().invalidate_cache(move, 2));
+
+    model.neighborhood().setup_cache_parameters(false, 20000000, 0.25, 0.25,
+                                                0.50);
+    EXPECT_FALSE(model.neighborhood().is_cache_enabled());
+    EXPECT_EQ(evaluation_cache::EvaluationCacheDisabledReason::OptionDisabled,
+              model.neighborhood().cache_disabled_reason());
+    EXPECT_TRUE(model.neighborhood().cache_disabled_reason_detail().empty());
+    EXPECT_FALSE(model.neighborhood().cache_disabled_reason_message().empty());
+}
+
+/*****************************************************************************/
+TEST_F(TestNeighborhood, reset_cache) {
+    /// This test is covered by setup_cache_parameters().
+}
+
+/*****************************************************************************/
+TEST_F(TestNeighborhood, is_cache_enabled) {
+    /// This test is covered by setup_cache_parameters().
+}
+
+/*****************************************************************************/
+TEST_F(TestNeighborhood, cache_disabled_reason) {
+    /// This test is covered by setup_cache_parameters().
+}
+
+/*****************************************************************************/
+TEST_F(TestNeighborhood, cache_disabled_reason_detail) {
+    /// This test is covered by setup_cache_parameters().
+}
+
+/*****************************************************************************/
+TEST_F(TestNeighborhood, cache_disabled_reason_message) {
+    /// This test is covered by setup_cache_parameters().
+}
+
+/*****************************************************************************/
+TEST_F(TestNeighborhood, invalidate_cache) {
+    /// This test is covered by setup_cache_parameters().
+}
+
+/*****************************************************************************/
+TEST_F(TestNeighborhood, evaluation_cache) {
+    /// This test is covered by setup_cache_parameters().
+}
 }  // namespace
 /*****************************************************************************/
 // END

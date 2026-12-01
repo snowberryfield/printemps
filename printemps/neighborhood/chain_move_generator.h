@@ -7,6 +7,7 @@
 #define PRINTEMPS_NEIGHBORHOOD_CHAIN_MOVE_GENERATOR_H__
 
 #include "abstract_move_generator.h"
+#include "../evaluation_cache/evaluation_cache.h"
 
 namespace printemps::model {
 template <class T_Variable, class T_Expression>
@@ -46,6 +47,7 @@ class ChainMoveGenerator
     int                               m_indexed_moves_size;
     bool                              m_is_index_dirty;
     bool                              m_is_modified;
+    evaluation_cache::EvaluationCache<T_Variable, T_Expression> *m_cache_ptr;
 
     /*************************************************************************/
     inline static bool is_indexed_binary_variable(
@@ -267,6 +269,14 @@ class ChainMoveGenerator
         m_indexed_moves_size = 0;
         m_is_index_dirty     = false;
         m_is_modified        = false;
+        m_cache_ptr          = nullptr;
+    }
+
+    /*************************************************************************/
+    inline void set_cache_ptr(
+        evaluation_cache::EvaluationCache<T_Variable, T_Expression>
+            *a_cache_ptr) noexcept {
+        m_cache_ptr = a_cache_ptr;
     }
 
     /*************************************************************************/
@@ -476,27 +486,19 @@ class ChainMoveGenerator
         }
     }
     /*************************************************************************/
-    void setup(model::Model<T_Variable, T_Expression> *a_model_ptr = nullptr) {
+    void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
         this->initialize();
         m_model_ptr = a_model_ptr;
         this->setup_moves();
     }
 
     /*************************************************************************/
-    inline void register_move(const Move<T_Variable, T_Expression> &a_MOVE) {
-        if (a_MOVE.is_available) {
-            m_is_index_dirty = true;
-        }
-        this->m_moves.push_back(a_MOVE);
-        this->m_flags.expand_to(this->m_moves.size());
-        this->m_collected_epochs.push_back(0);
-        m_is_modified = true;
-    }
-
-    /*************************************************************************/
     inline void register_move(Move<T_Variable, T_Expression> &&a_move) {
         if (a_move.is_available) {
             m_is_index_dirty = true;
+        }
+        if (m_cache_ptr != nullptr && a_move.is_bivariable_move) {
+            m_cache_ptr->register_dynamic_move(&a_move);
         }
         this->m_moves.push_back(std::move(a_move));
         this->m_flags.expand_to(this->m_moves.size());
@@ -505,7 +507,16 @@ class ChainMoveGenerator
     }
 
     /*************************************************************************/
+    inline void register_move(const Move<T_Variable, T_Expression> &a_MOVE) {
+        Move<T_Variable, T_Expression> move = a_MOVE;
+        this->register_move(std::move(move));
+    }
+
+    /*************************************************************************/
     inline void clear_moves(void) {
+        if (m_cache_ptr != nullptr) {
+            m_cache_ptr->reset_dynamic_cache();
+        }
         this->m_moves.clear();
         this->m_flags.clear();
         for (const auto *PIVOT_VARIABLE_PTR : m_pivot_variable_ptrs) {
@@ -523,6 +534,13 @@ class ChainMoveGenerator
         m_indexed_moves_size = 0;
         m_is_index_dirty     = false;
         m_is_modified        = false;
+    }
+
+    /*************************************************************************/
+    inline void reindex_cached_moves(void) noexcept {
+        if (m_cache_ptr != nullptr) {
+            m_cache_ptr->reindex_dynamic_moves(&this->m_moves);
+        }
     }
 
     /*************************************************************************/

@@ -43,7 +43,7 @@ class SelectionMoveGenerator
     inline void setup(
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
                                                &a_RAW_VARIABLE_PTRS,
-        model::Model<T_Variable, T_Expression> *a_model_ptr = nullptr) {
+        model::Model<T_Variable, T_Expression> *a_model_ptr) {
         this->initialize();
         m_mutable_variable_ptrs =
             extract_mutable_variable_ptrs(a_RAW_VARIABLE_PTRS);
@@ -300,6 +300,13 @@ class SelectionMoveGenerator
                 collect_moves_for_variable(variable_ptr);
             }
         }
+    }
+
+    /*************************************************************************/
+    inline const std::vector<
+        model_component::Variable<T_Variable, T_Expression> *> &
+    mutable_variable_ptrs(void) const noexcept {
+        return m_mutable_variable_ptrs;
     }
 };
 }  // namespace printemps::neighborhood

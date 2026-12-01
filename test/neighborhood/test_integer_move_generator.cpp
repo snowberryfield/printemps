@@ -129,6 +129,31 @@ TEST_F(TestIntegerMoveGenerator, sparse_update) {
         EXPECT_EQ(x(1).reference(), move_ptr->univariable.variable_ptr);
     }
 }
+
+/*****************************************************************************/
+TEST_F(TestIntegerMoveGenerator, mutable_variable_ptrs) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 3, 0, 10);
+    x(0).fix();
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    const auto& INTEGER_VARIABLE_PTRS =
+        model.reference().variable_type.integer_variable_ptrs;
+    constexpr int MOVE_INDEX_OFFSET = 10;
+    model.neighborhood().integer().setup(INTEGER_VARIABLE_PTRS, &model,
+                                         MOVE_INDEX_OFFSET);
+
+    EXPECT_EQ(
+        2, static_cast<int>(
+               model.neighborhood().integer().mutable_variable_ptrs().size()));
+    const auto& MOVES = model.neighborhood().integer().moves();
+    ASSERT_EQ(8u, MOVES.size());
+    for (int i = 0; i < 8; i++) {
+        EXPECT_EQ(MOVE_INDEX_OFFSET + i, MOVES[i].move_index());
+    }
+}
 }  // namespace
 /*****************************************************************************/
 // END

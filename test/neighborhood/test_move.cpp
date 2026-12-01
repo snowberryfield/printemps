@@ -847,6 +847,23 @@ TEST_F(TestMove, bivariable_move) {
     EXPECT_EQ(&variable_1, transition.general.alterations[1].first);
     EXPECT_EQ(7, transition.general.alterations[1].second);
 }
+
+/*****************************************************************************/
+TEST_F(TestMove, move_index) {
+    neighborhood::Move<int, double> move;
+    EXPECT_EQ(-1, move.move_index());
+
+    move.univariable.move_index = 42;
+    EXPECT_EQ(42, move.move_index());
+
+    move.as_bivariable();
+    EXPECT_EQ(-1, move.move_index());
+    move.bivariable.move_index = 17;
+    EXPECT_EQ(17, move.move_index());
+
+    move.as_general();
+    EXPECT_EQ(-1, move.move_index());
+}
 }  // namespace
 /*****************************************************************************/
 // END

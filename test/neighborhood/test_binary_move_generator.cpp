@@ -32,13 +32,20 @@ TEST_F(TestBinaryMoveGenerator, setup) {
     auto binary_variable_ptrs =
         model.reference().variable_type.binary_variable_ptrs;
 
-    model.neighborhood().binary().setup(binary_variable_ptrs);
+    model.neighborhood().binary().setup(binary_variable_ptrs, &model);
     std::vector<neighborhood::Move<int, double>*> move_ptrs;
     model.neighborhood().binary().collect_all_moves(&move_ptrs);
 
     auto& moves = model.neighborhood().binary().moves();
     EXPECT_EQ(9, static_cast<int>(moves.size()));
     EXPECT_EQ(9, static_cast<int>(move_ptrs.size()));
+    EXPECT_EQ(
+        9, static_cast<int>(
+               model.neighborhood().binary().mutable_variable_ptrs().size()));
+
+    for (int i = 0; i < static_cast<int>(moves.size()); i++) {
+        EXPECT_EQ(i, moves[i].move_index());
+    }
 
     for (const auto& move : moves) {
         EXPECT_EQ(neighborhood::MoveType::Binary, move.type);
@@ -74,6 +81,11 @@ TEST_F(TestBinaryMoveGenerator, sparse_update) {
         &model.objective_improvable_variable_ptrs(), nullptr, &move_ptrs);
     EXPECT_EQ(1, static_cast<int>(move_ptrs.size()));
     EXPECT_EQ(x(2).reference(), move_ptrs[0]->univariable.variable_ptr);
+}
+
+/*****************************************************************************/
+TEST_F(TestBinaryMoveGenerator, mutable_variable_ptrs) {
+    /// This test is covered by setup().
 }
 
 }  // namespace

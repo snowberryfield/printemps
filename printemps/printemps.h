@@ -20,6 +20,7 @@
 #include "option/option.h"
 #include "model_component/model_component.h"
 #include "neighborhood/neighborhood.h"
+#include "evaluation_cache/evaluation_cache.h"
 #include "preprocess/preprocess.h"
 #include "solution/solution.h"
 #include "matrix_model/matrix_model.h"

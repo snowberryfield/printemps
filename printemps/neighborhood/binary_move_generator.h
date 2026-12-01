@@ -11,9 +11,10 @@
 namespace printemps::model {
 template <class T_Variable, class T_Expression>
 class Model;
-}
+}  // namespace printemps::model
 
 namespace printemps::neighborhood {
+
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 class BinaryMoveGenerator
@@ -42,11 +43,8 @@ class BinaryMoveGenerator
     inline void setup(
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
                                                &a_RAW_VARIABLE_PTRS,
-        model::Model<T_Variable, T_Expression> *a_model_ptr = nullptr) {
+        model::Model<T_Variable, T_Expression> *a_model_ptr) {
         this->initialize();
-        /**
-         * Extract mutable variables.
-         */
         m_mutable_variable_ptrs =
             extract_mutable_variable_ptrs(a_RAW_VARIABLE_PTRS);
         m_model_ptr = a_model_ptr;
@@ -76,6 +74,7 @@ class BinaryMoveGenerator
             move.type                         = MoveType::Binary;
             move.univariable.variable_ptr     = m_mutable_variable_ptrs[i];
             move.univariable.target_value     = 0;
+            move.univariable.move_index       = i;
             move.is_binary_move               = true;
             move.is_univariable_move          = true;
             move.is_selection_move            = false;
@@ -124,8 +123,7 @@ class BinaryMoveGenerator
                  *a_feasibility_improvable_variable_ptrs) {
                 const int VARIABLE_INDEX = this->move_index(variable_ptr);
                 if (VARIABLE_INDEX >= 0) {
-                    a_move_ptrs->push_back(
-                        this->m_all_move_ptrs[VARIABLE_INDEX]);
+                    a_move_ptrs->push_back(&this->m_moves[VARIABLE_INDEX]);
                 }
             }
             return;
@@ -136,48 +134,49 @@ class BinaryMoveGenerator
                  *a_objective_improvable_variable_ptrs) {
                 const int VARIABLE_INDEX = this->move_index(variable_ptr);
                 if (VARIABLE_INDEX >= 0) {
-                    a_move_ptrs->push_back(
-                        this->m_all_move_ptrs[VARIABLE_INDEX]);
+                    a_move_ptrs->push_back(&this->m_moves[VARIABLE_INDEX]);
                 }
             }
             return;
         }
 
         const int START = static_cast<int>(a_move_ptrs->size());
-        auto      collect_moves_for_variable = [this, a_move_ptrs](
-                                              const auto *a_VARIABLE_PTR) {
-            const int VARIABLE_INDEX = this->move_index(a_VARIABLE_PTR);
+        for (const auto *variable_ptr : *a_objective_improvable_variable_ptrs) {
+            const int VARIABLE_INDEX = this->move_index(variable_ptr);
             if (VARIABLE_INDEX >= 0 && !this->m_flags.get(VARIABLE_INDEX)) {
                 this->m_flags.set(VARIABLE_INDEX, true);
-                a_move_ptrs->push_back(this->m_all_move_ptrs[VARIABLE_INDEX]);
+                a_move_ptrs->push_back(&this->m_moves[VARIABLE_INDEX]);
             }
-        };
-
-        for (const auto *variable_ptr : *a_objective_improvable_variable_ptrs) {
-            collect_moves_for_variable(variable_ptr);
         }
         for (const auto *variable_ptr :
              *a_feasibility_improvable_variable_ptrs) {
-            collect_moves_for_variable(variable_ptr);
+            const int VARIABLE_INDEX = this->move_index(variable_ptr);
+            if (VARIABLE_INDEX >= 0 && !this->m_flags.get(VARIABLE_INDEX)) {
+                this->m_flags.set(VARIABLE_INDEX, true);
+                a_move_ptrs->push_back(&this->m_moves[VARIABLE_INDEX]);
+            }
         }
 
-        const int END = static_cast<int>(a_move_ptrs->size());
+        const int NUMBER_OF_COLLECTED_MOVES =
+            static_cast<int>(a_move_ptrs->size());
         if (!this->m_moves.empty()) {
             const auto *MOVES_DATA = &this->m_moves[0];
-            for (int i = START; i < END; i++) {
-                const int MOVE_INDEX =
+            for (int i = START; i < NUMBER_OF_COLLECTED_MOVES; i++) {
+                const int VARIABLE_INDEX =
                     static_cast<int>((*a_move_ptrs)[i] - MOVES_DATA);
-                this->m_flags.set(MOVE_INDEX, false);
+                this->m_flags.set(VARIABLE_INDEX, false);
             }
         }
     }
 
     /*************************************************************************/
-    inline const std::vector<Move<T_Variable, T_Expression> *> &all_move_ptrs(
-        void) const noexcept {
-        return m_all_move_ptrs;
+    inline const std::vector<
+        model_component::Variable<T_Variable, T_Expression> *> &
+    mutable_variable_ptrs(void) const noexcept {
+        return m_mutable_variable_ptrs;
     }
 };
+
 }  // namespace printemps::neighborhood
 #endif
 /*****************************************************************************/

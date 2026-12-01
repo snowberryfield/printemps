@@ -120,15 +120,18 @@ TEST_F(TestChainMoveGenerator, shuffle_moves) {
         move.hash = i;
         model.neighborhood().chain().register_move(move);
     }
-    EXPECT_EQ(20, static_cast<int>(model.neighborhood().chain().moves().size()));
+    EXPECT_EQ(20,
+              static_cast<int>(model.neighborhood().chain().moves().size()));
 
     std::mt19937 engine(12345);
     model.neighborhood().chain().shuffle_moves(&engine);
 
-    EXPECT_EQ(20, static_cast<int>(model.neighborhood().chain().moves().size()));
+    EXPECT_EQ(20,
+              static_cast<int>(model.neighborhood().chain().moves().size()));
     bool is_different_order = false;
     for (int i = 0; i < 20; i++) {
-        if (model.neighborhood().chain().moves()[i].hash != static_cast<std::uint_fast64_t>(i)) {
+        if (model.neighborhood().chain().moves()[i].hash !=
+            static_cast<std::uint_fast64_t>(i)) {
             is_different_order = true;
             break;
         }
@@ -139,7 +142,7 @@ TEST_F(TestChainMoveGenerator, shuffle_moves) {
 /*****************************************************************************/
 TEST_F(TestChainMoveGenerator, remove_moves_on_fixed_variables) {
     model::Model<int, double> model;
-    auto& x = model.create_variables("x", 4, 0, 1);
+    auto&                     x = model.create_variables("x", 4, 0, 1);
 
     neighborhood::Move<int, double> move_0;
     move_0.as_general();
@@ -157,8 +160,9 @@ TEST_F(TestChainMoveGenerator, remove_moves_on_fixed_variables) {
     model.neighborhood().chain().remove_moves_on_fixed_variables();
 
     EXPECT_EQ(1, static_cast<int>(model.neighborhood().chain().moves().size()));
-    EXPECT_EQ(&x(2),
-              model.neighborhood().chain().moves()[0].general.alterations[0].first);
+    EXPECT_EQ(
+        &x(2),
+        model.neighborhood().chain().moves()[0].general.alterations[0].first);
 }
 
 /*****************************************************************************/
@@ -324,6 +328,48 @@ TEST_F(TestChainMoveGenerator, collect_moves) {
                           &chain.moves()[1]) != move_ptrs.end());
     EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
                           &chain.moves()[3]) != move_ptrs.end());
+}
+
+/*****************************************************************************/
+TEST_F(TestChainMoveGenerator, set_cache_ptr) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 3, 0, 1);
+    model.minimize(x(0) + x(1) + x(2));
+    model.create_constraint("c", x(0) + x(1) + x(2) >= 1);
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    option::Option option;
+    option.evaluation_cache.is_enabled              = true;
+    option.evaluation_cache.survival_rate_threshold = 0.01;
+    option.neighborhood.is_enabled_chain_move       = true;
+    option.neighborhood.chain_move_capacity         = 10;
+    model.neighborhood().setup(&model, option);
+
+    auto& chain = model.neighborhood().chain();
+    auto& cache = model.neighborhood().evaluation_cache();
+    chain.set_cache_ptr(&cache);
+
+    neighborhood::Move<int, double> move;
+    move.as_bivariable();
+    move.bivariable.alterations[0] = {&x(0), 1};
+    move.bivariable.alterations[1] = {&x(1), 0};
+    move.type                      = neighborhood::MoveType::Chain;
+
+    chain.register_move(move);
+    ASSERT_EQ(1u, chain.moves().size());
+    EXPECT_GE(chain.moves()[0].move_index(), 0);
+
+    chain.reindex_cached_moves();
+    EXPECT_GE(chain.moves()[0].move_index(), 0);
+
+    chain.clear_moves();
+    EXPECT_TRUE(chain.moves().empty());
+}
+
+/*****************************************************************************/
+TEST_F(TestChainMoveGenerator, reindex_cached_moves) {
+    /// This test is covered by set_cache_ptr().
 }
 
 }  // namespace

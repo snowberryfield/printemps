@@ -24,6 +24,7 @@
 #include "variable_bound_move_generator.h"
 #include "soft_selection_move_generator.h"
 #include "trinomial_exclusive_nor_move_generator.h"
+#include "../evaluation_cache/evaluation_cache.h"
 #include "chain_move_generator.h"
 #include "two_flip_move_generator.h"
 #include "partial_feasible_enumeration_move_generator.h"
@@ -36,6 +37,8 @@ class Neighborhood {
     BinaryMoveGenerator<T_Variable, T_Expression>    m_binary;
     IntegerMoveGenerator<T_Variable, T_Expression>   m_integer;
     SelectionMoveGenerator<T_Variable, T_Expression> m_selection;
+    evaluation_cache::EvaluationCache<T_Variable, T_Expression>
+        m_evaluation_cache;
 
     ExclusiveORMoveGenerator<T_Variable, T_Expression>      m_exclusive_or;
     ExclusiveNORMoveGenerator<T_Variable, T_Expression>     m_exclusive_nor;
@@ -82,6 +85,7 @@ class Neighborhood {
         m_binary.initialize();
         m_integer.initialize();
         m_selection.initialize();
+        m_evaluation_cache.initialize();
         m_precedence.initialize();
         m_exclusive_or.initialize();
         m_exclusive_nor.initialize();
@@ -146,7 +150,8 @@ class Neighborhood {
         auto &constraint_type = a_model_ptr->reference().constraint_type;
 
         m_binary.setup(variable_type.binary_variable_ptrs, a_model_ptr);
-        m_integer.setup(variable_type.integer_variable_ptrs, a_model_ptr);
+        m_integer.setup(variable_type.integer_variable_ptrs, a_model_ptr,
+                        static_cast<int>(m_binary.moves().size()));
         m_selection.setup(variable_type.selection_variable_ptrs, a_model_ptr);
 
         if (a_OPTION.neighborhood.is_enabled_exclusive_or_move) {
@@ -225,26 +230,109 @@ class Neighborhood {
             }
         }
         m_move_ptrs.reserve(total_max_moves);
+
+        m_evaluation_cache.setup(
+            m_binary.mutable_variable_ptrs(), m_integer.mutable_variable_ptrs(),
+            m_selection.mutable_variable_ptrs(), a_model_ptr, a_OPTION);
+
+        std::vector<Move<T_Variable, T_Expression> *> bivariable_move_ptrs;
+        for (auto &&move : m_selection.moves()) {
+            bivariable_move_ptrs.push_back(&move);
+        }
+
+        for (auto *move_generator_ptr : m_special_move_generator_ptrs) {
+            if (move_generator_ptr == &m_chain) {
+                continue;
+            }
+            if (move_generator_ptr->is_enabled()) {
+                for (auto &&move : move_generator_ptr->moves()) {
+                    if (move.is_bivariable_move) {
+                        bivariable_move_ptrs.push_back(&move);
+                    }
+                }
+            }
+        }
+        const int CHAIN_MOVE_CAPACITY =
+            a_OPTION.neighborhood.is_enabled_chain_move
+                ? std::min(a_OPTION.neighborhood.chain_move_capacity, 50000)
+                : 0;
+        m_evaluation_cache.setup_bivariable_moves(bivariable_move_ptrs,
+                                                  CHAIN_MOVE_CAPACITY);
+        m_chain.set_cache_ptr(&m_evaluation_cache);
     }
 
     /*************************************************************************/
     inline void notify_move_applied(
         const Move<T_Variable, T_Expression> &a_MOVE) noexcept {
         if (a_MOVE.is_univariable_move) {
-            auto *VARIABLE_PTR = a_MOVE.univariable.variable_ptr;
-            if (VARIABLE_PTR != nullptr) {
-                m_integer.refresh_moves(VARIABLE_PTR);
-                m_selection.refresh_moves(VARIABLE_PTR);
+            auto *variable_ptr = a_MOVE.univariable.variable_ptr;
+            if (variable_ptr != nullptr) {
+                m_integer.refresh_moves(variable_ptr);
+                m_selection.refresh_moves(variable_ptr);
+            }
+        } else if (a_MOVE.is_bivariable_move) {
+            for (int i = 0; i < 2; i++) {
+                auto *variable_ptr = a_MOVE.bivariable.alterations[i].first;
+                if (variable_ptr != nullptr) {
+                    m_integer.refresh_moves(variable_ptr);
+                    m_selection.refresh_moves(variable_ptr);
+                }
             }
         } else {
             for (const auto &ALTERATION : a_MOVE.general.alterations) {
-                auto *VARIABLE_PTR = ALTERATION.first;
-                if (VARIABLE_PTR != nullptr) {
-                    m_integer.refresh_moves(VARIABLE_PTR);
-                    m_selection.refresh_moves(VARIABLE_PTR);
+                auto *variable_ptr = ALTERATION.first;
+                if (variable_ptr != nullptr) {
+                    m_integer.refresh_moves(variable_ptr);
+                    m_selection.refresh_moves(variable_ptr);
                 }
             }
         }
+    }
+
+    /*************************************************************************/
+    inline void setup_cache_parameters(
+        const bool a_IS_ENABLED, const int64_t a_MAXIMUM_EDGE_COUNT,
+        const double a_SURVIVAL_RATE_THRESHOLD,
+        const double a_SCREENING_RATE_THRESHOLD,
+        const double a_DENSE_VARIABLE_RATE_THRESHOLD,
+        const bool   a_IS_ENABLED_PARALLEL = false,
+        const int    a_NUMBER_OF_THREADS   = 1) noexcept {
+        m_evaluation_cache.setup_cache_parameters(
+            a_IS_ENABLED, a_MAXIMUM_EDGE_COUNT, a_SURVIVAL_RATE_THRESHOLD,
+            a_SCREENING_RATE_THRESHOLD, a_DENSE_VARIABLE_RATE_THRESHOLD,
+            a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
+    }
+
+    /*************************************************************************/
+    inline void reset_cache(void) noexcept {
+        m_evaluation_cache.reset_cache();
+    }
+
+    /*************************************************************************/
+    inline bool is_cache_enabled(void) const noexcept {
+        return m_evaluation_cache.is_enabled();
+    }
+
+    /*************************************************************************/
+    inline evaluation_cache::EvaluationCacheDisabledReason
+    cache_disabled_reason(void) const noexcept {
+        return m_evaluation_cache.disabled_reason();
+    }
+
+    /*************************************************************************/
+    inline std::string cache_disabled_reason_detail(void) const noexcept {
+        return m_evaluation_cache.disabled_reason_detail();
+    }
+
+    /*************************************************************************/
+    inline std::string cache_disabled_reason_message(void) const {
+        return m_evaluation_cache.disabled_reason_message();
+    }
+
+    /*************************************************************************/
+    inline void invalidate_cache(const Move<T_Variable, T_Expression> &a_MOVE,
+                                 const uint16_t a_NEXT_ITERATION) noexcept {
+        m_evaluation_cache.invalidate_cache(a_MOVE, a_NEXT_ITERATION);
     }
 
     /*************************************************************************/
@@ -296,6 +384,24 @@ class Neighborhood {
         for (auto &&move_generator_ptr : m_special_move_generator_ptrs) {
             move_generator_ptr->remove_moves_on_fixed_variables();
         }
+        std::vector<Move<T_Variable, T_Expression> *> bivariable_move_ptrs;
+        for (auto &&move : m_selection.moves()) {
+            bivariable_move_ptrs.push_back(&move);
+        }
+        for (auto *move_generator_ptr : m_special_move_generator_ptrs) {
+            if (move_generator_ptr == &m_chain) {
+                continue;
+            }
+            if (move_generator_ptr->is_enabled()) {
+                for (auto &&move : move_generator_ptr->moves()) {
+                    if (move.is_bivariable_move) {
+                        bivariable_move_ptrs.push_back(&move);
+                    }
+                }
+            }
+        }
+        m_evaluation_cache.setup_bivariable_moves(
+            bivariable_move_ptrs, m_evaluation_cache.dynamic_move_capacity());
     }
 
     /*************************************************************************/
@@ -621,6 +727,18 @@ class Neighborhood {
     /*************************************************************************/
     inline int number_of_updated_moves(void) const noexcept {
         return m_number_of_updated_moves;
+    }
+
+    /*************************************************************************/
+    inline evaluation_cache::EvaluationCache<T_Variable, T_Expression> &
+    evaluation_cache(void) noexcept {
+        return m_evaluation_cache;
+    }
+
+    /*************************************************************************/
+    inline const evaluation_cache::EvaluationCache<T_Variable, T_Expression> &
+    evaluation_cache(void) const noexcept {
+        return m_evaluation_cache;
     }
 };
 }  // namespace printemps::neighborhood

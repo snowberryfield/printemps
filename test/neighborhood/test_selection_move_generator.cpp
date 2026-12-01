@@ -41,13 +41,17 @@ TEST_F(TestSelectionMoveGenerator, setup) {
     auto selection_variable_ptrs =
         model.reference().variable_type.selection_variable_ptrs;
 
-    model.neighborhood().selection().setup(selection_variable_ptrs);
+    model.neighborhood().selection().setup(selection_variable_ptrs, &model);
     std::vector<neighborhood::Move<int, double>*> move_ptrs;
     model.neighborhood().selection().collect_all_moves(&move_ptrs);
 
     auto& moves = model.neighborhood().selection().moves();
     EXPECT_EQ(N, static_cast<int>(moves.size()));
     EXPECT_EQ(N - 1, static_cast<int>(move_ptrs.size()));
+    EXPECT_EQ(
+        N,
+        static_cast<int>(
+            model.neighborhood().selection().mutable_variable_ptrs().size()));
 
     for (int i = 0; i < N; i++) {
         if (moves[i].bivariable.alterations[1].first->value() == 1) {
@@ -232,6 +236,11 @@ TEST_F(TestSelectionMoveGenerator, deduplication) {
     /// Should not be duplicated in move_ptrs
     EXPECT_EQ(1, static_cast<int>(move_ptrs.size()));
     EXPECT_EQ(x(1).reference(), move_ptrs[0]->bivariable.alterations[1].first);
+}
+
+/*****************************************************************************/
+TEST_F(TestSelectionMoveGenerator, mutable_variable_ptrs) {
+    /// This test is covered by setup().
 }
 }  // namespace
 /*****************************************************************************/

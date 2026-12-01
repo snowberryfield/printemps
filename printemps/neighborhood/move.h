@@ -43,6 +43,7 @@ template <class T_Variable, class T_Expression>
 struct UnivariableMoveData {
     model_component::Variable<T_Variable, T_Expression> *variable_ptr;
     T_Variable                                           target_value;
+    int                                                  move_index;
 };
 
 /*****************************************************************************/
@@ -51,6 +52,7 @@ struct BivariableMoveData {
     Alteration<T_Variable, T_Expression> alterations[2];
     model_component::Constraint<T_Variable, T_Expression>
         *associated_constraint_ptr;
+    int  move_index;
 };
 
 /*****************************************************************************/
@@ -90,6 +92,7 @@ struct Move {
         this->is_selection_move            = false;
         this->is_special_neighborhood_move = false;
         this->is_available                 = true;
+        this->univariable.move_index       = -1;
     }
 
     /*************************************************************************/
@@ -293,9 +296,22 @@ struct Move {
         }
         std::memset(static_cast<void *>(&this->general), 0,
                     sizeof(GeneralMoveData<T_Variable, T_Expression>));
-        this->is_univariable_move = false;
-        this->is_bivariable_move  = true;
+        this->is_univariable_move          = false;
+        this->is_bivariable_move           = true;
+        this->is_selection_move            = false;
+        this->is_special_neighborhood_move = false;
+        this->bivariable.move_index        = -1;
         return this->bivariable;
+    }
+
+    /*************************************************************************/
+    inline int move_index(void) const noexcept {
+        if (this->is_univariable_move) {
+            return this->univariable.move_index;
+        } else if (this->is_bivariable_move) {
+            return this->bivariable.move_index;
+        }
+        return -1;
     }
 
     /*************************************************************************/
@@ -314,6 +330,7 @@ struct Move {
         this->is_selection_move            = false;
         this->is_special_neighborhood_move = false;
         this->is_available                 = true;
+        this->univariable.move_index       = -1;
     }
 
     /*************************************************************************/
@@ -797,16 +814,14 @@ struct Move {
         }
 
         Move flip_move;
+        flip_move.as_general();
         flip_move.type                         = this->type;
         flip_move.is_binary_move               = false;
-        flip_move.is_univariable_move          = false;
-        flip_move.is_bivariable_move           = false;
         flip_move.is_selection_move            = false;
         flip_move.is_special_neighborhood_move = false;
         flip_move.is_available                 = true;
         flip_move.hash                         = this->hash;
         flip_move.overlap_rate                 = this->overlap_rate;
-        flip_move.as_general();
 
         auto *variable_ptr = this->univariable.variable_ptr;
         flip_move.general.alterations.emplace_back(variable_ptr,
@@ -835,16 +850,14 @@ struct Move {
         }
 
         Move transition_move;
+        transition_move.as_general();
         transition_move.type                         = this->type;
         transition_move.is_binary_move               = false;
-        transition_move.is_univariable_move          = false;
-        transition_move.is_bivariable_move           = false;
         transition_move.is_selection_move            = false;
         transition_move.is_special_neighborhood_move = false;
         transition_move.is_available                 = true;
         transition_move.hash                         = this->hash;
         transition_move.overlap_rate                 = this->overlap_rate;
-        transition_move.as_general();
 
         auto *variable_ptr = this->univariable.variable_ptr;
         transition_move.general.alterations.emplace_back(
@@ -872,17 +885,15 @@ struct Move {
         }
 
         Move transition_move;
-        transition_move.type                = this->type;
-        transition_move.is_binary_move      = false;
-        transition_move.is_univariable_move = false;
-        transition_move.is_bivariable_move  = false;
-        transition_move.is_selection_move   = this->is_selection_move;
+        transition_move.as_general();
+        transition_move.type              = this->type;
+        transition_move.is_binary_move    = false;
+        transition_move.is_selection_move = this->is_selection_move;
         transition_move.is_special_neighborhood_move =
             this->is_special_neighborhood_move;
         transition_move.is_available = true;
         transition_move.hash         = this->hash;
         transition_move.overlap_rate = this->overlap_rate;
-        transition_move.as_general();
 
         auto *variable_first_ptr  = this->bivariable.alterations[0].first;
         auto *variable_second_ptr = this->bivariable.alterations[1].first;
@@ -1184,7 +1195,8 @@ inline std::optional<Move<T_Variable, T_Expression>> try_create_chain_move(
     if (TOTAL_ALTERATIONS_SIZE == 2) {
         Move<T_Variable, T_Expression> result;
         result.as_bivariable();
-        auto get_first_alt = [](const Move<T_Variable, T_Expression> &a_MOVE)
+        auto get_first_alteration =
+            [](const Move<T_Variable, T_Expression> &a_MOVE)
             -> Alteration<T_Variable, T_Expression> {
             if (a_MOVE.is_univariable_move) {
                 return {a_MOVE.univariable.variable_ptr,
@@ -1198,6 +1210,7 @@ inline std::optional<Move<T_Variable, T_Expression>> try_create_chain_move(
         result.bivariable.alterations[0] = get_first_alteration(a_MOVE_FIRST);
         result.bivariable.alterations[1] = get_first_alteration(a_MOVE_SECOND);
         result.bivariable.associated_constraint_ptr = nullptr;
+        result.bivariable.move_index                = -1;
         result.type                                 = MoveType::Chain;
         result.is_univariable_move                  = false;
         result.is_bivariable_move                   = true;

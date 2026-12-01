@@ -525,6 +525,16 @@ class Builder {
         auto &model = *m_model_ptr;
         model.neighborhood().setup(m_model_ptr, a_OPTION);
 
+        if (model.neighborhood().is_cache_enabled()) {
+            utility::print_message("Evaluation cache: Enabled.",
+                                   a_IS_ENABLED_PRINT);
+        } else {
+            utility::print_message(
+                "Evaluation cache: Disabled. (Reason: " +
+                    model.neighborhood().cache_disabled_reason_message() + ")",
+                a_IS_ENABLED_PRINT);
+        }
+
         utility::print_message("Done.", a_IS_ENABLED_PRINT);
     }
 
