@@ -415,6 +415,70 @@ TEST_F(TestIncumbentHolder, restore_local_augmented_incumbent_to_model) {
     EXPECT_EQ(0, x(1).value());
 }
 
+/*****************************************************************************/
+TEST_F(TestIncumbentHolder,
+       try_update_incumbent_incremental_diff_and_lazy_materialization) {
+    solution::IncumbentHolder<int, double> incumbent_holder;
+    model::Model<int, double>              model;
+
+    auto &x = model.create_variables("x", 3, 0, 5);
+    model.minimize(x(0) + x(1) + x(2));
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    x(0) = 3;
+    x(1) = 3;
+    x(2) = 3;
+    model.updater().update();
+
+    solution::SolutionScore score;
+    score.is_feasible                = true;
+    score.objective                  = 9.0;
+    score.local_augmented_objective  = 9.0;
+    score.global_augmented_objective = 9.0;
+    incumbent_holder.try_update_incumbent(&model, score);
+
+    // Univariable move incremental update
+    x(0) = 1;
+    model.updater().update();
+    neighborhood::Move<int, double> univariable_move;
+    univariable_move.is_univariable_move      = true;
+    univariable_move.univariable.variable_ptr = &x(0);
+    univariable_move.univariable.target_value = 1;
+
+    score.objective                  = 7.0;
+    score.local_augmented_objective  = 7.0;
+    score.global_augmented_objective = 7.0;
+    incumbent_holder.try_update_incumbent(&model, score, &univariable_move);
+    EXPECT_EQ(1, incumbent_holder.local_augmented_incumbent_variables()[0]);
+    EXPECT_EQ(3, incumbent_holder.local_augmented_incumbent_variables()[1]);
+
+    // Bivariable move incremental update
+    x(1) = 0;
+    x(2) = 2;
+    model.updater().update();
+    neighborhood::Move<int, double> bivariable_move;
+    bivariable_move.as_bivariable();
+    bivariable_move.bivariable.alterations[0] = {&x(1), 0};
+    bivariable_move.bivariable.alterations[1] = {&x(2), 2};
+
+    score.objective                  = 3.0;
+    score.local_augmented_objective  = 3.0;
+    score.global_augmented_objective = 3.0;
+    incumbent_holder.try_update_incumbent(&model, score, &bivariable_move);
+
+    // Reset local augmented incumbent while global/feasible variables are
+    // dirty; global and feasible incumbents must be materialized before base
+    // clear.
+    incumbent_holder.reset_local_augmented_incumbent();
+    const auto &FEASIBLE_VARIABLES =
+        incumbent_holder.feasible_incumbent_variables();
+    ASSERT_EQ(3u, FEASIBLE_VARIABLES.size());
+    EXPECT_EQ(1, FEASIBLE_VARIABLES[0]);
+    EXPECT_EQ(0, FEASIBLE_VARIABLES[1]);
+    EXPECT_EQ(2, FEASIBLE_VARIABLES[2]);
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

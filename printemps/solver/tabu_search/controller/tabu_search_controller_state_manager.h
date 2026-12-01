@@ -882,32 +882,14 @@ class TabuSearchControllerStateManager {
         const int NUMBER_OF_ENABLED_CONSTRAINTS =
             ENABLED_CONSTRAINT_PTRS.size();
 
-        const auto& CAPTURED_CONSTRAINT_VALUES =
-            m_global_state_ptr->incumbent_holder
-                .local_augmented_incumbent_constraint_values();
-        const auto& CAPTURED_VIOLATION_VALUES =
-            m_global_state_ptr->incumbent_holder
-                .local_augmented_incumbent_violation_values();
-        const bool HAS_CAPTURED_CONSTRAINT_VALUES =
-            static_cast<int>(CAPTURED_CONSTRAINT_VALUES.size()) ==
-            NUMBER_OF_ENABLED_CONSTRAINTS;
-
-        if (!HAS_CAPTURED_CONSTRAINT_VALUES) {
-            m_global_state_ptr->incumbent_holder
-                .restore_local_augmented_incumbent_to_model();
-        }
+        m_global_state_ptr->incumbent_holder
+            .restore_local_augmented_incumbent_to_model();
 
         for (int i = 0; i < NUMBER_OF_ENABLED_CONSTRAINTS; i++) {
-            auto*        constraint_ptr = ENABLED_CONSTRAINT_PTRS[i];
-            const double CONSTRAINT_VALUE =
-                HAS_CAPTURED_CONSTRAINT_VALUES
-                    ? CAPTURED_CONSTRAINT_VALUES[i]
-                    : constraint_ptr->constraint_value();
-            const double VIOLATION_VALUE =
-                HAS_CAPTURED_CONSTRAINT_VALUES
-                    ? CAPTURED_VIOLATION_VALUES[i]
-                    : constraint_ptr->violation_value();
-            const long VIOLATION_COUNT =
+            auto*        constraint_ptr   = ENABLED_CONSTRAINT_PTRS[i];
+            const double CONSTRAINT_VALUE = constraint_ptr->constraint_value();
+            const double VIOLATION_VALUE  = constraint_ptr->violation_value();
+            const long   VIOLATION_COUNT  =
                 m_global_state_ptr->memory.violation_count(constraint_ptr,
                                                            CONSTRAINT_VALUE);
 
@@ -931,16 +913,10 @@ class TabuSearchControllerStateManager {
             POSITIVE_GAP / total_squared_violation;
 
         for (int i = 0; i < NUMBER_OF_ENABLED_CONSTRAINTS; i++) {
-            auto*        constraint_ptr = ENABLED_CONSTRAINT_PTRS[i];
-            const double CONSTRAINT_VALUE =
-                HAS_CAPTURED_CONSTRAINT_VALUES
-                    ? CAPTURED_CONSTRAINT_VALUES[i]
-                    : constraint_ptr->constraint_value();
-            const double VIOLATION_VALUE =
-                HAS_CAPTURED_CONSTRAINT_VALUES
-                    ? CAPTURED_VIOLATION_VALUES[i]
-                    : constraint_ptr->violation_value();
-            const long VIOLATION_COUNT =
+            auto*        constraint_ptr   = ENABLED_CONSTRAINT_PTRS[i];
+            const double CONSTRAINT_VALUE = constraint_ptr->constraint_value();
+            const double VIOLATION_VALUE  = constraint_ptr->violation_value();
+            const long   VIOLATION_COUNT  =
                 m_global_state_ptr->memory.violation_count(constraint_ptr);
             const double WEIGHT = 1.0 + std::log(1.0 + VIOLATION_COUNT);
 
@@ -1074,25 +1050,13 @@ class TabuSearchControllerStateManager {
         const int NUMBER_OF_ENABLED_CONSTRAINTS =
             ENABLED_CONSTRAINT_PTRS.size();
 
-        const auto& CAPTURED_CONSTRAINT_VALUES =
-            m_global_state_ptr->incumbent_holder
-                .local_augmented_incumbent_constraint_values();
-        const bool HAS_CAPTURED_CONSTRAINT_VALUES =
-            static_cast<int>(CAPTURED_CONSTRAINT_VALUES.size()) ==
-            NUMBER_OF_ENABLED_CONSTRAINTS;
-
-        if (!HAS_CAPTURED_CONSTRAINT_VALUES) {
-            m_global_state_ptr->incumbent_holder
-                .restore_local_augmented_incumbent_to_model();
-        }
+        m_global_state_ptr->incumbent_holder
+            .restore_local_augmented_incumbent_to_model();
 
         for (int i = 0; i < NUMBER_OF_ENABLED_CONSTRAINTS; i++) {
-            auto*        constraint_ptr = ENABLED_CONSTRAINT_PTRS[i];
-            const double CONSTRAINT_VALUE =
-                HAS_CAPTURED_CONSTRAINT_VALUES
-                    ? CAPTURED_CONSTRAINT_VALUES[i]
-                    : constraint_ptr->constraint_value();
-            const double POSITIVE_PART = std::max(CONSTRAINT_VALUE, 0.0);
+            auto*        constraint_ptr   = ENABLED_CONSTRAINT_PTRS[i];
+            const double CONSTRAINT_VALUE = constraint_ptr->constraint_value();
+            const double POSITIVE_PART    = std::max(CONSTRAINT_VALUE, 0.0);
             const double NEGATIVE_PART = std::max(-CONSTRAINT_VALUE, 0.0);
 
             if (constraint_ptr->is_less_or_equal() &&

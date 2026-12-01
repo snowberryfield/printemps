@@ -47,73 +47,23 @@ class IncumbentHolder {
 
     model::Model<T_Variable, T_Expression> *m_model_ptr;
 
-    std::vector<T_Variable> m_local_augmented_incumbent_variables;
-    std::vector<T_Variable> m_global_augmented_incumbent_variables;
-    std::vector<T_Variable> m_feasible_incumbent_variables;
+    std::vector<T_Variable>             m_base_variables;
+    std::unordered_map<int, T_Variable> m_current_diff;
+    std::unordered_map<int, T_Variable> m_local_augmented_incumbent_diff;
+    std::unordered_map<int, T_Variable> m_global_augmented_incumbent_diff;
+    std::unordered_map<int, T_Variable> m_feasible_incumbent_diff;
 
-    std::vector<T_Expression> m_local_augmented_incumbent_constraint_values;
-    std::vector<T_Expression> m_local_augmented_incumbent_violation_values;
+    mutable std::vector<T_Variable> m_local_augmented_incumbent_variables;
+    mutable std::vector<T_Variable> m_global_augmented_incumbent_variables;
+    mutable std::vector<T_Variable> m_feasible_incumbent_variables;
+
+    mutable bool m_is_dirty_local_augmented_incumbent_variables;
+    mutable bool m_is_dirty_global_augmented_incumbent_variables;
+    mutable bool m_is_dirty_feasible_incumbent_variables;
 
     mutable bool m_is_dirty_local_augmented_incumbent_solution;
     mutable bool m_is_dirty_global_augmented_incumbent_solution;
     mutable bool m_is_dirty_feasible_incumbent_solution;
-
-    /*************************************************************************/
-    inline void capture_variable_values(
-        model::Model<T_Variable, T_Expression> *a_model_ptr,
-        std::vector<T_Variable>                *a_values_ptr) const {
-        const auto &DEPENDENT_INTEGER_PTRS =
-            a_model_ptr->reference()
-                .variable_type.dependent_integer_variable_ptrs;
-        const auto &DEPENDENT_BINARY_PTRS =
-            a_model_ptr->reference()
-                .variable_type.dependent_binary_variable_ptrs;
-        if (!DEPENDENT_INTEGER_PTRS.empty() || !DEPENDENT_BINARY_PTRS.empty()) {
-            for (auto &&proxy : a_model_ptr->expression_proxies()) {
-                for (auto &&expression : proxy.flat_indexed_expressions()) {
-                    expression.update();
-                }
-            }
-            for (auto &&variable_ptr : DEPENDENT_INTEGER_PTRS) {
-                variable_ptr->update();
-            }
-            for (auto &&variable_ptr : DEPENDENT_BINARY_PTRS) {
-                variable_ptr->update();
-            }
-        }
-
-        const auto &VARIABLE_PTRS =
-            a_model_ptr->reference().variable.variable_ptrs;
-        const int NUMBER_OF_VARIABLES = VARIABLE_PTRS.size();
-        if (static_cast<int>(a_values_ptr->size()) != NUMBER_OF_VARIABLES) {
-            a_values_ptr->resize(NUMBER_OF_VARIABLES);
-        }
-        for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
-            (*a_values_ptr)[i] = VARIABLE_PTRS[i]->value();
-        }
-    }
-
-    /*************************************************************************/
-    inline void capture_enabled_constraint_values(
-        model::Model<T_Variable, T_Expression> *a_model_ptr,
-        std::vector<T_Expression>              *a_constraint_values_ptr,
-        std::vector<T_Expression>              *a_violation_values_ptr) const {
-        const auto &ENABLED_CONSTRAINT_PTRS =
-            a_model_ptr->reference().constraint.enabled_constraint_ptrs;
-        const int NUMBER_OF_ENABLED_CONSTRAINTS =
-            ENABLED_CONSTRAINT_PTRS.size();
-        if (static_cast<int>(a_constraint_values_ptr->size()) !=
-            NUMBER_OF_ENABLED_CONSTRAINTS) {
-            a_constraint_values_ptr->resize(NUMBER_OF_ENABLED_CONSTRAINTS);
-            a_violation_values_ptr->resize(NUMBER_OF_ENABLED_CONSTRAINTS);
-        }
-        for (int i = 0; i < NUMBER_OF_ENABLED_CONSTRAINTS; i++) {
-            (*a_constraint_values_ptr)[i] =
-                ENABLED_CONSTRAINT_PTRS[i]->constraint_value();
-            (*a_violation_values_ptr)[i] =
-                ENABLED_CONSTRAINT_PTRS[i]->violation_value();
-        }
-    }
 
     /*************************************************************************/
     inline void restore_variable_values(
@@ -162,8 +112,13 @@ class IncumbentHolder {
             return;
         }
 
-        std::vector<T_Variable> current_values;
-        this->capture_variable_values(m_model_ptr, &current_values);
+        const auto &VARIABLE_PTRS =
+            m_model_ptr->reference().variable.variable_ptrs;
+        const int               NUMBER_OF_VARIABLES = VARIABLE_PTRS.size();
+        std::vector<T_Variable> current_values(NUMBER_OF_VARIABLES);
+        for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
+            current_values[i] = VARIABLE_PTRS[i]->value();
+        }
 
         this->restore_variable_values(m_model_ptr, a_INCUMBENT_VALUES);
         m_model_ptr->updater().update();
@@ -182,9 +137,9 @@ class IncumbentHolder {
 
     /*************************************************************************/
     inline SparseSolution<T_Variable, T_Expression> create_sparse_solution(
-        const std::vector<T_Variable>                  &a_INCUMBENT_VALUES,
-        const SolutionScore                            &a_SCORE,
-        const DenseSolution<T_Variable, T_Expression>  &a_FALLBACK_SOLUTION,
+        const std::vector<T_Variable>                 &a_INCUMBENT_VALUES,
+        const SolutionScore                           &a_SCORE,
+        const DenseSolution<T_Variable, T_Expression> &a_FALLBACK_SOLUTION,
         const bool a_IS_ENABLED_EXPORT_VARIABLES = true) const {
         if (m_model_ptr == nullptr || a_INCUMBENT_VALUES.empty()) {
             return a_FALLBACK_SOLUTION.to_sparse();
@@ -237,16 +192,23 @@ class IncumbentHolder {
         m_dual_bound = IncumbentHolderConstant::DEFAULT_DUAL_BOUND;
 
         m_model_ptr = nullptr;
+        m_base_variables.clear();
+        m_current_diff.clear();
+        m_local_augmented_incumbent_diff.clear();
+        m_global_augmented_incumbent_diff.clear();
+        m_feasible_incumbent_diff.clear();
+
         m_local_augmented_incumbent_variables.clear();
         m_global_augmented_incumbent_variables.clear();
         m_feasible_incumbent_variables.clear();
 
-        m_local_augmented_incumbent_constraint_values.clear();
-        m_local_augmented_incumbent_violation_values.clear();
-
         m_is_dirty_local_augmented_incumbent_solution  = false;
         m_is_dirty_global_augmented_incumbent_solution = false;
         m_is_dirty_feasible_incumbent_solution         = false;
+
+        m_is_dirty_local_augmented_incumbent_variables  = false;
+        m_is_dirty_global_augmented_incumbent_variables = false;
+        m_is_dirty_feasible_incumbent_variables         = false;
     }
 
     /*************************************************************************/
@@ -269,8 +231,6 @@ class IncumbentHolder {
             m_local_augmented_incumbent_objective =
                 a_SCORE.local_augmented_objective;
             m_is_dirty_local_augmented_incumbent_solution = false;
-            m_local_augmented_incumbent_constraint_values.clear();
-            m_local_augmented_incumbent_violation_values.clear();
         }
 
         if (a_SCORE.global_augmented_objective + constant::EPSILON <
@@ -303,8 +263,10 @@ class IncumbentHolder {
 
     /*************************************************************************/
     inline int try_update_incumbent(
-        model::Model<T_Variable, T_Expression> *a_model_ptr,
-        const SolutionScore                    &a_SCORE) {
+        model::Model<T_Variable, T_Expression>             *a_model_ptr,
+        const SolutionScore                                &a_SCORE,
+        const neighborhood::Move<T_Variable, T_Expression> *a_move_ptr =
+            nullptr) {
         m_model_ptr = a_model_ptr;
 
         int status = IncumbentHolderConstant::STATUS_NOT_UPDATED;
@@ -313,19 +275,76 @@ class IncumbentHolder {
             m_is_found_feasible_solution = true;
         }
 
+        const auto &VARIABLE_PTRS =
+            a_model_ptr->reference().variable.variable_ptrs;
+        const int NUMBER_OF_VARIABLES = VARIABLE_PTRS.size();
+
+        if (static_cast<int>(m_base_variables.size()) != NUMBER_OF_VARIABLES) {
+            m_base_variables.resize(NUMBER_OF_VARIABLES);
+            for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
+                m_base_variables[i] = VARIABLE_PTRS[i]->value();
+            }
+            m_current_diff.clear();
+            m_local_augmented_incumbent_diff.clear();
+            m_is_dirty_local_augmented_incumbent_variables = true;
+        } else if (a_move_ptr != nullptr) {
+            auto record_alteration =
+                [&](const model_component::Variable<T_Variable, T_Expression>
+                        *a_variable_ptr) {
+                    if (a_variable_ptr == nullptr) {
+                        return;
+                    }
+                    const int GLOBAL_INDEX = a_variable_ptr->global_index();
+                    const T_Variable VALUE = a_variable_ptr->value();
+                    if (VALUE == m_base_variables[GLOBAL_INDEX]) {
+                        m_current_diff.erase(GLOBAL_INDEX);
+                    } else {
+                        m_current_diff[GLOBAL_INDEX] = VALUE;
+                    }
+                };
+            if (a_move_ptr->is_univariable_move) {
+                record_alteration(a_move_ptr->univariable.variable_ptr);
+            } else if (a_move_ptr->is_bivariable_move) {
+                record_alteration(a_move_ptr->bivariable.alterations[0].first);
+                record_alteration(a_move_ptr->bivariable.alterations[1].first);
+            } else {
+                for (const auto &alteration : a_move_ptr->general.alterations) {
+                    record_alteration(alteration.first);
+                }
+            }
+        } else {
+            if (m_is_dirty_global_augmented_incumbent_variables &&
+                !m_base_variables.empty()) {
+                this->global_augmented_incumbent_variables();
+            }
+            if (m_is_dirty_feasible_incumbent_variables &&
+                !m_base_variables.empty()) {
+                this->feasible_incumbent_variables();
+            }
+            for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
+                m_base_variables[i] = VARIABLE_PTRS[i]->value();
+            }
+            m_current_diff.clear();
+            m_local_augmented_incumbent_diff.clear();
+            m_is_dirty_local_augmented_incumbent_variables = true;
+        }
+
         const bool UPDATE_LOCAL_AUGMENTED =
-            m_local_augmented_incumbent_variables.empty() ||
+            m_local_augmented_incumbent_objective ==
+                IncumbentHolderConstant::DEFAULT_OBJECTIVE ||
             (a_SCORE.local_augmented_objective + constant::EPSILON <
              m_local_augmented_incumbent_objective);
 
         const bool UPDATE_GLOBAL_AUGMENTED =
-            m_global_augmented_incumbent_variables.empty() ||
+            m_global_augmented_incumbent_objective ==
+                IncumbentHolderConstant::DEFAULT_OBJECTIVE ||
             (a_SCORE.global_augmented_objective + constant::EPSILON <
              m_global_augmented_incumbent_objective);
 
         const bool UPDATE_FEASIBLE =
             a_SCORE.is_feasible &&
-            (m_feasible_incumbent_variables.empty() ||
+            (m_feasible_incumbent_objective ==
+                 IncumbentHolderConstant::DEFAULT_OBJECTIVE ||
              (a_SCORE.objective + constant::EPSILON <
               m_feasible_incumbent_objective));
 
@@ -334,51 +353,42 @@ class IncumbentHolder {
             return status;
         }
 
-        const std::vector<T_Variable> *captured_values_ptr = nullptr;
-
         if (UPDATE_LOCAL_AUGMENTED) {
-            status += IncumbentHolderConstant::
-                STATUS_LOCAL_AUGMENTED_INCUMBENT_UPDATE;
-            this->capture_variable_values(
-                a_model_ptr, &m_local_augmented_incumbent_variables);
-            this->capture_enabled_constraint_values(
-                a_model_ptr, &m_local_augmented_incumbent_constraint_values,
-                &m_local_augmented_incumbent_violation_values);
-            captured_values_ptr = &m_local_augmented_incumbent_variables;
-            m_is_dirty_local_augmented_incumbent_solution = true;
-            m_local_augmented_incumbent_score             = a_SCORE;
-            m_local_augmented_incumbent_objective =
-                a_SCORE.local_augmented_objective;
+            PROFILE("update_local_augmented_incumbent") {
+                status += IncumbentHolderConstant::
+                    STATUS_LOCAL_AUGMENTED_INCUMBENT_UPDATE;
+                m_local_augmented_incumbent_diff               = m_current_diff;
+                m_is_dirty_local_augmented_incumbent_variables = true;
+                m_is_dirty_local_augmented_incumbent_solution  = true;
+                m_local_augmented_incumbent_score              = a_SCORE;
+                m_local_augmented_incumbent_objective =
+                    a_SCORE.local_augmented_objective;
+            }
         }
 
         if (UPDATE_GLOBAL_AUGMENTED) {
-            status += IncumbentHolderConstant::
-                STATUS_GLOBAL_AUGMENTED_INCUMBENT_UPDATE;
-            if (captured_values_ptr != nullptr) {
-                m_global_augmented_incumbent_variables = *captured_values_ptr;
-            } else {
-                this->capture_variable_values(
-                    a_model_ptr, &m_global_augmented_incumbent_variables);
-                captured_values_ptr = &m_global_augmented_incumbent_variables;
+            PROFILE("update_global_augmented_incumbent") {
+                status += IncumbentHolderConstant::
+                    STATUS_GLOBAL_AUGMENTED_INCUMBENT_UPDATE;
+                m_global_augmented_incumbent_diff = m_current_diff;
+                m_is_dirty_global_augmented_incumbent_variables = true;
+                m_is_dirty_global_augmented_incumbent_solution  = true;
+                m_global_augmented_incumbent_score              = a_SCORE;
+                m_global_augmented_incumbent_objective =
+                    a_SCORE.global_augmented_objective;
             }
-            m_is_dirty_global_augmented_incumbent_solution = true;
-            m_global_augmented_incumbent_score             = a_SCORE;
-            m_global_augmented_incumbent_objective =
-                a_SCORE.global_augmented_objective;
         }
 
         if (UPDATE_FEASIBLE) {
-            status +=
-                IncumbentHolderConstant::STATUS_FEASIBLE_INCUMBENT_UPDATE;
-            if (captured_values_ptr != nullptr) {
-                m_feasible_incumbent_variables = *captured_values_ptr;
-            } else {
-                this->capture_variable_values(
-                    a_model_ptr, &m_feasible_incumbent_variables);
+            PROFILE("update_feasible_incumbent") {
+                status +=
+                    IncumbentHolderConstant::STATUS_FEASIBLE_INCUMBENT_UPDATE;
+                m_feasible_incumbent_diff               = m_current_diff;
+                m_is_dirty_feasible_incumbent_variables = true;
+                m_is_dirty_feasible_incumbent_solution  = true;
+                m_feasible_incumbent_score              = a_SCORE;
+                m_feasible_incumbent_objective          = a_SCORE.objective;
             }
-            m_is_dirty_feasible_incumbent_solution = true;
-            m_feasible_incumbent_score             = a_SCORE;
-            m_feasible_incumbent_objective         = a_SCORE.objective;
         }
 
         return status;
@@ -386,12 +396,23 @@ class IncumbentHolder {
 
     /*************************************************************************/
     inline void reset_local_augmented_incumbent(void) {
+        if (m_is_dirty_global_augmented_incumbent_variables &&
+            !m_base_variables.empty()) {
+            this->global_augmented_incumbent_variables();
+        }
+        if (m_is_dirty_feasible_incumbent_variables &&
+            !m_base_variables.empty()) {
+            this->feasible_incumbent_variables();
+        }
+
         m_local_augmented_incumbent_objective =
             IncumbentHolderConstant::DEFAULT_OBJECTIVE;
-        m_is_dirty_local_augmented_incumbent_solution = false;
+        m_is_dirty_local_augmented_incumbent_solution  = false;
+        m_is_dirty_local_augmented_incumbent_variables = false;
         m_local_augmented_incumbent_variables.clear();
-        m_local_augmented_incumbent_constraint_values.clear();
-        m_local_augmented_incumbent_violation_values.clear();
+        m_local_augmented_incumbent_diff.clear();
+        m_current_diff.clear();
+        m_base_variables.clear();
     }
 
     /*************************************************************************/
@@ -404,7 +425,7 @@ class IncumbentHolder {
     local_augmented_incumbent_solution(void) const {
         if (m_is_dirty_local_augmented_incumbent_solution) {
             this->materialize_solution(
-                m_local_augmented_incumbent_variables,
+                this->local_augmented_incumbent_variables(),
                 &m_local_augmented_incumbent_solution,
                 &m_is_dirty_local_augmented_incumbent_solution);
         }
@@ -416,7 +437,7 @@ class IncumbentHolder {
     global_augmented_incumbent_solution(void) const {
         if (m_is_dirty_global_augmented_incumbent_solution) {
             this->materialize_solution(
-                m_global_augmented_incumbent_variables,
+                this->global_augmented_incumbent_variables(),
                 &m_global_augmented_incumbent_solution,
                 &m_is_dirty_global_augmented_incumbent_solution);
         }
@@ -427,7 +448,7 @@ class IncumbentHolder {
     inline const DenseSolution<T_Variable, T_Expression> &
     feasible_incumbent_solution(void) const {
         if (m_is_dirty_feasible_incumbent_solution) {
-            this->materialize_solution(m_feasible_incumbent_variables,
+            this->materialize_solution(this->feasible_incumbent_variables(),
                                        &m_feasible_incumbent_solution,
                                        &m_is_dirty_feasible_incumbent_solution);
         }
@@ -439,7 +460,7 @@ class IncumbentHolder {
     local_augmented_incumbent_sparse_solution(
         const bool a_IS_ENABLED_EXPORT_VARIABLES = true) const {
         return this->create_sparse_solution(
-            m_local_augmented_incumbent_variables,
+            this->local_augmented_incumbent_variables(),
             m_local_augmented_incumbent_score,
             m_local_augmented_incumbent_solution,
             a_IS_ENABLED_EXPORT_VARIABLES);
@@ -450,7 +471,7 @@ class IncumbentHolder {
     global_augmented_incumbent_sparse_solution(
         const bool a_IS_ENABLED_EXPORT_VARIABLES = true) const {
         return this->create_sparse_solution(
-            m_global_augmented_incumbent_variables,
+            this->global_augmented_incumbent_variables(),
             m_global_augmented_incumbent_score,
             m_global_augmented_incumbent_solution,
             a_IS_ENABLED_EXPORT_VARIABLES);
@@ -461,48 +482,58 @@ class IncumbentHolder {
     feasible_incumbent_sparse_solution(
         const bool a_IS_ENABLED_EXPORT_VARIABLES = true) const {
         return this->create_sparse_solution(
-            m_feasible_incumbent_variables, m_feasible_incumbent_score,
+            this->feasible_incumbent_variables(), m_feasible_incumbent_score,
             m_feasible_incumbent_solution, a_IS_ENABLED_EXPORT_VARIABLES);
     }
 
     /*************************************************************************/
-    inline const std::vector<T_Variable> &
-    local_augmented_incumbent_variables(void) const {
+    inline const std::vector<T_Variable> &local_augmented_incumbent_variables(
+        void) const {
+        if (m_is_dirty_local_augmented_incumbent_variables) {
+            m_local_augmented_incumbent_variables = m_base_variables;
+            for (const auto &[index, value] :
+                 m_local_augmented_incumbent_diff) {
+                m_local_augmented_incumbent_variables[index] = value;
+            }
+            m_is_dirty_local_augmented_incumbent_variables = false;
+        }
         return m_local_augmented_incumbent_variables;
     }
 
     /*************************************************************************/
-    inline const std::vector<T_Variable> &
-    global_augmented_incumbent_variables(void) const {
+    inline const std::vector<T_Variable> &global_augmented_incumbent_variables(
+        void) const {
+        if (m_is_dirty_global_augmented_incumbent_variables) {
+            m_global_augmented_incumbent_variables = m_base_variables;
+            for (const auto &[index, value] :
+                 m_global_augmented_incumbent_diff) {
+                m_global_augmented_incumbent_variables[index] = value;
+            }
+            m_is_dirty_global_augmented_incumbent_variables = false;
+        }
         return m_global_augmented_incumbent_variables;
     }
 
     /*************************************************************************/
     inline const std::vector<T_Variable> &feasible_incumbent_variables(
         void) const {
+        if (m_is_dirty_feasible_incumbent_variables) {
+            m_feasible_incumbent_variables = m_base_variables;
+            for (const auto &[index, value] : m_feasible_incumbent_diff) {
+                m_feasible_incumbent_variables[index] = value;
+            }
+            m_is_dirty_feasible_incumbent_variables = false;
+        }
         return m_feasible_incumbent_variables;
     }
 
     /*************************************************************************/
-    inline const std::vector<T_Expression> &
-    local_augmented_incumbent_constraint_values(void) const {
-        return m_local_augmented_incumbent_constraint_values;
-    }
-
-    /*************************************************************************/
-    inline const std::vector<T_Expression> &
-    local_augmented_incumbent_violation_values(void) const {
-        return m_local_augmented_incumbent_violation_values;
-    }
-
-    /*************************************************************************/
     inline void restore_local_augmented_incumbent_to_model(void) const {
-        if (m_model_ptr == nullptr ||
-            m_local_augmented_incumbent_variables.empty()) {
+        if (m_model_ptr == nullptr || m_base_variables.empty()) {
             return;
         }
-        this->restore_variable_values(m_model_ptr,
-                                      m_local_augmented_incumbent_variables);
+        this->restore_variable_values(
+            m_model_ptr, this->local_augmented_incumbent_variables());
         m_model_ptr->updater().update();
         m_model_ptr->updater()
             .update_dependent_variables_and_disabled_constraints();
