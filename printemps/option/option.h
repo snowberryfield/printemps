@@ -20,23 +20,25 @@
 #include "lagrange_dual_option.h"
 #include "local_search_option.h"
 #include "tabu_search_option.h"
+#include "evaluation_cache_option.h"
 #include "cdcl_option.h"
 
 namespace printemps::option {
 /*****************************************************************************/
 struct Option {
-    GeneralOption      general;
-    PenaltyOption      penalty;
-    ParallelOption     parallel;
-    PreprocessOption   preprocess;
-    RestartOption      restart;
-    NeighborhoodOption neighborhood;
-    OutputOption       output;
-    PDLPOption         pdlp;
-    CDCLOption         cdcl;
-    LagrangeDualOption lagrange_dual;
-    LocalSearchOption  local_search;
-    TabuSearchOption   tabu_search;
+    GeneralOption         general;
+    PenaltyOption         penalty;
+    ParallelOption        parallel;
+    PreprocessOption      preprocess;
+    RestartOption         restart;
+    NeighborhoodOption    neighborhood;
+    OutputOption          output;
+    PDLPOption            pdlp;
+    CDCLOption            cdcl;
+    LagrangeDualOption    lagrange_dual;
+    LocalSearchOption     local_search;
+    TabuSearchOption      tabu_search;
+    EvaluationCacheOption evaluation_cache;
 
     /*************************************************************************/
     Option(void) {
@@ -62,6 +64,7 @@ struct Option {
         this->lagrange_dual.initialize();
         this->local_search.initialize();
         this->tabu_search.initialize();
+        this->evaluation_cache.initialize();
     }
 
     /*************************************************************************/
@@ -82,6 +85,7 @@ struct Option {
         this->lagrange_dual.print();
         this->local_search.print();
         this->tabu_search.print();
+        this->evaluation_cache.print();
     }
 
    public:
@@ -160,6 +164,12 @@ struct Option {
                     option_object.at("tabu_search")));
         }
 
+        if (option_object.find("evaluation_cache")) {
+            option.evaluation_cache =
+                EvaluationCacheOption(std::any_cast<utility::json::JsonObject>(
+                    option_object.at("evaluation_cache")));
+        }
+
         *this = option;
     }
 
@@ -178,6 +188,8 @@ struct Option {
         object.emplace_back("lagrange_dual", this->lagrange_dual.to_json());
         object.emplace_back("local_search", this->local_search.to_json());
         object.emplace_back("tabu_search", this->tabu_search.to_json());
+        object.emplace_back("evaluation_cache",
+                            this->evaluation_cache.to_json());
 
         return object;
     };

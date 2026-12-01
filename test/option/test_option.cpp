@@ -672,6 +672,27 @@ TEST_F(TestOption, setup) {
         EXPECT_EQ(  //
             2,      //
             option.tabu_search.seed);
+
+        /// evaluation_cache
+        EXPECT_EQ(  //
+            false,  //
+            option.evaluation_cache.is_enabled);
+
+        EXPECT_EQ(    //
+            1000000,  //
+            option.evaluation_cache.max_edge_count);
+
+        EXPECT_FLOAT_EQ(  //
+            0.8,          //
+            option.evaluation_cache.survival_rate_threshold);
+
+        EXPECT_FLOAT_EQ(  //
+            0.8,          //
+            option.evaluation_cache.screening_rate_threshold);
+
+        EXPECT_FLOAT_EQ(  //
+            0.4,          //
+            option.evaluation_cache.dense_variable_rate_threshold);
     }
 
     {
@@ -752,6 +773,7 @@ TEST_F(TestOption, to_json) {
     auto object = option.to_json();
 
     auto to_int    = [](auto v) { return std::any_cast<int>(v); };
+    auto to_int64  = [](auto v) { return std::any_cast<int64_t>(v); };
     auto to_double = [](auto v) { return std::any_cast<double>(v); };
     auto to_bool   = [](auto v) { return std::any_cast<bool>(v); };
     auto to_str    = [](auto v) { return std::any_cast<std::string>(v); };
@@ -1299,6 +1321,30 @@ TEST_F(TestOption, to_json) {
     EXPECT_EQ(  //
         2,      //
         to_int(tabu_search.at("seed")));
+
+    /// evaluation_cache
+    auto evaluation_cache =
+        std::any_cast<utility::json::JsonObject>(object.at("evaluation_cache"));
+
+    EXPECT_EQ(  //
+        false,  //
+        to_bool(evaluation_cache.at("is_enabled")));
+
+    EXPECT_EQ(    //
+        1000000,  //
+        to_int64(evaluation_cache.at("max_edge_count")));
+
+    EXPECT_FLOAT_EQ(  //
+        0.8,          //
+        to_double(evaluation_cache.at("survival_rate_threshold")));
+
+    EXPECT_FLOAT_EQ(  //
+        0.8,          //
+        to_double(evaluation_cache.at("screening_rate_threshold")));
+
+    EXPECT_FLOAT_EQ(  //
+        0.4,          //
+        to_double(evaluation_cache.at("dense_variable_rate_threshold")));
 }
 }  // namespace
 /*****************************************************************************/

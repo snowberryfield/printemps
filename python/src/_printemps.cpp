@@ -886,6 +886,21 @@ PYBIND11_MODULE(_printemps, m) {
         .def_readwrite("log_interval",
                        &pp::option::LocalSearchOption::log_interval);
 
+    py::class_<pp::option::EvaluationCacheOption>(m, "EvaluationCacheOption")
+        .def_readwrite("is_enabled",
+                       &pp::option::EvaluationCacheOption::is_enabled)
+        .def_readwrite("max_edge_count",
+                       &pp::option::EvaluationCacheOption::max_edge_count)
+        .def_readwrite(
+            "survival_rate_threshold",
+            &pp::option::EvaluationCacheOption::survival_rate_threshold)
+        .def_readwrite(
+            "screening_rate_threshold",
+            &pp::option::EvaluationCacheOption::screening_rate_threshold)
+        .def_readwrite(
+            "dense_variable_rate_threshold",
+            &pp::option::EvaluationCacheOption::dense_variable_rate_threshold);
+
     py::class_<pp::option::Option>(m, "Option")
         .def(py::init<>())
         .def(py::init<const std::string &>(), py::arg("json_path"))
@@ -901,7 +916,9 @@ PYBIND11_MODULE(_printemps, m) {
         .def_readwrite("pdlp", &pp::option::Option::pdlp)
         .def_readwrite("lagrange_dual", &pp::option::Option::lagrange_dual)
         .def_readwrite("local_search", &pp::option::Option::local_search)
-        .def_readwrite("tabu_search", &pp::option::Option::tabu_search);
+        .def_readwrite("tabu_search", &pp::option::Option::tabu_search)
+        .def_readwrite("evaluation_cache",
+                       &pp::option::Option::evaluation_cache);
 
     // ----- NamedSolution / Status / Result -------------------------------
     py::class_<NamedSol>(m, "NamedSolution")

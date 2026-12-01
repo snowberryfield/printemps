@@ -178,5 +178,12 @@
         "ignore_tabu_if_global_incumbent": false,
         "number_of_initial_modification": 1,
         "seed": 2
+    },
+    "evaluation_cache": {
+        "is_enabled": false,
+        "max_edge_count": 1000000,
+        "survival_rate_threshold": 0.8,
+        "screening_rate_threshold": 0.8,
+        "dense_variable_rate_threshold": 0.4
     }
 }

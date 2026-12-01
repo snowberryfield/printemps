@@ -50,6 +50,15 @@ inline bool read_json(T *a_parameter, const std::string &a_NAME,
             *a_parameter = a_JSON.get<double>(a_NAME);
         }
         return true;
+    } else if constexpr (std::is_same_v<T, int64_t>) {
+        if (a_JSON.at(a_NAME).type() == typeid(int)) {
+            *a_parameter = a_JSON.get<int>(a_NAME);
+        } else if (a_JSON.at(a_NAME).type() == typeid(int64_t)) {
+            *a_parameter = a_JSON.get<int64_t>(a_NAME);
+        } else {
+            *a_parameter = static_cast<int64_t>(a_JSON.get<double>(a_NAME));
+        }
+        return true;
     } else if constexpr (std::is_enum_v<T>) {
         if (a_JSON.at(a_NAME).type() == typeid(int)) {
             *a_parameter = static_cast<T>(a_JSON.get<int>(a_NAME));

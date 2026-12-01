@@ -55,6 +55,38 @@ TEST_F(TestReadJson, read_json_int_or_double) {
 }
 
 /*****************************************************************************/
+TEST_F(TestReadJson, read_json_int64) {
+    using namespace printemps;
+    const std::string KEY       = "int64_value";
+    const std::string WRONG_KEY = "wrong";
+
+    {
+        utility::json::JsonObject object;
+        object.emplace_back(KEY, 42);
+        int64_t parameter = 0;
+        EXPECT_TRUE(option::read_json(&parameter, KEY, object));
+        EXPECT_EQ(42, parameter);
+        EXPECT_FALSE(option::read_json(&parameter, WRONG_KEY, object));
+        EXPECT_EQ(42, parameter);
+    }
+    {
+        utility::json::JsonObject object;
+        const int64_t             LARGE_VALUE = 5000000000LL;
+        object.emplace_back(KEY, LARGE_VALUE);
+        int64_t parameter = 0;
+        EXPECT_TRUE(option::read_json(&parameter, KEY, object));
+        EXPECT_EQ(LARGE_VALUE, parameter);
+    }
+    {
+        utility::json::JsonObject object;
+        object.emplace_back(KEY, 20000000.0);
+        int64_t parameter = 0;
+        EXPECT_TRUE(option::read_json(&parameter, KEY, object));
+        EXPECT_EQ(20000000LL, parameter);
+    }
+}
+
+/*****************************************************************************/
 TEST_F(TestReadJson, read_json_int_chain_move_reduce_mode) {
     using namespace printemps;
     {
