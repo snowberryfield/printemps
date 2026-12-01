@@ -24,6 +24,7 @@ TEST_F(TestVerbose, VerboseMap) {
     using namespace printemps::option::verbose;
     EXPECT_EQ(Off, VerboseMap.at("Off"));
     EXPECT_EQ(Warning, VerboseMap.at("Warning"));
+    EXPECT_EQ(Minimal, VerboseMap.at("Minimal"));
     EXPECT_EQ(Outer, VerboseMap.at("Outer"));
     EXPECT_EQ(Inner, VerboseMap.at("Inner"));
     EXPECT_EQ(Full, VerboseMap.at("Full"));
@@ -35,6 +36,7 @@ TEST_F(TestVerbose, VerboseInverseMap) {
     using namespace printemps::option::verbose;
     EXPECT_EQ("Off", VerboseInverseMap.at(Off));
     EXPECT_EQ("Warning", VerboseInverseMap.at(Warning));
+    EXPECT_EQ("Minimal", VerboseInverseMap.at(Minimal));
     EXPECT_EQ("Outer", VerboseInverseMap.at(Outer));
     EXPECT_EQ("Inner", VerboseInverseMap.at(Inner));
     EXPECT_EQ("Full", VerboseInverseMap.at(Full));

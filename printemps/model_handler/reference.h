@@ -443,6 +443,26 @@ struct Reference {
     inline int number_of_disabled_constraints(void) const noexcept {
         return this->constraint.disabled_constraint_ptrs.size();
     }
+
+    /*************************************************************************/
+    inline static int count_mutable_variables(
+        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
+            &a_VARIABLE_PTRS) noexcept {
+        return std::count_if(a_VARIABLE_PTRS.begin(), a_VARIABLE_PTRS.end(),
+                             [](const auto *a_VARIABLE_PTR) {
+                                 return !a_VARIABLE_PTR->is_fixed();
+                             });
+    }
+
+    /*************************************************************************/
+    inline static int count_enabled_constraints(
+        const std::vector<model_component::Constraint<T_Variable, T_Expression>
+                              *> &a_CONSTRAINT_PTRS) noexcept {
+        return std::count_if(a_CONSTRAINT_PTRS.begin(), a_CONSTRAINT_PTRS.end(),
+                             [](const auto *a_CONSTRAINT_PTR) {
+                                 return a_CONSTRAINT_PTR->is_enabled();
+                             });
+    }
 };
 }  // namespace printemps::model_handler
 #endif

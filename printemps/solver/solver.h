@@ -51,12 +51,15 @@ class Solver {
 
     /*************************************************************************/
     inline void print_program_info(const bool a_IS_ENABLED_PRINT) {
-        utility::print_single_line(m_option.output.verbose >=
-                                   option::verbose::Outer);
+        utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print("PRINTEMPS " + constant::VERSION + " (" +
                            constant::PROJECT_URL + ")",
                        a_IS_ENABLED_PRINT);
-        utility::print("running from " + m_start_date_time, a_IS_ENABLED_PRINT);
+        utility::print("Running from " + m_start_date_time, a_IS_ENABLED_PRINT);
+        utility::print("Instance Name: " + (m_model_ptr->name().empty()
+                                                ? "(unnamed)"
+                                                : m_model_ptr->name()),
+                       a_IS_ENABLED_PRINT);
     }
 
     /*************************************************************************/
@@ -87,6 +90,13 @@ class Solver {
 
     /*************************************************************************/
     inline Result<T_Variable, T_Expression> postprocess(void) {
+        /**
+         * Clear running status in minimal mode.
+         */
+        m_global_state.minimal_progress_tracker.stop_spinner();
+        m_global_state.minimal_progress_tracker.clear_running_status(
+            m_option.output.verbose == option::verbose::Minimal);
+
         /**
          * Get the finish time.
          */
@@ -313,7 +323,7 @@ class Solver {
          * Print the program name, the project url, and the starting time.
          */
         this->print_program_info(  //
-            m_option.output.verbose >= option::verbose::Outer);
+            m_option.output.verbose >= option::verbose::Minimal);
 
         /**
          * The model can be solved only once.
@@ -375,12 +385,21 @@ class Solver {
         }
 
         /**
+         * Update running status for minimal mode.
+         */
+        m_global_state.minimal_progress_tracker.update_running_status(
+            "Preprocess", m_time_keeper,
+            m_option.output.verbose == option::verbose::Minimal);
+
+        /**
          * Build the model.
          */
         try {
             m_model_ptr->build(
                 m_option, m_option.output.verbose >= option::verbose::Outer);
         } catch (const error_handler::InfeasibleError& e) {
+            m_global_state.minimal_progress_tracker.clear_running_status(
+                m_option.output.verbose == option::verbose::Minimal);
             m_global_state.termination_status = TerminationStatus::INFEASIBLE;
             m_global_state.model_ptr          = m_model_ptr;
             m_global_state.solver_ptr         = this;
@@ -405,7 +424,11 @@ class Solver {
         /**
          * Print the problem size.
          */
-        if (m_option.output.verbose >= option::verbose::Outer) {
+        if (m_option.output.verbose == option::verbose::Minimal) {
+            m_global_state.minimal_progress_tracker.clear_running_status(true);
+            m_model_ptr->printer().print_size_summary();
+            utility::print_single_line(true);
+        } else if (m_option.output.verbose >= option::verbose::Outer) {
             m_model_ptr->printer().print_number_of_variables();
             m_model_ptr->printer().print_number_of_constraints();
         }
@@ -503,6 +526,10 @@ class Solver {
         if (m_option.evaluation_cache.is_enabled && !IS_CACHE_ENABLED) {
             m_option.evaluation_cache.is_enabled = false;
         }
+
+        m_global_state.minimal_progress_tracker.check_and_print(
+            "Presolve", m_model_ptr, &m_global_state, m_time_keeper,
+            m_option.output.verbose == option::verbose::Minimal, true);
     }
 
     /*************************************************************************/
@@ -539,9 +566,15 @@ class Solver {
          * Solve relaxed LP to obtain a dual bound (Optional).
          */
         if (m_option.pdlp.is_enabled) {
+            m_global_state.minimal_progress_tracker.update_running_status(
+                "PDLP", m_time_keeper,
+                m_option.output.verbose == option::verbose::Minimal);
             PROFILE("pdlp") {
                 this->run_pdlp();
             }
+            m_global_state.minimal_progress_tracker.check_and_print(
+                "PDLP", m_model_ptr, &m_global_state, m_time_keeper,
+                m_option.output.verbose == option::verbose::Minimal, true);
         }
 
         /**
@@ -560,9 +593,15 @@ class Solver {
          * Solve using CDCL to find a feasible solution (Optional).
          */
         if (m_option.cdcl.is_enabled) {
+            m_global_state.minimal_progress_tracker.update_running_status(
+                "CDCL", m_time_keeper,
+                m_option.output.verbose == option::verbose::Minimal);
             PROFILE("cdcl") {
                 this->run_cdcl();
             }
+            m_global_state.minimal_progress_tracker.check_and_print(
+                "CDCL", m_model_ptr, &m_global_state, m_time_keeper,
+                m_option.output.verbose == option::verbose::Minimal, true);
         }
 
         /**
@@ -581,9 +620,15 @@ class Solver {
          * Solve Lagrange dual to obtain a better initial solution (Optional).
          */
         if (m_option.lagrange_dual.is_enabled) {
+            m_global_state.minimal_progress_tracker.update_running_status(
+                "LagrangeDual", m_time_keeper,
+                m_option.output.verbose == option::verbose::Minimal);
             PROFILE("lagrange_dual") {
                 this->run_lagrange_dual();
             }
+            m_global_state.minimal_progress_tracker.check_and_print(
+                "LagrangeDual", m_model_ptr, &m_global_state, m_time_keeper,
+                m_option.output.verbose == option::verbose::Minimal, true);
         }
 
         /**
@@ -602,9 +647,15 @@ class Solver {
          * Run a local search to improve the initial solution (optional).
          */
         if (m_option.local_search.is_enabled) {
+            m_global_state.minimal_progress_tracker.update_running_status(
+                "LocalSearch", m_time_keeper,
+                m_option.output.verbose == option::verbose::Minimal);
             PROFILE("local_search") {
                 this->run_local_search();
             }
+            m_global_state.minimal_progress_tracker.check_and_print(
+                "LocalSearch", m_model_ptr, &m_global_state, m_time_keeper,
+                m_option.output.verbose == option::verbose::Minimal, true);
         }
 
         /**
@@ -622,6 +673,9 @@ class Solver {
         /**
          * Run tabu searches to find better solutions.
          */
+        m_global_state.minimal_progress_tracker.update_running_status(
+            "TabuSearch", m_time_keeper,
+            m_option.output.verbose == option::verbose::Minimal);
         PROFILE("tabu_search") {
             this->run_tabu_search();
         }
@@ -666,15 +720,23 @@ class Solver {
          * Solve relaxed LP to obtain a dual bound (Optional).
          */
         if (m_option.pdlp.is_enabled) {
+            m_global_state.minimal_progress_tracker.update_running_status(
+                "PDLP", m_time_keeper,
+                m_option.output.verbose == option::verbose::Minimal);
             PROFILE("pdlp") {
                 this->run_pdlp();
             }
+            m_global_state.minimal_progress_tracker.check_and_print(
+                "PDLP", m_model_ptr, &m_global_state, m_time_keeper,
+                m_option.output.verbose == option::verbose::Minimal, true);
         }
 
         /**
          * If PDLP proved the LP relaxation infeasible, skip remaining phases.
          */
         if (m_global_state.is_proven_infeasible()) {
+            m_global_state.minimal_progress_tracker.clear_running_status(
+                m_option.output.verbose == option::verbose::Minimal);
             utility::print_message(
                 "PDLP proved infeasibility. Skipping remaining phases.",
                 m_option.output.verbose >= option::verbose::Outer);
@@ -685,15 +747,23 @@ class Solver {
          * Solve using CDCL to find a feasible solution (Optional).
          */
         if (m_option.cdcl.is_enabled) {
+            m_global_state.minimal_progress_tracker.update_running_status(
+                "CDCL", m_time_keeper,
+                m_option.output.verbose == option::verbose::Minimal);
             PROFILE("cdcl") {
                 this->run_cdcl();
             }
+            m_global_state.minimal_progress_tracker.check_and_print(
+                "CDCL", m_model_ptr, &m_global_state, m_time_keeper,
+                m_option.output.verbose == option::verbose::Minimal, true);
         }
 
         /**
          * If CDCL proved the problem infeasible, skip remaining phases.
          */
         if (m_global_state.is_proven_infeasible()) {
+            m_global_state.minimal_progress_tracker.clear_running_status(
+                m_option.output.verbose == option::verbose::Minimal);
             utility::print_message(
                 "CDCL proved infeasibility. Skipping remaining phases.",
                 m_option.output.verbose >= option::verbose::Outer);
@@ -704,15 +774,23 @@ class Solver {
          * Solve Lagrange dual to obtain a better initial solution (Optional).
          */
         if (m_option.lagrange_dual.is_enabled) {
+            m_global_state.minimal_progress_tracker.update_running_status(
+                "LagrangeDual", m_time_keeper,
+                m_option.output.verbose == option::verbose::Minimal);
             PROFILE("lagrange_dual") {
                 this->run_lagrange_dual();
             }
+            m_global_state.minimal_progress_tracker.check_and_print(
+                "LagrangeDual", m_model_ptr, &m_global_state, m_time_keeper,
+                m_option.output.verbose == option::verbose::Minimal, true);
         }
 
         /**
          * If Lagrange dual terminated early, skip remaining phases.
          */
         if (m_global_state.termination_status != TerminationStatus::UNKNOWN) {
+            m_global_state.minimal_progress_tracker.clear_running_status(
+                m_option.output.verbose == option::verbose::Minimal);
             utility::print_message(
                 "Lagrange dual terminated early. Skipping remaining phases.",
                 m_option.output.verbose >= option::verbose::Outer);
@@ -723,15 +801,23 @@ class Solver {
          * Run a local search to improve the initial solution (optional).
          */
         if (m_option.local_search.is_enabled) {
+            m_global_state.minimal_progress_tracker.update_running_status(
+                "LocalSearch", m_time_keeper,
+                m_option.output.verbose == option::verbose::Minimal);
             PROFILE("local_search") {
                 this->run_local_search();
             }
+            m_global_state.minimal_progress_tracker.check_and_print(
+                "LocalSearch", m_model_ptr, &m_global_state, m_time_keeper,
+                m_option.output.verbose == option::verbose::Minimal, true);
         }
 
         /**
          * If local search terminated early, skip remaining phases.
          */
         if (m_global_state.termination_status != TerminationStatus::UNKNOWN) {
+            m_global_state.minimal_progress_tracker.clear_running_status(
+                m_option.output.verbose == option::verbose::Minimal);
             utility::print_message(
                 "Local search terminated early. Skipping remaining phases.",
                 m_option.output.verbose >= option::verbose::Outer);
@@ -741,9 +827,16 @@ class Solver {
         /**
          * Run tabu searches to find better solutions.
          */
+        m_global_state.minimal_progress_tracker.update_running_status(
+            "TabuSearch", m_time_keeper,
+            m_option.output.verbose == option::verbose::Minimal);
         PROFILE("tabu_search") {
             this->run_tabu_search();
         }
+
+        m_global_state.minimal_progress_tracker.stop_spinner();
+        m_global_state.minimal_progress_tracker.clear_running_status(
+            m_option.output.verbose == option::verbose::Minimal);
     }
 
     /*************************************************************************/

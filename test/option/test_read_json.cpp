@@ -535,7 +535,21 @@ TEST_F(TestReadJson, read_json_verbose) {
         std::string               key       = "verbose";
         std::string               wrong_key = "wrong";
 
-        object.emplace_back(key, 2);  // Outer
+        object.emplace_back(key, 2);  // Minimal
+
+        option::verbose::Verbose parameter;
+        EXPECT_TRUE(option::read_json(&parameter, key, object));
+        EXPECT_EQ(option::verbose::Minimal, parameter);
+
+        EXPECT_FALSE(option::read_json(&parameter, wrong_key, object));
+        EXPECT_EQ(option::verbose::Minimal, parameter);
+    }
+    {
+        utility::json::JsonObject object;
+        std::string               key       = "verbose";
+        std::string               wrong_key = "wrong";
+
+        object.emplace_back(key, 3);  // Outer
 
         option::verbose::Verbose parameter;
         EXPECT_TRUE(option::read_json(&parameter, key, object));
@@ -550,7 +564,7 @@ TEST_F(TestReadJson, read_json_verbose) {
         std::string               key       = "verbose";
         std::string               wrong_key = "wrong";
 
-        object.emplace_back(key, 3);  // Inner
+        object.emplace_back(key, 4);  // Inner
 
         option::verbose::Verbose parameter;
         EXPECT_TRUE(option::read_json(&parameter, key, object));
@@ -565,7 +579,7 @@ TEST_F(TestReadJson, read_json_verbose) {
         std::string               key       = "verbose";
         std::string               wrong_key = "wrong";
 
-        object.emplace_back(key, 4);  // Full
+        object.emplace_back(key, 5);  // Full
 
         option::verbose::Verbose parameter;
         EXPECT_TRUE(option::read_json(&parameter, key, object));
@@ -580,7 +594,7 @@ TEST_F(TestReadJson, read_json_verbose) {
         std::string               key       = "verbose";
         std::string               wrong_key = "wrong";
 
-        object.emplace_back(key, 5);  // Debug
+        object.emplace_back(key, 6);  // Debug
 
         option::verbose::Verbose parameter;
         EXPECT_TRUE(option::read_json(&parameter, key, object));
@@ -618,6 +632,20 @@ TEST_F(TestReadJson, read_json_verbose) {
 
         EXPECT_FALSE(option::read_json(&parameter, wrong_key, object));
         EXPECT_EQ(option::verbose::Warning, parameter);
+    }
+    {
+        utility::json::JsonObject object;
+        std::string               key       = "verbose";
+        std::string               wrong_key = "wrong";
+
+        object.emplace_back(key, std::string("Minimal"));
+
+        option::verbose::Verbose parameter;
+        EXPECT_TRUE(option::read_json(&parameter, key, object));
+        EXPECT_EQ(option::verbose::Minimal, parameter);
+
+        EXPECT_FALSE(option::read_json(&parameter, wrong_key, object));
+        EXPECT_EQ(option::verbose::Minimal, parameter);
     }
     {
         utility::json::JsonObject object;

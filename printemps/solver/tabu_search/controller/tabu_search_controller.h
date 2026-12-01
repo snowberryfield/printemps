@@ -1157,6 +1157,13 @@ class TabuSearchController
                  * Print basic summary.
                  */
                 PROFILE("print_and_log") {
+                    this->m_global_state_ptr->minimal_progress_tracker
+                        .check_and_print("TabuSearch", this->m_model_ptr,
+                                         this->m_global_state_ptr,
+                                         this->m_time_keeper,
+                                         this->m_option.output.verbose ==
+                                             option::verbose::Minimal);
+
                     this->print_basic_summary(this->m_option.output.verbose >=
                                               option::verbose::Outer);
 
@@ -1173,6 +1180,18 @@ class TabuSearchController
                         m_logger.write_log();
                     }
                 }
+
+                const std::string ITERATION_STRING =
+                    std::to_string(state.iteration) + "/" +
+                    (this->m_option.general.iteration_max >= 0
+                         ? std::to_string(this->m_option.general.iteration_max)
+                         : "-");
+                this->m_global_state_ptr->minimal_progress_tracker
+                    .update_running_status(
+                        "TabuSearch", "Running (" + ITERATION_STRING + ")...",
+                        this->m_time_keeper,
+                        this->m_option.output.verbose ==
+                            option::verbose::Minimal);
 
                 /**
                  * Run the call-back function if specified.

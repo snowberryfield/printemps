@@ -159,7 +159,7 @@ struct Argparser {
             << std::endl;
         std::cout  //
             << "  -v VERBOSE: Specify the log level of standard output (Off, "
-               "Warning, Outer, Inner, or Full). (default: "
+               "Warning, Minimal, Outer, Inner, Full, or Debug). (default: "
             << option::verbose::VerboseInverseMap.at(
                    option::OutputOption::DEFAULT_VERBOSE)
             << ")" << std::endl;
@@ -200,8 +200,7 @@ struct Argparser {
                "instance file."
             << std::endl;
         std::cout  //
-            << "  --profile: Profile the solver execution."
-            << std::endl;
+            << "  --profile: Profile the solver execution." << std::endl;
     }
 
     /*************************************************************************/

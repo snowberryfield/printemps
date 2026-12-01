@@ -9,6 +9,7 @@
 #include "memory.h"
 #include "search_tree.h"
 #include "termination_status.h"
+#include "minimal_progress_tracker.h"
 
 namespace printemps::solver {
 /*****************************************************************************/
@@ -30,6 +31,8 @@ struct GlobalState {
         incumbent_solution_archive;
 
     SearchTree<T_Variable, T_Expression> search_tree;
+
+    MinimalProgressTracker minimal_progress_tracker;
 
     /**
      * Solver-level termination status.
@@ -56,6 +59,7 @@ struct GlobalState {
         this->feasible_solution_archive.initialize();
         this->incumbent_solution_archive.initialize();
         this->search_tree.initialize();
+        this->minimal_progress_tracker.initialize();
         this->termination_status = TerminationStatus::UNKNOWN;
     }
 };

@@ -37,43 +37,46 @@ class Printer {
     }
 
     /*************************************************************************/
+    inline void print_size_summary(void) const {
+        utility::print_single_line(true);
+
+        const auto &MODEL     = *m_model_ptr;
+        const auto &ORIGINAL  = MODEL.reference_original();
+        const auto &PRESOLVED = MODEL.reference();
+
+        utility::print_info(  //
+            " -- Number of variables: " +
+                utility::to_string(ORIGINAL.number_of_mutable_variables(),
+                                   "%d (Original)") +
+                utility::to_string(PRESOLVED.number_of_mutable_variables(),
+                                   ", %d (Presolved)"),
+            true);
+        utility::print_info(
+            " -- Number of constraints: " +
+                utility::to_string(ORIGINAL.number_of_enabled_constraints(),
+                                   "%d (Original)") +
+                utility::to_string(PRESOLVED.number_of_enabled_constraints(),
+                                   ", %d (Presolved)"),
+            true);
+    }
+
+    /*************************************************************************/
     inline void print_number_of_variables(void) const {
         utility::print_single_line(true);
 
         const auto &MODEL     = *m_model_ptr;
-        const auto &ORIGINAL  = MODEL.reference_original().variable;
-        const auto &PRESOLVED = MODEL.reference().variable;
+        const auto &ORIGINAL  = MODEL.reference_original();
+        const auto &PRESOLVED = MODEL.reference();
 
-        const auto &ORIGINAL_TYPE  = MODEL.reference_original().variable_type;
-        const auto &PRESOLVED_TYPE = MODEL.reference().variable_type;
-
-        std::function<std::size_t(const std::vector<model_component::Variable<
-                                      T_Variable, T_Expression> *> &)>
-            compute_number_of_all_variables = [](const auto &a_VARIABLE_PTRS) {
-                return a_VARIABLE_PTRS.size();
-            };
-
-        std::function<std::size_t(const std::vector<model_component::Variable<
-                                      T_Variable, T_Expression> *> &)>
-            compute_number_of_mutable_variables =
-                [](const auto &a_VARIABLE_PTRS) {
-                    return std::count_if(a_VARIABLE_PTRS.begin(),
-                                         a_VARIABLE_PTRS.end(),
-                                         [](const auto *a_VARIABLE_PTR) {
-                                             return !a_VARIABLE_PTR->is_fixed();
-                                         });
-                };
+        const auto &ORIGINAL_TYPE  = ORIGINAL.variable_type;
+        const auto &PRESOLVED_TYPE = PRESOLVED.variable_type;
 
         utility::print_info(  //
-            "The number of variables: " +
+            " -- Number of variables  : " +
                 utility::to_string(  //
-                    compute_number_of_all_variables(
-                        ORIGINAL.mutable_variable_ptrs),
-                    "%d") +
+                    ORIGINAL.number_of_mutable_variables(), "%d") +
                 utility::to_string(  //
-                    compute_number_of_mutable_variables(
-                        PRESOLVED.mutable_variable_ptrs),
-                    " (%d)"),
+                    PRESOLVED.number_of_mutable_variables(), " (%d)"),
             true);
 
         const struct {
@@ -102,12 +105,11 @@ class Printer {
         for (const auto &row : TABLE) {
             utility::print_info(
                 " -- " + row.name + ": " +
+                    utility::to_string(row.original_ptrs_ptr->size(), "%d") +
                     utility::to_string(
-                        compute_number_of_all_variables(*row.original_ptrs_ptr),
-                        "%d") +
-                    utility::to_string(compute_number_of_mutable_variables(
-                                           *row.presolved_ptrs_ptr),
-                                       " (%d)"),
+                        Reference<T_Variable, T_Expression>::
+                            count_mutable_variables(*row.presolved_ptrs_ptr),
+                        " (%d)"),
                 true);
         }
 
@@ -121,65 +123,44 @@ class Printer {
         utility::print_single_line(true);
 
         const auto &MODEL     = *m_model_ptr;
-        const auto &ORIGINAL  = MODEL.reference_original().constraint;
-        const auto &PRESOLVED = MODEL.reference().constraint;
+        const auto &ORIGINAL  = MODEL.reference_original();
+        const auto &PRESOLVED = MODEL.reference();
 
-        const auto &ORIGINAL_TYPE  = MODEL.reference_original().constraint_type;
-        const auto &PRESOLVED_TYPE = MODEL.reference().constraint_type;
+        const auto &ORIGINAL_CONSTRAINT  = ORIGINAL.constraint;
+        const auto &PRESOLVED_CONSTRAINT = PRESOLVED.constraint;
 
-        std::function<std::size_t(const std::vector<model_component::Constraint<
-                                      T_Variable, T_Expression> *> &)>
-            compute_number_of_all_constraints =
-                [](const auto &a_CONSTRAINT_PTRS) {
-                    return a_CONSTRAINT_PTRS.size();
-                };
-
-        std::function<std::size_t(const std::vector<model_component::Constraint<
-                                      T_Variable, T_Expression> *> &)>
-            compute_number_of_enabled_constraints =
-                [](const auto &a_CONSTRAINT_PTRS) {
-                    return std::count_if(
-                        a_CONSTRAINT_PTRS.begin(), a_CONSTRAINT_PTRS.end(),
-                        [](const auto *a_CONSTRAINT_PTR) {
-                            return a_CONSTRAINT_PTR->is_enabled();
-                        });
-                };
+        const auto &ORIGINAL_TYPE  = ORIGINAL.constraint_type;
+        const auto &PRESOLVED_TYPE = PRESOLVED.constraint_type;
 
         utility::print_info(  //
-            "The number of constraints: " +
+            " -- Number of constraints: " +
                 utility::to_string(  //
-                    compute_number_of_all_constraints(
-                        ORIGINAL.enabled_constraint_ptrs),
-                    "%d") +
+                    ORIGINAL.number_of_enabled_constraints(), "%d") +
                 utility::to_string(  //
-                    compute_number_of_enabled_constraints(
-                        PRESOLVED.enabled_constraint_ptrs),
-                    " (%d)"),
+                    PRESOLVED.number_of_enabled_constraints(), " (%d)"),
             true);
 
         utility::print_info(  //
             "[<= : " +
-                utility::to_string(  //
-                    compute_number_of_all_constraints(ORIGINAL.less_ptrs),
-                    "%d") +
-                utility::to_string(  //
-                    compute_number_of_enabled_constraints(PRESOLVED.less_ptrs),
-                    " (%d), ") +
-                "== : " +            //
-                utility::to_string(  //
-                    compute_number_of_all_constraints(ORIGINAL.equal_ptrs),
-                    "%d") +
-                utility::to_string(  //
-                    compute_number_of_enabled_constraints(PRESOLVED.equal_ptrs),
-                    " (%d), ") +
-                ">= : " +            //
-                utility::to_string(  //
-                    compute_number_of_all_constraints(ORIGINAL.greater_ptrs),
-                    "%d") +
-                utility::to_string(  //
-                    compute_number_of_enabled_constraints(
-                        PRESOLVED.greater_ptrs),
-                    " (%d)]"),
+                utility::to_string(ORIGINAL_CONSTRAINT.less_ptrs.size(), "%d") +
+                utility::to_string(Reference<T_Variable, T_Expression>::
+                                       count_enabled_constraints(
+                                           PRESOLVED_CONSTRAINT.less_ptrs),
+                                   " (%d), ") +
+                "== : " +  //
+                utility::to_string(ORIGINAL_CONSTRAINT.equal_ptrs.size(),
+                                   "%d") +
+                utility::to_string(Reference<T_Variable, T_Expression>::
+                                       count_enabled_constraints(
+                                           PRESOLVED_CONSTRAINT.equal_ptrs),
+                                   " (%d), ") +
+                ">= : " +  //
+                utility::to_string(ORIGINAL_CONSTRAINT.greater_ptrs.size(),
+                                   "%d") +
+                utility::to_string(Reference<T_Variable, T_Expression>::
+                                       count_enabled_constraints(
+                                           PRESOLVED_CONSTRAINT.greater_ptrs),
+                                   " (%d)]"),
             true);
 
         const struct {
@@ -261,12 +242,11 @@ class Printer {
         for (const auto &row : TABLE) {
             utility::print_info(
                 " -- " + row.name + ": " +
-                    utility::to_string(compute_number_of_all_constraints(
-                                           *row.original_ptrs_ptr),
-                                       "%d") +
-                    utility::to_string(compute_number_of_enabled_constraints(
-                                           *row.presolved_ptrs_ptr),
-                                       " (%d)"),
+                    utility::to_string(row.original_ptrs_ptr->size(), "%d") +
+                    utility::to_string(
+                        Reference<T_Variable, T_Expression>::
+                            count_enabled_constraints(*row.presolved_ptrs_ptr),
+                        " (%d)"),
                 true);
         }
 

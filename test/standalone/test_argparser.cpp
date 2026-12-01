@@ -244,6 +244,13 @@ TEST_F(TestArgparser, parse) {
 
     {
         standalone::Argparser argparser;
+        const char*           argv[] = {"printemps", "-v", "Minimal"};
+        argparser.parse(3, argv);
+        EXPECT_EQ(option::verbose::Minimal, argparser.verbose);
+    }
+
+    {
+        standalone::Argparser argparser;
         const char*           argv[] = {"printemps", "-v", "Outer"};
         argparser.parse(3, argv);
         EXPECT_EQ(option::verbose::Outer, argparser.verbose);

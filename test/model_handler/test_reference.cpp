@@ -253,6 +253,45 @@ TEST_F(TestReference, number_of_disabled_constraints) {
     /// This test is covered by TestReference.update_constraint_reference.
 }
 
+/*****************************************************************************/
+TEST_F(TestReference, count_mutable_variables) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 5, 0, 1);
+    x(0).fix_by(0);
+    x(2).fix_by(1);
+
+    std::vector<model_component::Variable<int, double>*> variable_ptrs;
+    for (int i = 0; i < 5; i++) {
+        variable_ptrs.push_back(&x(i));
+    }
+
+    EXPECT_EQ(3,
+              (model_handler::Reference<int, double>::count_mutable_variables(
+                  variable_ptrs)));
+}
+
+/*****************************************************************************/
+TEST_F(TestReference, count_enabled_constraints) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 5, 0, 1);
+    auto&                     c = model.create_constraints("c", 4);
+    c(0)                        = x(0) + x(1) <= 1;
+    c(1)                        = x(1) + x(2) <= 1;
+    c(2)                        = x(2) + x(3) <= 1;
+    c(3)                        = x(3) + x(4) <= 1;
+
+    c(1).disable();
+
+    std::vector<model_component::Constraint<int, double>*> constraint_ptrs;
+    for (int i = 0; i < 4; i++) {
+        constraint_ptrs.push_back(&c(i));
+    }
+
+    EXPECT_EQ(3,
+              (model_handler::Reference<int, double>::count_enabled_constraints(
+                  constraint_ptrs)));
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

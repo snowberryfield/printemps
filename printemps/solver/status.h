@@ -429,30 +429,16 @@ struct Status {
 
         utility::json::JsonObject variable_type_detail;
 
-        std::function<std::size_t(const std::vector<model_component::Variable<
-                                      T_Variable, T_Expression> *> &)>
-            compute_number_of_all_variables = [](const auto &a_VARIABLE_PTRS) {
-                return a_VARIABLE_PTRS.size();
-            };
-
-        std::function<std::size_t(const std::vector<model_component::Variable<
-                                      T_Variable, T_Expression> *> &)>
-            compute_number_of_mutable_variables =
-                [](const auto &a_VARIABLE_PTRS) {
-                    return std::count_if(a_VARIABLE_PTRS.begin(),
-                                         a_VARIABLE_PTRS.end(),
-                                         [](const auto *a_VARIABLE_PTR) {
-                                             return !a_VARIABLE_PTR->is_fixed();
-                                         });
-                };
-
         for (int i = 0; i < 2; i++) {
             const auto  LABEL     = LABELS[i];
             const auto &REFERENCE = (*VARIABLE_TYPE_REFERENCE_PTRS[i]);
 
             auto compute_number_of_variables =
-                (i == 0) ? compute_number_of_all_variables
-                         : compute_number_of_mutable_variables;
+                [&](const auto &a_VARIABLE_PTRS) -> std::size_t {
+                return (i == 0) ? a_VARIABLE_PTRS.size()
+                                : Reference<T_Variable, T_Expression>::
+                                      count_mutable_variables(a_VARIABLE_PTRS);
+            };
 
             utility::json::JsonObject object;
 
@@ -530,31 +516,17 @@ struct Status {
 
         utility::json::JsonObject constraint_type_detail;
 
-        std::function<std::size_t(const std::vector<model_component::Constraint<
-                                      T_Variable, T_Expression> *> &)>
-            compute_number_of_all_constraints =
-                [](const auto &a_CONSTRAINT_PTRS) {
-                    return a_CONSTRAINT_PTRS.size();
-                };
-
-        std::function<std::size_t(const std::vector<model_component::Constraint<
-                                      T_Variable, T_Expression> *> &)>
-            compute_number_of_enabled_constraints =
-                [](const auto &a_CONSTRAINT_PTRS) {
-                    return std::count_if(
-                        a_CONSTRAINT_PTRS.begin(), a_CONSTRAINT_PTRS.end(),
-                        [](const auto *a_CONSTRAINT_PTR) {
-                            return a_CONSTRAINT_PTR->is_enabled();
-                        });
-                };
-
         for (int i = 0; i < 2; i++) {
             const auto  LABEL     = LABELS[i];
             const auto &REFERENCE = (*CONSTRAINT_TYPE_REFERENCE_PTRS[i]);
 
             auto compute_number_of_constraints =
-                (i == 0) ? compute_number_of_all_constraints
-                         : compute_number_of_enabled_constraints;
+                [&](const auto &a_CONSTRAINT_PTRS) -> std::size_t {
+                return (i == 0)
+                           ? a_CONSTRAINT_PTRS.size()
+                           : Reference<T_Variable, T_Expression>::
+                                 count_enabled_constraints(a_CONSTRAINT_PTRS);
+            };
 
             utility::json::JsonObject object;
 

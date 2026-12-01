@@ -109,6 +109,7 @@ PYBIND11_MODULE(_printemps, m) {
     py::enum_<pp::option::verbose::Verbose>(m, "Verbose")
         .value("Off", pp::option::verbose::Off)
         .value("Warning", pp::option::verbose::Warning)
+        .value("Minimal", pp::option::verbose::Minimal)
         .value("Outer", pp::option::verbose::Outer)
         .value("Inner", pp::option::verbose::Inner)
         .value("Full", pp::option::verbose::Full)

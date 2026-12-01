@@ -61,7 +61,10 @@ class TimeKeeper {
 
     /*************************************************************************/
     inline double elapsed_time(void) const {
-        return m_elapsed_time;
+        if (!m_is_started) {
+            return 0.0;
+        }
+        return this->get_time() - m_start_time;
     }
 
     /*************************************************************************/

@@ -29,6 +29,7 @@ TEST_F(TestGlobalState, initialize) {
     EXPECT_EQ(state.solver_ptr, nullptr);
     EXPECT_EQ(state.termination_status, TerminationStatus::UNKNOWN);
     EXPECT_FALSE(state.is_proven_infeasible());
+    EXPECT_TRUE(state.minimal_progress_tracker.is_improved(false, 0.0, 1.0));
 }
 
 /*****************************************************************************/
