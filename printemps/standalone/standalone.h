@@ -305,6 +305,19 @@ class Standalone {
                 "total violation: " +
                     std::to_string(RESULT.solution.total_violation()),
                 m_option.output.verbose >= printemps::option::verbose::Warning);
+
+            if (m_model.neighborhood().is_cache_enabled()) {
+                const auto  &CACHE = m_model.neighborhood().evaluation_cache();
+                const double HIT_RATE = CACHE.cache_hit_rate() * 100.0;
+                printemps::utility::print_info(
+                    "cache hit rate: " +
+                        printemps::utility::to_string(HIT_RATE, "%.2f%%") +
+                        " (hits: " + std::to_string(CACHE.cache_hits()) +
+                        " / accesses: " +
+                        std::to_string(CACHE.cache_accesses()) + ")",
+                    m_option.output.verbose >=
+                        printemps::option::verbose::Warning);
+            }
         }
         RESULT.solution.write_json_by_name("incumbent.json");
         RESULT.solution.write_solution("incumbent.sol");

@@ -185,6 +185,7 @@ class TabuSearchController
         this->print_memory_usage(a_IS_ENABLED_PRINT);
         this->print_incumbent_summary(a_IS_ENABLED_PRINT);
         this->print_dual_bound(a_IS_ENABLED_PRINT);
+        this->print_cache_hit_rate(a_IS_ENABLED_PRINT);
     }
 
     /*************************************************************************/
@@ -333,6 +334,22 @@ class TabuSearchController
         } else {
             utility::print_info(  //
                 " -- Status: Incumbent objective was not updated.",
+                a_IS_ENABLED_PRINT);
+        }
+    }
+
+    /*************************************************************************/
+    inline void print_cache_hit_rate(const bool a_IS_ENABLED_PRINT) const {
+        if (this->m_model_ptr->neighborhood().is_cache_enabled()) {
+            const auto& CACHE =
+                this->m_model_ptr->neighborhood().evaluation_cache();
+            const double HIT_RATE = CACHE.cache_hit_rate() * 100.0;
+            utility::print_info(
+                " -- Cache hit rate: " +
+                    utility::to_string(HIT_RATE, "%.2f%%") +
+                    " (Hits: " + std::to_string(CACHE.cache_hits()) +
+                    " / Accesses: " + std::to_string(CACHE.cache_accesses()) +
+                    ")",
                 a_IS_ENABLED_PRINT);
         }
     }

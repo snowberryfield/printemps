@@ -32,6 +32,9 @@ TEST_F(TestStatus, initialize) {
     EXPECT_FALSE(status.is_found_feasible_solution);
     EXPECT_EQ(status.termination_status, TerminationStatus::UNKNOWN);
     EXPECT_DOUBLE_EQ(status.elapsed_time, 0.0);
+    EXPECT_EQ(status.evaluation_cache_hits, 0);
+    EXPECT_EQ(status.evaluation_cache_misses, 0);
+    EXPECT_DOUBLE_EQ(status.evaluation_cache_hit_rate, 0.0);
     EXPECT_FALSE(status.is_proven_infeasible());
 }
 

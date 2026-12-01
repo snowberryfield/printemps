@@ -58,6 +58,8 @@ struct TabuSearchCoreState {
     int number_of_permissible_neighborhoods;
     int number_of_improvable_neighborhoods;
 
+    double cache_hit_rate;
+
     /**
      * Parameters and related states.
      */
@@ -128,6 +130,8 @@ struct TabuSearchCoreState {
         this->number_of_feasible_neighborhoods    = 0;
         this->number_of_permissible_neighborhoods = 0;
         this->number_of_improvable_neighborhoods  = 0;
+
+        this->cache_hit_rate = -1.0;
 
         /**
          * Parameters and related states.

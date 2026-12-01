@@ -889,7 +889,7 @@ class TabuSearchControllerStateManager {
             auto*        constraint_ptr   = ENABLED_CONSTRAINT_PTRS[i];
             const double CONSTRAINT_VALUE = constraint_ptr->constraint_value();
             const double VIOLATION_VALUE  = constraint_ptr->violation_value();
-            const long   VIOLATION_COUNT  =
+            const long   VIOLATION_COUNT =
                 m_global_state_ptr->memory.violation_count(constraint_ptr,
                                                            CONSTRAINT_VALUE);
 
@@ -916,7 +916,7 @@ class TabuSearchControllerStateManager {
             auto*        constraint_ptr   = ENABLED_CONSTRAINT_PTRS[i];
             const double CONSTRAINT_VALUE = constraint_ptr->constraint_value();
             const double VIOLATION_VALUE  = constraint_ptr->violation_value();
-            const long   VIOLATION_COUNT  =
+            const long   VIOLATION_COUNT =
                 m_global_state_ptr->memory.violation_count(constraint_ptr);
             const double WEIGHT = 1.0 + std::log(1.0 + VIOLATION_COUNT);
 
@@ -1057,7 +1057,7 @@ class TabuSearchControllerStateManager {
             auto*        constraint_ptr   = ENABLED_CONSTRAINT_PTRS[i];
             const double CONSTRAINT_VALUE = constraint_ptr->constraint_value();
             const double POSITIVE_PART    = std::max(CONSTRAINT_VALUE, 0.0);
-            const double NEGATIVE_PART = std::max(-CONSTRAINT_VALUE, 0.0);
+            const double NEGATIVE_PART    = std::max(-CONSTRAINT_VALUE, 0.0);
 
             if (constraint_ptr->is_less_or_equal() &&
                 POSITIVE_PART < constant::EPSILON) {
@@ -1282,6 +1282,7 @@ class TabuSearchControllerStateManager {
         m_model_ptr->neighborhood().chain().sort_moves();
         m_model_ptr->neighborhood().chain().deduplicate_moves();
         m_model_ptr->neighborhood().chain().reset_is_modified();
+        m_model_ptr->neighborhood().chain().reindex_cached_moves();
     }
 
     /*************************************************************************/
@@ -1305,6 +1306,7 @@ class TabuSearchControllerStateManager {
                     "The specified chain move reduce mode is invalid."));
             }
         }
+        m_model_ptr->neighborhood().chain().reindex_cached_moves();
     }
 
     /*************************************************************************/

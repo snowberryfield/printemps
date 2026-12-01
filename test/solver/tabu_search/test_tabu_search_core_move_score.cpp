@@ -30,6 +30,28 @@ TEST_F(TestTabuSearchCoreMoveScore, initialize) {
     EXPECT_DOUBLE_EQ(score.lagrangian_penalty, 0.0);
 }
 
+/*****************************************************************************/
+class TestTabuSearchCoreMoveSelectionResult : public ::testing::Test {
+   protected:
+    virtual void SetUp(void) {
+        /// nothing to do
+    }
+    virtual void TearDown(void) {
+        /// nothing to do
+    }
+};
+
+/*****************************************************************************/
+TEST_F(TestTabuSearchCoreMoveSelectionResult, initialize) {
+    TabuSearchCoreMoveSelectionResult result;
+
+    EXPECT_EQ(0, result.selected_move_index);
+    EXPECT_FALSE(result.is_aspirated);
+    EXPECT_FALSE(result.has_permissible);
+    EXPECT_DOUBLE_EQ(-1.0, result.cache_hit_rate);
+    EXPECT_FALSE(result.selected_solution_score.is_feasible);
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

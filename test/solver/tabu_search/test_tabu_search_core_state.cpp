@@ -53,6 +53,8 @@ TEST_F(TestTabuSearchCoreState, initialize) {
     EXPECT_EQ(state.number_of_feasible_neighborhoods, 0);
     EXPECT_EQ(state.number_of_permissible_neighborhoods, 0);
     EXPECT_EQ(state.number_of_improvable_neighborhoods, 0);
+
+    EXPECT_DOUBLE_EQ(state.cache_hit_rate, -1.0);
 }
 
 }  // namespace

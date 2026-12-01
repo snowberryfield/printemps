@@ -48,6 +48,10 @@ struct Status {
 
     double averaged_number_of_threads_move_evaluation;
 
+    long   evaluation_cache_hits;
+    long   evaluation_cache_misses;
+    double evaluation_cache_hit_rate;
+
     std::unordered_map<std::string, multi_array::ValueProxy<double>>
         penalty_coefficients;
 
@@ -92,6 +96,9 @@ struct Status {
         this->averaged_inner_iteration_speed             = 0.0;
         this->averaged_move_evaluation_speed             = 0.0;
         this->averaged_number_of_threads_move_evaluation = 0.0;
+        this->evaluation_cache_hits                      = 0;
+        this->evaluation_cache_misses                    = 0;
+        this->evaluation_cache_hit_rate                  = 0.0;
 
         this->penalty_coefficients.clear();
         this->update_counts.clear();
@@ -169,6 +176,14 @@ struct Status {
         this->violation_counts =
             this->model_ptr->state_exporter().export_named_violation_counts(
                 &a_solver_ptr->global_state().memory);
+
+        if (this->model_ptr != nullptr) {
+            const auto &CACHE =
+                this->model_ptr->neighborhood().evaluation_cache();
+            this->evaluation_cache_hits     = CACHE.cache_hits();
+            this->evaluation_cache_misses   = CACHE.cache_misses();
+            this->evaluation_cache_hit_rate = CACHE.cache_hit_rate();
+        }
     }
 
     /*************************************************************************/
@@ -254,6 +269,15 @@ struct Status {
         a_object->emplace_back(                            //
             "averaged_number_of_threads_move_evaluation",  //
             this->averaged_number_of_threads_move_evaluation);
+
+        a_object->emplace_back(  //
+            "evaluation_cache_hits", this->evaluation_cache_hits);
+
+        a_object->emplace_back(  //
+            "evaluation_cache_misses", this->evaluation_cache_misses);
+
+        a_object->emplace_back(  //
+            "evaluation_cache_hit_rate", this->evaluation_cache_hit_rate);
 
         const auto &PROBLEM_SIZE_REDUCER =
             this->model_ptr->problem_size_reducer();

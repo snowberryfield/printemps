@@ -125,6 +125,17 @@ class Solver {
          * Prepare the result object to return.
          */
         m_time_keeper.clock();
+        if (m_model_ptr->neighborhood().is_cache_enabled()) {
+            const auto&  CACHE = m_model_ptr->neighborhood().evaluation_cache();
+            const double HIT_RATE = CACHE.cache_hit_rate() * 100.0;
+            utility::print_info(
+                "Evaluation cache hit rate: " +
+                    utility::to_string(HIT_RATE, "%.2f%%") +
+                    " (Hits: " + std::to_string(CACHE.cache_hits()) +
+                    " / Accesses: " + std::to_string(CACHE.cache_accesses()) +
+                    ")",
+                m_option.output.verbose >= option::verbose::Outer);
+        }
         Status<T_Variable, T_Expression> status(this);
         named_solution.set_termination_status(
             TerminationStatusInverseMap.at(status.termination_status));
@@ -472,6 +483,26 @@ class Solver {
 
         m_global_state.incumbent_solution_archive.push(
             m_model_ptr->state_exporter().export_sparse_solution());
+
+        /**
+         * Disable evaluation cache option in advance if problem structure is
+         * not suitable for caching.
+         */
+        m_model_ptr->neighborhood().setup_cache_parameters(
+            m_option.evaluation_cache.is_enabled,
+            m_option.evaluation_cache.max_edge_count,
+            m_option.evaluation_cache.survival_rate_threshold,
+            m_option.evaluation_cache.screening_rate_threshold,
+            m_option.evaluation_cache.dense_variable_rate_threshold,
+            m_option.parallel.is_enabled_preprocess_parallelization,
+            m_option.parallel.number_of_threads_preprocess);
+
+        const bool IS_CACHE_ENABLED =
+            m_model_ptr->neighborhood().is_cache_enabled();
+
+        if (m_option.evaluation_cache.is_enabled && !IS_CACHE_ENABLED) {
+            m_option.evaluation_cache.is_enabled = false;
+        }
     }
 
     /*************************************************************************/

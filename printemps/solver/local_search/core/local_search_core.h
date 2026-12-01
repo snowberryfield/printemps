@@ -73,10 +73,28 @@ class LocalSearchCore {
         m_model_ptr->updater().reset_variable_feasibility_improvabilities();
 
         m_state_manager.setup(m_model_ptr, m_global_state_ptr, m_option);
+
+        m_model_ptr->neighborhood().setup_cache_parameters(
+            m_option.evaluation_cache.is_enabled,
+            m_option.evaluation_cache.max_edge_count,
+            m_option.evaluation_cache.survival_rate_threshold,
+            m_option.evaluation_cache.screening_rate_threshold,
+            m_option.evaluation_cache.dense_variable_rate_threshold,
+            m_option.parallel.is_enabled_preprocess_parallelization,
+            m_option.parallel.number_of_threads_preprocess);
+        if (!m_model_ptr->neighborhood().is_cache_enabled()) {
+            m_option.evaluation_cache.is_enabled = false;
+        }
+        m_model_ptr->neighborhood().reset_cache();
     }
 
     /*************************************************************************/
     inline void postprocess(void) {
+        /**
+         * Reset the evaluation cache.
+         */
+        m_model_ptr->neighborhood().reset_cache();
+
         /**
          * Prepare the result.
          */
@@ -230,9 +248,9 @@ class LocalSearchCore {
 
     /*************************************************************************/
     inline void update_memory(
-        const neighborhood::Move<T_Variable, T_Expression>* a_move_ptr) {
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE) {
         const auto& STATE = m_state_manager.state();
-        m_global_state_ptr->memory.update(*a_move_ptr, STATE.iteration);
+        m_global_state_ptr->memory.update(a_MOVE, STATE.iteration);
     }
 
     /*************************************************************************/
@@ -582,7 +600,8 @@ class LocalSearchCore {
 
             const auto  NUMBER_OF_MOVES        = STATE.number_of_moves;
             const auto& CURRENT_SOLUTION_SCORE = STATE.current_solution_score;
-            const auto& EVALUATOR              = m_model_ptr->evaluator();
+            const auto& SOLUTION_EVALUATOR     = m_model_ptr->evaluator();
+
 #ifdef _OPENMP
 #pragma omp parallel for if (m_option.parallel                                \
                                  .is_enabled_move_evaluation_parallelization) \
@@ -594,48 +613,46 @@ class LocalSearchCore {
                  * The neighborhood solutions will be evaluated in parallel by
                  * fast or ordinary(slow) evaluation methods.
                  */
-                trial_solution_scores[i] = EVALUATOR.template evaluate<false>(
-                    *TRIAL_MOVE_PTRS[i], CURRENT_SOLUTION_SCORE);
+                trial_solution_scores[i] =
+                    SOLUTION_EVALUATOR.template evaluate<false>(
+                        *TRIAL_MOVE_PTRS[i], CURRENT_SOLUTION_SCORE);
             }
 
             move_sort_keys.clear();
             move_sort_keys.reserve(NUMBER_OF_MOVES);
 
-            auto for_each_related_constraint = [](const auto* a_MOVE_PTR,
+            auto for_each_related_constraint = [](const auto& a_MOVE,
                                                   auto&&      a_CALLBACK) {
-                if (a_MOVE_PTR->is_univariable_move) {
-                    if (a_MOVE_PTR->univariable.variable_ptr != nullptr) {
+                if (a_MOVE.is_univariable_move) {
+                    if (a_MOVE.univariable.variable_ptr != nullptr) {
                         for (auto* constraint_ptr :
-                             a_MOVE_PTR->univariable.variable_ptr
+                             a_MOVE.univariable.variable_ptr
                                  ->related_constraint_ptrs()) {
                             a_CALLBACK(constraint_ptr);
                         }
                     }
-                } else if (a_MOVE_PTR->is_bivariable_move) {
-                    if (a_MOVE_PTR->is_selection_move &&
-                        a_MOVE_PTR->bivariable.alterations[1].first !=
-                            nullptr &&
-                        a_MOVE_PTR->bivariable.alterations[1]
+                } else if (a_MOVE.is_bivariable_move) {
+                    if (a_MOVE.is_selection_move &&
+                        a_MOVE.bivariable.alterations[1].first != nullptr &&
+                        a_MOVE.bivariable.alterations[1]
                                 .first->selection_ptr() != nullptr) {
                         for (auto* constraint_ptr :
-                             a_MOVE_PTR->bivariable.alterations[1]
+                             a_MOVE.bivariable.alterations[1]
                                  .first->selection_ptr()
                                  ->related_constraint_ptrs) {
                             a_CALLBACK(constraint_ptr);
                         }
                     } else {
-                        if (a_MOVE_PTR->bivariable.alterations[0].first !=
-                            nullptr) {
+                        if (a_MOVE.bivariable.alterations[0].first != nullptr) {
                             for (auto* constraint_ptr :
-                                 a_MOVE_PTR->bivariable.alterations[0]
+                                 a_MOVE.bivariable.alterations[0]
                                      .first->related_constraint_ptrs()) {
                                 a_CALLBACK(constraint_ptr);
                             }
                         }
-                        if (a_MOVE_PTR->bivariable.alterations[1].first !=
-                            nullptr) {
+                        if (a_MOVE.bivariable.alterations[1].first != nullptr) {
                             for (auto* constraint_ptr :
-                                 a_MOVE_PTR->bivariable.alterations[1]
+                                 a_MOVE.bivariable.alterations[1]
                                      .first->related_constraint_ptrs()) {
                                 a_CALLBACK(constraint_ptr);
                             }
@@ -643,18 +660,17 @@ class LocalSearchCore {
                     }
                 } else {
                     for (auto* constraint_ptr :
-                         a_MOVE_PTR->general.related_constraint_ptrs) {
+                         a_MOVE.general.related_constraint_ptrs) {
                         a_CALLBACK(constraint_ptr);
                     }
                 }
             };
 
             auto get_related_constraints_size =
-                [&for_each_related_constraint](const auto* a_MOVE_PTR) -> int {
+                [&for_each_related_constraint](const auto& a_MOVE) -> int {
                 int count = 0;
                 for_each_related_constraint(
-                    a_MOVE_PTR,
-                    [&count]([[maybe_unused]] auto* a_CONSTRAINT_PTR) {
+                    a_MOVE, [&count]([[maybe_unused]] auto* a_CONSTRAINT_PTR) {
                         count++;
                     });
                 return count;
@@ -666,7 +682,7 @@ class LocalSearchCore {
                     if (SCORE.is_feasible && SCORE.is_objective_improvable) {
                         move_sort_keys.push_back(
                             {SCORE.global_augmented_objective,
-                             get_related_constraints_size(TRIAL_MOVE_PTRS[i]),
+                             get_related_constraints_size(*TRIAL_MOVE_PTRS[i]),
                              i});
                     }
                 }
@@ -678,7 +694,7 @@ class LocalSearchCore {
                             CURRENT_SOLUTION_SCORE.total_violation) {
                         move_sort_keys.push_back(
                             {SCORE.global_augmented_objective,
-                             get_related_constraints_size(TRIAL_MOVE_PTRS[i]),
+                             get_related_constraints_size(*TRIAL_MOVE_PTRS[i]),
                              i});
                     }
                 }
@@ -704,64 +720,61 @@ class LocalSearchCore {
             const int CANDIDATES_SIZE = static_cast<int>(move_sort_keys.size());
             for (int i = 0; i < CANDIDATES_SIZE; i++) {
                 const int   MOVE_INDEX = move_sort_keys[i].index;
-                const auto& MOVE_PTR   = TRIAL_MOVE_PTRS[MOVE_INDEX];
+                const auto& MOVE       = *TRIAL_MOVE_PTRS[MOVE_INDEX];
 
                 bool has_intersection = false;
-
-                for_each_related_constraint(
-                    MOVE_PTR, [&](auto* a_CONSTRAINT_PTR) {
-                        if (has_intersection) {
-                            return;
-                        }
-                        if (!a_CONSTRAINT_PTR->is_enabled()) {
-                            return;
-                        }
-                        const int INDEX =
-                            a_CONSTRAINT_PTR->compact_ptr() - COMPACT_BASE_PTR;
-                        if (constraint_visited[INDEX] == visit_marker) {
-                            has_intersection = true;
-                        }
-                    });
+                for_each_related_constraint(MOVE, [&](auto* a_CONSTRAINT_PTR) {
+                    if (has_intersection) {
+                        return;
+                    }
+                    if (!a_CONSTRAINT_PTR->is_enabled()) {
+                        return;
+                    }
+                    const int INDEX =
+                        a_CONSTRAINT_PTR->compact_ptr() - COMPACT_BASE_PTR;
+                    if (constraint_visited[INDEX] == visit_marker) {
+                        has_intersection = true;
+                    }
+                });
 
                 if (has_intersection) {
                     continue;
                 }
 
-                if (MOVE_PTR->is_binary_move) {
-                    auto* variable_ptr = MOVE_PTR->univariable.variable_ptr;
+                if (MOVE.is_binary_move) {
+                    auto* const VARIABLE_PTR = MOVE.univariable.variable_ptr;
                     move.general.alterations.emplace_back(
-                        variable_ptr, 1 - variable_ptr->value());
-                } else if (MOVE_PTR->is_univariable_move) {
-                    auto* variable_ptr = MOVE_PTR->univariable.variable_ptr;
+                        VARIABLE_PTR, 1 - VARIABLE_PTR->value());
+                } else if (MOVE.is_univariable_move) {
+                    auto* const VARIABLE_PTR = MOVE.univariable.variable_ptr;
                     move.general.alterations.emplace_back(
-                        variable_ptr, MOVE_PTR->univariable.target_value);
-                } else if (MOVE_PTR->is_bivariable_move) {
+                        VARIABLE_PTR, MOVE.univariable.target_value);
+                } else if (MOVE.is_bivariable_move) {
                     move.general.alterations.emplace_back(
-                        MOVE_PTR->bivariable.alterations[0]);
+                        MOVE.bivariable.alterations[0]);
                     move.general.alterations.emplace_back(
-                        MOVE_PTR->bivariable.alterations[1]);
+                        MOVE.bivariable.alterations[1]);
                 } else {
                     move.general.alterations.insert(
                         move.general.alterations.end(),
-                        MOVE_PTR->general.alterations.begin(),
-                        MOVE_PTR->general.alterations.end());
+                        MOVE.general.alterations.begin(),
+                        MOVE.general.alterations.end());
                 }
 
-                for_each_related_constraint(
-                    MOVE_PTR, [&](auto* a_CONSTRAINT_PTR) {
-                        move.general.related_constraint_ptrs.push_back(
-                            a_CONSTRAINT_PTR);
-                        if (!a_CONSTRAINT_PTR->is_enabled()) {
-                            return;
-                        }
-                        const int INDEX =
-                            a_CONSTRAINT_PTR->compact_ptr() - COMPACT_BASE_PTR;
-                        constraint_visited[INDEX] = visit_marker;
-                    });
+                for_each_related_constraint(MOVE, [&](auto* a_CONSTRAINT_PTR) {
+                    move.general.related_constraint_ptrs.push_back(
+                        a_CONSTRAINT_PTR);
+                    if (!a_CONSTRAINT_PTR->is_enabled()) {
+                        return;
+                    }
+                    const int INDEX =
+                        a_CONSTRAINT_PTR->compact_ptr() - COMPACT_BASE_PTR;
+                    constraint_visited[INDEX] = visit_marker;
+                });
 
                 if (m_option.neighborhood
                         .is_enabled_integer_step_size_adjuster &&
-                    MOVE_PTR->type == neighborhood::MoveType::Integer) {
+                    MOVE.type == neighborhood::MoveType::Integer) {
                     integer_step_size_adjuster.adjust(&move,
                                                       CURRENT_SOLUTION_SCORE);
                 }
@@ -769,7 +782,7 @@ class LocalSearchCore {
                 number_of_performed_moves++;
             }
 
-            bool is_found_improving_solution =
+            const bool IS_FOUND_IMPROVING_SOLUTION =
                 move.general.alterations.size() > 0;
 
             /**
@@ -777,17 +790,17 @@ class LocalSearchCore {
              * checked neighborhood.
              */
             if (this->satisfy_local_optimal_terminate_condition(
-                    is_found_improving_solution)) {
+                    IS_FOUND_IMPROVING_SOLUTION)) {
                 break;
             }
 
-            const auto SOLUTION_SCORE = m_model_ptr->evaluator().evaluate_multi(
-                move, CURRENT_SOLUTION_SCORE);
+            const auto SOLUTION_SCORE =
+                SOLUTION_EVALUATOR.evaluate_multi(move, CURRENT_SOLUTION_SCORE);
 
             /**
              * Update the memory.
              */
-            this->update_memory(&move);
+            this->update_memory(move);
 
             /**
              * Update the model by the selected move.
@@ -807,7 +820,7 @@ class LocalSearchCore {
              */
             m_state_manager.update(&move,                        //
                                    number_of_performed_moves,    //
-                                   is_found_improving_solution,  //
+                                   IS_FOUND_IMPROVING_SOLUTION,  //
                                    SOLUTION_SCORE);
 
             /**

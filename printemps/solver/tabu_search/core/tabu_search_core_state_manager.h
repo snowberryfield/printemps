@@ -126,23 +126,23 @@ class TabuSearchCoreStateManager {
         neighborhood::Move<T_Variable, T_Expression>* a_selected_move_ptr,
         const bool                                    a_IS_ASPIRATED,
         const solution::SolutionScore&                a_SELECTED_SOLUTION_SCORE,
-        const int a_NUMBER_OF_FEASIBLE_NEIGHBORHOODS,
-        const int a_NUMBER_OF_PERMISSIBLE_NEIGHBORHOODS,
-        const int a_NUMBER_OF_IMPROVABLE_NEIGHBORHOODS) {
+        const bool a_HAS_PERMISSIBLE_NEIGHBORHOOD) {
         /**
          * Update the current move with keeping the previous one.
          */
+
         this->update_move(a_selected_move_ptr);
 
         /**
          * Update the current solution score with keeping the previous one.
          */
+
         this->update_solution_score(a_SELECTED_SOLUTION_SCORE);
 
         /**
          * Update the update status.
          */
-        this->update_update_status();
+        this->update_update_status(a_selected_move_ptr);
 
         /**
          * Update the number of effective updates.
@@ -199,10 +199,7 @@ class TabuSearchCoreStateManager {
         /**
          * Update the number of neighborhoods.
          */
-        this->update_number_of_neighborhoods(
-            a_NUMBER_OF_FEASIBLE_NEIGHBORHOODS,
-            a_NUMBER_OF_PERMISSIBLE_NEIGHBORHOODS,
-            a_NUMBER_OF_IMPROVABLE_NEIGHBORHOODS);
+        this->update_number_of_neighborhoods(a_HAS_PERMISSIBLE_NEIGHBORHOOD);
 
         /**
          * Update the tabu tenure and related states.
@@ -257,10 +254,13 @@ class TabuSearchCoreStateManager {
     }
 
     /*************************************************************************/
-    inline void update_update_status(void) {
+    inline void update_update_status(
+        const neighborhood::Move<T_Variable, T_Expression>*
+            a_selected_move_ptr) {
         m_state.update_status =
             m_global_state_ptr->incumbent_holder.try_update_incumbent(
-                m_model_ptr, m_state.current_solution_score);
+                m_model_ptr, m_state.current_solution_score,
+                a_selected_move_ptr);
         m_state.total_update_status =
             m_state.update_status | m_state.total_update_status;
     }
@@ -351,23 +351,9 @@ class TabuSearchCoreStateManager {
 
     /*************************************************************************/
     inline void update_number_of_neighborhoods(
-        const int a_NUMBER_OF_FEASIBLE_NEIGHBORHOODS,
-        const int a_NUMBER_OF_PERMISSIBLE_NEIGHBORHOODS,
-        const int a_NUMBER_OF_IMPROVABLE_NEIGHBORHOODS) {
+        const bool a_HAS_PERMISSIBLE_NEIGHBORHOOD) {
         m_state.number_of_all_neighborhoods = m_state.number_of_moves;
-        if (m_state.iteration %
-                    std::max(m_option.tabu_search.log_interval, 1) ==
-                0 ||
-            m_state.update_status > 0) {
-            m_state.number_of_feasible_neighborhoods =
-                a_NUMBER_OF_FEASIBLE_NEIGHBORHOODS;
-            m_state.number_of_permissible_neighborhoods =
-                a_NUMBER_OF_PERMISSIBLE_NEIGHBORHOODS;
-            m_state.number_of_improvable_neighborhoods =
-                a_NUMBER_OF_IMPROVABLE_NEIGHBORHOODS;
-        }
-
-        if (a_NUMBER_OF_PERMISSIBLE_NEIGHBORHOODS == 0) {
+        if (!a_HAS_PERMISSIBLE_NEIGHBORHOOD) {
             m_state.is_few_permissible_neighborhood = true;
         }
     }
@@ -483,6 +469,11 @@ class TabuSearchCoreStateManager {
         const int a_NUMBER_OF_EVALUATED_MOVES, const double a_ELAPSED_TIME) {
         m_state.number_of_evaluated_moves += a_NUMBER_OF_EVALUATED_MOVES;
         m_state.elapsed_time_for_move_evaluation += a_ELAPSED_TIME;
+    }
+
+    /*************************************************************************/
+    inline void update_cache_hit_rate(const double a_CACHE_HIT_RATE) {
+        m_state.cache_hit_rate = a_CACHE_HIT_RATE;
     }
 
     /*************************************************************************/
