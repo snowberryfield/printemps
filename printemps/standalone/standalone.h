@@ -131,8 +131,21 @@ class Standalone {
          * will be used for the calculation. Otherwise, the default values will
          * be used.
          */
+        bool is_specified_iteration_max_in_file = false;
+        bool is_specified_time_max_in_file      = false;
+
         if (!m_argparser.option_file_name.empty()) {
             m_option.setup(m_argparser.option_file_name);
+            const auto OPTION_OBJECT =
+                utility::json::read_json_object(m_argparser.option_file_name);
+            if (OPTION_OBJECT.find("general")) {
+                const auto &GENERAL_OBJECT =
+                    std::any_cast<const utility::json::JsonObject &>(
+                        OPTION_OBJECT.at("general"));
+                is_specified_iteration_max_in_file =
+                    GENERAL_OBJECT.find("iteration_max");
+                is_specified_time_max_in_file = GENERAL_OBJECT.find("time_max");
+            }
         }
         if (m_argparser.is_specified_iteration_max) {
             m_option.general.iteration_max = m_argparser.iteration_max;
@@ -142,15 +155,18 @@ class Standalone {
         }
 
         /**
-         * When no option file is specified, if only one of iteration_max or
-         * time_max is specified, make the other unlimited (-1).
+         * If only one of iteration_max or time_max is specified from command
+         * line, make the other unlimited (-1) if it is not specified in the
+         * option file.
          */
-        if (m_argparser.option_file_name.empty()) {
-            if (m_argparser.is_specified_iteration_max &&
-                !m_argparser.is_specified_time_max) {
+        if (m_argparser.is_specified_iteration_max &&
+            !m_argparser.is_specified_time_max) {
+            if (!is_specified_time_max_in_file) {
                 m_option.general.time_max = -1.0;
-            } else if (!m_argparser.is_specified_iteration_max &&
-                       m_argparser.is_specified_time_max) {
+            }
+        } else if (!m_argparser.is_specified_iteration_max &&
+                   m_argparser.is_specified_time_max) {
+            if (!is_specified_iteration_max_in_file) {
                 m_option.general.iteration_max = -1;
             }
         }
@@ -277,6 +293,9 @@ class Standalone {
                 std::cout << profiler->create_report_table() << std::endl;
             }
         }
+
+        utility::print_single_line(m_option.output.verbose >=
+                                   printemps::option::verbose::Warning);
 
         if (RESULT.status.is_proven_infeasible()) {
             printemps::utility::print_info(
