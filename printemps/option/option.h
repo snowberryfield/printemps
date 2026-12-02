@@ -91,83 +91,87 @@ struct Option {
    public:
     /**************************************************************************/
     inline void setup(const std::string &a_FILE_NAME) {
-        auto   option_object = utility::json::read_json_object(a_FILE_NAME);
+        this->setup(utility::json::read_json_object(a_FILE_NAME));
+    }
+
+    /**************************************************************************/
+    inline void setup(const utility::json::JsonObject &a_OPTION_OBJECT) {
         Option option;
 
-        if (option_object.find("general")) {
+        if (a_OPTION_OBJECT.find("general")) {
             option.general =
                 GeneralOption(std::any_cast<utility::json::JsonObject>(
-                    option_object.at("general")));
+                    a_OPTION_OBJECT.at("general")));
         }
 
-        if (option_object.find("penalty")) {
+        if (a_OPTION_OBJECT.find("penalty")) {
             option.penalty =
                 PenaltyOption(std::any_cast<utility::json::JsonObject>(
-                    option_object.at("penalty")));
+                    a_OPTION_OBJECT.at("penalty")));
         }
 
-        if (option_object.find("parallel")) {
+        if (a_OPTION_OBJECT.find("parallel")) {
             option.parallel =
                 ParallelOption(std::any_cast<utility::json::JsonObject>(
-                    option_object.at("parallel")));
+                    a_OPTION_OBJECT.at("parallel")));
         }
 
-        if (option_object.find("preprocess")) {
+        if (a_OPTION_OBJECT.find("preprocess")) {
             option.preprocess =
                 PreprocessOption(std::any_cast<utility::json::JsonObject>(
-                    option_object.at("preprocess")));
+                    a_OPTION_OBJECT.at("preprocess")));
         }
 
-        if (option_object.find("restart")) {
+        if (a_OPTION_OBJECT.find("restart")) {
             option.restart =
                 RestartOption(std::any_cast<utility::json::JsonObject>(
-                    option_object.at("restart")));
+                    a_OPTION_OBJECT.at("restart")));
         }
 
-        if (option_object.find("neighborhood")) {
+        if (a_OPTION_OBJECT.find("neighborhood")) {
             option.neighborhood =
                 NeighborhoodOption(std::any_cast<utility::json::JsonObject>(
-                    option_object.at("neighborhood")));
+                    a_OPTION_OBJECT.at("neighborhood")));
         }
 
-        if (option_object.find("output")) {
+        if (a_OPTION_OBJECT.find("output")) {
             option.output =
                 OutputOption(std::any_cast<utility::json::JsonObject>(
-                    option_object.at("output")));
+                    a_OPTION_OBJECT.at("output")));
         }
 
-        if (option_object.find("cdcl")) {
+        if (a_OPTION_OBJECT.find("cdcl")) {
             option.cdcl = CDCLOption(std::any_cast<utility::json::JsonObject>(
-                option_object.at("cdcl")));
+                a_OPTION_OBJECT.at("cdcl")));
         }
 
-        if (option_object.find("pdlp")) {
+        if (a_OPTION_OBJECT.find("pdlp")) {
             option.pdlp = PDLPOption(std::any_cast<utility::json::JsonObject>(
-                option_object.at("pdlp")));
+                a_OPTION_OBJECT.at("pdlp")));
         }
 
-        if (option_object.find("lagrange_dual")) {
+        if (a_OPTION_OBJECT.find("lagrange_dual")) {
             option.lagrange_dual =
                 LagrangeDualOption(std::any_cast<utility::json::JsonObject>(
-                    option_object.at("lagrange_dual")));
+                    a_OPTION_OBJECT.at("lagrange_dual")));
         }
 
-        if (option_object.find("local_search")) {
+        if (a_OPTION_OBJECT.find("local_search")) {
             option.local_search =
                 LocalSearchOption(std::any_cast<utility::json::JsonObject>(
-                    option_object.at("local_search")));
+                    a_OPTION_OBJECT.at("local_search")));
         }
 
-        if (option_object.find("tabu_search")) {
+        if (a_OPTION_OBJECT.find("tabu_search")) {
             option.tabu_search =
                 TabuSearchOption(std::any_cast<utility::json::JsonObject>(
-                    option_object.at("tabu_search")));
+                    a_OPTION_OBJECT.at("tabu_search")));
         }
 
-        if (option_object.find("evaluation_cache")) {
+        if (a_OPTION_OBJECT.find("evaluation_cache")) {
             option.evaluation_cache =
                 EvaluationCacheOption(std::any_cast<utility::json::JsonObject>(
-                    option_object.at("evaluation_cache")));
+                    a_OPTION_OBJECT.at("evaluation_cache")));
         }
 
         *this = option;

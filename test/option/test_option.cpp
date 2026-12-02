@@ -762,6 +762,39 @@ TEST_F(TestOption, setup) {
             cdcl_restart_mode::Geometric,  //
             option.cdcl.restart_mode);
     }
+
+    /**
+     * Setup directly from a partial JsonObject: specified fields are applied
+     * and omitted sections retain their default values.
+     */
+    {
+        utility::json::JsonObject general_object;
+        general_object.emplace_back("iteration_max", 123);
+        general_object.emplace_back("time_max", 45.5);
+
+        utility::json::JsonObject output_object;
+        output_object.emplace_back("verbose", std::string("Minimal"));
+
+        utility::json::JsonObject evaluation_cache_object;
+        evaluation_cache_object.emplace_back("max_edge_count",
+                                             static_cast<int64_t>(5000000));
+
+        utility::json::JsonObject option_object;
+        option_object.emplace_back("general", general_object);
+        option_object.emplace_back("output", output_object);
+        option_object.emplace_back("evaluation_cache", evaluation_cache_object);
+
+        Option option;
+        option.tabu_search.iteration_max = 9999;
+        option.setup(option_object);
+
+        EXPECT_EQ(123, option.general.iteration_max);
+        EXPECT_DOUBLE_EQ(45.5, option.general.time_max);
+        EXPECT_EQ(verbose::Minimal, option.output.verbose);
+        EXPECT_EQ(5000000, option.evaluation_cache.max_edge_count);
+        EXPECT_EQ(TabuSearchOption::DEFAULT_ITERATION_MAX,
+                  option.tabu_search.iteration_max);
+    }
 }
 
 /*****************************************************************************/
