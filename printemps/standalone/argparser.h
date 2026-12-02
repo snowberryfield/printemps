@@ -8,7 +8,15 @@
 
 namespace printemps::standalone {
 /*****************************************************************************/
-struct Argparser {
+struct OptionOverride {
+    std::string section;
+    std::string key;
+    std::string raw_value;
+    std::any    typed_value;
+};
+
+/*****************************************************************************/
+struct StandaloneConfiguration {
     std::string instance_file_name;
     std::string option_file_name;
     std::string initial_solution_file_name;
@@ -17,267 +25,390 @@ struct Argparser {
     std::string selection_constraint_file_name;
     std::string flippable_variable_pair_file_name;
 
-    int  minimum_common_element;
-    bool accept_continuous_variables;
-    bool extract_flippable_variable_pairs;
-    bool include_instance_loading_time;
-    bool export_json_instance;
-    bool is_minimization_explicit;
-    bool is_maximization_explicit;
-    bool is_enabled_profile;
+    int  minimum_common_element      = DEFAULT_MINIMUM_COMMON_ELEMENT;
+    bool accept_continuous_variables = DEFAULT_ACCEPT_CONTINUOUS_VARIABLES;
+    bool extract_flippable_variable_pairs =
+        DEFAULT_EXTRACT_FLIPPABLE_VARIABLE_PAIRS;
+    bool include_instance_loading_time = DEFAULT_INCLUDE_INSTANCE_LOADING_TIME;
+    bool export_json_instance          = DEFAULT_EXPORT_JSON_INSTANCE;
+    bool is_enabled_profile            = DEFAULT_IS_ENABLED_PROFILE;
 
-    double                   iteration_max;
-    double                   time_max;
-    option::verbose::Verbose verbose;
-    int                      number_of_threads;
-    int                      seed;
+    std::optional<bool>                     explicit_is_minimization;
+    std::optional<int>                      iteration_max;
+    std::optional<double>                   time_max;
+    std::optional<option::verbose::Verbose> verbose;
+    std::optional<int>                      number_of_threads;
+    std::optional<int>                      seed;
 
-    bool is_specified_iteration_max;
-    bool is_specified_time_max;
-    bool is_specified_verbose;
-    bool is_specified_number_of_threads;
-    bool is_specified_seed;
+    std::vector<OptionOverride> option_overrides;
 
     static constexpr int  DEFAULT_MINIMUM_COMMON_ELEMENT           = 5;
     static constexpr bool DEFAULT_ACCEPT_CONTINUOUS_VARIABLES      = false;
     static constexpr bool DEFAULT_EXTRACT_FLIPPABLE_VARIABLE_PAIRS = false;
     static constexpr bool DEFAULT_INCLUDE_INSTANCE_LOADING_TIME    = false;
     static constexpr bool DEFAULT_EXPORT_JSON_INSTANCE             = false;
-    static constexpr bool DEFAULT_IS_MINIMIZATION_EXPLICIT         = false;
-    static constexpr bool DEFAULT_IS_MAXIMIZATION_EXPLICIT         = false;
     static constexpr bool DEFAULT_IS_ENABLED_PROFILE               = false;
     static constexpr int  DEFAULT_NUMBER_OF_THREADS                = -1;
 
     /*************************************************************************/
-    Argparser(void) {
+    inline void initialize(void) {
+        *this = StandaloneConfiguration{};
+    }
+};
+
+/*****************************************************************************/
+class ArgParser {
+   public:
+    using ParseStatus = utility::ArgParser::ParseStatus;
+
+   private:
+    StandaloneConfiguration m_configuration;
+    utility::ArgParser      m_parser;
+
+    /*************************************************************************/
+    static inline option::verbose::Verbose parse_verbose(
+        const std::string &a_VALUE) {
+        const auto ITERATOR = option::verbose::VerboseMap.find(a_VALUE);
+        if (ITERATOR == option::verbose::VerboseMap.end()) {
+            throw std::runtime_error(utility::format_error_location(
+                __FILE__, __LINE__, __func__,
+                "Invalid verbose level for -v: '" + a_VALUE +
+                    "'. Valid values are Off, Warning, Minimal, Outer, Inner, "
+                    "Full, or Debug."));
+        }
+        return ITERATOR->second;
+    }
+
+    /*************************************************************************/
+    static inline int parse_seed(const std::string &a_VALUE) {
+        try {
+            std::size_t position = 0;
+            const long  PARSED   = std::stol(a_VALUE, &position);
+            if (position != a_VALUE.size()) {
+                throw std::invalid_argument("trailing characters");
+            }
+            return static_cast<int32_t>(static_cast<uint32_t>(PARSED));
+        } catch (const std::exception &) {
+            throw std::runtime_error(utility::format_error_location(
+                __FILE__, __LINE__, __func__,
+                "Invalid seed value for -r: '" + a_VALUE + "'."));
+        }
+    }
+
+    /*************************************************************************/
+    static inline const utility::json::JsonObject &option_schema(void) {
+        static const utility::json::JsonObject SCHEMA =
+            option::Option{}.to_json();
+        return SCHEMA;
+    }
+
+    /*************************************************************************/
+    inline bool handle_dynamic_option(
+        const std::string                      &a_NAME,
+        const std::optional<std::string>       &a_INLINE_VALUE,
+        const std::function<std::string(void)> &a_CONSUME_NEXT) {
+        if (a_NAME.rfind("--", 0) != 0) {
+            return false;
+        }
+        const std::string FULL_KEY     = a_NAME.substr(2);
+        const auto        DOT_POSITION = FULL_KEY.find('.');
+        if (DOT_POSITION == std::string::npos || DOT_POSITION == 0 ||
+            DOT_POSITION + 1 >= FULL_KEY.size()) {
+            return false;
+        }
+
+        const std::string SECTION = FULL_KEY.substr(0, DOT_POSITION);
+        const std::string KEY     = FULL_KEY.substr(DOT_POSITION + 1);
+        const auto       &SCHEMA  = option_schema();
+
+        if (!SCHEMA.find(SECTION)) {
+            throw std::runtime_error(utility::format_error_location(
+                __FILE__, __LINE__, __func__,
+                "Unknown option section '" + SECTION + "' in '" + a_NAME +
+                    "'."));
+        }
+
+        const auto &SECTION_OBJECT =
+            std::any_cast<const utility::json::JsonObject &>(
+                SCHEMA.at(SECTION));
+        if (!SECTION_OBJECT.find(KEY)) {
+            throw std::runtime_error(utility::format_error_location(
+                __FILE__, __LINE__, __func__,
+                "Unknown option key '" + KEY + "' in section '" + SECTION +
+                    "' (" + a_NAME + ")."));
+        }
+
+        const std::string RAW_VALUE =
+            a_INLINE_VALUE.has_value() ? *a_INLINE_VALUE : a_CONSUME_NEXT();
+        const auto &EXPECTED_TYPE = SECTION_OBJECT.at(KEY).type();
+
+        std::any typed_value;
+        if (EXPECTED_TYPE == typeid(int)) {
+            typed_value = utility::ArgParser::parse_integer(RAW_VALUE, a_NAME);
+        } else if (EXPECTED_TYPE == typeid(int64_t)) {
+            typed_value =
+                utility::ArgParser::parse_integer64(RAW_VALUE, a_NAME);
+        } else if (EXPECTED_TYPE == typeid(double)) {
+            typed_value = utility::ArgParser::parse_double(RAW_VALUE, a_NAME);
+        } else if (EXPECTED_TYPE == typeid(bool)) {
+            typed_value = utility::ArgParser::parse_boolean(RAW_VALUE, a_NAME);
+        } else if (EXPECTED_TYPE == typeid(std::string)) {
+            typed_value = RAW_VALUE;
+        } else {
+            throw std::runtime_error(utility::format_error_location(
+                __FILE__, __LINE__, __func__,
+                "Unsupported option type for '" + a_NAME + "'."));
+        }
+
+        m_configuration.option_overrides.push_back(
+            OptionOverride{SECTION, KEY, RAW_VALUE, std::move(typed_value)});
+        return true;
+    }
+
+    /*************************************************************************/
+    inline void setup_parser(void) {
+        m_parser.initialize();
+        m_parser.set_version(constant::VERSION);
+        m_parser.set_header("PRINTEMPS " + constant::VERSION + " (" +
+                            constant::PROJECT_URL + ")");
+        m_parser.enable_help_option(true);
+        m_parser.enable_version_option(true);
+
+        m_parser.add_option("-p")
+            .group("Input / Output")
+            .value_name("FILE")
+            .help("Specify option file name.")
+            .bind(m_configuration.option_file_name);
+
+        m_parser.add_option("-i")
+            .group("Input / Output")
+            .value_name("FILE")
+            .help("Specify initial solution file name.")
+            .bind(m_configuration.initial_solution_file_name);
+
+        m_parser.add_option("-m")
+            .group("Input / Output")
+            .value_name("FILE")
+            .help("Specify mutable variable file name.")
+            .excludes("-f")
+            .bind(m_configuration.mutable_variable_file_name);
+
+        m_parser.add_option("-f")
+            .group("Input / Output")
+            .value_name("FILE")
+            .help("Specify fixed variable file name.")
+            .excludes("-m")
+            .bind(m_configuration.fixed_variable_file_name);
+
+        m_parser.add_option("-s")
+            .group("Input / Output")
+            .value_name("FILE")
+            .help("Specify user-defined selection constraint file name.")
+            .bind(m_configuration.selection_constraint_file_name);
+
+        m_parser.add_option("-x")
+            .group("Input / Output")
+            .value_name("FILE")
+            .help("Specify flippable variable pair file name.")
+            .bind(m_configuration.flippable_variable_pair_file_name);
+
+        m_parser.add_flag("--export-json-instance")
+            .group("Input / Output")
+            .help("Export the target instance as JSON format.")
+            .bind(m_configuration.export_json_instance);
+
+        m_parser.add_option("-k")
+            .group("Solver")
+            .value_name("INT")
+            .help(
+                "Specify the allowed maximum number of outer loop iterations. "
+                "Negative value indicates no limit; if only -t is specified "
+                "without -p or --general.iteration_max, this is set to no "
+                "limit.")
+            .default_label(
+                std::to_string(option::GeneralOption::DEFAULT_ITERATION_MAX))
+            .bind(m_configuration.iteration_max);
+
+        std::ostringstream default_time_max_stream;
+        default_time_max_stream << option::GeneralOption::DEFAULT_TIME_MAX;
+
+        m_parser.add_option("-t")
+            .group("Solver")
+            .value_name("SECONDS")
+            .help(
+                "Specify the allowed maximum computational time for "
+                "optimization calculation in seconds. Negative value "
+                "indicates no limit; if only -k is specified without -p or "
+                "--general.time_max, this is set to no limit.")
+            .default_label(default_time_max_stream.str())
+            .bind(m_configuration.time_max);
+
+        m_parser.add_option("-v")
+            .group("Solver")
+            .value_name("LEVEL")
+            .help(
+                "Specify the log level of standard output (Off, Warning, "
+                "Minimal, Outer, Inner, Full, or Debug).")
+            .default_label(option::verbose::VerboseInverseMap.at(
+                option::OutputOption::DEFAULT_VERBOSE))
+            .bind(m_configuration.verbose, parse_verbose);
+
+        m_parser.add_option("-j")
+            .group("Solver")
+            .value_name("THREADS")
+            .help("Specify the number of threads for parallelization.")
+            .default_label(
+                std::to_string(
+                    StandaloneConfiguration::DEFAULT_NUMBER_OF_THREADS) +
+                ", maximum value available")
+            .bind(m_configuration.number_of_threads);
+
+        m_parser.add_option("-r")
+            .group("Solver")
+            .value_name("SEED")
+            .help("Specify the random seed.")
+            .default_label(std::to_string(option::GeneralOption::DEFAULT_SEED))
+            .bind(m_configuration.seed, parse_seed);
+
+        m_parser.add_flag("--include-instance-loading-time")
+            .group("Solver")
+            .help("Include instance file loading time in the calculation time.")
+            .bind(m_configuration.include_instance_loading_time);
+
+        m_parser.add_flag("--profile")
+            .group("Solver")
+            .help("Profile the solver execution.")
+            .bind(m_configuration.is_enabled_profile);
+
+        m_parser.add_option("-c")
+            .group("Model / Preprocessing")
+            .value_name("INT")
+            .help(
+                "Specify the minimum number of common elements between two "
+                "constraints, used as the threshold for extracting flippable "
+                "variable pairs.")
+            .default_label(std::to_string(
+                StandaloneConfiguration::DEFAULT_MINIMUM_COMMON_ELEMENT))
+            .bind(m_configuration.minimum_common_element);
+
+        m_parser.add_flag("--accept-continuous")
+            .group("Model / Preprocessing")
+            .help("Accept continuous variables as integer variables.")
+            .bind(m_configuration.accept_continuous_variables);
+
+        m_parser.add_flag("--extract-flippable-variable-pairs")
+            .group("Model / Preprocessing")
+            .help("Extract 2-flippable variable pairs.")
+            .bind(m_configuration.extract_flippable_variable_pairs);
+
+        m_parser.add_flag("--minimization")
+            .group("Model / Preprocessing")
+            .aliases({"--minimize", "--min"})
+            .help(
+                "Minimize the objective function value regardless of the "
+                "settings in the instance file.")
+            .excludes("--maximization")
+            .action([this](void) {
+                m_configuration.explicit_is_minimization = true;
+            });
+
+        m_parser.add_flag("--maximization")
+            .group("Model / Preprocessing")
+            .aliases({"--maximize", "--max"})
+            .help(
+                "Maximize the objective function value regardless of the "
+                "settings in the instance file.")
+            .excludes("--minimization")
+            .action([this](void) {
+                m_configuration.explicit_is_minimization = false;
+            });
+
+        m_parser.add_positional("instance_file")
+            .required(true)
+            .help(
+                "Path to the target instance file (.mps, .opb, .wbo, .pb, or "
+                ".wcnf).")
+            .bind(m_configuration.instance_file_name);
+
+        m_parser.add_help_note(
+            "Option Overrides", "--<section>.<key> VALUE",
+            "Override any solver option directly (e.g., --general.time_max 60, "
+            "--tabu_search.iteration_max 500, "
+            "--neighborhood.is_enabled_two_flip_move true). Supports both "
+            "'--section.key VALUE' and '--section.key=VALUE'.");
+
+        m_parser.add_help_note(
+            "Option Overrides", "Precedence",
+            "Default < option file (-p) < --<section>.<key> < shortcut flags "
+            "(-k, -t, -v, -j, -r). Repeated flags use the last specified "
+            "value.");
+
+        m_parser.set_dynamic_option_handler(
+            [this](const std::string                      &a_NAME,
+                   const std::optional<std::string>       &a_INLINE_VALUE,
+                   const std::function<std::string(void)> &a_CONSUME_NEXT) {
+                return this->handle_dynamic_option(a_NAME, a_INLINE_VALUE,
+                                                   a_CONSUME_NEXT);
+            });
+    }
+
+   public:
+    /*************************************************************************/
+    ArgParser(void) {
         this->initialize();
     }
 
+    ArgParser(const ArgParser &)            = delete;
+    ArgParser &operator=(const ArgParser &) = delete;
+    ArgParser(ArgParser &&)                 = delete;
+    ArgParser &operator=(ArgParser &&)      = delete;
+
     /*************************************************************************/
     inline void initialize(void) {
-        this->instance_file_name.clear();
-        this->option_file_name.clear();
-        this->initial_solution_file_name.clear();
-        this->mutable_variable_file_name.clear();
-        this->fixed_variable_file_name.clear();
-        this->selection_constraint_file_name.clear();
-        this->flippable_variable_pair_file_name.clear();
-        this->minimum_common_element      = DEFAULT_MINIMUM_COMMON_ELEMENT;
-        this->accept_continuous_variables = DEFAULT_ACCEPT_CONTINUOUS_VARIABLES;
-        this->extract_flippable_variable_pairs =
-            DEFAULT_EXTRACT_FLIPPABLE_VARIABLE_PAIRS;
-        this->include_instance_loading_time =
-            DEFAULT_INCLUDE_INSTANCE_LOADING_TIME;
-        this->export_json_instance     = DEFAULT_EXPORT_JSON_INSTANCE;
-        this->is_minimization_explicit = DEFAULT_IS_MINIMIZATION_EXPLICIT;
-        this->is_maximization_explicit = DEFAULT_IS_MAXIMIZATION_EXPLICIT;
-        this->is_enabled_profile       = DEFAULT_IS_ENABLED_PROFILE;
-
-        this->iteration_max     = option::GeneralOption::DEFAULT_ITERATION_MAX;
-        this->time_max          = option::GeneralOption::DEFAULT_TIME_MAX;
-        this->verbose           = option::OutputOption::DEFAULT_VERBOSE;
-        this->number_of_threads = DEFAULT_NUMBER_OF_THREADS;
-        this->seed              = option::GeneralOption::DEFAULT_SEED;
-
-        this->is_specified_iteration_max     = false;
-        this->is_specified_time_max          = false;
-        this->is_specified_verbose           = false;
-        this->is_specified_number_of_threads = false;
-        this->is_specified_seed              = false;
+        m_configuration.initialize();
+        this->setup_parser();
     }
 
     /*************************************************************************/
-    inline void print_usage(void) const {
-        std::cout << std::endl;
-        std::cout << "PRINTEMPS " + constant::VERSION + " (" +
-                         constant::PROJECT_URL + ")"
-                  << std::endl;
-        std::cout << std::endl;
-
-        std::cout << "Usage: ./printemps "
-                  << "[-p OPTION_FILE_NAME] "
-                  << "[-i INITIAL_SOLUTION_FILE_NAME] "
-                  << "[-m MUTABLE_VARIABLE_FILE_NAME] "
-                  << "[-f FIXED_VARIABLE_FILE_NAME] "
-                  << "[-s SELECTION_CONSTRAINT_FILE_NAME] "
-                  << "[-x FLIPPABLE_VARIABLE_PAIR_FILE_NAME] "
-                  << "[-c MINIMUM_COMMON_ELEMENT] "
-                  << "[-k ITERATION_MAX] "
-                  << "[-t TIME_MAX] "
-                  << "[-v VERVOSE] "
-                  << "[-j NUMBER_OF_THREADS] "
-                  << "[-r SEED] "
-                  << "[--accept-continuous] "
-                  << "[--extract-flippable-variable-pairs] "
-                  << "[--include-instance-loading-time] "
-                  << "[--export-json-instance] "
-                  << "[--minimization] "
-                  << "[--maximization] "
-                  << "mps_file" << std::endl;
-        std::cout << std::endl;
-        std::cout  //
-            << "  -p OPTION_FILE_NAME: Specify option file name." << std::endl;
-        std::cout  //
-            << "  -i INITIAL_SOLUTION_FILE_NAME: Specify initial solution "
-               "file name."
-            << std::endl;
-        std::cout  //
-            << "  -m MUTABLE_VARIABLE_FILE_NAME: Specify mutable variable file "
-               "name."
-            << std::endl;
-        std::cout  //
-            << "  -f FIXED_VARIABLE_FILE_NAME: Specify fixed variable file "
-               "name."
-            << std::endl;
-        std::cout  //
-            << "  -s SELECTION_CONSTRAINT_FILE_NAME: Specify user-defined "
-               "selection constraint file name."
-            << std::endl;
-        std::cout  //
-            << "  -x FLIP_VARIABLE_PAIR_FILE_NAME: Specify flippable variable "
-               "pair file name."
-            << std::endl;
-        std::cout  //
-            << "  -c MINIMUM_COMMON_ELEMENT: Specify the number of minimum "
-               "common element between two constraints, which is used as the "
-               "threshold for extracting flippable variable pairs. (default: "
-            << DEFAULT_MINIMUM_COMMON_ELEMENT << ")" << std::endl;
-        std::cout  //
-            << "  -k ITERATION_MAX: Specify the allowed maximum number of "
-               "outer loop iterations. (default: "
-            << option::GeneralOption::DEFAULT_ITERATION_MAX
-            << "; negative value indicates no limit; if only -t is specified "
-               "without -p, this is set to no limit)"
-            << std::endl;
-        std::cout  //
-            << "  -t TIME_MAX: Specify the allowed maximum computational "
-               "time for optimization calculation (specified in seconds). "
-               "(default: "
-            << option::GeneralOption::DEFAULT_TIME_MAX
-            << "; negative value indicates no limit; if only -k is specified "
-               "without -p, this is set to no limit)"
-            << std::endl;
-        std::cout  //
-            << "  -v VERBOSE: Specify the log level of standard output (Off, "
-               "Warning, Minimal, Outer, Inner, Full, or Debug). (default: "
-            << option::verbose::VerboseInverseMap.at(
-                   option::OutputOption::DEFAULT_VERBOSE)
-            << ")" << std::endl;
-        std::cout  //
-            << "  -j NUMBER_OF_THREADS: Specify the number of threads for "
-               "parallelization. (default: "
-            << DEFAULT_NUMBER_OF_THREADS << ", maximum value avaiable)"
-            << std::endl;
-        std::cout  //
-            << "  -r SEED: Specify the random seed. (default: "
-            << option::GeneralOption::DEFAULT_SEED << ")" << std::endl;
-        std::cout  //
-            << "  --accept-continuous: Accept continuous variables as integer "
-               "variables."
-            << std::endl;
-        std::cout  //
-            << "  --extract-flippable-variable-pairs: Extract 2-flippable "
-               "variable pairs."
-            << std::endl;
-        std::cout  //
-            << "  --include-instance-loading-time: Include instance file "
-               "loading "
-               "time in "
-               "the calculation time. "
-            << std::endl;
-        std::cout  //
-            << "  --export-json-instance: Export the target instance as JSON "
-               "format."
-            << std::endl;
-        std::cout  //
-            << "  --minimization (or --minimize, --min): Minimize the "
-               "objective function value regardless of the settings in the "
-               "instance file."
-            << std::endl;
-        std::cout  //
-            << "  --maximization (or --maximize, --max): Maximize the "
-               "objective function value regardless of the settings in the "
-               "instance file."
-            << std::endl;
-        std::cout  //
-            << "  --profile: Profile the solver execution." << std::endl;
+    inline void set_program_name(const std::string &a_PROGRAM_NAME) {
+        m_parser.set_program_name(a_PROGRAM_NAME);
     }
 
     /*************************************************************************/
-    inline void parse(const int argc, const char *argv[]) {
-        std::vector<std::string> args(argv, argv + argc);
-        int                      i = 1;
-        while (i < static_cast<int>(args.size())) {
-            if (args[i] == "-p") {
-                this->option_file_name = args[i + 1];
-                i += 2;
-            } else if (args[i] == "-i") {
-                this->initial_solution_file_name = args[i + 1];
-                i += 2;
-            } else if (args[i] == "-m") {
-                this->mutable_variable_file_name = args[i + 1];
-                i += 2;
-            } else if (args[i] == "-f") {
-                this->fixed_variable_file_name = args[i + 1];
-                i += 2;
-            } else if (args[i] == "-s") {
-                this->selection_constraint_file_name = args[i + 1];
-                i += 2;
-            } else if (args[i] == "-x") {
-                this->flippable_variable_pair_file_name = args[i + 1];
-                i += 2;
-            } else if (args[i] == "-c") {
-                this->minimum_common_element = std::stoi(args[i + 1]);
-                i += 2;
-            } else if (args[i] == "-k") {
-                this->iteration_max              = std::stoi(args[i + 1]);
-                this->is_specified_iteration_max = true;
-                i += 2;
-            } else if (args[i] == "-t") {
-                this->time_max              = std::stod(args[i + 1]);
-                this->is_specified_time_max = true;
-                i += 2;
-            } else if (args[i] == "-v") {
-                this->verbose = option::verbose::VerboseMap.at(args[i + 1]);
-                this->is_specified_verbose = true;
-                i += 2;
-            } else if (args[i] == "-j") {
-                this->number_of_threads              = std::stoi(args[i + 1]);
-                this->is_specified_number_of_threads = true;
-                i += 2;
-            } else if (args[i] == "-r") {
-                this->seed = static_cast<int32_t>(
-                    static_cast<uint32_t>(std::stol(args[i + 1])));
-                this->is_specified_seed = true;
-                i += 2;
-            } else if (args[i] == "--accept-continuous") {
-                this->accept_continuous_variables = true;
-                i++;
-            } else if (args[i] == "--extract-flippable-variable-pairs") {
-                this->extract_flippable_variable_pairs = true;
-                i++;
-            } else if (args[i] == "--include-instance-loading-time") {
-                this->include_instance_loading_time = true;
-                i++;
-            } else if (args[i] == "--export-json-instance") {
-                this->export_json_instance = true;
-                i++;
-            } else if (args[i] == "--minimization" || args[i] == "--minimize" ||
-                       args[i] == "--min") {
-                this->is_minimization_explicit = true;
-                i++;
-            } else if (args[i] == "--maximization" || args[i] == "--maximize" ||
-                       args[i] == "--max") {
-                this->is_maximization_explicit = true;
-                i++;
-            } else if (args[i] == "--profile") {
-                this->is_enabled_profile = true;
-                i++;
-            } else {
-                this->instance_file_name = args[i];
-                i++;
-            }
-        }
+    inline ParseStatus parse(const int argc, const char *argv[]) {
+        m_configuration.initialize();
+        return m_parser.parse(argc, argv);
+    }
+
+    /*************************************************************************/
+    inline ParseStatus parse(const std::vector<std::string> &a_ARGUMENTS) {
+        m_configuration.initialize();
+        return m_parser.parse(a_ARGUMENTS);
+    }
+
+    /*************************************************************************/
+    inline const StandaloneConfiguration &configuration(void) const noexcept {
+        return m_configuration;
+    }
+
+    /*************************************************************************/
+    inline std::string format_usage(void) const {
+        return m_parser.format_usage();
+    }
+
+    /*************************************************************************/
+    inline void print_usage(std::ostream &a_output_stream = std::cout) const {
+        m_parser.print_usage(a_output_stream);
+    }
+
+    /*************************************************************************/
+    inline std::string format_version(void) const {
+        return m_parser.format_version();
+    }
+
+    /*************************************************************************/
+    inline void print_version(std::ostream &a_output_stream = std::cout) const {
+        m_parser.print_version(a_output_stream);
     }
 };
 }  // namespace printemps::standalone

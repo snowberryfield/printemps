@@ -9,350 +9,386 @@
 namespace {
 using namespace printemps;
 /*****************************************************************************/
-class TestArgparser : public ::testing::Test {
+class TestArgParser : public ::testing::Test {
    protected:
     virtual void SetUp(void) {
         /// nothing to do
     }
-    virtual void TearDown() {
+    virtual void TearDown(void) {
         /// nothing to do
     }
 };
 
 /*****************************************************************************/
-TEST_F(TestArgparser, constructor) {
-    standalone::Argparser argparser;
+TEST_F(TestArgParser, constructor) {
+    standalone::ArgParser argparser;
+    const auto           &CONFIGURATION = argparser.configuration();
 
-    EXPECT_TRUE(argparser.instance_file_name.empty());
-    EXPECT_TRUE(argparser.option_file_name.empty());
-    EXPECT_TRUE(argparser.initial_solution_file_name.empty());
-    EXPECT_TRUE(argparser.mutable_variable_file_name.empty());
-    EXPECT_TRUE(argparser.fixed_variable_file_name.empty());
-    EXPECT_TRUE(argparser.selection_constraint_file_name.empty());
-    EXPECT_TRUE(argparser.flippable_variable_pair_file_name.empty());
+    EXPECT_TRUE(CONFIGURATION.instance_file_name.empty());
+    EXPECT_TRUE(CONFIGURATION.option_file_name.empty());
+    EXPECT_TRUE(CONFIGURATION.initial_solution_file_name.empty());
+    EXPECT_TRUE(CONFIGURATION.mutable_variable_file_name.empty());
+    EXPECT_TRUE(CONFIGURATION.fixed_variable_file_name.empty());
+    EXPECT_TRUE(CONFIGURATION.selection_constraint_file_name.empty());
+    EXPECT_TRUE(CONFIGURATION.flippable_variable_pair_file_name.empty());
 
-    EXPECT_EQ(standalone::Argparser::DEFAULT_MINIMUM_COMMON_ELEMENT,
-              argparser.minimum_common_element);
+    EXPECT_EQ(
+        standalone::StandaloneConfiguration::DEFAULT_MINIMUM_COMMON_ELEMENT,
+        CONFIGURATION.minimum_common_element);
+    EXPECT_EQ(standalone::StandaloneConfiguration::
+                  DEFAULT_ACCEPT_CONTINUOUS_VARIABLES,
+              CONFIGURATION.accept_continuous_variables);
+    EXPECT_EQ(standalone::StandaloneConfiguration::
+                  DEFAULT_EXTRACT_FLIPPABLE_VARIABLE_PAIRS,
+              CONFIGURATION.extract_flippable_variable_pairs);
+    EXPECT_EQ(standalone::StandaloneConfiguration::
+                  DEFAULT_INCLUDE_INSTANCE_LOADING_TIME,
+              CONFIGURATION.include_instance_loading_time);
+    EXPECT_EQ(standalone::StandaloneConfiguration::DEFAULT_EXPORT_JSON_INSTANCE,
+              CONFIGURATION.export_json_instance);
+    EXPECT_EQ(standalone::StandaloneConfiguration::DEFAULT_IS_ENABLED_PROFILE,
+              CONFIGURATION.is_enabled_profile);
 
-    EXPECT_EQ(standalone::Argparser::DEFAULT_ACCEPT_CONTINUOUS_VARIABLES,
-              argparser.accept_continuous_variables);
-
-    EXPECT_EQ(standalone::Argparser::DEFAULT_EXTRACT_FLIPPABLE_VARIABLE_PAIRS,
-              argparser.extract_flippable_variable_pairs);
-
-    EXPECT_EQ(standalone::Argparser::DEFAULT_INCLUDE_INSTANCE_LOADING_TIME,
-              argparser.include_instance_loading_time);
-
-    EXPECT_EQ(standalone::Argparser::DEFAULT_EXPORT_JSON_INSTANCE,
-              argparser.export_json_instance);
-
-    EXPECT_EQ(standalone::Argparser::DEFAULT_IS_MINIMIZATION_EXPLICIT,
-              argparser.is_minimization_explicit);
-
-    EXPECT_EQ(standalone::Argparser::DEFAULT_IS_MAXIMIZATION_EXPLICIT,
-              argparser.is_maximization_explicit);
-
-    EXPECT_FLOAT_EQ(option::GeneralOption::  //
-                    DEFAULT_ITERATION_MAX,
-                    argparser.iteration_max);
-
-    EXPECT_FLOAT_EQ(option::GeneralOption::  //
-                    DEFAULT_TIME_MAX,
-                    argparser.time_max);
-
-    EXPECT_EQ(option::OutputOption::  //
-              DEFAULT_VERBOSE,
-              argparser.verbose);
-
-    EXPECT_EQ(standalone::Argparser::  //
-              DEFAULT_NUMBER_OF_THREADS,
-              argparser.number_of_threads);
-
-    EXPECT_FALSE(argparser.is_specified_iteration_max);
-    EXPECT_FALSE(argparser.is_specified_time_max);
-    EXPECT_FALSE(argparser.is_specified_verbose);
-    EXPECT_FALSE(argparser.is_specified_number_of_threads);
+    EXPECT_FALSE(CONFIGURATION.explicit_is_minimization.has_value());
+    EXPECT_FALSE(CONFIGURATION.iteration_max.has_value());
+    EXPECT_FALSE(CONFIGURATION.time_max.has_value());
+    EXPECT_FALSE(CONFIGURATION.verbose.has_value());
+    EXPECT_FALSE(CONFIGURATION.number_of_threads.has_value());
+    EXPECT_FALSE(CONFIGURATION.seed.has_value());
+    EXPECT_TRUE(CONFIGURATION.option_overrides.empty());
 }
 
 /*****************************************************************************/
-TEST_F(TestArgparser, initialize) {
-    standalone::Argparser argparser;
-
-    argparser.instance_file_name                = "test";
-    argparser.option_file_name                  = "test";
-    argparser.initial_solution_file_name        = "test";
-    argparser.mutable_variable_file_name        = "test";
-    argparser.fixed_variable_file_name          = "test";
-    argparser.selection_constraint_file_name    = "test";
-    argparser.flippable_variable_pair_file_name = "test";
-
-    argparser.minimum_common_element =
-        standalone::Argparser::DEFAULT_MINIMUM_COMMON_ELEMENT + 1;
-    argparser.accept_continuous_variables =
-        !standalone::Argparser::DEFAULT_ACCEPT_CONTINUOUS_VARIABLES;
-    argparser.extract_flippable_variable_pairs =
-        !standalone::Argparser::DEFAULT_EXTRACT_FLIPPABLE_VARIABLE_PAIRS;
-    argparser.include_instance_loading_time =
-        !standalone::Argparser::DEFAULT_INCLUDE_INSTANCE_LOADING_TIME;
-    argparser.export_json_instance =
-        !standalone::Argparser::DEFAULT_EXPORT_JSON_INSTANCE;
-    argparser.is_minimization_explicit =
-        !standalone::Argparser::DEFAULT_IS_MINIMIZATION_EXPLICIT;
-    argparser.is_maximization_explicit =
-        !standalone::Argparser::DEFAULT_IS_MAXIMIZATION_EXPLICIT;
+TEST_F(TestArgParser, initialize) {
+    standalone::ArgParser argparser;
+    const char *argv[] = {"printemps", "-p",        "option.json", "-k",
+                          "10",        "-t",        "5.5",         "-r",
+                          "42",        "--profile", "a.mps"};
+    EXPECT_EQ(standalone::ArgParser::ParseStatus::Success,
+              argparser.parse(11, argv));
 
     argparser.initialize();
+    const auto &CONFIGURATION = argparser.configuration();
 
-    EXPECT_TRUE(argparser.instance_file_name.empty());
-    EXPECT_TRUE(argparser.option_file_name.empty());
-    EXPECT_TRUE(argparser.initial_solution_file_name.empty());
-    EXPECT_TRUE(argparser.mutable_variable_file_name.empty());
-    EXPECT_TRUE(argparser.fixed_variable_file_name.empty());
-    EXPECT_TRUE(argparser.selection_constraint_file_name.empty());
-    EXPECT_TRUE(argparser.flippable_variable_pair_file_name.empty());
-
-    EXPECT_EQ(standalone::Argparser::DEFAULT_MINIMUM_COMMON_ELEMENT,
-              argparser.minimum_common_element);
-
-    EXPECT_FALSE(argparser.is_specified_number_of_threads);
-
-    EXPECT_EQ(standalone::Argparser::DEFAULT_ACCEPT_CONTINUOUS_VARIABLES,
-              argparser.accept_continuous_variables);
-
-    EXPECT_EQ(standalone::Argparser::DEFAULT_EXTRACT_FLIPPABLE_VARIABLE_PAIRS,
-              argparser.extract_flippable_variable_pairs);
-
-    EXPECT_EQ(standalone::Argparser::DEFAULT_INCLUDE_INSTANCE_LOADING_TIME,
-              argparser.include_instance_loading_time);
-
-    EXPECT_EQ(standalone::Argparser::DEFAULT_EXPORT_JSON_INSTANCE,
-              argparser.export_json_instance);
-
-    EXPECT_EQ(standalone::Argparser::DEFAULT_IS_MINIMIZATION_EXPLICIT,
-              argparser.is_minimization_explicit);
-
-    EXPECT_EQ(standalone::Argparser::DEFAULT_IS_MAXIMIZATION_EXPLICIT,
-              argparser.is_maximization_explicit);
-
-    EXPECT_FLOAT_EQ(option::GeneralOption::  //
-                    DEFAULT_ITERATION_MAX,
-                    argparser.iteration_max);
-
-    EXPECT_FLOAT_EQ(option::GeneralOption::  //
-                    DEFAULT_TIME_MAX,
-                    argparser.time_max);
-
-    EXPECT_EQ(option::OutputOption::  //
-              DEFAULT_VERBOSE,
-              argparser.verbose);
-
-    EXPECT_EQ(standalone::Argparser::  //
-              DEFAULT_NUMBER_OF_THREADS,
-              argparser.number_of_threads);
-
-    EXPECT_FALSE(argparser.is_specified_iteration_max);
-    EXPECT_FALSE(argparser.is_specified_time_max);
-    EXPECT_FALSE(argparser.is_specified_verbose);
-    EXPECT_FALSE(argparser.is_specified_number_of_threads);
+    EXPECT_TRUE(CONFIGURATION.instance_file_name.empty());
+    EXPECT_TRUE(CONFIGURATION.option_file_name.empty());
+    EXPECT_FALSE(CONFIGURATION.iteration_max.has_value());
+    EXPECT_FALSE(CONFIGURATION.time_max.has_value());
+    EXPECT_FALSE(CONFIGURATION.seed.has_value());
+    EXPECT_FALSE(CONFIGURATION.is_enabled_profile);
+    EXPECT_TRUE(CONFIGURATION.option_overrides.empty());
 }
 
 /*****************************************************************************/
-TEST_F(TestArgparser, parse) {
+TEST_F(TestArgParser, set_program_name) {
+    standalone::ArgParser argparser;
+    argparser.set_program_name("custom_printemps");
+    EXPECT_NE(std::string::npos,
+              argparser.format_usage().find(
+                  "Usage: custom_printemps [OPTIONS] instance_file"));
+}
+
+/*****************************************************************************/
+TEST_F(TestArgParser, configuration) {
+    /// This test is covered by constructor() and parse().
+}
+
+/*****************************************************************************/
+TEST_F(TestArgParser, format_usage) {
+    standalone::ArgParser argparser;
+    EXPECT_EQ(standalone::ArgParser::ParseStatus::HelpRequested,
+              argparser.parse({"./printemps", "-h"}));
+    EXPECT_EQ(standalone::ArgParser::ParseStatus::HelpRequested,
+              argparser.parse({"./printemps", "--help"}));
+
+    const std::string USAGE = argparser.format_usage();
+    EXPECT_NE(std::string::npos,
+              USAGE.find("Usage: printemps [OPTIONS] instance_file"));
+    EXPECT_NE(std::string::npos, USAGE.find("Arguments:\n"));
+    EXPECT_NE(std::string::npos, USAGE.find("Input / Output:\n"));
+    EXPECT_NE(std::string::npos, USAGE.find("Solver:\n"));
+    EXPECT_NE(std::string::npos, USAGE.find("Model / Preprocessing:\n"));
+    EXPECT_NE(std::string::npos, USAGE.find("Option Overrides:\n"));
+    EXPECT_NE(std::string::npos, USAGE.find("Precedence"));
+    EXPECT_NE(std::string::npos, USAGE.find("General:\n"));
+    EXPECT_NE(std::string::npos, USAGE.find("--profile"));
+    EXPECT_NE(std::string::npos, USAGE.find("-h, --help"));
+    EXPECT_NE(std::string::npos, USAGE.find("--version"));
+    EXPECT_EQ(std::string::npos, USAGE.find("VERVOSE"));
+
+    std::istringstream input_stream(USAGE);
+    std::string        line;
+    while (std::getline(input_stream, line)) {
+        EXPECT_LE(line.size(), 80u) << "Line exceeded 80 chars: " << line;
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestArgParser, print_usage) {
+    standalone::ArgParser argparser;
+    argparser.set_program_name("printemps");
+    std::ostringstream output_stream;
+    argparser.print_usage(output_stream);
+    EXPECT_EQ(argparser.format_usage(), output_stream.str());
+}
+
+/*****************************************************************************/
+TEST_F(TestArgParser, format_version) {
+    standalone::ArgParser argparser;
+    EXPECT_EQ(standalone::ArgParser::ParseStatus::VersionRequested,
+              argparser.parse({"./printemps", "--version"}));
+    EXPECT_NE(std::string::npos,
+              argparser.format_version().find(constant::VERSION));
+}
+
+/*****************************************************************************/
+TEST_F(TestArgParser, print_version) {
+    standalone::ArgParser argparser;
+    std::ostringstream    output_stream;
+    argparser.print_version(output_stream);
+    EXPECT_EQ(argparser.format_version() + "\n", output_stream.str());
+}
+
+/*****************************************************************************/
+TEST_F(TestArgParser, parse) {
+    // Standard options
     {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "test.mps"};
-        argparser.parse(2, argv);
-        EXPECT_EQ("test.mps", argparser.instance_file_name);
+        standalone::ArgParser argparser;
+        const char           *argv[] = {"printemps", "test.mps"};
+        EXPECT_EQ(standalone::ArgParser::ParseStatus::Success,
+                  argparser.parse(2, argv));
+        EXPECT_EQ("test.mps", argparser.configuration().instance_file_name);
     }
 
     {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "-p", "option.json"};
-        argparser.parse(3, argv);
-        EXPECT_EQ("option.json", argparser.option_file_name);
+        standalone::ArgParser argparser;
+        const char *argv[] = {"printemps", "-p", "option.json", "test.mps"};
+        argparser.parse(4, argv);
+        EXPECT_EQ("option.json", argparser.configuration().option_file_name);
     }
 
     {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "-i", "initial.sol"};
-        argparser.parse(3, argv);
-        EXPECT_EQ("initial.sol", argparser.initial_solution_file_name);
+        standalone::ArgParser argparser;
+        const char *argv[] = {"printemps", "-i", "initial.sol", "test.mps"};
+        argparser.parse(4, argv);
+        EXPECT_EQ("initial.sol",
+                  argparser.configuration().initial_solution_file_name);
     }
 
     {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "-m", "mutable.txt"};
-        argparser.parse(3, argv);
-        EXPECT_EQ("mutable.txt", argparser.mutable_variable_file_name);
+        standalone::ArgParser argparser;
+        const char *argv[] = {"printemps", "-m", "mutable.txt", "test.mps"};
+        argparser.parse(4, argv);
+        EXPECT_EQ("mutable.txt",
+                  argparser.configuration().mutable_variable_file_name);
     }
 
     {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "-f", "fixed.txt"};
-        argparser.parse(3, argv);
-        EXPECT_EQ("fixed.txt", argparser.fixed_variable_file_name);
+        standalone::ArgParser argparser;
+        const char *argv[] = {"printemps", "-f", "fixed.txt", "test.mps"};
+        argparser.parse(4, argv);
+        EXPECT_EQ("fixed.txt",
+                  argparser.configuration().fixed_variable_file_name);
     }
 
     {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "-s", "selection.txt"};
-        argparser.parse(3, argv);
-        EXPECT_EQ("selection.txt", argparser.selection_constraint_file_name);
+        standalone::ArgParser argparser;
+        const char *argv[] = {"printemps", "-s", "selection.txt", "test.mps"};
+        argparser.parse(4, argv);
+        EXPECT_EQ("selection.txt",
+                  argparser.configuration().selection_constraint_file_name);
     }
 
     {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "-x", "flip.txt"};
-        argparser.parse(3, argv);
-        EXPECT_EQ("flip.txt", argparser.flippable_variable_pair_file_name);
+        standalone::ArgParser argparser;
+        const char *argv[] = {"printemps", "-x", "flip.txt", "test.mps"};
+        argparser.parse(4, argv);
+        EXPECT_EQ("flip.txt",
+                  argparser.configuration().flippable_variable_pair_file_name);
     }
 
     {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "-c", "10"};
-        argparser.parse(3, argv);
-        EXPECT_EQ(10, argparser.minimum_common_element);
+        standalone::ArgParser argparser;
+        const char           *argv[] = {"printemps", "-c", "10", "test.mps"};
+        argparser.parse(4, argv);
+        EXPECT_EQ(10, argparser.configuration().minimum_common_element);
     }
 
     {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "-k", "10"};
-        argparser.parse(3, argv);
-        EXPECT_EQ(10, argparser.iteration_max);
+        standalone::ArgParser argparser;
+        const char           *argv[] = {"printemps", "-k", "10", "test.mps"};
+        argparser.parse(4, argv);
+        ASSERT_TRUE(argparser.configuration().iteration_max.has_value());
+        EXPECT_EQ(10, *argparser.configuration().iteration_max);
     }
 
     {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "-t", "10"};
-        argparser.parse(3, argv);
-        EXPECT_EQ(10, argparser.time_max);
+        standalone::ArgParser argparser;
+        const char           *argv[] = {"printemps", "-t", "10.5", "test.mps"};
+        argparser.parse(4, argv);
+        ASSERT_TRUE(argparser.configuration().time_max.has_value());
+        EXPECT_DOUBLE_EQ(10.5, *argparser.configuration().time_max);
     }
 
     {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "-v", "Off"};
-        argparser.parse(3, argv);
-        EXPECT_EQ(option::verbose::Off, argparser.verbose);
+        standalone::ArgParser argparser;
+        const char           *argv[] = {"printemps", "-j", "8", "test.mps"};
+        argparser.parse(4, argv);
+        ASSERT_TRUE(argparser.configuration().number_of_threads.has_value());
+        EXPECT_EQ(8, *argparser.configuration().number_of_threads);
     }
 
     {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "-v", "Warning"};
-        argparser.parse(3, argv);
-        EXPECT_EQ(option::verbose::Warning, argparser.verbose);
+        standalone::ArgParser argparser;
+        const char           *argv[] = {"printemps", "-r", "12345", "test.mps"};
+        argparser.parse(4, argv);
+        ASSERT_TRUE(argparser.configuration().seed.has_value());
+        EXPECT_EQ(12345, *argparser.configuration().seed);
+    }
+
+    // Verbose levels
+    {
+        const std::vector<std::pair<std::string, option::verbose::Verbose>>
+            CASES = {
+                {"Off", option::verbose::Off},
+                {"Warning", option::verbose::Warning},
+                {"Minimal", option::verbose::Minimal},
+                {"Outer", option::verbose::Outer},
+                {"Inner", option::verbose::Inner},
+                {"Full", option::verbose::Full},
+                {"Debug", option::verbose::Debug},
+            };
+
+        for (const auto &test_case : CASES) {
+            standalone::ArgParser argparser;
+            argparser.parse({"printemps", "-v", test_case.first, "test.mps"});
+            ASSERT_TRUE(argparser.configuration().verbose.has_value());
+            EXPECT_EQ(test_case.second, *argparser.configuration().verbose);
+        }
+    }
+
+    // Flags and aliases
+    {
+        standalone::ArgParser argparser;
+        argparser.parse({"printemps", "--accept-continuous", "test.mps"});
+        EXPECT_TRUE(argparser.configuration().accept_continuous_variables);
     }
 
     {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "-v", "Minimal"};
-        argparser.parse(3, argv);
-        EXPECT_EQ(option::verbose::Minimal, argparser.verbose);
+        standalone::ArgParser argparser;
+        argparser.parse(
+            {"printemps", "--extract-flippable-variable-pairs", "test.mps"});
+        EXPECT_TRUE(argparser.configuration().extract_flippable_variable_pairs);
     }
 
     {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "-v", "Outer"};
-        argparser.parse(3, argv);
-        EXPECT_EQ(option::verbose::Outer, argparser.verbose);
+        standalone::ArgParser argparser;
+        argparser.parse(
+            {"printemps", "--include-instance-loading-time", "test.mps"});
+        EXPECT_TRUE(argparser.configuration().include_instance_loading_time);
     }
 
     {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "-v", "Inner"};
-        argparser.parse(3, argv);
-        EXPECT_EQ(option::verbose::Inner, argparser.verbose);
+        standalone::ArgParser argparser;
+        argparser.parse({"printemps", "--export-json-instance", "test.mps"});
+        EXPECT_TRUE(argparser.configuration().export_json_instance);
     }
 
     {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "-v", "Full"};
-        argparser.parse(3, argv);
-        EXPECT_EQ(option::verbose::Full, argparser.verbose);
+        standalone::ArgParser argparser;
+        argparser.parse({"printemps", "--profile", "test.mps"});
+        EXPECT_TRUE(argparser.configuration().is_enabled_profile);
     }
 
-    {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "-v", "Debug"};
-        argparser.parse(3, argv);
-        EXPECT_EQ(option::verbose::Debug, argparser.verbose);
+    for (const auto &flag :
+         std::vector<std::string>{"--minimization", "--minimize", "--min"}) {
+        standalone::ArgParser argparser;
+        argparser.parse({"printemps", flag, "test.mps"});
+        ASSERT_TRUE(
+            argparser.configuration().explicit_is_minimization.has_value());
+        EXPECT_TRUE(*argparser.configuration().explicit_is_minimization);
     }
 
-    {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "-j", "10"};
-        argparser.parse(3, argv);
-        EXPECT_EQ(10, argparser.number_of_threads);
+    for (const auto &flag :
+         std::vector<std::string>{"--maximization", "--maximize", "--max"}) {
+        standalone::ArgParser argparser;
+        argparser.parse({"printemps", flag, "test.mps"});
+        ASSERT_TRUE(
+            argparser.configuration().explicit_is_minimization.has_value());
+        EXPECT_FALSE(*argparser.configuration().explicit_is_minimization);
     }
 
+    // Direct option overrides (--<section>.<key>)
     {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "--accept-continuous"};
-        argparser.parse(2, argv);
-        EXPECT_TRUE(argparser.accept_continuous_variables);
+        standalone::ArgParser argparser;
+        const auto            STATUS = argparser.parse(
+            {"printemps", "--general.time_max", "45.5",
+                        "--general.iteration_max=200",
+                        "--neighborhood.is_enabled_two_flip_move", "true",
+                        "--output.verbose=Minimal",
+                        "--evaluation_cache.max_edge_count=5000000000", "test.mps"});
+
+        EXPECT_EQ(standalone::ArgParser::ParseStatus::Success, STATUS);
+        const auto &OVERRIDES = argparser.configuration().option_overrides;
+        ASSERT_EQ(5u, OVERRIDES.size());
+
+        EXPECT_EQ("general", OVERRIDES[0].section);
+        EXPECT_EQ("time_max", OVERRIDES[0].key);
+        EXPECT_DOUBLE_EQ(45.5, std::any_cast<double>(OVERRIDES[0].typed_value));
+
+        EXPECT_EQ("general", OVERRIDES[1].section);
+        EXPECT_EQ("iteration_max", OVERRIDES[1].key);
+        EXPECT_EQ(200, std::any_cast<int>(OVERRIDES[1].typed_value));
+
+        EXPECT_EQ("neighborhood", OVERRIDES[2].section);
+        EXPECT_EQ("is_enabled_two_flip_move", OVERRIDES[2].key);
+        EXPECT_TRUE(std::any_cast<bool>(OVERRIDES[2].typed_value));
+
+        EXPECT_EQ("output", OVERRIDES[3].section);
+        EXPECT_EQ("verbose", OVERRIDES[3].key);
+        EXPECT_EQ("Minimal",
+                  std::any_cast<std::string>(OVERRIDES[3].typed_value));
+
+        EXPECT_EQ("evaluation_cache", OVERRIDES[4].section);
+        EXPECT_EQ("max_edge_count", OVERRIDES[4].key);
+        EXPECT_EQ(5000000000LL,
+                  std::any_cast<int64_t>(OVERRIDES[4].typed_value));
     }
 
+    // Validation errors
     {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps",
-                                        "--extract-flippable-variable-pairs"};
-        argparser.parse(2, argv);
-        EXPECT_TRUE(argparser.extract_flippable_variable_pairs);
-    }
-
-    {
-        standalone::Argparser argparser;
-        const char* argv[] = {"printemps", "--include-instance-loading-time"};
-        argparser.parse(2, argv);
-        EXPECT_TRUE(argparser.include_instance_loading_time);
-    }
-
-    {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "--export-json-instance"};
-        argparser.parse(2, argv);
-        EXPECT_TRUE(argparser.export_json_instance);
-    }
-
-    {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "--minimization"};
-        argparser.parse(2, argv);
-        EXPECT_TRUE(argparser.is_minimization_explicit);
-    }
-
-    {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "--minimize"};
-        argparser.parse(2, argv);
-        EXPECT_TRUE(argparser.is_minimization_explicit);
-    }
-
-    {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "--min"};
-        argparser.parse(2, argv);
-        EXPECT_TRUE(argparser.is_minimization_explicit);
-    }
-
-    {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "--maximization"};
-        argparser.parse(2, argv);
-        EXPECT_TRUE(argparser.is_maximization_explicit);
-    }
-
-    {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "--maximize"};
-        argparser.parse(2, argv);
-        EXPECT_TRUE(argparser.is_maximization_explicit);
-    }
-
-    {
-        standalone::Argparser argparser;
-        const char*           argv[] = {"printemps", "--max"};
-        argparser.parse(2, argv);
-        EXPECT_TRUE(argparser.is_maximization_explicit);
+        standalone::ArgParser argparser;
+        EXPECT_THROW(argparser.parse({"printemps", "-k", "10"}),
+                     std::runtime_error);
+        EXPECT_THROW(argparser.parse({"printemps", "-m", "mutable.txt", "-f",
+                                      "fixed.txt", "test.mps"}),
+                     std::runtime_error);
+        EXPECT_THROW(
+            argparser.parse({"printemps", "--min", "--max", "test.mps"}),
+            std::runtime_error);
+        EXPECT_THROW(argparser.parse({"printemps", "--unknown", "test.mps"}),
+                     std::runtime_error);
+        EXPECT_THROW(argparser.parse({"printemps", "test.mps", "-p"}),
+                     std::runtime_error);
+        EXPECT_THROW(
+            argparser.parse({"printemps", "-v", "Invalid", "test.mps"}),
+            std::runtime_error);
+        EXPECT_THROW(argparser.parse(
+                         {"printemps", "--nonexistent.foo", "1", "test.mps"}),
+                     std::runtime_error);
+        EXPECT_THROW(argparser.parse({"printemps", "--general.nonexistent", "1",
+                                      "test.mps"}),
+                     std::runtime_error);
+        EXPECT_THROW(argparser.parse({"printemps", "--general.time_max", "abc",
+                                      "test.mps"}),
+                     std::runtime_error);
+        EXPECT_THROW(argparser.parse({"printemps",
+                                      "--neighborhood.is_enabled_two_flip_move",
+                                      "maybe", "test.mps"}),
+                     std::runtime_error);
+        EXPECT_THROW(
+            argparser.parse({"printemps", "-r", "not_a_seed", "test.mps"}),
+            std::runtime_error);
     }
 }
 

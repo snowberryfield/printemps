@@ -31,7 +31,7 @@ class TestStandalone : public ::testing::Test {
     virtual void SetUp(void) {
         /// nothing to do
     }
-    virtual void TearDown() {
+    virtual void TearDown(void) {
         /// nothing to do
     }
 };
@@ -319,6 +319,178 @@ TEST_F(TestStandalone,
         EXPECT_EQ(-1, standalone.option().general.iteration_max);
         EXPECT_FLOAT_EQ(30.0, standalone.option().general.time_max);
     }
+}
+
+/*****************************************************************************/
+TEST_F(TestStandalone, help_version_and_no_args) {
+    {
+        const char            *argv[] = {"printemps"};
+        standalone::Standalone standalone(1, argv);
+        EXPECT_FALSE(standalone.should_run());
+        EXPECT_EQ(1, standalone.exit_code());
+        EXPECT_EQ(1, standalone.run());
+    }
+    {
+        const char            *argv[] = {"printemps", "--help"};
+        standalone::Standalone standalone(2, argv);
+        EXPECT_FALSE(standalone.should_run());
+        EXPECT_EQ(0, standalone.exit_code());
+        EXPECT_EQ(0, standalone.run());
+    }
+    {
+        const char            *argv[] = {"printemps", "--version"};
+        standalone::Standalone standalone(2, argv);
+        EXPECT_FALSE(standalone.should_run());
+        EXPECT_EQ(0, standalone.exit_code());
+        EXPECT_EQ(0, standalone.run());
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestStandalone, direct_option_overrides) {
+    const std::string MPS_FILE    = find_test_file("dat/mps/test_00.mps");
+    const std::string OPTION_FILE = find_test_file("dat/option/option_00.json");
+
+    // Direct overrides across multiple sections (double, int, int64_t, bool,
+    // enum)
+    {
+        const char            *argv[] = {"printemps",
+                                         "--accept-continuous",
+                                         "--general.time_max",
+                                         "42.5",
+                                         "--tabu_search.iteration_max=300",
+                                         "--neighborhood.is_enabled_two_flip_move",
+                                         "true",
+                                         "--output.verbose=Minimal",
+                                         "--evaluation_cache.max_edge_count=2000000",
+                                         MPS_FILE.c_str()};
+        standalone::Standalone standalone(10, argv);
+        EXPECT_DOUBLE_EQ(42.5, standalone.option().general.time_max);
+        EXPECT_EQ(300, standalone.option().tabu_search.iteration_max);
+        EXPECT_TRUE(standalone.option().neighborhood.is_enabled_two_flip_move);
+        EXPECT_EQ(option::verbose::Minimal, standalone.option().output.verbose);
+        EXPECT_EQ(2000000, standalone.option().evaluation_cache.max_edge_count);
+    }
+
+    // Override on top of -p option file (option_00.json has iteration_max=1,
+    // time_max=0.1)
+    {
+        const char *argv[] = {
+            "printemps",         "--accept-continuous",     "-p",
+            OPTION_FILE.c_str(), "--general.time_max=99.0", MPS_FILE.c_str()};
+        standalone::Standalone standalone(6, argv);
+        EXPECT_EQ(1, standalone.option().general.iteration_max);
+        EXPECT_DOUBLE_EQ(99.0, standalone.option().general.time_max);
+    }
+
+    // Precedence: option file (-p) < --<section>.<key> < shortcut flags
+    {
+        const char            *argv[] = {"printemps",
+                                         "--accept-continuous",
+                                         "-p",
+                                         OPTION_FILE.c_str(),
+                                         "--general.time_max=99.0",
+                                         "--general.iteration_max=200",
+                                         "--general.seed=10",
+                                         "--output.verbose=Full",
+                                         "-t",
+                                         "12.5",
+                                         "-k",
+                                         "75",
+                                         "-r",
+                                         "20",
+                                         "-v",
+                                         "Minimal",
+                                         MPS_FILE.c_str()};
+        standalone::Standalone standalone(17, argv);
+        EXPECT_DOUBLE_EQ(12.5, standalone.option().general.time_max);
+        EXPECT_EQ(75, standalone.option().general.iteration_max);
+        EXPECT_EQ(20, standalone.option().general.seed);
+        EXPECT_EQ(option::verbose::Minimal, standalone.option().output.verbose);
+    }
+
+    // Direct --general.iteration_max / --general.time_max preserved when only
+    // the complementary shortcut flag (-t / -k) is specified
+    {
+        const char            *argv[] = {"printemps",
+                                         "--accept-continuous",
+                                         "--general.iteration_max=50",
+                                         "-t",
+                                         "10.0",
+                                         MPS_FILE.c_str()};
+        standalone::Standalone standalone(6, argv);
+        EXPECT_EQ(50, standalone.option().general.iteration_max);
+        EXPECT_DOUBLE_EQ(10.0, standalone.option().general.time_max);
+    }
+    {
+        const char *argv[] = {
+            "printemps", "--accept-continuous", "--general.time_max=20.0", "-k",
+            "50",        MPS_FILE.c_str()};
+        standalone::Standalone standalone(6, argv);
+        EXPECT_EQ(50, standalone.option().general.iteration_max);
+        EXPECT_DOUBLE_EQ(20.0, standalone.option().general.time_max);
+    }
+
+    // Invalid enum value in override throws runtime_error
+    {
+        const char *argv[] = {"printemps", "--accept-continuous",
+                              "--output.verbose=NotALevel", MPS_FILE.c_str()};
+        EXPECT_THROW(standalone::Standalone(4, argv), std::runtime_error);
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestStandalone, initialize) {
+    const std::string MPS_FILE = find_test_file("dat/mps/test_00.mps");
+    const char       *argv[] = {"printemps", "--accept-continuous", "-k", "50",
+                                MPS_FILE.c_str()};
+    standalone::Standalone standalone(5, argv);
+    EXPECT_TRUE(standalone.should_run());
+    EXPECT_EQ(0, standalone.exit_code());
+    EXPECT_EQ(MPS_FILE, standalone.configuration().instance_file_name);
+    EXPECT_EQ(MPS_FILE,
+              standalone.argparser().configuration().instance_file_name);
+
+    standalone.initialize();
+    EXPECT_FALSE(standalone.should_run());
+    EXPECT_EQ(0, standalone.exit_code());
+    EXPECT_TRUE(standalone.configuration().instance_file_name.empty());
+}
+
+/*****************************************************************************/
+TEST_F(TestStandalone, setup) {
+    /// This test is covered by help_version_and_no_args() and
+    /// direct_option_overrides().
+}
+
+/*****************************************************************************/
+TEST_F(TestStandalone, run) {
+    /// This test is covered by help_version_and_no_args().
+}
+
+/*****************************************************************************/
+TEST_F(TestStandalone, option) {
+    /// This test is covered by direct_option_overrides().
+}
+
+/*****************************************************************************/
+TEST_F(TestStandalone, argparser) {
+    /// This test is covered by initialize().
+}
+
+/*****************************************************************************/
+TEST_F(TestStandalone, configuration) {
+    /// This test is covered by initialize().
+}
+
+/*****************************************************************************/
+TEST_F(TestStandalone, should_run) {
+    /// This test is covered by initialize() and help_version_and_no_args().
+}
+
+/*****************************************************************************/
+TEST_F(TestStandalone, exit_code) {
+    /// This test is covered by initialize() and help_version_and_no_args().
 }
 
 }  // namespace

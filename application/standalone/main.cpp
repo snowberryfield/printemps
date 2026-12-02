@@ -6,8 +6,7 @@
 #define _PRINTEMPS_STYLING
 #include <printemps.h>
 int main(const int argc, const char *argv[]) {
-    printemps::standalone::Standalone(argc, argv).run();
-    return 0;
+    return printemps::standalone::Standalone(argc, argv).run();
 }
 /*****************************************************************************/
 // END
