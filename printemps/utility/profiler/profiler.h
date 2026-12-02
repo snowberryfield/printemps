@@ -32,12 +32,23 @@ class Profiler {
     ProfileNode* m_current_node;
     bool         m_is_enabled;
 
+    static constexpr std::size_t SECTION_CONTENT_WIDTH = 44;
     static constexpr const char* PROFILER_SEPARATOR =
-        "--------------------------------------------+------------+------------"
+        "----------------------------------------------+-----------+-----------"
         "+---------";
     static constexpr const char* PROFILER_HEADER =
-        " Section                                    |  Time (s)  |  Avg. (s)  "
+        " Section                                      |  Time (s) |  Avg. (s) "
         "|  Ratio  ";
+
+    /*************************************************************************/
+    static inline std::string format_section_name(const std::string& a_INDENT,
+                                                  const std::string& a_NAME) {
+        const std::string DISPLAY_NAME = a_INDENT + a_NAME;
+        if (DISPLAY_NAME.size() > SECTION_CONTENT_WIDTH) {
+            return DISPLAY_NAME.substr(0, SECTION_CONTENT_WIDTH - 3) + "...";
+        }
+        return DISPLAY_NAME;
+    }
 
     /*************************************************************************/
     inline json::JsonObject node_to_json(const ProfileNode* a_node) const {
@@ -64,18 +75,20 @@ class Profiler {
                                       const ProfileNode* a_node,
                                       const int          a_DEPTH,
                                       const double       a_TOTAL_TIME) const {
-        const std::string INDENT(static_cast<std::size_t>(a_DEPTH * 2), ' ');
-        const std::string DISPLAY_NAME = INDENT + a_node->name;
+        const std::string INDENT(static_cast<std::size_t>(a_DEPTH), ' ');
+        const std::string DISPLAY_NAME =
+            format_section_name(INDENT, a_node->name);
 
         const double AVERAGE =
             a_node->count > 0
                 ? a_node->total_time / static_cast<double>(a_node->count)
                 : 0.0;
-        const double RATIO =
-            a_TOTAL_TIME > 0.0 ? a_node->total_time / a_TOTAL_TIME * 100.0 : 0.0;
+        const double RATIO = a_TOTAL_TIME > 0.0
+                                 ? a_node->total_time / a_TOTAL_TIME * 100.0
+                                 : 0.0;
 
         char row[160];
-        std::snprintf(row, sizeof(row), " %-43s|%11.3e |%11.3e |%7.2f %%\n",
+        std::snprintf(row, sizeof(row), " %-44s | %9.3e | %9.3e | %6.2f%% \n",
                       DISPLAY_NAME.c_str(), a_node->total_time, AVERAGE, RATIO);
         a_output->append(row);
 
@@ -90,16 +103,17 @@ class Profiler {
             const double OTHER = a_node->other_time();
             const double OTHER_RATIO =
                 a_TOTAL_TIME > 0.0 ? OTHER / a_TOTAL_TIME * 100.0 : 0.0;
-            const double OTHER_AVG =
-                a_node->count > 0
-                    ? OTHER / static_cast<double>(a_node->count)
-                    : 0.0;
+            const double OTHER_AVERAGE =
+                a_node->count > 0 ? OTHER / static_cast<double>(a_node->count)
+                                  : 0.0;
 
-            const std::string OTHER_NAME = INDENT + "  (other)";
-            char              other_row[160];
+            const std::string OTHER_NAME =
+                format_section_name(INDENT, " (other)");
+            char other_row[160];
             std::snprintf(other_row, sizeof(other_row),
-                          " %-43s|%11.3e |%11.3e |%7.2f %%\n",
-                          OTHER_NAME.c_str(), OTHER, OTHER_AVG, OTHER_RATIO);
+                          " %-44s | %9.3e | %9.3e | %6.2f%% \n",
+                          OTHER_NAME.c_str(), OTHER, OTHER_AVERAGE,
+                          OTHER_RATIO);
             a_output->append(other_row);
         }
     }
@@ -107,9 +121,7 @@ class Profiler {
    public:
     /*************************************************************************/
     Profiler(void)
-        : m_root("root", nullptr),
-          m_current_node(&m_root),
-          m_is_enabled(true) {
+        : m_root("root", nullptr), m_current_node(&m_root), m_is_enabled(true) {
     }
 
     /*************************************************************************/
@@ -229,7 +241,7 @@ class Profiler {
         output.push_back('\n');
         char total_row[160];
         std::snprintf(total_row, sizeof(total_row),
-                      " %-43s|%11.3e |            |%7.2f %%\n", "Total", TOTAL,
+                      " %-44s | %9.3e |           | %6.2f%% \n", "Total", TOTAL,
                       100.0);
         output.append(total_row);
         output.append(PROFILER_SEPARATOR);
@@ -275,7 +287,7 @@ inline ProfileScope::ProfileScope(const char*   a_NAME,
     if (PRINTEMPS_PROFILER_LIKELY(m_profiler != nullptr &&
                                   m_profiler->is_enabled())) {
         m_previous_parent = m_profiler->current_node();
-        m_node = m_profiler->resolve_node(a_NAME, a_cached_node_ptr);
+        m_node            = m_profiler->resolve_node(a_NAME, a_cached_node_ptr);
         m_profiler->start_node(m_node);
     }
 }
@@ -291,13 +303,13 @@ inline ProfileScope::~ProfileScope(void) noexcept {
 #define PRINTEMPS_PROFILER_CONCAT_INNER(a, b) a##b
 #define PRINTEMPS_PROFILER_CONCAT(a, b) PRINTEMPS_PROFILER_CONCAT_INNER(a, b)
 
-#define PROFILE(NAME)                                                         \
-    static ::printemps::utility::profiler::ProfileNode*                       \
-        PRINTEMPS_PROFILER_CONCAT(_prof_cached_node_, __LINE__) = nullptr;   \
-    if (::printemps::utility::profiler::ProfileScope                          \
-            PRINTEMPS_PROFILER_CONCAT(_prof_scope_, __LINE__)(                \
-                NAME,                                                         \
-                &PRINTEMPS_PROFILER_CONCAT(_prof_cached_node_, __LINE__));    \
+#define PROFILE(NAME)                                                      \
+    static ::printemps::utility::profiler::ProfileNode*                    \
+        PRINTEMPS_PROFILER_CONCAT(_prof_cached_node_, __LINE__) = nullptr; \
+    if (::printemps::utility::profiler::ProfileScope                       \
+            PRINTEMPS_PROFILER_CONCAT(_prof_scope_, __LINE__)(             \
+                NAME,                                                      \
+                &PRINTEMPS_PROFILER_CONCAT(_prof_cached_node_, __LINE__)); \
         true)
 
 }  // namespace printemps::utility::profiler

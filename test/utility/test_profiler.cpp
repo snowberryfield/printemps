@@ -195,4 +195,44 @@ TEST_F(TestProfiler, solver_integration) {
     EXPECT_NE(table.find("Total"), std::string::npos);
 }
 
+/*****************************************************************************/
+TEST_F(TestProfiler, create_report_table_truncation_and_width) {
+    PROFILE("level_0") {
+        PROFILE("level_1") {
+            PROFILE("extremely_long_block_name_that_definitely_exceeds_width") {
+                // ...
+            }
+        }
+    }
+
+    const std::string  TABLE = profiler.create_report_table();
+    std::istringstream input_stream(TABLE);
+    std::string        line;
+    bool               found_trimmed = false;
+    bool               found_indent  = false;
+    bool               found_other   = false;
+
+    while (std::getline(input_stream, line)) {
+        EXPECT_EQ(80u, line.size()) << "Unexpected line length: " << line;
+        if (line[0] != '-') {
+            EXPECT_EQ('|', line[46]) << line;
+            EXPECT_EQ('|', line[58]) << line;
+            EXPECT_EQ('|', line[70]) << line;
+        }
+        if (line.find("  level_1 ") == 0) {
+            found_indent = true;
+        }
+        if (line.find("   extremely_long_block_name_that_definite... |") == 0) {
+            found_trimmed = true;
+        }
+        if (line.find("   (other)") == 0) {
+            found_other = true;
+        }
+    }
+
+    EXPECT_TRUE(found_indent);
+    EXPECT_TRUE(found_trimmed);
+    EXPECT_TRUE(found_other);
+}
+
 }  // namespace
