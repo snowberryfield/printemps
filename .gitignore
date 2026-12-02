@@ -8,6 +8,9 @@
 ### VSCode ###
 .vscode/
 
+### Agent rules ###
+.agents/rules/printemps_guidelines.md
+
 ### CMake build directory ###
 /build/
 /sample/external/
@@ -15,6 +18,7 @@
 /printemps/external/
 /doxygen/*
 !/doxygen/Doxyfile
+__pycache__/
 
 obsolete/
 bench_compare/
