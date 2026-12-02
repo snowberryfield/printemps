@@ -8,6 +8,7 @@
 
 #include "console_utility.h"
 #include "string_utility.h"
+#include "argparser.h"
 #include "vector_utility.h"
 #include "unordered_map_utility.h"
 #include "unordered_set_utility.h"
