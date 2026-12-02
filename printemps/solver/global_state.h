@@ -109,7 +109,7 @@ struct GlobalState {
             " -- Incumbent violation: " +
                 utility::to_string(GLOBAL_INCUMBENT_SCORE.total_violation,
                                    "%.5e") +
-                " (duplicate constraints included) ",
+                " (Duplicate constraints included)",
             a_IS_ENABLED_PRINT);
     }
 

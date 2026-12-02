@@ -116,7 +116,7 @@ class LagrangeDualController {
         const bool a_IS_ENABLED_PRINT) {
         if (this->check_interrupt()) {
             utility::print_message(  //
-                "Solving Lagrange dual was skipped because of interruption.",
+                "Lagrange dual was skipped because of interruption.",
                 a_IS_ENABLED_PRINT);
             return true;
         }
@@ -129,7 +129,7 @@ class LagrangeDualController {
         if (this->m_option.general.time_max >= 0 &&
             a_TOTAL_ELAPSED_TIME > this->m_option.general.time_max) {
             utility::print_message(
-                "Solving Lagrange dual was skipped because of time-over (" +
+                "Lagrange dual was skipped because of time-over (" +
                     utility::to_string(a_TOTAL_ELAPSED_TIME, "%.3f") + "sec).",
                 a_IS_ENABLED_PRINT);
             return true;

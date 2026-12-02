@@ -299,29 +299,29 @@ class Standalone {
 
         if (RESULT.status.is_proven_infeasible()) {
             printemps::utility::print_info(
-                "status: INFEASIBLE (No feasible solution exists)",
+                " -- Status: INFEASIBLE (No feasible solution exists)",
                 m_option.output.verbose >= printemps::option::verbose::Warning);
         } else {
             if (RESULT.solution.is_feasible()) {
                 printemps::utility::print_info(
-                    "status: " + RESULT.solution.termination_status() +
-                        " (feasible solution found)",
+                    " -- Status: " + RESULT.solution.termination_status() +
+                        " (Feasible solution found)",
                     m_option.output.verbose >=
                         printemps::option::verbose::Warning);
             } else {
                 printemps::utility::print_info(
-                    "status: " + RESULT.solution.termination_status() +
+                    " -- Status: " + RESULT.solution.termination_status() +
                         " (No feasible solution found)",
                     m_option.output.verbose >=
                         printemps::option::verbose::Warning);
             }
 
             printemps::utility::print_info(
-                "objective: " + std::to_string(RESULT.solution.objective()),
+                " -- Objective: " + std::to_string(RESULT.solution.objective()),
                 m_option.output.verbose >= printemps::option::verbose::Warning);
 
             printemps::utility::print_info(
-                "total violation: " +
+                " -- Total violation: " +
                     std::to_string(RESULT.solution.total_violation()),
                 m_option.output.verbose >= printemps::option::verbose::Warning);
 
@@ -329,10 +329,10 @@ class Standalone {
                 const auto  &CACHE = m_model.neighborhood().evaluation_cache();
                 const double HIT_RATE = CACHE.cache_hit_rate() * 100.0;
                 printemps::utility::print_info(
-                    "cache hit rate: " +
+                    " -- Evaluation cache hit rate: " +
                         printemps::utility::to_string(HIT_RATE, "%.2f%%") +
-                        " (hits: " + std::to_string(CACHE.cache_hits()) +
-                        " / accesses: " +
+                        " (Hits: " + std::to_string(CACHE.cache_hits()) +
+                        " / Accesses: " +
                         std::to_string(CACHE.cache_accesses()) + ")",
                     m_option.output.verbose >=
                         printemps::option::verbose::Warning);

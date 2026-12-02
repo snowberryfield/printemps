@@ -141,8 +141,8 @@ TEST_F(TestMinimalProgressTracker, check_and_print) {
     const std::string OUTPUT_FORCED = testing::internal::GetCapturedStdout();
     EXPECT_TRUE(PRINTED_FORCED);
     EXPECT_NE(std::string::npos, OUTPUT_FORCED.find("Presolve"));
-    EXPECT_NE(std::string::npos, OUTPUT_FORCED.find("Obj:"));
-    EXPECT_NE(std::string::npos, OUTPUT_FORCED.find("Viol:"));
+    EXPECT_NE(std::string::npos, OUTPUT_FORCED.find("Obj.:"));
+    EXPECT_NE(std::string::npos, OUTPUT_FORCED.find("Viol.:"));
 
     testing::internal::CaptureStdout();
     const bool PRINTED_DUPLICATE = tracker.check_and_print(

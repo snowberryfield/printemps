@@ -230,7 +230,7 @@ class TabuSearchController {
          */
         utility::print_dot_line(a_IS_ENABLED_PRINT);
         utility::print(  //
-            "# Incumbent Summary", a_IS_ENABLED_PRINT);
+            "# Incumbent summary", a_IS_ENABLED_PRINT);
 
         this->print_update_status(a_IS_ENABLED_PRINT);
         solver::print_total_elapsed_time(
@@ -252,7 +252,7 @@ class TabuSearchController {
              */
             utility::print_dot_line(a_IS_ENABLED_PRINT);
             utility::print(  //
-                "# Search Behavior Summary", a_IS_ENABLED_PRINT);
+                "# Search behavior summary", a_IS_ENABLED_PRINT);
             this->print_intensity(a_IS_ENABLED_PRINT);
             this->print_performance(a_IS_ENABLED_PRINT);
             this->print_distance(a_IS_ENABLED_PRINT);
@@ -267,7 +267,7 @@ class TabuSearchController {
 
             utility::print_dot_line(a_IS_ENABLED_PRINT);
             utility::print(  //
-                "# Search Tree Summary (Frontier Solutions)",
+                "# Search tree summary (frontier solutions)",
                 a_IS_ENABLED_PRINT);
             this->print_frontier_solutions(a_IS_ENABLED_PRINT);
 
@@ -276,7 +276,7 @@ class TabuSearchController {
              */
             utility::print_dot_line(a_IS_ENABLED_PRINT);
             utility::print(  //
-                "# Search Tree Summary (Locally Optimal Solutions)",
+                "# Search tree summary (locally optimal solutions)",
                 a_IS_ENABLED_PRINT);
             this->print_locally_optimal_solutions(a_IS_ENABLED_PRINT);
         }
@@ -292,7 +292,7 @@ class TabuSearchController {
                 this->m_option.parallel.is_enabled_thread_count_optimization) {
                 utility::print_dot_line(a_IS_ENABLED_PRINT);
                 utility::print(  //
-                    "# Thread Count Optimization Summary", a_IS_ENABLED_PRINT);
+                    "# Thread count optimization summary", a_IS_ENABLED_PRINT);
                 this->print_thread_count_optimizer(a_IS_ENABLED_PRINT);
             }
 #endif
@@ -304,7 +304,7 @@ class TabuSearchController {
              */
             utility::print_dot_line(a_IS_ENABLED_PRINT);
             utility::print(  //
-                "# Variable Update Summary", a_IS_ENABLED_PRINT);
+                "# Variable update summary", a_IS_ENABLED_PRINT);
             this->print_variable_update_frequency(a_IS_ENABLED_PRINT);
         }
 
@@ -315,7 +315,7 @@ class TabuSearchController {
              */
             utility::print_dot_line(a_IS_ENABLED_PRINT);
             utility::print(  //
-                "# Constraint Violation Summary", a_IS_ENABLED_PRINT);
+                "# Constraint violation summary", a_IS_ENABLED_PRINT);
             this->print_constraint_violation_frequency(a_IS_ENABLED_PRINT);
         }
 
@@ -326,7 +326,7 @@ class TabuSearchController {
              */
             utility::print_dot_line(a_IS_ENABLED_PRINT);
             utility::print(  //
-                "# Violation and Penalty Summary", a_IS_ENABLED_PRINT);
+                "# Violation and penalty summary", a_IS_ENABLED_PRINT);
             this->print_violative_constraints(a_IS_ENABLED_PRINT);
             this->print_penalty_coefficient(a_IS_ENABLED_PRINT);
         }
@@ -337,7 +337,7 @@ class TabuSearchController {
              */
             utility::print_dot_line(a_IS_ENABLED_PRINT);
             utility::print(  //
-                "# Tabu Search Parameters for the Next loop",
+                "# Tabu search parameters for the next loop",
                 a_IS_ENABLED_PRINT);
 
             this->print_initial_tabu_tenure(a_IS_ENABLED_PRINT);
@@ -375,14 +375,14 @@ class TabuSearchController {
         if (UPDATE_STATUS & solution::IncumbentHolderConstant::
                                 STATUS_FEASIBLE_INCUMBENT_UPDATE) {
             utility::print_info(  //
-                " -- Status: Feasible incumbent objective was updated. ",
+                " -- Status: Feasible incumbent objective was updated.",
                 a_IS_ENABLED_PRINT);
 
         } else if (UPDATE_STATUS &
                    solution::IncumbentHolderConstant::
                        STATUS_GLOBAL_AUGMENTED_INCUMBENT_UPDATE) {
             utility::print_info(  //
-                " -- Status: Global incumbent objective was updated. ",
+                " -- Status: Global incumbent objective was updated.",
                 a_IS_ENABLED_PRINT);
         } else {
             utility::print_info(  //
@@ -398,7 +398,7 @@ class TabuSearchController {
                 this->m_model_ptr->neighborhood().evaluation_cache();
             const double HIT_RATE = CACHE.cache_hit_rate() * 100.0;
             utility::print_info(
-                " -- Cache hit rate: " +
+                " -- Evaluation cache hit rate: " +
                     utility::to_string(HIT_RATE, "%.2f%%") +
                     " (Hits: " + std::to_string(CACHE.cache_hits()) +
                     " / Accesses: " + std::to_string(CACHE.cache_accesses()) +
@@ -435,11 +435,11 @@ class TabuSearchController {
     inline void print_distance(const bool a_IS_ENABLED_PRINT) const {
         const auto& STATE = m_state_manager.state();
         utility::print_info(  //
-            " -- L1-Distance from the previous initial solution: " +
+            " -- L1-distance from the previous initial solution: " +
                 utility::to_string(STATE.distance_from_current_solution, "%d"),
             a_IS_ENABLED_PRINT);
         utility::print_info(  //
-            " -- L1-Distance from the global incumbent solution: " +
+            " -- L1-distance from the global incumbent solution: " +
                 utility::to_string(STATE.distance_from_global_solution, "%d"),
             a_IS_ENABLED_PRINT);
     }
@@ -494,7 +494,7 @@ class TabuSearchController {
             utility::print_info(  //
                 " -- Obj.: " +
                     utility::to_string(solution.first.objective, "%.3e,") +
-                    " Viol: " +
+                    " Viol.: " +
                     utility::to_string(solution.first.total_violation,
                                        "%.3e,") +
                     " L1-dist.: " + utility::to_string(solution.second, "%d"),
@@ -524,7 +524,7 @@ class TabuSearchController {
             utility::print_info(  //
                 " -- Obj.: " +
                     utility::to_string(solution.first.objective, "%.3e,") +
-                    " Viol: " +
+                    " Viol.: " +
                     utility::to_string(solution.first.total_violation,
                                        "%.3e,") +
                     " L1-dist.: " + utility::to_string(solution.second, "%d"),
@@ -883,25 +883,25 @@ class TabuSearchController {
         switch (STATE.penalty_coefficient_update_mode) {
             case PenaltyCoefficientUpdateMode::Keep: {
                 utility::print_info(  //
-                    "Penalty coefficients update mode: " + MODE_STR,
+                    " -- Penalty coefficients update mode: " + MODE_STR,
                     a_IS_ENABLED_PRINT);
                 break;
             }
             case PenaltyCoefficientUpdateMode::Relax: {
                 utility::print_info(  //
-                    "Penalty coefficients update mode: " + MODE_STR,
+                    " -- Penalty coefficients update mode: " + MODE_STR,
                     a_IS_ENABLED_PRINT);
                 break;
             }
             case PenaltyCoefficientUpdateMode::Tighten: {
                 utility::print_info(  //
-                    "Penalty coefficients update mode: " + MODE_STR,
+                    " -- Penalty coefficients update mode: " + MODE_STR,
                     a_IS_ENABLED_PRINT);
                 break;
             }
             case PenaltyCoefficientUpdateMode::Reset: {
                 utility::print_info(  //
-                    "Penalty coefficients update mode: " + MODE_STR,
+                    " -- Penalty coefficients update mode: " + MODE_STR,
                     a_IS_ENABLED_PRINT);
                 break;
             }
@@ -924,7 +924,7 @@ class TabuSearchController {
             a_IS_ENABLED_PRINT);
 
         utility::print_info(  //
-            " -- Current penalty coefficients (Min / Max) : " +
+            " -- Current penalty coefficients (min / max): " +
                 utility::to_string(STATE.local_penalty_coefficient_range.min(),
                                    "%.3e") +
                 " / " +

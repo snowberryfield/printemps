@@ -289,13 +289,13 @@ class MinimalProgressTracker {
         if (HAS_FEASIBLE || current_violation <= constant::EPSILON) {
 #ifdef _PRINTEMPS_STYLING
             violation_string = constant::CYAN +
-                               utility::to_string(0.0, "%10.4e") +
+                               utility::to_string(0.0, "%9.3e") +
                                constant::NO_COLOR;
 #else
-            violation_string = utility::to_string(0.0, "%10.4e");
+            violation_string = utility::to_string(0.0, "%9.3e");
 #endif
         } else {
-            violation_string = utility::to_string(current_violation, "%10.4e");
+            violation_string = utility::to_string(current_violation, "%9.3e");
         }
 
         char algorithm_buffer[32];
@@ -305,8 +305,8 @@ class MinimalProgressTracker {
         const std::string MESSAGE =
             "[" + format_elapsed_time(ELAPSED_TIME) + "] " +
             std::string(algorithm_buffer) + " | " +
-            "Obj: " + utility::to_string(DISPLAY_OBJECTIVE, "%+11.4e") + " | " +
-            "Viol: " + violation_string + " | " +
+            "Obj.: " + utility::to_string(DISPLAY_OBJECTIVE, "%+10.3e") +
+            " | " + "Viol.: " + violation_string + " | " +
             format_memory(MEMORY_MEGABYTES);
 
         {

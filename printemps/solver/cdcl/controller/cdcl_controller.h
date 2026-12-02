@@ -312,12 +312,15 @@ class CDCLController {
                            100.0 / a_TOTAL_VARIABLES)
                         : 0.0;
 
+                const std::string ELAPSED_TIME_STRING =
+                    solver::MinimalProgressTracker::format_elapsed_time(
+                        ELAPSED_TIME);
+
                 char buffer[256];
                 std::snprintf(
                     buffer, sizeof(buffer),
-                    " -- Elapsed: %4ds | Max Assigned: %6d/%6d (%5.1f%%, "
-                    "Thread #%03d)",
-                    CURRENT_SEC,
+                    "[%s] Max assigned: %8d/%8d (%5.1f%%, Thread %d)",
+                    ELAPSED_TIME_STRING.c_str(),
                     global_historical_max_number_of_assigned_variables,
                     a_TOTAL_VARIABLES, ASSIGNED_PERCENTAGE, best_thread_id);
                 utility::print_info(buffer, true);
@@ -634,19 +637,19 @@ class CDCLController {
 
         if (NUMBER_OF_THREADS > 1) {
             utility::print(
-                "------+-------+--------------+--------+--------+-------+-----"
+                "------+-------+----------------+-------+-------+-------+-----"
                 "--------+----------",
                 IS_ENABLED_PRINT);
             utility::print(
-                "Thread|  Act. |    Status    |Conflict|Decision|Restart|  "
+                "Thread|  Act. |     Status     | Confl.| Decis.|Restart|  "
                 "Intensity  |Best Viol.",
                 IS_ENABLED_PRINT);
             utility::print(
-                "      |Feedbk.|              |        |        |       | "
+                "      |Feedbk.|                |       |       |       | "
                 "Var./Constr.|          ",
                 IS_ENABLED_PRINT);
             utility::print(
-                "------+-------+--------------+--------+--------+-------+-----"
+                "------+-------+----------------+-------+-------+-------+-----"
                 "--------+----------",
                 IS_ENABLED_PRINT);
 
@@ -680,24 +683,31 @@ class CDCLController {
                 std::string intensity_string =
                     decision_intensity_string + "/" + conflict_intensity_string;
 
+                const std::string CONFLICT_STRING =
+                    utility::int_format(THREAD_RESULT.number_of_conflicts, 5);
+                const std::string DECISION_STRING =
+                    utility::int_format(THREAD_RESULT.number_of_decisions, 5);
+                const std::string RESTART_STRING =
+                    utility::int_format(THREAD_RESULT.number_of_restarts, 5);
+
                 char row[160];
                 std::snprintf(row, sizeof(row),
-                              "%2s%4d| %5.3f | %-12s |%7d |%7d |%6d |%s| %8s ",
+                              "%2s%4d| %5.3f | %-14s | %s | %s | %s |%s|%9s ",
                               (t == winning_thread_id ? "* " : "  "),  //
                               t,                                       //
                               PORTFOLIO_OPTIONS[t]
                                   .cdcl.variable_activity_feedback_rate,  //
                               status_string.c_str(),                      //
-                              THREAD_RESULT.number_of_conflicts,          //
-                              THREAD_RESULT.number_of_decisions,          //
-                              THREAD_RESULT.number_of_restarts,           //
+                              CONFLICT_STRING.c_str(),                    //
+                              DECISION_STRING.c_str(),                    //
+                              RESTART_STRING.c_str(),                     //
                               intensity_string.c_str(),                   //
                               violation_string.c_str());
                 utility::print(std::string(row), IS_ENABLED_PRINT);
             }
 
             utility::print(
-                "------+-------+--------------+--------+--------+-------+-----"
+                "------+-------+----------------+-------+-------+-------+-----"
                 "--------+----------",
                 IS_ENABLED_PRINT);
         }
@@ -719,7 +729,7 @@ class CDCLController {
                        !std::isinf(cdcl_result.best_total_violation)) {
                 utility::print_info(
                     " -- Best full solution from thread " +
-                        std::to_string(winning_thread_id) + " (violation: " +
+                        std::to_string(winning_thread_id) + " (Violation: " +
                         utility::to_string(cdcl_result.best_total_violation,
                                            "%.5e") +
                         ", " + std::to_string(cdcl_result.number_of_conflicts) +

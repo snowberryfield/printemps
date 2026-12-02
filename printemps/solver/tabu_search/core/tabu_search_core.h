@@ -1084,7 +1084,7 @@ class TabuSearchCore {
         utility::print_single_line(m_option.output.verbose >=
                                    option::verbose::Outer);
         utility::print_message(
-            "Tabu Search starts.",
+            "Tabu search starts.",
             m_option.output.verbose >= option::verbose::Outer);
 
         this->print_table_header(m_option.output.verbose >=

@@ -495,7 +495,7 @@ class Verifier {
         const bool a_IS_ENABLED_CORRECTION, const bool a_IS_ENABLED_PRINT) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message(
-            "Verifying the initial values of the binary variables.",
+            "Verifying the initial values of the binary variables...",
             a_IS_ENABLED_PRINT);
 
         std::vector<CorrectionAction<T_Variable>> actions;
@@ -553,7 +553,7 @@ class Verifier {
         const bool a_IS_ENABLED_CORRECTION, const bool a_IS_ENABLED_PRINT) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message(
-            "Verifying the initial values of the integer variables.",
+            "Verifying the initial values of the integer variables...",
             a_IS_ENABLED_PRINT);
 
         std::vector<CorrectionAction<T_Variable>> actions;

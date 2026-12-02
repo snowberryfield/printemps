@@ -57,7 +57,7 @@ class Solver {
                            constant::PROJECT_URL + ")",
                        a_IS_ENABLED_PRINT);
         utility::print("Running from " + m_start_date_time, a_IS_ENABLED_PRINT);
-        utility::print("Instance Name: " + (m_model_ptr->name().empty()
+        utility::print("Instance name: " + (m_model_ptr->name().empty()
                                                 ? "(unnamed)"
                                                 : m_model_ptr->name()),
                        a_IS_ENABLED_PRINT);
@@ -140,7 +140,7 @@ class Solver {
             const auto&  CACHE = m_model_ptr->neighborhood().evaluation_cache();
             const double HIT_RATE = CACHE.cache_hit_rate() * 100.0;
             utility::print_info(
-                "Evaluation cache hit rate: " +
+                " -- Evaluation cache hit rate: " +
                     utility::to_string(HIT_RATE, "%.2f%%") +
                     " (Hits: " + std::to_string(CACHE.cache_hits()) +
                     " / Accesses: " + std::to_string(CACHE.cache_accesses()) +
@@ -529,7 +529,7 @@ class Solver {
         }
 
         m_global_state.minimal_progress_tracker.check_and_print(
-            "Presolve", m_model_ptr, &m_global_state, m_time_keeper,
+            "Preprocess", m_model_ptr, &m_global_state, m_time_keeper,
             m_option.output.verbose == option::verbose::Minimal, true);
     }
 

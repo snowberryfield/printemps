@@ -213,7 +213,7 @@ class RedundantSetConstraintRemover {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message(
             "Removing redundant exclusive OR and set partitioning constraints "
-            "and included variables... ",
+            "and included variables...",
             a_IS_ENABLED_PRINT);
 
         const auto ACTIONS = this->extract();
