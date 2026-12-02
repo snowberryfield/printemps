@@ -62,6 +62,64 @@ struct GlobalState {
         this->minimal_progress_tracker.initialize();
         this->termination_status = TerminationStatus::UNKNOWN;
     }
+
+    /*************************************************************************/
+    inline void update_feasible_solution_archive(
+        const std::vector<solution::SparseSolution<T_Variable, T_Expression>>&
+            a_SOLUTIONS) {
+        if (a_SOLUTIONS.size() == 0) {
+            return;
+        }
+        this->feasible_solution_archive.push(a_SOLUTIONS);
+    }
+
+    /*************************************************************************/
+    inline void update_incumbent_solution_archive_and_search_tree(
+        const std::vector<solution::SparseSolution<T_Variable, T_Expression>>&
+            a_SOLUTIONS) {
+        if (a_SOLUTIONS.size() == 0) {
+            return;
+        }
+        this->incumbent_solution_archive.push(a_SOLUTIONS);
+
+        if (!this->incumbent_solution_archive.has_feasible_solution()) {
+            if (this->incumbent_solution_archive.update_has_feasible_solution(
+                    a_SOLUTIONS)) {
+                this->incumbent_solution_archive.remove_infeasible_solutions();
+                this->search_tree.initialize();
+            }
+        }
+
+        this->search_tree.update(
+            this->incumbent_solution_archive,
+            this->incumbent_holder
+                .global_augmented_incumbent_sparse_solution());
+    }
+
+    /*************************************************************************/
+    inline void print_incumbent_summary(const bool a_IS_ENABLED_PRINT) const {
+        const auto& GLOBAL_INCUMBENT_SCORE =
+            this->incumbent_holder.global_augmented_incumbent_score();
+        utility::print_info(
+            " -- Incumbent objective: " +
+                utility::to_string(GLOBAL_INCUMBENT_SCORE.objective, "%.5e"),
+            a_IS_ENABLED_PRINT);
+
+        utility::print_info(
+            " -- Incumbent violation: " +
+                utility::to_string(GLOBAL_INCUMBENT_SCORE.total_violation,
+                                   "%.5e") +
+                " (duplicate constraints included) ",
+            a_IS_ENABLED_PRINT);
+    }
+
+    /*************************************************************************/
+    inline void print_dual_bound(const bool a_IS_ENABLED_PRINT) const {
+        utility::print_info(
+            " -- Dual bound: " +
+                utility::to_string(this->incumbent_holder.dual_bound(), "%.5e"),
+            a_IS_ENABLED_PRINT);
+    }
 };
 using IPGlobalState = GlobalState<int, double>;
 }  // namespace printemps::solver

@@ -7,19 +7,32 @@
 #ifndef PRINTEMPS_SOLVER_CDCL_CONTROLLER_CDCL_CONTROLLER_H__
 #define PRINTEMPS_SOLVER_CDCL_CONTROLLER_CDCL_CONTROLLER_H__
 
-#include "../../abstract_solver_controller.h"
+#include "../../global_state.h"
+#include "../../solver_utility.h"
 #include "../core/cdcl_core.h"
 #include "cdcl_controller_result.h"
 
 namespace printemps::solver::cdcl::controller {
 
 template <class T_Variable, class T_Expression>
-class CDCLController
-    : public AbstractSolverController<T_Variable, T_Expression> {
+class CDCLController {
    private:
     struct alignas(64) AlignedAtomicInt {
         std::atomic<int> value{0};
     };
+
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
+    GlobalState<T_Variable, T_Expression>*  m_global_state_ptr;
+    /// Reserved for future use (e.g., phase saving / warm-start from an initial
+    /// solution).
+    [[maybe_unused]] solution::SparseSolution<T_Variable, T_Expression>
+                                         m_initial_solution;
+    utility::TimeKeeper                  m_time_keeper;
+    std::optional<std::function<bool()>> m_check_interrupt;
+    std::function<void(solver::GlobalState<T_Variable, T_Expression>*)>
+        m_callback;
+
+    option::Option m_option;
 
     CDCLControllerResult<T_Variable, T_Expression> m_result;
 
@@ -50,9 +63,41 @@ class CDCLController
     }
 
     /*************************************************************************/
-    inline void initialize(void) override {
-        AbstractSolverController<T_Variable, T_Expression>::initialize();
+    inline void initialize(void) {
+        m_model_ptr        = nullptr;
+        m_global_state_ptr = nullptr;
+        m_initial_solution.initialize();
+        m_time_keeper.initialize();
+        m_check_interrupt.reset();
+        m_callback = [](auto) {};
+        m_option.initialize();
         m_result.initialize();
+    }
+
+    /*************************************************************************/
+    inline void setup(                                               //
+        model::Model<T_Variable, T_Expression>* a_model_ptr,         //
+        GlobalState<T_Variable, T_Expression>*  a_global_state_ptr,  //
+        const solution::SparseSolution<T_Variable, T_Expression>&
+                                                    a_INITIAL_SOLUTION,  //
+        const utility::TimeKeeper&                  a_TIME_KEEPER,       //
+        const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,   //
+        const std::function<void(
+            solver::GlobalState<T_Variable, T_Expression>*)>& a_CALLBACK,  //
+        const option::Option&                                 a_OPTION) {
+        this->initialize();
+        m_model_ptr        = a_model_ptr;
+        m_global_state_ptr = a_global_state_ptr;
+        m_initial_solution = a_INITIAL_SOLUTION;
+        m_time_keeper      = a_TIME_KEEPER;
+        m_check_interrupt  = a_CHECK_INTERRUPT;
+        m_callback         = a_CALLBACK;
+        m_option           = a_OPTION;
+    }
+
+    /*************************************************************************/
+    inline bool check_interrupt(void) {
+        return m_check_interrupt.has_value() && m_check_interrupt.value()();
     }
 
     /*************************************************************************/
@@ -552,12 +597,14 @@ class CDCLController
                 this->m_model_ptr->state_exporter().export_sparse_solution();
 
             if (SCORE.is_feasible) {
-                if (this->m_option.output.is_enabled_store_feasible_solutions) {
-                    this->update_feasible_solution_archive({SPARSE_SOLUTION});
+                if (m_option.output.is_enabled_store_feasible_solutions) {
+                    m_global_state_ptr->update_feasible_solution_archive(
+                        {SPARSE_SOLUTION});
                 }
             }
-            this->update_incumbent_solution_archive_and_search_tree(
-                {SPARSE_SOLUTION});
+            m_global_state_ptr
+                ->update_incumbent_solution_archive_and_search_tree(
+                    {SPARSE_SOLUTION});
         }
 
         /**
@@ -681,11 +728,12 @@ class CDCLController
             }
         }
 
-        this->m_time_keeper.clock();
-        this->print_total_elapsed_time(IS_ENABLED_PRINT);
-        this->print_memory_usage(IS_ENABLED_PRINT);
-        this->print_incumbent_summary(IS_ENABLED_PRINT);
-        this->print_dual_bound(IS_ENABLED_PRINT);
+        m_time_keeper.clock();
+        solver::print_total_elapsed_time(
+            m_time_keeper, m_option.general.time_max, IS_ENABLED_PRINT);
+        solver::print_memory_usage(IS_ENABLED_PRINT);
+        m_global_state_ptr->print_incumbent_summary(IS_ENABLED_PRINT);
+        m_global_state_ptr->print_dual_bound(IS_ENABLED_PRINT);
 
         /**
          * Run the call-back function if specified.

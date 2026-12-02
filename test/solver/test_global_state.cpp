@@ -46,6 +46,91 @@ TEST_F(TestGlobalState, is_proven_infeasible) {
     EXPECT_FALSE(state.is_proven_infeasible());
 }
 
+/*****************************************************************************/
+TEST_F(TestGlobalState, update_feasible_solution_archive) {
+    GlobalState<int, double> state;
+    state.feasible_solution_archive.setup(10, solution::SortMode::Ascending,
+                                          "feasible", 2, 0);
+
+    state.update_feasible_solution_archive({});
+    EXPECT_EQ(state.feasible_solution_archive.solutions().size(), 0U);
+
+    solution::SparseSolution<int, double> solution_0;
+    solution_0.variables["x_0"]           = 1;
+    solution_0.variables["x_1"]           = 0;
+    solution_0.is_feasible                = true;
+    solution_0.objective                  = 5.0;
+    solution_0.global_augmented_objective = 5.0;
+
+    state.update_feasible_solution_archive({solution_0});
+    EXPECT_EQ(state.feasible_solution_archive.solutions().size(), 1U);
+}
+
+/*****************************************************************************/
+TEST_F(TestGlobalState, update_incumbent_solution_archive_and_search_tree) {
+    GlobalState<int, double> state;
+    state.incumbent_solution_archive.setup(10, solution::SortMode::Ascending,
+                                           "incumbent", 2, 0);
+
+    state.update_incumbent_solution_archive_and_search_tree({});
+    EXPECT_EQ(state.incumbent_solution_archive.solutions().size(), 0U);
+
+    solution::SparseSolution<int, double> infeasible_solution;
+    infeasible_solution.variables["x_0"]           = 0;
+    infeasible_solution.variables["x_1"]           = 0;
+    infeasible_solution.is_feasible                = false;
+    infeasible_solution.objective                  = 10.0;
+    infeasible_solution.global_augmented_objective = 20.0;
+
+    state.update_incumbent_solution_archive_and_search_tree(
+        {infeasible_solution});
+    EXPECT_EQ(state.incumbent_solution_archive.solutions().size(), 1U);
+    EXPECT_FALSE(state.incumbent_solution_archive.has_feasible_solution());
+
+    solution::SparseSolution<int, double> feasible_solution;
+    feasible_solution.variables["x_0"]           = 1;
+    feasible_solution.variables["x_1"]           = 0;
+    feasible_solution.is_feasible                = true;
+    feasible_solution.objective                  = 5.0;
+    feasible_solution.global_augmented_objective = 5.0;
+
+    state.update_incumbent_solution_archive_and_search_tree(
+        {feasible_solution});
+    EXPECT_TRUE(state.incumbent_solution_archive.has_feasible_solution());
+    EXPECT_EQ(state.incumbent_solution_archive.solutions().size(), 1U);
+}
+
+/*****************************************************************************/
+TEST_F(TestGlobalState, print_incumbent_summary) {
+    GlobalState<int, double> state;
+
+    testing::internal::CaptureStdout();
+    state.print_incumbent_summary(false);
+    const std::string OUTPUT_DISABLED = testing::internal::GetCapturedStdout();
+    EXPECT_TRUE(OUTPUT_DISABLED.empty());
+
+    testing::internal::CaptureStdout();
+    state.print_incumbent_summary(true);
+    const std::string OUTPUT_ENABLED = testing::internal::GetCapturedStdout();
+    EXPECT_NE(std::string::npos, OUTPUT_ENABLED.find("Incumbent objective:"));
+    EXPECT_NE(std::string::npos, OUTPUT_ENABLED.find("Incumbent violation:"));
+}
+
+/*****************************************************************************/
+TEST_F(TestGlobalState, print_dual_bound) {
+    GlobalState<int, double> state;
+
+    testing::internal::CaptureStdout();
+    state.print_dual_bound(false);
+    const std::string OUTPUT_DISABLED = testing::internal::GetCapturedStdout();
+    EXPECT_TRUE(OUTPUT_DISABLED.empty());
+
+    testing::internal::CaptureStdout();
+    state.print_dual_bound(true);
+    const std::string OUTPUT_ENABLED = testing::internal::GetCapturedStdout();
+    EXPECT_NE(std::string::npos, OUTPUT_ENABLED.find("Dual bound:"));
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

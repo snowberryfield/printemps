@@ -7,6 +7,7 @@
 #define PRINTEMPS_SOLVER_H__
 
 #include "global_state.h"
+#include "solver_utility.h"
 #include "status.h"
 #include "result.h"
 

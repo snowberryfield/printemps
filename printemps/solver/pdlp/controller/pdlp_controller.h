@@ -6,7 +6,8 @@
 #ifndef PRINTEMPS_SOLVER_PDLP_CONTROLLER_PDLP_CONTROLLER__H__
 #define PRINTEMPS_SOLVER_PDLP_CONTROLLER_PDLP_CONTROLLER__H__
 
-#include "../../abstract_solver_controller.h"
+#include "../../global_state.h"
+#include "../../solver_utility.h"
 #include "../core/pdlp_core.h"
 #include "pdlp_controller_result.h"
 
@@ -26,32 +27,6 @@ class PDLPController {
     option::Option m_option;
 
     PDLPControllerResult m_result;
-
-    /*************************************************************************/
-    inline void print_total_elapsed_time(const bool a_IS_ENABLED_PRINT) {
-        utility::print_info(  //
-            " -- Total elapsed time: " +
-                utility::to_string(m_time_keeper.elapsed_time(), "%.3f") +
-                "sec",
-            a_IS_ENABLED_PRINT);
-    }
-
-    /*************************************************************************/
-    inline void print_memory_usage(const bool a_IS_ENABLED_PRINT) {
-        utility::print_info(  //
-            " -- Memory usage: " +
-                utility::to_string(utility::get_current_rss_mb(), "%.3fMB"),
-            a_IS_ENABLED_PRINT);
-    }
-
-    /*************************************************************************/
-    inline void print_dual_bound(const bool a_IS_ENABLED_PRINT) {
-        utility::print_info(
-            " -- Dual bound: " +
-                utility::to_string(
-                    m_global_state_ptr->incumbent_holder.dual_bound(), "%.5e"),
-            a_IS_ENABLED_PRINT);
-    }
 
    public:
     /*************************************************************************/
@@ -283,15 +258,16 @@ class PDLPController {
                 ").",
             this->m_option.output.verbose >= option::verbose::Outer);
 
-        this->m_time_keeper.clock();
-        this->print_total_elapsed_time(  //
-            this->m_option.output.verbose >= option::verbose::Outer);
+        m_time_keeper.clock();
+        solver::print_total_elapsed_time(
+            m_time_keeper, m_option.general.time_max,
+            m_option.output.verbose >= option::verbose::Outer);
 
-        this->print_memory_usage(  //
-            this->m_option.output.verbose >= option::verbose::Outer);
+        solver::print_memory_usage(m_option.output.verbose >=
+                                   option::verbose::Outer);
 
-        this->print_dual_bound(  //
-            this->m_option.output.verbose >= option::verbose::Outer);
+        m_global_state_ptr->print_dual_bound(m_option.output.verbose >=
+                                             option::verbose::Outer);
 
         /**
          * Run the call-back function if specified.

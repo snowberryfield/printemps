@@ -6,7 +6,8 @@
 #ifndef PRINTEMPS_SOLVER_TABU_SEARCH_CONTROLLER_TABU_SEARCH_CONTROLLER_H__
 #define PRINTEMPS_SOLVER_TABU_SEARCH_CONTROLLER_TABU_SEARCH_CONTROLLER_H__
 
-#include "../../abstract_solver_controller.h"
+#include "../../global_state.h"
+#include "../../solver_utility.h"
 #include "../core/tabu_search_core.h"
 
 #include "initial_solution_mode.h"
@@ -21,9 +22,18 @@
 namespace printemps::solver::tabu_search::controller {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
-class TabuSearchController
-    : public AbstractSolverController<T_Variable, T_Expression> {
+class TabuSearchController {
    private:
+    model::Model<T_Variable, T_Expression>*            m_model_ptr;
+    GlobalState<T_Variable, T_Expression>*             m_global_state_ptr;
+    solution::SparseSolution<T_Variable, T_Expression> m_initial_solution;
+    utility::TimeKeeper                                m_time_keeper;
+    std::optional<std::function<bool()>>               m_check_interrupt;
+    std::function<void(solver::GlobalState<T_Variable, T_Expression>*)>
+        m_callback;
+
+    option::Option m_option;
+
     TabuSearchControllerStateManager<T_Variable, T_Expression> m_state_manager;
 
     TabuSearchControllerLogger<T_Variable, T_Expression> m_logger;
@@ -57,11 +67,53 @@ class TabuSearchController
     }
 
     /*************************************************************************/
-    inline void initialize(void) override {
-        AbstractSolverController<T_Variable, T_Expression>::initialize();
+    inline void initialize(void) {
+        m_model_ptr        = nullptr;
+        m_global_state_ptr = nullptr;
+        m_initial_solution.initialize();
+        m_time_keeper.initialize();
+        m_check_interrupt.reset();
+        m_callback = [](auto) {};
+        m_option.initialize();
         m_result.initialize();
         m_state_manager.initialize();
         m_logger.initialize();
+    }
+
+    /*************************************************************************/
+    inline void setup(                                               //
+        model::Model<T_Variable, T_Expression>* a_model_ptr,         //
+        GlobalState<T_Variable, T_Expression>*  a_global_state_ptr,  //
+        const solution::SparseSolution<T_Variable, T_Expression>&
+                                                    a_INITIAL_SOLUTION,  //
+        const utility::TimeKeeper&                  a_TIME_KEEPER,       //
+        const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,   //
+        const std::function<void(
+            solver::GlobalState<T_Variable, T_Expression>*)>& a_CALLBACK,  //
+        const option::Option&                                 a_OPTION) {
+        this->initialize();
+        m_model_ptr        = a_model_ptr;
+        m_global_state_ptr = a_global_state_ptr;
+        m_initial_solution = a_INITIAL_SOLUTION;
+        m_time_keeper      = a_TIME_KEEPER;
+        m_check_interrupt  = a_CHECK_INTERRUPT;
+        m_callback         = a_CALLBACK;
+        m_option           = a_OPTION;
+    }
+
+    /*************************************************************************/
+    inline bool check_interrupt(void) {
+        return m_check_interrupt.has_value() && m_check_interrupt.value()();
+    }
+
+    /*************************************************************************/
+    inline model::Model<T_Variable, T_Expression>* model_ptr(void) {
+        return m_model_ptr;
+    }
+
+    /*************************************************************************/
+    inline GlobalState<T_Variable, T_Expression>* global_state_ptr(void) {
+        return m_global_state_ptr;
     }
 
     /*************************************************************************/
@@ -181,10 +233,11 @@ class TabuSearchController
             "# Incumbent Summary", a_IS_ENABLED_PRINT);
 
         this->print_update_status(a_IS_ENABLED_PRINT);
-        this->print_total_elapsed_time(a_IS_ENABLED_PRINT);
-        this->print_memory_usage(a_IS_ENABLED_PRINT);
-        this->print_incumbent_summary(a_IS_ENABLED_PRINT);
-        this->print_dual_bound(a_IS_ENABLED_PRINT);
+        solver::print_total_elapsed_time(
+            m_time_keeper, m_option.general.time_max, a_IS_ENABLED_PRINT);
+        solver::print_memory_usage(a_IS_ENABLED_PRINT);
+        m_global_state_ptr->print_incumbent_summary(a_IS_ENABLED_PRINT);
+        m_global_state_ptr->print_dual_bound(a_IS_ENABLED_PRINT);
         this->print_cache_hit_rate(a_IS_ENABLED_PRINT);
     }
 
@@ -1110,16 +1163,15 @@ class TabuSearchController
                  * Update variable bounds.
                  */
                 PROFILE("update_bounds") {
-                    if (this->m_option.preprocess.is_enabled_presolve &&
-                        this->m_option.preprocess.is_enabled_online_bounding &&
+                    if (m_option.preprocess.is_enabled_presolve &&
+                        m_option.preprocess.is_enabled_online_bounding &&
                         state.current_is_feasible_incumbent_updated &&
                         !state.previous_is_feasible_incumbent_updated) {
-                        this->update_variable_bounds(
-                            this->m_global_state_ptr->incumbent_holder
+                        m_model_ptr->updater().update_variable_bounds(
+                            m_global_state_ptr->incumbent_holder
                                 .feasible_incumbent_objective(),
                             true,
-                            this->m_option.output.verbose >=
-                                option::verbose::Outer);
+                            m_option.output.verbose >= option::verbose::Outer);
                     }
                 }
 
@@ -1127,17 +1179,17 @@ class TabuSearchController
                  * Update the feasible solutions archive.
                  */
                 PROFILE("update_archives") {
-                    if (this->m_option.output
-                            .is_enabled_store_feasible_solutions) {
-                        this->update_feasible_solution_archive(
+                    if (m_option.output.is_enabled_store_feasible_solutions) {
+                        m_global_state_ptr->update_feasible_solution_archive(
                             tabu_search.feasible_solutions());
                     }
 
                     /**
                      * Update the incumbent solutions archive.
                      */
-                    this->update_incumbent_solution_archive_and_search_tree(
-                        tabu_search.incumbent_solutions());
+                    m_global_state_ptr
+                        ->update_incumbent_solution_archive_and_search_tree(
+                            tabu_search.incumbent_solutions());
                 }
 
                 /**
