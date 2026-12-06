@@ -14,14 +14,12 @@ class TestVariableProxy : public ::testing::Test {
     utility::UniformRandom<std::uniform_int_distribution<>, int>
         m_random_integer;
     utility::UniformRandom<std::uniform_int_distribution<>, int>
-        m_random_positive_integer;
+                              m_random_positive_integer;
+    model::Model<int, double> m_model;
 
-    virtual void SetUp(void) {
+    void SetUp(void) override {
         m_random_integer.setup(-1000, 1000, 0);
         m_random_positive_integer.setup(1, 1000, 0);
-    }
-    virtual void TearDown() {
-        /// nothing to do
     }
     int random_integer(void) {
         return m_random_integer.generate_random();
@@ -34,8 +32,7 @@ class TestVariableProxy : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_create_instance) {
-    model::Model<int, double> model;
-    auto&                     variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
 
     /// Check the initial values of the base class members.
     EXPECT_EQ(0, variable_proxy.index());
@@ -47,9 +44,7 @@ TEST_F(TestVariableProxy, scalar_create_instance) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_value) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
     auto  value          = random_integer();
     variable_proxy       = value;
     EXPECT_EQ(value, variable_proxy.value());
@@ -57,9 +52,7 @@ TEST_F(TestVariableProxy, scalar_value) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_set_value) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
     auto  value          = random_integer();
     variable_proxy.set_value(value);
     EXPECT_EQ(value, variable_proxy.value());
@@ -67,8 +60,7 @@ TEST_F(TestVariableProxy, scalar_set_value) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_evaluate_arg_void) {
-    model::Model<int, double> model;
-    auto&                     variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
 
     auto value     = random_integer();
     variable_proxy = value;
@@ -77,9 +69,8 @@ TEST_F(TestVariableProxy, scalar_evaluate_arg_void) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_evaluate_arg_move) {
-    model::Model<int, double> model;
-    auto&                     variable_proxy_0 = model.create_variable("x_0");
-    auto&                     variable_proxy_1 = model.create_variable("x_1");
+    auto& variable_proxy_0 = m_model.create_variable("x_0");
+    auto& variable_proxy_1 = m_model.create_variable("x_1");
 
     auto value_0_before = random_integer();
     auto value_1_before = random_integer();
@@ -95,8 +86,10 @@ TEST_F(TestVariableProxy, scalar_evaluate_arg_move) {
     neighborhood::Move<int, double> move_1;
     move_1.as_general();
     move_1.as_general();
-    move_0.general.alterations.emplace_back(&variable_proxy_0[0], value_0_after);
-    move_1.general.alterations.emplace_back(&variable_proxy_1[0], value_1_after);
+    move_0.general.alterations.emplace_back(&variable_proxy_0[0],
+                                            value_0_after);
+    move_1.general.alterations.emplace_back(&variable_proxy_1[0],
+                                            value_1_after);
 
     EXPECT_EQ(value_0_after, variable_proxy_0.evaluate(move_0));
     EXPECT_EQ(value_0_before, variable_proxy_0.evaluate(move_1));
@@ -106,27 +99,21 @@ TEST_F(TestVariableProxy, scalar_evaluate_arg_move) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_fix) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
     variable_proxy.fix();
     EXPECT_TRUE(variable_proxy.is_fixed());
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_is_fixed) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
     variable_proxy.unfix();
     EXPECT_FALSE(variable_proxy.is_fixed());
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_unfix) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
     variable_proxy.fix();
     EXPECT_TRUE(variable_proxy.is_fixed());
     variable_proxy.unfix();
@@ -135,9 +122,7 @@ TEST_F(TestVariableProxy, scalar_unfix) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_fix_by) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
     auto  value          = random_integer();
     variable_proxy.fix_by(value);
     EXPECT_TRUE(variable_proxy.is_fixed());
@@ -170,9 +155,7 @@ TEST_F(TestVariableProxy, scalar_sense) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_set_bound) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
 
     auto lower_bound = random_integer();
     auto upper_bound = lower_bound + random_positive_integer();
@@ -204,9 +187,7 @@ TEST_F(TestVariableProxy, scalar_has_bounds) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_set_name) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
     variable_proxy.set_name("_x");
     EXPECT_EQ("_x", variable_proxy.name());
 }
@@ -218,9 +199,7 @@ TEST_F(TestVariableProxy, scalar_name) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_flat_indexed_variables_arg_void) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy                       = model.create_variable("x");
+    auto& variable_proxy                       = m_model.create_variable("x");
     auto  value                                = random_integer();
     variable_proxy.flat_indexed_variables()[0] = value;
     EXPECT_EQ(value, variable_proxy.flat_indexed_variables()[0].value());
@@ -228,9 +207,7 @@ TEST_F(TestVariableProxy, scalar_flat_indexed_variables_arg_void) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_flat_indexed_variables_arg_int) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy                     = model.create_variable("x");
+    auto& variable_proxy                     = m_model.create_variable("x");
     auto  value                              = random_integer();
     variable_proxy.flat_indexed_variables(0) = value;
     EXPECT_EQ(value, variable_proxy.flat_indexed_variables(0).value());
@@ -238,9 +215,7 @@ TEST_F(TestVariableProxy, scalar_flat_indexed_variables_arg_int) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_export_values) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
     auto  value          = random_integer();
     variable_proxy       = value;
     EXPECT_EQ(value, variable_proxy.export_values_and_names().value());
@@ -248,18 +223,14 @@ TEST_F(TestVariableProxy, scalar_export_values) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_to_expression) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
     EXPECT_EQ(1, variable_proxy.to_expression().sensitivities().at(
                      &(variable_proxy[0])));
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_sum_arg_void) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
     auto  expression =
         model_component::Expression<int, double>::create_instance();
     expression = variable_proxy.sum();
@@ -274,9 +245,7 @@ TEST_F(TestVariableProxy, scalar_sum_arg_void) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_sum_arg_indices) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
     auto  expression =
         model_component::Expression<int, double>::create_instance();
     expression = variable_proxy.sum({model_component::Range::All});
@@ -294,9 +263,7 @@ TEST_F(TestVariableProxy, scalar_sum_arg_indices) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_dot_arg_vector) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
 
     std::vector<double> sensitivities;
     sensitivities.push_back(random_integer());
@@ -316,9 +283,7 @@ TEST_F(TestVariableProxy, scalar_dot_arg_vector) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_dot_arg_indice_vector) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
 
     std::vector<double> sensitivities;
     sensitivities.push_back(random_integer());
@@ -343,9 +308,7 @@ TEST_F(TestVariableProxy, scalar_dot_arg_indice_vector) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_selection_arg_void) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
     auto  constraint =
         model_component::Constraint<int, double>::create_instance();
 
@@ -358,9 +321,7 @@ TEST_F(TestVariableProxy, scalar_selection_arg_void) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_selection_arg_indices) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
     auto  constraint =
         model_component::Constraint<int, double>::create_instance();
 
@@ -375,25 +336,19 @@ TEST_F(TestVariableProxy, scalar_selection_arg_indices) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_operator_plus) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
     EXPECT_EQ(1, (+variable_proxy).sensitivities().at(&(variable_proxy[0])));
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_operator_minus) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
     EXPECT_EQ(-1, (-variable_proxy).sensitivities().at(&(variable_proxy[0])));
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_operator_equal_arg_t_variable) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
     auto  value          = random_integer();
 
     EXPECT_EQ(value, (variable_proxy = value).value());
@@ -402,9 +357,7 @@ TEST_F(TestVariableProxy, scalar_operator_equal_arg_t_variable) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_operator_square_bracket) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
     auto  value          = random_integer();
     variable_proxy[0]    = value;
     EXPECT_EQ(value, variable_proxy[0].value());
@@ -412,9 +365,7 @@ TEST_F(TestVariableProxy, scalar_operator_square_bracket) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_operator_round_bracket) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
     auto  value          = random_integer();
     variable_proxy(0)    = value;
     EXPECT_EQ(value, variable_proxy(0).value());
@@ -422,9 +373,7 @@ TEST_F(TestVariableProxy, scalar_operator_round_bracket) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_operator_round_bracket_with_indices) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variable("x");
+    auto& variable_proxy = m_model.create_variable("x");
     auto  value          = random_integer();
     variable_proxy({0})  = value;
     EXPECT_EQ(value, variable_proxy({0}).value());
@@ -432,9 +381,7 @@ TEST_F(TestVariableProxy, scalar_operator_round_bracket_with_indices) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_create_instance) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
 
     /// Check the initial values of the base class members.
     EXPECT_EQ(0, variable_proxy.index());
@@ -446,57 +393,45 @@ TEST_F(TestVariableProxy, one_dimensional_create_instance) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_value) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     auto  value          = random_integer();
     ASSERT_THROW(variable_proxy = value, std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_set_value) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     auto  value          = random_integer();
     ASSERT_THROW(variable_proxy.set_value(value), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_evaluate_arg_void) {
-    model::Model<int, double> model;
-    auto&                     variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     ASSERT_THROW(variable_proxy.evaluate(), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_evaluate_arg_move) {
-    model::Model<int, double> model;
-    auto&                     variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     ASSERT_THROW(variable_proxy.evaluate({}), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_fix) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     ASSERT_THROW(variable_proxy.fix(), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_is_fixed) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     ASSERT_THROW(variable_proxy.is_fixed(), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_unfix) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     ASSERT_THROW(variable_proxy.unfix(), std::runtime_error);
 }
 
@@ -518,18 +453,14 @@ TEST_F(TestVariableProxy, one_dimensional_sense) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_fix_by) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     auto  value          = random_integer();
     ASSERT_THROW(variable_proxy.fix_by(value), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_set_bound) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
 
     auto lower_bound = random_integer();
     auto upper_bound = lower_bound + random_positive_integer();
@@ -567,9 +498,7 @@ TEST_F(TestVariableProxy, one_dimensional_has_bounds) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_set_name) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
 
     ASSERT_THROW(variable_proxy.set_name("_x"), std::runtime_error);
     ASSERT_THROW(variable_proxy.name(), std::runtime_error);
@@ -582,11 +511,9 @@ TEST_F(TestVariableProxy, one_dimensional_name) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_flat_indexed_variables_arg_void) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy                       = model.create_variables("x", 2);
-    auto  value_0                              = random_integer();
-    auto  value_1                              = random_integer();
+    auto& variable_proxy = m_model.create_variables("x", 2);
+    auto  value_0        = random_integer();
+    auto  value_1        = random_integer();
     variable_proxy.flat_indexed_variables()[0] = value_0;
     variable_proxy.flat_indexed_variables()[1] = value_1;
     EXPECT_EQ(value_0, variable_proxy.flat_indexed_variables()[0].value());
@@ -595,9 +522,7 @@ TEST_F(TestVariableProxy, one_dimensional_flat_indexed_variables_arg_void) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_flat_indexed_variables_arg_int) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy                     = model.create_variables("x", 2);
+    auto& variable_proxy                     = m_model.create_variables("x", 2);
     auto  value_0                            = random_integer();
     auto  value_1                            = random_integer();
     variable_proxy.flat_indexed_variables(0) = value_0;
@@ -608,9 +533,7 @@ TEST_F(TestVariableProxy, one_dimensional_flat_indexed_variables_arg_int) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_export_values) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     auto  value_0        = random_integer();
     auto  value_1        = random_integer();
     variable_proxy[0]    = value_0;
@@ -621,17 +544,13 @@ TEST_F(TestVariableProxy, one_dimensional_export_values) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_to_expression) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     ASSERT_THROW(variable_proxy.to_expression(), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_sum_arg_void) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     auto  expression =
         model_component::Expression<int, double>::create_instance();
 
@@ -648,9 +567,7 @@ TEST_F(TestVariableProxy, one_dimensional_sum_arg_void) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_sum_arg_indices) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     auto  expression =
         model_component::Expression<int, double>::create_instance();
 
@@ -669,9 +586,7 @@ TEST_F(TestVariableProxy, one_dimensional_sum_arg_indices) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_dot_arg_vector) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
 
     std::vector<double> sensitivities;
     for (int i = 0; i < variable_proxy.number_of_elements(); i++) {
@@ -695,9 +610,7 @@ TEST_F(TestVariableProxy, one_dimensional_dot_arg_vector) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_dot_arg_indice_vector) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
 
     std::vector<double> sensitivities;
     for (int i = 0; i < variable_proxy.number_of_elements(); i++) {
@@ -725,9 +638,7 @@ TEST_F(TestVariableProxy, one_dimensional_dot_arg_indice_vector) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_selection_arg_void) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     auto  constraint =
         model_component::Constraint<int, double>::create_instance();
 
@@ -742,9 +653,7 @@ TEST_F(TestVariableProxy, one_dimensional_selection_arg_void) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_selection_arg_indices) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     auto  constraint =
         model_component::Constraint<int, double>::create_instance();
 
@@ -761,34 +670,26 @@ TEST_F(TestVariableProxy, one_dimensional_selection_arg_indices) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_operator_plus) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     ASSERT_THROW(+variable_proxy, std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_operator_minus) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     ASSERT_THROW(-variable_proxy, std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_operator_equal_arg_t_variable) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     auto  value          = random_integer();
     ASSERT_THROW(variable_proxy = value, std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_operator_square_bracket) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     auto  value_0        = random_integer();
     auto  value_1        = random_integer();
     variable_proxy[0]    = value_0;
@@ -799,9 +700,7 @@ TEST_F(TestVariableProxy, one_dimensional_operator_square_bracket) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_operator_round_bracket) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     auto  value_0        = random_integer();
     auto  value_1        = random_integer();
     variable_proxy(0)    = value_0;
@@ -812,9 +711,7 @@ TEST_F(TestVariableProxy, one_dimensional_operator_round_bracket) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_operator_round_bracket_with_indices) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", 2);
+    auto& variable_proxy = m_model.create_variables("x", 2);
     auto  value_0        = random_integer();
     auto  value_1        = random_integer();
     variable_proxy({0})  = value_0;
@@ -825,8 +722,7 @@ TEST_F(TestVariableProxy, one_dimensional_operator_round_bracket_with_indices) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_create_instance) {
-    model::Model<int, double> model;
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
 
     /// Check the initial values of the base class members.
     EXPECT_EQ(0, variable_proxy.index());
@@ -840,65 +736,51 @@ TEST_F(TestVariableProxy, two_dimensional_create_instance) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_value) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
     auto  value          = random_integer();
     ASSERT_THROW(variable_proxy = value, std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_set_value) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
     auto  value          = random_integer();
     ASSERT_THROW(variable_proxy.set_value(value), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_evaluate_arg_void) {
-    model::Model<int, double> model;
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
     ASSERT_THROW(variable_proxy.evaluate(), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_evaluate_arg_move) {
-    model::Model<int, double> model;
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
     ASSERT_THROW(variable_proxy.evaluate({}), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_fix) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
     ASSERT_THROW(variable_proxy.fix(), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_is_fixed) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
     ASSERT_THROW(variable_proxy.is_fixed(), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_unfix) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
     ASSERT_THROW(variable_proxy.unfix(), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_fix_by) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
     auto  value          = random_integer();
     ASSERT_THROW(variable_proxy.fix_by(value), std::runtime_error);
 }
@@ -921,9 +803,7 @@ TEST_F(TestVariableProxy, two_dimensional_sense) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_set_bound) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
 
     auto lower_bound = random_integer();
     auto upper_bound = lower_bound + random_positive_integer();
@@ -961,9 +841,7 @@ TEST_F(TestVariableProxy, two_dimensional_has_bounds) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_set_name) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
 
     ASSERT_THROW(variable_proxy.set_name("_x"), std::runtime_error);
     ASSERT_THROW(variable_proxy.name(), std::runtime_error);
@@ -976,9 +854,7 @@ TEST_F(TestVariableProxy, two_dimensional_name) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_flat_indexed_variables_arg_void) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
     auto  value_0        = random_integer();
     auto  value_1        = random_integer();
     variable_proxy.flat_indexed_variables()[0]         = value_0;
@@ -990,9 +866,7 @@ TEST_F(TestVariableProxy, two_dimensional_flat_indexed_variables_arg_void) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_flat_indexed_variables_arg_int) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
     auto  value_0        = random_integer();
     auto  value_1        = random_integer();
     variable_proxy.flat_indexed_variables(0)         = value_0;
@@ -1004,9 +878,7 @@ TEST_F(TestVariableProxy, two_dimensional_flat_indexed_variables_arg_int) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_export_values) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy      = model.create_variables("x", {2, 3});
+    auto& variable_proxy      = m_model.create_variables("x", {2, 3});
     auto  value_0             = random_integer();
     auto  value_1             = random_integer();
     variable_proxy[0]         = value_0;
@@ -1017,17 +889,13 @@ TEST_F(TestVariableProxy, two_dimensional_export_values) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_to_expression) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
     ASSERT_THROW(variable_proxy.to_expression(), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_sum_arg_void) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
     auto  expression =
         model_component::Expression<int, double>::create_instance();
 
@@ -1044,9 +912,7 @@ TEST_F(TestVariableProxy, two_dimensional_sum_arg_void) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_sum_arg_indices) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
 
     auto expression_0 =
         model_component::Expression<int, double>::create_instance();
@@ -1085,9 +951,7 @@ TEST_F(TestVariableProxy, two_dimensional_sum_arg_indices) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_dot_arg_vector) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
     auto  expression =
         model_component::Expression<int, double>::create_instance();
 
@@ -1100,9 +964,7 @@ TEST_F(TestVariableProxy, two_dimensional_dot_arg_vector) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_dot_arg_indice_vector) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
 
     std::vector<double> sensitivities_0;
     auto                sum_0 = 0;
@@ -1169,9 +1031,7 @@ TEST_F(TestVariableProxy, two_dimensional_dot_arg_indice_vector) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_selection_arg_void) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
     auto  constraint =
         model_component::Constraint<int, double>::create_instance();
 
@@ -1186,9 +1046,7 @@ TEST_F(TestVariableProxy, two_dimensional_selection_arg_void) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_selection_arg_indices) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
 
     auto constraint_0 =
         model_component::Constraint<int, double>::create_instance();
@@ -1228,34 +1086,26 @@ TEST_F(TestVariableProxy, two_dimensional_selection_arg_indices) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_operator_plus) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
     ASSERT_THROW(+variable_proxy, std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_operator_minus) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
     ASSERT_THROW(-variable_proxy, std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_operator_equal) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
     auto  value          = random_integer();
     ASSERT_THROW(variable_proxy = value, std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_operator_square_bracket) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy      = model.create_variables("x", {2, 3});
+    auto& variable_proxy      = m_model.create_variables("x", {2, 3});
     auto  value_0             = random_integer();
     auto  value_1             = random_integer();
     variable_proxy[0]         = value_0;
@@ -1266,9 +1116,7 @@ TEST_F(TestVariableProxy, two_dimensional_operator_square_bracket) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_operator_round_bracket) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy = model.create_variables("x", {2, 3});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3});
     auto  value_0        = random_integer();
     auto  value_1        = random_integer();
     variable_proxy(0, 0) = value_0;
@@ -1279,9 +1127,7 @@ TEST_F(TestVariableProxy, two_dimensional_operator_round_bracket) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_operator_round_bracket_with_indices) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variables("x", {2, 3});
+    auto& variable_proxy   = m_model.create_variables("x", {2, 3});
     auto  value_0          = random_integer();
     auto  value_1          = random_integer();
     variable_proxy({0, 0}) = value_0;
@@ -1292,8 +1138,7 @@ TEST_F(TestVariableProxy, two_dimensional_operator_round_bracket_with_indices) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, three_dimensional_create_instance) {
-    model::Model<int, double> model;
-    auto& variable_proxy = model.create_variables("x", {2, 3, 4});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3, 4});
 
     /// Check the initial values of the base class members.
     EXPECT_EQ(0, variable_proxy.index());
@@ -1309,9 +1154,7 @@ TEST_F(TestVariableProxy, three_dimensional_create_instance) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, three_dimensional_operator_round_bracket) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy    = model.create_variables("x", {2, 3, 4});
+    auto& variable_proxy    = m_model.create_variables("x", {2, 3, 4});
     auto  value_0           = random_integer();
     auto  value_1           = random_integer();
     variable_proxy(0, 0, 0) = value_0;
@@ -1323,9 +1166,7 @@ TEST_F(TestVariableProxy, three_dimensional_operator_round_bracket) {
 /*****************************************************************************/
 TEST_F(TestVariableProxy,
        three_dimensional_operator_round_bracket_with_indices) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy      = model.create_variables("x", {2, 3, 4});
+    auto& variable_proxy      = m_model.create_variables("x", {2, 3, 4});
     auto  value_0             = random_integer();
     auto  value_1             = random_integer();
     variable_proxy({0, 0, 0}) = value_0;
@@ -1336,8 +1177,7 @@ TEST_F(TestVariableProxy,
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, four_dimensional_create_instance) {
-    model::Model<int, double> model;
-    auto& variable_proxy = model.create_variables("x", {2, 3, 4, 5});
+    auto& variable_proxy = m_model.create_variables("x", {2, 3, 4, 5});
 
     /// Check the initial values of the base class members.
     EXPECT_EQ(0, variable_proxy.index());
@@ -1355,9 +1195,7 @@ TEST_F(TestVariableProxy, four_dimensional_create_instance) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, four_dimensional_operator_round_bracket) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy       = model.create_variables("x", {2, 3, 4, 5});
+    auto& variable_proxy       = m_model.create_variables("x", {2, 3, 4, 5});
     auto  value_0              = random_integer();
     auto  value_1              = random_integer();
     variable_proxy(0, 0, 0, 0) = value_0;
@@ -1369,9 +1207,7 @@ TEST_F(TestVariableProxy, four_dimensional_operator_round_bracket) {
 /*****************************************************************************/
 TEST_F(TestVariableProxy,
        four_dimensional_operator_round_bracket_with_indices) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy         = model.create_variables("x", {2, 3, 4, 5});
+    auto& variable_proxy         = m_model.create_variables("x", {2, 3, 4, 5});
     auto  value_0                = random_integer();
     auto  value_1                = random_integer();
     variable_proxy({0, 0, 0, 0}) = value_0;

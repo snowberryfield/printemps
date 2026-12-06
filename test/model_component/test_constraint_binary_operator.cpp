@@ -16,13 +16,27 @@ class TestConstraintBinary : public ::testing::Test {
     utility::UniformRandom<std::uniform_int_distribution<>, int>
         m_random_positive_integer;
 
-    virtual void SetUp(void) {
+    model::Model<int, double>                      m_model;
+    model_component::VariableProxy<int, double>&   variable_proxy;
+    model_component::ExpressionProxy<int, double>& expression_proxy;
+    model_component::Variable<int, double>         variable;
+    model_component::Expression<int, double>       expression;
+
+    TestConstraintBinary(void)
+        : variable_proxy(m_model.create_variable("x")),
+          expression_proxy(m_model.create_expression("e")),
+          variable(model_component::Variable<int, double>::create_instance()),
+          expression(
+              model_component::Expression<int, double>::create_instance()) {
+    }
+
+    void SetUp(void) override {
         m_random_integer.setup(-1000, 1000, 0);
         m_random_positive_integer.setup(1, 1000, 0);
+        expression_proxy = variable_proxy;
+        expression       = variable;
     }
-    virtual void TearDown() {
-        /// nothing to do
-    }
+
     int random_integer(void) {
         return m_random_integer.generate_random();
     }
@@ -34,17 +48,7 @@ class TestConstraintBinary : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestConstraintBinary, variable_lower) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variable("x");
-    auto& expression_proxy = model.create_expression("e");
-    auto  variable = model_component::Variable<int, double>::create_instance();
-    auto  expression =
-        model_component::Expression<int, double>::create_instance();
     auto constant = random_integer();
-
-    expression_proxy = variable_proxy;
-    expression       = variable;
 
     /// Variable <= Variable
     {
@@ -138,17 +142,7 @@ TEST_F(TestConstraintBinary, variable_lower) {
 
 /*****************************************************************************/
 TEST_F(TestConstraintBinary, variable_equal) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variable("x");
-    auto& expression_proxy = model.create_expression("e");
-    auto  variable = model_component::Variable<int, double>::create_instance();
-    auto  expression =
-        model_component::Expression<int, double>::create_instance();
     auto constant = random_integer();
-
-    expression_proxy = variable_proxy;
-    expression       = variable;
 
     /// Variable <= Variable
     {
@@ -242,17 +236,7 @@ TEST_F(TestConstraintBinary, variable_equal) {
 
 /*****************************************************************************/
 TEST_F(TestConstraintBinary, variable_upper) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variable("x");
-    auto& expression_proxy = model.create_expression("e");
-    auto  variable = model_component::Variable<int, double>::create_instance();
-    auto  expression =
-        model_component::Expression<int, double>::create_instance();
     auto constant = random_integer();
-
-    expression_proxy = variable_proxy;
-    expression       = variable;
 
     /// Variable >= Variable
     {
@@ -355,17 +339,7 @@ TEST_F(TestConstraintBinary, variable_upper) {
 
 /*****************************************************************************/
 TEST_F(TestConstraintBinary, variable_proxy_lower) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variable("x");
-    auto& expression_proxy = model.create_expression("e");
-    auto  variable = model_component::Variable<int, double>::create_instance();
-    auto  expression =
-        model_component::Expression<int, double>::create_instance();
     auto constant = random_integer();
-
-    expression_proxy = variable_proxy;
-    expression       = variable;
 
     /// VariableProxy <= VariableProxy
     {
@@ -464,17 +438,7 @@ TEST_F(TestConstraintBinary, variable_proxy_lower) {
 
 /*****************************************************************************/
 TEST_F(TestConstraintBinary, variable_proxy_equal) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variable("x");
-    auto& expression_proxy = model.create_expression("e");
-    auto  variable = model_component::Variable<int, double>::create_instance();
-    auto  expression =
-        model_component::Expression<int, double>::create_instance();
     auto constant = random_integer();
-
-    expression_proxy = variable_proxy;
-    expression       = variable;
 
     /// VariableProxy == VariableProxy
     {
@@ -573,17 +537,7 @@ TEST_F(TestConstraintBinary, variable_proxy_equal) {
 
 /*****************************************************************************/
 TEST_F(TestConstraintBinary, variable_proxy_upper) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variable("x");
-    auto& expression_proxy = model.create_expression("e");
-    auto  variable = model_component::Variable<int, double>::create_instance();
-    auto  expression =
-        model_component::Expression<int, double>::create_instance();
     auto constant = random_integer();
-
-    expression_proxy = variable_proxy;
-    expression       = variable;
 
     /// VariableProxy >= VariableProxy
     {
@@ -691,17 +645,7 @@ TEST_F(TestConstraintBinary, variable_proxy_upper) {
 
 /*****************************************************************************/
 TEST_F(TestConstraintBinary, expression_lower) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variable("x");
-    auto& expression_proxy = model.create_expression("e");
-    auto  variable = model_component::Variable<int, double>::create_instance();
-    auto  expression =
-        model_component::Expression<int, double>::create_instance();
     auto constant = random_integer();
-
-    expression_proxy = variable_proxy;
-    expression       = variable;
 
     /// Expression <= Expression
     {
@@ -795,17 +739,7 @@ TEST_F(TestConstraintBinary, expression_lower) {
 
 /*****************************************************************************/
 TEST_F(TestConstraintBinary, expression_equal) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variable("x");
-    auto& expression_proxy = model.create_expression("e");
-    auto  variable = model_component::Variable<int, double>::create_instance();
-    auto  expression =
-        model_component::Expression<int, double>::create_instance();
     auto constant = random_integer();
-
-    expression_proxy = variable_proxy;
-    expression       = variable;
 
     /// Expression == Expression
     {
@@ -899,17 +833,7 @@ TEST_F(TestConstraintBinary, expression_equal) {
 
 /*****************************************************************************/
 TEST_F(TestConstraintBinary, expression_upper) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variable("x");
-    auto& expression_proxy = model.create_expression("e");
-    auto  variable = model_component::Variable<int, double>::create_instance();
-    auto  expression =
-        model_component::Expression<int, double>::create_instance();
     auto constant = random_integer();
-
-    expression_proxy = variable_proxy;
-    expression       = variable;
 
     /// Expression >= Expression
     {
@@ -1012,17 +936,7 @@ TEST_F(TestConstraintBinary, expression_upper) {
 
 /*****************************************************************************/
 TEST_F(TestConstraintBinary, expression_proxy_lower) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variable("x");
-    auto& expression_proxy = model.create_expression("e");
-    auto  variable = model_component::Variable<int, double>::create_instance();
-    auto  expression =
-        model_component::Expression<int, double>::create_instance();
     auto constant = random_integer();
-
-    expression_proxy = variable_proxy;
-    expression       = variable;
 
     /// ExpressionProxy <= ExpressionProxy
     {
@@ -1101,17 +1015,7 @@ TEST_F(TestConstraintBinary, expression_proxy_lower) {
 
 /*****************************************************************************/
 TEST_F(TestConstraintBinary, expression_proxy_equal) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variable("x");
-    auto& expression_proxy = model.create_expression("e");
-    auto  variable = model_component::Variable<int, double>::create_instance();
-    auto  expression =
-        model_component::Expression<int, double>::create_instance();
     auto constant = random_integer();
-
-    expression_proxy = variable_proxy;
-    expression       = variable;
 
     /// ExpressionProxy == ExpressionProxy
     {
@@ -1190,17 +1094,7 @@ TEST_F(TestConstraintBinary, expression_proxy_equal) {
 
 /*****************************************************************************/
 TEST_F(TestConstraintBinary, expression_proxy_upper) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variable("x");
-    auto& expression_proxy = model.create_expression("e");
-    auto  variable = model_component::Variable<int, double>::create_instance();
-    auto  expression =
-        model_component::Expression<int, double>::create_instance();
     auto constant = random_integer();
-
-    expression_proxy = variable_proxy;
-    expression       = variable;
 
     /// ExpressionProxy >= ExpressionProxy
     {

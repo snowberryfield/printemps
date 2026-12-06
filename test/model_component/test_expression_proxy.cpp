@@ -14,14 +14,12 @@ class TestExpressionProxy : public ::testing::Test {
     utility::UniformRandom<std::uniform_int_distribution<>, int>
         m_random_integer;
     utility::UniformRandom<std::uniform_int_distribution<>, int>
-        m_random_positive_integer;
+                              m_random_positive_integer;
+    model::Model<int, double> m_model;
 
-    virtual void SetUp(void) {
+    void SetUp(void) override {
         m_random_integer.setup(-1000, 1000, 0);
         m_random_positive_integer.setup(1, 1000, 0);
-    }
-    virtual void TearDown() {
-        /// nothing to do
     }
     int random_integer(void) {
         return m_random_integer.generate_random();
@@ -34,8 +32,7 @@ class TestExpressionProxy : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_create_instance) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
+    auto& expression_proxy = m_model.create_expression("e");
 
     /// Check the initial values of the base class members.
     EXPECT_EQ(0, expression_proxy.index());
@@ -47,9 +44,8 @@ TEST_F(TestExpressionProxy, scalar_create_instance) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_sensitivities) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
-    auto variable = model_component::Variable<int, double>::create_instance();
+    auto& expression_proxy = m_model.create_expression("e");
+    auto  variable = model_component::Variable<int, double>::create_instance();
 
     auto sensitivity = random_integer();
     expression_proxy = sensitivity * variable;
@@ -59,8 +55,7 @@ TEST_F(TestExpressionProxy, scalar_sensitivities) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_constant_value) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
+    auto& expression_proxy = m_model.create_expression("e");
 
     auto constant    = random_integer();
     expression_proxy = constant;
@@ -70,8 +65,7 @@ TEST_F(TestExpressionProxy, scalar_constant_value) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_evaluate_arg_void) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
+    auto& expression_proxy = m_model.create_expression("e");
 
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
@@ -97,8 +91,7 @@ TEST_F(TestExpressionProxy, scalar_evaluate_arg_void) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_evaluate_arg_move) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
+    auto& expression_proxy = m_model.create_expression("e");
 
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
@@ -135,8 +128,7 @@ TEST_F(TestExpressionProxy, scalar_evaluate_arg_move) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_update_arg_void) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
+    auto& expression_proxy = m_model.create_expression("e");
 
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
@@ -163,8 +155,7 @@ TEST_F(TestExpressionProxy, scalar_update_arg_void) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_update_arg_move) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
+    auto& expression_proxy = m_model.create_expression("e");
 
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
@@ -207,9 +198,7 @@ TEST_F(TestExpressionProxy, scalar_value) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_set_name) {
-    model::Model<int, double> model;
-
-    auto& expression_proxy = model.create_expression("e");
+    auto& expression_proxy = m_model.create_expression("e");
     expression_proxy.set_name("_e");
     EXPECT_EQ("_e", expression_proxy.name());
 }
@@ -221,8 +210,7 @@ TEST_F(TestExpressionProxy, scalar_name) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_flat_indexed_expressions_arg_void) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
+    auto& expression_proxy = m_model.create_expression("e");
 
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
@@ -252,8 +240,7 @@ TEST_F(TestExpressionProxy, scalar_flat_indexed_expressions_arg_void) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_flat_indexed_expressions_arg_int) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
+    auto& expression_proxy = m_model.create_expression("e");
 
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
@@ -281,8 +268,7 @@ TEST_F(TestExpressionProxy, scalar_flat_indexed_expressions_arg_int) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_export_values_and_names) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
+    auto& expression_proxy = m_model.create_expression("e");
 
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
@@ -310,8 +296,7 @@ TEST_F(TestExpressionProxy, scalar_export_values_and_names) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_to_expression) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
+    auto& expression_proxy = m_model.create_expression("e");
 
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
@@ -332,10 +317,8 @@ TEST_F(TestExpressionProxy, scalar_to_expression) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_sum_arg_void) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variable("x");
-    auto& expression_proxy = model.create_expression("e");
+    auto& variable_proxy   = m_model.create_variable("x");
+    auto& expression_proxy = m_model.create_expression("e");
     expression_proxy       = variable_proxy;
 
     auto expression =
@@ -352,10 +335,8 @@ TEST_F(TestExpressionProxy, scalar_sum_arg_void) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_sum_arg_indices) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variable("x");
-    auto& expression_proxy = model.create_expression("e");
+    auto& variable_proxy   = m_model.create_variable("x");
+    auto& expression_proxy = m_model.create_expression("e");
     expression_proxy       = variable_proxy;
 
     auto expression =
@@ -375,10 +356,8 @@ TEST_F(TestExpressionProxy, scalar_sum_arg_indices) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_dot_arg_vector) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variable("x");
-    auto& expression_proxy = model.create_expression("e");
+    auto& variable_proxy   = m_model.create_variable("x");
+    auto& expression_proxy = m_model.create_expression("e");
     expression_proxy       = variable_proxy;
 
     std::vector<double> sensitivities;
@@ -399,10 +378,8 @@ TEST_F(TestExpressionProxy, scalar_dot_arg_vector) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_dot_arg_indice_vector) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variable("x");
-    auto& expression_proxy = model.create_expression("e");
+    auto& variable_proxy   = m_model.create_variable("x");
+    auto& expression_proxy = m_model.create_expression("e");
     expression_proxy       = variable_proxy;
 
     std::vector<double> sensitivities;
@@ -428,8 +405,7 @@ TEST_F(TestExpressionProxy, scalar_dot_arg_indice_vector) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_is_enabled) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
+    auto& expression_proxy = m_model.create_expression("e");
     expression_proxy.disable();
     EXPECT_FALSE(expression_proxy.is_enabled());
 
@@ -452,8 +428,7 @@ TEST_F(TestExpressionProxy, scalar_disable) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_operator_plus) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
+    auto& expression_proxy = m_model.create_expression("e");
 
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
@@ -474,8 +449,7 @@ TEST_F(TestExpressionProxy, scalar_operator_plus) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_operator_minus) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
+    auto& expression_proxy = m_model.create_expression("e");
 
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
@@ -496,9 +470,8 @@ TEST_F(TestExpressionProxy, scalar_operator_minus) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_operator_equal_arg_t_value) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
-    auto                      value            = random_integer();
+    auto& expression_proxy = m_model.create_expression("e");
+    auto  value            = random_integer();
 
     EXPECT_EQ(value, (expression_proxy = value).constant_value());
     EXPECT_EQ(value, expression_proxy.constant_value());
@@ -506,10 +479,9 @@ TEST_F(TestExpressionProxy, scalar_operator_equal_arg_t_value) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_operator_equal_arg_t_expression_like) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
-    auto&                     variable_proxy   = model.create_variable("x");
-    auto& expression_proxy_other               = model.create_expression("y");
+    auto& expression_proxy       = m_model.create_expression("e");
+    auto& variable_proxy         = m_model.create_variable("x");
+    auto& expression_proxy_other = m_model.create_expression("y");
 
     expression_proxy_other = variable_proxy;
 
@@ -537,8 +509,7 @@ TEST_F(TestExpressionProxy, scalar_operator_equal_arg_t_expression_like) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_operator_equal_expression) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
+    auto& expression_proxy = m_model.create_expression("e");
 
     auto expression =
         model_component::Expression<int, double>::create_instance();
@@ -561,10 +532,9 @@ TEST_F(TestExpressionProxy, scalar_operator_equal_expression) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_operator_plus_equal_arg_t_value) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
-    auto                      value_0          = random_integer();
-    auto                      value_1          = random_integer();
+    auto& expression_proxy = m_model.create_expression("e");
+    auto  value_0          = random_integer();
+    auto  value_1          = random_integer();
 
     EXPECT_EQ(value_0, (expression_proxy += value_0).constant_value());
     EXPECT_EQ(value_0, expression_proxy.constant_value());
@@ -575,10 +545,9 @@ TEST_F(TestExpressionProxy, scalar_operator_plus_equal_arg_t_value) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_operator_plus_equal_arg_t_expression_like) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
-    auto&                     variable_proxy   = model.create_variable("x");
-    auto& expression_proxy_other               = model.create_expression("y");
+    auto& expression_proxy       = m_model.create_expression("e");
+    auto& variable_proxy         = m_model.create_variable("x");
+    auto& expression_proxy_other = m_model.create_expression("y");
 
     expression_proxy_other = variable_proxy;
 
@@ -606,9 +575,8 @@ TEST_F(TestExpressionProxy, scalar_operator_plus_equal_arg_t_expression_like) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, operator_plus_equal_arg_expression) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
-    auto                      expression =
+    auto& expression_proxy = m_model.create_expression("e");
+    auto  expression =
         model_component::Expression<int, double>::create_instance();
 
     auto variable_0 = model_component::Variable<int, double>::create_instance();
@@ -640,10 +608,9 @@ TEST_F(TestExpressionProxy, operator_plus_equal_arg_expression) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_operator_minus_equal_arg_t_value) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
-    auto                      value_0          = random_integer();
-    auto                      value_1          = random_integer();
+    auto& expression_proxy = m_model.create_expression("e");
+    auto  value_0          = random_integer();
+    auto  value_1          = random_integer();
 
     EXPECT_EQ(-value_0, (expression_proxy -= value_0).constant_value());
     EXPECT_EQ(-value_0, expression_proxy.constant_value());
@@ -654,10 +621,9 @@ TEST_F(TestExpressionProxy, scalar_operator_minus_equal_arg_t_value) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_operator_minus_equal_arg_t_expression_like) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
-    auto&                     variable_proxy   = model.create_variable("x");
-    auto& expression_proxy_other               = model.create_expression("y");
+    auto& expression_proxy       = m_model.create_expression("e");
+    auto& variable_proxy         = m_model.create_variable("x");
+    auto& expression_proxy_other = m_model.create_expression("y");
 
     expression_proxy_other = variable_proxy;
 
@@ -685,9 +651,8 @@ TEST_F(TestExpressionProxy, scalar_operator_minus_equal_arg_t_expression_like) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_operator_minus_equal_arg_expression) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
-    auto                      expression =
+    auto& expression_proxy = m_model.create_expression("e");
+    auto  expression =
         model_component::Expression<int, double>::create_instance();
 
     auto variable_0 = model_component::Variable<int, double>::create_instance();
@@ -719,9 +684,8 @@ TEST_F(TestExpressionProxy, scalar_operator_minus_equal_arg_expression) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_operator_product_equal_arg_t_value) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
-    auto variable = model_component::Variable<int, double>::create_instance();
+    auto& expression_proxy = m_model.create_expression("e");
+    auto  variable = model_component::Variable<int, double>::create_instance();
 
     auto sensitivity = random_integer();
     auto constant    = random_integer();
@@ -742,9 +706,8 @@ TEST_F(TestExpressionProxy, scalar_operator_product_equal_arg_t_value) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_operator_divide_equal_arg_t_value) {
-    model::Model<int, double> model;
-    auto&                     expression_proxy = model.create_expression("e");
-    auto variable = model_component::Variable<int, double>::create_instance();
+    auto& expression_proxy = m_model.create_expression("e");
+    auto  variable = model_component::Variable<int, double>::create_instance();
 
     expression_proxy = 100 * variable + 200;
 
@@ -756,9 +719,7 @@ TEST_F(TestExpressionProxy, scalar_operator_divide_equal_arg_t_value) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_create_instance) {
-    model::Model<int, double> model;
-
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
 
     /// Check the initial values of the base class members.
     EXPECT_EQ(0, expression_proxy.index());
@@ -770,16 +731,14 @@ TEST_F(TestExpressionProxy, one_dimensional_create_instance) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_sensitivities) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
     ASSERT_THROW(auto sensitivities = expression_proxy.sensitivities(),
                  std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_constant_value) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
     ASSERT_THROW(
         [[maybe_unused]] auto constant = expression_proxy.constant_value(),
         std::runtime_error);
@@ -787,45 +746,38 @@ TEST_F(TestExpressionProxy, one_dimensional_constant_value) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_evaluate_arg_void) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
     ASSERT_THROW(expression_proxy.evaluate(), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_evaluate_arg_move) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
     ASSERT_THROW(expression_proxy.evaluate({}), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_update_arg_void) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
     ASSERT_THROW(expression_proxy.update(), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_update_arg_move) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
     ASSERT_THROW(expression_proxy.update({}), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_value) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
     ASSERT_THROW([[maybe_unused]] auto value = expression_proxy.value(),
                  std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_set_name) {
-    model::Model<int, double> model;
-
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
 
     ASSERT_THROW(expression_proxy.set_name("_e"), std::runtime_error);
     ASSERT_THROW(expression_proxy.name(), std::runtime_error);
@@ -838,8 +790,7 @@ TEST_F(TestExpressionProxy, one_dimensional_name) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_flat_indexed_expressions_arg_void) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
 
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
@@ -881,8 +832,7 @@ TEST_F(TestExpressionProxy, one_dimensional_flat_indexed_expressions_arg_void) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_flat_indexed_expressions_arg_int) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
 
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
@@ -923,8 +873,7 @@ TEST_F(TestExpressionProxy, one_dimensional_flat_indexed_expressions_arg_int) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_export_values_and_names) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
 
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
@@ -958,18 +907,15 @@ TEST_F(TestExpressionProxy, one_dimensional_export_values_and_names) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_to_expression) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
     ASSERT_THROW(auto expression = expression_proxy.to_expression(),
                  std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_sum_arg_void) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variables("x", 2);
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& variable_proxy   = m_model.create_variables("x", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
 
     for (int i = 0; i < variable_proxy.number_of_elements(); i++) {
         expression_proxy[i] = variable_proxy[i];
@@ -990,10 +936,8 @@ TEST_F(TestExpressionProxy, one_dimensional_sum_arg_void) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_sum_arg_indices) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variables("x", 2);
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& variable_proxy   = m_model.create_variables("x", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
 
     for (int i = 0; i < variable_proxy.number_of_elements(); i++) {
         expression_proxy[i] = variable_proxy[i];
@@ -1016,10 +960,8 @@ TEST_F(TestExpressionProxy, one_dimensional_sum_arg_indices) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_dot_arg_vector) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variables("x", 2);
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& variable_proxy   = m_model.create_variables("x", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
 
     for (int i = 0; i < variable_proxy.number_of_elements(); i++) {
         expression_proxy[i] = variable_proxy[i];
@@ -1047,10 +989,8 @@ TEST_F(TestExpressionProxy, one_dimensional_dot_arg_vector) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_dot_arg_indice_vector) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variables("x", 2);
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& variable_proxy   = m_model.create_variables("x", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
 
     for (int i = 0; i < variable_proxy.number_of_elements(); i++) {
         expression_proxy[i] = variable_proxy[i];
@@ -1082,8 +1022,7 @@ TEST_F(TestExpressionProxy, one_dimensional_dot_arg_indice_vector) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_is_enabled) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
     expression_proxy.disable();
     ASSERT_THROW(expression_proxy.is_enabled(), std::runtime_error);
     EXPECT_FALSE(expression_proxy[0].is_enabled());
@@ -1112,22 +1051,19 @@ TEST_F(TestExpressionProxy, one_dimensional_disable) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_operator_plus) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
     ASSERT_THROW(auto expression = +expression_proxy, std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_operator_minus) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
     ASSERT_THROW(auto expression = -expression_proxy, std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_operator_equal_arg_t_value) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
     auto  value            = random_integer();
     ASSERT_THROW(expression_proxy = value, std::runtime_error);
 }
@@ -1135,10 +1071,9 @@ TEST_F(TestExpressionProxy, one_dimensional_operator_equal_arg_t_value) {
 /*****************************************************************************/
 TEST_F(TestExpressionProxy,
        one_dimensional_operator_equal_arg_t_expression_like) {
-    model::Model<int, double> model;
-    auto& expression_proxy       = model.create_expressions("e", 2);
-    auto& variable_proxy         = model.create_variable("x");
-    auto& expression_proxy_other = model.create_expression("y");
+    auto& expression_proxy       = m_model.create_expressions("e", 2);
+    auto& variable_proxy         = m_model.create_variable("x");
+    auto& expression_proxy_other = m_model.create_expression("y");
     expression_proxy_other       = variable_proxy;
 
     /// variable proxy
@@ -1153,8 +1088,7 @@ TEST_F(TestExpressionProxy,
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_operator_equal_expression) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
 
     auto expression =
         model_component::Expression<int, double>::create_instance();
@@ -1163,8 +1097,7 @@ TEST_F(TestExpressionProxy, one_dimensional_operator_equal_expression) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_operator_plus_equal_arg_t_value) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
     auto  value            = random_integer();
     ASSERT_THROW(expression_proxy += value, std::runtime_error);
 }
@@ -1172,10 +1105,9 @@ TEST_F(TestExpressionProxy, one_dimensional_operator_plus_equal_arg_t_value) {
 /*****************************************************************************/
 TEST_F(TestExpressionProxy,
        one_dimensional_operator_plus_equal_arg_t_expression_like) {
-    model::Model<int, double> model;
-    auto& expression_proxy       = model.create_expressions("e", 2);
-    auto& variable_proxy         = model.create_variable("x");
-    auto& expression_proxy_other = model.create_expression("y");
+    auto& expression_proxy       = m_model.create_expressions("e", 2);
+    auto& variable_proxy         = m_model.create_variable("x");
+    auto& expression_proxy_other = m_model.create_expression("y");
     expression_proxy_other       = variable_proxy;
 
     /// variable proxy
@@ -1192,8 +1124,7 @@ TEST_F(TestExpressionProxy,
 /*****************************************************************************/
 TEST_F(TestExpressionProxy,
        one_dimensional_operator_plus_equal_arg_expression) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
 
     auto expression =
         model_component::Expression<int, double>::create_instance();
@@ -1202,8 +1133,7 @@ TEST_F(TestExpressionProxy,
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_operator_minus_equal_arg_t_value) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
     auto  value            = random_integer();
     ASSERT_THROW(expression_proxy -= value, std::runtime_error);
 }
@@ -1211,10 +1141,9 @@ TEST_F(TestExpressionProxy, one_dimensional_operator_minus_equal_arg_t_value) {
 /*****************************************************************************/
 TEST_F(TestExpressionProxy,
        one_dimensional_operator_minus_equal_arg_t_expression_like) {
-    model::Model<int, double> model;
-    auto& expression_proxy       = model.create_expressions("e", 2);
-    auto& variable_proxy         = model.create_variable("x");
-    auto& expression_proxy_other = model.create_expression("y");
+    auto& expression_proxy       = m_model.create_expressions("e", 2);
+    auto& variable_proxy         = m_model.create_variable("x");
+    auto& expression_proxy_other = m_model.create_expression("y");
     expression_proxy_other       = variable_proxy;
 
     /// variable proxy
@@ -1231,8 +1160,7 @@ TEST_F(TestExpressionProxy,
 /*****************************************************************************/
 TEST_F(TestExpressionProxy,
        one_dimensional_operator_minus_equal_arg_expression) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
 
     auto expression =
         model_component::Expression<int, double>::create_instance();
@@ -1242,25 +1170,21 @@ TEST_F(TestExpressionProxy,
 /*****************************************************************************/
 TEST_F(TestExpressionProxy,
        one_dimensional_operator_product_equal_arg_t_value) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
     auto  value            = random_integer();
     ASSERT_THROW(expression_proxy *= value, std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_operator_divide_equal_arg_t_value) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
     auto  value            = random_integer();
     ASSERT_THROW(expression_proxy /= value, std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_operator_square_bracket) {
-    model::Model<int, double> model;
-
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
     auto  value_0          = random_integer();
     auto  value_1          = random_integer();
     expression_proxy[0]    = value_0;
@@ -1271,9 +1195,7 @@ TEST_F(TestExpressionProxy, one_dimensional_operator_square_bracket) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_operator_round_bracket) {
-    model::Model<int, double> model;
-
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
     auto  value_0          = random_integer();
     auto  value_1          = random_integer();
     expression_proxy(0)    = value_0;
@@ -1285,9 +1207,7 @@ TEST_F(TestExpressionProxy, one_dimensional_operator_round_bracket) {
 /*****************************************************************************/
 TEST_F(TestExpressionProxy,
        one_dimensional_operator_round_bracket_with_indices) {
-    model::Model<int, double> model;
-
-    auto& expression_proxy = model.create_expressions("e", 2);
+    auto& expression_proxy = m_model.create_expressions("e", 2);
     auto  value_0          = random_integer();
     auto  value_1          = random_integer();
     expression_proxy({0})  = value_0;
@@ -1298,9 +1218,7 @@ TEST_F(TestExpressionProxy,
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_create_instance) {
-    model::Model<int, double> model;
-
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
 
     /// Check the initial values of the base class members.
     EXPECT_EQ(0, expression_proxy.index());
@@ -1314,16 +1232,14 @@ TEST_F(TestExpressionProxy, two_dimensional_create_instance) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_sensitivities) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
     ASSERT_THROW(auto sensitivities = expression_proxy.sensitivities(),
                  std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_constant_value) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
     ASSERT_THROW(
         [[maybe_unused]] auto constant = expression_proxy.constant_value(),
         std::runtime_error);
@@ -1331,45 +1247,38 @@ TEST_F(TestExpressionProxy, two_dimensional_constant_value) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_evaluate_arg_void) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
     ASSERT_THROW(expression_proxy.evaluate(), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_evaluate_arg_move) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
     ASSERT_THROW(expression_proxy.evaluate({}), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_update_arg_void) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
     ASSERT_THROW(expression_proxy.update(), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_update_arg_move) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
     ASSERT_THROW(expression_proxy.update({}), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_value) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
     ASSERT_THROW([[maybe_unused]] auto value = expression_proxy.value(),
                  std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_set_name) {
-    model::Model<int, double> model;
-
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
 
     ASSERT_THROW(expression_proxy.set_name("_e"), std::runtime_error);
     ASSERT_THROW(expression_proxy.name(), std::runtime_error);
@@ -1382,8 +1291,7 @@ TEST_F(TestExpressionProxy, two_dimensional_name) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_flat_indexed_expressions_arg_void) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
 
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
@@ -1428,8 +1336,7 @@ TEST_F(TestExpressionProxy, two_dimensional_flat_indexed_expressions_arg_void) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_flat_indexed_expressions_arg_int) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
 
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
@@ -1473,8 +1380,7 @@ TEST_F(TestExpressionProxy, two_dimensional_flat_indexed_expressions_arg_int) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_export_values_and_names) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
 
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
@@ -1508,18 +1414,15 @@ TEST_F(TestExpressionProxy, two_dimensional_export_values_and_names) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_to_expression) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
     ASSERT_THROW(auto expression = expression_proxy.to_expression(),
                  std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_sum_arg_void) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variables("x", {2, 3});
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& variable_proxy   = m_model.create_variables("x", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
 
     for (int i = 0; i < variable_proxy.number_of_elements(); i++) {
         expression_proxy[i] = variable_proxy[i];
@@ -1540,10 +1443,8 @@ TEST_F(TestExpressionProxy, two_dimensional_sum_arg_void) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_sum_arg_indices) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variables("x", {2, 3});
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& variable_proxy   = m_model.create_variables("x", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
 
     for (int i = 0; i < variable_proxy.number_of_elements(); i++) {
         expression_proxy[i] = variable_proxy[i];
@@ -1586,10 +1487,8 @@ TEST_F(TestExpressionProxy, two_dimensional_sum_arg_indices) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_dot_arg_vector) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variables("x", {2, 3});
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& variable_proxy   = m_model.create_variables("x", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
 
     for (int i = 0; i < variable_proxy.number_of_elements(); i++) {
         expression_proxy[i] = variable_proxy[i];
@@ -1604,10 +1503,8 @@ TEST_F(TestExpressionProxy, two_dimensional_dot_arg_vector) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_dot_arg_indice_vector) {
-    model::Model<int, double> model;
-
-    auto& variable_proxy   = model.create_variables("x", {2, 3});
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& variable_proxy   = m_model.create_variables("x", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
 
     for (int i = 0; i < variable_proxy.number_of_elements(); i++) {
         expression_proxy[i] = variable_proxy[i];
@@ -1676,8 +1573,7 @@ TEST_F(TestExpressionProxy, two_dimensional_dot_arg_indice_vector) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_is_enabled) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
     expression_proxy.disable();
     ASSERT_THROW(expression_proxy.is_enabled(), std::runtime_error);
     EXPECT_FALSE(expression_proxy[0].is_enabled());
@@ -1706,22 +1602,19 @@ TEST_F(TestExpressionProxy, two_dimensional_disable) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_operator_plus) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
     ASSERT_THROW(auto expression = +expression_proxy, std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_operator_minus) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
     ASSERT_THROW(auto expression = -expression_proxy, std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_operator_equal_arg_t_value) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
     auto  value            = random_integer();
     ASSERT_THROW(expression_proxy = value, std::runtime_error);
 }
@@ -1729,10 +1622,9 @@ TEST_F(TestExpressionProxy, two_dimensional_operator_equal_arg_t_value) {
 /*****************************************************************************/
 TEST_F(TestExpressionProxy,
        two_dimensional_operator_equal_arg_t_expression_like) {
-    model::Model<int, double> model;
-    auto& expression_proxy       = model.create_expressions("e", {2, 3});
-    auto& variable_proxy         = model.create_variable("x");
-    auto& expression_proxy_other = model.create_expression("y");
+    auto& expression_proxy       = m_model.create_expressions("e", {2, 3});
+    auto& variable_proxy         = m_model.create_variable("x");
+    auto& expression_proxy_other = m_model.create_expression("y");
     expression_proxy_other       = variable_proxy;
 
     /// variable proxy
@@ -1747,8 +1639,7 @@ TEST_F(TestExpressionProxy,
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_operator_equal_expression) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
 
     auto expression =
         model_component::Expression<int, double>::create_instance();
@@ -1757,8 +1648,7 @@ TEST_F(TestExpressionProxy, two_dimensional_operator_equal_expression) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_operator_plus_equal_arg_t_value) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
     auto  value            = random_integer();
     ASSERT_THROW(expression_proxy += value, std::runtime_error);
 }
@@ -1766,10 +1656,9 @@ TEST_F(TestExpressionProxy, two_dimensional_operator_plus_equal_arg_t_value) {
 /*****************************************************************************/
 TEST_F(TestExpressionProxy,
        two_dimensional_operator_plus_equal_arg_t_expression_like) {
-    model::Model<int, double> model;
-    auto& expression_proxy       = model.create_expressions("e", {2, 3});
-    auto& variable_proxy         = model.create_variable("x");
-    auto& expression_proxy_other = model.create_expression("y");
+    auto& expression_proxy       = m_model.create_expressions("e", {2, 3});
+    auto& variable_proxy         = m_model.create_variable("x");
+    auto& expression_proxy_other = m_model.create_expression("y");
     expression_proxy_other       = variable_proxy;
 
     /// variable proxy
@@ -1786,8 +1675,7 @@ TEST_F(TestExpressionProxy,
 /*****************************************************************************/
 TEST_F(TestExpressionProxy,
        two_dimensional_operator_plus_equal_arg_expression) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
 
     auto expression =
         model_component::Expression<int, double>::create_instance();
@@ -1796,8 +1684,7 @@ TEST_F(TestExpressionProxy,
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_operator_minus_equal_arg_t_value) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
     auto  value            = random_integer();
     ASSERT_THROW(expression_proxy -= value, std::runtime_error);
 }
@@ -1805,10 +1692,9 @@ TEST_F(TestExpressionProxy, two_dimensional_operator_minus_equal_arg_t_value) {
 /*****************************************************************************/
 TEST_F(TestExpressionProxy,
        two_dimensional_operator_minus_equal_arg_t_expression_like) {
-    model::Model<int, double> model;
-    auto& expression_proxy       = model.create_expressions("e", {2, 3});
-    auto& variable_proxy         = model.create_variable("x");
-    auto& expression_proxy_other = model.create_expression("y");
+    auto& expression_proxy       = m_model.create_expressions("e", {2, 3});
+    auto& variable_proxy         = m_model.create_variable("x");
+    auto& expression_proxy_other = m_model.create_expression("y");
     expression_proxy_other       = variable_proxy;
 
     /// variable proxy
@@ -1825,8 +1711,7 @@ TEST_F(TestExpressionProxy,
 /*****************************************************************************/
 TEST_F(TestExpressionProxy,
        two_dimensional_operator_minus_equal_arg_expression) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
 
     auto expression =
         model_component::Expression<int, double>::create_instance();
@@ -1836,25 +1721,21 @@ TEST_F(TestExpressionProxy,
 /*****************************************************************************/
 TEST_F(TestExpressionProxy,
        two_dimensional_operator_product_equal_arg_t_value) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
     auto  value            = random_integer();
     ASSERT_THROW(expression_proxy *= value, std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_operator_divide_equal_arg_t_value) {
-    model::Model<int, double> model;
-    auto& expression_proxy = model.create_expressions("e", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
     auto  value            = random_integer();
     ASSERT_THROW(expression_proxy /= value, std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_operator_square_bracket) {
-    model::Model<int, double> model;
-
-    auto& expression_proxy      = model.create_expressions("x", {2, 3});
+    auto& expression_proxy      = m_model.create_expressions("x", {2, 3});
     auto  value_0               = random_integer();
     auto  value_1               = random_integer();
     expression_proxy[0]         = value_0;
@@ -1865,9 +1746,7 @@ TEST_F(TestExpressionProxy, two_dimensional_operator_square_bracket) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_operator_round_bracket) {
-    model::Model<int, double> model;
-
-    auto& expression_proxy = model.create_expressions("x", {2, 3});
+    auto& expression_proxy = m_model.create_expressions("x", {2, 3});
     auto  value_0          = random_integer();
     auto  value_1          = random_integer();
     expression_proxy(0, 0) = value_0;
@@ -1879,9 +1758,7 @@ TEST_F(TestExpressionProxy, two_dimensional_operator_round_bracket) {
 /*****************************************************************************/
 TEST_F(TestExpressionProxy,
        two_dimensional_operator_round_bracket_with_indices) {
-    model::Model<int, double> model;
-
-    auto& expression_proxy   = model.create_expressions("x", {2, 3});
+    auto& expression_proxy   = m_model.create_expressions("x", {2, 3});
     auto  value_0            = random_integer();
     auto  value_1            = random_integer();
     expression_proxy({0, 0}) = value_0;
@@ -1892,9 +1769,7 @@ TEST_F(TestExpressionProxy,
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, three_dimensional_create_instance) {
-    model::Model<int, double> model;
-
-    auto& expression_proxy = model.create_expressions("e", {2, 3, 4});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3, 4});
 
     /// Check the initial values of the base class members.
     EXPECT_EQ(0, expression_proxy.index());
@@ -1910,9 +1785,7 @@ TEST_F(TestExpressionProxy, three_dimensional_create_instance) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, three_dimensional_operator_round_bracket) {
-    model::Model<int, double> model;
-
-    auto& expression_proxy    = model.create_expressions("e", {2, 3, 4});
+    auto& expression_proxy    = m_model.create_expressions("e", {2, 3, 4});
     auto  value_0             = random_integer();
     auto  value_1             = random_integer();
     expression_proxy(0, 0, 0) = value_0;
@@ -1924,9 +1797,7 @@ TEST_F(TestExpressionProxy, three_dimensional_operator_round_bracket) {
 /*****************************************************************************/
 TEST_F(TestExpressionProxy,
        three_dimensional_operator_round_bracket_with_indices) {
-    model::Model<int, double> model;
-
-    auto& expression_proxy      = model.create_expressions("e", {2, 3, 4});
+    auto& expression_proxy      = m_model.create_expressions("e", {2, 3, 4});
     auto  value_0               = random_integer();
     auto  value_1               = random_integer();
     expression_proxy({0, 0, 0}) = value_0;
@@ -1937,9 +1808,7 @@ TEST_F(TestExpressionProxy,
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, four_dimensional_create_instance) {
-    model::Model<int, double> model;
-
-    auto& expression_proxy = model.create_expressions("e", {2, 3, 4, 5});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3, 4, 5});
 
     /// Check the initial values of the base class members.
     EXPECT_EQ(0, expression_proxy.index());
@@ -1957,11 +1826,9 @@ TEST_F(TestExpressionProxy, four_dimensional_create_instance) {
 
 /*****************************************************************************/
 TEST_F(TestExpressionProxy, four_dimensional_operator_round_bracket) {
-    model::Model<int, double> model;
-
-    auto& expression_proxy       = model.create_expressions("e", {2, 3, 4, 5});
-    auto  value_0                = random_integer();
-    auto  value_1                = random_integer();
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3, 4, 5});
+    auto  value_0          = random_integer();
+    auto  value_1          = random_integer();
     expression_proxy(0, 0, 0, 0) = value_0;
     expression_proxy(1, 2, 3, 4) = value_1;
     EXPECT_EQ(value_0, expression_proxy(0, 0, 0, 0).constant_value());
@@ -1971,9 +1838,7 @@ TEST_F(TestExpressionProxy, four_dimensional_operator_round_bracket) {
 /*****************************************************************************/
 TEST_F(TestExpressionProxy,
        four_dimensional_operator_round_bracket_with_indices) {
-    model::Model<int, double> model;
-
-    auto& expression_proxy = model.create_expressions("e", {2, 3, 4, 5});
+    auto& expression_proxy = m_model.create_expressions("e", {2, 3, 4, 5});
     auto  value_0          = random_integer();
     auto  value_1          = random_integer();
     expression_proxy({0, 0, 0, 0}) = value_0;
