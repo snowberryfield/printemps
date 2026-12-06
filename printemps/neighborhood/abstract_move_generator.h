@@ -367,7 +367,8 @@ class AbstractMoveGenerator {
         const model_component::Variable<T_Variable, T_Expression>
             *a_VARIABLE_PTR) const noexcept {
         const int GLOBAL_INDEX = a_VARIABLE_PTR->global_index();
-        if (GLOBAL_INDEX < static_cast<int>(m_to_move_indices.size())) {
+        if (GLOBAL_INDEX >= 0 &&
+            GLOBAL_INDEX < static_cast<int>(m_to_move_indices.size())) {
             return m_to_move_indices[GLOBAL_INDEX];
         }
         static const std::vector<int> EMPTY_INDICES;

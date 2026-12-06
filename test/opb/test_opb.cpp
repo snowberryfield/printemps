@@ -308,12 +308,12 @@ TEST_F(TestOPB, parse_hard_constraint) {
 
 /*****************************************************************************/
 TEST_F(TestOPB, parse_constraint) {
-    /// This method is virtually tested in parse_hard_constraint().
+    /// This test is covered by parse_hard_constraint().
 }
 
 /*****************************************************************************/
 TEST_F(TestOPB, setup_variable_information) {
-    /// This method is virtually tested in read_opb().
+    /// This test is covered by read_opb().
 }
 
 /*****************************************************************************/

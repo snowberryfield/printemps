@@ -37,6 +37,45 @@ class TestStandalone : public ::testing::Test {
 };
 
 /*****************************************************************************/
+TEST_F(TestStandalone, initialize) {
+    const std::string MPS_FILE = find_test_file("dat/mps/test_00.mps");
+    const char       *argv[] = {"printemps", "--accept-continuous", "-k", "50",
+                                MPS_FILE.c_str()};
+    standalone::Standalone standalone(5, argv);
+    EXPECT_TRUE(standalone.should_run());
+    EXPECT_EQ(0, standalone.exit_code());
+    EXPECT_EQ(MPS_FILE, standalone.configuration().instance_file_name);
+    EXPECT_EQ(MPS_FILE,
+              standalone.argparser().configuration().instance_file_name);
+
+    standalone.initialize();
+    EXPECT_FALSE(standalone.should_run());
+    EXPECT_EQ(0, standalone.exit_code());
+    EXPECT_TRUE(standalone.configuration().instance_file_name.empty());
+}
+
+/*****************************************************************************/
+TEST_F(TestStandalone, setup) {
+    /// This test is covered by help_version_and_no_args() and
+    /// direct_option_overrides().
+}
+
+/*****************************************************************************/
+TEST_F(TestStandalone, run) {
+    /// This test is covered by help_version_and_no_args().
+}
+
+/*****************************************************************************/
+TEST_F(TestStandalone, should_run) {
+    /// This test is covered by initialize() and help_version_and_no_args().
+}
+
+/*****************************************************************************/
+TEST_F(TestStandalone, exit_code) {
+    /// This test is covered by initialize() and help_version_and_no_args().
+}
+
+/*****************************************************************************/
 TEST_F(TestStandalone, option_iteration_and_time_limits_without_option_file) {
     const std::string mps_file = find_test_file("dat/mps/test_00.mps");
 
@@ -440,35 +479,6 @@ TEST_F(TestStandalone, direct_option_overrides) {
 }
 
 /*****************************************************************************/
-TEST_F(TestStandalone, initialize) {
-    const std::string MPS_FILE = find_test_file("dat/mps/test_00.mps");
-    const char       *argv[] = {"printemps", "--accept-continuous", "-k", "50",
-                                MPS_FILE.c_str()};
-    standalone::Standalone standalone(5, argv);
-    EXPECT_TRUE(standalone.should_run());
-    EXPECT_EQ(0, standalone.exit_code());
-    EXPECT_EQ(MPS_FILE, standalone.configuration().instance_file_name);
-    EXPECT_EQ(MPS_FILE,
-              standalone.argparser().configuration().instance_file_name);
-
-    standalone.initialize();
-    EXPECT_FALSE(standalone.should_run());
-    EXPECT_EQ(0, standalone.exit_code());
-    EXPECT_TRUE(standalone.configuration().instance_file_name.empty());
-}
-
-/*****************************************************************************/
-TEST_F(TestStandalone, setup) {
-    /// This test is covered by help_version_and_no_args() and
-    /// direct_option_overrides().
-}
-
-/*****************************************************************************/
-TEST_F(TestStandalone, run) {
-    /// This test is covered by help_version_and_no_args().
-}
-
-/*****************************************************************************/
 TEST_F(TestStandalone, option) {
     /// This test is covered by direct_option_overrides().
 }
@@ -481,16 +491,6 @@ TEST_F(TestStandalone, argparser) {
 /*****************************************************************************/
 TEST_F(TestStandalone, configuration) {
     /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST_F(TestStandalone, should_run) {
-    /// This test is covered by initialize() and help_version_and_no_args().
-}
-
-/*****************************************************************************/
-TEST_F(TestStandalone, exit_code) {
-    /// This test is covered by initialize() and help_version_and_no_args().
 }
 
 }  // namespace

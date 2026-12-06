@@ -23,7 +23,7 @@ class TestIntegerStepSizeAdjuster : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestIntegerStepSizeAdjuster, constructor) {
-    /// This method is tested in adjust().
+    /// This test is covered by adjust().
 }
 
 /*****************************************************************************/
@@ -38,6 +38,7 @@ TEST_F(TestIntegerStepSizeAdjuster, setup) {
     model.create_variable("x", 0, 10);
 
     option::Option                       option;
+    option.output.verbose = option::verbose::Off;
     IntegerStepSizeAdjuster<int, double> adjuster;
     EXPECT_NO_THROW(adjuster.setup(&model, option));
 }
@@ -49,6 +50,7 @@ TEST_F(TestIntegerStepSizeAdjuster, adjust) {
     model.minimize(-5 * x);
 
     option::Option                      option;
+    option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
 

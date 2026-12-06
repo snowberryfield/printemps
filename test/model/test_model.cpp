@@ -64,12 +64,6 @@ TEST_F(TestModel, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, constructor_arg_name) {
-    model::Model<int, double> model("name");
-    EXPECT_EQ("name", model.name());
-}
-
-/*****************************************************************************/
 TEST_F(TestModel, build) {
     /// This test is covered by test_builder.cpp.
 }
@@ -83,88 +77,13 @@ TEST_F(TestModel, set_name) {
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, name) {
-    /// This test is covered by set_name().
-}
-
-/*****************************************************************************/
-TEST_F(TestModel, create_variable) {
-    /// This test is covered by test_model_component_creator.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestModel, create_variables) {
-    /// This test is covered by test_model_component_creator.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestModel, create_expression) {
-    /// This test is covered by test_model_component_creator.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestModel, create_expressions) {
-    /// This test is covered by test_model_component_creator.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestModel, create_constraint) {
-    /// This test is covered by test_model_component_creator.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestModel, create_constraints) {
-    /// This test is covered by test_model_component_creator.cpp.
-}
-
-/*****************************************************************************/
 TEST_F(TestModel, minimize) {
-    /// This test is covered by test_model_component_creator.cpp.
+    /// This test is covered by test_component_creator.cpp.
 }
 
 /*****************************************************************************/
 TEST_F(TestModel, maximize) {
-    /// This test is covered by test_model_component_creator.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestModel, variable_proxies) {
-    /// This test is covered by test_model_component_creator.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestModel, expression_proxies) {
-    /// This test is covered by test_model_component_creator.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestModel, constraint_proxies) {
-    /// This test is covered by test_model_component_creator.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestModel, objective) {
-    /// This test is covered by test_model_component_creator.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestModel, dependent_expression_map) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST_F(TestModel, variable_names) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST_F(TestModel, expression_names) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST_F(TestModel, constraint_names) {
-    /// This test is covered by initialize().
+    /// This test is covered by test_component_creator.cpp.
 }
 
 /*****************************************************************************/
@@ -250,6 +169,82 @@ TEST_F(TestModel, sign) {
 }
 
 /*****************************************************************************/
+TEST_F(TestModel, constructor_arg_name) {
+    model::Model<int, double> model("name");
+    EXPECT_EQ("name", model.name());
+}
+
+/*****************************************************************************/
+TEST_F(TestModel, name) {
+    /// This test is covered by set_name().
+}
+
+/*****************************************************************************/
+TEST_F(TestModel, create_variable) {
+    /// This test is covered by test_component_creator.cpp.
+}
+
+/*****************************************************************************/
+TEST_F(TestModel, create_variables) {
+    /// This test is covered by test_component_creator.cpp.
+}
+
+/*****************************************************************************/
+TEST_F(TestModel, create_expression) {
+    /// This test is covered by test_component_creator.cpp.
+}
+
+/*****************************************************************************/
+TEST_F(TestModel, create_expressions) {
+    /// This test is covered by test_component_creator.cpp.
+}
+
+/*****************************************************************************/
+TEST_F(TestModel, create_constraint) {
+    /// This test is covered by test_component_creator.cpp.
+}
+
+/*****************************************************************************/
+TEST_F(TestModel, create_constraints) {
+    /// This test is covered by test_component_creator.cpp.
+}
+
+/*****************************************************************************/
+TEST_F(TestModel, variable_proxies) {
+    /// This test is covered by test_component_creator.cpp.
+}
+
+/*****************************************************************************/
+TEST_F(TestModel, expression_proxies) {
+    /// This test is covered by test_component_creator.cpp.
+}
+
+/*****************************************************************************/
+TEST_F(TestModel, constraint_proxies) {
+    /// This test is covered by test_component_creator.cpp.
+}
+
+/*****************************************************************************/
+TEST_F(TestModel, objective) {
+    /// This test is covered by test_component_creator.cpp.
+}
+
+/*****************************************************************************/
+TEST_F(TestModel, variable_names) {
+    /// This test is covered by initialize().
+}
+
+/*****************************************************************************/
+TEST_F(TestModel, expression_names) {
+    /// This test is covered by initialize().
+}
+
+/*****************************************************************************/
+TEST_F(TestModel, constraint_names) {
+    /// This test is covered by initialize().
+}
+
+/*****************************************************************************/
 TEST_F(TestModel, selections) {
     /// This test is covered by initialize().
 }
@@ -325,13 +320,18 @@ TEST_F(TestModel, opb_handler) {
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, json_handler) {
-    /// This test is skipped because it is just a getter.
+TEST_F(TestModel, wcnf_handler) {
+    /// This test is covered by test_wcnf_handler.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, linear_programming_handler) {
-    /// This test is skipped because it is just a getter.
+TEST_F(TestModel, json_handler) {
+    /// This test is covered by test_json_handler.cpp.
+}
+
+/*****************************************************************************/
+TEST_F(TestModel, matrix_model_handler) {
+    /// This test is covered by test_matrix_model_handler.cpp.
 }
 
 /*****************************************************************************/

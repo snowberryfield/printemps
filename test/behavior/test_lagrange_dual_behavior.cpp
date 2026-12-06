@@ -399,6 +399,59 @@ TEST_F(TestLagrangeDualBehavior, solve_general_and_mixed_unit_coefficients) {
     }
 }
 
+/*****************************************************************************/
+TEST_F(TestLagrangeDualBehavior, interruption_and_feasible_archive) {
+    /// Interruption
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 4, 0, 1);
+        model.create_constraint("c", x(0) + x(1) + x(2) + x(3) >= 2);
+        model.minimize(2 * x(0) + 3 * x(1) + 4 * x(2) + 5 * x(3));
+
+        option::Option option;
+        option.output.verbose              = option::verbose::Off;
+        option.preprocess.is_enabled_presolve = false;
+        option.lagrange_dual.iteration_max = 10000;
+
+        model.builder().build(option, false);
+        model.updater().update();
+
+        auto instance =
+            model.matrix_model_handler().export_matrix_model(false, true, true);
+        LagrangeDualCore lagrange_dual;
+        lagrange_dual.setup(&instance, [](void) { return true; }, option);
+        lagrange_dual.run();
+
+        EXPECT_EQ(LagrangeDualCoreTerminationStatus::INTERRUPTION,
+                  lagrange_dual.result().termination_status);
+    }
+
+    /// Store feasible solutions via Solver + LagrangeDualController
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 4, 0, 1);
+        model.create_constraint("c0", x(0) + x(1) + x(2) + x(3) >= 2);
+        model.create_constraint("c1", x(0) + x(1) <= 1);
+        model.minimize(2 * x(0) + 3 * x(1) + 4 * x(2) + 5 * x(3));
+
+        option::Option option;
+        option.output.verbose                              = option::verbose::Off;
+        option.preprocess.is_enabled_presolve              = false;
+        option.pdlp.is_enabled                             = false;
+        option.cdcl.is_enabled                             = false;
+        option.lagrange_dual.is_enabled                    = true;
+        option.lagrange_dual.iteration_max                 = 200;
+        option.local_search.is_enabled                     = false;
+        option.tabu_search.iteration_max                   = 0;
+        option.output.is_enabled_store_feasible_solutions = true;
+        option.general.seed                                = 0;
+
+        auto result = solver::solve(&model, option);
+        EXPECT_TRUE(result.solution.is_feasible());
+        EXPECT_GT(result.feasible_solution_archive.size(), 0);
+    }
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

@@ -308,51 +308,7 @@ TEST_F(TestEvaluationCache, is_valid) {
 }
 
 /*****************************************************************************/
-TEST_F(TestEvaluationCache, entry_reference) {
-    model::Model<int, double> model;
-    auto&                     x = model.create_variables("x", 2, 0, 1);
-    model.create_constraint("c", x(0) + x(1) <= 1);
-    model.minimize(x(0) + x(1));
-
-    option::Option option;
-    option.evaluation_cache.is_enabled              = true;
-    option.evaluation_cache.survival_rate_threshold = 0.50;
-    model.builder().setup_unique_names();
-    model.builder().update_derived_components(true, false, 1);
-    model.neighborhood().setup(&model, option);
-
-    auto& cache = model.neighborhood().evaluation_cache();
-    auto& entry = cache.entry_reference(0);
-    entry.set_cached_iteration(42);
-    EXPECT_EQ(42, cache.entry_reference(0).cached_iteration);
-
-    solution::EvaluationScoreDiff diff;
-    diff.diff_local_augmented_objective  = -3.5;
-    diff.diff_global_augmented_objective = -2.5;
-    diff.flags = solution::EvaluationScoreDiff::FLAG_OBJECTIVE_IMPROVABLE;
-
-    cache.set_difference(0, diff, 50);
-    EXPECT_EQ(50, cache.tag(0).cached_iteration);
-    const auto& CONST_CACHE = cache;
-    EXPECT_EQ(50, CONST_CACHE.tag(0).cached_iteration);
-    EXPECT_DOUBLE_EQ(-3.5, cache.difference(0).diff_local_augmented_objective);
-    EXPECT_DOUBLE_EQ(-2.5, cache.difference(0).diff_global_augmented_objective);
-    EXPECT_EQ(solution::EvaluationScoreDiff::FLAG_OBJECTIVE_IMPROVABLE,
-              cache.difference(0).flags);
-}
-
-/*****************************************************************************/
-TEST_F(TestEvaluationCache, difference) {
-    /// This test is covered by entry_reference().
-}
-
-/*****************************************************************************/
 TEST_F(TestEvaluationCache, set_difference) {
-    /// This test is covered by entry_reference().
-}
-
-/*****************************************************************************/
-TEST_F(TestEvaluationCache, tag) {
     /// This test is covered by entry_reference().
 }
 
@@ -601,6 +557,50 @@ TEST_F(TestEvaluationCache, invalidate_cache) {
 
     cache.invalidate_cache(applied_move_general, 6);
     EXPECT_FALSE(cache.is_valid(X0_MOVE_INDEX));
+}
+
+/*****************************************************************************/
+TEST_F(TestEvaluationCache, entry_reference) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 2, 0, 1);
+    model.create_constraint("c", x(0) + x(1) <= 1);
+    model.minimize(x(0) + x(1));
+
+    option::Option option;
+    option.evaluation_cache.is_enabled              = true;
+    option.evaluation_cache.survival_rate_threshold = 0.50;
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+    model.neighborhood().setup(&model, option);
+
+    auto& cache = model.neighborhood().evaluation_cache();
+    auto& entry = cache.entry_reference(0);
+    entry.set_cached_iteration(42);
+    EXPECT_EQ(42, cache.entry_reference(0).cached_iteration);
+
+    solution::EvaluationScoreDiff diff;
+    diff.diff_local_augmented_objective  = -3.5;
+    diff.diff_global_augmented_objective = -2.5;
+    diff.flags = solution::EvaluationScoreDiff::FLAG_OBJECTIVE_IMPROVABLE;
+
+    cache.set_difference(0, diff, 50);
+    EXPECT_EQ(50, cache.tag(0).cached_iteration);
+    const auto& CONST_CACHE = cache;
+    EXPECT_EQ(50, CONST_CACHE.tag(0).cached_iteration);
+    EXPECT_DOUBLE_EQ(-3.5, cache.difference(0).diff_local_augmented_objective);
+    EXPECT_DOUBLE_EQ(-2.5, cache.difference(0).diff_global_augmented_objective);
+    EXPECT_EQ(solution::EvaluationScoreDiff::FLAG_OBJECTIVE_IMPROVABLE,
+              cache.difference(0).flags);
+}
+
+/*****************************************************************************/
+TEST_F(TestEvaluationCache, difference) {
+    /// This test is covered by entry_reference().
+}
+
+/*****************************************************************************/
+TEST_F(TestEvaluationCache, tag) {
+    /// This test is covered by entry_reference().
 }
 
 }  // namespace

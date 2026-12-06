@@ -71,139 +71,6 @@ TEST_F(TestFixedSizeHashMap, constructor_with_arg) {
 }
 
 /*****************************************************************************/
-TEST_F(TestFixedSizeHashMap, copy_constructor) {
-    model::Model<int, double> model;
-    auto&                     x = model.create_variables("x", {3, 3});
-
-    std::unordered_map<model_component::Variable<int, double>*, double>
-        unordered_map;
-    for (int i = 0; i < 3; i++) {
-        for (int j = 0; j < 3; j++) {
-            unordered_map[&x(i, j)] = (i + 1) * 10 + j;
-        }
-    }
-
-    utility::FixedSizeHashMap<model_component::Variable<int, double>*, double>
-        original(unordered_map, sizeof(model_component::Variable<int, double>));
-
-    utility::FixedSizeHashMap<model_component::Variable<int, double>*, double>
-        copy(original);
-
-    EXPECT_EQ(original.shift_size(), copy.shift_size());
-    EXPECT_EQ(original.bucket_size(), copy.bucket_size());
-
-    for (const auto& element : unordered_map) {
-        EXPECT_EQ(element.second, copy.at(element.first));
-    }
-}
-
-/*****************************************************************************/
-TEST_F(TestFixedSizeHashMap, copy_assignment_operator) {
-    model::Model<int, double> model;
-    auto&                     x = model.create_variables("x", {3, 3});
-
-    std::unordered_map<model_component::Variable<int, double>*, double>
-        unordered_map;
-    for (int i = 0; i < 3; i++) {
-        for (int j = 0; j < 3; j++) {
-            unordered_map[&x(i, j)] = (i + 1) * 10 + j;
-        }
-    }
-
-    utility::FixedSizeHashMap<model_component::Variable<int, double>*, double>
-        original(unordered_map, sizeof(model_component::Variable<int, double>));
-
-    utility::FixedSizeHashMap<model_component::Variable<int, double>*, double>
-        assigned;
-    assigned = original;
-
-    EXPECT_EQ(original.shift_size(), assigned.shift_size());
-    EXPECT_EQ(original.bucket_size(), assigned.bucket_size());
-
-    for (const auto& element : unordered_map) {
-        EXPECT_EQ(element.second, assigned.at(element.first));
-    }
-
-    /// Self assignment
-    auto& assigned_ref = assigned;
-    assigned           = assigned_ref;
-    for (const auto& element : unordered_map) {
-        EXPECT_EQ(element.second, assigned.at(element.first));
-    }
-}
-
-/*****************************************************************************/
-TEST_F(TestFixedSizeHashMap, move_constructor) {
-    model::Model<int, double> model;
-    auto&                     x = model.create_variables("x", {3, 3});
-
-    std::unordered_map<model_component::Variable<int, double>*, double>
-        unordered_map;
-    for (int i = 0; i < 3; i++) {
-        for (int j = 0; j < 3; j++) {
-            unordered_map[&x(i, j)] = (i + 1) * 10 + j;
-        }
-    }
-
-    utility::FixedSizeHashMap<model_component::Variable<int, double>*, double>
-        original(unordered_map, sizeof(model_component::Variable<int, double>));
-
-    auto original_shift_size  = original.shift_size();
-    auto original_bucket_size = original.bucket_size();
-
-    utility::FixedSizeHashMap<model_component::Variable<int, double>*, double>
-        moved(std::move(original));
-
-    EXPECT_EQ(original_shift_size, moved.shift_size());
-    EXPECT_EQ(original_bucket_size, moved.bucket_size());
-
-    for (const auto& element : unordered_map) {
-        EXPECT_EQ(element.second, moved.at(element.first));
-    }
-
-    /// The moved-from object should be safely reset
-    EXPECT_EQ(0, static_cast<int>(original.shift_size()));
-    EXPECT_EQ(utility::FixedSizeHashMapConstant::DEFAULT_BUCKET_SIZE,
-              original.bucket_size());
-}
-
-/*****************************************************************************/
-TEST_F(TestFixedSizeHashMap, move_assignment_operator) {
-    model::Model<int, double> model;
-    auto&                     x = model.create_variables("x", {3, 3});
-
-    std::unordered_map<model_component::Variable<int, double>*, double>
-        unordered_map;
-    for (int i = 0; i < 3; i++) {
-        for (int j = 0; j < 3; j++) {
-            unordered_map[&x(i, j)] = (i + 1) * 10 + j;
-        }
-    }
-
-    utility::FixedSizeHashMap<model_component::Variable<int, double>*, double>
-        original(unordered_map, sizeof(model_component::Variable<int, double>));
-
-    auto original_shift_size  = original.shift_size();
-    auto original_bucket_size = original.bucket_size();
-
-    utility::FixedSizeHashMap<model_component::Variable<int, double>*, double>
-        assigned;
-    assigned = std::move(original);
-
-    EXPECT_EQ(original_shift_size, assigned.shift_size());
-    EXPECT_EQ(original_bucket_size, assigned.bucket_size());
-
-    for (const auto& element : unordered_map) {
-        EXPECT_EQ(element.second, assigned.at(element.first));
-    }
-
-    /// The moved-from object should be safely reset
-    EXPECT_EQ(0, static_cast<int>(original.shift_size()));
-    EXPECT_EQ(utility::FixedSizeHashMapConstant::DEFAULT_BUCKET_SIZE,
-              original.bucket_size());
-}
-
-/*****************************************************************************/
 TEST_F(TestFixedSizeHashMap, initialize) {
     utility::FixedSizeHashMap<model_component::Variable<int, double>*, double>
         fixed_size_hash_map;
@@ -341,6 +208,139 @@ TEST_F(TestFixedSizeHashMap, bucket_size) {
     /// 100 elements * 5 = 500 -> next power of 2 is 512
     fixed_size_hash_map.setup(unordered_map, 64);
     EXPECT_EQ(512u, fixed_size_hash_map.bucket_size());
+}
+
+/*****************************************************************************/
+TEST_F(TestFixedSizeHashMap, copy_constructor) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", {3, 3});
+
+    std::unordered_map<model_component::Variable<int, double>*, double>
+        unordered_map;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            unordered_map[&x(i, j)] = (i + 1) * 10 + j;
+        }
+    }
+
+    utility::FixedSizeHashMap<model_component::Variable<int, double>*, double>
+        original(unordered_map, sizeof(model_component::Variable<int, double>));
+
+    utility::FixedSizeHashMap<model_component::Variable<int, double>*, double>
+        copy(original);
+
+    EXPECT_EQ(original.shift_size(), copy.shift_size());
+    EXPECT_EQ(original.bucket_size(), copy.bucket_size());
+
+    for (const auto& element : unordered_map) {
+        EXPECT_EQ(element.second, copy.at(element.first));
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestFixedSizeHashMap, copy_assignment_operator) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", {3, 3});
+
+    std::unordered_map<model_component::Variable<int, double>*, double>
+        unordered_map;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            unordered_map[&x(i, j)] = (i + 1) * 10 + j;
+        }
+    }
+
+    utility::FixedSizeHashMap<model_component::Variable<int, double>*, double>
+        original(unordered_map, sizeof(model_component::Variable<int, double>));
+
+    utility::FixedSizeHashMap<model_component::Variable<int, double>*, double>
+        assigned;
+    assigned = original;
+
+    EXPECT_EQ(original.shift_size(), assigned.shift_size());
+    EXPECT_EQ(original.bucket_size(), assigned.bucket_size());
+
+    for (const auto& element : unordered_map) {
+        EXPECT_EQ(element.second, assigned.at(element.first));
+    }
+
+    /// Self assignment
+    auto& assigned_ref = assigned;
+    assigned           = assigned_ref;
+    for (const auto& element : unordered_map) {
+        EXPECT_EQ(element.second, assigned.at(element.first));
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestFixedSizeHashMap, move_constructor) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", {3, 3});
+
+    std::unordered_map<model_component::Variable<int, double>*, double>
+        unordered_map;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            unordered_map[&x(i, j)] = (i + 1) * 10 + j;
+        }
+    }
+
+    utility::FixedSizeHashMap<model_component::Variable<int, double>*, double>
+        original(unordered_map, sizeof(model_component::Variable<int, double>));
+
+    auto original_shift_size  = original.shift_size();
+    auto original_bucket_size = original.bucket_size();
+
+    utility::FixedSizeHashMap<model_component::Variable<int, double>*, double>
+        moved(std::move(original));
+
+    EXPECT_EQ(original_shift_size, moved.shift_size());
+    EXPECT_EQ(original_bucket_size, moved.bucket_size());
+
+    for (const auto& element : unordered_map) {
+        EXPECT_EQ(element.second, moved.at(element.first));
+    }
+
+    /// The moved-from object should be safely reset
+    EXPECT_EQ(0, static_cast<int>(original.shift_size()));
+    EXPECT_EQ(utility::FixedSizeHashMapConstant::DEFAULT_BUCKET_SIZE,
+              original.bucket_size());
+}
+
+/*****************************************************************************/
+TEST_F(TestFixedSizeHashMap, move_assignment_operator) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", {3, 3});
+
+    std::unordered_map<model_component::Variable<int, double>*, double>
+        unordered_map;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            unordered_map[&x(i, j)] = (i + 1) * 10 + j;
+        }
+    }
+
+    utility::FixedSizeHashMap<model_component::Variable<int, double>*, double>
+        original(unordered_map, sizeof(model_component::Variable<int, double>));
+
+    auto original_shift_size  = original.shift_size();
+    auto original_bucket_size = original.bucket_size();
+
+    utility::FixedSizeHashMap<model_component::Variable<int, double>*, double>
+        assigned;
+    assigned = std::move(original);
+
+    EXPECT_EQ(original_shift_size, assigned.shift_size());
+    EXPECT_EQ(original_bucket_size, assigned.bucket_size());
+
+    for (const auto& element : unordered_map) {
+        EXPECT_EQ(element.second, assigned.at(element.first));
+    }
+
+    /// The moved-from object should be safely reset
+    EXPECT_EQ(0, static_cast<int>(original.shift_size()));
+    EXPECT_EQ(utility::FixedSizeHashMapConstant::DEFAULT_BUCKET_SIZE,
+              original.bucket_size());
 }
 
 /*****************************************************************************/

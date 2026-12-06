@@ -20,6 +20,45 @@ class TestJson : public ::testing::Test {
 };
 
 /*****************************************************************************/
+TEST_F(TestJson, parse_json_object) {
+    using JsonObject = utility::json::JsonObject;
+    using JsonArray  = utility::json::JsonArray;
+
+    std::string str =
+        "{\"key_0\":1,\"key_1\":3.14,\"key_2\":\"hoge "
+        "hoge\",\"key_3\":{\"key_3_1\":null},\"key_4\":[1,2]}";
+
+    auto object = utility::json::parse_json_object(str);
+
+    EXPECT_EQ(1, object.get<int>("key_0"));
+    EXPECT_FLOAT_EQ(3.14, object.get<double>("key_1"));
+    EXPECT_EQ("hoge hoge", object.get<std::string>("key_2"));
+    EXPECT_EQ(nullptr,
+              object.get<JsonObject>("key_3").get<std::nullptr_t>("key_3_1"));
+    EXPECT_EQ(1, object.get<JsonArray>("key_4").get<int>(0));
+    EXPECT_EQ(2, object.get<JsonArray>("key_4").get<int>(1));
+}
+
+/*****************************************************************************/
+TEST_F(TestJson, parse_json_array) {
+    using JsonObject = utility::json::JsonObject;
+    using JsonArray  = utility::json::JsonArray;
+
+    std::string str =
+        "[{\"key_0\":1},{\"key_1\":3.14},{\"key_2\":\"hoge "
+        "hoge\"},{\"key_3\":null},{\"key_4\":[1,2]}]";
+
+    auto array = utility::json::parse_json_array(str);
+
+    EXPECT_EQ(1, array.get<JsonObject>(0).get<int>("key_0"));
+    EXPECT_EQ(3.14, array.get<JsonObject>(1).get<double>("key_1"));
+    EXPECT_EQ("hoge hoge", array.get<JsonObject>(2).get<std::string>("key_2"));
+    EXPECT_EQ(nullptr, array.get<JsonObject>(3).get<std::nullptr_t>("key_3"));
+    EXPECT_EQ(1, array.get<JsonObject>(4).get<JsonArray>("key_4").get<int>(0));
+    EXPECT_EQ(2, array.get<JsonObject>(4).get<JsonArray>("key_4").get<int>(1));
+}
+
+/*****************************************************************************/
 TEST_F(TestJson, add_integer_item) {
     using JsonObject = utility::json::JsonObject;
     using JsonArray  = utility::json::JsonArray;
@@ -119,44 +158,74 @@ TEST_F(TestJson, find) {
     EXPECT_FALSE(object.find("key_key"));
 }
 
-
 /*****************************************************************************/
-TEST_F(TestJson, parse_json_object) {
+TEST_F(TestJson, parse_edge_cases_and_errors) {
     using JsonObject = utility::json::JsonObject;
     using JsonArray  = utility::json::JsonArray;
 
-    std::string str =
-        "{\"key_0\":1,\"key_1\":3.14,\"key_2\":\"hoge "
-        "hoge\",\"key_3\":{\"key_3_1\":null},\"key_4\":[1,2]}";
+    /// Empty object and array
+    {
+        auto empty_object = utility::json::parse_json_object("{}");
+        EXPECT_FALSE(empty_object.find("missing"));
+        EXPECT_THROW(empty_object.get<int>("missing"), std::out_of_range);
 
-    auto object = utility::json::parse_json_object(str);
+        auto empty_array = utility::json::parse_json_array("[]");
+        EXPECT_EQ(0u, empty_array.body.size());
+    }
 
-    EXPECT_EQ(1, object.get<int>("key_0"));
-    EXPECT_FLOAT_EQ(3.14, object.get<double>("key_1"));
-    EXPECT_EQ("hoge hoge", object.get<std::string>("key_2"));
-    EXPECT_EQ(nullptr,
-              object.get<JsonObject>("key_3").get<std::nullptr_t>("key_3_1"));
-    EXPECT_EQ(1, object.get<JsonArray>("key_4").get<int>(0));
-    EXPECT_EQ(2, object.get<JsonArray>("key_4").get<int>(1));
-}
+    /// Booleans, negative numbers, scientific notation, 64-bit integers,
+    /// escapes, and whitespace/CRLF
+    {
+        const std::string JSON_TEXT =
+            "{\r\n"
+            "  \"flag_true\": true,\r\n"
+            "  \"flag_false\": false,\r\n"
+            "  \"negative_int\": -42,\r\n"
+            "  \"large_int\": 5000000000,\r\n"
+            "  \"scientific\": -3.5e-2,\r\n"
+            "  \"escaped\": \"a\\\"b\\\\c\\nd\\te\"\r\n"
+            "}";
+        auto object = utility::json::parse_json_object(JSON_TEXT);
+        EXPECT_TRUE(object.get<bool>("flag_true"));
+        EXPECT_FALSE(object.get<bool>("flag_false"));
+        EXPECT_EQ(-42, object.get<int>("negative_int"));
+        EXPECT_EQ(5000000000LL, object.get<long long>("large_int"));
+        EXPECT_NEAR(-0.035, object.get<double>("scientific"), 1e-12);
+        EXPECT_EQ("a\"b\\c\nd\te", object.get<std::string>("escaped"));
+    }
 
-/*****************************************************************************/
-TEST_F(TestJson, parse_json_array) {
-    using JsonObject = utility::json::JsonObject;
-    using JsonArray  = utility::json::JsonArray;
+    /// Round-trip serialization
+    {
+        JsonObject object;
+        object.emplace_back("integer", 123);
+        object.emplace_back("floating", 2.5);
+        object.emplace_back("flag", true);
+        object.emplace_back("text", std::string("hello"));
+        JsonArray array;
+        array.emplace_back(1);
+        array.emplace_back(2);
+        object.emplace_back("list", array);
 
-    std::string str =
-        "[{\"key_0\":1},{\"key_1\":3.14},{\"key_2\":\"hoge "
-        "hoge\"},{\"key_3\":null},{\"key_4\":[1,2]}]";
+        std::ostringstream output_stream;
+        utility::json::serialize_json_object(output_stream, object, 0);
+        const std::string SERIALIZED = output_stream.str();
+        auto parsed = utility::json::parse_json_object(SERIALIZED);
+        EXPECT_EQ(123, parsed.get<int>("integer"));
+        EXPECT_DOUBLE_EQ(2.5, parsed.get<double>("floating"));
+        EXPECT_TRUE(parsed.get<bool>("flag"));
+        EXPECT_EQ("hello", parsed.get<std::string>("text"));
+        EXPECT_EQ(2u, parsed.get<JsonArray>("list").body.size());
+    }
 
-    auto array = utility::json::parse_json_array(str);
-
-    EXPECT_EQ(1, array.get<JsonObject>(0).get<int>("key_0"));
-    EXPECT_EQ(3.14, array.get<JsonObject>(1).get<double>("key_1"));
-    EXPECT_EQ("hoge hoge", array.get<JsonObject>(2).get<std::string>("key_2"));
-    EXPECT_EQ(nullptr, array.get<JsonObject>(3).get<std::nullptr_t>("key_3"));
-    EXPECT_EQ(1, array.get<JsonObject>(4).get<JsonArray>("key_4").get<int>(0));
-    EXPECT_EQ(2, array.get<JsonObject>(4).get<JsonArray>("key_4").get<int>(1));
+    /// Malformed JSON throws std::runtime_error
+    EXPECT_THROW(utility::json::parse_json_object(""), std::runtime_error);
+    EXPECT_THROW(utility::json::parse_json_object("{\"a\": \"unterminated}"),
+                 std::runtime_error);
+    EXPECT_THROW(utility::json::parse_json_object("{\"a\": tru}"),
+                 std::runtime_error);
+    EXPECT_THROW(utility::json::parse_json_object("{\"a\" 1}"),
+                 std::runtime_error);
+    EXPECT_THROW(utility::json::parse_json_array("[1, 2"), std::runtime_error);
 }
 
 }  // namespace

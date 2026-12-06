@@ -22,19 +22,6 @@ class TestPseudoBooleanConstraint : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestPseudoBooleanConstraint, initialize) {
-    PseudoBooleanConstraint constraint;
-    EXPECT_EQ(constraint.index, CDCLCoreConstant::NO_CONSTRAINT);
-    EXPECT_EQ(constraint.original_constraint_ptr, nullptr);
-    EXPECT_EQ(constraint.rhs, 0);
-    EXPECT_EQ(constraint.unassigned_max_contribution, 0);
-    EXPECT_TRUE(constraint.positive_terms.empty());
-    EXPECT_TRUE(constraint.negative_terms.empty());
-    EXPECT_TRUE(constraint.positive_variable_indices.empty());
-    EXPECT_TRUE(constraint.negative_variable_indices.empty());
-}
-
-/*****************************************************************************/
 TEST_F(TestPseudoBooleanConstraint, constructor) {
     // 2*x0 + 3*x1 + (~x2) >= 4
     // Positive terms: (0, 2), (1, 3)
@@ -56,8 +43,21 @@ TEST_F(TestPseudoBooleanConstraint, constructor) {
 }
 
 /*****************************************************************************/
+TEST_F(TestPseudoBooleanConstraint, initialize) {
+    PseudoBooleanConstraint constraint;
+    EXPECT_EQ(constraint.index, CDCLCoreConstant::NO_CONSTRAINT);
+    EXPECT_EQ(constraint.original_constraint_ptr, nullptr);
+    EXPECT_EQ(constraint.rhs, 0);
+    EXPECT_EQ(constraint.unassigned_max_contribution, 0);
+    EXPECT_TRUE(constraint.positive_terms.empty());
+    EXPECT_TRUE(constraint.negative_terms.empty());
+    EXPECT_TRUE(constraint.positive_variable_indices.empty());
+    EXPECT_TRUE(constraint.negative_variable_indices.empty());
+}
+
+/*****************************************************************************/
 TEST_F(TestPseudoBooleanConstraint, setup) {
-    /// This method is tested in constructor.
+    /// This test is covered by constructor.
 }
 
 }  // namespace

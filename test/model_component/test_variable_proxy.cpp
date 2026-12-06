@@ -169,7 +169,7 @@ TEST_F(TestVariableProxy, scalar_sense) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVariableProxy, scaler_set_bound) {
+TEST_F(TestVariableProxy, scalar_set_bound) {
     model::Model<int, double> model;
 
     auto& variable_proxy = model.create_variable("x");
@@ -188,18 +188,18 @@ TEST_F(TestVariableProxy, scaler_set_bound) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVariableProxy, scaler_lower_bound) {
-    /// This test is covered by scaler_set_bound().
+TEST_F(TestVariableProxy, scalar_lower_bound) {
+    /// This test is covered by scalar_set_bound().
 }
 
 /*****************************************************************************/
-TEST_F(TestVariableProxy, scaler_upper_bound) {
-    /// This test is covered by scaler_set_bound().
+TEST_F(TestVariableProxy, scalar_upper_bound) {
+    /// This test is covered by scalar_set_bound().
 }
 
 /*****************************************************************************/
-TEST_F(TestVariableProxy, scaler_has_bounds) {
-    /// This test is covered by scaler_set_bound().
+TEST_F(TestVariableProxy, scalar_has_bounds) {
+    /// This test is covered by scalar_set_bound().
 }
 
 /*****************************************************************************/
@@ -552,12 +552,12 @@ TEST_F(TestVariableProxy, one_dimensional_set_bound) {
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_lower_bound) {
-    /// This test is covered by scaler_set_bound.
+    /// This test is covered by scalar_set_bound.
 }
 
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_upper_bound) {
-    /// This test is covered by scaler_set_bound.
+    /// This test is covered by scalar_set_bound.
 }
 
 /*****************************************************************************/

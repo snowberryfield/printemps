@@ -27,22 +27,8 @@ TEST_F(TestBidirectionalMap, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBidirectionalMap, operator_square_bracket) {
-    utility::BidirectionalMap<int, std::string> bmap;
-
-    bmap.insert(0, "zero");
-    bmap.insert(1, "one");
-    bmap.insert(10, "ten");
-
-    EXPECT_EQ("zero", bmap.forward_at(0));
-    EXPECT_EQ("one", bmap.forward_at(1));
-    EXPECT_EQ("ten", bmap.forward_at(10));
-
-    EXPECT_EQ(0, bmap.reverse_at("zero"));
-    EXPECT_EQ(1, bmap.reverse_at("one"));
-    EXPECT_EQ(10, bmap.reverse_at("ten"));
-
-    EXPECT_EQ(3, bmap.size());
+TEST_F(TestBidirectionalMap, size) {
+    /// This test is covered by insert().
 }
 
 /*****************************************************************************/
@@ -51,8 +37,85 @@ TEST_F(TestBidirectionalMap, empty) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBidirectionalMap, size) {
-    /// This test is covered by operator_square_bracket().
+TEST_F(TestBidirectionalMap, insert) {
+    utility::BidirectionalMap<int, std::string> bidirectional_map;
+
+    bidirectional_map.insert(0, "zero");
+    bidirectional_map.insert(1, "one");
+    bidirectional_map.insert(10, "ten");
+
+    EXPECT_EQ("zero", bidirectional_map.forward_at(0));
+    EXPECT_EQ("one", bidirectional_map.forward_at(1));
+    EXPECT_EQ("ten", bidirectional_map.forward_at(10));
+
+    EXPECT_EQ(0, bidirectional_map.reverse_at("zero"));
+    EXPECT_EQ(1, bidirectional_map.reverse_at("one"));
+    EXPECT_EQ(10, bidirectional_map.reverse_at("ten"));
+
+    EXPECT_TRUE(bidirectional_map.contains_first(0));
+    EXPECT_FALSE(bidirectional_map.contains_first(99));
+    EXPECT_TRUE(bidirectional_map.contains_second("one"));
+    EXPECT_FALSE(bidirectional_map.contains_second("missing"));
+
+    EXPECT_EQ(3u, bidirectional_map.forward().size());
+    EXPECT_EQ(3u, bidirectional_map.reverse().size());
+    EXPECT_EQ(3, bidirectional_map.size());
+
+    /// Duplicate key or value throws std::logic_error
+    EXPECT_THROW(bidirectional_map.insert(0, "duplicate_first"),
+                 std::logic_error);
+    EXPECT_THROW(bidirectional_map.insert(2, "one"), std::logic_error);
+
+    /// Erase by first and second
+    bidirectional_map.erase_by_first(0);
+    EXPECT_FALSE(bidirectional_map.contains_first(0));
+    EXPECT_FALSE(bidirectional_map.contains_second("zero"));
+    EXPECT_EQ(2, bidirectional_map.size());
+
+    bidirectional_map.erase_by_second("ten");
+    EXPECT_FALSE(bidirectional_map.contains_first(10));
+    EXPECT_FALSE(bidirectional_map.contains_second("ten"));
+    EXPECT_EQ(1, bidirectional_map.size());
+}
+
+/*****************************************************************************/
+TEST_F(TestBidirectionalMap, erase_by_first) {
+    /// This test is covered by insert().
+}
+
+/*****************************************************************************/
+TEST_F(TestBidirectionalMap, erase_by_second) {
+    /// This test is covered by insert().
+}
+
+/*****************************************************************************/
+TEST_F(TestBidirectionalMap, contains_first) {
+    /// This test is covered by insert().
+}
+
+/*****************************************************************************/
+TEST_F(TestBidirectionalMap, contains_second) {
+    /// This test is covered by insert().
+}
+
+/*****************************************************************************/
+TEST_F(TestBidirectionalMap, forward_at) {
+    /// This test is covered by insert().
+}
+
+/*****************************************************************************/
+TEST_F(TestBidirectionalMap, reverse_at) {
+    /// This test is covered by insert().
+}
+
+/*****************************************************************************/
+TEST_F(TestBidirectionalMap, forward) {
+    /// This test is covered by insert().
+}
+
+/*****************************************************************************/
+TEST_F(TestBidirectionalMap, reverse) {
+    /// This test is covered by insert().
 }
 }  // namespace
 /*****************************************************************************/

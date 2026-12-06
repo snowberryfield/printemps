@@ -70,6 +70,8 @@ TEST_F(TestConstraintType, ConstraintTypeMap) {
     EXPECT_EQ(ConstraintType::IntegerKnapsack,
               ConstraintTypeMap.at("Integer Knapsack"));
     EXPECT_EQ(ConstraintType::GF2, ConstraintTypeMap.at("GF(2)"));
+    EXPECT_EQ(ConstraintType::AllOrNothing,
+              ConstraintTypeMap.at("All Or Nothing"));
     EXPECT_EQ(ConstraintType::GeneralLinear,
               ConstraintTypeMap.at("General Linear"));
     EXPECT_EQ(ConstraintType::Unknown, ConstraintTypeMap.at("Unknown"));
@@ -139,9 +141,23 @@ TEST_F(TestConstraintType, ConstraintTypeInverseMap) {
     EXPECT_EQ("Integer Knapsack",
               ConstraintTypeInverseMap.at(ConstraintType::IntegerKnapsack));
     EXPECT_EQ("GF(2)", ConstraintTypeInverseMap.at(ConstraintType::GF2));
+    EXPECT_EQ("All Or Nothing",
+              ConstraintTypeInverseMap.at(ConstraintType::AllOrNothing));
     EXPECT_EQ("General Linear",
               ConstraintTypeInverseMap.at(ConstraintType::GeneralLinear));
     EXPECT_EQ("Unknown", ConstraintTypeInverseMap.at(ConstraintType::Unknown));
+}
+
+/*****************************************************************************/
+TEST_F(TestConstraintType, ConstraintTypeShortInverseMap) {
+    using namespace printemps::model_component;
+    EXPECT_EQ(ConstraintTypeInverseMap.size(),
+              ConstraintTypeShortInverseMap.size());
+    for (const auto& pair : ConstraintTypeInverseMap) {
+        EXPECT_TRUE(ConstraintTypeShortInverseMap.find(pair.first) !=
+                    ConstraintTypeShortInverseMap.end());
+        EXPECT_FALSE(ConstraintTypeShortInverseMap.at(pair.first).empty());
+    }
 }
 
 }  // namespace

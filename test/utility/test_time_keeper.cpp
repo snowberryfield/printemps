@@ -21,6 +21,11 @@ class TestTimeKeeper : public ::testing::Test {
 };
 
 /*****************************************************************************/
+TEST_F(TestTimeKeeper, constructor) {
+    /// This test is covered by initialize().
+}
+
+/*****************************************************************************/
 TEST_F(TestTimeKeeper, get_time) {
     const double FIRST_TIME  = utility::TimeKeeper::get_time();
     const double SECOND_TIME = utility::TimeKeeper::get_time();
@@ -28,8 +33,11 @@ TEST_F(TestTimeKeeper, get_time) {
 }
 
 /*****************************************************************************/
-TEST_F(TestTimeKeeper, constructor) {
-    /// This test is covered by initialize().
+TEST_F(TestTimeKeeper, set_start_time) {
+    utility::TimeKeeper time_keeper;
+    time_keeper.set_start_time();
+    EXPECT_TRUE(time_keeper.is_started());
+    EXPECT_GT(time_keeper.start_time(), 0.0);
 }
 
 /*****************************************************************************/
@@ -45,14 +53,6 @@ TEST_F(TestTimeKeeper, initialize) {
     EXPECT_FALSE(time_keeper.is_started());
     EXPECT_DOUBLE_EQ(0.0, time_keeper.start_time());
     EXPECT_DOUBLE_EQ(0.0, time_keeper.elapsed_time());
-}
-
-/*****************************************************************************/
-TEST_F(TestTimeKeeper, set_start_time) {
-    utility::TimeKeeper time_keeper;
-    time_keeper.set_start_time();
-    EXPECT_TRUE(time_keeper.is_started());
-    EXPECT_GT(time_keeper.start_time(), 0.0);
 }
 
 /*****************************************************************************/

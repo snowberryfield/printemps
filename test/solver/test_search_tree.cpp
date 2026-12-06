@@ -22,14 +22,6 @@ class TestSearchTree : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestSearchTree, initialize) {
-    SearchTree<int, double> search_tree;
-
-    EXPECT_TRUE(search_tree.frontier_solutions().empty());
-    EXPECT_TRUE(search_tree.locally_optimal_solutions().empty());
-}
-
-/*****************************************************************************/
 TEST_F(TestSearchTree, constructor) {
     solution::SparseSolution<int, double> solution_0;
     solution_0.variables["x_0"]           = 0;
@@ -59,18 +51,11 @@ TEST_F(TestSearchTree, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSearchTree, setup) {
-    /// This test is covered by constructor().
-}
+TEST_F(TestSearchTree, initialize) {
+    SearchTree<int, double> search_tree;
 
-/*****************************************************************************/
-TEST_F(TestSearchTree, frontier_solutions) {
-    /// This test is covered by constructor().
-}
-
-/*****************************************************************************/
-TEST_F(TestSearchTree, locally_optimal_solutions) {
-    /// This test is covered by constructor().
+    EXPECT_TRUE(search_tree.frontier_solutions().empty());
+    EXPECT_TRUE(search_tree.locally_optimal_solutions().empty());
 }
 
 /*****************************************************************************/
@@ -95,6 +80,21 @@ TEST_F(TestSearchTree, update) {
 
     EXPECT_FALSE(search_tree.frontier_solutions().empty());
     EXPECT_FALSE(search_tree.locally_optimal_solutions().empty());
+}
+
+/*****************************************************************************/
+TEST_F(TestSearchTree, setup) {
+    /// This test is covered by constructor().
+}
+
+/*****************************************************************************/
+TEST_F(TestSearchTree, frontier_solutions) {
+    /// This test is covered by constructor().
+}
+
+/*****************************************************************************/
+TEST_F(TestSearchTree, locally_optimal_solutions) {
+    /// This test is covered by constructor().
 }
 
 }  // namespace

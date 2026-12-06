@@ -22,24 +22,6 @@ class TestTabuSearchCoreResult : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestTabuSearchCoreResult, initialize) {
-    TabuSearchCoreResult result;
-
-    EXPECT_EQ(result.total_update_status, 0);
-    EXPECT_EQ(result.number_of_iterations, 0);
-    EXPECT_DOUBLE_EQ(result.elapsed_time, 0.0);
-    EXPECT_EQ(result.number_of_updated_moves, 0);
-    EXPECT_EQ(result.number_of_evaluated_moves, 0);
-    EXPECT_DOUBLE_EQ(result.elapsed_time_for_move_evaluation, 0.0);
-    EXPECT_DOUBLE_EQ(result.elapsed_time_for_move_update, 0.0);
-    EXPECT_EQ(result.termination_status,
-              TabuSearchCoreTerminationStatus::ITERATION_OVER);
-    EXPECT_EQ(result.tabu_tenure, 0);
-    EXPECT_FALSE(result.is_few_permissible_neighborhood);
-    EXPECT_FALSE(result.is_found_new_feasible_solution);
-}
-
-/*****************************************************************************/
 TEST_F(TestTabuSearchCoreResult, constructor) {
     TabuSearchCoreState<int, double> state;
     state.total_update_status = 1;
@@ -61,8 +43,26 @@ TEST_F(TestTabuSearchCoreResult, constructor) {
 }
 
 /*****************************************************************************/
+TEST_F(TestTabuSearchCoreResult, initialize) {
+    TabuSearchCoreResult result;
+
+    EXPECT_EQ(result.total_update_status, 0);
+    EXPECT_EQ(result.number_of_iterations, 0);
+    EXPECT_DOUBLE_EQ(result.elapsed_time, 0.0);
+    EXPECT_EQ(result.number_of_updated_moves, 0);
+    EXPECT_EQ(result.number_of_evaluated_moves, 0);
+    EXPECT_DOUBLE_EQ(result.elapsed_time_for_move_evaluation, 0.0);
+    EXPECT_DOUBLE_EQ(result.elapsed_time_for_move_update, 0.0);
+    EXPECT_EQ(result.termination_status,
+              TabuSearchCoreTerminationStatus::ITERATION_OVER);
+    EXPECT_EQ(result.tabu_tenure, 0);
+    EXPECT_FALSE(result.is_few_permissible_neighborhood);
+    EXPECT_FALSE(result.is_found_new_feasible_solution);
+}
+
+/*****************************************************************************/
 TEST_F(TestTabuSearchCoreResult, setup) {
-    /// This method is tested in constructor.
+    /// This test is covered by constructor.
 }
 
 }  // namespace

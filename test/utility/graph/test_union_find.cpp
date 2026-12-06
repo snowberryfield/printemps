@@ -20,6 +20,19 @@ class TestUnionFind : public ::testing::Test {
 };
 
 /*****************************************************************************/
+TEST_F(TestUnionFind, constructor) {
+    std::vector<int>               elements = {10, 20, 30};
+    utility::graph::UnionFind<int> union_find(elements);
+
+    EXPECT_EQ(3, static_cast<int>(union_find.parents().size()));
+    EXPECT_EQ(3, static_cast<int>(union_find.sizes().size()));
+    EXPECT_EQ(3, static_cast<int>(union_find.parities().size()));
+    EXPECT_EQ(10, union_find.root(10));
+    EXPECT_EQ(20, union_find.root(20));
+    EXPECT_EQ(30, union_find.root(30));
+}
+
+/*****************************************************************************/
 TEST_F(TestUnionFind, initialize) {
     std::vector<int>               elements = {0, 1, 2, 3, 4, 5, 6};
     utility::graph::UnionFind<int> union_find;
@@ -43,20 +56,36 @@ TEST_F(TestUnionFind, initialize) {
 
 /*****************************************************************************/
 TEST_F(TestUnionFind, setup) {
-    /// This test is covered by initialize();
+    /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestUnionFind, constructor) {
-    std::vector<int>               elements = {10, 20, 30};
-    utility::graph::UnionFind<int> union_find(elements);
+TEST_F(TestUnionFind, root_with_parity) {
+    utility::graph::UnionFind<int> union_find;
 
-    EXPECT_EQ(3, static_cast<int>(union_find.parents().size()));
-    EXPECT_EQ(3, static_cast<int>(union_find.sizes().size()));
-    EXPECT_EQ(3, static_cast<int>(union_find.parities().size()));
-    EXPECT_EQ(10, union_find.root(10));
-    EXPECT_EQ(20, union_find.root(20));
-    EXPECT_EQ(30, union_find.root(30));
+    union_find.unite(1, 2, 1);
+    union_find.unite(2, 3, 0);
+
+    const auto ROOT_1 = union_find.root_with_parity(1);
+    const auto ROOT_2 = union_find.root_with_parity(2);
+    const auto ROOT_3 = union_find.root_with_parity(3);
+
+    EXPECT_EQ(ROOT_1.first, ROOT_2.first);
+    EXPECT_EQ(ROOT_2.first, ROOT_3.first);
+
+    EXPECT_EQ(1, ROOT_1.second ^ ROOT_2.second);
+    EXPECT_EQ(0, ROOT_2.second ^ ROOT_3.second);
+}
+
+/*****************************************************************************/
+TEST_F(TestUnionFind, root) {
+    utility::graph::UnionFind<int> union_find;
+
+    union_find.unite(1, 2, 0);
+    union_find.unite(2, 3, 0);
+
+    EXPECT_EQ(union_find.root(1), union_find.root(2));
+    EXPECT_EQ(union_find.root(2), union_find.root(3));
 }
 
 /*****************************************************************************/
@@ -106,35 +135,6 @@ TEST_F(TestUnionFind, parity_between) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUnionFind, root_with_parity) {
-    utility::graph::UnionFind<int> union_find;
-
-    union_find.unite(1, 2, 1);
-    union_find.unite(2, 3, 0);
-
-    const auto ROOT_1 = union_find.root_with_parity(1);
-    const auto ROOT_2 = union_find.root_with_parity(2);
-    const auto ROOT_3 = union_find.root_with_parity(3);
-
-    EXPECT_EQ(ROOT_1.first, ROOT_2.first);
-    EXPECT_EQ(ROOT_2.first, ROOT_3.first);
-
-    EXPECT_EQ(1, ROOT_1.second ^ ROOT_2.second);
-    EXPECT_EQ(0, ROOT_2.second ^ ROOT_3.second);
-}
-
-/*****************************************************************************/
-TEST_F(TestUnionFind, root) {
-    utility::graph::UnionFind<int> union_find;
-
-    union_find.unite(1, 2, 0);
-    union_find.unite(2, 3, 0);
-
-    EXPECT_EQ(union_find.root(1), union_find.root(2));
-    EXPECT_EQ(union_find.root(2), union_find.root(3));
-}
-
-/*****************************************************************************/
 TEST_F(TestUnionFind, groups) {
     utility::graph::UnionFind<int> union_find;
 
@@ -161,17 +161,17 @@ TEST_F(TestUnionFind, groups) {
 
 /*****************************************************************************/
 TEST_F(TestUnionFind, parents) {
-    /// This test is covered by initialize();
+    /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
 TEST_F(TestUnionFind, sizes) {
-    /// This test is covered by initialize();
+    /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
 TEST_F(TestUnionFind, parities) {
-    /// This test is covered by initialize();
+    /// This test is covered by initialize().
 }
 }  // namespace
 /*****************************************************************************/

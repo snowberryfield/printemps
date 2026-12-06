@@ -20,6 +20,112 @@ class TestComponentCreator : public ::testing::Test {
 };
 
 /*****************************************************************************/
+TEST_F(TestComponentCreator, minimize_arg_expression_like) {
+    model::Model<int, double> model;
+
+    auto& x = model.create_variables("x", 10, -1, 1);
+    auto& p = model.create_expression("p", x.sum() + 1);
+
+    [[maybe_unused]] auto f =
+        [&p](const neighborhood::Move<int, double>& a_MOVE) {
+            return p.evaluate(a_MOVE);
+        };
+    model.minimize(p);
+
+    EXPECT_TRUE(model.is_defined_objective());
+    EXPECT_TRUE(model.is_minimization());
+    EXPECT_EQ(1.0, model.sign());
+    EXPECT_EQ(10, static_cast<int>(
+                      model.objective().expression().sensitivities().size()));
+    EXPECT_EQ(1, model.objective().expression().constant_value());
+
+    for (auto&& element : x.flat_indexed_variables()) {
+        element = 1;
+    }
+    model.updater().update();
+    EXPECT_EQ(10 + 1, model.objective().value());
+}
+
+/*****************************************************************************/
+TEST_F(TestComponentCreator, minimize_arg_expression) {
+    model::Model<int, double> model;
+
+    auto& x = model.create_variables("x", 10, -1, 1);
+    auto& p = model.create_expression("p", x.sum() + 1);
+
+    [[maybe_unused]] auto f =
+        [&p](const neighborhood::Move<int, double>& a_MOVE) {
+            return p.evaluate(a_MOVE);
+        };
+    model.minimize(p(0));
+
+    EXPECT_TRUE(model.is_defined_objective());
+    EXPECT_TRUE(model.is_minimization());
+    EXPECT_EQ(1.0, model.sign());
+    EXPECT_EQ(10, static_cast<int>(
+                      model.objective().expression().sensitivities().size()));
+    EXPECT_EQ(1, model.objective().expression().constant_value());
+
+    for (auto&& element : x.flat_indexed_variables()) {
+        element = 1;
+    }
+    model.updater().update();
+    EXPECT_EQ(10 + 1, model.objective().value());
+}
+
+/*****************************************************************************/
+TEST_F(TestComponentCreator, maximize_arg_expression_like) {
+    model::Model<int, double> model;
+
+    auto& x = model.create_variables("x", 10, -1, 1);
+    auto& p = model.create_expression("p", x.sum() + 1);
+
+    [[maybe_unused]] auto f =
+        [&p](const neighborhood::Move<int, double>& a_MOVE) {
+            return p.evaluate(a_MOVE);
+        };
+    model.maximize(p);
+
+    EXPECT_TRUE(model.is_defined_objective());
+    EXPECT_FALSE(model.is_minimization());
+    EXPECT_EQ(-1.0, model.sign());
+    EXPECT_EQ(10, static_cast<int>(
+                      model.objective().expression().sensitivities().size()));
+    EXPECT_EQ(1, model.objective().expression().constant_value());
+
+    for (auto&& element : x.flat_indexed_variables()) {
+        element = 1;
+    }
+    model.updater().update();
+    EXPECT_EQ(10 + 1, model.objective().value());
+}
+
+/*****************************************************************************/
+TEST_F(TestComponentCreator, maximize_arg_expression) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 10, -1, 1);
+    auto&                     p = model.create_expression("p", x.sum() + 1);
+    [[maybe_unused]] auto     f =
+        [&p](const neighborhood::Move<int, double>& a_MOVE) {
+            return p.evaluate(a_MOVE);
+        };
+    model.maximize(p(0));
+
+    EXPECT_TRUE(model.is_defined_objective());
+    EXPECT_FALSE(model.is_minimization());
+    EXPECT_EQ(-1.0, model.sign());
+    EXPECT_EQ(10, static_cast<int>(
+                      model.objective().expression().sensitivities().size()));
+    EXPECT_EQ(1, model.objective().expression().constant_value());
+
+    for (auto&& element : x.flat_indexed_variables()) {
+        element = 1;
+    }
+    model.updater().update();
+    EXPECT_EQ(10 + 1, model.objective().value());
+}
+
+/*****************************************************************************/
 TEST_F(TestComponentCreator, create_variable_scalar_without_bound) {
     {
         model::Model<int, double> model;
@@ -431,112 +537,6 @@ TEST_F(TestComponentCreator, create_constraint_arg_constraint) {
         ASSERT_THROW(model.create_constraint("s p a c e", constraint),
                      std::runtime_error);
     }
-}
-
-/*****************************************************************************/
-TEST_F(TestComponentCreator, minimize_arg_expression_like) {
-    model::Model<int, double> model;
-
-    auto& x = model.create_variables("x", 10, -1, 1);
-    auto& p = model.create_expression("p", x.sum() + 1);
-
-    [[maybe_unused]] auto f =
-        [&p](const neighborhood::Move<int, double>& a_MOVE) {
-            return p.evaluate(a_MOVE);
-        };
-    model.minimize(p);
-
-    EXPECT_TRUE(model.is_defined_objective());
-    EXPECT_TRUE(model.is_minimization());
-    EXPECT_EQ(1.0, model.sign());
-    EXPECT_EQ(10, static_cast<int>(
-                      model.objective().expression().sensitivities().size()));
-    EXPECT_EQ(1, model.objective().expression().constant_value());
-
-    for (auto&& element : x.flat_indexed_variables()) {
-        element = 1;
-    }
-    model.updater().update();
-    EXPECT_EQ(10 + 1, model.objective().value());
-}
-
-/*****************************************************************************/
-TEST_F(TestComponentCreator, minimize_arg_expression) {
-    model::Model<int, double> model;
-
-    auto& x = model.create_variables("x", 10, -1, 1);
-    auto& p = model.create_expression("p", x.sum() + 1);
-
-    [[maybe_unused]] auto f =
-        [&p](const neighborhood::Move<int, double>& a_MOVE) {
-            return p.evaluate(a_MOVE);
-        };
-    model.minimize(p(0));
-
-    EXPECT_TRUE(model.is_defined_objective());
-    EXPECT_TRUE(model.is_minimization());
-    EXPECT_EQ(1.0, model.sign());
-    EXPECT_EQ(10, static_cast<int>(
-                      model.objective().expression().sensitivities().size()));
-    EXPECT_EQ(1, model.objective().expression().constant_value());
-
-    for (auto&& element : x.flat_indexed_variables()) {
-        element = 1;
-    }
-    model.updater().update();
-    EXPECT_EQ(10 + 1, model.objective().value());
-}
-
-/*****************************************************************************/
-TEST_F(TestComponentCreator, maximize_arg_expression_like) {
-    model::Model<int, double> model;
-
-    auto& x = model.create_variables("x", 10, -1, 1);
-    auto& p = model.create_expression("p", x.sum() + 1);
-
-    [[maybe_unused]] auto f =
-        [&p](const neighborhood::Move<int, double>& a_MOVE) {
-            return p.evaluate(a_MOVE);
-        };
-    model.maximize(p);
-
-    EXPECT_TRUE(model.is_defined_objective());
-    EXPECT_FALSE(model.is_minimization());
-    EXPECT_EQ(-1.0, model.sign());
-    EXPECT_EQ(10, static_cast<int>(
-                      model.objective().expression().sensitivities().size()));
-    EXPECT_EQ(1, model.objective().expression().constant_value());
-
-    for (auto&& element : x.flat_indexed_variables()) {
-        element = 1;
-    }
-    model.updater().update();
-    EXPECT_EQ(10 + 1, model.objective().value());
-}
-
-/*****************************************************************************/
-TEST_F(TestComponentCreator, maximize_arg_expression) {
-    model::Model<int, double> model;
-    auto&                     x = model.create_variables("x", 10, -1, 1);
-    auto&                     p = model.create_expression("p", x.sum() + 1);
-    [[maybe_unused]] auto     f =
-        [&p](const neighborhood::Move<int, double>& a_MOVE) {
-            return p.evaluate(a_MOVE);
-        };
-    model.maximize(p(0));
-
-    EXPECT_TRUE(model.is_defined_objective());
-    EXPECT_FALSE(model.is_minimization());
-    EXPECT_EQ(-1.0, model.sign());
-    EXPECT_EQ(10, static_cast<int>(
-                      model.objective().expression().sensitivities().size()));
-    EXPECT_EQ(1, model.objective().expression().constant_value());
-
-    for (auto&& element : x.flat_indexed_variables()) {
-        element = 1;
-    }
-    model.updater().update();
-    EXPECT_EQ(10 + 1, model.objective().value());
 }
 
 }  // namespace

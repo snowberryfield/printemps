@@ -33,24 +33,6 @@ TEST_F(TestProblemReductionAction, default_constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemReductionAction, disable_constraint) {
-    model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 1, 0, 10);
-    auto                     &c = model.create_constraints("c", 1);
-    c(0)                        = x(0) <= 5;
-
-    const auto ACTION =
-        preprocess::ProblemReductionAction<int, double>::disable_constraint(
-            &c(0), preprocess::ProblemReductionReason::RedundantConstraint);
-
-    EXPECT_EQ(preprocess::ProblemReductionActionType::DisableConstraint,
-              ACTION.type);
-    EXPECT_EQ(preprocess::ProblemReductionReason::RedundantConstraint,
-              ACTION.reason);
-    EXPECT_EQ(&c(0), ACTION.constraint_ptr);
-}
-
-/*****************************************************************************/
 TEST_F(TestProblemReductionAction, fix_variable) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 1, 0, 10);
@@ -108,6 +90,24 @@ TEST_F(TestProblemReductionAction, infeasible) {
     const auto ACTION =
         preprocess::ProblemReductionAction<int, double>::infeasible();
     EXPECT_EQ(preprocess::ProblemReductionActionType::Infeasible, ACTION.type);
+}
+
+/*****************************************************************************/
+TEST_F(TestProblemReductionAction, disable_constraint) {
+    model::Model<int, double> model;
+    auto                     &x = model.create_variables("x", 1, 0, 10);
+    auto                     &c = model.create_constraints("c", 1);
+    c(0)                        = x(0) <= 5;
+
+    const auto ACTION =
+        preprocess::ProblemReductionAction<int, double>::disable_constraint(
+            &c(0), preprocess::ProblemReductionReason::RedundantConstraint);
+
+    EXPECT_EQ(preprocess::ProblemReductionActionType::DisableConstraint,
+              ACTION.type);
+    EXPECT_EQ(preprocess::ProblemReductionReason::RedundantConstraint,
+              ACTION.reason);
+    EXPECT_EQ(&c(0), ACTION.constraint_ptr);
 }
 
 }  // namespace

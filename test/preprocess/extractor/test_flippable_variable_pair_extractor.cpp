@@ -21,12 +21,6 @@ class TestFlippableVariablePairExtractor : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestFlippableVariablePairExtractor, LABEL) {
-    EXPECT_EQ("Flippable Variable Pair Extractor",
-              (preprocess::FlippableVariablePairExtractor<int, double>::LABEL));
-}
-
-/*****************************************************************************/
 TEST_F(TestFlippableVariablePairExtractor, extract) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 2, 0, 1);
@@ -70,27 +64,6 @@ TEST_F(TestFlippableVariablePairExtractor, format_message) {
 }
 
 /*****************************************************************************/
-TEST_F(TestFlippableVariablePairExtractor, run) {
-    model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 2, 0, 1);
-    x(0).set_name("x_0");
-    x(1).set_name("x_1");
-
-    auto &c1 = model.create_constraint("c1", x(0) + x(1) <= 1);
-    auto &c2 = model.create_constraint("c2", x(0) + x(1) >= 1);
-    c1(0).set_name("c1");
-    c2(0).set_name("c2");
-
-    model.builder().setup_unique_names();
-    model.builder().update_derived_components(true, false, 1);
-
-    preprocess::FlippableVariablePairExtractor<int, double> extractor(&model);
-    const auto RESULT = extractor.run(2, false, false, 1);
-
-    EXPECT_EQ(1, static_cast<int>(RESULT.pairs.size()));
-}
-
-/*****************************************************************************/
 TEST_F(TestFlippableVariablePairExtractor, write_pairs) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 2, 0, 1);
@@ -118,6 +91,33 @@ TEST_F(TestFlippableVariablePairExtractor, write_pairs) {
     EXPECT_FALSE(line.empty());
     ifs.close();
     std::remove(FILE_NAME.c_str());
+}
+
+/*****************************************************************************/
+TEST_F(TestFlippableVariablePairExtractor, run) {
+    model::Model<int, double> model;
+    auto                     &x = model.create_variables("x", 2, 0, 1);
+    x(0).set_name("x_0");
+    x(1).set_name("x_1");
+
+    auto &c1 = model.create_constraint("c1", x(0) + x(1) <= 1);
+    auto &c2 = model.create_constraint("c2", x(0) + x(1) >= 1);
+    c1(0).set_name("c1");
+    c2(0).set_name("c2");
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    preprocess::FlippableVariablePairExtractor<int, double> extractor(&model);
+    const auto RESULT = extractor.run(2, false, false, 1);
+
+    EXPECT_EQ(1, static_cast<int>(RESULT.pairs.size()));
+}
+
+/*****************************************************************************/
+TEST_F(TestFlippableVariablePairExtractor, LABEL) {
+    EXPECT_EQ("Flippable Variable Pair Extractor",
+              (preprocess::FlippableVariablePairExtractor<int, double>::LABEL));
 }
 
 }  // namespace

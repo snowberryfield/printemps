@@ -36,6 +36,11 @@ TEST_F(TestCDCLVariable, initialize) {
 }
 
 /*****************************************************************************/
+TEST_F(TestCDCLVariable, is_assigned) {
+    /// This test is covered by assign().
+}
+
+/*****************************************************************************/
 TEST_F(TestCDCLVariable, assign) {
     CDCLVariable variable;
     variable.index = 0;
@@ -48,11 +53,6 @@ TEST_F(TestCDCLVariable, assign) {
     EXPECT_EQ(variable.decision_level, 2);
     EXPECT_EQ(variable.phase, 1);
     EXPECT_EQ(variable.reason_constraint, reason);
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLVariable, is_assigned) {
-    /// This method is tested in assign().
 }
 
 /*****************************************************************************/

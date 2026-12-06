@@ -22,26 +22,6 @@ class TestLagrangeDualCoreResult : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestLagrangeDualCoreResult, initialize) {
-    LagrangeDualCoreResult result;
-
-    EXPECT_EQ(result.total_update_status, 0);
-    EXPECT_EQ(result.number_of_iterations, 0);
-    EXPECT_DOUBLE_EQ(result.elapsed_time, 0.0);
-    EXPECT_EQ(result.termination_status,
-              LagrangeDualCoreTerminationStatus::ITERATION_OVER);
-    EXPECT_TRUE(result.primal.empty());
-    EXPECT_EQ(result.dual.size(), 0u);
-    EXPECT_EQ(result.reduced_costs.size(), 0u);
-    EXPECT_FALSE(result.has_updated_local_augmented_incumbent);
-    EXPECT_FALSE(result.has_updated_global_augmented_incumbent);
-    EXPECT_FALSE(result.has_updated_feasible_incumbent);
-    EXPECT_TRUE(result.best_local_augmented_primal.empty());
-    EXPECT_TRUE(result.best_global_augmented_primal.empty());
-    EXPECT_TRUE(result.best_feasible_primal.empty());
-}
-
-/*****************************************************************************/
 TEST_F(TestLagrangeDualCoreResult, constructor) {
     LagrangeDualCoreState state;
     state.total_update_status  = 1;
@@ -80,6 +60,26 @@ TEST_F(TestLagrangeDualCoreResult, constructor) {
     EXPECT_EQ(result.best_local_augmented_primal, (std::vector<int>{1, 0, 0}));
     EXPECT_EQ(result.best_global_augmented_primal, (std::vector<int>{0, 1, 0}));
     EXPECT_EQ(result.best_feasible_primal, (std::vector<int>{0, 0, 1}));
+}
+
+/*****************************************************************************/
+TEST_F(TestLagrangeDualCoreResult, initialize) {
+    LagrangeDualCoreResult result;
+
+    EXPECT_EQ(result.total_update_status, 0);
+    EXPECT_EQ(result.number_of_iterations, 0);
+    EXPECT_DOUBLE_EQ(result.elapsed_time, 0.0);
+    EXPECT_EQ(result.termination_status,
+              LagrangeDualCoreTerminationStatus::ITERATION_OVER);
+    EXPECT_TRUE(result.primal.empty());
+    EXPECT_EQ(result.dual.size(), 0u);
+    EXPECT_EQ(result.reduced_costs.size(), 0u);
+    EXPECT_FALSE(result.has_updated_local_augmented_incumbent);
+    EXPECT_FALSE(result.has_updated_global_augmented_incumbent);
+    EXPECT_FALSE(result.has_updated_feasible_incumbent);
+    EXPECT_TRUE(result.best_local_augmented_primal.empty());
+    EXPECT_TRUE(result.best_global_augmented_primal.empty());
+    EXPECT_TRUE(result.best_feasible_primal.empty());
 }
 
 }  // namespace

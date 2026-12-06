@@ -22,11 +22,8 @@ class TestStringUtility : public ::testing::Test {
 /*****************************************************************************/
 TEST_F(TestStringUtility, trim) {
     EXPECT_EQ("hoge hoge", utility::trim(" hoge hoge "));
-}
-
-/*****************************************************************************/
-TEST_F(TestStringUtility, delete_space) {
-    EXPECT_EQ("hogehoge", utility::delete_space(" hoge hoge "));
+    EXPECT_EQ("", utility::trim(""));
+    EXPECT_EQ("", utility::trim("   "));
 }
 
 /*****************************************************************************/
@@ -36,6 +33,11 @@ TEST_F(TestStringUtility, has_space) {
     EXPECT_TRUE(utility::has_space(" hoge hoge"));
     EXPECT_TRUE(utility::has_space("hoge hoge"));
     EXPECT_FALSE(utility::has_space("hogehoge"));
+}
+
+/*****************************************************************************/
+TEST_F(TestStringUtility, delete_space) {
+    EXPECT_EQ("hogehoge", utility::delete_space(" hoge hoge "));
 }
 
 /*****************************************************************************/
@@ -112,7 +114,12 @@ TEST_F(TestStringUtility, to_true_or_false) {
 
 /*****************************************************************************/
 TEST_F(TestStringUtility, format_error_location) {
-    /// The test for this function is omitted.
+    const std::string FORMATTED = utility::format_error_location(
+        "test_file.h", 42, "test_function", "something failed");
+    EXPECT_NE(std::string::npos, FORMATTED.find("test_file.h"));
+    EXPECT_NE(std::string::npos, FORMATTED.find("42"));
+    EXPECT_NE(std::string::npos, FORMATTED.find("test_function"));
+    EXPECT_NE(std::string::npos, FORMATTED.find("something failed"));
 }
 
 /*****************************************************************************/

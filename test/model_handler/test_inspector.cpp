@@ -20,15 +20,6 @@ class TestInspector : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestInspector, initialize) {
-    model_handler::Inspector<int, double> inspector;
-
-    EXPECT_FALSE(inspector.compute_is_all_binary_variables());
-    EXPECT_FALSE(inspector.compute_is_all_integer_coefficients());
-    EXPECT_FALSE(inspector.compute_is_monotone());
-}
-
-/*****************************************************************************/
 TEST_F(TestInspector, setup) {
     model::Model<int, double>             model;
     model_handler::Inspector<int, double> inspector;
@@ -38,6 +29,15 @@ TEST_F(TestInspector, setup) {
     EXPECT_TRUE(inspector.compute_is_all_binary_variables());
     EXPECT_TRUE(inspector.compute_is_all_integer_coefficients());
     EXPECT_TRUE(inspector.compute_is_monotone());
+}
+
+/*****************************************************************************/
+TEST_F(TestInspector, initialize) {
+    model_handler::Inspector<int, double> inspector;
+
+    EXPECT_FALSE(inspector.compute_is_all_binary_variables());
+    EXPECT_FALSE(inspector.compute_is_all_integer_coefficients());
+    EXPECT_FALSE(inspector.compute_is_monotone());
 }
 
 /*****************************************************************************/

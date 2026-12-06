@@ -10,7 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestSmallGroupFixedVariableRemover : public ::testing::Test {
+class TestPrecedenceFixedVariableRemover : public ::testing::Test {
    protected:
     virtual void SetUp(void) {
         /// nothing to do
@@ -21,57 +21,50 @@ class TestSmallGroupFixedVariableRemover : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestSmallGroupFixedVariableRemover, LABEL) {
-    EXPECT_EQ("Small Group Fixed Variable Remover",
-              (preprocess::SmallGroupFixedVariableRemover<int, double>::LABEL));
-}
-
-/*****************************************************************************/
-TEST_F(TestSmallGroupFixedVariableRemover, initialize) {
+TEST_F(TestPrecedenceFixedVariableRemover, initialize) {
     model::Model<int, double>                               model;
-    preprocess::SmallGroupFixedVariableRemover<int, double> remover(&model);
+    preprocess::PrecedenceFixedVariableRemover<int, double> remover(&model);
     remover.initialize();
 }
 
 /*****************************************************************************/
-TEST_F(TestSmallGroupFixedVariableRemover, setup) {
+TEST_F(TestPrecedenceFixedVariableRemover, setup) {
     model::Model<int, double>                               model;
-    preprocess::SmallGroupFixedVariableRemover<int, double> remover;
+    preprocess::PrecedenceFixedVariableRemover<int, double> remover;
     remover.setup(&model);
 }
 
 /*****************************************************************************/
-TEST_F(TestSmallGroupFixedVariableRemover, extract) {
+TEST_F(TestPrecedenceFixedVariableRemover, apply) {
     /// This test is covered by run().
 }
 
 /*****************************************************************************/
-TEST_F(TestSmallGroupFixedVariableRemover, apply) {
-    /// This test is covered by run().
-}
-
-/*****************************************************************************/
-TEST_F(TestSmallGroupFixedVariableRemover, run) {
+TEST_F(TestPrecedenceFixedVariableRemover, run) {
     model::Model<int, double> model;
 
-    auto &x = model.create_variables("x", 3, 0, 1);
-    model.create_constraint("g_0", x(0) + x(1) <= 1);
+    auto &x = model.create_variables("x", 4, 0, 1);
+    model.create_constraint("g_0", x(0) + x(1) + x(2) + x(3) <= 1);
+    model.create_constraint("g_1", x(0) <= x(1));
 
     model.builder().update_derived_components(true, false, 1);
 
-    std::vector<model_component::ConstraintGroup<int, double>>
-                                                  small_constraint_groups;
-    model_component::ConstraintGroup<int, double> group;
-    group.solutions.push_back({{&x(0), 0}, {&x(1), 0}});
-    group.solutions.push_back({{&x(0), 0}, {&x(1), 1}});
-    small_constraint_groups.push_back(group);
-
-    preprocess::SmallGroupFixedVariableRemover<int, double> remover(&model);
-    remover.run(small_constraint_groups, false);
+    preprocess::PrecedenceFixedVariableRemover<int, double> remover(&model);
+    remover.run(false);
 
     EXPECT_TRUE(x(0).is_fixed());
     EXPECT_EQ(0, x(0).value());
-    EXPECT_FALSE(x(1).is_fixed());
+}
+
+/*****************************************************************************/
+TEST_F(TestPrecedenceFixedVariableRemover, LABEL) {
+    EXPECT_EQ("Precedence Fixed Variable Remover",
+              (preprocess::PrecedenceFixedVariableRemover<int, double>::LABEL));
+}
+
+/*****************************************************************************/
+TEST_F(TestPrecedenceFixedVariableRemover, extract) {
+    /// This test is covered by run().
 }
 
 }  // namespace

@@ -86,7 +86,7 @@ TEST_F(TestVariableBoundMoveGenerator, setup) {
         model::Model<int, double> model;
 
         auto& x = model.create_variables("x", 2, -10, 10);
-        auto& c = model.create_constraint("c", 2 * x[0] + 3 * x[1] >= 10);
+        model.create_constraint("c", 2 * x[0] + 3 * x[1] >= 10);
 
         model.builder().setup_unique_names();
         model.builder().update_derived_components(true, false, 1);

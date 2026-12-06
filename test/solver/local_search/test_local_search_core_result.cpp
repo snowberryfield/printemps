@@ -22,17 +22,6 @@ class TestLocalSearchCoreResult : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestLocalSearchCoreResult, initialize) {
-    LocalSearchCoreResult result;
-
-    EXPECT_EQ(result.total_update_status, 0);
-    EXPECT_EQ(result.number_of_iterations, 0);
-    EXPECT_DOUBLE_EQ(result.elapsed_time, 0.0);
-    EXPECT_EQ(result.termination_status,
-              LocalSearchCoreTerminationStatus::ITERATION_OVER);
-}
-
-/*****************************************************************************/
 TEST_F(TestLocalSearchCoreResult, constructor) {
     LocalSearchCoreState<int, double> state;
     state.total_update_status = 1;
@@ -50,4 +39,18 @@ TEST_F(TestLocalSearchCoreResult, constructor) {
               LocalSearchCoreTerminationStatus::LOCAL_OPTIMAL);
 }
 
+/*****************************************************************************/
+TEST_F(TestLocalSearchCoreResult, initialize) {
+    LocalSearchCoreResult result;
+
+    EXPECT_EQ(result.total_update_status, 0);
+    EXPECT_EQ(result.number_of_iterations, 0);
+    EXPECT_DOUBLE_EQ(result.elapsed_time, 0.0);
+    EXPECT_EQ(result.termination_status,
+              LocalSearchCoreTerminationStatus::ITERATION_OVER);
+}
+
 }  // namespace
+/*****************************************************************************/
+// END
+/*****************************************************************************/

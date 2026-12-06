@@ -98,22 +98,22 @@ TEST_F(TestUCB1Learner, learn) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUCB1Learner, actions) {
-    /// This test is covered by constructor_with_arg().
-}
-
-/*****************************************************************************/
-TEST_F(TestUCB1Learner, best_action) {
-    /// This test is covered by constructor_with_arg().
-}
-
-/*****************************************************************************/
 TEST_F(TestUCB1Learner, total_number_of_samples) {
     /// This test is covered by constructor_with_arg().
 }
 
 /*****************************************************************************/
 TEST_F(TestUCB1Learner, decay_factor) {
+    /// This test is covered by constructor_with_arg().
+}
+
+/*****************************************************************************/
+TEST_F(TestUCB1Learner, actions) {
+    /// This test is covered by constructor_with_arg().
+}
+
+/*****************************************************************************/
+TEST_F(TestUCB1Learner, best_action) {
     /// This test is covered by constructor_with_arg().
 }
 

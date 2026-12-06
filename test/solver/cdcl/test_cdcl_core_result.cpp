@@ -22,29 +22,6 @@ class TestCDCLCoreResult : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestCDCLCoreResult, initialize) {
-    CDCLCoreResult result;
-
-    EXPECT_EQ(result.termination_status, CDCLCoreTerminationStatus::NOT_SOLVED);
-    EXPECT_TRUE(result.solution.empty());
-    EXPECT_TRUE(result.best_solution.empty());
-    EXPECT_DOUBLE_EQ(result.best_total_violation,
-                     std::numeric_limits<double>::infinity());
-    EXPECT_EQ(result.number_of_conflicts, 0);
-    EXPECT_EQ(result.number_of_restarts, 0);
-    EXPECT_EQ(result.number_of_decisions, 0);
-    EXPECT_EQ(result.number_of_propagations, 0);
-    EXPECT_EQ(result.total_learned_count, 0);
-    EXPECT_EQ(result.unique_conflict_constraints_count, 0);
-    EXPECT_EQ(result.repeated_conflict_constraints_count, 0);
-    EXPECT_DOUBLE_EQ(result.average_learned_literal_block_distance, 0.0);
-    EXPECT_DOUBLE_EQ(result.average_learned_length, 0.0);
-    EXPECT_DOUBLE_EQ(result.decision_intensity, 0.0);
-    EXPECT_DOUBLE_EQ(result.conflict_intensity, 0.0);
-    EXPECT_DOUBLE_EQ(result.elapsed_time, 0.0);
-}
-
-/*****************************************************************************/
 TEST_F(TestCDCLCoreResult, constructor) {
     CDCLCoreState state;
     state.termination_status     = CDCLCoreTerminationStatus::FEASIBLE;
@@ -79,8 +56,31 @@ TEST_F(TestCDCLCoreResult, constructor) {
 }
 
 /*****************************************************************************/
+TEST_F(TestCDCLCoreResult, initialize) {
+    CDCLCoreResult result;
+
+    EXPECT_EQ(result.termination_status, CDCLCoreTerminationStatus::NOT_SOLVED);
+    EXPECT_TRUE(result.solution.empty());
+    EXPECT_TRUE(result.best_solution.empty());
+    EXPECT_DOUBLE_EQ(result.best_total_violation,
+                     std::numeric_limits<double>::infinity());
+    EXPECT_EQ(result.number_of_conflicts, 0);
+    EXPECT_EQ(result.number_of_restarts, 0);
+    EXPECT_EQ(result.number_of_decisions, 0);
+    EXPECT_EQ(result.number_of_propagations, 0);
+    EXPECT_EQ(result.total_learned_count, 0);
+    EXPECT_EQ(result.unique_conflict_constraints_count, 0);
+    EXPECT_EQ(result.repeated_conflict_constraints_count, 0);
+    EXPECT_DOUBLE_EQ(result.average_learned_literal_block_distance, 0.0);
+    EXPECT_DOUBLE_EQ(result.average_learned_length, 0.0);
+    EXPECT_DOUBLE_EQ(result.decision_intensity, 0.0);
+    EXPECT_DOUBLE_EQ(result.conflict_intensity, 0.0);
+    EXPECT_DOUBLE_EQ(result.elapsed_time, 0.0);
+}
+
+/*****************************************************************************/
 TEST_F(TestCDCLCoreResult, setup) {
-    /// This method is tested in constructor.
+    /// This test is covered by constructor.
 }
 
 }  // namespace

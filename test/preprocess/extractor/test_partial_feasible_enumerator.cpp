@@ -20,12 +20,6 @@ class TestPartialFeasibleEnumerator : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestPartialFeasibleEnumerator, LABEL) {
-    EXPECT_EQ("Partial Feasible Enumerator",
-              (preprocess::PartialFeasibleEnumerator<int, double>::LABEL));
-}
-
-/*****************************************************************************/
 TEST_F(TestPartialFeasibleEnumerator, initialize) {
     model::Model<int, double>                          model;
     preprocess::PartialFeasibleEnumerator<int, double> enumerator(&model);
@@ -38,13 +32,6 @@ TEST_F(TestPartialFeasibleEnumerator, setup) {
     model::Model<int, double>                          model;
     preprocess::PartialFeasibleEnumerator<int, double> enumerator;
     enumerator.setup(&model);
-    EXPECT_EQ(0, static_cast<int>(enumerator.small_constraint_groups().size()));
-}
-
-/*****************************************************************************/
-TEST_F(TestPartialFeasibleEnumerator, small_constraint_groups) {
-    model::Model<int, double>                          model;
-    preprocess::PartialFeasibleEnumerator<int, double> enumerator(&model);
     EXPECT_EQ(0, static_cast<int>(enumerator.small_constraint_groups().size()));
 }
 
@@ -189,6 +176,19 @@ TEST_F(TestPartialFeasibleEnumerator, run) {
                                           .small_constraint_groups()
                                           .size()));
     }
+}
+
+/*****************************************************************************/
+TEST_F(TestPartialFeasibleEnumerator, LABEL) {
+    EXPECT_EQ("Partial Feasible Enumerator",
+              (preprocess::PartialFeasibleEnumerator<int, double>::LABEL));
+}
+
+/*****************************************************************************/
+TEST_F(TestPartialFeasibleEnumerator, small_constraint_groups) {
+    model::Model<int, double>                          model;
+    preprocess::PartialFeasibleEnumerator<int, double> enumerator(&model);
+    EXPECT_EQ(0, static_cast<int>(enumerator.small_constraint_groups().size()));
 }
 
 }  // namespace

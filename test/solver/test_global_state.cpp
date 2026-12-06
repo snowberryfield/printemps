@@ -22,17 +22,6 @@ class TestGlobalState : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestGlobalState, initialize) {
-    GlobalState<int, double> state;
-
-    EXPECT_EQ(state.model_ptr, nullptr);
-    EXPECT_EQ(state.solver_ptr, nullptr);
-    EXPECT_EQ(state.termination_status, TerminationStatus::UNKNOWN);
-    EXPECT_FALSE(state.is_proven_infeasible());
-    EXPECT_TRUE(state.minimal_progress_tracker.is_improved(false, 0.0, 1.0));
-}
-
-/*****************************************************************************/
 TEST_F(TestGlobalState, is_proven_infeasible) {
     GlobalState<int, double> state;
 
@@ -44,6 +33,17 @@ TEST_F(TestGlobalState, is_proven_infeasible) {
 
     state.termination_status = TerminationStatus::FEASIBLE;
     EXPECT_FALSE(state.is_proven_infeasible());
+}
+
+/*****************************************************************************/
+TEST_F(TestGlobalState, initialize) {
+    GlobalState<int, double> state;
+
+    EXPECT_EQ(state.model_ptr, nullptr);
+    EXPECT_EQ(state.solver_ptr, nullptr);
+    EXPECT_EQ(state.termination_status, TerminationStatus::UNKNOWN);
+    EXPECT_FALSE(state.is_proven_infeasible());
+    EXPECT_TRUE(state.minimal_progress_tracker.is_improved(false, 0.0, 1.0));
 }
 
 /*****************************************************************************/

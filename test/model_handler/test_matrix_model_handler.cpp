@@ -21,7 +21,6 @@ class TestMatrixModelHandler : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestMatrixModelHandler, export_matrix_model) {
-    /// This test is covered by test_expression.h
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 4, -10, 10);

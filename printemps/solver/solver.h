@@ -705,7 +705,7 @@ class Solver {
     }
 
     /*************************************************************************/
-    inline const solution::DenseSolution<T_Variable, T_Expression>&
+    inline const solution::SparseSolution<T_Variable, T_Expression>&
     current_solution(void) const {
         return m_current_solution;
     }

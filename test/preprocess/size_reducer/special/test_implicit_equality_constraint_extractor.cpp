@@ -21,13 +21,6 @@ class TestImplicitEqualityConstraintExtractor : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestImplicitEqualityConstraintExtractor, LABEL) {
-    EXPECT_EQ(
-        "Implicit Equality Constraint Extractor",
-        (preprocess::ImplicitEqualityConstraintExtractor<int, double>::LABEL));
-}
-
-/*****************************************************************************/
 TEST_F(TestImplicitEqualityConstraintExtractor, initialize) {
     model::Model<int, double>                                    model;
     preprocess::ImplicitEqualityConstraintExtractor<int, double> extractor(
@@ -40,6 +33,13 @@ TEST_F(TestImplicitEqualityConstraintExtractor, setup) {
     model::Model<int, double>                                    model;
     preprocess::ImplicitEqualityConstraintExtractor<int, double> extractor;
     extractor.setup(&model);
+}
+
+/*****************************************************************************/
+TEST_F(TestImplicitEqualityConstraintExtractor, LABEL) {
+    EXPECT_EQ(
+        "Implicit Equality Constraint Extractor",
+        (preprocess::ImplicitEqualityConstraintExtractor<int, double>::LABEL));
 }
 
 /*****************************************************************************/

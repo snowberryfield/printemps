@@ -21,12 +21,6 @@ class TestRedundantSetConstraintRemover : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestRedundantSetConstraintRemover, LABEL) {
-    EXPECT_EQ("Redundant Set Constraint Remover",
-              (preprocess::RedundantSetConstraintRemover<int, double>::LABEL));
-}
-
-/*****************************************************************************/
 TEST_F(TestRedundantSetConstraintRemover, initialize) {
     model::Model<int, double>                              model;
     preprocess::RedundantSetConstraintRemover<int, double> remover(&model);
@@ -38,11 +32,6 @@ TEST_F(TestRedundantSetConstraintRemover, setup) {
     model::Model<int, double>                              model;
     preprocess::RedundantSetConstraintRemover<int, double> remover;
     remover.setup(&model);
-}
-
-/*****************************************************************************/
-TEST_F(TestRedundantSetConstraintRemover, extract) {
-    /// This test is covered by run().
 }
 
 /*****************************************************************************/
@@ -65,6 +54,17 @@ TEST_F(TestRedundantSetConstraintRemover, run) {
 
     EXPECT_EQ(8, RESULT.number_of_fixed_variables);
     EXPECT_EQ(1, RESULT.number_of_disabled_constraints);
+}
+
+/*****************************************************************************/
+TEST_F(TestRedundantSetConstraintRemover, LABEL) {
+    EXPECT_EQ("Redundant Set Constraint Remover",
+              (preprocess::RedundantSetConstraintRemover<int, double>::LABEL));
+}
+
+/*****************************************************************************/
+TEST_F(TestRedundantSetConstraintRemover, extract) {
+    /// This test is covered by run().
 }
 
 }  // namespace

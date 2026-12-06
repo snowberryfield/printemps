@@ -163,14 +163,6 @@ TEST_F(TestCDCLBehavior, solve_feasible_problem) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLBehavior, solve_infeasible_problem) {
-    // x0 + x1 >= 3: infeasible
-    auto matrix_model = make_greater_equal_instance(2, 3.0);
-    EXPECT_EQ(solve_from_matrix_model(matrix_model),
-              CDCLCoreTerminationStatus::INFEASIBLE);
-}
-
-/*****************************************************************************/
 TEST_F(TestCDCLBehavior, solve_statistics) {
     // Problem requiring decisions and propagations
     matrix_model::MatrixModel matrix_model =
@@ -178,7 +170,7 @@ TEST_F(TestCDCLBehavior, solve_statistics) {
     option::Option option;
     option.cdcl.time_max      = 10.0;
     option.cdcl.iteration_max = 10000;
-    option.output.verbose     = option::verbose::Inner;
+    option.output.verbose     = option::verbose::Off;
 
     CDCLStaticModel static_model(&matrix_model);
     CDCLCore        solver(&static_model, std::nullopt, option);
@@ -659,6 +651,94 @@ TEST_F(TestCDCLBehavior, pure_slack_variable_lower_relaxation_and_multiple_slack
               CDCLCoreTerminationStatus::FEASIBLE);
     EXPECT_EQ(s1(0).value(), 0);
     EXPECT_EQ(s2(0).value(), 0);
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLBehavior, restart_modes_and_interruption) {
+    /// Pigeonhole-like infeasible problem (4 pigeons in 3 holes)
+    auto build_pigeonhole_model = [](model::IPModel* a_model_ptr) {
+        auto& x = a_model_ptr->create_variables("x", {4, 3}, 0, 1);
+        for (int i = 0; i < 4; i++) {
+            a_model_ptr->create_constraint(
+                "pigeon_" + std::to_string(i),
+                x(i, 0) + x(i, 1) + x(i, 2) >= 1);
+        }
+        for (int j = 0; j < 3; j++) {
+            a_model_ptr->create_constraint(
+                "hole_" + std::to_string(j),
+                x(0, j) + x(1, j) + x(2, j) + x(3, j) <= 1);
+        }
+        a_model_ptr->minimize(x.sum());
+    };
+
+    const std::vector<option::cdcl_restart_mode::CDCLRestartMode> MODES = {
+        option::cdcl_restart_mode::Geometric,
+        option::cdcl_restart_mode::Luby,
+        option::cdcl_restart_mode::Adaptive,
+    };
+
+    for (const auto mode : MODES) {
+        model::IPModel model;
+        build_pigeonhole_model(&model);
+
+        option::Option option;
+        option.output.verbose                 = option::verbose::Off;
+        option.preprocess.is_enabled_presolve = false;
+        option.pdlp.is_enabled                = false;
+        option.cdcl.is_enabled                = true;
+        option.cdcl.restart_mode              = mode;
+        option.cdcl.iteration_max             = 10000;
+        option.lagrange_dual.is_enabled       = false;
+        option.local_search.is_enabled        = false;
+        option.tabu_search.iteration_max      = 0;
+        option.general.seed                   = 0;
+
+        solver::Solver<int, double> solver(&model, option);
+        auto                        result = solver.solve();
+        EXPECT_EQ(CDCLCoreTerminationStatus::INFEASIBLE,
+                  solver.cdcl_controller().result().core.termination_status);
+        EXPECT_EQ(solver::TerminationStatus::INFEASIBLE,
+                  result.status.termination_status);
+    }
+
+    /// Parallel portfolio infeasibility detection
+    {
+        model::IPModel model;
+        build_pigeonhole_model(&model);
+
+        option::Option option;
+        option.output.verbose                      = option::verbose::Off;
+        option.preprocess.is_enabled_presolve      = false;
+        option.pdlp.is_enabled                     = false;
+        option.cdcl.is_enabled                     = true;
+        option.parallel.is_enabled_cdcl_parallelization = true;
+        option.parallel.number_of_threads_cdcl          = 2;
+        option.lagrange_dual.is_enabled                 = false;
+        option.local_search.is_enabled                  = false;
+        option.tabu_search.iteration_max                = 0;
+        option.general.seed                             = 0;
+
+        solver::Solver<int, double> solver(&model, option);
+        auto                        result = solver.solve();
+        EXPECT_EQ(CDCLCoreTerminationStatus::INFEASIBLE,
+                  solver.cdcl_controller().result().core.termination_status);
+        EXPECT_EQ(solver::TerminationStatus::INFEASIBLE,
+                  result.status.termination_status);
+    }
+
+    /// Interruption termination
+    {
+        auto           matrix_model = make_greater_equal_instance(5, 3.0);
+        option::Option option;
+        option.output.verbose     = option::verbose::Off;
+        option.cdcl.iteration_max = 10000;
+
+        CDCLStaticModel static_model(&matrix_model);
+        CDCLCore        core(&static_model, [](void) { return true; }, option);
+        core.run();
+        EXPECT_EQ(CDCLCoreTerminationStatus::INTERRUPTION,
+                  core.result().termination_status);
+    }
 }
 
 }  // namespace

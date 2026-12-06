@@ -143,6 +143,26 @@ TEST_F(TestCDCLStaticModel, cardinality_constraints) {
 }
 
 /*****************************************************************************/
+TEST_F(TestCDCLStaticModel, selection_variable_indices) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, initial_activities) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, initial_phases) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, instance_ptr) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
 TEST_F(TestCDCLStaticModel, pseudo_boolean_constraints) {
     /// This test is covered by setup().
 }
@@ -164,26 +184,6 @@ TEST_F(TestCDCLStaticModel, variable_to_cardinality_positive_constraints) {
 
 /*****************************************************************************/
 TEST_F(TestCDCLStaticModel, variable_to_cardinality_negative_constraints) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLStaticModel, selection_variable_indices) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLStaticModel, initial_activities) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLStaticModel, initial_phases) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLStaticModel, instance_ptr) {
     /// This test is covered by setup().
 }
 

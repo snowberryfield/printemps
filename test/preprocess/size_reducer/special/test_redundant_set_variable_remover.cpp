@@ -21,12 +21,6 @@ class TestRedundantSetVariableRemover : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestRedundantSetVariableRemover, LABEL) {
-    EXPECT_EQ("Redundant Set Variable Remover",
-              (preprocess::RedundantSetVariableRemover<int, double>::LABEL));
-}
-
-/*****************************************************************************/
 TEST_F(TestRedundantSetVariableRemover, initialize) {
     model::Model<int, double>                            model;
     preprocess::RedundantSetVariableRemover<int, double> remover(&model);
@@ -38,11 +32,6 @@ TEST_F(TestRedundantSetVariableRemover, setup) {
     model::Model<int, double>                            model;
     preprocess::RedundantSetVariableRemover<int, double> remover;
     remover.setup(&model);
-}
-
-/*****************************************************************************/
-TEST_F(TestRedundantSetVariableRemover, extract) {
-    /// This test is covered by run().
 }
 
 /*****************************************************************************/
@@ -79,6 +68,17 @@ TEST_F(TestRedundantSetVariableRemover, run) {
     EXPECT_TRUE(x(3).is_fixed());
     EXPECT_TRUE(x(4).is_fixed());
     EXPECT_TRUE(x(8).is_fixed());
+}
+
+/*****************************************************************************/
+TEST_F(TestRedundantSetVariableRemover, LABEL) {
+    EXPECT_EQ("Redundant Set Variable Remover",
+              (preprocess::RedundantSetVariableRemover<int, double>::LABEL));
+}
+
+/*****************************************************************************/
+TEST_F(TestRedundantSetVariableRemover, extract) {
+    /// This test is covered by run().
 }
 
 }  // namespace

@@ -77,11 +77,6 @@ TEST_F(TestExpression, set_sensitivities) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpression, sensitivities) {
-    /// This test is covered by set_sensitivities().
-}
-
-/*****************************************************************************/
 TEST_F(TestExpression, setup_mutable_variable_sensitivities) {
     auto expression =
         model_component::Expression<int, double>::create_instance();
@@ -329,33 +324,6 @@ TEST_F(TestExpression, value) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpression, self) {
-    auto expression =
-        model_component::Expression<int, double>::create_instance();
-
-    auto variable_0 = model_component::Variable<int, double>::create_instance();
-    auto variable_1 = model_component::Variable<int, double>::create_instance();
-    std::unordered_map<model_component::Variable<int, double>*, double>
-        sensitivities;
-
-    auto sensitivity_0 = random_integer();
-    auto sensitivity_1 = random_integer();
-    auto constant      = random_integer();
-
-    expression =
-        sensitivity_0 * variable_0 + sensitivity_1 * variable_1 + constant;
-
-    EXPECT_EQ(expression.value(), expression.self().value());
-    EXPECT_EQ(expression.constant_value(), expression.self().constant_value());
-    EXPECT_EQ(expression.sensitivities().size(),
-              expression.self().sensitivities().size());
-    EXPECT_EQ(expression.sensitivities().at(&variable_0),
-              expression.self().sensitivities().at(&variable_0));
-    EXPECT_EQ(expression.sensitivities().at(&variable_1),
-              expression.self().sensitivities().at(&variable_1));
-}
-
-/*****************************************************************************/
 TEST_F(TestExpression, is_enabled) {
     auto expression =
         model_component::Expression<int, double>::create_instance();
@@ -459,27 +427,6 @@ TEST_F(TestExpression, upper_bound) {
 /*****************************************************************************/
 TEST_F(TestExpression, fixed_term_value) {
     /// This test is covered by lower_bound().
-}
-
-/*****************************************************************************/
-TEST_F(TestExpression, positive_coefficient_mutable_variable_sensitivities) {
-    /// This test is covered by setup_mutable_variable_sensitivities().
-}
-
-/*****************************************************************************/
-TEST_F(TestExpression, negative_coefficient_mutable_variable_sensitivities) {
-    /// This test is covered by setup_mutable_variable_sensitivities().
-}
-/*****************************************************************************/
-TEST_F(TestExpression, positive_coefficient_mutable_variable_ptrs) {
-    /// This test is covered by
-    /// setup_positive_and_negative_coefficient_mutable_variable_ptrs().
-}
-
-/*****************************************************************************/
-TEST_F(TestExpression, negative_coefficient_mutable_variable_ptrs) {
-    /// This test is covered by
-    /// setup_positive_and_negative_coefficient_mutable_variable_ptrs().
 }
 
 /*****************************************************************************/
@@ -839,6 +786,60 @@ TEST_F(TestExpression, structure) {
         EXPECT_EQ(1, static_cast<int>(
                          structure.negative_coefficient_variable_ptrs.size()));
     }
+}
+
+/*****************************************************************************/
+TEST_F(TestExpression, sensitivities) {
+    /// This test is covered by set_sensitivities().
+}
+
+/*****************************************************************************/
+TEST_F(TestExpression, self) {
+    auto expression =
+        model_component::Expression<int, double>::create_instance();
+
+    auto variable_0 = model_component::Variable<int, double>::create_instance();
+    auto variable_1 = model_component::Variable<int, double>::create_instance();
+    std::unordered_map<model_component::Variable<int, double>*, double>
+        sensitivities;
+
+    auto sensitivity_0 = random_integer();
+    auto sensitivity_1 = random_integer();
+    auto constant      = random_integer();
+
+    expression =
+        sensitivity_0 * variable_0 + sensitivity_1 * variable_1 + constant;
+
+    EXPECT_EQ(expression.value(), expression.self().value());
+    EXPECT_EQ(expression.constant_value(), expression.self().constant_value());
+    EXPECT_EQ(expression.sensitivities().size(),
+              expression.self().sensitivities().size());
+    EXPECT_EQ(expression.sensitivities().at(&variable_0),
+              expression.self().sensitivities().at(&variable_0));
+    EXPECT_EQ(expression.sensitivities().at(&variable_1),
+              expression.self().sensitivities().at(&variable_1));
+}
+
+/*****************************************************************************/
+TEST_F(TestExpression, positive_coefficient_mutable_variable_sensitivities) {
+    /// This test is covered by setup_mutable_variable_sensitivities().
+}
+
+/*****************************************************************************/
+TEST_F(TestExpression, negative_coefficient_mutable_variable_sensitivities) {
+    /// This test is covered by setup_mutable_variable_sensitivities().
+}
+
+/*****************************************************************************/
+TEST_F(TestExpression, positive_coefficient_mutable_variable_ptrs) {
+    /// This test is covered by
+    /// setup_positive_and_negative_coefficient_mutable_variable_ptrs().
+}
+
+/*****************************************************************************/
+TEST_F(TestExpression, negative_coefficient_mutable_variable_ptrs) {
+    /// This test is covered by
+    /// setup_positive_and_negative_coefficient_mutable_variable_ptrs().
 }
 
 /*****************************************************************************/

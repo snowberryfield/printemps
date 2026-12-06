@@ -22,6 +22,20 @@ class TestCDCLVariableHeap : public ::testing::Test {
 };
 
 /*****************************************************************************/
+TEST_F(TestCDCLVariableHeap, greater_than) {
+    CDCLVariableHeap    heap;
+    std::vector<double> activities = {10.0, 20.0, 10.0};
+
+    // activity difference: 1 (20.0) > 0 (10.0)
+    EXPECT_TRUE(heap.greater_than(1, 0, activities));
+    EXPECT_FALSE(heap.greater_than(0, 1, activities));
+
+    // tie-breaker by index: 0 < 2
+    EXPECT_TRUE(heap.greater_than(0, 2, activities));
+    EXPECT_FALSE(heap.greater_than(2, 0, activities));
+}
+
+/*****************************************************************************/
 TEST_F(TestCDCLVariableHeap, initialize) {
     CDCLVariableHeap heap;
     EXPECT_TRUE(heap.empty());
@@ -55,6 +69,16 @@ TEST_F(TestCDCLVariableHeap, setup) {
 }
 
 /*****************************************************************************/
+TEST_F(TestCDCLVariableHeap, empty) {
+    /// This test is covered by initialize() and push().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLVariableHeap, size) {
+    /// This test is covered by initialize() and push().
+}
+
+/*****************************************************************************/
 TEST_F(TestCDCLVariableHeap, contains) {
     std::vector<double> activities = {5.0, 15.0};
     CDCLVariableHeap    heap;
@@ -72,7 +96,26 @@ TEST_F(TestCDCLVariableHeap, contains) {
 
 /*****************************************************************************/
 TEST_F(TestCDCLVariableHeap, position_of) {
-    /// This method is tested in contains().
+    /// This test is covered by contains().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLVariableHeap, heap_array) {
+    std::vector<double> activities = {10.0, 50.0, 20.0};
+    CDCLVariableHeap    heap;
+    heap.setup(3, activities);
+
+    EXPECT_EQ(heap.heap_array().size(), 3u);
+    EXPECT_EQ(heap.heap_array().front(), 1);
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLVariableHeap, heap_positions) {
+    std::vector<double> activities = {10.0, 50.0, 20.0};
+    CDCLVariableHeap    heap;
+    heap.setup(3, activities);
+
+    EXPECT_EQ(heap.heap_positions().size(), 3u);
 }
 
 /*****************************************************************************/
@@ -105,18 +148,25 @@ TEST_F(TestCDCLVariableHeap, push) {
 }
 
 /*****************************************************************************/
+TEST_F(TestCDCLVariableHeap, update_after_bump) {
+    std::vector<double> activities = {10.0, 20.0, 30.0};
+    CDCLVariableHeap    heap;
+    heap.setup(3, activities);
+
+    // Bump variable 0's activity to 100.0 (highest)
+    activities[0] = 100.0;
+    heap.update_after_bump(0, activities);
+
+    // Variable 0 should now be at the top
+    EXPECT_EQ(heap.pop(activities), 0);
+    EXPECT_EQ(heap.pop(activities), 2);
+    EXPECT_EQ(heap.pop(activities), 1);
+    EXPECT_TRUE(heap.empty());
+}
+
+/*****************************************************************************/
 TEST_F(TestCDCLVariableHeap, pop) {
-    /// This method is tested in push().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, empty) {
-    /// This method is tested in initialize() and push().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, size) {
-    /// This method is tested in initialize() and push().
+    /// This test is covered by push().
 }
 
 /*****************************************************************************/
@@ -135,56 +185,6 @@ TEST_F(TestCDCLVariableHeap, remove) {
     EXPECT_EQ(heap.pop(activities), 2);  // 30.0
     EXPECT_EQ(heap.pop(activities), 0);  // 10.0
     EXPECT_TRUE(heap.empty());
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, update_after_bump) {
-    std::vector<double> activities = {10.0, 20.0, 30.0};
-    CDCLVariableHeap    heap;
-    heap.setup(3, activities);
-
-    // Bump variable 0's activity to 100.0 (highest)
-    activities[0] = 100.0;
-    heap.update_after_bump(0, activities);
-
-    // Variable 0 should now be at the top
-    EXPECT_EQ(heap.pop(activities), 0);
-    EXPECT_EQ(heap.pop(activities), 2);
-    EXPECT_EQ(heap.pop(activities), 1);
-    EXPECT_TRUE(heap.empty());
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, greater_than) {
-    CDCLVariableHeap    heap;
-    std::vector<double> activities = {10.0, 20.0, 10.0};
-
-    // activity difference: 1 (20.0) > 0 (10.0)
-    EXPECT_TRUE(heap.greater_than(1, 0, activities));
-    EXPECT_FALSE(heap.greater_than(0, 1, activities));
-
-    // tie-breaker by index: 0 < 2
-    EXPECT_TRUE(heap.greater_than(0, 2, activities));
-    EXPECT_FALSE(heap.greater_than(2, 0, activities));
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, heap_array) {
-    std::vector<double> activities = {10.0, 50.0, 20.0};
-    CDCLVariableHeap    heap;
-    heap.setup(3, activities);
-
-    EXPECT_EQ(heap.heap_array().size(), 3u);
-    EXPECT_EQ(heap.heap_array().front(), 1);
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, heap_positions) {
-    std::vector<double> activities = {10.0, 50.0, 20.0};
-    CDCLVariableHeap    heap;
-    heap.setup(3, activities);
-
-    EXPECT_EQ(heap.heap_positions().size(), 3u);
 }
 
 }  // namespace

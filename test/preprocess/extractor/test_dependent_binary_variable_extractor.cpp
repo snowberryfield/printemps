@@ -20,10 +20,51 @@ class TestDependentBinaryVariableExtractor : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestDependentBinaryVariableExtractor, LABEL) {
-    EXPECT_EQ(
-        "Dependent Binary Variable Extractor",
-        (preprocess::DependentBinaryVariableExtractor<int, double>::LABEL));
+TEST_F(TestDependentBinaryVariableExtractor, apply) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 2, 0, 1);
+    x(0).set_name("x_0");
+    x(1).set_name("x_1");
+    auto& c = model.create_constraint("c", x(0) == x(1));
+    c(0).set_name("c");
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    option::Option option;
+    option.preprocess.is_enabled_extract_dependent_exclusive_nor = true;
+
+    preprocess::DependentBinaryVariableExtractor<int, double> extractor(&model);
+    const auto RESULT = extractor.extract(option);
+    extractor.apply(RESULT);
+    model.builder().update_derived_components(true, false, 1);
+
+    EXPECT_EQ(model_component::VariableType::Binary, x(0).type());
+    EXPECT_EQ(model_component::VariableType::DependentBinary, x(1).type());
+    EXPECT_FALSE(c(0).is_enabled());
+}
+
+/*****************************************************************************/
+TEST_F(TestDependentBinaryVariableExtractor, format_message) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 2, 0, 1);
+    x(0).set_name("x_0");
+    x(1).set_name("x_1");
+
+    preprocess::DependentBinaryVariableAction<int, double> action_same;
+    action_same.variable_ptr                = &x(1);
+    action_same.representative_variable_ptr = &x(0);
+    action_same.parity                      = 0;
+
+    preprocess::DependentBinaryVariableAction<int, double> action_inverse;
+    action_inverse.variable_ptr                = &x(1);
+    action_inverse.representative_variable_ptr = &x(0);
+    action_inverse.parity                      = 1;
+
+    preprocess::DependentBinaryVariableExtractor<int, double> extractor(&model);
+    EXPECT_EQ("Extract dependent variable: x_1 = x_0",
+              extractor.format_message(action_same));
+    EXPECT_EQ("Extract dependent variable: x_1 = 1 - x_0",
+              extractor.format_message(action_inverse));
 }
 
 /*****************************************************************************/
@@ -151,6 +192,13 @@ TEST_F(TestDependentBinaryVariableExtractor, run) {
 }
 
 /*****************************************************************************/
+TEST_F(TestDependentBinaryVariableExtractor, LABEL) {
+    EXPECT_EQ(
+        "Dependent Binary Variable Extractor",
+        (preprocess::DependentBinaryVariableExtractor<int, double>::LABEL));
+}
+
+/*****************************************************************************/
 TEST_F(TestDependentBinaryVariableExtractor, extract) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 2, 0, 1);
@@ -171,54 +219,6 @@ TEST_F(TestDependentBinaryVariableExtractor, extract) {
     EXPECT_EQ(&x(1), RESULT.actions[0].variable_ptr);
     EXPECT_EQ(&x(0), RESULT.actions[0].representative_variable_ptr);
     EXPECT_EQ(0, RESULT.actions[0].parity);
-}
-
-/*****************************************************************************/
-TEST_F(TestDependentBinaryVariableExtractor, apply) {
-    model::Model<int, double> model;
-    auto&                     x = model.create_variables("x", 2, 0, 1);
-    x(0).set_name("x_0");
-    x(1).set_name("x_1");
-    auto& c = model.create_constraint("c", x(0) == x(1));
-    c(0).set_name("c");
-    model.builder().setup_unique_names();
-    model.builder().update_derived_components(true, false, 1);
-
-    option::Option option;
-    option.preprocess.is_enabled_extract_dependent_exclusive_nor = true;
-
-    preprocess::DependentBinaryVariableExtractor<int, double> extractor(&model);
-    const auto RESULT = extractor.extract(option);
-    extractor.apply(RESULT);
-    model.builder().update_derived_components(true, false, 1);
-
-    EXPECT_EQ(model_component::VariableType::Binary, x(0).type());
-    EXPECT_EQ(model_component::VariableType::DependentBinary, x(1).type());
-    EXPECT_FALSE(c(0).is_enabled());
-}
-
-/*****************************************************************************/
-TEST_F(TestDependentBinaryVariableExtractor, format_message) {
-    model::Model<int, double> model;
-    auto&                     x = model.create_variables("x", 2, 0, 1);
-    x(0).set_name("x_0");
-    x(1).set_name("x_1");
-
-    preprocess::DependentBinaryVariableAction<int, double> action_same;
-    action_same.variable_ptr                = &x(1);
-    action_same.representative_variable_ptr = &x(0);
-    action_same.parity                      = 0;
-
-    preprocess::DependentBinaryVariableAction<int, double> action_inverse;
-    action_inverse.variable_ptr                = &x(1);
-    action_inverse.representative_variable_ptr = &x(0);
-    action_inverse.parity                      = 1;
-
-    preprocess::DependentBinaryVariableExtractor<int, double> extractor(&model);
-    EXPECT_EQ("Extract dependent variable: x_1 = x_0",
-              extractor.format_message(action_same));
-    EXPECT_EQ("Extract dependent variable: x_1 = 1 - x_0",
-              extractor.format_message(action_inverse));
 }
 
 }  // namespace

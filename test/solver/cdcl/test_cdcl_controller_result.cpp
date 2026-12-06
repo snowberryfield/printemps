@@ -23,15 +23,6 @@ class TestCDCLControllerResult : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestCDCLControllerResult, initialize) {
-    CDCLControllerResult result;
-
-    EXPECT_EQ(result.core.termination_status,
-              CDCLCoreTerminationStatus::NOT_SOLVED);
-    EXPECT_TRUE(result.core.solution.empty());
-}
-
-/*****************************************************************************/
 TEST_F(TestCDCLControllerResult, constructor) {
     CDCLCoreResult core_result;
     core_result.termination_status = CDCLCoreTerminationStatus::FEASIBLE;
@@ -42,6 +33,15 @@ TEST_F(TestCDCLControllerResult, constructor) {
     EXPECT_EQ(result.core.termination_status,
               CDCLCoreTerminationStatus::FEASIBLE);
     EXPECT_EQ(result.core.solution.size(), 2U);
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLControllerResult, initialize) {
+    CDCLControllerResult result;
+
+    EXPECT_EQ(result.core.termination_status,
+              CDCLCoreTerminationStatus::NOT_SOLVED);
+    EXPECT_TRUE(result.core.solution.empty());
 }
 
 }  // namespace

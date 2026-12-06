@@ -76,213 +76,6 @@ TEST_F(TestUpdater, update_arg_move) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUpdater, update_fast) {
-    model::Model<int, double> model;
-
-    auto sequence = utility::sequence(10);
-
-    auto& x = model.create_variables("x", 10, 0, 1);
-    auto& p = model.create_expression("p", x.dot(sequence) + 1);
-    model.create_constraint("g", x.selection());
-
-    x(0) = 1;
-
-    model.minimize(p);
-    model.builder().update_derived_components(true, false, 1);
-    preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-    selection_extractor.run(option::selection_mode::Independent, false, false,
-                            1);
-
-    model.updater().update();
-
-    neighborhood::Move<int, double> move;
-    move.as_general();
-    move.type = neighborhood::MoveType::Selection;
-    move.general.alterations.emplace_back(&x(0), 0);
-    move.general.alterations.emplace_back(&x(9), 1);
-
-    /// 1. update_fast with is_off_screening = false
-    model.updater().update_fast(move, 10.0, true, false);
-
-    EXPECT_EQ(10, model.objective().value());
-    EXPECT_EQ(0, x(0).value());
-    EXPECT_EQ(1, x(9).value());
-    EXPECT_EQ(&x(9), model.selections().front().selected_variable_ptr);
-    EXPECT_TRUE(model.is_feasible());
-
-    /// 2. update_fast with is_off_screening = true
-    neighborhood::Move<int, double> move_back;
-    move_back.as_general();
-    move_back.type = neighborhood::MoveType::Selection;
-    move_back.general.alterations.emplace_back(&x(9), 0);
-    move_back.general.alterations.emplace_back(&x(0), 1);
-
-    model.updater().update_fast(move_back, 1.0, true, true);
-    EXPECT_EQ(1, model.objective().value());
-    EXPECT_EQ(1, x(0).value());
-    EXPECT_EQ(0, x(9).value());
-    EXPECT_EQ(&x(0), model.selections().front().selected_variable_ptr);
-    EXPECT_TRUE(model.is_feasible());
-}
-
-/*****************************************************************************/
-TEST_F(TestUpdater, update_dependent_variables_and_disabled_constraints) {
-    model::Model<int, double> model;
-    option::Option            option;
-
-    auto& x = model.create_variable("x", 0, 10);
-    auto& y = model.create_variable("y", 0, 10);
-
-    auto& g = model.create_constraint("g", x == 2 * y);
-    auto& h = model.create_constraint("h", x + y <= 100);
-    h.disable();
-
-    model.builder().update_derived_components(true, false, 1);
-    std::cout << g(0).type_label() << std::endl;
-    preprocess::DependentIntegerVariableExtractor<int, double>
-        dependent_integer_variable_extractor(&model);
-    dependent_integer_variable_extractor.run(option, true);
-    model.builder().update_derived_components(true, false, 1);
-
-    model.printer().print_number_of_variables();
-    model.printer().print_number_of_constraints();
-
-    x(0) = 0;
-    y(0) = 10;
-    EXPECT_EQ(0, x.value());
-    EXPECT_EQ(0, h.constraint_value());
-    model.updater().update_dependent_variables_and_disabled_constraints();
-    EXPECT_EQ(20, x.value());
-    EXPECT_EQ(-70, h.constraint_value());
-}
-
-/*****************************************************************************/
-TEST_F(TestUpdater, update_variable_bounds) {
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", 0, 200);
-        auto& y = model.create_variable("y", 0, 200);
-        model.minimize(x + 3 * y);
-        model.problem_size_reducer().setup(&model);
-        model.updater().update_variable_bounds(100, true, false);
-
-        EXPECT_EQ(100, x(0).upper_bound());
-        EXPECT_EQ(33, y(0).upper_bound());
-    }
-
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", 0, 200);
-        auto& y = model.create_variable("y", 0, 200);
-        model.minimize(x - 3 * y);
-        model.problem_size_reducer().setup(&model);
-        model.updater().update_variable_bounds(100, true, false);
-
-        EXPECT_EQ(200, x(0).upper_bound());
-        EXPECT_EQ(200, y(0).upper_bound());
-    }
-
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", 0, 200);
-        auto& y = model.create_variable("y", 0, 200);
-        model.maximize(x + 3 * y);
-        model.problem_size_reducer().setup(&model);
-        model.updater().update_variable_bounds(100, true, false);
-
-        EXPECT_EQ(0, x(0).lower_bound());
-        EXPECT_EQ(0, y(0).lower_bound());
-    }
-
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", 0, 200);
-        auto& y = model.create_variable("y", 0, 200);
-        model.maximize(x - 3 * y);
-        model.problem_size_reducer().setup(&model);
-        model.updater().update_variable_bounds(100, true, false);
-
-        EXPECT_EQ(100, x(0).lower_bound());
-        EXPECT_EQ(0, y(0).lower_bound());
-    }
-
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", 0, 200);
-        auto& y = model.create_variable("y", 0, 200);
-        model.maximize(x + 3 * y);
-        model.problem_size_reducer().setup(&model);
-        model.updater().update_variable_bounds(100, false, false);
-
-        EXPECT_EQ(100, x(0).upper_bound());
-        EXPECT_EQ(33, y(0).upper_bound());
-    }
-
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variable("x", 0, 100);
-        auto& y = model.create_variable("y", 0, 100);
-        model.minimize(x + 3 * y);
-
-        option::Option option;
-        model.reference().setup(&model);
-        model.reference().update_variable_reference();
-        model.neighborhood().setup(&model, option);
-
-        model.neighborhood().integer().enable();
-        EXPECT_TRUE(model.neighborhood().integer().is_enabled());
-
-        model.problem_size_reducer().setup(&model);
-        // Tighten bounds: y in [0, 1] becomes binary
-        model.updater().update_variable_bounds(3, true, false);
-
-        EXPECT_TRUE(model.neighborhood().integer().is_enabled());
-        EXPECT_EQ(model_component::VariableType::Binary, y(0).type());
-        EXPECT_EQ(1u,
-                  model.reference().variable_type.binary_variable_ptrs.size());
-        EXPECT_EQ(1u,
-                  model.reference().variable_type.integer_variable_ptrs.size());
-    }
-}
-
-/*****************************************************************************/
-TEST_F(TestUpdater, update_violative_constraint_ptrs_and_feasibility) {
-    model::Model<int, double> model;
-
-    auto&                  x = model.create_variable("x", 0, 10);
-    [[maybe_unused]] auto& g = model.create_constraint("g", x <= 5);
-
-    model.builder().update_derived_components(true, false, 1);
-
-    x = 4;
-    model.updater().update();  // include update_feasibility()
-    EXPECT_TRUE(model.is_feasible());
-    EXPECT_TRUE(model.current_violative_constraint_ptrs().empty());
-
-    x = 5;
-    model.updater().update();
-    EXPECT_TRUE(model.is_feasible());
-    EXPECT_TRUE(model.current_violative_constraint_ptrs().empty());
-
-    x = 6;
-    model.updater().update();
-    EXPECT_FALSE(model.is_feasible());
-    EXPECT_EQ(
-        1, static_cast<int>(model.current_violative_constraint_ptrs().size()));
-
-    x = 5;
-    model.updater().update();
-    EXPECT_TRUE(model.is_feasible());
-    EXPECT_TRUE(model.current_violative_constraint_ptrs().empty());
-}
-
-/*****************************************************************************/
 TEST_F(TestUpdater, update_variable_improvability) {
     {
         model::Model<int, double> model;
@@ -551,6 +344,210 @@ TEST_F(TestUpdater, update_variable_improvability) {
         EXPECT_TRUE(x(0).is_feasibility_improvable());
         EXPECT_TRUE(y(0).is_feasibility_improvable());
     }
+}
+
+/*****************************************************************************/
+TEST_F(TestUpdater, update_fast) {
+    model::Model<int, double> model;
+
+    auto sequence = utility::sequence(10);
+
+    auto& x = model.create_variables("x", 10, 0, 1);
+    auto& p = model.create_expression("p", x.dot(sequence) + 1);
+    model.create_constraint("g", x.selection());
+
+    x(0) = 1;
+
+    model.minimize(p);
+    model.builder().update_derived_components(true, false, 1);
+    preprocess::SelectionExtractor<int, double> selection_extractor(&model);
+    selection_extractor.run(option::selection_mode::Independent, false, false,
+                            1);
+
+    model.updater().update();
+
+    neighborhood::Move<int, double> move;
+    move.as_general();
+    move.type = neighborhood::MoveType::Selection;
+    move.general.alterations.emplace_back(&x(0), 0);
+    move.general.alterations.emplace_back(&x(9), 1);
+
+    /// 1. update_fast with is_off_screening = false
+    model.updater().update_fast(move, 10.0, true, false);
+
+    EXPECT_EQ(10, model.objective().value());
+    EXPECT_EQ(0, x(0).value());
+    EXPECT_EQ(1, x(9).value());
+    EXPECT_EQ(&x(9), model.selections().front().selected_variable_ptr);
+    EXPECT_TRUE(model.is_feasible());
+
+    /// 2. update_fast with is_off_screening = true
+    neighborhood::Move<int, double> move_back;
+    move_back.as_general();
+    move_back.type = neighborhood::MoveType::Selection;
+    move_back.general.alterations.emplace_back(&x(9), 0);
+    move_back.general.alterations.emplace_back(&x(0), 1);
+
+    model.updater().update_fast(move_back, 1.0, true, true);
+    EXPECT_EQ(1, model.objective().value());
+    EXPECT_EQ(1, x(0).value());
+    EXPECT_EQ(0, x(9).value());
+    EXPECT_EQ(&x(0), model.selections().front().selected_variable_ptr);
+    EXPECT_TRUE(model.is_feasible());
+}
+
+/*****************************************************************************/
+TEST_F(TestUpdater, update_dependent_variables_and_disabled_constraints) {
+    model::Model<int, double> model;
+    option::Option            option;
+
+    auto& x = model.create_variable("x", 0, 10);
+    auto& y = model.create_variable("y", 0, 10);
+
+    auto& g = model.create_constraint("g", x == 2 * y);
+    auto& h = model.create_constraint("h", x + y <= 100);
+    h.disable();
+
+    model.builder().update_derived_components(true, false, 1);
+    EXPECT_EQ("Constant Ratio Integers", g(0).type_label());
+    preprocess::DependentIntegerVariableExtractor<int, double>
+        dependent_integer_variable_extractor(&model);
+    dependent_integer_variable_extractor.run(option, false);
+    model.builder().update_derived_components(true, false, 1);
+
+    x(0) = 0;
+    y(0) = 10;
+    EXPECT_EQ(0, x.value());
+    EXPECT_EQ(0, h.constraint_value());
+    model.updater().update_dependent_variables_and_disabled_constraints();
+    EXPECT_EQ(20, x.value());
+    EXPECT_EQ(-70, h.constraint_value());
+}
+
+/*****************************************************************************/
+TEST_F(TestUpdater, update_variable_bounds) {
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variable("x", 0, 200);
+        auto& y = model.create_variable("y", 0, 200);
+        model.minimize(x + 3 * y);
+        model.problem_size_reducer().setup(&model);
+        model.updater().update_variable_bounds(100, true, false);
+
+        EXPECT_EQ(100, x(0).upper_bound());
+        EXPECT_EQ(33, y(0).upper_bound());
+    }
+
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variable("x", 0, 200);
+        auto& y = model.create_variable("y", 0, 200);
+        model.minimize(x - 3 * y);
+        model.problem_size_reducer().setup(&model);
+        model.updater().update_variable_bounds(100, true, false);
+
+        EXPECT_EQ(200, x(0).upper_bound());
+        EXPECT_EQ(200, y(0).upper_bound());
+    }
+
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variable("x", 0, 200);
+        auto& y = model.create_variable("y", 0, 200);
+        model.maximize(x + 3 * y);
+        model.problem_size_reducer().setup(&model);
+        model.updater().update_variable_bounds(100, true, false);
+
+        EXPECT_EQ(0, x(0).lower_bound());
+        EXPECT_EQ(0, y(0).lower_bound());
+    }
+
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variable("x", 0, 200);
+        auto& y = model.create_variable("y", 0, 200);
+        model.maximize(x - 3 * y);
+        model.problem_size_reducer().setup(&model);
+        model.updater().update_variable_bounds(100, true, false);
+
+        EXPECT_EQ(100, x(0).lower_bound());
+        EXPECT_EQ(0, y(0).lower_bound());
+    }
+
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variable("x", 0, 200);
+        auto& y = model.create_variable("y", 0, 200);
+        model.maximize(x + 3 * y);
+        model.problem_size_reducer().setup(&model);
+        model.updater().update_variable_bounds(100, false, false);
+
+        EXPECT_EQ(100, x(0).upper_bound());
+        EXPECT_EQ(33, y(0).upper_bound());
+    }
+
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variable("x", 0, 100);
+        auto& y = model.create_variable("y", 0, 100);
+        model.minimize(x + 3 * y);
+
+        option::Option option;
+        model.reference().setup(&model);
+        model.reference().update_variable_reference();
+        model.neighborhood().setup(&model, option);
+
+        model.neighborhood().integer().enable();
+        EXPECT_TRUE(model.neighborhood().integer().is_enabled());
+
+        model.problem_size_reducer().setup(&model);
+        // Tighten bounds: y in [0, 1] becomes binary
+        model.updater().update_variable_bounds(3, true, false);
+
+        EXPECT_TRUE(model.neighborhood().integer().is_enabled());
+        EXPECT_EQ(model_component::VariableType::Binary, y(0).type());
+        EXPECT_EQ(1u,
+                  model.reference().variable_type.binary_variable_ptrs.size());
+        EXPECT_EQ(1u,
+                  model.reference().variable_type.integer_variable_ptrs.size());
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestUpdater, update_violative_constraint_ptrs_and_feasibility) {
+    model::Model<int, double> model;
+
+    auto&                  x = model.create_variable("x", 0, 10);
+    [[maybe_unused]] auto& g = model.create_constraint("g", x <= 5);
+
+    model.builder().update_derived_components(true, false, 1);
+
+    x = 4;
+    model.updater().update();  // include update_feasibility()
+    EXPECT_TRUE(model.is_feasible());
+    EXPECT_TRUE(model.current_violative_constraint_ptrs().empty());
+
+    x = 5;
+    model.updater().update();
+    EXPECT_TRUE(model.is_feasible());
+    EXPECT_TRUE(model.current_violative_constraint_ptrs().empty());
+
+    x = 6;
+    model.updater().update();
+    EXPECT_FALSE(model.is_feasible());
+    EXPECT_EQ(
+        1, static_cast<int>(model.current_violative_constraint_ptrs().size()));
+
+    x = 5;
+    model.updater().update();
+    EXPECT_TRUE(model.is_feasible());
+    EXPECT_TRUE(model.current_violative_constraint_ptrs().empty());
 }
 
 /*****************************************************************************/

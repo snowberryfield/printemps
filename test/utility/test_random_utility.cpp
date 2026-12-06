@@ -20,32 +20,6 @@ class TestRandomUtility : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestRandomUtility, generate_random) {
-    utility::UniformRandom<std::uniform_int_distribution<>, int>
-        random_integer_generator;
-    utility::UniformRandom<std::uniform_int_distribution<>, int>
-        random_positive_integer_generator;
-
-    random_integer_generator.setup(-100, 100, 0);
-    random_positive_integer_generator.setup(1, 100, 0);
-
-    std::vector<int> random_integers;
-    std::vector<int> random_positive_integers;
-
-    for (int i = 0; i < 100000; i++) {
-        random_integers.push_back(random_integer_generator.generate_random());
-        random_positive_integers.push_back(
-            random_positive_integer_generator.generate_random());
-    }
-
-    EXPECT_EQ(-100, utility::min(random_integers));
-    EXPECT_EQ(100, utility::max(random_integers));
-
-    EXPECT_EQ(1, utility::min(random_positive_integers));
-    EXPECT_EQ(100, utility::max(random_positive_integers));
-}
-
-/*****************************************************************************/
 TEST_F(TestRandomUtility, seed) {
     utility::UniformRandom<std::uniform_int_distribution<>, int>
         random_integer_generator_1;
@@ -93,6 +67,32 @@ TEST_F(TestRandomUtility, seed) {
             EXPECT_EQ(0, random_integers_1[i] - random_integers_2[i]);
         }
     }
+}
+
+/*****************************************************************************/
+TEST_F(TestRandomUtility, generate_random) {
+    utility::UniformRandom<std::uniform_int_distribution<>, int>
+        random_integer_generator;
+    utility::UniformRandom<std::uniform_int_distribution<>, int>
+        random_positive_integer_generator;
+
+    random_integer_generator.setup(-100, 100, 0);
+    random_positive_integer_generator.setup(1, 100, 0);
+
+    std::vector<int> random_integers;
+    std::vector<int> random_positive_integers;
+
+    for (int i = 0; i < 100000; i++) {
+        random_integers.push_back(random_integer_generator.generate_random());
+        random_positive_integers.push_back(
+            random_positive_integer_generator.generate_random());
+    }
+
+    EXPECT_EQ(-100, utility::min(random_integers));
+    EXPECT_EQ(100, utility::max(random_integers));
+
+    EXPECT_EQ(1, utility::min(random_positive_integers));
+    EXPECT_EQ(100, utility::max(random_positive_integers));
 }
 }  // namespace
 /*****************************************************************************/

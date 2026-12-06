@@ -22,17 +22,6 @@ class TestCardinalityConstraint : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestCardinalityConstraint, initialize) {
-    CardinalityConstraint constraint;
-    EXPECT_EQ(constraint.index, CDCLCoreConstant::NO_CONSTRAINT);
-    EXPECT_EQ(constraint.original_constraint_ptr, nullptr);
-    EXPECT_EQ(constraint.rhs, 0);
-    EXPECT_EQ(constraint.literal_block_distance, 0);
-    EXPECT_TRUE(constraint.positive_variable_indices.empty());
-    EXPECT_TRUE(constraint.negative_variable_indices.empty());
-}
-
-/*****************************************************************************/
 TEST_F(TestCardinalityConstraint, constructor) {
     // x0 + x1 + (~x2) >= 2
     model_component::Constraint<int, double> original_constraint;
@@ -45,8 +34,19 @@ TEST_F(TestCardinalityConstraint, constructor) {
 }
 
 /*****************************************************************************/
+TEST_F(TestCardinalityConstraint, initialize) {
+    CardinalityConstraint constraint;
+    EXPECT_EQ(constraint.index, CDCLCoreConstant::NO_CONSTRAINT);
+    EXPECT_EQ(constraint.original_constraint_ptr, nullptr);
+    EXPECT_EQ(constraint.rhs, 0);
+    EXPECT_EQ(constraint.literal_block_distance, 0);
+    EXPECT_TRUE(constraint.positive_variable_indices.empty());
+    EXPECT_TRUE(constraint.negative_variable_indices.empty());
+}
+
+/*****************************************************************************/
 TEST_F(TestCardinalityConstraint, setup) {
-    /// This method is tested in constructor.
+    /// This test is covered by constructor.
 }
 
 }  // namespace

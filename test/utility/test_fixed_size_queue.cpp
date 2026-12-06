@@ -184,6 +184,54 @@ TEST_F(TestFixedSizeQueue, min) {
             EXPECT_EQ(i, queue.max());
         }
     }
+
+    /// Ring-buffer wrap-around check for small linear-scan queue
+    {
+        utility::FixedSizeQueue<int> queue(10);
+        for (int i = 0; i < 30; i++) {
+            queue.push(i);
+            const int EXPECTED_MIN = std::max(0, i - 9);
+            EXPECT_EQ(EXPECTED_MIN, queue.min());
+            EXPECT_EQ(i, queue.max());
+        }
+    }
+
+    /// Boundary: max_size == 0 (push is a no-op)
+    {
+        utility::FixedSizeQueue<int> queue(0);
+        queue.push(10);
+        EXPECT_EQ(0, queue.size());
+    }
+
+    /// Boundary: max_size == 1 (wraps on every push)
+    {
+        utility::FixedSizeQueue<int> queue(1);
+        queue.push(5);
+        EXPECT_EQ(5, queue.min());
+        EXPECT_EQ(5, queue.max());
+        queue.push(2);
+        EXPECT_EQ(2, queue.min());
+        EXPECT_EQ(2, queue.max());
+        EXPECT_EQ(1, queue.size());
+    }
+
+    /// Boundary: LINEAR_SCAN_THRESHOLD (256 vs 257 monotonic deque transition)
+    for (const int CAPACITY : {256, 257}) {
+        utility::FixedSizeQueue<int> queue(CAPACITY);
+        for (int i = 0; i < CAPACITY + 50; i++) {
+            queue.push(i);
+            const int EXPECTED_MIN = std::max(0, i - CAPACITY + 1);
+            EXPECT_EQ(EXPECTED_MIN, queue.min());
+            EXPECT_EQ(i, queue.max());
+        }
+        /// Constant values in deque path
+        for (int i = 0; i < CAPACITY; i++) {
+            queue.push(42);
+        }
+        EXPECT_EQ(42, queue.min());
+        EXPECT_EQ(42, queue.max());
+        EXPECT_DOUBLE_EQ(42.0, queue.average());
+    }
 }
 
 /*****************************************************************************/

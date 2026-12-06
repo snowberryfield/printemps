@@ -22,14 +22,6 @@ class TestResult : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestResult, initialize) {
-    Result<int, double> result;
-
-    EXPECT_EQ(result.status.termination_status, TerminationStatus::UNKNOWN);
-    EXPECT_TRUE(result.feasible_solution_archive.solutions().empty());
-}
-
-/*****************************************************************************/
 TEST_F(TestResult, constructor) {
     solution::NamedSolution<int, double>   solution;
     Status<int, double>                    status;
@@ -39,6 +31,14 @@ TEST_F(TestResult, constructor) {
     Result<int, double> result(solution, status, archive);
 
     EXPECT_EQ(result.status.termination_status, TerminationStatus::OPTIMAL);
+    EXPECT_TRUE(result.feasible_solution_archive.solutions().empty());
+}
+
+/*****************************************************************************/
+TEST_F(TestResult, initialize) {
+    Result<int, double> result;
+
+    EXPECT_EQ(result.status.termination_status, TerminationStatus::UNKNOWN);
     EXPECT_TRUE(result.feasible_solution_archive.solutions().empty());
 }
 

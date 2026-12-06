@@ -144,8 +144,13 @@ TEST_F(TestSolutionArchive, push) {
 }
 
 /*****************************************************************************/
+TEST_F(TestSolutionArchive, remove_infeasible_solutions) {
+    /// This test is covered by has_feasible_solution().
+}
+
+/*****************************************************************************/
 TEST_F(TestSolutionArchive, size) {
-    /// This test is covered by push();
+    /// This test is covered by push().
 }
 
 /*****************************************************************************/
@@ -154,13 +159,13 @@ TEST_F(TestSolutionArchive, max_size) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolutionArchive, is_ascending) {
-    /// This test is covered by setup().
-}
+TEST_F(TestSolutionArchive, sort_mode) {
+    solution::SolutionArchive<int, double> archive;
+    archive.setup(5, solution::SortMode::Ascending, "model", 2, 1);
+    EXPECT_EQ(solution::SortMode::Ascending, archive.sort_mode());
 
-/*****************************************************************************/
-TEST_F(TestSolutionArchive, solutions) {
-    /// This test is covered by push().
+    archive.setup(5, solution::SortMode::Descending, "model", 2, 1);
+    EXPECT_EQ(solution::SortMode::Descending, archive.sort_mode());
 }
 
 /*****************************************************************************/
@@ -175,6 +180,43 @@ TEST_F(TestSolutionArchive, number_of_variables) {
 
 /*****************************************************************************/
 TEST_F(TestSolutionArchive, number_of_constraints) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestSolutionArchive, update_has_feasible_solution) {
+    /// This test is covered by has_feasible_solution().
+}
+
+/*****************************************************************************/
+TEST_F(TestSolutionArchive, has_feasible_solution) {
+    solution::SolutionArchive<int, double> archive;
+    archive.setup(5, solution::SortMode::Ascending, "model", 1, 1);
+    EXPECT_FALSE(archive.has_feasible_solution());
+
+    solution::SparseSolution<int, double> infeasible_solution;
+    infeasible_solution.is_feasible    = false;
+    infeasible_solution.objective      = 10.0;
+    infeasible_solution.variables["x"] = 0;
+    archive.push(infeasible_solution);
+    EXPECT_FALSE(archive.has_feasible_solution());
+
+    solution::SparseSolution<int, double> feasible_solution;
+    feasible_solution.is_feasible    = true;
+    feasible_solution.objective      = 20.0;
+    feasible_solution.variables["x"] = 1;
+    archive.push(feasible_solution);
+    EXPECT_TRUE(archive.update_has_feasible_solution());
+    EXPECT_TRUE(archive.has_feasible_solution());
+
+    archive.remove_infeasible_solutions();
+    EXPECT_EQ(1, archive.size());
+    EXPECT_TRUE(archive.has_feasible_solution());
+    EXPECT_DOUBLE_EQ(20.0, archive.solutions()[0].objective);
+}
+
+/*****************************************************************************/
+TEST_F(TestSolutionArchive, solutions) {
     /// This test is covered by push().
 }
 }  // namespace

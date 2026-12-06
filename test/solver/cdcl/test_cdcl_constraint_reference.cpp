@@ -51,7 +51,7 @@ TEST_F(TestCDCLConstraintReference, operator_equal) {
 
 /*****************************************************************************/
 TEST_F(TestCDCLConstraintReference, operator_not_equal) {
-    /// This method is tested in operator_equal().
+    /// This test is covered by operator_equal().
 }
 
 }  // namespace

@@ -70,7 +70,7 @@ TEST_F(TestConstantRatioIntegersMoveGenerator, setup) {
         model::Model<int, double> model;
 
         auto& x = model.create_variables("x", 2, -10, 10);
-        auto& c = model.create_constraint("c", 2 * x[0] + x[1] == 0);
+        model.create_constraint("c", 2 * x[0] + x[1] == 0);
 
         model.builder().setup_unique_names();
         model.builder().update_derived_components(true, false, 1);

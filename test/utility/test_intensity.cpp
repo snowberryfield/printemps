@@ -20,17 +20,6 @@ class TestIntensity : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestIntensity, initialize) {
-    utility::Intensity<int> intensity;
-
-    EXPECT_EQ(0, intensity.total_count());
-    EXPECT_DOUBLE_EQ(0.0, intensity.total_count_reciprocal());
-    EXPECT_DOUBLE_EQ(0.0, intensity.value());
-    EXPECT_EQ(0, intensity.count(0));
-    EXPECT_TRUE(intensity.counts().empty());
-}
-
-/*****************************************************************************/
 TEST_F(TestIntensity, reset) {
     utility::Intensity<int> intensity;
     intensity.increment(1);
@@ -159,4 +148,18 @@ TEST_F(TestIntensity, counts) {
     EXPECT_EQ(1, map.at('y'));
 }
 
+/*****************************************************************************/
+TEST_F(TestIntensity, initialize) {
+    utility::Intensity<int> intensity;
+
+    EXPECT_EQ(0, intensity.total_count());
+    EXPECT_DOUBLE_EQ(0.0, intensity.total_count_reciprocal());
+    EXPECT_DOUBLE_EQ(0.0, intensity.value());
+    EXPECT_EQ(0, intensity.count(0));
+    EXPECT_TRUE(intensity.counts().empty());
+}
+
 }  // namespace
+/*****************************************************************************/
+// END
+/*****************************************************************************/

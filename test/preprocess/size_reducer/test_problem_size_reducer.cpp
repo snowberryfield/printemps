@@ -37,32 +37,6 @@ TEST_F(TestProblemSizeReducer, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducer, basic_accessor) {
-    model::Model<int, double>                   model;
-    preprocess::ProblemSizeReducer<int, double> problem_size_reducer(&model);
-    EXPECT_TRUE(problem_size_reducer.basic().is_preprocess());
-}
-
-/*****************************************************************************/
-TEST_F(TestProblemSizeReducer, accessors) {
-    model::Model<int, double>                   model;
-    preprocess::ProblemSizeReducer<int, double> problem_size_reducer(&model);
-    EXPECT_EQ("Duplicated Constraint Remover",
-              problem_size_reducer.duplicated_constraint_remover().LABEL);
-    EXPECT_EQ(
-        "Implicit Equality Constraint Extractor",
-        problem_size_reducer.implicit_equality_constraint_extractor().LABEL);
-    EXPECT_EQ("Redundant Set Constraint Remover",
-              problem_size_reducer.redundant_set_constraint_remover().LABEL);
-    EXPECT_EQ("Redundant Set Variable Remover",
-              problem_size_reducer.redundant_set_variable_remover().LABEL);
-    EXPECT_EQ("Precedence Fixed Variable Remover",
-              problem_size_reducer.precedence_fixed_variable_remover().LABEL);
-    EXPECT_EQ("Small Group Fixed Variable Remover",
-              problem_size_reducer.small_group_fixed_variable_remover().LABEL);
-}
-
-/*****************************************************************************/
 TEST_F(TestProblemSizeReducer, run) {
     model::Model<int, double> model;
 
@@ -98,6 +72,32 @@ TEST_F(TestProblemSizeReducer, run) {
         EXPECT_TRUE(x(i).is_fixed());
         EXPECT_EQ(-10, x(i).value());
     }
+}
+
+/*****************************************************************************/
+TEST_F(TestProblemSizeReducer, basic_accessor) {
+    model::Model<int, double>                   model;
+    preprocess::ProblemSizeReducer<int, double> problem_size_reducer(&model);
+    EXPECT_TRUE(problem_size_reducer.basic().is_preprocess());
+}
+
+/*****************************************************************************/
+TEST_F(TestProblemSizeReducer, accessors) {
+    model::Model<int, double>                   model;
+    preprocess::ProblemSizeReducer<int, double> problem_size_reducer(&model);
+    EXPECT_EQ("Duplicated Constraint Remover",
+              problem_size_reducer.duplicated_constraint_remover().LABEL);
+    EXPECT_EQ(
+        "Implicit Equality Constraint Extractor",
+        problem_size_reducer.implicit_equality_constraint_extractor().LABEL);
+    EXPECT_EQ("Redundant Set Constraint Remover",
+              problem_size_reducer.redundant_set_constraint_remover().LABEL);
+    EXPECT_EQ("Redundant Set Variable Remover",
+              problem_size_reducer.redundant_set_variable_remover().LABEL);
+    EXPECT_EQ("Precedence Fixed Variable Remover",
+              problem_size_reducer.precedence_fixed_variable_remover().LABEL);
+    EXPECT_EQ("Small Group Fixed Variable Remover",
+              problem_size_reducer.small_group_fixed_variable_remover().LABEL);
 }
 
 }  // namespace

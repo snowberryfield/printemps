@@ -63,6 +63,7 @@ TEST_F(TestSimple2, simple_2) {
 
     /// solve
     option::Option option;
+    option.output.verbose = option::verbose::Off;
 
     auto result = solver::solve(&model, option);
     EXPECT_TRUE(result.solution.is_feasible());

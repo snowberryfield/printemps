@@ -27,14 +27,6 @@ TEST_F(TestUtilityArgParser, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, initialize) {
-    utility::ArgParser parser("mytool", "1.2.3", "MyTool 1.2.3");
-    parser.initialize();
-    EXPECT_EQ("program", parser.program_name());
-    EXPECT_EQ("program", parser.format_version());
-}
-
-/*****************************************************************************/
 TEST_F(TestUtilityArgParser, parse_integer) {
     EXPECT_EQ(42, utility::ArgParser::parse_integer("42", "-n"));
     EXPECT_EQ(-1, utility::ArgParser::parse_integer("-1", "-n"));
@@ -71,6 +63,14 @@ TEST_F(TestUtilityArgParser, parse_boolean) {
     EXPECT_FALSE(utility::ArgParser::parse_boolean("Off", "-b"));
     EXPECT_THROW(utility::ArgParser::parse_boolean("maybe", "-b"),
                  std::runtime_error);
+}
+
+/*****************************************************************************/
+TEST_F(TestUtilityArgParser, initialize) {
+    utility::ArgParser parser("mytool", "1.2.3", "MyTool 1.2.3");
+    parser.initialize();
+    EXPECT_EQ("program", parser.program_name());
+    EXPECT_EQ("program", parser.format_version());
 }
 
 /*****************************************************************************/

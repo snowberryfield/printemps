@@ -37,6 +37,23 @@ TEST_F(TestMove, constructor) {
 }
 
 /*****************************************************************************/
+TEST_F(TestMove, move_index) {
+    neighborhood::Move<int, double> move;
+    EXPECT_EQ(-1, move.move_index());
+
+    move.univariable.move_index = 42;
+    EXPECT_EQ(42, move.move_index());
+
+    move.as_bivariable();
+    EXPECT_EQ(-1, move.move_index());
+    move.bivariable.move_index = 17;
+    EXPECT_EQ(17, move.move_index());
+
+    move.as_general();
+    EXPECT_EQ(-1, move.move_index());
+}
+
+/*****************************************************************************/
 TEST_F(TestMove, type_label) {
     /// This test is covered by other methods.
 }
@@ -142,6 +159,31 @@ TEST_F(TestMove, has_objective_improvable_variable) {
 }
 
 /*****************************************************************************/
+TEST_F(TestMove, has_feasibility_improvable_variable) {
+    auto variable_0 = model_component::Variable<int, double>::create_instance();
+    auto variable_1 = model_component::Variable<int, double>::create_instance();
+    variable_0.set_is_feasibility_improvable(false);
+    variable_1.set_is_feasibility_improvable(true);
+
+    /// The move does not have a feasibility improvable variable.
+    {
+        neighborhood::Move<int, double> move;
+        move.as_general();
+        move.general.alterations.emplace_back(&variable_0, 1);
+        EXPECT_FALSE(move.has_feasibility_improvable_variable());
+    }
+
+    /// The move has a feasibility improvable variable.
+    {
+        neighborhood::Move<int, double> move;
+        move.as_general();
+        move.general.alterations.emplace_back(&variable_0, 1);
+        move.general.alterations.emplace_back(&variable_1, 1);
+        EXPECT_TRUE(move.has_feasibility_improvable_variable());
+    }
+}
+
+/*****************************************************************************/
 TEST_F(TestMove, has_objective_improvable_variable_with_value_check) {
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
@@ -168,31 +210,6 @@ TEST_F(TestMove, has_objective_improvable_variable_with_value_check) {
         move.general.alterations.emplace_back(&variable_0, 1);
         move.general.alterations.emplace_back(&variable_1, 1);
         EXPECT_TRUE(move.has_objective_improvable_variable_with_value_check());
-    }
-}
-
-/*****************************************************************************/
-TEST_F(TestMove, has_feasibility_improvable_variable) {
-    auto variable_0 = model_component::Variable<int, double>::create_instance();
-    auto variable_1 = model_component::Variable<int, double>::create_instance();
-    variable_0.set_is_feasibility_improvable(false);
-    variable_1.set_is_feasibility_improvable(true);
-
-    /// The move does not have a feasibility improvable variable.
-    {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&variable_0, 1);
-        EXPECT_FALSE(move.has_feasibility_improvable_variable());
-    }
-
-    /// The move has a feasibility improvable variable.
-    {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&variable_0, 1);
-        move.general.alterations.emplace_back(&variable_1, 1);
-        EXPECT_TRUE(move.has_feasibility_improvable_variable());
     }
 }
 
@@ -250,6 +267,42 @@ TEST_F(TestMove, has_duplicate_variable) {
         move.general.alterations.emplace_back(&variable_0, 1);
         EXPECT_TRUE(move.has_duplicate_variable());
     }
+}
+
+/*****************************************************************************/
+TEST_F(TestMove, compute_overlap_rate) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 5, 0, 1);
+    auto&                     g = model.create_constraints("g", 3);
+
+    g(0) = x(0) + x(1) + x(2) <= 1;
+    g(1) = x(0) + x(1) + x(3) <= 1;
+    g(2) = x(0) + x(2) + x(3) <= 1;
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    /// x(0) has constraints {0, 1, 2} (size 3)
+    /// x(1) has constraints {0, 1} (size 2)
+    /// Intersection: {0, 1} (size 2), Union: {0, 1, 2} (size 3) => 2/3
+    EXPECT_FLOAT_EQ(
+        2.0f / 3.0f,
+        (neighborhood::Move<int, double>::compute_overlap_rate(&x(0), &x(1))));
+
+    /// x(1) has constraints {0, 1}
+    /// x(2) has constraints {0, 2}
+    /// Intersection: {0} (size 1), Union: {0, 1, 2} (size 3) => 1/3
+    EXPECT_FLOAT_EQ(
+        1.0f / 3.0f,
+        (neighborhood::Move<int, double>::compute_overlap_rate(&x(1), &x(2))));
+
+    /// Variable without related constraints (x(4))
+    EXPECT_FLOAT_EQ(
+        0.0f,
+        (neighborhood::Move<int, double>::compute_overlap_rate(&x(4), &x(0))));
+    EXPECT_FLOAT_EQ(
+        0.0f,
+        (neighborhood::Move<int, double>::compute_overlap_rate(&x(0), &x(4))));
 }
 
 /*****************************************************************************/
@@ -403,6 +456,124 @@ TEST_F(TestMove, setup_related_constraint_ptrs) {
 }
 
 /*****************************************************************************/
+TEST_F(TestMove, sort_and_unique_related_constraint_ptrs) {
+    /// This test is covered by setup_related_constraint_ptrs().
+}
+
+/*****************************************************************************/
+TEST_F(TestMove, try_create_chain_move) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 5, 0, 1);
+    auto&                     g = model.create_constraints("g", 3);
+
+    g(0) = x(0) + x(1) + x(2) <= 1;
+    g(1) = x(0) + x(1) + x(3) <= 1;
+    g(2) = x(0) + x(2) + x(3) <= 1;
+
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    neighborhood::Move<int, double> move_0;
+    move_0.as_general();
+    move_0.general.alterations.emplace_back(&x(0), 1);
+    move_0.setup_related_constraint_ptrs();
+
+    neighborhood::Move<int, double> move_1;
+    move_1.as_general();
+    move_1.general.alterations.emplace_back(&x(1), 1);
+    move_1.setup_related_constraint_ptrs();
+
+    neighborhood::Move<int, double> move_2;
+    move_2.as_general();
+    move_2.general.alterations.emplace_back(&x(2), 1);
+    move_2.setup_related_constraint_ptrs();
+
+    neighborhood::Move<int, double> empty_move;
+    empty_move.as_general();
+
+    /// 1. Empty moves
+    EXPECT_FALSE(neighborhood::try_create_chain_move(empty_move, move_0, 0.5f)
+                     .has_value());
+    EXPECT_FALSE(neighborhood::try_create_chain_move(move_0, empty_move, 0.5f)
+                     .has_value());
+
+    /// 2. Duplicate variable in univariable moves
+    EXPECT_FALSE(
+        neighborhood::try_create_chain_move(move_0, move_0, 0.0f).has_value());
+
+    /// 3. Duplicate variable in multi-variable moves
+    neighborhood::Move<int, double> move_0_1;
+    move_0_1.as_general();
+    move_0_1.general.alterations.emplace_back(&x(0), 1);
+    move_0_1.general.alterations.emplace_back(&x(1), 1);
+    move_0_1.setup_related_constraint_ptrs();
+
+    neighborhood::Move<int, double> move_1_2;
+    move_1_2.as_general();
+    move_1_2.general.alterations.emplace_back(&x(1), 1);
+    move_1_2.general.alterations.emplace_back(&x(2), 1);
+    move_1_2.setup_related_constraint_ptrs();
+
+    EXPECT_FALSE(neighborhood::try_create_chain_move(move_0_1, move_1_2, 0.0f)
+                     .has_value());
+
+    /// 4. Variable with 0 constraints
+    neighborhood::Move<int, double> move_orphan;
+    move_orphan.as_general();
+    move_orphan.general.alterations.emplace_back(&x(4), 1);
+    move_orphan.setup_related_constraint_ptrs();
+    EXPECT_FALSE(neighborhood::try_create_chain_move(move_0, move_orphan, 0.0f)
+                     .has_value());
+
+    /// 5. Theoretical bound pruning:
+    /// x(0) has 3 constraints, x(1) has 2 constraints.
+    /// min=2, max=3. min <= max * threshold => 2 <= 3 * threshold => threshold
+    /// >= 2/3 ≈ 0.6667 If threshold is 0.7f, theoretical bound check fails
+    /// immediately.
+    EXPECT_FALSE(
+        neighborhood::try_create_chain_move(move_0, move_1, 0.7f).has_value());
+
+    /// 6. Actual overlap rate is 2.0 / 3.0 ≈ 0.66667
+    /// If threshold is 0.67f, it should return nullopt
+    EXPECT_FALSE(
+        neighborhood::try_create_chain_move(move_0, move_1, 0.67f).has_value());
+
+    /// If threshold is 0.5f, it should succeed!
+    auto result_opt = neighborhood::try_create_chain_move(move_0, move_1, 0.5f);
+    ASSERT_TRUE(result_opt.has_value());
+
+    const auto& chain_move = *result_opt;
+    EXPECT_TRUE(chain_move.is_bivariable_move);
+    EXPECT_EQ(&x(0), chain_move.bivariable.alterations[0].first);
+    EXPECT_EQ(1, chain_move.bivariable.alterations[0].second);
+    EXPECT_EQ(&x(1), chain_move.bivariable.alterations[1].first);
+    EXPECT_EQ(1, chain_move.bivariable.alterations[1].second);
+
+    EXPECT_FLOAT_EQ(2.0f / 3.0f, chain_move.overlap_rate);
+    EXPECT_EQ(neighborhood::MoveType::Chain, chain_move.type);
+    EXPECT_FALSE(chain_move.is_univariable_move);
+    EXPECT_FALSE(chain_move.is_available);
+    EXPECT_TRUE(chain_move.is_special_neighborhood_move);
+    EXPECT_NE(0, static_cast<int>(chain_move.hash));
+
+    /// 7. Three-variable move chaining:
+    /// Chain (x(0), x(1)) with x(2):
+    /// x(0) in {0,1,2}, x(1) in {0,1}, x(2) in {0,2}
+    /// Common: {0} (size 1), Union: {0,1,2} (size 3)
+    /// Overlap rate: (1/3)^(1/(3-1)) = sqrt(1/3) ≈ 0.57735
+    auto result_3_opt =
+        neighborhood::try_create_chain_move(chain_move, move_2, 0.5f);
+    ASSERT_TRUE(result_3_opt.has_value());
+    EXPECT_EQ(3, static_cast<int>(result_3_opt->general.alterations.size()));
+    EXPECT_FLOAT_EQ(std::pow(1.0f / 3.0f, 1.0f / 2.0f),
+                    result_3_opt->overlap_rate);
+
+    /// Fails when threshold is too high (e.g. 0.6f)
+    EXPECT_FALSE(neighborhood::try_create_chain_move(chain_move, move_2, 0.6f)
+                     .has_value());
+}
+
+/*****************************************************************************/
 TEST_F(TestMove, related_variable_ptrs_vector) {
     model::Model<int, double> model;
 
@@ -420,11 +591,6 @@ TEST_F(TestMove, related_variable_ptrs_vector) {
     EXPECT_EQ(&x(0), related_variable_ptrs_vector[0]);
     EXPECT_EQ(&x(1), related_variable_ptrs_vector[1]);
     EXPECT_EQ(&x(2), related_variable_ptrs_vector[2]);
-}
-
-/*****************************************************************************/
-TEST_F(TestMove, sort_and_unique_related_constraint_ptrs) {
-    /// This test is covered by setup_related_constraint_ptrs().
 }
 
 /*****************************************************************************/
@@ -645,155 +811,6 @@ TEST_F(TestMove, operator_equal) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMove, compute_overlap_rate) {
-    model::Model<int, double> model;
-    auto&                     x = model.create_variables("x", 5, 0, 1);
-    auto&                     g = model.create_constraints("g", 3);
-
-    g(0) = x(0) + x(1) + x(2) <= 1;
-    g(1) = x(0) + x(1) + x(3) <= 1;
-    g(2) = x(0) + x(2) + x(3) <= 1;
-
-    model.builder().setup_unique_names();
-    model.builder().update_derived_components(true, false, 1);
-
-    /// x(0) has constraints {0, 1, 2} (size 3)
-    /// x(1) has constraints {0, 1} (size 2)
-    /// Intersection: {0, 1} (size 2), Union: {0, 1, 2} (size 3) => 2/3
-    EXPECT_FLOAT_EQ(
-        2.0f / 3.0f,
-        (neighborhood::Move<int, double>::compute_overlap_rate(&x(0), &x(1))));
-
-    /// x(1) has constraints {0, 1}
-    /// x(2) has constraints {0, 2}
-    /// Intersection: {0} (size 1), Union: {0, 1, 2} (size 3) => 1/3
-    EXPECT_FLOAT_EQ(
-        1.0f / 3.0f,
-        (neighborhood::Move<int, double>::compute_overlap_rate(&x(1), &x(2))));
-
-    /// Variable without related constraints (x(4))
-    EXPECT_FLOAT_EQ(
-        0.0f,
-        (neighborhood::Move<int, double>::compute_overlap_rate(&x(4), &x(0))));
-    EXPECT_FLOAT_EQ(
-        0.0f,
-        (neighborhood::Move<int, double>::compute_overlap_rate(&x(0), &x(4))));
-}
-
-/*****************************************************************************/
-TEST_F(TestMove, try_create_chain_move) {
-    model::Model<int, double> model;
-    auto&                     x = model.create_variables("x", 5, 0, 1);
-    auto&                     g = model.create_constraints("g", 3);
-
-    g(0) = x(0) + x(1) + x(2) <= 1;
-    g(1) = x(0) + x(1) + x(3) <= 1;
-    g(2) = x(0) + x(2) + x(3) <= 1;
-
-    model.builder().setup_unique_names();
-    model.builder().update_derived_components(true, false, 1);
-
-    neighborhood::Move<int, double> move_0;
-    move_0.as_general();
-    move_0.general.alterations.emplace_back(&x(0), 1);
-    move_0.setup_related_constraint_ptrs();
-
-    neighborhood::Move<int, double> move_1;
-    move_1.as_general();
-    move_1.general.alterations.emplace_back(&x(1), 1);
-    move_1.setup_related_constraint_ptrs();
-
-    neighborhood::Move<int, double> move_2;
-    move_2.as_general();
-    move_2.general.alterations.emplace_back(&x(2), 1);
-    move_2.setup_related_constraint_ptrs();
-
-    neighborhood::Move<int, double> empty_move;
-    empty_move.as_general();
-
-    /// 1. Empty moves
-    EXPECT_FALSE(neighborhood::try_create_chain_move(empty_move, move_0, 0.5f)
-                     .has_value());
-    EXPECT_FALSE(neighborhood::try_create_chain_move(move_0, empty_move, 0.5f)
-                     .has_value());
-
-    /// 2. Duplicate variable in univariable moves
-    EXPECT_FALSE(
-        neighborhood::try_create_chain_move(move_0, move_0, 0.0f).has_value());
-
-    /// 3. Duplicate variable in multi-variable moves
-    neighborhood::Move<int, double> move_0_1;
-    move_0_1.as_general();
-    move_0_1.general.alterations.emplace_back(&x(0), 1);
-    move_0_1.general.alterations.emplace_back(&x(1), 1);
-    move_0_1.setup_related_constraint_ptrs();
-
-    neighborhood::Move<int, double> move_1_2;
-    move_1_2.as_general();
-    move_1_2.general.alterations.emplace_back(&x(1), 1);
-    move_1_2.general.alterations.emplace_back(&x(2), 1);
-    move_1_2.setup_related_constraint_ptrs();
-
-    EXPECT_FALSE(neighborhood::try_create_chain_move(move_0_1, move_1_2, 0.0f)
-                     .has_value());
-
-    /// 4. Variable with 0 constraints
-    neighborhood::Move<int, double> move_orphan;
-    move_orphan.as_general();
-    move_orphan.general.alterations.emplace_back(&x(4), 1);
-    move_orphan.setup_related_constraint_ptrs();
-    EXPECT_FALSE(neighborhood::try_create_chain_move(move_0, move_orphan, 0.0f)
-                     .has_value());
-
-    /// 5. Theoretical bound pruning:
-    /// x(0) has 3 constraints, x(1) has 2 constraints.
-    /// min=2, max=3. min <= max * threshold => 2 <= 3 * threshold => threshold
-    /// >= 2/3 ≈ 0.6667 If threshold is 0.7f, theoretical bound check fails
-    /// immediately.
-    EXPECT_FALSE(
-        neighborhood::try_create_chain_move(move_0, move_1, 0.7f).has_value());
-
-    /// 6. Actual overlap rate is 2.0 / 3.0 ≈ 0.66667
-    /// If threshold is 0.67f, it should return nullopt
-    EXPECT_FALSE(
-        neighborhood::try_create_chain_move(move_0, move_1, 0.67f).has_value());
-
-    /// If threshold is 0.5f, it should succeed!
-    auto result_opt = neighborhood::try_create_chain_move(move_0, move_1, 0.5f);
-    ASSERT_TRUE(result_opt.has_value());
-
-    const auto& chain_move = *result_opt;
-    EXPECT_TRUE(chain_move.is_bivariable_move);
-    EXPECT_EQ(&x(0), chain_move.bivariable.alterations[0].first);
-    EXPECT_EQ(1, chain_move.bivariable.alterations[0].second);
-    EXPECT_EQ(&x(1), chain_move.bivariable.alterations[1].first);
-    EXPECT_EQ(1, chain_move.bivariable.alterations[1].second);
-
-    EXPECT_FLOAT_EQ(2.0f / 3.0f, chain_move.overlap_rate);
-    EXPECT_EQ(neighborhood::MoveType::Chain, chain_move.type);
-    EXPECT_FALSE(chain_move.is_univariable_move);
-    EXPECT_FALSE(chain_move.is_available);
-    EXPECT_TRUE(chain_move.is_special_neighborhood_move);
-    EXPECT_NE(0, static_cast<int>(chain_move.hash));
-
-    /// 7. Three-variable move chaining:
-    /// Chain (x(0), x(1)) with x(2):
-    /// x(0) in {0,1,2}, x(1) in {0,1}, x(2) in {0,2}
-    /// Common: {0} (size 1), Union: {0,1,2} (size 3)
-    /// Overlap rate: (1/3)^(1/(3-1)) = sqrt(1/3) ≈ 0.57735
-    auto result_3_opt =
-        neighborhood::try_create_chain_move(chain_move, move_2, 0.5f);
-    ASSERT_TRUE(result_3_opt.has_value());
-    EXPECT_EQ(3, static_cast<int>(result_3_opt->general.alterations.size()));
-    EXPECT_FLOAT_EQ(std::pow(1.0f / 3.0f, 1.0f / 2.0f),
-                    result_3_opt->overlap_rate);
-
-    /// Fails when threshold is too high (e.g. 0.6f)
-    EXPECT_FALSE(neighborhood::try_create_chain_move(chain_move, move_2, 0.6f)
-                     .has_value());
-}
-
-/*****************************************************************************/
 TEST_F(TestMove, bivariable_move) {
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
@@ -846,23 +863,6 @@ TEST_F(TestMove, bivariable_move) {
     EXPECT_EQ(3, transition.general.alterations[0].second);
     EXPECT_EQ(&variable_1, transition.general.alterations[1].first);
     EXPECT_EQ(7, transition.general.alterations[1].second);
-}
-
-/*****************************************************************************/
-TEST_F(TestMove, move_index) {
-    neighborhood::Move<int, double> move;
-    EXPECT_EQ(-1, move.move_index());
-
-    move.univariable.move_index = 42;
-    EXPECT_EQ(42, move.move_index());
-
-    move.as_bivariable();
-    EXPECT_EQ(-1, move.move_index());
-    move.bivariable.move_index = 17;
-    EXPECT_EQ(17, move.move_index());
-
-    move.as_general();
-    EXPECT_EQ(-1, move.move_index());
 }
 }  // namespace
 /*****************************************************************************/

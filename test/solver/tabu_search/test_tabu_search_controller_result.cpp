@@ -22,15 +22,6 @@ class TestTabuSearchControllerResult : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestTabuSearchControllerResult, initialize) {
-    TabuSearchControllerResult<int, double> result;
-
-    EXPECT_EQ(result.update_status,
-              solution::IncumbentHolderConstant::STATUS_NOT_UPDATED);
-    EXPECT_EQ(result.state.iteration, 0);
-}
-
-/*****************************************************************************/
 TEST_F(TestTabuSearchControllerResult, constructor) {
     TabuSearchControllerState<int, double> state;
     state.total_update_status = 3;
@@ -40,6 +31,15 @@ TEST_F(TestTabuSearchControllerResult, constructor) {
 
     EXPECT_EQ(result.update_status, 3);
     EXPECT_EQ(result.state.iteration, 15);
+}
+
+/*****************************************************************************/
+TEST_F(TestTabuSearchControllerResult, initialize) {
+    TabuSearchControllerResult<int, double> result;
+
+    EXPECT_EQ(result.update_status,
+              solution::IncumbentHolderConstant::STATUS_NOT_UPDATED);
+    EXPECT_EQ(result.state.iteration, 0);
 }
 
 }  // namespace

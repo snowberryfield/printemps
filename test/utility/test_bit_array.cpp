@@ -20,35 +20,6 @@ class TestBitArray : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestBitArray, initialize) {
-    /// Default constructor
-    utility::BitArray array_default;
-    EXPECT_EQ(0, array_default.size());
-    EXPECT_TRUE(array_default.empty());
-    EXPECT_TRUE(array_default.words().empty());
-
-    /// Size constructor
-    constexpr int     SIZE = 130;  // requires 3 words (64 * 2 + 2)
-    utility::BitArray array_sized(SIZE);
-    EXPECT_EQ(SIZE, array_sized.size());
-    EXPECT_FALSE(array_sized.empty());
-    EXPECT_EQ(3u, array_sized.words().size());
-    for (int i = 0; i < SIZE; i++) {
-        EXPECT_FALSE(array_sized.get(i));
-    }
-
-    /// Vector constructor
-    std::vector<short> vec = {1, 0, 1, 1, 0};
-    utility::BitArray  array_vec(vec);
-    EXPECT_EQ(5, array_vec.size());
-    EXPECT_TRUE(array_vec.get(0));
-    EXPECT_FALSE(array_vec.get(1));
-    EXPECT_TRUE(array_vec.get(2));
-    EXPECT_TRUE(array_vec.get(3));
-    EXPECT_FALSE(array_vec.get(4));
-}
-
-/*****************************************************************************/
 TEST_F(TestBitArray, resize) {
     utility::BitArray array;
 
@@ -122,64 +93,6 @@ TEST_F(TestBitArray, reset_sparse_words) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, set) {
-    utility::BitArray array(150);
-
-    // Initial state: all false
-    EXPECT_FALSE(array.get(0));
-    EXPECT_FALSE(array.get(63));
-    EXPECT_FALSE(array.get(64));
-    EXPECT_FALSE(array.get(127));
-    EXPECT_FALSE(array.get(128));
-
-    // Set true
-    array.set(0, true);
-    array.set(63, true);
-    array.set(64, true);
-    array.set(128, true);
-
-    EXPECT_TRUE(array.get(0));
-    EXPECT_TRUE(array.get(63));
-    EXPECT_TRUE(array.get(64));
-    EXPECT_FALSE(array.get(127));
-    EXPECT_TRUE(array.get(128));
-
-    // Set false
-    array.set(63, false);
-    array.set(64, false);
-    EXPECT_FALSE(array.get(63));
-    EXPECT_FALSE(array.get(64));
-}
-
-/*****************************************************************************/
-TEST_F(TestBitArray, get) {
-    /// This test is covered by set().
-}
-
-/*****************************************************************************/
-TEST_F(TestBitArray, subscript_operator) {
-    utility::BitArray array(100);
-
-    array.set(10, true);
-    array.set(20, false);
-    array.set(70, true);  // In the second word
-
-    EXPECT_EQ(1, array[10]);
-    EXPECT_EQ(0, array[20]);
-    EXPECT_EQ(1, array[70]);
-
-    const auto &const_array = array;
-    EXPECT_EQ(1, const_array[10]);
-    EXPECT_EQ(0, const_array[20]);
-    EXPECT_EQ(1, const_array[70]);
-}
-
-/*****************************************************************************/
-TEST_F(TestBitArray, words) {
-    /// This test is covered by set_word().
-}
-
-/*****************************************************************************/
 TEST_F(TestBitArray, set_word) {
     utility::BitArray array(128);
 
@@ -243,6 +156,93 @@ TEST_F(TestBitArray, set_bits_in_word) {
     EXPECT_TRUE(array.get(16));
     EXPECT_FALSE(array.get(17));
     EXPECT_TRUE(array.get(18));
+}
+
+/*****************************************************************************/
+TEST_F(TestBitArray, set) {
+    utility::BitArray array(150);
+
+    // Initial state: all false
+    EXPECT_FALSE(array.get(0));
+    EXPECT_FALSE(array.get(63));
+    EXPECT_FALSE(array.get(64));
+    EXPECT_FALSE(array.get(127));
+    EXPECT_FALSE(array.get(128));
+
+    // Set true
+    array.set(0, true);
+    array.set(63, true);
+    array.set(64, true);
+    array.set(128, true);
+
+    EXPECT_TRUE(array.get(0));
+    EXPECT_TRUE(array.get(63));
+    EXPECT_TRUE(array.get(64));
+    EXPECT_FALSE(array.get(127));
+    EXPECT_TRUE(array.get(128));
+
+    // Set false
+    array.set(63, false);
+    array.set(64, false);
+    EXPECT_FALSE(array.get(63));
+    EXPECT_FALSE(array.get(64));
+}
+
+/*****************************************************************************/
+TEST_F(TestBitArray, get) {
+    /// This test is covered by set().
+}
+
+/*****************************************************************************/
+TEST_F(TestBitArray, initialize) {
+    /// Default constructor
+    utility::BitArray array_default;
+    EXPECT_EQ(0, array_default.size());
+    EXPECT_TRUE(array_default.empty());
+    EXPECT_TRUE(array_default.words().empty());
+
+    /// Size constructor
+    constexpr int     SIZE = 130;  // requires 3 words (64 * 2 + 2)
+    utility::BitArray array_sized(SIZE);
+    EXPECT_EQ(SIZE, array_sized.size());
+    EXPECT_FALSE(array_sized.empty());
+    EXPECT_EQ(3u, array_sized.words().size());
+    for (int i = 0; i < SIZE; i++) {
+        EXPECT_FALSE(array_sized.get(i));
+    }
+
+    /// Vector constructor
+    std::vector<short> vec = {1, 0, 1, 1, 0};
+    utility::BitArray  array_vec(vec);
+    EXPECT_EQ(5, array_vec.size());
+    EXPECT_TRUE(array_vec.get(0));
+    EXPECT_FALSE(array_vec.get(1));
+    EXPECT_TRUE(array_vec.get(2));
+    EXPECT_TRUE(array_vec.get(3));
+    EXPECT_FALSE(array_vec.get(4));
+}
+
+/*****************************************************************************/
+TEST_F(TestBitArray, subscript_operator) {
+    utility::BitArray array(100);
+
+    array.set(10, true);
+    array.set(20, false);
+    array.set(70, true);  // In the second word
+
+    EXPECT_EQ(1, array[10]);
+    EXPECT_EQ(0, array[20]);
+    EXPECT_EQ(1, array[70]);
+
+    const auto &const_array = array;
+    EXPECT_EQ(1, const_array[10]);
+    EXPECT_EQ(0, const_array[20]);
+    EXPECT_EQ(1, const_array[70]);
+}
+
+/*****************************************************************************/
+TEST_F(TestBitArray, words) {
+    /// This test is covered by set_word().
 }
 
 /*****************************************************************************/

@@ -21,12 +21,6 @@ class TestDuplicatedConstraintRemover : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestDuplicatedConstraintRemover, LABEL) {
-    EXPECT_EQ("Duplicated Constraint Remover",
-              (preprocess::DuplicatedConstraintRemover<int, double>::LABEL));
-}
-
-/*****************************************************************************/
 TEST_F(TestDuplicatedConstraintRemover, initialize) {
     model::Model<int, double>                            model;
     preprocess::DuplicatedConstraintRemover<int, double> remover(&model);
@@ -38,11 +32,6 @@ TEST_F(TestDuplicatedConstraintRemover, setup) {
     model::Model<int, double>                            model;
     preprocess::DuplicatedConstraintRemover<int, double> remover;
     remover.setup(&model);
-}
-
-/*****************************************************************************/
-TEST_F(TestDuplicatedConstraintRemover, extract) {
-    /// This test is covered by run().
 }
 
 /*****************************************************************************/
@@ -65,6 +54,17 @@ TEST_F(TestDuplicatedConstraintRemover, run) {
     EXPECT_EQ(1, RESULT.number_of_disabled_constraints);
     EXPECT_TRUE(c0.is_enabled());
     EXPECT_FALSE(c1.is_enabled());
+}
+
+/*****************************************************************************/
+TEST_F(TestDuplicatedConstraintRemover, LABEL) {
+    EXPECT_EQ("Duplicated Constraint Remover",
+              (preprocess::DuplicatedConstraintRemover<int, double>::LABEL));
+}
+
+/*****************************************************************************/
+TEST_F(TestDuplicatedConstraintRemover, extract) {
+    /// This test is covered by run().
 }
 
 }  // namespace

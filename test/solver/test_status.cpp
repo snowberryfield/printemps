@@ -24,20 +24,8 @@ class TestStatus : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestStatus, initialize) {
-    Status<int, double> status;
-
-    EXPECT_EQ(status.solver_ptr, nullptr);
-    EXPECT_EQ(status.model_ptr, nullptr);
-    EXPECT_DOUBLE_EQ(status.objective, 0.0);
-    EXPECT_DOUBLE_EQ(status.total_violation, 0.0);
-    EXPECT_FALSE(status.is_found_feasible_solution);
-    EXPECT_EQ(status.termination_status, TerminationStatus::UNKNOWN);
-    EXPECT_DOUBLE_EQ(status.elapsed_time, 0.0);
-    EXPECT_EQ(status.evaluation_cache_hits, 0);
-    EXPECT_EQ(status.evaluation_cache_misses, 0);
-    EXPECT_DOUBLE_EQ(status.evaluation_cache_hit_rate, 0.0);
-    EXPECT_FALSE(status.is_proven_infeasible());
+TEST_F(TestStatus, constructor) {
+    /// This test is covered by initialize() and setup().
 }
 
 /*****************************************************************************/
@@ -58,16 +46,20 @@ TEST_F(TestStatus, is_proven_infeasible) {
 }
 
 /*****************************************************************************/
-TEST_F(TestStatus, termination_status_maps) {
-    EXPECT_EQ(TerminationStatus::REACH_TARGET,
-              TerminationStatusMap.at("REACH_TARGET"));
-    EXPECT_EQ("REACH_TARGET",
-              TerminationStatusInverseMap.at(TerminationStatus::REACH_TARGET));
-}
+TEST_F(TestStatus, initialize) {
+    Status<int, double> status;
 
-/*****************************************************************************/
-TEST_F(TestStatus, constructor) {
-    /// This test is covered by initialize() and setup().
+    EXPECT_EQ(status.solver_ptr, nullptr);
+    EXPECT_EQ(status.model_ptr, nullptr);
+    EXPECT_DOUBLE_EQ(status.objective, 0.0);
+    EXPECT_DOUBLE_EQ(status.total_violation, 0.0);
+    EXPECT_FALSE(status.is_found_feasible_solution);
+    EXPECT_EQ(status.termination_status, TerminationStatus::UNKNOWN);
+    EXPECT_DOUBLE_EQ(status.elapsed_time, 0.0);
+    EXPECT_EQ(status.evaluation_cache_hits, 0);
+    EXPECT_EQ(status.evaluation_cache_misses, 0);
+    EXPECT_DOUBLE_EQ(status.evaluation_cache_hit_rate, 0.0);
+    EXPECT_FALSE(status.is_proven_infeasible());
 }
 
 /*****************************************************************************/
@@ -175,6 +167,14 @@ TEST_F(TestStatus, write_json_by_name) {
 /*****************************************************************************/
 TEST_F(TestStatus, write_json_by_array) {
     /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestStatus, termination_status_maps) {
+    EXPECT_EQ(TerminationStatus::REACH_TARGET,
+              TerminationStatusMap.at("REACH_TARGET"));
+    EXPECT_EQ("REACH_TARGET",
+              TerminationStatusInverseMap.at(TerminationStatus::REACH_TARGET));
 }
 
 }  // namespace

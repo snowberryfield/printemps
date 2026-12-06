@@ -33,11 +33,6 @@ class TestVerifier : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestVerifier, LABEL) {
-    EXPECT_EQ("Verifier", (preprocess::Verifier<int, double>::LABEL));
-}
-
-/*****************************************************************************/
 TEST_F(TestVerifier, verify_problem) {
     /// No decision variables.
     {
@@ -74,6 +69,16 @@ TEST_F(TestVerifier, verify_problem) {
         preprocess::Verifier<int, double> verifier(&model);
         ASSERT_THROW(verifier.verify_problem(false), std::runtime_error);
     }
+}
+
+/*****************************************************************************/
+TEST_F(TestVerifier, format_correction_message) {
+    model::Model<int, double>         model;
+    preprocess::Verifier<int, double> verifier(&model);
+
+    preprocess::CorrectionAction<int> action("x", 2, 0);
+    EXPECT_EQ("Correct initial value: x from 2 to 0",
+              verifier.format_correction_message(action));
 }
 
 /*****************************************************************************/
@@ -574,16 +579,6 @@ TEST_F(TestVerifier, verify_and_correct_integer_variables_initial_values) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVerifier, format_correction_message) {
-    model::Model<int, double>         model;
-    preprocess::Verifier<int, double> verifier(&model);
-
-    preprocess::CorrectionAction<int> action("x", 2, 0);
-    EXPECT_EQ("Correct initial value: x from 2 to 0",
-              verifier.format_correction_message(action));
-}
-
-/*****************************************************************************/
 TEST_F(TestVerifier, verify_and_correct_with_actions) {
     model::Model<int, double> model;
     auto&                     x = model.create_variable("x", 0, 1);
@@ -602,6 +597,11 @@ TEST_F(TestVerifier, verify_and_correct_with_actions) {
     EXPECT_EQ(2, RESULT.corrections[0].old_value);
     EXPECT_EQ(1, RESULT.corrections[0].new_value);
     EXPECT_EQ(1, x(0).value());
+}
+
+/*****************************************************************************/
+TEST_F(TestVerifier, LABEL) {
+    EXPECT_EQ("Verifier", (preprocess::Verifier<int, double>::LABEL));
 }
 }  // namespace
 /*****************************************************************************/

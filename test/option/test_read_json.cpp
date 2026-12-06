@@ -851,6 +851,43 @@ TEST_F(TestReadJson, read_json_int_cdcl_restart_mode) {
     }
 }
 
+/*****************************************************************************/
+TEST_F(TestReadJson, read_json_tabu_search_restart_mode) {
+    using namespace printemps;
+    const std::string KEY       = "restart_mode";
+    const std::string WRONG_KEY = "wrong";
+
+    {
+        utility::json::JsonObject object;
+        object.emplace_back(KEY, 0);
+        option::tabu_search_restart_mode::TabuSearchRestartMode parameter;
+        EXPECT_TRUE(option::read_json(&parameter, KEY, object));
+        EXPECT_EQ(option::tabu_search_restart_mode::Simple, parameter);
+        EXPECT_FALSE(option::read_json(&parameter, WRONG_KEY, object));
+    }
+    {
+        utility::json::JsonObject object;
+        object.emplace_back(KEY, 1);
+        option::tabu_search_restart_mode::TabuSearchRestartMode parameter;
+        EXPECT_TRUE(option::read_json(&parameter, KEY, object));
+        EXPECT_EQ(option::tabu_search_restart_mode::Smart, parameter);
+    }
+    {
+        utility::json::JsonObject object;
+        object.emplace_back(KEY, std::string("Simple"));
+        option::tabu_search_restart_mode::TabuSearchRestartMode parameter;
+        EXPECT_TRUE(option::read_json(&parameter, KEY, object));
+        EXPECT_EQ(option::tabu_search_restart_mode::Simple, parameter);
+    }
+    {
+        utility::json::JsonObject object;
+        object.emplace_back(KEY, std::string("Smart"));
+        option::tabu_search_restart_mode::TabuSearchRestartMode parameter;
+        EXPECT_TRUE(option::read_json(&parameter, KEY, object));
+        EXPECT_EQ(option::tabu_search_restart_mode::Smart, parameter);
+    }
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

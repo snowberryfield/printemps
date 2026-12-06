@@ -20,21 +20,6 @@ class TestRange : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestRange, initialize) {
-    {
-        utility::Range<int> range;
-        EXPECT_EQ(std::numeric_limits<int>::max(), range.min());
-        EXPECT_EQ(std::numeric_limits<int>::lowest(), range.max());
-    }
-
-    {
-        utility::Range<double> range;
-        EXPECT_EQ(std::numeric_limits<double>::max(), range.min());
-        EXPECT_EQ(std::numeric_limits<double>::lowest(), range.max());
-    }
-}
-
-/*****************************************************************************/
 TEST_F(TestRange, update) {
     {
         utility::Range<int> range;
@@ -54,6 +39,21 @@ TEST_F(TestRange, update) {
         EXPECT_FLOAT_EQ(10.0, range.max());
         EXPECT_FLOAT_EQ(20, range.max_abs());
         EXPECT_FLOAT_EQ(30.0, range.range());
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestRange, initialize) {
+    {
+        utility::Range<int> range;
+        EXPECT_EQ(std::numeric_limits<int>::max(), range.min());
+        EXPECT_EQ(std::numeric_limits<int>::lowest(), range.max());
+    }
+
+    {
+        utility::Range<double> range;
+        EXPECT_EQ(std::numeric_limits<double>::max(), range.min());
+        EXPECT_EQ(std::numeric_limits<double>::lowest(), range.max());
     }
 }
 

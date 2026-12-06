@@ -9,7 +9,7 @@
 namespace {
 using namespace printemps;
 /*****************************************************************************/
-class TestBinpacking : public ::testing::Test {
+class TestBinPacking : public ::testing::Test {
    protected:
     virtual void SetUp(void) {
         /// nothing to do
@@ -20,7 +20,7 @@ class TestBinpacking : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestBinpacking, bin_packing) {
+TEST_F(TestBinPacking, bin_packing) {
     /*************************************************************************/
     /// Problem statement
     /*************************************************************************/
@@ -107,6 +107,7 @@ TEST_F(TestBinpacking, bin_packing) {
 
     /// solve
     option::Option option;
+    option.output.verbose = option::verbose::Off;
     option.neighborhood.selection_mode = option::selection_mode::Defined;
     option.tabu_search.tabu_mode       = option::tabu_mode::Any;
 

@@ -41,6 +41,7 @@ TEST_F(TestEvaluationCacheBehavior, consistency_between_cached_and_uncached) {
             option::improvability_screening_mode::Off;
         option.tabu_search.iteration_max                = 50;
         option.tabu_search.time_max                     = 5.0;
+        option.general.seed                             = 0;
         option.evaluation_cache.is_enabled              = a_CACHE_ENABLED;
         option.evaluation_cache.survival_rate_threshold = 0.50;
         option.output.verbose                           = option::verbose::Off;
@@ -169,6 +170,7 @@ TEST_F(TestEvaluationCacheBehavior, selection_constraint_consistency) {
             option::improvability_screening_mode::Off;
         option.tabu_search.iteration_max                = 30;
         option.tabu_search.time_max                     = 5.0;
+        option.general.seed                             = 0;
         option.evaluation_cache.is_enabled              = a_CACHE_ENABLED;
         option.evaluation_cache.survival_rate_threshold = 0.50;
         option.output.verbose                           = option::verbose::Off;

@@ -69,36 +69,6 @@ TEST_F(TestSparseDiagonal, size) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseDiagonal, operator_plus_equal_scaler) {
-    utility::sparse::Diagonal diagonal(5);
-    diagonal *= 2.0;
-
-    EXPECT_FLOAT_EQ(2.0, diagonal[0]);
-    EXPECT_FLOAT_EQ(2.0, diagonal[2]);
-}
-
-/*****************************************************************************/
-TEST_F(TestSparseDiagonal, operator_plus_equal_diagonal) {
-    utility::sparse::Diagonal diagonal_0(5);
-    utility::sparse::Diagonal diagonal_1(5);
-    diagonal_0 *= 2.0;
-
-    diagonal_1[0] = 1.0;
-    diagonal_1[1] = 2.0;
-    diagonal_1[2] = 3.0;
-    diagonal_1[3] = 4.0;
-    diagonal_1[4] = 5.0;
-
-    diagonal_0 *= diagonal_1;
-
-    EXPECT_FLOAT_EQ(2.0, diagonal_0[0]);
-    EXPECT_FLOAT_EQ(4.0, diagonal_0[1]);
-    EXPECT_FLOAT_EQ(6.0, diagonal_0[2]);
-    EXPECT_FLOAT_EQ(8.0, diagonal_0[3]);
-    EXPECT_FLOAT_EQ(10.0, diagonal_0[4]);
-}
-
-/*****************************************************************************/
 TEST_F(TestSparseDiagonal, dot_with_buffer) {
     utility::sparse::Diagonal diagonal(5);
     utility::sparse::Vector   vector(5);
@@ -140,6 +110,36 @@ TEST_F(TestSparseDiagonal, dot_without_buffer) {
     EXPECT_FLOAT_EQ(6.0, result[2]);
     EXPECT_FLOAT_EQ(8.0, result[3]);
     EXPECT_FLOAT_EQ(10.0, result[4]);
+}
+
+/*****************************************************************************/
+TEST_F(TestSparseDiagonal, operator_plus_equal_scaler) {
+    utility::sparse::Diagonal diagonal(5);
+    diagonal *= 2.0;
+
+    EXPECT_FLOAT_EQ(2.0, diagonal[0]);
+    EXPECT_FLOAT_EQ(2.0, diagonal[2]);
+}
+
+/*****************************************************************************/
+TEST_F(TestSparseDiagonal, operator_plus_equal_diagonal) {
+    utility::sparse::Diagonal diagonal_0(5);
+    utility::sparse::Diagonal diagonal_1(5);
+    diagonal_0 *= 2.0;
+
+    diagonal_1[0] = 1.0;
+    diagonal_1[1] = 2.0;
+    diagonal_1[2] = 3.0;
+    diagonal_1[3] = 4.0;
+    diagonal_1[4] = 5.0;
+
+    diagonal_0 *= diagonal_1;
+
+    EXPECT_FLOAT_EQ(2.0, diagonal_0[0]);
+    EXPECT_FLOAT_EQ(4.0, diagonal_0[1]);
+    EXPECT_FLOAT_EQ(6.0, diagonal_0[2]);
+    EXPECT_FLOAT_EQ(8.0, diagonal_0[3]);
+    EXPECT_FLOAT_EQ(10.0, diagonal_0[4]);
 }
 
 }  // namespace

@@ -81,16 +81,16 @@ TEST_F(TestOption, setup) {
             0.5,          //
             option.penalty.penalty_coefficient_relaxing_rate_decrease_rate);
 
-        EXPECT_FLOAT_EQ(  //
-            50,           //
+        EXPECT_EQ(  //
+            50,     //
             option.penalty.inner_stagnation_threshold);
 
         EXPECT_EQ(  //
             50,     //
             option.penalty.outer_stagnation_threshold);
 
-        EXPECT_FLOAT_EQ(  //
-            false,        //
+        EXPECT_EQ(  //
+            false,  //
             option.penalty.is_enabled_inner_stagnation_breaker);
 
         EXPECT_EQ(  //
@@ -228,7 +228,7 @@ TEST_F(TestOption, setup) {
 
         EXPECT_EQ(  //
             false,  //
-            option.neighborhood.is_enabled_exclusive_or_move);
+            option.neighborhood.is_enabled_exclusive_nor_move);
 
         EXPECT_EQ(  //
             false,  //
@@ -688,7 +688,7 @@ TEST_F(TestOption, setup) {
             verbose::Off,  //
             option.output.verbose);
 
-        EXPECT_FLOAT_EQ(     //
+        EXPECT_EQ(           //
             tabu_mode::All,  //
             option.tabu_search.tabu_mode);
 
@@ -722,7 +722,7 @@ TEST_F(TestOption, setup) {
             verbose::Debug,  //
             option.output.verbose);
 
-        EXPECT_FLOAT_EQ(     //
+        EXPECT_EQ(           //
             tabu_mode::Any,  //
             option.tabu_search.tabu_mode);
 

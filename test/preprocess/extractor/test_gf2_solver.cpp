@@ -21,11 +21,6 @@ class TestGF2Solver : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestGF2Solver, LABEL) {
-    EXPECT_EQ("GF2 Solver", (preprocess::GF2Solver<int, double>::LABEL));
-}
-
-/*****************************************************************************/
 TEST_F(TestGF2Solver, initialize) {
     model::Model<int, double>          model;
     preprocess::GF2Solver<int, double> solver(&model);
@@ -153,6 +148,11 @@ TEST_F(TestGF2Solver, run) {
     EXPECT_EQ(0, x(1).value());
     EXPECT_TRUE(x(2).is_fixed());
     EXPECT_EQ(1, x(2).value());
+}
+
+/*****************************************************************************/
+TEST_F(TestGF2Solver, LABEL) {
+    EXPECT_EQ("GF2 Solver", (preprocess::GF2Solver<int, double>::LABEL));
 }
 
 }  // namespace

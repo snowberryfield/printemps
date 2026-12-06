@@ -132,6 +132,143 @@ TEST_F(TestTabuSearchBehavior, solve_selection_with_target_objective) {
               result.status.termination_status);
 }
 
+/*****************************************************************************/
+TEST_F(TestTabuSearchBehavior, improvability_screening_modes) {
+    const std::vector<option::improvability_screening_mode::
+                          ImprovabilityScreeningMode>
+        MODES = {
+            option::improvability_screening_mode::Off,
+            option::improvability_screening_mode::Soft,
+            option::improvability_screening_mode::Aggressive,
+            option::improvability_screening_mode::Intensive,
+            option::improvability_screening_mode::Automatic,
+        };
+
+    for (const auto mode : MODES) {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 4, 0, 1);
+        model.create_constraint("cap",
+                                4 * x(0) + 3 * x(1) + 5 * x(2) + 2 * x(3) <= 7);
+        model.maximize(10 * x(0) + 7 * x(1) + 8 * x(2) + 4 * x(3));
+
+        option::Option option;
+        option.output.verbose                 = option::verbose::Off;
+        option.preprocess.is_enabled_presolve = false;
+        option.pdlp.is_enabled                = false;
+        option.cdcl.is_enabled                = false;
+        option.lagrange_dual.is_enabled       = false;
+        option.local_search.is_enabled        = false;
+        option.neighborhood.improvability_screening_mode = mode;
+        option.tabu_search.iteration_max                 = 500;
+        option.general.seed                              = 0;
+
+        auto result = solver::solve(&model, option);
+        EXPECT_TRUE(result.solution.is_feasible());
+        EXPECT_DOUBLE_EQ(17.0, result.solution.objective());
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestTabuSearchBehavior, tabu_modes_and_restart_modes) {
+    const std::vector<option::tabu_mode::TabuMode> TABU_MODES = {
+        option::tabu_mode::All,
+        option::tabu_mode::Any,
+    };
+    const std::vector<option::tabu_search_restart_mode::TabuSearchRestartMode>
+        RESTART_MODES = {
+            option::tabu_search_restart_mode::Simple,
+            option::tabu_search_restart_mode::Smart,
+        };
+
+    for (const auto tabu_mode : TABU_MODES) {
+        for (const auto restart_mode : RESTART_MODES) {
+            model::IPModel model;
+            auto&          x = model.create_variables("x", 5, 0, 1);
+            model.create_constraint(
+                "c0", 3 * x(0) + 4 * x(1) + 2 * x(2) + 5 * x(3) + 3 * x(4) <=
+                          8);
+            model.create_constraint("c1", x(0) + x(1) + x(2) >= 1);
+            model.maximize(6 * x(0) + 7 * x(1) + 5 * x(2) + 9 * x(3) +
+                           4 * x(4));
+
+            option::Option option;
+            option.output.verbose                  = option::verbose::Off;
+            option.preprocess.is_enabled_presolve  = false;
+            option.pdlp.is_enabled                 = false;
+            option.cdcl.is_enabled                 = false;
+            option.lagrange_dual.is_enabled        = false;
+            option.local_search.is_enabled         = false;
+            option.tabu_search.tabu_mode           = tabu_mode;
+            option.tabu_search.restart_mode        = restart_mode;
+            option.tabu_search.iteration_max       = 300;
+            option.tabu_search.number_of_initial_modification = 2;
+            option.general.seed                               = 0;
+
+            auto result = solver::solve(&model, option);
+            EXPECT_TRUE(result.solution.is_feasible());
+            EXPECT_GE(result.solution.objective(), 14.0);
+        }
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestTabuSearchBehavior, special_neighborhood_moves_and_parallel) {
+    model::IPModel model;
+    auto&          x = model.create_variables("x", 6, 0, 1);
+    model.create_constraint("xor0", x(0) + x(1) == 1);
+    model.create_constraint("cap",
+                            2 * x(0) + 3 * x(1) + 4 * x(2) + 2 * x(3) +
+                                    3 * x(4) + 2 * x(5) <=
+                                7);
+    model.create_constraint("cover", x(2) + x(3) + x(4) + x(5) >= 1);
+    model.maximize(5 * x(0) + 6 * x(1) + 8 * x(2) + 4 * x(3) + 7 * x(4) +
+                   5 * x(5));
+
+    option::Option option;
+    option.output.verbose                              = option::verbose::Off;
+    option.preprocess.is_enabled_presolve              = false;
+    option.pdlp.is_enabled                             = false;
+    option.cdcl.is_enabled                             = false;
+    option.lagrange_dual.is_enabled                    = false;
+    option.local_search.is_enabled                     = false;
+    option.neighborhood.is_enabled_exclusive_or_move   = true;
+    option.neighborhood.is_enabled_two_flip_move       = true;
+    option.neighborhood.is_enabled_chain_move          = true;
+    option.parallel.is_enabled_move_evaluation_parallelization = true;
+    option.parallel.number_of_threads_move_evaluation          = 2;
+    option.tabu_search.iteration_max                           = 300;
+    option.general.seed                                        = 0;
+
+    auto result = solver::solve(&model, option);
+    EXPECT_TRUE(result.solution.is_feasible());
+    EXPECT_GT(result.status.number_of_tabu_search_iterations, 0);
+    EXPECT_GE(result.solution.objective(), 14.0);
+}
+
+/*****************************************************************************/
+TEST_F(TestTabuSearchBehavior, iteration_limit_termination) {
+    model::IPModel model;
+    auto&          x = model.create_variables("x", 6, 0, 1);
+    model.create_constraint("c", x.sum() >= 3);
+    model.minimize(x.sum());
+
+    option::Option option;
+    option.output.verbose                 = option::verbose::Off;
+    option.preprocess.is_enabled_presolve = false;
+    option.pdlp.is_enabled                = false;
+    option.cdcl.is_enabled                = false;
+    option.lagrange_dual.is_enabled       = false;
+    option.local_search.is_enabled        = false;
+    option.general.iteration_max          = 2;
+    option.tabu_search.iteration_max      = 5;
+    option.general.seed                   = 0;
+
+    auto result = solver::solve(&model, option);
+    EXPECT_EQ(solver::TerminationStatus::ITERATION_OVER,
+              result.status.termination_status);
+    EXPECT_LE(result.status.number_of_tabu_search_iterations, 15);
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

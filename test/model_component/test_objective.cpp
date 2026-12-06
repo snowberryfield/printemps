@@ -33,17 +33,6 @@ class TestObjective : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestObjective, initialize) {
-    auto objective = model_component::Objective<int, double>::create_instance();
-
-    EXPECT_EQ(0, objective.evaluate());
-    EXPECT_EQ(0, objective.evaluate({}));
-    EXPECT_TRUE(objective.expression().sensitivities().empty());
-    EXPECT_EQ(0, objective.expression().constant_value());
-    EXPECT_EQ(0, objective.value());
-}
-
-/*****************************************************************************/
 TEST_F(TestObjective, create_instance_arg_expression) {
     auto expression =
         model_component::Expression<int, double>::create_instance();
@@ -62,6 +51,17 @@ TEST_F(TestObjective, create_instance_arg_expression) {
     EXPECT_EQ(sensitivity,
               objective.expression().sensitivities().at(&variable));
     EXPECT_EQ(constant, objective.expression().constant_value());
+    EXPECT_EQ(0, objective.value());
+}
+
+/*****************************************************************************/
+TEST_F(TestObjective, initialize) {
+    auto objective = model_component::Objective<int, double>::create_instance();
+
+    EXPECT_EQ(0, objective.evaluate());
+    EXPECT_EQ(0, objective.evaluate({}));
+    EXPECT_TRUE(objective.expression().sensitivities().empty());
+    EXPECT_EQ(0, objective.expression().constant_value());
     EXPECT_EQ(0, objective.value());
 }
 
@@ -157,15 +157,15 @@ TEST_F(TestObjective, update_arg_move) {
 }
 
 /*****************************************************************************/
-TEST_F(TestObjective, expression) {
-    /// This test is covered by create_instance_arg_expression().
-}
-
-/*****************************************************************************/
 TEST_F(TestObjective, value) {
     /// This test is covered by following tests:
     /// - evaluate_expression_arg_void,
     /// - evaluate_expression_arg_move.
+}
+
+/*****************************************************************************/
+TEST_F(TestObjective, expression) {
+    /// This test is covered by create_instance_arg_expression().
 }
 
 }  // namespace

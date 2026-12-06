@@ -33,238 +33,6 @@ class TestConstraint : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestConstraint, constructor_arg_expression) {
-    auto expression =
-        model_component::Expression<int, double>::create_instance();
-    auto variable = model_component::Variable<int, double>::create_instance();
-
-    auto sensitivity = random_integer();
-    auto constant    = random_integer();
-    auto target      = random_integer();
-
-    expression = sensitivity * variable + constant;
-
-    /// Less
-    {
-        model_component::Constraint<int, double> constraint(expression <=
-                                                            target);
-
-        EXPECT_EQ(sensitivity,
-                  constraint.expression().sensitivities().at(&variable));
-
-        EXPECT_EQ(constant - target, constraint.expression().constant_value());
-        EXPECT_EQ(model_component::ConstraintSense::Less, constraint.sense());
-        EXPECT_EQ(0, constraint.constraint_value());
-        EXPECT_EQ(0, constraint.violation_value());
-        EXPECT_EQ(0, constraint.margin_value());
-        EXPECT_EQ(0, constraint.positive_part());
-        EXPECT_EQ(0, constraint.negative_part());
-        EXPECT_TRUE(constraint.is_enabled());
-        EXPECT_TRUE(constraint.is_less_or_equal());
-        EXPECT_FALSE(constraint.is_greater_or_equal());
-    }
-
-    /// Equal
-    {
-        model_component::Constraint<int, double> constraint(expression ==
-                                                            target);
-
-        EXPECT_EQ(sensitivity,
-                  constraint.expression().sensitivities().at(&variable));
-        EXPECT_EQ(constant - target, constraint.expression().constant_value());
-        EXPECT_EQ(model_component::ConstraintSense::Equal, constraint.sense());
-        EXPECT_EQ(0, constraint.constraint_value());
-        EXPECT_EQ(0, constraint.violation_value());
-        EXPECT_EQ(0, constraint.margin_value());
-        EXPECT_EQ(0, constraint.positive_part());
-        EXPECT_EQ(0, constraint.negative_part());
-        EXPECT_TRUE(constraint.is_enabled());
-        EXPECT_TRUE(constraint.is_less_or_equal());
-        EXPECT_TRUE(constraint.is_greater_or_equal());
-    }
-
-    /// Greater
-    {
-        model_component::Constraint<int, double> constraint(expression >=
-                                                            target);
-
-        EXPECT_EQ(sensitivity,
-                  constraint.expression().sensitivities().at(&variable));
-        EXPECT_EQ(constant - target, constraint.expression().constant_value());
-        EXPECT_EQ(model_component::ConstraintSense::Greater,
-                  constraint.sense());
-        EXPECT_EQ(0, constraint.constraint_value());
-        EXPECT_EQ(0, constraint.violation_value());
-        EXPECT_EQ(0, constraint.margin_value());
-        EXPECT_EQ(0, constraint.positive_part());
-        EXPECT_EQ(0, constraint.negative_part());
-        EXPECT_TRUE(constraint.is_enabled());
-        EXPECT_FALSE(constraint.is_less_or_equal());
-        EXPECT_TRUE(constraint.is_greater_or_equal());
-    }
-
-    /// Not Integer(1)
-    {
-        model_component::Constraint<int, double> constraint(1.1 * expression >=
-                                                            target);
-        EXPECT_FALSE(constraint.structure().is_integer);
-    }
-
-    /// Not Integer(2)
-    {
-        model_component::Constraint<int, double> constraint(expression >=
-                                                            1.1 * target);
-        EXPECT_FALSE(constraint.structure().is_integer);
-    }
-
-    /// Binary coefficient / Binary variable
-    {
-        auto variable =
-            model_component::Variable<int, double>::create_instance();
-        variable.set_bound(0, 1);
-
-        model_component::Constraint<int, double> constraint(variable >= 1);
-
-        EXPECT_TRUE(constraint.structure().has_only_binary_coefficient);
-        EXPECT_TRUE(
-            constraint.structure().has_only_binary_or_selection_variable);
-    }
-
-    /// Not binary coefficient / Binary variable
-    {
-        auto variable =
-            model_component::Variable<int, double>::create_instance();
-        variable.set_bound(0, 1);
-
-        model_component::Constraint<int, double> constraint(2 * variable >= 1);
-
-        EXPECT_FALSE(constraint.structure().has_only_binary_coefficient);
-        EXPECT_TRUE(
-            constraint.structure().has_only_binary_or_selection_variable);
-    }
-
-    /// Binary coefficient / not binary variable
-    {
-        auto variable =
-            model_component::Variable<int, double>::create_instance();
-        variable.set_bound(0, 2);
-
-        model_component::Constraint<int, double> constraint(variable >= 1);
-
-        EXPECT_TRUE(constraint.structure().has_only_binary_coefficient);
-        EXPECT_FALSE(
-            constraint.structure().has_only_binary_or_selection_variable);
-    }
-
-    /// Not binary coefficient / Not binary variable
-    {
-        auto variable =
-            model_component::Variable<int, double>::create_instance();
-        variable.set_bound(0, 2);
-
-        model_component::Constraint<int, double> constraint(2 * variable >= 1);
-
-        EXPECT_FALSE(constraint.structure().has_only_binary_coefficient);
-        EXPECT_FALSE(
-            constraint.structure().has_only_binary_or_selection_variable);
-    }
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, operator_equal_expression) {
-    auto expression =
-        model_component::Expression<int, double>::create_instance();
-    auto variable = model_component::Variable<int, double>::create_instance();
-
-    auto sensitivity = random_integer();
-    auto constant    = random_integer();
-    auto target      = random_integer();
-
-    expression = sensitivity * variable + constant;
-
-    /// Less
-    {
-        auto constraint_source =
-            model_component::Constraint<int, double>::create_instance();
-        constraint_source.setup(expression - target,
-                                model_component::ConstraintSense::Less);
-        auto constraint =
-            model_component::Constraint<int, double>::create_instance();
-
-        constraint = constraint_source;
-
-        EXPECT_EQ(sensitivity,
-                  constraint.expression().sensitivities().at(&variable));
-        EXPECT_EQ(constant - target, constraint.expression().constant_value());
-        EXPECT_EQ(model_component::ConstraintSense::Less, constraint.sense());
-        EXPECT_EQ(0, constraint.constraint_value());
-        EXPECT_EQ(0, constraint.violation_value());
-
-        auto value = random_integer();
-        variable   = value;
-        constraint.update();
-
-        auto expected_value = sensitivity * value + constant - target;
-        EXPECT_EQ(expected_value, constraint.evaluate_constraint());
-        EXPECT_EQ(expected_value, constraint.constraint_value());
-    }
-
-    /// Equal
-    {
-        auto constraint_source =
-            model_component::Constraint<int, double>::create_instance();
-        constraint_source.setup(expression - target,
-                                model_component::ConstraintSense::Equal);
-        auto constraint =
-            model_component::Constraint<int, double>::create_instance();
-        constraint = constraint_source;
-
-        EXPECT_EQ(sensitivity,
-                  constraint.expression().sensitivities().at(&variable));
-        EXPECT_EQ(constant - target, constraint.expression().constant_value());
-        EXPECT_EQ(model_component::ConstraintSense::Equal, constraint.sense());
-        EXPECT_EQ(0, constraint.constraint_value());
-        EXPECT_EQ(0, constraint.violation_value());
-
-        auto value = random_integer();
-        variable   = value;
-        constraint.update();
-
-        auto expected_value = sensitivity * value + constant - target;
-        EXPECT_EQ(expected_value, constraint.evaluate_constraint());
-        EXPECT_EQ(expected_value, constraint.constraint_value());
-    }
-
-    /// Greater
-    {
-        auto constraint_source =
-            model_component::Constraint<int, double>::create_instance();
-        constraint_source.setup(expression - target,
-                                model_component::ConstraintSense::Greater);
-        auto constraint =
-            model_component::Constraint<int, double>::create_instance();
-
-        constraint = constraint_source;
-
-        EXPECT_EQ(sensitivity,
-                  constraint.expression().sensitivities().at(&variable));
-        EXPECT_EQ(constant - target, constraint.expression().constant_value());
-        EXPECT_EQ(model_component::ConstraintSense::Greater,
-                  constraint.sense());
-        EXPECT_EQ(0, constraint.constraint_value());
-        EXPECT_EQ(0, constraint.violation_value());
-
-        auto value = random_integer();
-        variable   = value;
-        constraint.update();
-
-        auto expected_value = sensitivity * value + constant - target;
-        EXPECT_EQ(expected_value, constraint.evaluate_constraint());
-        EXPECT_EQ(expected_value, constraint.constraint_value());
-    }
-}
-
-/*****************************************************************************/
 TEST_F(TestConstraint, initialize) {
     auto constraint =
         model_component::Constraint<int, double>::create_instance();
@@ -504,115 +272,6 @@ TEST_F(TestConstraint, update_arg_move) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraint, to_binomial_constraint) {
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variables("x", 2, 0, 1);
-        auto& f = model.create_constraint("f", x(0) - x(1) <= 1);
-
-        model.builder().setup_unique_names();
-        auto binomial = f(0).to_binomial_constraint();
-
-        EXPECT_EQ(&f(0), binomial.constraint_ptr);
-        EXPECT_EQ(&x(0), binomial.variable_ptrs[0]);
-        EXPECT_EQ(&x(1), binomial.variable_ptrs[1]);
-
-        EXPECT_EQ(1, binomial.coefficients[0]);
-        EXPECT_EQ(-1, binomial.coefficients[1]);
-
-        EXPECT_EQ(-1, binomial.constant_value);
-    }
-
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variables("x", 3, 0, 1);
-        auto& f = model.create_constraint("f", x(0) - x(1) + 2 * x(2) <= 1);
-
-        model.builder().setup_unique_names();
-        ASSERT_THROW(f(0).to_binomial_constraint(), std::runtime_error);
-    }
-
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variables("x", 3, 0, 1);
-        auto& f = model.create_constraint("f", x(0) - x(1) + 2 * x(2) <= 1);
-        x(2).fix_by(0);
-
-        model.builder().setup_unique_names();
-        auto binomial = f(0).to_binomial_constraint();
-
-        EXPECT_EQ(&f(0), binomial.constraint_ptr);
-        EXPECT_EQ(&x(0), binomial.variable_ptrs[0]);
-        EXPECT_EQ(&x(1), binomial.variable_ptrs[1]);
-
-        EXPECT_EQ(1, binomial.coefficients[0]);
-        EXPECT_EQ(-1, binomial.coefficients[1]);
-        EXPECT_EQ(-1, binomial.constant_value);
-    }
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, to_trinomial_constraint) {
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variables("x", 3, 0, 1);
-        auto& f = model.create_constraint("f", x(0) - x(1) + 2 * x(2) <= 1);
-
-        model.builder().setup_unique_names();
-        auto trinomial = f(0).to_trinomial_constraint();
-
-        EXPECT_EQ(&f(0), trinomial.constraint_ptr);
-        EXPECT_EQ(&x(0), trinomial.variable_ptrs[0]);
-        EXPECT_EQ(&x(1), trinomial.variable_ptrs[1]);
-        EXPECT_EQ(&x(2), trinomial.variable_ptrs[2]);
-
-        EXPECT_EQ(1, trinomial.coefficients[0]);
-        EXPECT_EQ(-1, trinomial.coefficients[1]);
-        EXPECT_EQ(2, trinomial.coefficients[2]);
-
-        EXPECT_EQ(-1, trinomial.constant_value);
-    }
-
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variables("x", 4, 0, 1);
-        auto& f = model.create_constraint(
-            "f", x(0) - x(1) + 2 * x(2) - 3 * x(3) <= 1);
-
-        model.builder().setup_unique_names();
-        ASSERT_THROW(f(0).to_trinomial_constraint(), std::runtime_error);
-    }
-
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variables("x", 4, 0, 1);
-        auto& f = model.create_constraint(
-            "f", x(0) - x(1) + 2 * x(2) - 3 * x(3) <= 1);
-        x(3).fix_by(0);
-
-        model.builder().setup_unique_names();
-        auto trinomial = f(0).to_trinomial_constraint();
-
-        EXPECT_EQ(&f(0), trinomial.constraint_ptr);
-        EXPECT_EQ(&x(0), trinomial.variable_ptrs[0]);
-        EXPECT_EQ(&x(1), trinomial.variable_ptrs[1]);
-        EXPECT_EQ(&x(2), trinomial.variable_ptrs[2]);
-
-        EXPECT_EQ(1, trinomial.coefficients[0]);
-        EXPECT_EQ(-1, trinomial.coefficients[1]);
-        EXPECT_EQ(2, trinomial.coefficients[2]);
-
-        EXPECT_EQ(-1, trinomial.constant_value);
-    }
-}
-
-/*****************************************************************************/
 TEST_F(TestConstraint, set_compact_ptr) {
     model::Model<int, double> model;
 
@@ -640,13 +299,26 @@ TEST_F(TestConstraint, set_compact_ptr) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraint, compact_ptr) {
-    /// This test is covered by set_compact_ptr().
+TEST_F(TestConstraint, global_index) {
+    auto constraint =
+        model_component::Constraint<int, double>::create_instance();
+
+    EXPECT_FALSE(constraint.has_global_index());
+    EXPECT_THROW(constraint.global_index(), std::runtime_error);
+
+    constraint.set_global_index(99);
+    EXPECT_TRUE(constraint.has_global_index());
+    EXPECT_EQ(99, constraint.global_index());
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraint, expression) {
-    /// This test is covered by constructor_arg_expression().
+TEST_F(TestConstraint, set_global_index) {
+    /// This test is covered by global_index().
+}
+
+/*****************************************************************************/
+TEST_F(TestConstraint, has_global_index) {
+    /// This test is covered by global_index().
 }
 
 /*****************************************************************************/
@@ -766,8 +438,8 @@ TEST_F(TestConstraint, limit_local_penalty_coefficient) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraint, key_variable_ptr) {
-    /// This test is covered in test_constraint_type_classifier.cpp.
+TEST_F(TestConstraint, is_user_defined_selection) {
+    /// This test is covered by set_is_user_defined_selection().
 }
 
 /*****************************************************************************/
@@ -778,11 +450,6 @@ TEST_F(TestConstraint, set_is_user_defined_selection) {
     EXPECT_TRUE(constraint.is_user_defined_selection());
     constraint.set_is_user_defined_selection(false);
     EXPECT_FALSE(constraint.is_user_defined_selection());
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, is_user_defined_selection) {
-    /// This test is covered by set_is_user_defined_selection().
 }
 
 /*****************************************************************************/
@@ -955,40 +622,373 @@ TEST_F(TestConstraint, has_margin) {
 
 /*****************************************************************************/
 TEST_F(TestConstraint, is_type) {
-    /// This test is covered in test_constraint_type_classifier.cpp.
+    /// This test is covered by test_constraint_type_classifier.cpp.
 }
 
 /*****************************************************************************/
 TEST_F(TestConstraint, type) {
-    /// This test is covered in test_constraint_type_classifier.cpp.
+    /// This test is covered by test_constraint_type_classifier.cpp.
 }
 
 /*****************************************************************************/
 TEST_F(TestConstraint, type_label) {
-    /// This test is covered in test_constraint_type_classifier.cpp.
+    /// This test is covered by test_constraint_type_classifier.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraint, global_index) {
-    auto constraint =
-        model_component::Constraint<int, double>::create_instance();
+TEST_F(TestConstraint, constructor_arg_expression) {
+    auto expression =
+        model_component::Expression<int, double>::create_instance();
+    auto variable = model_component::Variable<int, double>::create_instance();
 
-    EXPECT_FALSE(constraint.has_global_index());
-    EXPECT_THROW(constraint.global_index(), std::runtime_error);
+    auto sensitivity = random_integer();
+    auto constant    = random_integer();
+    auto target      = random_integer();
 
-    constraint.set_global_index(99);
-    EXPECT_TRUE(constraint.has_global_index());
-    EXPECT_EQ(99, constraint.global_index());
+    expression = sensitivity * variable + constant;
+
+    /// Less
+    {
+        model_component::Constraint<int, double> constraint(expression <=
+                                                            target);
+
+        EXPECT_EQ(sensitivity,
+                  constraint.expression().sensitivities().at(&variable));
+
+        EXPECT_EQ(constant - target, constraint.expression().constant_value());
+        EXPECT_EQ(model_component::ConstraintSense::Less, constraint.sense());
+        EXPECT_EQ(0, constraint.constraint_value());
+        EXPECT_EQ(0, constraint.violation_value());
+        EXPECT_EQ(0, constraint.margin_value());
+        EXPECT_EQ(0, constraint.positive_part());
+        EXPECT_EQ(0, constraint.negative_part());
+        EXPECT_TRUE(constraint.is_enabled());
+        EXPECT_TRUE(constraint.is_less_or_equal());
+        EXPECT_FALSE(constraint.is_greater_or_equal());
+    }
+
+    /// Equal
+    {
+        model_component::Constraint<int, double> constraint(expression ==
+                                                            target);
+
+        EXPECT_EQ(sensitivity,
+                  constraint.expression().sensitivities().at(&variable));
+        EXPECT_EQ(constant - target, constraint.expression().constant_value());
+        EXPECT_EQ(model_component::ConstraintSense::Equal, constraint.sense());
+        EXPECT_EQ(0, constraint.constraint_value());
+        EXPECT_EQ(0, constraint.violation_value());
+        EXPECT_EQ(0, constraint.margin_value());
+        EXPECT_EQ(0, constraint.positive_part());
+        EXPECT_EQ(0, constraint.negative_part());
+        EXPECT_TRUE(constraint.is_enabled());
+        EXPECT_TRUE(constraint.is_less_or_equal());
+        EXPECT_TRUE(constraint.is_greater_or_equal());
+    }
+
+    /// Greater
+    {
+        model_component::Constraint<int, double> constraint(expression >=
+                                                            target);
+
+        EXPECT_EQ(sensitivity,
+                  constraint.expression().sensitivities().at(&variable));
+        EXPECT_EQ(constant - target, constraint.expression().constant_value());
+        EXPECT_EQ(model_component::ConstraintSense::Greater,
+                  constraint.sense());
+        EXPECT_EQ(0, constraint.constraint_value());
+        EXPECT_EQ(0, constraint.violation_value());
+        EXPECT_EQ(0, constraint.margin_value());
+        EXPECT_EQ(0, constraint.positive_part());
+        EXPECT_EQ(0, constraint.negative_part());
+        EXPECT_TRUE(constraint.is_enabled());
+        EXPECT_FALSE(constraint.is_less_or_equal());
+        EXPECT_TRUE(constraint.is_greater_or_equal());
+    }
+
+    /// Not Integer(1)
+    {
+        model_component::Constraint<int, double> constraint(1.1 * expression >=
+                                                            target);
+        EXPECT_FALSE(constraint.structure().is_integer);
+    }
+
+    /// Not Integer(2)
+    {
+        model_component::Constraint<int, double> constraint(expression >=
+                                                            1.1 * target);
+        EXPECT_FALSE(constraint.structure().is_integer);
+    }
+
+    /// Binary coefficient / Binary variable
+    {
+        auto variable =
+            model_component::Variable<int, double>::create_instance();
+        variable.set_bound(0, 1);
+
+        model_component::Constraint<int, double> constraint(variable >= 1);
+
+        EXPECT_TRUE(constraint.structure().has_only_binary_coefficient);
+        EXPECT_TRUE(
+            constraint.structure().has_only_binary_or_selection_variable);
+    }
+
+    /// Not binary coefficient / Binary variable
+    {
+        auto variable =
+            model_component::Variable<int, double>::create_instance();
+        variable.set_bound(0, 1);
+
+        model_component::Constraint<int, double> constraint(2 * variable >= 1);
+
+        EXPECT_FALSE(constraint.structure().has_only_binary_coefficient);
+        EXPECT_TRUE(
+            constraint.structure().has_only_binary_or_selection_variable);
+    }
+
+    /// Binary coefficient / not binary variable
+    {
+        auto variable =
+            model_component::Variable<int, double>::create_instance();
+        variable.set_bound(0, 2);
+
+        model_component::Constraint<int, double> constraint(variable >= 1);
+
+        EXPECT_TRUE(constraint.structure().has_only_binary_coefficient);
+        EXPECT_FALSE(
+            constraint.structure().has_only_binary_or_selection_variable);
+    }
+
+    /// Not binary coefficient / Not binary variable
+    {
+        auto variable =
+            model_component::Variable<int, double>::create_instance();
+        variable.set_bound(0, 2);
+
+        model_component::Constraint<int, double> constraint(2 * variable >= 1);
+
+        EXPECT_FALSE(constraint.structure().has_only_binary_coefficient);
+        EXPECT_FALSE(
+            constraint.structure().has_only_binary_or_selection_variable);
+    }
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraint, set_global_index) {
-    /// This method is tested in global_index().
+TEST_F(TestConstraint, operator_equal_expression) {
+    auto expression =
+        model_component::Expression<int, double>::create_instance();
+    auto variable = model_component::Variable<int, double>::create_instance();
+
+    auto sensitivity = random_integer();
+    auto constant    = random_integer();
+    auto target      = random_integer();
+
+    expression = sensitivity * variable + constant;
+
+    /// Less
+    {
+        auto constraint_source =
+            model_component::Constraint<int, double>::create_instance();
+        constraint_source.setup(expression - target,
+                                model_component::ConstraintSense::Less);
+        auto constraint =
+            model_component::Constraint<int, double>::create_instance();
+
+        constraint = constraint_source;
+
+        EXPECT_EQ(sensitivity,
+                  constraint.expression().sensitivities().at(&variable));
+        EXPECT_EQ(constant - target, constraint.expression().constant_value());
+        EXPECT_EQ(model_component::ConstraintSense::Less, constraint.sense());
+        EXPECT_EQ(0, constraint.constraint_value());
+        EXPECT_EQ(0, constraint.violation_value());
+
+        auto value = random_integer();
+        variable   = value;
+        constraint.update();
+
+        auto expected_value = sensitivity * value + constant - target;
+        EXPECT_EQ(expected_value, constraint.evaluate_constraint());
+        EXPECT_EQ(expected_value, constraint.constraint_value());
+    }
+
+    /// Equal
+    {
+        auto constraint_source =
+            model_component::Constraint<int, double>::create_instance();
+        constraint_source.setup(expression - target,
+                                model_component::ConstraintSense::Equal);
+        auto constraint =
+            model_component::Constraint<int, double>::create_instance();
+        constraint = constraint_source;
+
+        EXPECT_EQ(sensitivity,
+                  constraint.expression().sensitivities().at(&variable));
+        EXPECT_EQ(constant - target, constraint.expression().constant_value());
+        EXPECT_EQ(model_component::ConstraintSense::Equal, constraint.sense());
+        EXPECT_EQ(0, constraint.constraint_value());
+        EXPECT_EQ(0, constraint.violation_value());
+
+        auto value = random_integer();
+        variable   = value;
+        constraint.update();
+
+        auto expected_value = sensitivity * value + constant - target;
+        EXPECT_EQ(expected_value, constraint.evaluate_constraint());
+        EXPECT_EQ(expected_value, constraint.constraint_value());
+    }
+
+    /// Greater
+    {
+        auto constraint_source =
+            model_component::Constraint<int, double>::create_instance();
+        constraint_source.setup(expression - target,
+                                model_component::ConstraintSense::Greater);
+        auto constraint =
+            model_component::Constraint<int, double>::create_instance();
+
+        constraint = constraint_source;
+
+        EXPECT_EQ(sensitivity,
+                  constraint.expression().sensitivities().at(&variable));
+        EXPECT_EQ(constant - target, constraint.expression().constant_value());
+        EXPECT_EQ(model_component::ConstraintSense::Greater,
+                  constraint.sense());
+        EXPECT_EQ(0, constraint.constraint_value());
+        EXPECT_EQ(0, constraint.violation_value());
+
+        auto value = random_integer();
+        variable   = value;
+        constraint.update();
+
+        auto expected_value = sensitivity * value + constant - target;
+        EXPECT_EQ(expected_value, constraint.evaluate_constraint());
+        EXPECT_EQ(expected_value, constraint.constraint_value());
+    }
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraint, has_global_index) {
-    /// This method is tested in global_index().
+TEST_F(TestConstraint, to_binomial_constraint) {
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variables("x", 2, 0, 1);
+        auto& f = model.create_constraint("f", x(0) - x(1) <= 1);
+
+        model.builder().setup_unique_names();
+        auto binomial = f(0).to_binomial_constraint();
+
+        EXPECT_EQ(&f(0), binomial.constraint_ptr);
+        EXPECT_EQ(&x(0), binomial.variable_ptrs[0]);
+        EXPECT_EQ(&x(1), binomial.variable_ptrs[1]);
+
+        EXPECT_EQ(1, binomial.coefficients[0]);
+        EXPECT_EQ(-1, binomial.coefficients[1]);
+
+        EXPECT_EQ(-1, binomial.constant_value);
+    }
+
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variables("x", 3, 0, 1);
+        auto& f = model.create_constraint("f", x(0) - x(1) + 2 * x(2) <= 1);
+
+        model.builder().setup_unique_names();
+        ASSERT_THROW(f(0).to_binomial_constraint(), std::runtime_error);
+    }
+
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variables("x", 3, 0, 1);
+        auto& f = model.create_constraint("f", x(0) - x(1) + 2 * x(2) <= 1);
+        x(2).fix_by(0);
+
+        model.builder().setup_unique_names();
+        auto binomial = f(0).to_binomial_constraint();
+
+        EXPECT_EQ(&f(0), binomial.constraint_ptr);
+        EXPECT_EQ(&x(0), binomial.variable_ptrs[0]);
+        EXPECT_EQ(&x(1), binomial.variable_ptrs[1]);
+
+        EXPECT_EQ(1, binomial.coefficients[0]);
+        EXPECT_EQ(-1, binomial.coefficients[1]);
+        EXPECT_EQ(-1, binomial.constant_value);
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestConstraint, to_trinomial_constraint) {
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variables("x", 3, 0, 1);
+        auto& f = model.create_constraint("f", x(0) - x(1) + 2 * x(2) <= 1);
+
+        model.builder().setup_unique_names();
+        auto trinomial = f(0).to_trinomial_constraint();
+
+        EXPECT_EQ(&f(0), trinomial.constraint_ptr);
+        EXPECT_EQ(&x(0), trinomial.variable_ptrs[0]);
+        EXPECT_EQ(&x(1), trinomial.variable_ptrs[1]);
+        EXPECT_EQ(&x(2), trinomial.variable_ptrs[2]);
+
+        EXPECT_EQ(1, trinomial.coefficients[0]);
+        EXPECT_EQ(-1, trinomial.coefficients[1]);
+        EXPECT_EQ(2, trinomial.coefficients[2]);
+
+        EXPECT_EQ(-1, trinomial.constant_value);
+    }
+
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variables("x", 4, 0, 1);
+        auto& f = model.create_constraint(
+            "f", x(0) - x(1) + 2 * x(2) - 3 * x(3) <= 1);
+
+        model.builder().setup_unique_names();
+        ASSERT_THROW(f(0).to_trinomial_constraint(), std::runtime_error);
+    }
+
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variables("x", 4, 0, 1);
+        auto& f = model.create_constraint(
+            "f", x(0) - x(1) + 2 * x(2) - 3 * x(3) <= 1);
+        x(3).fix_by(0);
+
+        model.builder().setup_unique_names();
+        auto trinomial = f(0).to_trinomial_constraint();
+
+        EXPECT_EQ(&f(0), trinomial.constraint_ptr);
+        EXPECT_EQ(&x(0), trinomial.variable_ptrs[0]);
+        EXPECT_EQ(&x(1), trinomial.variable_ptrs[1]);
+        EXPECT_EQ(&x(2), trinomial.variable_ptrs[2]);
+
+        EXPECT_EQ(1, trinomial.coefficients[0]);
+        EXPECT_EQ(-1, trinomial.coefficients[1]);
+        EXPECT_EQ(2, trinomial.coefficients[2]);
+
+        EXPECT_EQ(-1, trinomial.constant_value);
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestConstraint, compact_ptr) {
+    /// This test is covered by set_compact_ptr().
+}
+
+/*****************************************************************************/
+TEST_F(TestConstraint, expression) {
+    /// This test is covered by constructor_arg_expression().
+}
+
+/*****************************************************************************/
+TEST_F(TestConstraint, key_variable_ptr) {
+    /// This test is covered by test_constraint_type_classifier.cpp.
 }
 
 }  // namespace

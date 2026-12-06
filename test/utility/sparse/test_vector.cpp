@@ -53,11 +53,6 @@ TEST_F(TestSparseVector, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, operator_square_bracket) {
-    /// This test is covered by constructor_with_arg().
-}
-
-/*****************************************************************************/
 TEST_F(TestSparseVector, max) {
     utility::sparse::Vector vector(5, 0.0);
     vector[0] = 2.0;
@@ -132,80 +127,6 @@ TEST_F(TestSparseVector, reset) {
     EXPECT_FLOAT_EQ(0.0, vector[2]);
     EXPECT_FLOAT_EQ(0.0, vector[3]);
     EXPECT_FLOAT_EQ(0.0, vector[4]);
-}
-
-/*****************************************************************************/
-TEST_F(TestSparseVector, operator_plus) {
-    utility::sparse::Vector vector(5, 1.0);
-
-    auto vector_plus = +vector;
-
-    EXPECT_FLOAT_EQ(1.0, vector_plus[0]);
-    EXPECT_FLOAT_EQ(1.0, vector_plus[2]);
-}
-
-/*****************************************************************************/
-TEST_F(TestSparseVector, operator_minus) {
-    utility::sparse::Vector vector(5, 1.0);
-
-    auto vector_minus = -vector;
-
-    EXPECT_FLOAT_EQ(-1.0, vector_minus[0]);
-    EXPECT_FLOAT_EQ(-1.0, vector_minus[2]);
-}
-
-/*****************************************************************************/
-TEST_F(TestSparseVector, operator_plus_equal_scaler) {
-    utility::sparse::Vector vector(5, 1.0);
-    vector += 2.0;
-
-    EXPECT_FLOAT_EQ(3.0, vector[0]);
-    EXPECT_FLOAT_EQ(3.0, vector[2]);
-}
-
-/*****************************************************************************/
-TEST_F(TestSparseVector, operator_plus_equal_vector) {
-    utility::sparse::Vector vector(5, 1.0);
-    vector += utility::sparse::Vector(5, 2.0);
-
-    EXPECT_FLOAT_EQ(3.0, vector[0]);
-    EXPECT_FLOAT_EQ(3.0, vector[2]);
-}
-
-/*****************************************************************************/
-TEST_F(TestSparseVector, operator_minus_equal_scaler) {
-    utility::sparse::Vector vector(5, 1.0);
-    vector -= 2.0;
-
-    EXPECT_FLOAT_EQ(-1.0, vector[0]);
-    EXPECT_FLOAT_EQ(-1.0, vector[2]);
-}
-
-/*****************************************************************************/
-TEST_F(TestSparseVector, operator_minus_equal_vector) {
-    utility::sparse::Vector vector(5, 1.0);
-    vector -= utility::sparse::Vector(5, 2.0);
-
-    EXPECT_FLOAT_EQ(-1.0, vector[0]);
-    EXPECT_FLOAT_EQ(-1.0, vector[2]);
-}
-
-/*****************************************************************************/
-TEST_F(TestSparseVector, operator_product_equal) {
-    utility::sparse::Vector vector(5, 1.0);
-    vector *= 1.5;
-
-    EXPECT_FLOAT_EQ(1.5, vector[0]);
-    EXPECT_FLOAT_EQ(1.5, vector[2]);
-}
-
-/*****************************************************************************/
-TEST_F(TestSparseVector, operator_divide_equal) {
-    utility::sparse::Vector vector(5, 1.0);
-    vector /= 2.0;
-
-    EXPECT_FLOAT_EQ(0.5, vector[0]);
-    EXPECT_FLOAT_EQ(0.5, vector[2]);
 }
 
 /*****************************************************************************/
@@ -294,6 +215,85 @@ TEST_F(TestSparseVector, learn) {
 
     EXPECT_FLOAT_EQ(1.5, vector_0[0]);
     EXPECT_FLOAT_EQ(1.5, vector_0[4]);
+}
+
+/*****************************************************************************/
+TEST_F(TestSparseVector, operator_square_bracket) {
+    /// This test is covered by constructor_with_arg().
+}
+
+/*****************************************************************************/
+TEST_F(TestSparseVector, operator_plus) {
+    utility::sparse::Vector vector(5, 1.0);
+
+    auto vector_plus = +vector;
+
+    EXPECT_FLOAT_EQ(1.0, vector_plus[0]);
+    EXPECT_FLOAT_EQ(1.0, vector_plus[2]);
+}
+
+/*****************************************************************************/
+TEST_F(TestSparseVector, operator_minus) {
+    utility::sparse::Vector vector(5, 1.0);
+
+    auto vector_minus = -vector;
+
+    EXPECT_FLOAT_EQ(-1.0, vector_minus[0]);
+    EXPECT_FLOAT_EQ(-1.0, vector_minus[2]);
+}
+
+/*****************************************************************************/
+TEST_F(TestSparseVector, operator_plus_equal_scaler) {
+    utility::sparse::Vector vector(5, 1.0);
+    vector += 2.0;
+
+    EXPECT_FLOAT_EQ(3.0, vector[0]);
+    EXPECT_FLOAT_EQ(3.0, vector[2]);
+}
+
+/*****************************************************************************/
+TEST_F(TestSparseVector, operator_plus_equal_vector) {
+    utility::sparse::Vector vector(5, 1.0);
+    vector += utility::sparse::Vector(5, 2.0);
+
+    EXPECT_FLOAT_EQ(3.0, vector[0]);
+    EXPECT_FLOAT_EQ(3.0, vector[2]);
+}
+
+/*****************************************************************************/
+TEST_F(TestSparseVector, operator_minus_equal_scaler) {
+    utility::sparse::Vector vector(5, 1.0);
+    vector -= 2.0;
+
+    EXPECT_FLOAT_EQ(-1.0, vector[0]);
+    EXPECT_FLOAT_EQ(-1.0, vector[2]);
+}
+
+/*****************************************************************************/
+TEST_F(TestSparseVector, operator_minus_equal_vector) {
+    utility::sparse::Vector vector(5, 1.0);
+    vector -= utility::sparse::Vector(5, 2.0);
+
+    EXPECT_FLOAT_EQ(-1.0, vector[0]);
+    EXPECT_FLOAT_EQ(-1.0, vector[2]);
+}
+
+/*****************************************************************************/
+TEST_F(TestSparseVector, operator_product_equal) {
+    utility::sparse::Vector vector(5, 1.0);
+    vector *= 1.5;
+
+    EXPECT_FLOAT_EQ(1.5, vector[0]);
+    EXPECT_FLOAT_EQ(1.5, vector[2]);
+}
+
+/*****************************************************************************/
+TEST_F(TestSparseVector, operator_divide_equal) {
+    utility::sparse::Vector vector(5, 1.0);
+    vector /= 2.0;
+
+    EXPECT_FLOAT_EQ(0.5, vector[0]);
+    EXPECT_FLOAT_EQ(0.5, vector[2]);
 }
 
 }  // namespace

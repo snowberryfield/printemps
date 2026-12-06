@@ -89,67 +89,6 @@ TEST_F(TestArgParser, set_program_name) {
 }
 
 /*****************************************************************************/
-TEST_F(TestArgParser, configuration) {
-    /// This test is covered by constructor() and parse().
-}
-
-/*****************************************************************************/
-TEST_F(TestArgParser, format_usage) {
-    standalone::ArgParser argparser;
-    EXPECT_EQ(standalone::ArgParser::ParseStatus::HelpRequested,
-              argparser.parse({"./printemps", "-h"}));
-    EXPECT_EQ(standalone::ArgParser::ParseStatus::HelpRequested,
-              argparser.parse({"./printemps", "--help"}));
-
-    const std::string USAGE = argparser.format_usage();
-    EXPECT_NE(std::string::npos,
-              USAGE.find("Usage: printemps [OPTIONS] instance_file"));
-    EXPECT_NE(std::string::npos, USAGE.find("Arguments:\n"));
-    EXPECT_NE(std::string::npos, USAGE.find("Input / Output:\n"));
-    EXPECT_NE(std::string::npos, USAGE.find("Solver:\n"));
-    EXPECT_NE(std::string::npos, USAGE.find("Model / Preprocessing:\n"));
-    EXPECT_NE(std::string::npos, USAGE.find("Option Overrides:\n"));
-    EXPECT_NE(std::string::npos, USAGE.find("Precedence"));
-    EXPECT_NE(std::string::npos, USAGE.find("General:\n"));
-    EXPECT_NE(std::string::npos, USAGE.find("--profile"));
-    EXPECT_NE(std::string::npos, USAGE.find("-h, --help"));
-    EXPECT_NE(std::string::npos, USAGE.find("--version"));
-    EXPECT_EQ(std::string::npos, USAGE.find("VERVOSE"));
-
-    std::istringstream input_stream(USAGE);
-    std::string        line;
-    while (std::getline(input_stream, line)) {
-        EXPECT_LE(line.size(), 80u) << "Line exceeded 80 chars: " << line;
-    }
-}
-
-/*****************************************************************************/
-TEST_F(TestArgParser, print_usage) {
-    standalone::ArgParser argparser;
-    argparser.set_program_name("printemps");
-    std::ostringstream output_stream;
-    argparser.print_usage(output_stream);
-    EXPECT_EQ(argparser.format_usage(), output_stream.str());
-}
-
-/*****************************************************************************/
-TEST_F(TestArgParser, format_version) {
-    standalone::ArgParser argparser;
-    EXPECT_EQ(standalone::ArgParser::ParseStatus::VersionRequested,
-              argparser.parse({"./printemps", "--version"}));
-    EXPECT_NE(std::string::npos,
-              argparser.format_version().find(constant::VERSION));
-}
-
-/*****************************************************************************/
-TEST_F(TestArgParser, print_version) {
-    standalone::ArgParser argparser;
-    std::ostringstream    output_stream;
-    argparser.print_version(output_stream);
-    EXPECT_EQ(argparser.format_version() + "\n", output_stream.str());
-}
-
-/*****************************************************************************/
 TEST_F(TestArgParser, parse) {
     // Standard options
     {
@@ -390,6 +329,67 @@ TEST_F(TestArgParser, parse) {
             argparser.parse({"printemps", "-r", "not_a_seed", "test.mps"}),
             std::runtime_error);
     }
+}
+
+/*****************************************************************************/
+TEST_F(TestArgParser, format_usage) {
+    standalone::ArgParser argparser;
+    EXPECT_EQ(standalone::ArgParser::ParseStatus::HelpRequested,
+              argparser.parse({"./printemps", "-h"}));
+    EXPECT_EQ(standalone::ArgParser::ParseStatus::HelpRequested,
+              argparser.parse({"./printemps", "--help"}));
+
+    const std::string USAGE = argparser.format_usage();
+    EXPECT_NE(std::string::npos,
+              USAGE.find("Usage: printemps [OPTIONS] instance_file"));
+    EXPECT_NE(std::string::npos, USAGE.find("Arguments:\n"));
+    EXPECT_NE(std::string::npos, USAGE.find("Input / Output:\n"));
+    EXPECT_NE(std::string::npos, USAGE.find("Solver:\n"));
+    EXPECT_NE(std::string::npos, USAGE.find("Model / Preprocessing:\n"));
+    EXPECT_NE(std::string::npos, USAGE.find("Option Overrides:\n"));
+    EXPECT_NE(std::string::npos, USAGE.find("Precedence"));
+    EXPECT_NE(std::string::npos, USAGE.find("General:\n"));
+    EXPECT_NE(std::string::npos, USAGE.find("--profile"));
+    EXPECT_NE(std::string::npos, USAGE.find("-h, --help"));
+    EXPECT_NE(std::string::npos, USAGE.find("--version"));
+    EXPECT_EQ(std::string::npos, USAGE.find("VERVOSE"));
+
+    std::istringstream input_stream(USAGE);
+    std::string        line;
+    while (std::getline(input_stream, line)) {
+        EXPECT_LE(line.size(), 80u) << "Line exceeded 80 chars: " << line;
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestArgParser, print_usage) {
+    standalone::ArgParser argparser;
+    argparser.set_program_name("printemps");
+    std::ostringstream output_stream;
+    argparser.print_usage(output_stream);
+    EXPECT_EQ(argparser.format_usage(), output_stream.str());
+}
+
+/*****************************************************************************/
+TEST_F(TestArgParser, format_version) {
+    standalone::ArgParser argparser;
+    EXPECT_EQ(standalone::ArgParser::ParseStatus::VersionRequested,
+              argparser.parse({"./printemps", "--version"}));
+    EXPECT_NE(std::string::npos,
+              argparser.format_version().find(constant::VERSION));
+}
+
+/*****************************************************************************/
+TEST_F(TestArgParser, print_version) {
+    standalone::ArgParser argparser;
+    std::ostringstream    output_stream;
+    argparser.print_version(output_stream);
+    EXPECT_EQ(argparser.format_version() + "\n", output_stream.str());
+}
+
+/*****************************************************************************/
+TEST_F(TestArgParser, configuration) {
+    /// This test is covered by constructor() and parse().
 }
 
 }  // namespace

@@ -25,7 +25,6 @@ TEST_F(TestMPS, initialize) {
     EXPECT_EQ("", mps.name);
     EXPECT_TRUE(mps.variables.empty());
     EXPECT_TRUE(mps.constraints.empty());
-    EXPECT_TRUE(mps.variables.empty());
     EXPECT_TRUE(mps.variable_names.empty());
     EXPECT_TRUE(mps.constraint_names.empty());
 }
@@ -53,7 +52,7 @@ TEST_F(TestMPS, parse_value) {
 TEST_F(TestMPS, parse_name) {
     {
         mps::MPS                      mps;
-        std::vector<std::string_view> items = {"NANE", "problem"};
+        std::vector<std::string_view> items = {"NAME", "problem"};
         mps.parse_name(items);
         EXPECT_EQ("problem", mps.name);
     }
@@ -67,7 +66,7 @@ TEST_F(TestMPS, parse_name) {
 
     {
         mps::MPS                      mps;
-        std::vector<std::string_view> items = {"NANE", "problem", "extra"};
+        std::vector<std::string_view> items = {"NAME", "problem", "extra"};
         ASSERT_THROW(mps.parse_name(items), std::runtime_error);
     }
 }
@@ -162,7 +161,7 @@ TEST_F(TestMPS, parse_objsense) {
         mps::MPS                      mps;
         std::vector<std::string_view> items = {"OBJSENSE", "minimization",
                                                "extra"};
-        ASSERT_THROW(mps.parse_name(items), std::runtime_error);
+        ASSERT_THROW(mps.parse_objsense(items), std::runtime_error);
     }
 }
 
@@ -424,7 +423,7 @@ TEST_F(TestMPS, parse_rhs) {
 
 /*****************************************************************************/
 TEST_F(TestMPS, parse_range) {
-    /// This function is tested in read_mps_01 and read_mps_02 below.
+    /// This test is covered by read_mps_01 and read_mps_02 below.
 }
 
 /*****************************************************************************/

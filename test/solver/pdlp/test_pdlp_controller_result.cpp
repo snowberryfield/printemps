@@ -23,16 +23,6 @@ class TestPDLPControllerResult : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestPDLPControllerResult, initialize) {
-    PDLPControllerResult result;
-
-    EXPECT_EQ(result.core.number_of_iterations, 0);
-    EXPECT_DOUBLE_EQ(result.core.elapsed_time, 0.0);
-    EXPECT_EQ(result.core.termination_status,
-              PDLPCoreTerminationStatus::ITERATION_OVER);
-}
-
-/*****************************************************************************/
 TEST_F(TestPDLPControllerResult, constructor) {
     PDLPCoreResult core_result;
     core_result.number_of_iterations = 45;
@@ -45,6 +35,16 @@ TEST_F(TestPDLPControllerResult, constructor) {
     EXPECT_DOUBLE_EQ(result.core.elapsed_time, 2.1);
     EXPECT_EQ(result.core.termination_status,
               PDLPCoreTerminationStatus::OPTIMAL);
+}
+
+/*****************************************************************************/
+TEST_F(TestPDLPControllerResult, initialize) {
+    PDLPControllerResult result;
+
+    EXPECT_EQ(result.core.number_of_iterations, 0);
+    EXPECT_DOUBLE_EQ(result.core.elapsed_time, 0.0);
+    EXPECT_EQ(result.core.termination_status,
+              PDLPCoreTerminationStatus::ITERATION_OVER);
 }
 
 }  // namespace

@@ -99,6 +99,28 @@ TEST_F(TestVariable, set_value_if_mutable) {
 }
 
 /*****************************************************************************/
+TEST_F(TestVariable, global_index) {
+    auto variable = model_component::Variable<int, double>::create_instance();
+
+    EXPECT_FALSE(variable.has_global_index());
+    EXPECT_THROW(variable.global_index(), std::runtime_error);
+
+    variable.set_global_index(42);
+    EXPECT_TRUE(variable.has_global_index());
+    EXPECT_EQ(42, variable.global_index());
+}
+
+/*****************************************************************************/
+TEST_F(TestVariable, set_global_index) {
+    /// This test is covered by global_index().
+}
+
+/*****************************************************************************/
+TEST_F(TestVariable, has_global_index) {
+    /// This test is covered by global_index().
+}
+
+/*****************************************************************************/
 TEST_F(TestVariable, value) {
     auto variable = model_component::Variable<int, double>::create_instance();
 
@@ -267,12 +289,12 @@ TEST_F(TestVariable, fix) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVariable, is_fixed) {
+TEST_F(TestVariable, unfix) {
     /// This test is covered by fix().
 }
 
 /*****************************************************************************/
-TEST_F(TestVariable, unfix) {
+TEST_F(TestVariable, is_fixed) {
     /// This test is covered by fix().
 }
 
@@ -503,6 +525,7 @@ TEST_F(TestVariable, set_lagrangian_coefficient) {
     variable.set_lagrangian_coefficient(10.0);
     EXPECT_FALSE(variable.has_bounds());
 }
+
 /*****************************************************************************/
 TEST_F(TestVariable, lagrangian_coefficient) {
     /// This test is covered by lagrangian_coefficient().
@@ -525,11 +548,6 @@ TEST_F(TestVariable, set_selection_ptr) {
     variable_1.select();
     EXPECT_EQ(&variable_1, variable_0.selection_ptr()->selected_variable_ptr);
     EXPECT_EQ(&variable_1, variable_1.selection_ptr()->selected_variable_ptr);
-}
-
-/*****************************************************************************/
-TEST_F(TestVariable, selection_ptr) {
-    /// This test is covered by set_selection_ptr().
 }
 
 /*****************************************************************************/
@@ -598,18 +616,21 @@ TEST_F(TestVariable, reset_constraint_sensitivities) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVariable, constraint_sensitivities) {
-    /// This test is covered by register_constraint_sensitivity().
+TEST_F(TestVariable, set_objective_sensitivity) {
+    auto variable = model_component::Variable<int, double>::create_instance();
+    EXPECT_EQ(0.0, variable.objective_sensitivity());
+    variable.set_objective_sensitivity(100.0);
+    EXPECT_EQ(100.0, variable.objective_sensitivity());
 }
 
 /*****************************************************************************/
-TEST_F(TestVariable, setup_related_constraint_ptr) {
-    /// This test is covered by register_constraint_sensitivity().
+TEST_F(TestVariable, objective_sensitivity) {
+    /// This test is covered by set_objective_sensitivity().
 }
 
 /*****************************************************************************/
-TEST_F(TestVariable, related_constraint_ptrs) {
-    /// This test is covered by register_related_constraint_ptr().
+TEST_F(TestVariable, setup_related_constraint_ptrs) {
+    /// This test is covered by register_constraint_sensitivity().
 }
 
 /*****************************************************************************/
@@ -640,16 +661,6 @@ TEST_F(TestVariable, is_all_one_constraint_coefficients) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVariable, constraint_compact_ptrs) {
-    /// This test is covered by setup_constraint_sensitivities_compact().
-}
-
-/*****************************************************************************/
-TEST_F(TestVariable, constraint_sensitivities_compact) {
-    /// This test is covered by register_related_constraint_ptr().
-}
-
-/*****************************************************************************/
 TEST_F(TestVariable, set_dependent_expression_ptr) {
     auto variable = model_component::Variable<int, double>::create_instance();
     auto expression =
@@ -669,26 +680,8 @@ TEST_F(TestVariable, set_dependent_expression_ptr) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVariable, reset_dependent_constraint_ptr) {
-    /// This test is covered by setup_uniform_sensitivity().
-}
-
-/*****************************************************************************/
-TEST_F(TestVariable, dependent_constraint_ptr) {
-    /// This test is covered by setup_uniform_sensitivity().
-}
-
-/*****************************************************************************/
-TEST_F(TestVariable, set_objective_sensitivity) {
-    auto variable = model_component::Variable<int, double>::create_instance();
-    EXPECT_EQ(0.0, variable.objective_sensitivity());
-    variable.set_objective_sensitivity(100.0);
-    EXPECT_EQ(100.0, variable.objective_sensitivity());
-}
-
-/*****************************************************************************/
-TEST_F(TestVariable, objective_sensitivity) {
-    /// This test is covered by set_objective_sensitivity().
+TEST_F(TestVariable, reset_dependent_expression_ptr) {
+    /// This test is covered by set_dependent_expression_ptr().
 }
 
 /*****************************************************************************/
@@ -734,6 +727,36 @@ TEST_F(TestVariable, to_expression) {
 }
 
 /*****************************************************************************/
+TEST_F(TestVariable, selection_ptr) {
+    /// This test is covered by set_selection_ptr().
+}
+
+/*****************************************************************************/
+TEST_F(TestVariable, constraint_sensitivities) {
+    /// This test is covered by register_constraint_sensitivity().
+}
+
+/*****************************************************************************/
+TEST_F(TestVariable, related_constraint_ptrs) {
+    /// This test is covered by register_constraint_sensitivity().
+}
+
+/*****************************************************************************/
+TEST_F(TestVariable, constraint_compact_ptrs) {
+    /// This test is covered by setup_constraint_sensitivities_compact().
+}
+
+/*****************************************************************************/
+TEST_F(TestVariable, constraint_sensitivities_compact) {
+    /// This test is covered by setup_constraint_sensitivities_compact().
+}
+
+/*****************************************************************************/
+TEST_F(TestVariable, dependent_expression_ptr) {
+    /// This test is covered by set_dependent_expression_ptr().
+}
+
+/*****************************************************************************/
 TEST_F(TestVariable, reference) {
     auto variable = model_component::Variable<int, double>::create_instance();
 
@@ -765,28 +788,6 @@ TEST_F(TestVariable, operator_equal_arg_t_variable) {
     variable.fix();
     EXPECT_EQ(value, (variable = value).value());
     ASSERT_THROW(variable = value + 1, std::runtime_error);
-}
-
-/*****************************************************************************/
-TEST_F(TestVariable, global_index) {
-    auto variable = model_component::Variable<int, double>::create_instance();
-
-    EXPECT_FALSE(variable.has_global_index());
-    EXPECT_THROW(variable.global_index(), std::runtime_error);
-
-    variable.set_global_index(42);
-    EXPECT_TRUE(variable.has_global_index());
-    EXPECT_EQ(42, variable.global_index());
-}
-
-/*****************************************************************************/
-TEST_F(TestVariable, set_global_index) {
-    /// This method is tested in global_index().
-}
-
-/*****************************************************************************/
-TEST_F(TestVariable, has_global_index) {
-    /// This method is tested in global_index().
 }
 
 }  // namespace

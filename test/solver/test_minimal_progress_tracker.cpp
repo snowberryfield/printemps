@@ -25,20 +25,6 @@ TEST_F(TestMinimalProgressTracker, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMinimalProgressTracker, initialize) {
-    solver::MinimalProgressTracker tracker;
-    EXPECT_TRUE(tracker.is_improved(false, 0.0, 10.0));
-    EXPECT_TRUE(tracker.is_improved(true, 100.0, 0.0));
-
-    tracker.update_state(true, 10.0, 0.0);
-    EXPECT_FALSE(tracker.is_improved(true, 10.0, 0.0));
-
-    tracker.initialize();
-    EXPECT_TRUE(tracker.is_improved(true, 10.0, 0.0));
-    EXPECT_TRUE(tracker.is_improved(false, 0.0, 100.0));
-}
-
-/*****************************************************************************/
 TEST_F(TestMinimalProgressTracker, stop_spinner) {
     solver::MinimalProgressTracker tracker;
     EXPECT_NO_THROW(tracker.stop_spinner());
@@ -65,6 +51,20 @@ TEST_F(TestMinimalProgressTracker, format_memory) {
     EXPECT_EQ("  2.0GB", solver::MinimalProgressTracker::format_memory(2048.0));
     EXPECT_EQ("  1.0TB",
               solver::MinimalProgressTracker::format_memory(1048576.0));
+}
+
+/*****************************************************************************/
+TEST_F(TestMinimalProgressTracker, initialize) {
+    solver::MinimalProgressTracker tracker;
+    EXPECT_TRUE(tracker.is_improved(false, 0.0, 10.0));
+    EXPECT_TRUE(tracker.is_improved(true, 100.0, 0.0));
+
+    tracker.update_state(true, 10.0, 0.0);
+    EXPECT_FALSE(tracker.is_improved(true, 10.0, 0.0));
+
+    tracker.initialize();
+    EXPECT_TRUE(tracker.is_improved(true, 10.0, 0.0));
+    EXPECT_TRUE(tracker.is_improved(false, 0.0, 100.0));
 }
 
 /*****************************************************************************/

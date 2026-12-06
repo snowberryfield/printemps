@@ -20,6 +20,61 @@ class TestBuilder : public ::testing::Test {
 };
 
 /*****************************************************************************/
+TEST_F(TestBuilder, setup_variable_related_constraints) {
+    model::Model<int, double> model;
+
+    auto& x = model.create_variables("x", 10, 0, 1);
+    auto& y = model.create_variables("y", {20, 30}, 0, 1);
+
+    auto& g = model.create_constraints("g", 3);
+    g(0)    = x.selection();
+    g(1)    = y.selection();
+    g(2)    = x(0) + 2 * y.sum({0, model_component::Range::All}) >= 1;
+
+    model.reference().update_constraint_reference();
+    model.builder().setup_variable_constraint_sensitivities();
+    model.builder().setup_variable_related_constraint_ptrs();
+
+    for (int i = 0; i < 10; i++) {
+        EXPECT_TRUE(std::find(x(i).related_constraint_ptrs().begin(),
+                              x(i).related_constraint_ptrs().end(),
+                              &g(0)) != x(i).related_constraint_ptrs().end());
+        EXPECT_FALSE(std::find(x(i).related_constraint_ptrs().begin(),
+                               x(i).related_constraint_ptrs().end(),
+                               &g(1)) != x(i).related_constraint_ptrs().end());
+        /// Only x(0) is related to g(2).
+        EXPECT_EQ(i == 0,
+                  std::find(x(i).related_constraint_ptrs().begin(),
+                            x(i).related_constraint_ptrs().end(),
+                            &g(2)) != x(i).related_constraint_ptrs().end());
+    }
+
+    for (int i = 0; i < 20; i++) {
+        for (int j = 0; j < 30; j++) {
+            EXPECT_FALSE(std::find(y(i, j).related_constraint_ptrs().begin(),
+                                   y(i, j).related_constraint_ptrs().end(),
+                                   &g(0)) !=
+                         y(i, j).related_constraint_ptrs().end());
+            EXPECT_TRUE(std::find(y(i, j).related_constraint_ptrs().begin(),
+                                  y(i, j).related_constraint_ptrs().end(),
+                                  &g(1)) !=
+                        y(i, j).related_constraint_ptrs().end());
+            /// Only y(0,*) is related to g(2).
+            EXPECT_EQ(
+                i == 0,
+                std::find(y(i, j).related_constraint_ptrs().begin(),
+                          y(i, j).related_constraint_ptrs().end(),
+                          &g(2)) != y(i, j).related_constraint_ptrs().end());
+        }
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestBuilder, setup_variable_related_binary_coefficient_constraints) {
+    /// This test is covered by setup_variable_related_constraints().
+}
+
+/*****************************************************************************/
 TEST_F(TestBuilder, build) {
     /// This test is covered by the following submethods.
 }
@@ -68,56 +123,6 @@ TEST_F(TestBuilder, setup_is_all_integer_coefficients) {
 /*****************************************************************************/
 TEST_F(TestBuilder, setup_is_monotone) {
     /// This test is covered by test_inspector.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestBuilder, setup_variable_related_constraints) {
-    model::Model<int, double> model;
-
-    auto& x = model.create_variables("x", 10, 0, 1);
-    auto& y = model.create_variables("y", {20, 30}, 0, 1);
-
-    auto& g = model.create_constraints("g", 3);
-    g(0)    = x.selection();
-    g(1)    = y.selection();
-    g(2)    = x(0) + 2 * y.sum({0, model_component::Range::All}) >= 1;
-
-    model.reference().update_constraint_reference();
-    model.builder().setup_variable_constraint_sensitivities();
-    model.builder().setup_variable_related_constraint_ptrs();
-
-    for (int i = 0; i < 10; i++) {
-        EXPECT_TRUE(std::find(x(i).related_constraint_ptrs().begin(),
-                              x(i).related_constraint_ptrs().end(),
-                              &g(0)) != x(i).related_constraint_ptrs().end());
-        EXPECT_FALSE(std::find(x(i).related_constraint_ptrs().begin(),
-                               x(i).related_constraint_ptrs().end(),
-                               &g(1)) != x(i).related_constraint_ptrs().end());
-        /// Only x(0) is related to g(2).
-        EXPECT_EQ(i == 0,
-                  std::find(x(i).related_constraint_ptrs().begin(),
-                            x(i).related_constraint_ptrs().end(),
-                            &g(2)) != x(i).related_constraint_ptrs().end());
-    }
-
-    for (int i = 0; i < 20; i++) {
-        for (int j = 0; j < 30; j++) {
-            EXPECT_FALSE(std::find(y(i, j).related_constraint_ptrs().begin(),
-                                   y(i, j).related_constraint_ptrs().end(),
-                                   &g(0)) !=
-                         y(i, j).related_constraint_ptrs().end());
-            EXPECT_TRUE(std::find(y(i, j).related_constraint_ptrs().begin(),
-                                  y(i, j).related_constraint_ptrs().end(),
-                                  &g(1)) !=
-                        y(i, j).related_constraint_ptrs().end());
-            /// Only y(0,*) is related to g(2).
-            EXPECT_EQ(
-                i == 0,
-                std::find(y(i, j).related_constraint_ptrs().begin(),
-                          y(i, j).related_constraint_ptrs().end(),
-                          &g(2)) != y(i, j).related_constraint_ptrs().end());
-        }
-    }
 }
 
 /*****************************************************************************/
@@ -183,19 +188,14 @@ TEST_F(TestBuilder, setup_variable_constraint_sensitivities) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBuilder, setup_variable_related_binary_coefficient_constraints) {
-    /// This test is covered by setup_variable_related_constraint_ptrs().
-}
-
-/*****************************************************************************/
 TEST_F(TestBuilder, setup_neighborhood) {
-    /// This test is covered by test_neighborhood.h
+    /// This test is covered by test_neighborhood.cpp.
 }
 
 /*****************************************************************************/
 TEST_F(TestBuilder,
        setup_positive_and_negative_coefficient_mutable_variable_ptrs) {
-    /// This test is covered by test_expression.h
+    /// This test is covered by test_expression.cpp.
 }
 
 /*****************************************************************************/

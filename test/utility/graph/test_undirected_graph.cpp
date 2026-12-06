@@ -20,22 +20,6 @@ class TestUndirectedGraph : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, initialize) {
-    utility::graph::UndirectedGraph<int> graph;
-    graph.add_edge(1, 2, 3.0);
-
-    EXPECT_EQ(2, graph.number_of_nodes());
-    EXPECT_EQ(1, graph.number_of_edges());
-    EXPECT_FALSE(graph.empty());
-
-    graph.initialize();
-    EXPECT_EQ(0, graph.number_of_nodes());
-    EXPECT_EQ(0, graph.number_of_edges());
-    EXPECT_TRUE(graph.empty());
-    EXPECT_FALSE(graph.has_node(1));
-}
-
-/*****************************************************************************/
 TEST_F(TestUndirectedGraph, constructor) {
     std::vector<int>                     nodes = {10, 20, 30};
     utility::graph::UndirectedGraph<int> graph(nodes);
@@ -49,55 +33,19 @@ TEST_F(TestUndirectedGraph, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, number_of_nodes) {
+TEST_F(TestUndirectedGraph, initialize) {
     utility::graph::UndirectedGraph<int> graph;
-    EXPECT_EQ(0, graph.number_of_nodes());
+    graph.add_edge(1, 2, 3.0);
 
-    graph.add_node(1);
-    EXPECT_EQ(1, graph.number_of_nodes());
-
-    graph.add_node(2);
     EXPECT_EQ(2, graph.number_of_nodes());
-}
-
-/*****************************************************************************/
-TEST_F(TestUndirectedGraph, number_of_edges) {
-    utility::graph::UndirectedGraph<int> graph;
-    EXPECT_EQ(0, graph.number_of_edges());
-
-    graph.add_edge(1, 2);
     EXPECT_EQ(1, graph.number_of_edges());
-
-    graph.add_edge(2, 3);
-    EXPECT_EQ(2, graph.number_of_edges());
-}
-
-/*****************************************************************************/
-TEST_F(TestUndirectedGraph, size) {
-    utility::graph::UndirectedGraph<int> graph;
-    EXPECT_EQ(0, graph.size());
-
-    graph.add_node(1);
-    EXPECT_EQ(1, graph.size());
-}
-
-/*****************************************************************************/
-TEST_F(TestUndirectedGraph, empty) {
-    utility::graph::UndirectedGraph<int> graph;
-    EXPECT_TRUE(graph.empty());
-
-    graph.add_node(1);
     EXPECT_FALSE(graph.empty());
-}
 
-/*****************************************************************************/
-TEST_F(TestUndirectedGraph, has_node) {
-    utility::graph::UndirectedGraph<std::string> graph;
-    EXPECT_FALSE(graph.has_node("a"));
-
-    graph.add_node("a");
-    EXPECT_TRUE(graph.has_node("a"));
-    EXPECT_FALSE(graph.has_node("b"));
+    graph.initialize();
+    EXPECT_EQ(0, graph.number_of_nodes());
+    EXPECT_EQ(0, graph.number_of_edges());
+    EXPECT_TRUE(graph.empty());
+    EXPECT_FALSE(graph.has_node(1));
 }
 
 /*****************************************************************************/
@@ -115,17 +63,6 @@ TEST_F(TestUndirectedGraph, add_node) {
     // set_node_weight updates weight
     graph.set_node_weight(100, 5.0);
     EXPECT_FLOAT_EQ(5.0, graph.node_weight(100));
-}
-
-/*****************************************************************************/
-TEST_F(TestUndirectedGraph, add_nodes) {
-    utility::graph::UndirectedGraph<int> graph;
-    graph.add_nodes({1, 2, 3});
-
-    EXPECT_EQ(3, graph.number_of_nodes());
-    EXPECT_TRUE(graph.has_node(1));
-    EXPECT_TRUE(graph.has_node(2));
-    EXPECT_TRUE(graph.has_node(3));
 }
 
 /*****************************************************************************/
@@ -177,39 +114,6 @@ TEST_F(TestUndirectedGraph, neighbors) {
                 NEIGHBORS.end());
 
     EXPECT_TRUE(graph.neighbors(99).empty());  // Non-existent node
-}
-
-/*****************************************************************************/
-TEST_F(TestUndirectedGraph, node_weight) {
-    utility::graph::UndirectedGraph<int> graph;
-    graph.add_node(1, 3.14);
-
-    EXPECT_FLOAT_EQ(3.14, graph.node_weight(1));
-    EXPECT_FLOAT_EQ(0.0, graph.node_weight(2));  // Non-existent node
-}
-
-/*****************************************************************************/
-TEST_F(TestUndirectedGraph, nodes) {
-    utility::graph::UndirectedGraph<int> graph;
-    graph.add_node(10);
-    graph.add_node(20);
-
-    const auto &NODES = graph.nodes();
-    EXPECT_EQ(2, static_cast<int>(NODES.size()));
-    EXPECT_EQ(10, NODES[0]);
-    EXPECT_EQ(20, NODES[1]);
-}
-
-/*****************************************************************************/
-TEST_F(TestUndirectedGraph, edges) {
-    utility::graph::UndirectedGraph<int> graph;
-    graph.add_edge(1, 2, 10.0);
-
-    const auto &EDGES = graph.edges();
-    EXPECT_EQ(1, static_cast<int>(EDGES.size()));
-    EXPECT_EQ(1, EDGES[0].first);
-    EXPECT_EQ(2, EDGES[0].second);
-    EXPECT_FLOAT_EQ(10.0, EDGES[0].weight);
 }
 
 /*****************************************************************************/
@@ -294,6 +198,102 @@ TEST_F(TestUndirectedGraph, is_bipartite) {
     c3.add_edge(1, 2);
     c3.add_edge(2, 0);
     EXPECT_FALSE(c3.is_bipartite());
+}
+
+/*****************************************************************************/
+TEST_F(TestUndirectedGraph, number_of_nodes) {
+    utility::graph::UndirectedGraph<int> graph;
+    EXPECT_EQ(0, graph.number_of_nodes());
+
+    graph.add_node(1);
+    EXPECT_EQ(1, graph.number_of_nodes());
+
+    graph.add_node(2);
+    EXPECT_EQ(2, graph.number_of_nodes());
+}
+
+/*****************************************************************************/
+TEST_F(TestUndirectedGraph, number_of_edges) {
+    utility::graph::UndirectedGraph<int> graph;
+    EXPECT_EQ(0, graph.number_of_edges());
+
+    graph.add_edge(1, 2);
+    EXPECT_EQ(1, graph.number_of_edges());
+
+    graph.add_edge(2, 3);
+    EXPECT_EQ(2, graph.number_of_edges());
+}
+
+/*****************************************************************************/
+TEST_F(TestUndirectedGraph, size) {
+    utility::graph::UndirectedGraph<int> graph;
+    EXPECT_EQ(0, graph.size());
+
+    graph.add_node(1);
+    EXPECT_EQ(1, graph.size());
+}
+
+/*****************************************************************************/
+TEST_F(TestUndirectedGraph, empty) {
+    utility::graph::UndirectedGraph<int> graph;
+    EXPECT_TRUE(graph.empty());
+
+    graph.add_node(1);
+    EXPECT_FALSE(graph.empty());
+}
+
+/*****************************************************************************/
+TEST_F(TestUndirectedGraph, has_node) {
+    utility::graph::UndirectedGraph<std::string> graph;
+    EXPECT_FALSE(graph.has_node("a"));
+
+    graph.add_node("a");
+    EXPECT_TRUE(graph.has_node("a"));
+    EXPECT_FALSE(graph.has_node("b"));
+}
+
+/*****************************************************************************/
+TEST_F(TestUndirectedGraph, add_nodes) {
+    utility::graph::UndirectedGraph<int> graph;
+    graph.add_nodes({1, 2, 3});
+
+    EXPECT_EQ(3, graph.number_of_nodes());
+    EXPECT_TRUE(graph.has_node(1));
+    EXPECT_TRUE(graph.has_node(2));
+    EXPECT_TRUE(graph.has_node(3));
+}
+
+/*****************************************************************************/
+TEST_F(TestUndirectedGraph, node_weight) {
+    utility::graph::UndirectedGraph<int> graph;
+    graph.add_node(1, 3.14);
+
+    EXPECT_FLOAT_EQ(3.14, graph.node_weight(1));
+    EXPECT_FLOAT_EQ(0.0, graph.node_weight(2));  // Non-existent node
+}
+
+/*****************************************************************************/
+TEST_F(TestUndirectedGraph, nodes) {
+    utility::graph::UndirectedGraph<int> graph;
+    graph.add_node(10);
+    graph.add_node(20);
+
+    const auto &NODES = graph.nodes();
+    EXPECT_EQ(2, static_cast<int>(NODES.size()));
+    EXPECT_EQ(10, NODES[0]);
+    EXPECT_EQ(20, NODES[1]);
+}
+
+/*****************************************************************************/
+TEST_F(TestUndirectedGraph, edges) {
+    utility::graph::UndirectedGraph<int> graph;
+    graph.add_edge(1, 2, 10.0);
+
+    const auto &EDGES = graph.edges();
+    EXPECT_EQ(1, static_cast<int>(EDGES.size()));
+    EXPECT_EQ(1, EDGES[0].first);
+    EXPECT_EQ(2, EDGES[0].second);
+    EXPECT_FLOAT_EQ(10.0, EDGES[0].weight);
 }
 
 /*****************************************************************************/

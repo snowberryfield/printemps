@@ -39,12 +39,6 @@ class TestAbstractProblemSizeReducerResult : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestAbstractProblemSizeReducerResult, is_abstract) {
-    EXPECT_TRUE(
-        std::is_abstract_v<preprocess::AbstractProblemSizeReducerResult>);
-}
-
-/*****************************************************************************/
 TEST_F(TestAbstractProblemSizeReducerResult, initialize) {
     ConcreteProblemSizeReducerResult result(1, 1, 1);
     result.initialize();
@@ -64,16 +58,6 @@ TEST_F(TestAbstractProblemSizeReducerResult, reset) {
 }
 
 /*****************************************************************************/
-TEST_F(TestAbstractProblemSizeReducerResult, operator_plus_equal) {
-    ConcreteProblemSizeReducerResult result_0(1, 2, 3);
-    ConcreteProblemSizeReducerResult result_1(4, 5, 6);
-    result_0 += result_1;
-    EXPECT_EQ(5, result_0.number_of_fixed_variables);
-    EXPECT_EQ(7, result_0.number_of_disabled_constraints);
-    EXPECT_EQ(9, result_0.number_of_updated_variable_bounds);
-}
-
-/*****************************************************************************/
 TEST_F(TestAbstractProblemSizeReducerResult, is_reduced) {
     ConcreteProblemSizeReducerResult result;
     EXPECT_FALSE(result.is_reduced());
@@ -85,6 +69,22 @@ TEST_F(TestAbstractProblemSizeReducerResult, is_reduced) {
     result.number_of_disabled_constraints    = 0;
     result.number_of_updated_variable_bounds = 1;
     EXPECT_TRUE(result.is_reduced());
+}
+
+/*****************************************************************************/
+TEST_F(TestAbstractProblemSizeReducerResult, is_abstract) {
+    EXPECT_TRUE(
+        std::is_abstract_v<preprocess::AbstractProblemSizeReducerResult>);
+}
+
+/*****************************************************************************/
+TEST_F(TestAbstractProblemSizeReducerResult, operator_plus_equal) {
+    ConcreteProblemSizeReducerResult result_0(1, 2, 3);
+    ConcreteProblemSizeReducerResult result_1(4, 5, 6);
+    result_0 += result_1;
+    EXPECT_EQ(5, result_0.number_of_fixed_variables);
+    EXPECT_EQ(7, result_0.number_of_disabled_constraints);
+    EXPECT_EQ(9, result_0.number_of_updated_variable_bounds);
 }
 
 }  // namespace

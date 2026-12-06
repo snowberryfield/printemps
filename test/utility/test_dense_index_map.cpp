@@ -29,12 +29,12 @@ TEST_F(TestDenseIndexMap, initialize) {
 
 /*****************************************************************************/
 TEST_F(TestDenseIndexMap, size) {
-    /// This method is tested in insert().
+    /// This test is covered by insert().
 }
 
 /*****************************************************************************/
 TEST_F(TestDenseIndexMap, empty) {
-    /// This method is tested in insert().
+    /// This test is covered by insert().
 }
 
 /*****************************************************************************/
@@ -86,27 +86,27 @@ TEST_F(TestDenseIndexMap, insert) {
 
 /*****************************************************************************/
 TEST_F(TestDenseIndexMap, forward_at) {
-    /// This method is tested in insert().
-}
-
-/*****************************************************************************/
-TEST_F(TestDenseIndexMap, reverse_at) {
-    /// This method is tested in insert().
+    /// This test is covered by insert().
 }
 
 /*****************************************************************************/
 TEST_F(TestDenseIndexMap, contains_first) {
-    /// This method is tested in insert().
+    /// This test is covered by insert().
 }
 
 /*****************************************************************************/
 TEST_F(TestDenseIndexMap, contains_second) {
-    /// This method is tested in insert().
+    /// This test is covered by insert().
+}
+
+/*****************************************************************************/
+TEST_F(TestDenseIndexMap, reverse_at) {
+    /// This test is covered by insert().
 }
 
 /*****************************************************************************/
 TEST_F(TestDenseIndexMap, dense_to_ptrs) {
-    /// This method is tested in insert().
+    /// This test is covered by insert().
 }
 
 }  // namespace

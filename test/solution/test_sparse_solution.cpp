@@ -61,6 +61,19 @@ TEST_F(TestSparseSolution, distance) {
 
     EXPECT_EQ(3, solution_0.distance(solution_1));
     EXPECT_EQ(3, solution_1.distance(solution_0));
+
+    /// Disjoint keys (missing key treated as 0)
+    solution::SparseSolution<int, double> disjoint_0;
+    solution::SparseSolution<int, double> disjoint_1;
+    disjoint_0.variables["a"] = 2;
+    disjoint_1.variables["b"] = -3;
+    EXPECT_EQ(5, disjoint_0.distance(disjoint_1));
+    EXPECT_EQ(5, disjoint_1.distance(disjoint_0));
+
+    /// Empty solutions
+    solution::SparseSolution<int, double> empty_0;
+    solution::SparseSolution<int, double> empty_1;
+    EXPECT_EQ(0, empty_0.distance(empty_1));
 }
 
 }  // namespace

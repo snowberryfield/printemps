@@ -25,6 +25,62 @@ class TestProfiler : public ::testing::Test {
 };
 
 /*****************************************************************************/
+TEST_F(TestProfiler, to_json_and_print_report) {
+    PROFILE("outer") {
+        PROFILE("inner") {
+            // ...
+        }
+    }
+
+    const auto json_obj = profiler.to_json();
+    EXPECT_FALSE(json_obj.body.empty());
+
+    // Verify print_report does not crash
+    profiler.print_report(true);
+    profiler.print_report(false);
+}
+
+/*****************************************************************************/
+TEST_F(TestProfiler, create_report_table_truncation_and_width) {
+    PROFILE("level_0") {
+        PROFILE("level_1") {
+            PROFILE("extremely_long_block_name_that_definitely_exceeds_width") {
+                // ...
+            }
+        }
+    }
+
+    const std::string  TABLE = profiler.create_report_table();
+    std::istringstream input_stream(TABLE);
+    std::string        line;
+    bool               found_trimmed = false;
+    bool               found_indent  = false;
+    bool               found_other   = false;
+
+    while (std::getline(input_stream, line)) {
+        EXPECT_EQ(80u, line.size()) << "Unexpected line length: " << line;
+        if (line[0] != '-') {
+            EXPECT_EQ('|', line[46]) << line;
+            EXPECT_EQ('|', line[58]) << line;
+            EXPECT_EQ('|', line[70]) << line;
+        }
+        if (line.find("  level_1 ") == 0) {
+            found_indent = true;
+        }
+        if (line.find("   extremely_long_block_name_that_definite... |") == 0) {
+            found_trimmed = true;
+        }
+        if (line.find("   (other)") == 0) {
+            found_other = true;
+        }
+    }
+
+    EXPECT_TRUE(found_indent);
+    EXPECT_TRUE(found_trimmed);
+    EXPECT_TRUE(found_other);
+}
+
+/*****************************************************************************/
 TEST_F(TestProfiler, basic_scope) {
     PROFILE("block_1") {
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
@@ -133,22 +189,6 @@ TEST_F(TestProfiler, disabled_profiler) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProfiler, to_json_and_print_report) {
-    PROFILE("outer") {
-        PROFILE("inner") {
-            // ...
-        }
-    }
-
-    const auto json_obj = profiler.to_json();
-    EXPECT_FALSE(json_obj.body.empty());
-
-    // Verify print_report does not crash
-    profiler.print_report(true);
-    profiler.print_report(false);
-}
-
-/*****************************************************************************/
 TEST_F(TestProfiler, solver_integration) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 2, -100, 100);
@@ -195,44 +235,7 @@ TEST_F(TestProfiler, solver_integration) {
     EXPECT_NE(table.find("Total"), std::string::npos);
 }
 
-/*****************************************************************************/
-TEST_F(TestProfiler, create_report_table_truncation_and_width) {
-    PROFILE("level_0") {
-        PROFILE("level_1") {
-            PROFILE("extremely_long_block_name_that_definitely_exceeds_width") {
-                // ...
-            }
-        }
-    }
-
-    const std::string  TABLE = profiler.create_report_table();
-    std::istringstream input_stream(TABLE);
-    std::string        line;
-    bool               found_trimmed = false;
-    bool               found_indent  = false;
-    bool               found_other   = false;
-
-    while (std::getline(input_stream, line)) {
-        EXPECT_EQ(80u, line.size()) << "Unexpected line length: " << line;
-        if (line[0] != '-') {
-            EXPECT_EQ('|', line[46]) << line;
-            EXPECT_EQ('|', line[58]) << line;
-            EXPECT_EQ('|', line[70]) << line;
-        }
-        if (line.find("  level_1 ") == 0) {
-            found_indent = true;
-        }
-        if (line.find("   extremely_long_block_name_that_definite... |") == 0) {
-            found_trimmed = true;
-        }
-        if (line.find("   (other)") == 0) {
-            found_other = true;
-        }
-    }
-
-    EXPECT_TRUE(found_indent);
-    EXPECT_TRUE(found_trimmed);
-    EXPECT_TRUE(found_other);
-}
-
 }  // namespace
+/*****************************************************************************/
+// END
+/*****************************************************************************/

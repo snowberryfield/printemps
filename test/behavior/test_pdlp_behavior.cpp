@@ -144,6 +144,120 @@ TEST_F(TestPDLPBehavior, detect_infeasible_lp) {
               pdlp_core.result().termination_status);
 }
 
+/*****************************************************************************/
+TEST_F(TestPDLPBehavior, scaling_enabled_vs_disabled_parity) {
+    auto run_with_scaling = [](const bool a_ENABLE_SCALING) {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 3, 0, 10);
+        auto&          c = model.create_constraints("c", 2);
+        c(0)             = (10 * x(0) + 20 * x(1) + 5 * x(2) >= 40);
+        c(1)             = (x(0) + x(1) + x(2) <= 8);
+        model.minimize(3 * x(0) + 2 * x(1) + 4 * x(2));
+
+        option::Option option;
+        option.output.verbose                 = option::verbose::Off;
+        option.preprocess.is_enabled_presolve = false;
+        option.pdlp.tolerance                 = 1e-6;
+        option.pdlp.iteration_max             = 20000;
+        if (!a_ENABLE_SCALING) {
+            option.pdlp.number_of_ruiz_scaling             = 0;
+            option.pdlp.is_enabled_pock_chambolle_scaling = false;
+        }
+
+        model.builder().build(option, false);
+        model.updater().update();
+
+        auto instance =
+            model.matrix_model_handler().export_matrix_model(false, false);
+        instance.scaling(option.pdlp.number_of_ruiz_scaling,
+                         option.pdlp.is_enabled_pock_chambolle_scaling);
+
+        PDLPCore pdlp_core(&instance, std::nullopt, option);
+        pdlp_core.run();
+
+        auto result = pdlp_core.result();
+        result.scaling(instance.constraint_coefficients.row_scaler,
+                       instance.constraint_coefficients.column_scaler);
+        return result;
+    };
+
+    auto result_scaled   = run_with_scaling(true);
+    auto result_unscaled = run_with_scaling(false);
+
+    EXPECT_EQ(PDLPCoreTerminationStatus::OPTIMAL,
+              result_scaled.termination_status);
+    EXPECT_EQ(PDLPCoreTerminationStatus::OPTIMAL,
+              result_unscaled.termination_status);
+    EXPECT_NEAR(result_scaled.primal.objective,
+                result_unscaled.primal.objective, 1e-2);
+    EXPECT_NEAR(4.0, result_scaled.primal.objective, 1e-2);
+}
+
+/*****************************************************************************/
+TEST_F(TestPDLPBehavior, iteration_limit_and_interruption) {
+    model::IPModel model;
+    auto&          x = model.create_variables("x", 3, 0, 10);
+    model.create_constraint("c0", x(0) + x(1) >= 4);
+    model.create_constraint("c1", x(1) + x(2) >= 5);
+    model.minimize(3 * x(0) + 2 * x(1) + x(2));
+
+    option::Option option;
+    option.output.verbose                 = option::verbose::Off;
+    option.preprocess.is_enabled_presolve = false;
+    option.pdlp.tolerance                 = 1e-12;
+    option.pdlp.iteration_max             = 1;
+
+    model.builder().build(option, false);
+    model.updater().update();
+    auto instance =
+        model.matrix_model_handler().export_matrix_model(false, false);
+    instance.scaling(0, false);
+
+    {
+        PDLPCore pdlp_core(&instance, std::nullopt, option);
+        pdlp_core.run();
+        EXPECT_EQ(PDLPCoreTerminationStatus::ITERATION_OVER,
+                  pdlp_core.result().termination_status);
+    }
+
+    {
+        option.pdlp.iteration_max = 10000;
+        PDLPCore pdlp_core(&instance, [](void) { return true; }, option);
+        pdlp_core.run();
+        EXPECT_EQ(PDLPCoreTerminationStatus::INTERRUPTION,
+                  pdlp_core.result().termination_status);
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestPDLPBehavior, solver_pdlp_infeasible_skips_later_phases) {
+    model::IPModel model;
+    auto&          x = model.create_variables("x", 2, 0, 5);
+    model.create_constraint("c0", x(0) + x(1) >= 8);
+    model.create_constraint("c1", x(0) + x(1) <= 4);
+    model.minimize(x(0) + x(1));
+
+    option::Option option;
+    option.output.verbose                 = option::verbose::Off;
+    option.preprocess.is_enabled_presolve = false;
+    option.pdlp.is_enabled                = true;
+    option.pdlp.tolerance                 = 1e-6;
+    option.pdlp.iteration_max             = 20000;
+    option.cdcl.is_enabled                = true;
+    option.lagrange_dual.is_enabled       = true;
+    option.local_search.is_enabled        = true;
+    option.tabu_search.iteration_max      = 100;
+
+    solver::Solver<int, double> solver(&model, option);
+    auto                        result = solver.solve();
+
+    EXPECT_EQ(PDLPCoreTerminationStatus::INFEASIBLE,
+              solver.pdlp_controller().result().core.termination_status);
+    EXPECT_EQ(solver::TerminationStatus::INFEASIBLE,
+              result.status.termination_status);
+    EXPECT_EQ(0, result.status.number_of_tabu_search_iterations);
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

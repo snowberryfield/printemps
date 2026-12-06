@@ -20,6 +20,53 @@ class TestSelectionExtractor : public ::testing::Test {
 };
 
 /*****************************************************************************/
+TEST_F(TestSelectionExtractor, apply) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 4, 0, 1);
+    auto&                     c = model.create_constraint("c0", x.selection());
+    c(0).set_name("c0");
+    model.builder().update_derived_components(true, false, 1);
+
+    preprocess::SelectionExtractor<int, double> selection_extractor(&model);
+    const auto                                  SELECTIONS =
+        selection_extractor.extract(option::selection_mode::Defined);
+    selection_extractor.apply(SELECTIONS, false, 1);
+
+    EXPECT_EQ(1, static_cast<int>(model.selections().size()));
+    EXPECT_FALSE(model.selections()[0].constraint_ptr->is_enabled());
+}
+
+/*****************************************************************************/
+TEST_F(TestSelectionExtractor, format_message) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 4, 0, 1);
+    auto&                     c = model.create_constraint("c0", x.selection());
+    c(0).set_name("c0");
+    model_component::Selection<int, double> selection(&c(0));
+
+    preprocess::SelectionExtractor<int, double> selection_extractor(&model);
+    EXPECT_EQ("Detect selection: c0",
+              selection_extractor.format_message(selection));
+}
+
+/*****************************************************************************/
+TEST_F(TestSelectionExtractor, run) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 4, 0, 1);
+    auto&                     c = model.create_constraint("c0", x.selection());
+    c(0).set_name("c0");
+    model.builder().update_derived_components(true, false, 1);
+
+    preprocess::SelectionExtractor<int, double> selection_extractor(&model);
+    const auto RESULT = selection_extractor.run(option::selection_mode::Defined,
+                                                false, false, 1);
+
+    EXPECT_EQ(1, static_cast<int>(RESULT.selections.size()));
+    EXPECT_EQ(1, static_cast<int>(model.selections().size()));
+    EXPECT_FALSE(model.selections()[0].constraint_ptr->is_enabled());
+}
+
+/*****************************************************************************/
 TEST_F(TestSelectionExtractor, LABEL) {
     EXPECT_EQ("Selection Extractor",
               (preprocess::SelectionExtractor<int, double>::LABEL));
@@ -521,53 +568,6 @@ TEST_F(TestSelectionExtractor, extract) {
         selection_extractor.extract(option::selection_mode::Defined);
     EXPECT_EQ(1, static_cast<int>(SELECTIONS.size()));
     EXPECT_EQ("c0", SELECTIONS[0].constraint_ptr->name());
-}
-
-/*****************************************************************************/
-TEST_F(TestSelectionExtractor, apply) {
-    model::Model<int, double> model;
-    auto&                     x = model.create_variables("x", 4, 0, 1);
-    auto&                     c = model.create_constraint("c0", x.selection());
-    c(0).set_name("c0");
-    model.builder().update_derived_components(true, false, 1);
-
-    preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-    const auto                                  SELECTIONS =
-        selection_extractor.extract(option::selection_mode::Defined);
-    selection_extractor.apply(SELECTIONS, false, 1);
-
-    EXPECT_EQ(1, static_cast<int>(model.selections().size()));
-    EXPECT_FALSE(model.selections()[0].constraint_ptr->is_enabled());
-}
-
-/*****************************************************************************/
-TEST_F(TestSelectionExtractor, format_message) {
-    model::Model<int, double> model;
-    auto&                     x = model.create_variables("x", 4, 0, 1);
-    auto&                     c = model.create_constraint("c0", x.selection());
-    c(0).set_name("c0");
-    model_component::Selection<int, double> selection(&c(0));
-
-    preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-    EXPECT_EQ("Detect selection: c0",
-              selection_extractor.format_message(selection));
-}
-
-/*****************************************************************************/
-TEST_F(TestSelectionExtractor, run) {
-    model::Model<int, double> model;
-    auto&                     x = model.create_variables("x", 4, 0, 1);
-    auto&                     c = model.create_constraint("c0", x.selection());
-    c(0).set_name("c0");
-    model.builder().update_derived_components(true, false, 1);
-
-    preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-    const auto RESULT = selection_extractor.run(option::selection_mode::Defined,
-                                                false, false, 1);
-
-    EXPECT_EQ(1, static_cast<int>(RESULT.selections.size()));
-    EXPECT_EQ(1, static_cast<int>(model.selections().size()));
-    EXPECT_FALSE(model.selections()[0].constraint_ptr->is_enabled());
 }
 }  // namespace
 /*****************************************************************************/

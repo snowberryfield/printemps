@@ -24,7 +24,7 @@ class TestTabuSearchCoreMoveEvaluator : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestTabuSearchCoreMoveEvaluator, constructor) {
-    /// This method is tested in compute_permissibility().
+    /// This test is covered by compute_permissibility().
 }
 
 /*****************************************************************************/
@@ -40,6 +40,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, setup) {
     model.minimize(x);
 
     option::Option                      option;
+    option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
 
@@ -60,6 +61,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_permissibility) {
     model.minimize(x);
 
     option::Option                      option;
+    option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
 
@@ -84,6 +86,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_total_update_count) {
     model.minimize(x);
 
     option::Option                      option;
+    option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
 
@@ -106,6 +109,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, evaluate) {
     model.minimize(x);
 
     option::Option                      option;
+    option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
 
@@ -131,6 +135,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, evaluate_single) {
     model.minimize(x);
 
     option::Option                      option;
+    option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
 
@@ -155,6 +160,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, update_iteration_coefficient) {
     model.minimize(x);
 
     option::Option option;
+    option.output.verbose = option::verbose::Off;
     option.tabu_search.frequency_penalty_coefficient = 2.0;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
@@ -171,6 +177,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, evaluate_binary) {
     model.minimize(x);
 
     option::Option                      option;
+    option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
 
@@ -202,6 +209,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_minimum_update_count) {
     model.minimize(x);
 
     option::Option                      option;
+    option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
 
@@ -223,6 +231,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_frequency_penalty) {
     model.minimize(x);
 
     option::Option                      option;
+    option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
 
@@ -245,6 +254,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_lagrangian_penalty) {
     model.minimize(x);
 
     option::Option                      option;
+    option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
 
@@ -260,6 +270,29 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_lagrangian_penalty) {
 
     EXPECT_EQ(0.0, evaluator.compute_lagrangian_penalty(move));
 }
+
+/*****************************************************************************/
+class TestTabuSearchCoreMoveSelectionResult : public ::testing::Test {
+   protected:
+    virtual void SetUp(void) {
+        /// nothing to do
+    }
+    virtual void TearDown(void) {
+        /// nothing to do
+    }
+};
+
+/*****************************************************************************/
+TEST_F(TestTabuSearchCoreMoveSelectionResult, initialize) {
+    TabuSearchCoreMoveSelectionResult result;
+
+    EXPECT_EQ(0, result.selected_move_index);
+    EXPECT_FALSE(result.is_aspirated);
+    EXPECT_FALSE(result.has_permissible);
+    EXPECT_DOUBLE_EQ(-1.0, result.cache_hit_rate);
+    EXPECT_FALSE(result.selected_solution_score.is_feasible);
+}
+
 }  // namespace
 /*****************************************************************************/
 // END
