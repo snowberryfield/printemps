@@ -26,7 +26,23 @@ class LagrangeDualController {
 
     option::Option m_option;
 
-    LagrangeDualControllerResult<T_Variable, T_Expression> m_result;
+    LagrangeDualControllerResult m_result;
+
+    /*************************************************************************/
+    inline void import_and_update_model(const std::vector<int>& a_PRIMAL) {
+        this->m_model_ptr->matrix_model_handler().import_solution(a_PRIMAL);
+        for (auto&& selection : this->m_model_ptr->selections()) {
+            for (auto* variable_ptr : selection.variable_ptrs) {
+                if (variable_ptr->value() == 1) {
+                    variable_ptr->select();
+                    break;
+                }
+            }
+        }
+        this->m_model_ptr->updater()
+            .update_dependent_variables_and_disabled_constraints();
+        this->m_model_ptr->updater().update();
+    }
 
    public:
     /*************************************************************************/
@@ -93,18 +109,45 @@ class LagrangeDualController {
     }
 
     /*************************************************************************/
+    inline bool satisfy_solved_skip_condition(const bool a_IS_ENABLED_PRINT) {
+        if (this->m_model_ptr->reference()
+                .variable.mutable_variable_ptrs.size() == 0) {
+            utility::print_warning(
+                "Lagrange dual was skipped because the problem has already "
+                "been solved.",
+                a_IS_ENABLED_PRINT);
+            return true;
+        }
+        return false;
+    }
+
+    /*************************************************************************/
     inline bool satisfy_not_applicable_skip_condition(
         const bool a_IS_ENABLED_PRINT) {
-        if (this->m_model_ptr->reference().number_of_selection_variables() >
-                0 ||
-            this->m_model_ptr->reference()
-                    .number_of_dependent_binary_variables() > 0 ||
-            this->m_model_ptr->reference()
-                    .number_of_dependent_integer_variables() > 0) {
+        bool has_integer_variable = false;
+        for (const auto* variable_ptr :
+             this->m_model_ptr->reference()
+                 .variable_type.integer_variable_ptrs) {
+            if (!variable_ptr->is_fixed()) {
+                has_integer_variable = true;
+                break;
+            }
+        }
+        if (!has_integer_variable) {
+            for (const auto* variable_ptr :
+                 this->m_model_ptr->reference()
+                     .variable_type.dependent_integer_variable_ptrs) {
+                if (!variable_ptr->is_fixed()) {
+                    has_integer_variable = true;
+                    break;
+                }
+            }
+        }
+
+        if (has_integer_variable) {
             utility::print_warning(
                 "Lagrange dual was skipped because it is not applicable to "
-                "problems which include selection variables or dependent "
-                "variables.",
+                "problems which include integer variables.",
                 a_IS_ENABLED_PRINT);
             return true;
         }
@@ -155,11 +198,21 @@ class LagrangeDualController {
     /*************************************************************************/
     inline void run(void) {
         const double TOTAL_ELAPSED_TIME = this->m_time_keeper.clock();
+        const bool   IS_ENABLED_PRINT =
+            this->m_option.output.verbose >= option::verbose::Outer;
+
+        /**
+         * Skip Lagrange dual if the problem has already been solved.
+         */
+        if (this->satisfy_solved_skip_condition(IS_ENABLED_PRINT)) {
+            m_result.initialize();
+            return;
+        }
+
         /**
          * Skip Lagrange dual if it is not applicable.
          */
-        if (this->satisfy_not_applicable_skip_condition(  //
-                this->m_option.output.verbose >= option::verbose::Outer)) {
+        if (this->satisfy_not_applicable_skip_condition(IS_ENABLED_PRINT)) {
             m_result.initialize();
             return;
         }
@@ -167,8 +220,7 @@ class LagrangeDualController {
         /**
          * Skip Lagrange dual if interrupted.
          */
-        if (this->satisfy_interrupted_skip_condition(
-                this->m_option.output.verbose >= option::verbose::Outer)) {
+        if (this->satisfy_interrupted_skip_condition(IS_ENABLED_PRINT)) {
             m_result.initialize();
             return;
         }
@@ -176,9 +228,8 @@ class LagrangeDualController {
         /**
          * Skip Lagrange dual if the time is over.
          */
-        if (this->satisfy_time_over_skip_condition(
-                TOTAL_ELAPSED_TIME,
-                this->m_option.output.verbose >= option::verbose::Outer)) {
+        if (this->satisfy_time_over_skip_condition(TOTAL_ELAPSED_TIME,
+                                                   IS_ENABLED_PRINT)) {
             m_result.initialize();
             return;
         }
@@ -187,10 +238,35 @@ class LagrangeDualController {
          * Skip Lagrange dual if the objective value of the feasible
          * incumbent reaches the target value.
          */
-        if (this->satisfy_reach_target_skip_condition(  //
-                this->m_option.output.verbose >= option::verbose::Outer)) {
+        if (this->satisfy_reach_target_skip_condition(IS_ENABLED_PRINT)) {
             m_result.initialize();
             return;
+        }
+
+        /**
+         * Reset local state and import initial solution.
+         */
+        m_global_state_ptr->incumbent_holder.reset_local_augmented_incumbent();
+        m_global_state_ptr->memory.reset_local_last_update_iterations();
+
+        m_model_ptr->initial_solution_handler().import_solution(
+            m_initial_solution, true);
+        m_model_ptr->updater()
+            .update_dependent_variables_and_disabled_constraints();
+        m_model_ptr->updater().update();
+
+        const auto INITIAL_SCORE = m_model_ptr->evaluator().evaluate({});
+        m_global_state_ptr->incumbent_holder.try_update_incumbent(
+            m_model_ptr, INITIAL_SCORE);
+
+        /**
+         * Export flat MatrixModel keeping Selection constraints in the primal
+         * subproblem (a_INCLUDE_SELECTION_CONSTRAINTS = false).
+         */
+        matrix_model::MatrixModel instance;
+        PROFILE("export_matrix_model") {
+            instance = m_model_ptr->matrix_model_handler().export_matrix_model(
+                false, true, false);
         }
 
         /**
@@ -202,67 +278,141 @@ class LagrangeDualController {
         /**
          * Run the lagrange dual search.
          */
-        core::LagrangeDualCore<T_Variable, T_Expression> lagrange_dual(
-            this->m_model_ptr,         //
-            this->m_global_state_ptr,  //
-            this->m_initial_solution,  //
-            this->m_check_interrupt,   //
-            option);
+        core::LagrangeDualCore lagrange_dual(&instance, this->m_check_interrupt,
+                                             option);
+        lagrange_dual.set_initial_step_size(
+            1.0 / std::max(1, m_model_ptr->reference().number_of_variables()));
+        lagrange_dual.set_global_penalty_coefficient(
+            m_model_ptr->global_penalty_coefficient());
+        lagrange_dual.set_initial_incumbent_state(
+            INITIAL_SCORE,
+            m_global_state_ptr->incumbent_holder
+                .global_augmented_incumbent_score(),
+            m_global_state_ptr->incumbent_holder
+                .local_augmented_incumbent_objective(),
+            m_global_state_ptr->incumbent_holder
+                .global_augmented_incumbent_objective(),
+            m_global_state_ptr->incumbent_holder
+                .feasible_incumbent_objective());
+        PROFILE("core") {
+            lagrange_dual.run();
+        }
 
-        lagrange_dual.run();
-
-        auto lagrange_dual_result = lagrange_dual.result();
+        const auto& LAGRANGE_DUAL_RESULT = lagrange_dual.result();
 
         /**
-         * Update the feasible solutions archive.
+         * Update the feasible solutions archive if requested.
          */
-        if (m_option.output.is_enabled_store_feasible_solutions) {
+        if (m_option.output.is_enabled_store_feasible_solutions &&
+            !lagrange_dual.feasible_primals().empty()) {
+            std::vector<solution::SparseSolution<T_Variable, T_Expression>>
+                feasible_solutions;
+            feasible_solutions.reserve(lagrange_dual.feasible_primals().size());
+            for (const auto& primal : lagrange_dual.feasible_primals()) {
+                this->import_and_update_model(primal);
+                feasible_solutions.push_back(
+                    m_model_ptr->state_exporter().export_sparse_solution());
+            }
             m_global_state_ptr->update_feasible_solution_archive(
-                lagrange_dual.feasible_solutions());
+                feasible_solutions);
         }
 
         /**
-         * Update the incumbent solutions archive.
+         * Materialize updated incumbents back to Model and IncumbentHolder.
          */
-        m_global_state_ptr->update_incumbent_solution_archive_and_search_tree(
-            lagrange_dual.incumbent_solutions());
+        if (LAGRANGE_DUAL_RESULT.has_updated_local_augmented_incumbent) {
+            this->import_and_update_model(
+                LAGRANGE_DUAL_RESULT.best_local_augmented_primal);
+            m_global_state_ptr->incumbent_holder.try_update_incumbent(
+                m_model_ptr, m_model_ptr->evaluator().evaluate({}));
+        }
+
+        if (LAGRANGE_DUAL_RESULT.has_updated_global_augmented_incumbent &&
+            (!LAGRANGE_DUAL_RESULT.has_updated_local_augmented_incumbent ||
+             LAGRANGE_DUAL_RESULT.best_global_augmented_primal !=
+                 LAGRANGE_DUAL_RESULT.best_local_augmented_primal)) {
+            this->import_and_update_model(
+                LAGRANGE_DUAL_RESULT.best_global_augmented_primal);
+            m_global_state_ptr->incumbent_holder.try_update_incumbent(
+                m_model_ptr, m_model_ptr->evaluator().evaluate({}));
+        }
+
+        if (LAGRANGE_DUAL_RESULT.has_updated_feasible_incumbent &&
+            (!LAGRANGE_DUAL_RESULT.has_updated_global_augmented_incumbent ||
+             LAGRANGE_DUAL_RESULT.best_feasible_primal !=
+                 LAGRANGE_DUAL_RESULT.best_global_augmented_primal)) {
+            this->import_and_update_model(
+                LAGRANGE_DUAL_RESULT.best_feasible_primal);
+            m_global_state_ptr->incumbent_holder.try_update_incumbent(
+                m_model_ptr, m_model_ptr->evaluator().evaluate({}));
+        }
+
+        if (LAGRANGE_DUAL_RESULT.total_update_status &  //
+            solution::IncumbentHolderConstant::
+                STATUS_GLOBAL_AUGMENTED_INCUMBENT_UPDATE) {
+            m_global_state_ptr
+                ->update_incumbent_solution_archive_and_search_tree(
+                    {m_global_state_ptr->incumbent_holder
+                         .global_augmented_incumbent_sparse_solution()});
+        }
+
+        /**
+         * Write back the best Lagrangian reduced costs to Model variables for
+         * downstream Tabu Search guidance.
+         */
+        for (auto* variable_ptr :
+             m_model_ptr->reference().variable.variable_ptrs) {
+            variable_ptr->set_lagrangian_coefficient(0.0);
+        }
+        if (LAGRANGE_DUAL_RESULT.number_of_iterations > 0 &&
+            static_cast<int>(LAGRANGE_DUAL_RESULT.reduced_costs.size()) ==
+                instance.number_of_variables) {
+            for (int variable_index = 0;
+                 variable_index < instance.number_of_variables;
+                 variable_index++) {
+                instance.variable_index_map.reverse_at(variable_index)
+                    ->set_lagrangian_coefficient(
+                        LAGRANGE_DUAL_RESULT.reduced_costs[variable_index]);
+            }
+        }
 
         /**
          * Store the result.
          */
-        m_result = LagrangeDualControllerResult<T_Variable, T_Expression>(
-            lagrange_dual_result);
+        m_result = LagrangeDualControllerResult(LAGRANGE_DUAL_RESULT);
 
         /**
-         * Update the dual bound.
+         * Update the dual bound using the best Lagrangian value found.
          */
         const auto DUAL_BOUND = m_result.core.lagrangian;
-        if (this->m_model_ptr->is_minimization()) {
-            if (DUAL_BOUND >
-                this->m_global_state_ptr->incumbent_holder.dual_bound()) {
-                this->m_global_state_ptr->incumbent_holder.update_dual_bound(
-                    DUAL_BOUND);
-            }
-        } else {
-            if (-DUAL_BOUND <
-                this->m_global_state_ptr->incumbent_holder.dual_bound()) {
-                this->m_global_state_ptr->incumbent_holder.update_dual_bound(
-                    -DUAL_BOUND);
+        if (DUAL_BOUND > -HUGE_VALF) {
+            if (this->m_model_ptr->is_minimization()) {
+                if (DUAL_BOUND >
+                    this->m_global_state_ptr->incumbent_holder.dual_bound()) {
+                    this->m_global_state_ptr->incumbent_holder
+                        .update_dual_bound(DUAL_BOUND);
+                }
+            } else {
+                if (-DUAL_BOUND <
+                    this->m_global_state_ptr->incumbent_holder.dual_bound()) {
+                    this->m_global_state_ptr->incumbent_holder
+                        .update_dual_bound(-DUAL_BOUND);
+                }
             }
         }
 
         /**
          * Propagate termination status to GlobalState.
          */
-        if (lagrange_dual_result.termination_status ==
+        if (LAGRANGE_DUAL_RESULT.termination_status ==
             core::LagrangeDualCoreTerminationStatus::INTERRUPTION) {
             this->m_global_state_ptr->termination_status =
                 TerminationStatus::INTERRUPTION;
-        } else if (lagrange_dual_result.termination_status ==
+        } else if (LAGRANGE_DUAL_RESULT.termination_status ==
                    core::LagrangeDualCoreTerminationStatus::REACH_TARGET) {
             this->m_global_state_ptr->termination_status =
                 TerminationStatus::REACH_TARGET;
-        } else if (lagrange_dual_result.termination_status ==
+        } else if (LAGRANGE_DUAL_RESULT.termination_status ==
                        core::LagrangeDualCoreTerminationStatus::TIME_OVER &&
                    this->m_option.general.time_max >= 0 &&
                    this->m_time_keeper.clock() >
@@ -277,23 +427,19 @@ class LagrangeDualController {
         utility::print_message(
             "Lagrange dual finished (Reason: " +
                 core::LagrangeDualCoreTerminationStatusInverseMap.at(
-                    lagrange_dual_result.termination_status) +
+                    LAGRANGE_DUAL_RESULT.termination_status) +
                 ").",
-            this->m_option.output.verbose >= option::verbose::Outer);
+            IS_ENABLED_PRINT);
 
         m_time_keeper.clock();
         solver::print_total_elapsed_time(
-            m_time_keeper, m_option.general.time_max,
-            m_option.output.verbose >= option::verbose::Outer);
+            m_time_keeper, m_option.general.time_max, IS_ENABLED_PRINT);
 
-        solver::print_memory_usage(m_option.output.verbose >=
-                                   option::verbose::Outer);
+        solver::print_memory_usage(IS_ENABLED_PRINT);
 
-        m_global_state_ptr->print_incumbent_summary(m_option.output.verbose >=
-                                                    option::verbose::Outer);
+        m_global_state_ptr->print_incumbent_summary(IS_ENABLED_PRINT);
 
-        m_global_state_ptr->print_dual_bound(m_option.output.verbose >=
-                                             option::verbose::Outer);
+        m_global_state_ptr->print_dual_bound(IS_ENABLED_PRINT);
 
         /**
          * Run the call-back function if specified.
@@ -302,8 +448,7 @@ class LagrangeDualController {
     }
 
     /*************************************************************************/
-    inline const LagrangeDualControllerResult<T_Variable, T_Expression>& result(
-        void) const {
+    inline const LagrangeDualControllerResult& result(void) const {
         return m_result;
     }
 };

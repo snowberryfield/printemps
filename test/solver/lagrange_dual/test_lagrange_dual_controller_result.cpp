@@ -24,7 +24,7 @@ class TestLagrangeDualControllerResult : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestLagrangeDualControllerResult, initialize) {
-    LagrangeDualControllerResult<int, double> result;
+    LagrangeDualControllerResult result;
 
     EXPECT_EQ(result.core.total_update_status, 0);
     EXPECT_EQ(result.core.number_of_iterations, 0);
@@ -35,14 +35,14 @@ TEST_F(TestLagrangeDualControllerResult, initialize) {
 
 /*****************************************************************************/
 TEST_F(TestLagrangeDualControllerResult, constructor) {
-    LagrangeDualCoreResult<int, double> core_result;
+    LagrangeDualCoreResult core_result;
     core_result.total_update_status  = 2;
     core_result.number_of_iterations = 30;
     core_result.elapsed_time         = 1.5;
     core_result.termination_status =
         LagrangeDualCoreTerminationStatus::CONVERGE;
 
-    LagrangeDualControllerResult<int, double> result(core_result);
+    LagrangeDualControllerResult result(core_result);
 
     EXPECT_EQ(result.core.total_update_status, 2);
     EXPECT_EQ(result.core.number_of_iterations, 30);

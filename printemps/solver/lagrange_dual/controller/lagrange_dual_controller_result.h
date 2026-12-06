@@ -10,9 +10,8 @@
 
 namespace printemps::solver::lagrange_dual::controller {
 /*****************************************************************************/
-template <class T_Variable, class T_Expression>
 struct LagrangeDualControllerResult {
-    core::LagrangeDualCoreResult<T_Variable, T_Expression> core;
+    core::LagrangeDualCoreResult core;
 
     /*************************************************************************/
     LagrangeDualControllerResult(void) {
@@ -21,8 +20,7 @@ struct LagrangeDualControllerResult {
 
     /*************************************************************************/
     LagrangeDualControllerResult(
-        const core::LagrangeDualCoreResult<T_Variable, T_Expression>
-            &a_CORE_RESULT)
+        const core::LagrangeDualCoreResult& a_CORE_RESULT)
         : core(a_CORE_RESULT) {
         /// nothing to do
     }

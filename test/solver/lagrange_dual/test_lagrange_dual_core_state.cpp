@@ -22,8 +22,13 @@ class TestLagrangeDualCoreState : public ::testing::Test {
 };
 
 /*****************************************************************************/
+TEST_F(TestLagrangeDualCoreState, constructor) {
+    /// This test is covered by initialize().
+}
+
+/*****************************************************************************/
 TEST_F(TestLagrangeDualCoreState, initialize) {
-    LagrangeDualCoreState<int, double> state;
+    LagrangeDualCoreState state;
 
     EXPECT_EQ(state.update_status, 0);
     EXPECT_EQ(state.total_update_status, 0);
@@ -31,12 +36,31 @@ TEST_F(TestLagrangeDualCoreState, initialize) {
     EXPECT_DOUBLE_EQ(state.elapsed_time, 0.0);
     EXPECT_EQ(state.termination_status,
               LagrangeDualCoreTerminationStatus::ITERATION_OVER);
-
     EXPECT_DOUBLE_EQ(state.lagrangian, 0.0);
     EXPECT_DOUBLE_EQ(state.lagrangian_incumbent, 0.0);
     EXPECT_DOUBLE_EQ(state.step_size, 0.0);
-    EXPECT_TRUE(state.dual.empty());
-    EXPECT_TRUE(state.dual_incumbent.empty());
+    EXPECT_DOUBLE_EQ(state.current_primal_objective, 0.0);
+    EXPECT_DOUBLE_EQ(state.current_total_violation, 0.0);
+    EXPECT_DOUBLE_EQ(state.local_augmented_incumbent_objective,
+                     solution::IncumbentHolderConstant::DEFAULT_OBJECTIVE);
+    EXPECT_DOUBLE_EQ(state.global_augmented_incumbent_objective,
+                     solution::IncumbentHolderConstant::DEFAULT_OBJECTIVE);
+    EXPECT_DOUBLE_EQ(state.feasible_incumbent_objective,
+                     solution::IncumbentHolderConstant::DEFAULT_OBJECTIVE);
+    EXPECT_EQ(state.primal.size(), 0u);
+    EXPECT_EQ(state.primal_incumbent.size(), 0u);
+    EXPECT_EQ(state.reduced_costs.size(), 0u);
+    EXPECT_EQ(state.reduced_costs_incumbent.size(), 0u);
+    EXPECT_FALSE(state.has_lagrangian_incumbent);
+    EXPECT_EQ(state.dual.size(), 0u);
+    EXPECT_EQ(state.dual_product.size(), 0u);
+    EXPECT_EQ(state.dual_incumbent.size(), 0u);
+    EXPECT_FALSE(state.has_updated_local_augmented_incumbent);
+    EXPECT_FALSE(state.has_updated_global_augmented_incumbent);
+    EXPECT_FALSE(state.has_updated_feasible_incumbent);
+    EXPECT_TRUE(state.best_local_augmented_primal.empty());
+    EXPECT_TRUE(state.best_global_augmented_primal.empty());
+    EXPECT_TRUE(state.best_feasible_primal.empty());
     EXPECT_EQ(state.queue.size(), 0);
 }
 

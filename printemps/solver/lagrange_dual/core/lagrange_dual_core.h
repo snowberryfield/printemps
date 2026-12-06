@@ -6,6 +6,7 @@
 #ifndef PRINTEMPS_SOLVER_LAGRANGE_DUAL_CORE_LAGRANGE_DUAL_CORE_H__
 #define PRINTEMPS_SOLVER_LAGRANGE_DUAL_CORE_LAGRANGE_DUAL_CORE_H__
 
+#include "matrix_model/matrix_model.h"
 #include "lagrange_dual_core_termination_status.h"
 #include "lagrange_dual_core_state.h"
 #include "lagrange_dual_core_state_manager.h"
@@ -13,63 +14,51 @@
 
 namespace printemps::solver::lagrange_dual::core {
 /*****************************************************************************/
-template <class T_Variable, class T_Expression>
 class LagrangeDualCore {
    private:
-    model::Model<T_Variable, T_Expression>*            m_model_ptr;
-    GlobalState<T_Variable, T_Expression>*             m_global_state_ptr;
-    solution::SparseSolution<T_Variable, T_Expression> m_initial_solution;
-    std::optional<std::function<bool()>>               m_check_interrupt;
-    option::Option                                     m_option;
+    matrix_model::MatrixModel*           m_instance_ptr;
+    std::optional<std::function<bool()>> m_check_interrupt;
+    option::Option                       m_option;
 
-    std::vector<solution::SparseSolution<T_Variable, T_Expression>>
-        m_feasible_solutions;
-    std::vector<solution::SparseSolution<T_Variable, T_Expression>>
-        m_incumbent_solutions;
+    double                  m_initial_step_size;
+    double                  m_global_penalty_coefficient;
+    bool                    m_has_global_penalty_coefficient;
+    bool                    m_has_initial_incumbent_state;
+    solution::SolutionScore m_initial_current_score;
+    solution::SolutionScore m_global_augmented_incumbent_score;
+    double                  m_local_augmented_incumbent_objective;
+    double                  m_global_augmented_incumbent_objective;
+    double                  m_feasible_incumbent_objective;
 
-    LagrangeDualCoreStateManager<T_Variable, T_Expression> m_state_manager;
-    LagrangeDualCoreResult<T_Variable, T_Expression>       m_result;
-    std::mt19937                                           m_mt19937;
+    std::vector<std::vector<int>> m_feasible_primals;
+
+    LagrangeDualCoreStateManager m_state_manager;
+    LagrangeDualCoreResult       m_result;
 
     /*************************************************************************/
     inline void preprocess(void) {
-        /**
-         * Reset the local augmented incumbent.
-         */
-        m_global_state_ptr->incumbent_holder.reset_local_augmented_incumbent();
-
-        /**
-         * Reset the last update iterations.
-         */
-        m_global_state_ptr->memory.reset_local_last_update_iterations();
-
-        /**
-         * Reset the feasible solutions storage.
-         */
-        m_feasible_solutions.clear();
-
-        /**
-         * Reset the incumbent solutions storage.
-         */
-        m_incumbent_solutions.clear();
-
-        /**
-         * Initialize the solution and update the model.
-         */
-        m_model_ptr->initial_solution_handler().import_solution(
-            m_initial_solution, true);
-        m_model_ptr->updater().update();
-
-        m_state_manager.setup(m_model_ptr, m_global_state_ptr, m_option);
+        m_feasible_primals.clear();
+        m_state_manager.setup(m_instance_ptr, m_option);
+        if (m_initial_step_size > 0.0) {
+            m_state_manager.set_initial_step_size(m_initial_step_size);
+        }
+        if (m_has_global_penalty_coefficient) {
+            m_state_manager.set_global_penalty_coefficient(
+                m_global_penalty_coefficient);
+        }
+        if (m_has_initial_incumbent_state) {
+            m_state_manager.set_initial_incumbent_state(
+                m_initial_current_score, m_global_augmented_incumbent_score,
+                m_local_augmented_incumbent_objective,
+                m_global_augmented_incumbent_objective,
+                m_feasible_incumbent_objective);
+        }
     }
 
     /*************************************************************************/
     inline void postprocess(void) {
-        /**
-         * Prepare the result.
-         */
-        m_result = LagrangeDualCoreResult<T_Variable, T_Expression>(
-            m_state_manager.state(), m_option);
+        m_state_manager.materialize_lagrangian_incumbent();
+        m_result = LagrangeDualCoreResult(m_state_manager.state(), m_option);
     }
 
     /*************************************************************************/
@@ -118,10 +107,10 @@ class LagrangeDualCore {
 
     /*************************************************************************/
     inline bool satisfy_reach_target_terminate_condition(void) {
-        auto&       incumbent_holder = m_global_state_ptr->incumbent_holder;
-        const auto& OPTION           = this->m_option;
+        const auto& STATE  = m_state_manager.state();
+        const auto& OPTION = this->m_option;
 
-        if (incumbent_holder.feasible_incumbent_objective() <=
+        if (STATE.feasible_incumbent_objective <=
             OPTION.general.target_objective_value) {
             m_state_manager.set_termination_status(
                 LagrangeDualCoreTerminationStatus::REACH_TARGET);
@@ -132,16 +121,26 @@ class LagrangeDualCore {
 
     /*************************************************************************/
     inline bool satisfy_converge_terminate_condition(void) {
-        const auto&  STATE         = m_state_manager.state();
-        const auto&  OPTION        = this->m_option;
-        const double QUEUE_AVERAGE = STATE.queue.average();
-        if (STATE.queue.size() == OPTION.lagrange_dual.queue_size &&
-            std::fabs(STATE.lagrangian - QUEUE_AVERAGE) <
-                std::max(1.0, std::fabs(QUEUE_AVERAGE)) *
-                    OPTION.lagrange_dual.tolerance) {
+        if (m_instance_ptr->number_of_constraints == 0) {
             m_state_manager.set_termination_status(
                 LagrangeDualCoreTerminationStatus::CONVERGE);
             return true;
+        }
+
+        const auto& STATE  = m_state_manager.state();
+        const auto& OPTION = this->m_option;
+        if (STATE.queue.size() == OPTION.lagrange_dual.queue_size &&
+            STATE.queue.size() > 0) {
+            const double QUEUE_MAX = STATE.queue.max();
+            const double QUEUE_MIN = STATE.queue.min();
+            const double SCALE =
+                std::max({1.0, std::fabs(QUEUE_MAX), std::fabs(QUEUE_MIN)});
+            if ((QUEUE_MAX - QUEUE_MIN) <
+                SCALE * OPTION.lagrange_dual.tolerance) {
+                m_state_manager.set_termination_status(
+                    LagrangeDualCoreTerminationStatus::CONVERGE);
+                return true;
+            }
         }
         return false;
     }
@@ -176,13 +175,12 @@ class LagrangeDualCore {
             return;
         }
 
-        const auto& STATE = m_state_manager.state();
-        const auto  SIGN  = m_model_ptr->sign();
+        const auto&  STATE = m_state_manager.state();
+        const double SIGN  = m_instance_ptr->is_minimization ? 1.0 : -1.0;
 
         const auto& CURRENT_SOLUTION_SCORE = STATE.current_solution_score;
         const auto& INCUMBENT_SOLUTION_SCORE =
-            m_global_state_ptr->incumbent_holder
-                .global_augmented_incumbent_score();
+            STATE.global_augmented_incumbent_score;
 
         std::string color_current_feasible_begin   = "";
         std::string color_current_feasible_end     = "";
@@ -223,13 +221,12 @@ class LagrangeDualCore {
             return;
         }
 
-        const auto& STATE = m_state_manager.state();
-        const auto  SIGN  = m_model_ptr->sign();
+        const auto&  STATE = m_state_manager.state();
+        const double SIGN  = m_instance_ptr->is_minimization ? 1.0 : -1.0;
 
         const auto& CURRENT_SOLUTION_SCORE = STATE.current_solution_score;
         const auto& INCUMBENT_SOLUTION_SCORE =
-            m_global_state_ptr->incumbent_holder
-                .global_augmented_incumbent_score();
+            STATE.global_augmented_incumbent_score;
 
         char mark_current                    = ' ';
         char mark_global_augmented_incumbent = ' ';
@@ -326,239 +323,159 @@ class LagrangeDualCore {
 
     /*************************************************************************/
     LagrangeDualCore(
-        model::Model<T_Variable, T_Expression>* a_model_ptr,             //
-        GlobalState<T_Variable, T_Expression>*  a_global_state_ptr,      //
-        const solution::SparseSolution<T_Variable, T_Expression>&        //
-                                                    a_INITIAL_SOLUTION,  //
-        const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,   //
+        matrix_model::MatrixModel*                  a_instance_ptr,
+        const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,
         const option::Option&                       a_OPTION) {
-        this->setup(a_model_ptr,         //
-                    a_global_state_ptr,  //
-                    a_INITIAL_SOLUTION,  //
-                    a_CHECK_INTERRUPT,   //
-                    a_OPTION);
+        this->setup(a_instance_ptr, a_CHECK_INTERRUPT, a_OPTION);
     }
 
     /*************************************************************************/
     inline void initialize(void) {
-        m_model_ptr        = nullptr;
-        m_global_state_ptr = nullptr;
-        m_initial_solution.initialize();
+        m_instance_ptr = nullptr;
         m_check_interrupt.reset();
         m_option.initialize();
 
-        m_feasible_solutions.clear();
-        m_incumbent_solutions.clear();
+        m_initial_step_size                = 0.0;
+        m_global_penalty_coefficient       = 0.0;
+        m_has_global_penalty_coefficient   = false;
+        m_has_initial_incumbent_state      = false;
+        m_initial_current_score            = solution::SolutionScore();
+        m_global_augmented_incumbent_score = solution::SolutionScore();
+        m_local_augmented_incumbent_objective =
+            solution::IncumbentHolderConstant::DEFAULT_OBJECTIVE;
+        m_global_augmented_incumbent_objective =
+            solution::IncumbentHolderConstant::DEFAULT_OBJECTIVE;
+        m_feasible_incumbent_objective =
+            solution::IncumbentHolderConstant::DEFAULT_OBJECTIVE;
+
+        m_feasible_primals.clear();
 
         m_state_manager.initialize();
         m_result.initialize();
-        m_mt19937.seed(0);
     }
 
     /*************************************************************************/
-    inline void setup(                                                   //
-        model::Model<T_Variable, T_Expression>* a_model_ptr,             //
-        GlobalState<T_Variable, T_Expression>*  a_global_state_ptr,      //
-        const solution::SparseSolution<T_Variable, T_Expression>&        //
-                                                    a_INITIAL_SOLUTION,  //
-        const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,   //
+    inline void setup(
+        matrix_model::MatrixModel*                  a_instance_ptr,
+        const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,
         const option::Option&                       a_OPTION) {
         this->initialize();
 
-        m_model_ptr        = a_model_ptr;
-        m_global_state_ptr = a_global_state_ptr;
-        m_initial_solution = a_INITIAL_SOLUTION;
-        m_check_interrupt  = a_CHECK_INTERRUPT;
-        m_option           = a_OPTION;
+        m_instance_ptr    = a_instance_ptr;
+        m_check_interrupt = a_CHECK_INTERRUPT;
+        m_option          = a_OPTION;
+    }
+
+    /*************************************************************************/
+    inline void set_initial_step_size(const double a_INITIAL_STEP_SIZE) {
+        m_initial_step_size = a_INITIAL_STEP_SIZE;
+    }
+
+    /*************************************************************************/
+    inline void set_global_penalty_coefficient(
+        const double a_GLOBAL_PENALTY_COEFFICIENT) {
+        m_global_penalty_coefficient     = a_GLOBAL_PENALTY_COEFFICIENT;
+        m_has_global_penalty_coefficient = true;
+    }
+
+    /*************************************************************************/
+    inline void set_initial_incumbent_state(
+        const solution::SolutionScore& a_INITIAL_CURRENT_SCORE,
+        const solution::SolutionScore& a_GLOBAL_AUGMENTED_INCUMBENT_SCORE,
+        const double                   a_LOCAL_AUGMENTED_INCUMBENT_OBJECTIVE,
+        const double                   a_GLOBAL_AUGMENTED_INCUMBENT_OBJECTIVE,
+        const double                   a_FEASIBLE_INCUMBENT_OBJECTIVE) {
+        m_initial_current_score            = a_INITIAL_CURRENT_SCORE;
+        m_global_augmented_incumbent_score = a_GLOBAL_AUGMENTED_INCUMBENT_SCORE;
+        m_local_augmented_incumbent_objective =
+            a_LOCAL_AUGMENTED_INCUMBENT_OBJECTIVE;
+        m_global_augmented_incumbent_objective =
+            a_GLOBAL_AUGMENTED_INCUMBENT_OBJECTIVE;
+        m_feasible_incumbent_objective = a_FEASIBLE_INCUMBENT_OBJECTIVE;
+        m_has_initial_incumbent_state  = true;
     }
 
     /*************************************************************************/
     inline void run(void) {
-        /**
-         * Start to measure computational time.
-         */
         utility::TimeKeeper time_keeper;
         time_keeper.set_start_time();
 
         const auto& STATE = m_state_manager.state();
 
-        /**
-         * Preprocess.
-         */
-        this->preprocess();
+        PROFILE("preprocess") {
+            this->preprocess();
+        }
 
-        /**
-         * Print the header of optimization progress table and print the initial
-         * solution status.
-         */
         utility::print_single_line(m_option.output.verbose >=
                                    option::verbose::Outer);
         utility::print_message(
             "Lagrange dual starts.",
             m_option.output.verbose >= option::verbose::Outer);
 
-        this->print_table_header(m_option.output.verbose >= option::verbose::Inner);
+        this->print_table_header(m_option.output.verbose >=
+                                 option::verbose::Inner);
         this->print_table_initial(m_option.output.verbose >=
                                   option::verbose::Inner);
 
-        auto& variable_ptrs = m_model_ptr->reference().variable.variable_ptrs;
-        const int VARIABLES_SIZE = variable_ptrs.size();
+        const int LOG_INTERVAL =
+            std::max(m_option.lagrange_dual.log_interval, 1);
 
-        /**
-         * Iterations start.
-         */
         m_state_manager.reset_iteration();
 
-        while (true) {
-            m_state_manager.set_elapsed_time(time_keeper.clock());
+        PROFILE("iterations") {
+            while (true) {
+                m_state_manager.set_elapsed_time(time_keeper.clock());
 
-            /**
-             * Terminate the loop if interrupted
-             */
-            if (this->satisfy_interrupted_terminate_condition()) {
-                break;
-            }
-
-            /**
-             * Terminate the loop if the time is over.
-             */
-            if (this->satisfy_time_over_terminate_condition()) {
-                break;
-            }
-
-            /**
-             * Terminate the loop if the iteration is over.
-             */
-            if (this->satisfy_iteration_over_terminate_condition()) {
-                break;
-            }
-
-            /**
-             * Terminate the loop if the objective value of the feasible
-             * incumbent reaches the target value.
-             */
-            if (this->satisfy_reach_target_terminate_condition()) {
-                break;
-            }
-
-            /**
-             * Update the dual solution.
-             */
-            m_state_manager.update_dual();
-
-            /**
-             * Update the primal optimal solution so that it minimizes
-             * lagrangian for the updated dual solution.
-             */
-            const double SIGN = m_model_ptr->sign();
-#ifdef _OPENMP
-#pragma omp parallel for if (m_option.parallel                                \
-                                 .is_enabled_move_evaluation_parallelization) \
-    schedule(static)
-#endif
-            for (int i = 0; i < VARIABLES_SIZE; i++) {
-                if (variable_ptrs[i]->is_fixed()) {
-                    continue;
-                }
-                double coefficient = variable_ptrs[i]->objective_sensitivity();
-
-                for (auto&& item :
-                     variable_ptrs[i]->constraint_sensitivities()) {
-                    const auto&  CONSTRAINT_PTR = item.first;
-                    const double SENSITIVITY    = item.second;
-
-                    const int PROXY_INDEX = CONSTRAINT_PTR->proxy_index();
-                    const int FLAT_INDEX  = CONSTRAINT_PTR->flat_index();
-
-                    coefficient += STATE.dual[PROXY_INDEX].flat_indexed_values(
-                                       FLAT_INDEX) *
-                                   SENSITIVITY * SIGN;
+                if (this->satisfy_interrupted_terminate_condition()) {
+                    break;
                 }
 
-                variable_ptrs[i]->set_lagrangian_coefficient(coefficient);
-                variable_ptrs[i]->set_lower_or_upper_bound(
-                    (coefficient > 0) == (m_model_ptr->is_minimization()));
+                if (this->satisfy_time_over_terminate_condition()) {
+                    break;
+                }
+
+                if (this->satisfy_iteration_over_terminate_condition()) {
+                    break;
+                }
+
+                if (this->satisfy_reach_target_terminate_condition()) {
+                    break;
+                }
+
+                m_state_manager.update();
+
+                if (m_option.output.is_enabled_store_feasible_solutions &&
+                    STATE.current_solution_score.is_feasible) {
+                    m_feasible_primals.push_back(
+                        m_state_manager.export_current_primal_solution());
+                }
+
+                if ((STATE.iteration % LOG_INTERVAL) == 0 ||
+                    STATE.update_status > 1) {
+                    this->print_table_body(m_option.output.verbose >=
+                                           option::verbose::Inner);
+                }
+
+                if (this->satisfy_converge_terminate_condition()) {
+                    break;
+                }
+
+                m_state_manager.next_iteration();
             }
-
-            /**
-             * Update the model.
-             */
-            m_model_ptr->updater().update();
-
-            /**
-             * Update the state.
-             */
-            const auto SOLUTION_SCORE = m_model_ptr->evaluator().evaluate({});
-            m_state_manager.update(SOLUTION_SCORE);
-
-            /**
-             * Store the current feasible solution.
-             */
-            if (m_option.output.is_enabled_store_feasible_solutions &&
-                STATE.current_solution_score.is_feasible) {
-                m_model_ptr->updater()
-                    .update_dependent_variables_and_disabled_constraints();
-                m_feasible_solutions.push_back(
-                    m_model_ptr->state_exporter().export_sparse_solution());
-            }
-
-            /**
-             * Print the optimization progress.
-             */
-            if ((STATE.iteration %
-                 std::max(m_option.lagrange_dual.log_interval, 1)) == 0 ||
-                STATE.update_status > 1) {
-                this->print_table_body(m_option.output.verbose >=
-                                       option::verbose::Inner);
-            }
-
-            /**
-             * Terminate the loop if the step size of the subgradient algorithm
-             * is small enough.
-             */
-            if (this->satisfy_converge_terminate_condition()) {
-                break;
-            }
-
-            m_state_manager.next_iteration();
         }
 
-        /**
-         * Print the footer of the optimization progress table.
-         */
         this->print_table_footer(m_option.output.verbose >=
                                  option::verbose::Inner);
 
-        /**
-         * Store the incumbent solution.
-         */
-        if (STATE.total_update_status &  //
-            solution::IncumbentHolderConstant::
-                STATUS_GLOBAL_AUGMENTED_INCUMBENT_UPDATE) {
-            m_incumbent_solutions.push_back(
-                m_global_state_ptr->incumbent_holder
-                    .global_augmented_incumbent_sparse_solution());
-        }
-
-        /**
-         * Postprocess.
-         */
         m_state_manager.set_elapsed_time(time_keeper.clock());
-        this->postprocess();
+        PROFILE("postprocess") {
+            this->postprocess();
+        }
     }
 
     /*************************************************************************/
-    inline const std::vector<
-        solution::SparseSolution<T_Variable, T_Expression>>&
-    feasible_solutions(void) const {
-        return m_feasible_solutions;
-    }
-
-    /*************************************************************************/
-    inline const std::vector<
-        solution::SparseSolution<T_Variable, T_Expression>>&
-    incumbent_solutions(void) const {
-        return m_incumbent_solutions;
+    inline const std::vector<std::vector<int>>& feasible_primals(void) const {
+        return m_feasible_primals;
     }
 
     /*************************************************************************/
@@ -567,8 +484,7 @@ class LagrangeDualCore {
     }
 
     /*************************************************************************/
-    inline const LagrangeDualCoreResult<T_Variable, T_Expression>& result(
-        void) const {
+    inline const LagrangeDualCoreResult& result(void) const {
         return m_result;
     }
 };
