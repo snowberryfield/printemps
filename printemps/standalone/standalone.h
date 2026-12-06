@@ -362,10 +362,7 @@ class Standalone {
                 const double HIT_RATE = CACHE.cache_hit_rate() * 100.0;
                 printemps::utility::print_info(
                     " -- Evaluation cache hit rate: " +
-                        printemps::utility::to_string(HIT_RATE, "%.2f%%") +
-                        " (Hits: " + std::to_string(CACHE.cache_hits()) +
-                        " / Accesses: " +
-                        std::to_string(CACHE.cache_accesses()) + ")",
+                        printemps::utility::to_string(HIT_RATE, "%.2f%%"),
                     m_option.output.verbose >=
                         printemps::option::verbose::Warning);
             }
