@@ -18,7 +18,6 @@ struct PrimalDualState {
     double objective_upper_bound;
 
     utility::sparse::Vector solution;
-    utility::sparse::Vector lhs;
     utility::sparse::Vector direction;
     utility::sparse::Vector solution_trial;
     utility::sparse::Vector move;
@@ -26,6 +25,8 @@ struct PrimalDualState {
     utility::sparse::Vector reduced_cost_coefficients;
     utility::sparse::Vector solution_baseline;
     utility::sparse::Vector solution_average;
+    utility::sparse::Vector product;
+    utility::sparse::Vector product_average;
 
     utility::sparse::Vector buffer;
 
@@ -42,7 +43,7 @@ struct PrimalDualState {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->objective               = 0.0;
         this->absolute_violation_norm = 0.0;
         this->relative_violation_norm = 0.0;
@@ -53,7 +54,6 @@ struct PrimalDualState {
         this->objective_upper_bound = std::numeric_limits<double>::lowest();
 
         this->solution.initialize();
-        this->lhs.initialize();
         this->direction.initialize();
         this->solution_trial.initialize();
         this->move.initialize();
@@ -61,6 +61,8 @@ struct PrimalDualState {
         this->reduced_cost_coefficients.initialize();
         this->solution_baseline.initialize();
         this->solution_average.initialize();
+        this->product.initialize();
+        this->product_average.initialize();
         this->buffer.initialize();
 
         this->solution_restart_candidate_ptr = nullptr;
@@ -78,7 +80,6 @@ struct PrimalDualState {
         this->objective_upper_bound = std::numeric_limits<double>::lowest();
 
         this->solution                  = utility::sparse::Vector(a_SIZE);
-        this->lhs                       = utility::sparse::Vector(a_SIZE);
         this->direction                 = utility::sparse::Vector(a_SIZE);
         this->solution_trial            = utility::sparse::Vector(a_SIZE);
         this->move                      = utility::sparse::Vector(a_SIZE);
@@ -86,6 +87,8 @@ struct PrimalDualState {
         this->reduced_cost_coefficients = utility::sparse::Vector(a_SIZE);
         this->solution_baseline         = utility::sparse::Vector(a_SIZE);
         this->solution_average          = utility::sparse::Vector(a_SIZE);
+        this->product                   = utility::sparse::Vector(a_SIZE);
+        this->product_average           = utility::sparse::Vector(a_SIZE);
         this->buffer                    = utility::sparse::Vector(a_SIZE);
 
         this->solution_restart_candidate_ptr = nullptr;

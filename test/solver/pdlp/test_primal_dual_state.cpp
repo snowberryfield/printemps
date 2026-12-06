@@ -36,8 +36,9 @@ TEST_F(TestPrimalDualState, initialize) {
                      std::numeric_limits<double>::lowest());
 
     EXPECT_EQ(state.solution.size(), 0U);
-    EXPECT_EQ(state.lhs.size(), 0U);
     EXPECT_EQ(state.direction.size(), 0U);
+    EXPECT_EQ(state.product.size(), 0U);
+    EXPECT_EQ(state.product_average.size(), 0U);
 }
 
 /*****************************************************************************/
@@ -45,7 +46,6 @@ TEST_F(TestPrimalDualState, constructor) {
     PrimalDualState state(5);
 
     EXPECT_EQ(state.solution.size(), 5U);
-    EXPECT_EQ(state.lhs.size(), 5U);
     EXPECT_EQ(state.direction.size(), 5U);
     EXPECT_EQ(state.solution_trial.size(), 5U);
     EXPECT_EQ(state.move.size(), 5U);
@@ -53,6 +53,8 @@ TEST_F(TestPrimalDualState, constructor) {
     EXPECT_EQ(state.reduced_cost_coefficients.size(), 5U);
     EXPECT_EQ(state.solution_baseline.size(), 5U);
     EXPECT_EQ(state.solution_average.size(), 5U);
+    EXPECT_EQ(state.product.size(), 5U);
+    EXPECT_EQ(state.product_average.size(), 5U);
     EXPECT_EQ(state.buffer.size(), 5U);
 }
 

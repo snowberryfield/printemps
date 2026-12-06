@@ -52,7 +52,6 @@ struct PDLPCoreResult {
         const auto COLUMN_SCALER_INVERSE = a_COLUMN_SCALER.inverse();
 
         COLUMN_SCALER_INVERSE.dot(&this->primal.solution);
-        COLUMN_SCALER_INVERSE.dot(&this->primal.lhs);
         COLUMN_SCALER_INVERSE.dot(&this->primal.direction);
         COLUMN_SCALER_INVERSE.dot(&this->primal.solution_trial);
         COLUMN_SCALER_INVERSE.dot(&this->primal.move);
@@ -63,7 +62,6 @@ struct PDLPCoreResult {
         COLUMN_SCALER_INVERSE.dot(&this->primal.buffer);
 
         ROW_SCALER_INVERSE.dot(&this->dual.solution);
-        ROW_SCALER_INVERSE.dot(&this->dual.lhs);
         ROW_SCALER_INVERSE.dot(&this->dual.direction);
         ROW_SCALER_INVERSE.dot(&this->dual.solution_trial);
         ROW_SCALER_INVERSE.dot(&this->dual.move);

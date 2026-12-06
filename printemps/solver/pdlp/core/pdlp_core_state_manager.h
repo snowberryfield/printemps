@@ -8,6 +8,7 @@
 
 #include "matrix_model/matrix_model.h"
 #include "pdlp_core_state.h"
+#include "pdlp_core_solution_updater.h"
 
 namespace printemps::solver::pdlp::core {
 /*****************************************************************************/
@@ -16,6 +17,7 @@ class PDLPCoreStateManager {
     PDLPCoreState              m_state;
     matrix_model::MatrixModel* m_instance_ptr;
     option::Option             m_option;
+    PDLPCoreSolutionUpdater    m_solution_updater;
 
    public:
     /*************************************************************************/
@@ -34,6 +36,7 @@ class PDLPCoreStateManager {
         m_state.initialize();
         m_instance_ptr = nullptr;
         m_option.initialize();
+        m_solution_updater.initialize();
     }
 
     /*************************************************************************/
@@ -77,6 +80,11 @@ class PDLPCoreStateManager {
         m_state.primal.solution_average =
             m_instance_ptr->variable_initial_solution;
         m_state.dual.solution_average = m_instance_ptr->dual_initial_solution;
+
+        m_solution_updater.setup(m_instance_ptr, m_option);
+        m_solution_updater.update_products(&m_state);
+        m_state.primal.product_average = m_state.primal.product;
+        m_state.dual.product_average   = m_state.dual.product;
 
         m_state.current_outer_loop_normalized_gap =
             std::numeric_limits<double>::max();
@@ -122,10 +130,14 @@ class PDLPCoreStateManager {
         if (m_state.outer_iteration == 0) {
             m_state.primal.solution_average.reset();
             m_state.dual.solution_average.reset();
+            m_state.primal.product_average.reset();
+            m_state.dual.product_average.reset();
             m_state.step_size_cumulative_sum = 0.0;
         } else {
             m_state.primal.solution_average  = m_state.primal.solution;
             m_state.dual.solution_average    = m_state.dual.solution;
+            m_state.primal.product_average   = m_state.primal.product;
+            m_state.dual.product_average     = m_state.dual.product;
             m_state.step_size_cumulative_sum = 1.0;
         }
 
@@ -150,11 +162,11 @@ class PDLPCoreStateManager {
     inline double compute_weighted_norm(
         const utility::sparse::Vector& a_PRIMAL,
         const utility::sparse::Vector& a_DUAL) const {
-        const double PRIMAL_NORM = a_PRIMAL.norm();
-        const double DUAL_NORM   = a_DUAL.norm();
+        const double PRIMAL_SQUARE_SUM = a_PRIMAL.square_sum();
+        const double DUAL_SQUARE_SUM   = a_DUAL.square_sum();
 
-        return sqrt(m_state.primal_weight * PRIMAL_NORM * PRIMAL_NORM +
-                    1.0 / m_state.primal_weight * DUAL_NORM * DUAL_NORM);
+        return std::sqrt(m_state.primal_weight * PRIMAL_SQUARE_SUM +
+                         (1.0 / m_state.primal_weight) * DUAL_SQUARE_SUM);
     }
 
     /*************************************************************************/
@@ -163,33 +175,32 @@ class PDLPCoreStateManager {
         const utility::sparse::Vector& a_PRIMAL_SECOND,
         const utility::sparse::Vector& a_DUAL_FIRST,
         const utility::sparse::Vector& a_DUAL_SECOND) const {
-        const double PRIMAL_DISTANCE =
-            utility::sparse::distance(a_PRIMAL_FIRST, a_PRIMAL_SECOND);
-        const double DUAL_DISTANCE =
-            utility::sparse::distance(a_DUAL_FIRST, a_DUAL_SECOND);
+        const double PRIMAL_SQUARED_DISTANCE =
+            utility::sparse::squared_distance(a_PRIMAL_FIRST, a_PRIMAL_SECOND);
+        const double DUAL_SQUARED_DISTANCE =
+            utility::sparse::squared_distance(a_DUAL_FIRST, a_DUAL_SECOND);
 
-        return sqrt(m_state.primal_weight * PRIMAL_DISTANCE * PRIMAL_DISTANCE +
-                    1.0 / m_state.primal_weight * DUAL_DISTANCE *
-                        DUAL_DISTANCE);
+        return std::sqrt(m_state.primal_weight * PRIMAL_SQUARED_DISTANCE +
+                         (1.0 / m_state.primal_weight) * DUAL_SQUARED_DISTANCE);
     }
 
     /*************************************************************************/
     inline double compute_normalized_gap(
         const utility::sparse::Vector& a_PRIMAL_CENTER,
-        const utility::sparse::Vector& a_DUAL_CENTER, const double a_RADIUS) {
+        const utility::sparse::Vector& a_DUAL_CENTER,
+        const utility::sparse::Vector& a_PRIMAL_PRODUCT,
+        const utility::sparse::Vector& a_DUAL_PRODUCT, const double a_RADIUS) {
         const auto& INSTANCE = *m_instance_ptr;
 
         utility::sparse::linear_combination(
             &m_state.primal.lagrangian_coefficients,  //
-            -1.0, m_instance_ptr->dual_constraint_coefficients,
-            a_DUAL_CENTER,                        //
-            1.0, INSTANCE.objective_coefficients  //
+            -1.0, a_PRIMAL_PRODUCT,                   //
+            1.0, INSTANCE.objective_coefficients      //
         );
 
         utility::sparse::linear_combination(
-            &m_state.dual.lagrangian_coefficients,  //
-            -1.0, m_instance_ptr->constraint_coefficients,
-            a_PRIMAL_CENTER,                           //
+            &m_state.dual.lagrangian_coefficients,     //
+            -1.0, a_DUAL_PRODUCT,                      //
             1.0, INSTANCE.dual_objective_coefficients  //
         );
 
@@ -215,12 +226,12 @@ class PDLPCoreStateManager {
             m_state.dual.direction[i] = 0.0;
 
             if (a_DUAL_CENTER[i] >= INSTANCE.dual_upper_bounds[i] &&
-                m_state.dual.lagrangian_coefficients[i] <= 0) {
+                m_state.dual.lagrangian_coefficients[i] >= 0) {
                 continue;
             }
 
-            if (a_DUAL_CENTER[i] <= INSTANCE.dual_upper_bounds[i] &&
-                m_state.dual.lagrangian_coefficients[i] >= 0) {
+            if (a_DUAL_CENTER[i] <= INSTANCE.dual_lower_bounds[i] &&
+                m_state.dual.lagrangian_coefficients[i] <= 0) {
                 continue;
             }
 
@@ -238,127 +249,22 @@ class PDLPCoreStateManager {
         m_state.primal.direction /= DIRECTION_NORM * a_RADIUS;
         m_state.dual.direction /= DIRECTION_NORM * a_RADIUS;
 
-        utility::sparse::sum(&m_state.primal.solution_trial, a_PRIMAL_CENTER,
-                             m_state.primal.direction);
-        utility::sparse::sum(&m_state.dual.solution_trial, a_DUAL_CENTER,
-                             m_state.dual.direction);
-
         const auto NORMALIZED_GAP =
-            -m_instance_ptr->objective_coefficients.dot(
+            -m_state.primal.lagrangian_coefficients.dot(
                 m_state.primal.direction) +
-            m_instance_ptr->dual_objective_coefficients.dot(
-                m_state.dual.direction) -
-            utility::sparse::dot_dot(
-                &m_state.primal.buffer, a_PRIMAL_CENTER,
-                m_instance_ptr->dual_constraint_coefficients,
-                m_state.dual.solution_trial) +
-            utility::sparse::dot_dot(  //
-                &m_state.dual.buffer, a_DUAL_CENTER,
-                m_instance_ptr->constraint_coefficients,
-                m_state.primal.solution_trial);
+            m_state.dual.lagrangian_coefficients.dot(m_state.dual.direction);
 
         return NORMALIZED_GAP / a_RADIUS;
     }
 
     /*************************************************************************/
     inline void update_solution(void) {
-        double      step_size_trial = m_state.step_size_current;
-        const auto& INSTANCE        = *m_instance_ptr;
-
-        INSTANCE.dual_constraint_coefficients.dot(  //
-            &m_state.primal.lhs, m_state.dual.solution);
-        while (true) {
-            m_state.number_of_solution_update_attempt++;
-
-            /// Primal
-            const double PRIMAL_STEP_SIZE =
-                step_size_trial / m_state.primal_weight;
-
-            utility::sparse::linear_combination(                     //
-                &m_state.primal.solution_trial,                      //
-                1.0, m_state.primal.solution,                        //
-                -PRIMAL_STEP_SIZE, INSTANCE.objective_coefficients,  //
-                PRIMAL_STEP_SIZE, m_state.primal.lhs                 //
-            );
-
-            m_state.primal.solution_trial.clamp(INSTANCE.variable_lower_bounds,
-                                                INSTANCE.variable_upper_bounds);
-
-            /// Dual
-            const double DUAL_STEP_SIZE =
-                step_size_trial * m_state.primal_weight;
-
-            utility::sparse::linear_combination(     //
-                &m_state.primal.buffer,              //
-                2.0, m_state.primal.solution_trial,  //
-                -1.0, m_state.primal.solution        //
-            );
-
-            INSTANCE.constraint_coefficients.dot(&m_state.dual.lhs,
-                                                 m_state.primal.buffer);
-
-            utility::sparse::linear_combination(                       //
-                &m_state.dual.solution_trial,                          //
-                1.0, m_state.dual.solution,                            //
-                DUAL_STEP_SIZE, INSTANCE.dual_objective_coefficients,  //
-                -DUAL_STEP_SIZE, m_state.dual.lhs                      //
-            );
-
-            m_state.dual.solution_trial.clamp(INSTANCE.dual_lower_bounds,
-                                              INSTANCE.dual_upper_bounds);
-
-            utility::sparse::subtract(  //
-                &m_state.primal.move, m_state.primal.solution_trial,
-                m_state.primal.solution);
-
-            utility::sparse::subtract(  //
-                &m_state.dual.move, m_state.dual.solution_trial,
-                m_state.dual.solution);
-
-            const double MOVE = this->compute_weighted_norm(  //
-                m_state.primal.move, m_state.dual.move);
-
-            INSTANCE.constraint_coefficients.dot(  //
-                &m_state.dual.buffer, m_state.primal.move);
-
-            const double INTERACTION =
-                std::fabs(m_state.dual.move.dot(m_state.dual.buffer));
-
-            const double STEP_SIZE_LIMIT =
-                INTERACTION > constant::EPSILON
-                    ? 0.5 * MOVE * MOVE / INTERACTION
-                    : std::numeric_limits<double>::max();
-
-            const double STEP_SIZE_CANDIDATE = std::min(
-                (1.0 - std::pow(m_state.number_of_solution_update_attempt + 1.0,
-                                m_option.pdlp.step_size_reduce_exponent)) *
-                    STEP_SIZE_LIMIT,
-                (1.0 + std::pow(m_state.number_of_solution_update_attempt + 1.0,
-                                m_option.pdlp.step_size_extend_exponent)) *
-                    step_size_trial);
-
-            if (step_size_trial < STEP_SIZE_LIMIT) {
-                m_state.primal.solution    = m_state.primal.solution_trial;
-                m_state.dual.solution      = m_state.dual.solution_trial;
-                m_state.step_size_previous = step_size_trial;
-                m_state.step_size_current  = STEP_SIZE_CANDIDATE;
-                return;
-            }
-            step_size_trial = STEP_SIZE_CANDIDATE;
-        }
+        m_solution_updater.update_solution(&m_state);
     }
 
     /*************************************************************************/
     inline void update_averaged_solution(void) {
-        m_state.step_size_cumulative_sum += m_state.step_size_previous;
-
-        const double LEARNING_RATE =
-            m_state.step_size_previous / m_state.step_size_cumulative_sum;
-
-        m_state.primal.solution_average.learn(m_state.primal.solution,
-                                              LEARNING_RATE);
-        m_state.dual.solution_average.learn(m_state.dual.solution,
-                                            LEARNING_RATE);
+        m_solution_updater.update_averaged_solution(&m_state);
     }
 
     /*************************************************************************/
@@ -383,10 +289,12 @@ class PDLPCoreStateManager {
 
         const double NORMALIZED_GAP_AVERAGE = this->compute_normalized_gap(
             m_state.primal.solution_average, m_state.dual.solution_average,
+            m_state.primal.product_average, m_state.dual.product_average,
             RADIUS_AVERAGE);
 
         const double NORMALIZED_GAP_CURRENT = this->compute_normalized_gap(
-            m_state.primal.solution, m_state.dual.solution, RADIUS_CURRENT);
+            m_state.primal.solution, m_state.dual.solution,
+            m_state.primal.product, m_state.dual.product, RADIUS_CURRENT);
 
         m_state.previous_inner_loop_normalized_gap =
             m_state.current_inner_loop_normalized_gap;
@@ -440,9 +348,7 @@ class PDLPCoreStateManager {
 
     /*************************************************************************/
     inline void update_restart_solution(void) {
-        m_state.primal.solution =
-            *(m_state.primal.solution_restart_candidate_ptr);
-        m_state.dual.solution = *(m_state.dual.solution_restart_candidate_ptr);
+        m_solution_updater.update_restart_solution(&m_state);
     }
 
     /*************************************************************************/
@@ -473,31 +379,34 @@ class PDLPCoreStateManager {
     inline void update_objective(void) {
         utility::sparse::linear_combination(  //
             &m_state.primal.reduced_cost_coefficients, -1.0,
-            m_instance_ptr->dual_constraint_coefficients,
-            m_state.dual.solution_average, 1.0,
+            m_state.primal.product_average, 1.0,
             m_instance_ptr->objective_coefficients);
 
+        double reduced_cost = 0.0;
         for (int i = 0; i < m_instance_ptr->number_of_variables; i++) {
+            const double RAW_REDUCED_COST =
+                m_state.primal.reduced_cost_coefficients[i];
+            double reduced_cost_coefficient = RAW_REDUCED_COST;
             if (m_instance_ptr->is_variable_upper_unbounded[i] == 1) {
-                m_state.primal.reduced_cost_coefficients[i] =
-                    std::max(m_state.primal.reduced_cost_coefficients[i], 0.0);
+                reduced_cost_coefficient =
+                    std::max(reduced_cost_coefficient, 0.0);
             }
 
             if (m_instance_ptr->is_variable_lower_unbounded[i] == 1) {
-                m_state.primal.reduced_cost_coefficients[i] =
-                    std::min(m_state.primal.reduced_cost_coefficients[i], 0.0);
+                reduced_cost_coefficient =
+                    std::min(reduced_cost_coefficient, 0.0);
             }
-        }
+            m_state.primal.reduced_cost_coefficients[i] =
+                reduced_cost_coefficient;
+            /// Store dual violation residual for update_violation().
+            m_state.primal.buffer[i] =
+                RAW_REDUCED_COST - reduced_cost_coefficient;
 
-        double reduced_cost = 0.0;
-
-        for (int i = 0; i < m_instance_ptr->number_of_variables; i++) {
-            if (m_state.primal.reduced_cost_coefficients[i] > 0) {
-                reduced_cost += m_state.primal.reduced_cost_coefficients[i] *
+            if (reduced_cost_coefficient > 0) {
+                reduced_cost += reduced_cost_coefficient *
                                 m_instance_ptr->variable_lower_bounds[i];
-
             } else {
-                reduced_cost += m_state.primal.reduced_cost_coefficients[i] *
+                reduced_cost += reduced_cost_coefficient *
                                 m_instance_ptr->variable_upper_bounds[i];
             }
         }
@@ -515,8 +424,7 @@ class PDLPCoreStateManager {
     /*************************************************************************/
     inline void update_violation(void) {
         utility::sparse::linear_combination(
-            &m_state.dual.buffer, -1.0, m_instance_ptr->constraint_coefficients,
-            m_state.primal.solution_average, 1.0,
+            &m_state.dual.buffer, -1.0, m_state.dual.product_average, 1.0,
             m_instance_ptr->dual_objective_coefficients);
 
         {
@@ -541,13 +449,8 @@ class PDLPCoreStateManager {
             m_state.primal.absolute_violation_norm /
             (1.0 + m_state.dual.objective_coefficients_norm);
 
-        utility::sparse::linear_combination(
-            &m_state.primal.buffer, -1.0,
-            m_instance_ptr->dual_constraint_coefficients,
-            m_state.dual.solution_average, 1.0,
-            m_instance_ptr->objective_coefficients, -1.0,
-            m_state.primal.reduced_cost_coefficients);
-
+        /// Note: m_state.primal.buffer holds the dual violation residual
+        /// computed in update_objective().
         m_state.dual.absolute_violation_norm = m_state.primal.buffer.norm();
         m_state.dual.relative_violation_norm =
             m_state.dual.absolute_violation_norm /
@@ -570,8 +473,8 @@ class PDLPCoreStateManager {
     }
 
     /*************************************************************************/
-    inline void set_elapsed_time(const double a_ELAPSED_TINE) {
-        m_state.elapsed_time = a_ELAPSED_TINE;
+    inline void set_elapsed_time(const double a_ELAPSED_TIME) {
+        m_state.elapsed_time = a_ELAPSED_TIME;
     }
 
     /*************************************************************************/
@@ -613,3 +516,6 @@ class PDLPCoreStateManager {
 };
 }  // namespace printemps::solver::pdlp::core
 #endif
+/*****************************************************************************/
+// END
+/*****************************************************************************/
