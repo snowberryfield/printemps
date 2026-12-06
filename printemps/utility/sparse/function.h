@@ -8,41 +8,59 @@
 
 namespace printemps::utility::sparse {
 /*****************************************************************************/
+inline double squared_distance(const Vector& a_FIRST_VECTOR,
+                               const Vector& a_SECOND_VECTOR) {
+    const int DIMENSION                         = a_FIRST_VECTOR.size();
+    const double* __restrict__ first_values_ptr = a_FIRST_VECTOR.values.data();
+    const double* __restrict__ second_values_ptr =
+        a_SECOND_VECTOR.values.data();
+    double sum = 0.0;
+
+#ifdef _OPENMP
+#pragma omp parallel for simd schedule(static) reduction(+ : sum)
+#endif
+    for (int i = 0; i < DIMENSION; i++) {
+        const double DIFFERENCE = first_values_ptr[i] - second_values_ptr[i];
+        sum += DIFFERENCE * DIFFERENCE;
+    }
+    return sum;
+}
+
+/*****************************************************************************/
 inline double distance(const Vector& a_FIRST_VECTOR,
                        const Vector& a_SECOND_VECTOR) {
-    const int DIMENSION = a_FIRST_VECTOR.size();
-    double    sum       = 0.0;
-
-    for (int i = 0; i < DIMENSION; i++) {
-        const double DIFF = a_FIRST_VECTOR[i] - a_SECOND_VECTOR[i];
-        sum += DIFF * DIFF;
-    }
-    return std::sqrt(sum);
+    return std::sqrt(squared_distance(a_FIRST_VECTOR, a_SECOND_VECTOR));
 }
 
 /*****************************************************************************/
 inline void sum(Vector* a_result_ptr, const Vector& a_FIRST,
                 const Vector& a_SECOND) {
-    const int SIZE = a_FIRST.size();
+    const int SIZE                               = a_FIRST.size();
+    double* __restrict__ result_ptr              = a_result_ptr->values.data();
+    const double* __restrict__ first_values_ptr  = a_FIRST.values.data();
+    const double* __restrict__ second_values_ptr = a_SECOND.values.data();
 
 #ifdef _OPENMP
-#pragma omp parallel for schedule(guided)
+#pragma omp parallel for simd schedule(static)
 #endif
     for (int i = 0; i < SIZE; i++) {
-        (*a_result_ptr)[i] = a_FIRST[i] + a_SECOND[i];
+        result_ptr[i] = first_values_ptr[i] + second_values_ptr[i];
     }
 }
 
 /*****************************************************************************/
 inline void subtract(Vector* a_result_ptr, const Vector& a_FIRST,
                      const Vector& a_SECOND) {
-    const int SIZE = a_FIRST.size();
+    const int SIZE                               = a_FIRST.size();
+    double* __restrict__ result_ptr              = a_result_ptr->values.data();
+    const double* __restrict__ first_values_ptr  = a_FIRST.values.data();
+    const double* __restrict__ second_values_ptr = a_SECOND.values.data();
 
 #ifdef _OPENMP
-#pragma omp parallel for schedule(guided)
+#pragma omp parallel for simd schedule(static)
 #endif
     for (int i = 0; i < SIZE; i++) {
-        (*a_result_ptr)[i] = a_FIRST[i] - a_SECOND[i];
+        result_ptr[i] = first_values_ptr[i] - second_values_ptr[i];
     }
 }
 
@@ -52,14 +70,18 @@ inline void linear_combination(Vector*       a_result_ptr,
                                const Vector& a_FIRST_VECTOR,
                                const double  a_SECOND_COEFFICIENT,
                                const Vector& a_SECOND_VECTOR) {
-    const int SIZE = a_FIRST_VECTOR.size();
+    const int SIZE                              = a_FIRST_VECTOR.size();
+    double* __restrict__ result_ptr             = a_result_ptr->values.data();
+    const double* __restrict__ first_values_ptr = a_FIRST_VECTOR.values.data();
+    const double* __restrict__ second_values_ptr =
+        a_SECOND_VECTOR.values.data();
 
 #ifdef _OPENMP
-#pragma omp parallel for schedule(guided)
+#pragma omp parallel for simd schedule(static)
 #endif
     for (int i = 0; i < SIZE; i++) {
-        (*a_result_ptr)[i] = a_FIRST_COEFFICIENT * a_FIRST_VECTOR[i] +
-                             a_SECOND_COEFFICIENT * a_SECOND_VECTOR[i];
+        result_ptr[i] = a_FIRST_COEFFICIENT * first_values_ptr[i] +
+                        a_SECOND_COEFFICIENT * second_values_ptr[i];
     }
 }
 
@@ -71,15 +93,20 @@ inline void linear_combination(Vector*       a_result_ptr,
                                const Vector& a_SECOND_VECTOR,
                                const double  a_THIRD_COEFFICIENT,
                                const Vector& a_THIRD_VECTOR) {
-    const int SIZE = a_FIRST_VECTOR.size();
+    const int SIZE                              = a_FIRST_VECTOR.size();
+    double* __restrict__ result_ptr             = a_result_ptr->values.data();
+    const double* __restrict__ first_values_ptr = a_FIRST_VECTOR.values.data();
+    const double* __restrict__ second_values_ptr =
+        a_SECOND_VECTOR.values.data();
+    const double* __restrict__ third_values_ptr = a_THIRD_VECTOR.values.data();
 
 #ifdef _OPENMP
-#pragma omp parallel for schedule(guided)
+#pragma omp parallel for simd schedule(static)
 #endif
     for (int i = 0; i < SIZE; i++) {
-        (*a_result_ptr)[i] = a_FIRST_COEFFICIENT * a_FIRST_VECTOR[i] +
-                             a_SECOND_COEFFICIENT * a_SECOND_VECTOR[i] +
-                             a_THIRD_COEFFICIENT * a_THIRD_VECTOR[i];
+        result_ptr[i] = a_FIRST_COEFFICIENT * first_values_ptr[i] +
+                        a_SECOND_COEFFICIENT * second_values_ptr[i] +
+                        a_THIRD_COEFFICIENT * third_values_ptr[i];
     }
 }
 
@@ -91,13 +118,14 @@ inline void linear_combination(Vector*                     a_result_ptr,
     const int SIZE            = a_VECTOR_PTRS.front()->size();
 
 #ifdef _OPENMP
-#pragma omp parallel for schedule(guided)
+#pragma omp parallel for schedule(static)
 #endif
     for (int i = 0; i < SIZE; i++) {
-        (*a_result_ptr)[i] = 0.0;
+        double accumulator = 0.0;
         for (int j = 0; j < NUMBER_OF_TERMS; j++) {
-            (*a_result_ptr)[i] += a_COEFFICIENTS[j] * (*a_VECTOR_PTRS[j])[i];
+            accumulator += a_COEFFICIENTS[j] * (*a_VECTOR_PTRS[j])[i];
         }
+        (*a_result_ptr)[i] = accumulator;
     }
 }
 
@@ -108,20 +136,28 @@ inline void linear_combination(Vector*             a_result_ptr,
                                const Vector&       a_FIRST_VECTOR,
                                const double        a_SECOND_COEFFICIENT,
                                const Vector&       a_SECOND_VECTOR) {
-    const auto& VALUES         = a_FIRST_MATRIX.values;
-    const auto& ROW_PTRS       = a_FIRST_MATRIX.row_ptrs;
-    const auto& COLUMN_INDICES = a_FIRST_MATRIX.column_indices;
-    const int   SIZE           = a_FIRST_MATRIX.number_of_rows;
+    const double* __restrict__ values_ptr = a_FIRST_MATRIX.values.data();
+    const int* __restrict__ row_ptrs      = a_FIRST_MATRIX.row_ptrs.data();
+    const int* __restrict__ column_indices_ptr =
+        a_FIRST_MATRIX.column_indices.data();
+    const double* __restrict__ first_vector_ptr = a_FIRST_VECTOR.values.data();
+    const double* __restrict__ second_vector_ptr =
+        a_SECOND_VECTOR.values.data();
+    double* __restrict__ result_ptr = a_result_ptr->values.data();
+    const int SIZE                  = a_FIRST_MATRIX.number_of_rows;
 
 #ifdef _OPENMP
 #pragma omp parallel for schedule(guided)
 #endif
     for (int i = 0; i < SIZE; i++) {
-        (*a_result_ptr)[i] = a_SECOND_COEFFICIENT * a_SECOND_VECTOR[i];
-        for (int j = ROW_PTRS[i]; j < ROW_PTRS[i + 1]; j++) {
-            (*a_result_ptr)[i] += a_FIRST_COEFFICIENT * VALUES[j] *
-                                  a_FIRST_VECTOR[COLUMN_INDICES[j]];
+        double    accumulator = 0.0;
+        const int J_END       = row_ptrs[i + 1];
+        for (int j = row_ptrs[i]; j < J_END; j++) {
+            accumulator +=
+                values_ptr[j] * first_vector_ptr[column_indices_ptr[j]];
         }
+        result_ptr[i] = a_FIRST_COEFFICIENT * accumulator +
+                        a_SECOND_COEFFICIENT * second_vector_ptr[i];
     }
 }
 
@@ -131,21 +167,30 @@ inline void linear_combination(
     const SparseMatrix& a_FIRST_MATRIX, const Vector& a_FIRST_VECTOR,
     const double a_SECOND_COEFFICIENT, const Vector& a_SECOND_VECTOR,
     const double a_THIRD_COEFFICIENT, const Vector& a_THIRD_VECTOR) {
-    const auto& VALUES         = a_FIRST_MATRIX.values;
-    const auto& ROW_PTRS       = a_FIRST_MATRIX.row_ptrs;
-    const auto& COLUMN_INDICES = a_FIRST_MATRIX.column_indices;
-    const int   SIZE           = a_FIRST_MATRIX.number_of_rows;
+    const double* __restrict__ values_ptr = a_FIRST_MATRIX.values.data();
+    const int* __restrict__ row_ptrs      = a_FIRST_MATRIX.row_ptrs.data();
+    const int* __restrict__ column_indices_ptr =
+        a_FIRST_MATRIX.column_indices.data();
+    const double* __restrict__ first_vector_ptr = a_FIRST_VECTOR.values.data();
+    const double* __restrict__ second_vector_ptr =
+        a_SECOND_VECTOR.values.data();
+    const double* __restrict__ third_vector_ptr = a_THIRD_VECTOR.values.data();
+    double* __restrict__ result_ptr             = a_result_ptr->values.data();
+    const int SIZE                              = a_FIRST_MATRIX.number_of_rows;
 
 #ifdef _OPENMP
 #pragma omp parallel for schedule(guided)
 #endif
     for (int i = 0; i < SIZE; i++) {
-        (*a_result_ptr)[i] = a_SECOND_COEFFICIENT * a_SECOND_VECTOR[i] +
-                             a_THIRD_COEFFICIENT * a_THIRD_VECTOR[i];
-        for (int j = ROW_PTRS[i]; j < ROW_PTRS[i + 1]; j++) {
-            (*a_result_ptr)[i] += a_FIRST_COEFFICIENT * VALUES[j] *
-                                  a_FIRST_VECTOR[COLUMN_INDICES[j]];
+        double    accumulator = 0.0;
+        const int J_END       = row_ptrs[i + 1];
+        for (int j = row_ptrs[i]; j < J_END; j++) {
+            accumulator +=
+                values_ptr[j] * first_vector_ptr[column_indices_ptr[j]];
         }
+        result_ptr[i] = a_FIRST_COEFFICIENT * accumulator +
+                        a_SECOND_COEFFICIENT * second_vector_ptr[i] +
+                        a_THIRD_COEFFICIENT * third_vector_ptr[i];
     }
 }
 
@@ -156,9 +201,12 @@ inline void linear_combination(Vector*                     a_result_ptr,
                                const Vector&               a_FIRST_VECTOR,
                                const std::vector<double>&  a_REST_COEFFICIENTS,
                                const std::vector<Vector*>& a_REST_VECTOR_PTRS) {
-    const auto& VALUES         = a_FIRST_MATRIX.values;
-    const auto& ROW_PTRS       = a_FIRST_MATRIX.row_ptrs;
-    const auto& COLUMN_INDICES = a_FIRST_MATRIX.column_indices;
+    const double* __restrict__ values_ptr = a_FIRST_MATRIX.values.data();
+    const int* __restrict__ row_ptrs      = a_FIRST_MATRIX.row_ptrs.data();
+    const int* __restrict__ column_indices_ptr =
+        a_FIRST_MATRIX.column_indices.data();
+    const double* __restrict__ first_vector_ptr = a_FIRST_VECTOR.values.data();
+    double* __restrict__ result_ptr             = a_result_ptr->values.data();
 
     const int NUMBER_OF_REST_TERMS = a_REST_VECTOR_PTRS.size();
     const int SIZE                 = a_REST_VECTOR_PTRS.front()->size();
@@ -167,17 +215,19 @@ inline void linear_combination(Vector*                     a_result_ptr,
 #pragma omp parallel for schedule(guided)
 #endif
     for (int i = 0; i < SIZE; i++) {
-        (*a_result_ptr)[i] = 0.0;
+        double accumulator = 0.0;
 
         for (int j = 0; j < NUMBER_OF_REST_TERMS; j++) {
-            (*a_result_ptr)[i] +=
-                a_REST_COEFFICIENTS[j] * (*a_REST_VECTOR_PTRS[j])[i];
+            accumulator += a_REST_COEFFICIENTS[j] * (*a_REST_VECTOR_PTRS[j])[i];
         }
 
-        for (int j = ROW_PTRS[i]; j < ROW_PTRS[i + 1]; j++) {
-            (*a_result_ptr)[i] += a_FIRST_COEFFICIENT * VALUES[j] *
-                                  a_FIRST_VECTOR[COLUMN_INDICES[j]];
+        double    matrix_accumulator = 0.0;
+        const int J_END              = row_ptrs[i + 1];
+        for (int j = row_ptrs[i]; j < J_END; j++) {
+            matrix_accumulator +=
+                values_ptr[j] * first_vector_ptr[column_indices_ptr[j]];
         }
+        result_ptr[i] = accumulator + a_FIRST_COEFFICIENT * matrix_accumulator;
     }
 }
 

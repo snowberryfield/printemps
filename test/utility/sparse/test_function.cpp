@@ -14,10 +14,15 @@ class TestSparseMatrixFunction : public ::testing::Test {
     virtual void SetUp(void) {
         /// nothing to do
     }
-    virtual void TearDown() {
+    virtual void TearDown(void) {
         /// nothing to do
     }
 };
+
+/*****************************************************************************/
+TEST_F(TestSparseMatrixFunction, squared_distance) {
+    /// This test is covered by distance().
+}
 
 /*****************************************************************************/
 TEST_F(TestSparseMatrixFunction, distance) {
@@ -26,6 +31,8 @@ TEST_F(TestSparseMatrixFunction, distance) {
     printemps::utility::sparse::Vector y;
     y.values = std::vector<double>{3.0, 6.0, 9.0};
 
+    EXPECT_FLOAT_EQ(4.0 + 16.0 + 36.0,
+                    printemps::utility::sparse::squared_distance(x, y));
     EXPECT_FLOAT_EQ(std::sqrt(4.0 + 16.0 + 36.0),
                     printemps::utility::sparse::distance(x, y));
 }

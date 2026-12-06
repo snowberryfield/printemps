@@ -57,14 +57,21 @@ struct Vector {
 
     /*************************************************************************/
     inline double square_sum(void) const noexcept {
-        return std::inner_product(this->values.begin(), this->values.end(),
-                                  this->values.begin(), 0.0);
+        const int SIZE                        = this->values.size();
+        const double* __restrict__ values_ptr = this->values.data();
+        double sum                            = 0.0;
+#ifdef _OPENMP
+#pragma omp parallel for simd schedule(static) reduction(+ : sum)
+#endif
+        for (int i = 0; i < SIZE; i++) {
+            sum += values_ptr[i] * values_ptr[i];
+        }
+        return sum;
     }
 
     /*************************************************************************/
     inline double norm(void) const noexcept {
-        return sqrt(std::inner_product(this->values.begin(), this->values.end(),
-                                       this->values.begin(), 0.0));
+        return std::sqrt(this->square_sum());
     }
 
     /*************************************************************************/
@@ -103,7 +110,7 @@ struct Vector {
     }
 
     /*************************************************************************/
-    inline Vector operator+=(const double a_VALUE) noexcept {
+    inline Vector& operator+=(const double a_VALUE) noexcept {
         for (auto&& v : this->values) {
             v += a_VALUE;
         }
@@ -111,25 +118,27 @@ struct Vector {
     }
 
     /*************************************************************************/
-    inline Vector operator+=(const Vector& a_VECTOR) {
+    inline Vector& operator+=(const Vector& a_VECTOR) {
         if (this->size() != a_VECTOR.size()) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
                 "Vector sizes are inconsistent."));
         }
 
-        const int SIZE = this->values.size();
+        const int SIZE                              = this->values.size();
+        double* __restrict__ this_values_ptr        = this->values.data();
+        const double* __restrict__ other_values_ptr = a_VECTOR.values.data();
 #ifdef _OPENMP
-#pragma omp parallel for schedule(static)
+#pragma omp parallel for simd schedule(static)
 #endif
         for (int i = 0; i < SIZE; i++) {
-            this->values[i] += a_VECTOR[i];
+            this_values_ptr[i] += other_values_ptr[i];
         }
         return *this;
     }
 
     /*************************************************************************/
-    inline Vector operator-=(const double a_VALUE) noexcept {
+    inline Vector& operator-=(const double a_VALUE) noexcept {
         for (auto&& v : this->values) {
             v -= a_VALUE;
         }
@@ -137,25 +146,27 @@ struct Vector {
     }
 
     /*************************************************************************/
-    inline Vector operator-=(const Vector& a_VECTOR) {
+    inline Vector& operator-=(const Vector& a_VECTOR) {
         if (this->size() != a_VECTOR.size()) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
                 "Vector sizes are inconsistent."));
         }
 
-        const int SIZE = this->values.size();
+        const int SIZE                              = this->values.size();
+        double* __restrict__ this_values_ptr        = this->values.data();
+        const double* __restrict__ other_values_ptr = a_VECTOR.values.data();
 #ifdef _OPENMP
-#pragma omp parallel for schedule(static)
+#pragma omp parallel for simd schedule(static)
 #endif
         for (int i = 0; i < SIZE; i++) {
-            this->values[i] -= a_VECTOR[i];
+            this_values_ptr[i] -= other_values_ptr[i];
         }
         return *this;
     }
 
     /*************************************************************************/
-    inline Vector operator*=(const double a_VALUE) noexcept {
+    inline Vector& operator*=(const double a_VALUE) noexcept {
         for (auto&& v : this->values) {
             v *= a_VALUE;
         }
@@ -163,9 +174,10 @@ struct Vector {
     }
 
     /*************************************************************************/
-    inline Vector operator/=(const double a_VALUE) noexcept {
+    inline Vector& operator/=(const double a_VALUE) noexcept {
+        const double INVERSE = 1.0 / a_VALUE;
         for (auto&& v : this->values) {
-            v /= a_VALUE;
+            v *= INVERSE;
         }
         return *this;
     }
@@ -219,12 +231,21 @@ struct Vector {
                 "Vector sizes are inconsistent."));
         }
 
-        return std::inner_product(this->values.begin(), this->values.end(),
-                                  a_VECTOR.values.begin(), 0.0);
+        const int SIZE                              = this->values.size();
+        const double* __restrict__ this_values_ptr  = this->values.data();
+        const double* __restrict__ other_values_ptr = a_VECTOR.values.data();
+        double sum                                  = 0.0;
+#ifdef _OPENMP
+#pragma omp parallel for simd schedule(static) reduction(+ : sum)
+#endif
+        for (int i = 0; i < SIZE; i++) {
+            sum += this_values_ptr[i] * other_values_ptr[i];
+        }
+        return sum;
     }
 
     /*************************************************************************/
-    inline Vector extend(const Vector& a_VECTOR) {
+    inline Vector& extend(const Vector& a_VECTOR) {
         this->values.insert(this->values.end(), a_VECTOR.values.begin(),
                             a_VECTOR.values.end());
         return *this;

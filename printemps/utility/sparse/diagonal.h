@@ -55,7 +55,7 @@ struct Diagonal {
     }
 
     /*************************************************************************/
-    inline Diagonal operator*=(const double& a_VALUE) {
+    inline Diagonal& operator*=(const double& a_VALUE) {
         const int SIZE = this->size();
         for (int i = 0; i < SIZE; i++) {
             this->diagonal_vector[i] *= a_VALUE;
@@ -64,7 +64,7 @@ struct Diagonal {
     }
 
     /*************************************************************************/
-    inline Diagonal operator*=(const Diagonal& a_DIAGONAL) {
+    inline Diagonal& operator*=(const Diagonal& a_DIAGONAL) {
         if (this->size() != a_DIAGONAL.size()) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,

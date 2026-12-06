@@ -187,6 +187,73 @@ TEST_F(TestSparseSparseMatrix, dot_without_buffer) {
     EXPECT_EQ(23, y[2]);
 }
 
+/*****************************************************************************/
+TEST_F(TestSparseSparseMatrix, setup_csr) {
+    utility::sparse::SparseMatrix sparse_matrix;
+
+    std::vector<double> values         = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
+    std::vector<int>    row_indices    = {0, 0, 1, 1, 2, 2};
+    std::vector<int>    column_indices = {0, 2, 1, 3, 0, 2};
+    std::vector<int>    row_ptrs       = {0, 2, 4, 6};
+
+    sparse_matrix.setup_csr(std::move(values), std::move(row_indices),
+                            std::move(column_indices), std::move(row_ptrs), 3,
+                            4);
+
+    EXPECT_EQ(6, static_cast<int>(sparse_matrix.values.size()));
+    EXPECT_EQ(3, sparse_matrix.number_of_rows);
+    EXPECT_EQ(4, sparse_matrix.number_of_columns);
+    EXPECT_FLOAT_EQ(8.0, sparse_matrix.norm_one);
+    EXPECT_FLOAT_EQ(6.0, sparse_matrix.norm_infty);
+}
+
+/*****************************************************************************/
+TEST_F(TestSparseSparseMatrix, scaling_sub_unit_values) {
+    std::vector<double> values         = {0.25, 0.04};
+    std::vector<int>    row_indices    = {0, 1};
+    std::vector<int>    column_indices = {0, 1};
+
+    {
+        utility::sparse::SparseMatrix sparse_matrix(values, row_indices,
+                                                    column_indices, 2, 2);
+        sparse_matrix.ruiz_scaling(5);
+        EXPECT_NEAR(1.0, sparse_matrix.values[0], 1e-6);
+        EXPECT_NEAR(1.0, sparse_matrix.values[1], 1e-6);
+    }
+
+    {
+        utility::sparse::SparseMatrix sparse_matrix(values, row_indices,
+                                                    column_indices, 2, 2);
+        sparse_matrix.pock_chambolle_scaling();
+        EXPECT_NEAR(1.0, sparse_matrix.values[0], 1e-6);
+        EXPECT_NEAR(1.0, sparse_matrix.values[1], 1e-6);
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestSparseSparseMatrix, dot_unrolled) {
+    // 3x6 matrix with row lengths 6 (4 + 2), 0, and 5 (4 + 1)
+    std::vector<double> values         = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0,
+                                          2.0, 1.0, 3.0, 5.0, -1.0};
+    std::vector<int>    row_indices    = {0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2};
+    std::vector<int>    column_indices = {0, 1, 2, 3, 4, 5, 0, 1, 3, 4, 5};
+
+    utility::sparse::SparseMatrix sparse_matrix(values, row_indices,
+                                                column_indices, 3, 6);
+
+    utility::sparse::Vector x(6);
+    x.values = {1.0, -2.0, 3.0, -4.0, 5.0, -6.0};
+    utility::sparse::Vector result(3, 99.0);
+    sparse_matrix.dot(&result, x);
+
+    // Row 0: 1*1 + 2*(-2) + 3*3 + 4*(-4) + 5*5 + 6*(-6) = -21
+    // Row 1: 0
+    // Row 2: 2*1 + 1*(-2) + 3*(-4) + 5*5 + (-1)*(-6) = 19
+    EXPECT_DOUBLE_EQ(-21.0, result[0]);
+    EXPECT_DOUBLE_EQ(0.0, result[1]);
+    EXPECT_DOUBLE_EQ(19.0, result[2]);
+}
+
 }  // namespace
 /*****************************************************************************/
 // END
