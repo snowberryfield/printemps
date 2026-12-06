@@ -3,8 +3,8 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_OPB_TOP_COST_H__
-#define PRINTEMPS_OPB_TOP_COST_H__
+#ifndef PRINTEMPS_OPB_OPB_TOP_COST_H__
+#define PRINTEMPS_OPB_OPB_TOP_COST_H__
 
 namespace printemps::opb {
 /*****************************************************************************/

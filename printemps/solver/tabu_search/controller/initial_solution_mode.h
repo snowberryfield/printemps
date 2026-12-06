@@ -11,7 +11,7 @@ namespace printemps::solver::tabu_search::controller {
 enum class InitialSolutionMode { Global, Local, Pending, Previous };
 
 /*****************************************************************************/
-static std::unordered_map<std::string, InitialSolutionMode>
+inline const std::unordered_map<std::string, InitialSolutionMode>
     InitialSolutionModeMap = {
         {"Global", InitialSolutionMode::Global},     //
         {"Local", InitialSolutionMode::Local},       //
@@ -20,7 +20,7 @@ static std::unordered_map<std::string, InitialSolutionMode>
 };
 
 /*****************************************************************************/
-static std::unordered_map<InitialSolutionMode, std::string>
+inline const std::unordered_map<InitialSolutionMode, std::string>
     InitialSolutionModeInverseMap = {
         {InitialSolutionMode::Global, "Global"},     //
         {InitialSolutionMode::Local, "Local"},       //

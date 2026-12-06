@@ -45,7 +45,7 @@ enum class ConstraintType {
 };
 
 /*****************************************************************************/
-static std::unordered_map<std::string, ConstraintType> ConstraintTypeMap = {
+inline const std::unordered_map<std::string, ConstraintType> ConstraintTypeMap = {
     {"Empty", ConstraintType::Empty},
     {"Singleton", ConstraintType::Singleton},
     {"Exclusive OR", ConstraintType::ExclusiveOR},
@@ -83,7 +83,7 @@ static std::unordered_map<std::string, ConstraintType> ConstraintTypeMap = {
 };
 
 /*****************************************************************************/
-static std::unordered_map<ConstraintType, std::string>
+inline const std::unordered_map<ConstraintType, std::string>
     ConstraintTypeInverseMap = {
         {ConstraintType::Empty, "Empty"},
         {ConstraintType::Singleton, "Singleton"},
@@ -122,7 +122,7 @@ static std::unordered_map<ConstraintType, std::string>
 };
 
 /*****************************************************************************/
-static std::unordered_map<ConstraintType, std::string>
+inline const std::unordered_map<ConstraintType, std::string>
     ConstraintTypeShortInverseMap = {
         {ConstraintType::Empty, "Empty"},
         {ConstraintType::Singleton, "Single"},

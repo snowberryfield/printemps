@@ -792,12 +792,12 @@ class Constraint {
 
     /*************************************************************************/
     inline std::string type_label(void) const noexcept {
-        return ConstraintTypeInverseMap[m_type];
+        return ConstraintTypeInverseMap.at(m_type);
     }
 
     /*************************************************************************/
     inline std::string short_type_label(void) const noexcept {
-        return ConstraintTypeShortInverseMap[m_type];
+        return ConstraintTypeShortInverseMap.at(m_type);
     }
 
     /*************************************************************************/

@@ -15,7 +15,7 @@ enum class CDCLIterationEventType : uint8_t {
 };
 
 /*****************************************************************************/
-static const std::unordered_map<std::string, CDCLIterationEventType>
+inline const std::unordered_map<std::string, CDCLIterationEventType>
     CDCLIterationEventTypeMap = {
         {"None", CDCLIterationEventType::None},
         {"Backjump", CDCLIterationEventType::Backjump},
@@ -23,7 +23,7 @@ static const std::unordered_map<std::string, CDCLIterationEventType>
 };
 
 /*****************************************************************************/
-static const std::unordered_map<CDCLIterationEventType, std::string>
+inline const std::unordered_map<CDCLIterationEventType, std::string>
     CDCLIterationEventTypeInverseMap = {
         {CDCLIterationEventType::None, "None"},
         {CDCLIterationEventType::Backjump, "Backjump"},

@@ -3,8 +3,8 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_OPTION_VERBOSE_H__
-#define PRINTEMPS_OPTION_VERBOSE_H__
+#ifndef PRINTEMPS_OPTION_ENUMERATE_VERBOSE_H__
+#define PRINTEMPS_OPTION_ENUMERATE_VERBOSE_H__
 
 namespace printemps::option::verbose {
 /*****************************************************************************/
@@ -19,7 +19,7 @@ enum Verbose : int {  //
 };
 
 /*****************************************************************************/
-static std::unordered_map<std::string, Verbose> VerboseMap = {
+inline const std::unordered_map<std::string, Verbose> VerboseMap = {
     {"Off", Verbose::Off},          //
     {"Warning", Verbose::Warning},  //
     {"Minimal", Verbose::Minimal},  //
@@ -30,7 +30,7 @@ static std::unordered_map<std::string, Verbose> VerboseMap = {
 };
 
 /*****************************************************************************/
-static std::unordered_map<Verbose, std::string> VerboseInverseMap = {
+inline const std::unordered_map<Verbose, std::string> VerboseInverseMap = {
     {Verbose::Off, "Off"},          //
     {Verbose::Warning, "Warning"},  //
     {Verbose::Minimal, "Minimal"},  //

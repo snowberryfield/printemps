@@ -3,8 +3,8 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_CONSTANT_H__
-#define PRINTEMPS_CONSTANT_H__
+#ifndef PRINTEMPS_CONSTANT_CONSTANT_H__
+#define PRINTEMPS_CONSTANT_CONSTANT_H__
 
 namespace printemps::constant {
 static constexpr auto EPSILON      = 1E-5;

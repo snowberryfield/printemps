@@ -19,7 +19,7 @@ enum class LocalSearchCoreTerminationStatus {
 };
 
 /*****************************************************************************/
-static std::unordered_map<std::string, LocalSearchCoreTerminationStatus>
+inline const std::unordered_map<std::string, LocalSearchCoreTerminationStatus>
     LocalSearchCoreTerminationStatusMap = {  //
         {"INTERRUPTION", LocalSearchCoreTerminationStatus::INTERRUPTION},
         {"TIME_OVER", LocalSearchCoreTerminationStatus::TIME_OVER},
@@ -30,7 +30,7 @@ static std::unordered_map<std::string, LocalSearchCoreTerminationStatus>
         {"LOCAL_OPTIMAL", LocalSearchCoreTerminationStatus::LOCAL_OPTIMAL}};
 
 /*****************************************************************************/
-static std::unordered_map<LocalSearchCoreTerminationStatus, std::string>
+inline const std::unordered_map<LocalSearchCoreTerminationStatus, std::string>
     LocalSearchCoreTerminationStatusInverseMap = {  //
         {LocalSearchCoreTerminationStatus::INTERRUPTION, "INTERRUPTION"},
         {LocalSearchCoreTerminationStatus::TIME_OVER, "TIME_OVER"},

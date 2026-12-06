@@ -19,7 +19,7 @@ enum class CDCLCoreTerminationStatus : uint8_t {
 };
 
 /*****************************************************************************/
-const std::unordered_map<std::string, CDCLCoreTerminationStatus>
+inline const std::unordered_map<std::string, CDCLCoreTerminationStatus>
     CDCLCoreTerminationStatusMap = {
         {"INTERRUPTION", CDCLCoreTerminationStatus::INTERRUPTION},
         {"TIME_OVER", CDCLCoreTerminationStatus::TIME_OVER},
@@ -31,7 +31,7 @@ const std::unordered_map<std::string, CDCLCoreTerminationStatus>
 };
 
 /*****************************************************************************/
-const std::unordered_map<CDCLCoreTerminationStatus, std::string>
+inline const std::unordered_map<CDCLCoreTerminationStatus, std::string>
     CDCLCoreTerminationStatusInverseMap = {
         {CDCLCoreTerminationStatus::INTERRUPTION, "INTERRUPTION"},
         {CDCLCoreTerminationStatus::TIME_OVER, "TIME_OVER"},

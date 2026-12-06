@@ -11,13 +11,13 @@ namespace printemps::solver::tabu_search::controller {
 enum class SearchMode { Intensify, Diversify };
 
 /*****************************************************************************/
-static std::unordered_map<std::string, SearchMode> SearchModeMap = {
+inline const std::unordered_map<std::string, SearchMode> SearchModeMap = {
     {"Intensify", SearchMode::Intensify},  //
     {"Diversify", SearchMode::Diversify}   //
 };
 
 /*****************************************************************************/
-static std::unordered_map<SearchMode, std::string> SearchModeInverseMap = {
+inline const std::unordered_map<SearchMode, std::string> SearchModeInverseMap = {
     {SearchMode::Intensify, "Intensify"},  //
     {SearchMode::Diversify, "Diversify"}   //
 };

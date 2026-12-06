@@ -16,7 +16,7 @@ enum class CDCLConstraintType : uint8_t {
 };
 
 /*****************************************************************************/
-static const std::unordered_map<std::string, CDCLConstraintType>
+inline const std::unordered_map<std::string, CDCLConstraintType>
     CDCLConstraintTypeMap = {
         {"NONE", CDCLConstraintType::NONE},
         {"PSEUDO_BOOLEAN", CDCLConstraintType::PSEUDO_BOOLEAN},
@@ -25,7 +25,7 @@ static const std::unordered_map<std::string, CDCLConstraintType>
 };
 
 /*****************************************************************************/
-static const std::unordered_map<CDCLConstraintType, std::string>
+inline const std::unordered_map<CDCLConstraintType, std::string>
     CDCLConstraintTypeInverseMap = {
         {CDCLConstraintType::NONE, "NONE"},
         {CDCLConstraintType::PSEUDO_BOOLEAN, "PSEUDO_BOOLEAN"},

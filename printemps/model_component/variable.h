@@ -597,12 +597,12 @@ class alignas(64) Variable {
 
     /*************************************************************************/
     inline std::string type_label(void) const noexcept {
-        return VariableTypeInverseMap[m_extension->type];
+        return VariableTypeInverseMap.at(m_extension->type);
     }
 
     /*************************************************************************/
     inline std::string short_type_label(void) const noexcept {
-        return VariableTypeShortInverseMap[m_extension->type];
+        return VariableTypeShortInverseMap.at(m_extension->type);
     }
 
     /*************************************************************************/

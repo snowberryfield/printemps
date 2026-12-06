@@ -3,8 +3,8 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_OPTION_SELECTION_MODE_H__
-#define PRINTEMPS_OPTION_SELECTION_MODE_H__
+#ifndef PRINTEMPS_OPTION_ENUMERATE_SELECTION_MODE_H__
+#define PRINTEMPS_OPTION_ENUMERATE_SELECTION_MODE_H__
 
 namespace printemps::option::selection_mode {
 /*****************************************************************************/
@@ -18,7 +18,7 @@ enum SelectionMode : int {  //
 };
 
 /*****************************************************************************/
-static std::unordered_map<std::string, SelectionMode> SelectionModeMap = {  //
+inline const std::unordered_map<std::string, SelectionMode> SelectionModeMap = {  //
     {"Off", SelectionMode::Off},                                            //
     {"Defined", SelectionMode::Defined},                                    //
     {"Smaller", SelectionMode::Smaller},                                    //
@@ -27,7 +27,7 @@ static std::unordered_map<std::string, SelectionMode> SelectionModeMap = {  //
     {"UserDefined", SelectionMode::UserDefined}};
 
 /*****************************************************************************/
-static std::unordered_map<SelectionMode, std::string> SelectionModeInverseMap =
+inline const std::unordered_map<SelectionMode, std::string> SelectionModeInverseMap =
     {{SelectionMode::Off, "Off"},
      {SelectionMode::Defined, "Defined"},
      {SelectionMode::Smaller, "Smaller"},

@@ -17,7 +17,7 @@ enum class LagrangeDualCoreTerminationStatus {
 };
 
 /*****************************************************************************/
-static std::unordered_map<std::string, LagrangeDualCoreTerminationStatus>
+inline const std::unordered_map<std::string, LagrangeDualCoreTerminationStatus>
     LagrangeDualCoreTerminationStatusMap = {
         {"INTERRUPTION", LagrangeDualCoreTerminationStatus::INTERRUPTION},
         {"TIME_OVER", LagrangeDualCoreTerminationStatus::TIME_OVER},
@@ -26,7 +26,7 @@ static std::unordered_map<std::string, LagrangeDualCoreTerminationStatus>
         {"REACH_TARGET", LagrangeDualCoreTerminationStatus::REACH_TARGET}};
 
 /*****************************************************************************/
-static std::unordered_map<LagrangeDualCoreTerminationStatus, std::string>
+inline const std::unordered_map<LagrangeDualCoreTerminationStatus, std::string>
     LagrangeDualCoreTerminationStatusInverseMap = {
         {LagrangeDualCoreTerminationStatus::INTERRUPTION, "INTERRUPTION"},
         {LagrangeDualCoreTerminationStatus::TIME_OVER, "TIME_OVER"},

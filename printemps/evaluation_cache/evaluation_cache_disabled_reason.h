@@ -22,7 +22,7 @@ enum class EvaluationCacheDisabledReason {
 };
 
 /*****************************************************************************/
-static std::unordered_map<EvaluationCacheDisabledReason, std::string>
+inline const std::unordered_map<EvaluationCacheDisabledReason, std::string>
     EvaluationCacheDisabledReasonInverseMap = {
         {EvaluationCacheDisabledReason::None, "None"},
         {EvaluationCacheDisabledReason::OptionDisabled, "Option Disabled"},
@@ -41,7 +41,7 @@ static std::unordered_map<EvaluationCacheDisabledReason, std::string>
         {EvaluationCacheDisabledReason::UserDisabled, "User Disabled"}};
 
 /*****************************************************************************/
-static std::unordered_map<std::string, EvaluationCacheDisabledReason>
+inline const std::unordered_map<std::string, EvaluationCacheDisabledReason>
     EvaluationCacheDisabledReasonMap = {
         {"None", EvaluationCacheDisabledReason::None},
         {"Option Disabled", EvaluationCacheDisabledReason::OptionDisabled},

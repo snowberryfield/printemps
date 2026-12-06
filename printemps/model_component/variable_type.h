@@ -17,7 +17,7 @@ enum class VariableType {
 };
 
 /*****************************************************************************/
-static std::unordered_map<std::string, VariableType> VariableTypeMap = {
+inline const std::unordered_map<std::string, VariableType> VariableTypeMap = {
     {"Binary", VariableType::Binary},
     {"Integer", VariableType::Integer},
     {"Selection", VariableType::Selection},
@@ -27,7 +27,7 @@ static std::unordered_map<std::string, VariableType> VariableTypeMap = {
 };
 
 /*****************************************************************************/
-static std::unordered_map<VariableType, std::string> VariableTypeInverseMap = {
+inline const std::unordered_map<VariableType, std::string> VariableTypeInverseMap = {
     {VariableType::Binary, "Binary"},
     {VariableType::Integer, "Integer"},
     {VariableType::Selection, "Selection"},
@@ -36,7 +36,7 @@ static std::unordered_map<VariableType, std::string> VariableTypeInverseMap = {
 };
 
 /*****************************************************************************/
-static std::unordered_map<VariableType, std::string>
+inline const std::unordered_map<VariableType, std::string>
     VariableTypeShortInverseMap = {
         {VariableType::Binary, "Binary"},
         {VariableType::Integer, "Int"},

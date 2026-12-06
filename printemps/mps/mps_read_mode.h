@@ -22,7 +22,7 @@ enum class MPSReadMode {
 };
 
 /*****************************************************************************/
-static inline std::unordered_map<std::string, MPSReadMode> MPSReadModeMap = {
+inline const std::unordered_map<std::string, MPSReadMode> MPSReadModeMap = {
     {"INITIAL", MPSReadMode::Initial},    //
     {"NAME", MPSReadMode::Name},          //
     {"OBJSENSE", MPSReadMode::Objsense},  //
@@ -35,7 +35,7 @@ static inline std::unordered_map<std::string, MPSReadMode> MPSReadModeMap = {
     {"ENDATA", MPSReadMode::Endata}};
 
 /*****************************************************************************/
-static inline std::unordered_map<MPSReadMode, std::string>
+inline const std::unordered_map<MPSReadMode, std::string>
     MPSReadModeInverseMap = {                 //
         {MPSReadMode::Initial, "INITIAL"},    //
         {MPSReadMode::Name, "NAME"},          //

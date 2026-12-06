@@ -335,7 +335,7 @@ struct Move {
 
     /*************************************************************************/
     inline std::string type_label(void) const {
-        return MoveTypeInverseMap[this->type];
+        return MoveTypeInverseMap.at(this->type);
     }
 
     /*************************************************************************/

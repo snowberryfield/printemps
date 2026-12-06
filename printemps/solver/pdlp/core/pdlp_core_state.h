@@ -3,8 +3,8 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_SOLVER_PDLP_CORE_PROGRAMMING_CORE_STATE_H__
-#define PRINTEMPS_SOLVER_PDLP_CORE_PROGRAMMING_CORE_STATE_H__
+#ifndef PRINTEMPS_SOLVER_PDLP_CORE_PDLP_CORE_STATE_H__
+#define PRINTEMPS_SOLVER_PDLP_CORE_PDLP_CORE_STATE_H__
 
 #include "restart_mode.h"
 #include "primal_dual_state.h"

@@ -3,8 +3,8 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_SOLVER_H__
-#define PRINTEMPS_SOLVER_H__
+#ifndef PRINTEMPS_SOLVER_SOLVER_H__
+#define PRINTEMPS_SOLVER_SOLVER_H__
 
 #include "global_state.h"
 #include "solver_utility.h"

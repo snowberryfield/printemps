@@ -3,8 +3,8 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_UTILITY_JSON_JSON_H_
-#define PRINTEMPS_UTILITY_JSON_JSON_H_
+#ifndef PRINTEMPS_UTILITY_JSON_JSON_H__
+#define PRINTEMPS_UTILITY_JSON_JSON_H__
 
 #include "json_object.h"
 #include "json_array.h"

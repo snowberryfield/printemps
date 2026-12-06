@@ -20,7 +20,7 @@ enum class TerminationStatus {
 };
 
 /*****************************************************************************/
-static std::unordered_map<std::string, TerminationStatus> TerminationStatusMap =
+inline const std::unordered_map<std::string, TerminationStatus> TerminationStatusMap =
     {  //
         {"UNKNOWN", TerminationStatus::UNKNOWN},
         {"OPTIMAL", TerminationStatus::OPTIMAL},
@@ -32,7 +32,7 @@ static std::unordered_map<std::string, TerminationStatus> TerminationStatusMap =
         {"REACH_TARGET", TerminationStatus::REACH_TARGET}};
 
 /*****************************************************************************/
-static std::unordered_map<TerminationStatus, std::string>
+inline const std::unordered_map<TerminationStatus, std::string>
     TerminationStatusInverseMap = {  //
         {TerminationStatus::UNKNOWN, "UNKNOWN"},
         {TerminationStatus::OPTIMAL, "OPTIMAL"},

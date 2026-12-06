@@ -31,7 +31,7 @@ enum class MoveType : std::uint8_t {
 };
 
 /*****************************************************************************/
-static std::unordered_map<std::string, MoveType> MoveTypeMap = {
+inline const std::unordered_map<std::string, MoveType> MoveTypeMap = {
     {"Binary", MoveType::Binary},
     {"Integer", MoveType::Integer},
     {"Selection", MoveType::Selection},
@@ -53,7 +53,7 @@ static std::unordered_map<std::string, MoveType> MoveTypeMap = {
     {"General", MoveType::General}};
 
 /*****************************************************************************/
-static std::unordered_map<MoveType, std::string> MoveTypeInverseMap = {
+inline const std::unordered_map<MoveType, std::string> MoveTypeInverseMap = {
     {MoveType::Binary, "Binary"},
     {MoveType::Integer, "Integer"},
     {MoveType::Selection, "Selection"},

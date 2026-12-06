@@ -3,8 +3,8 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_SOLVER_TABU_SEARCH_CORE_TERMINATION_STATUS_H__
-#define PRINTEMPS_SOLVER_TABU_SEARCH_CORE_TERMINATION_STATUS_H__
+#ifndef PRINTEMPS_SOLVER_TABU_SEARCH_CORE_TABU_SEARCH_CORE_TERMINATION_STATUS_H__
+#define PRINTEMPS_SOLVER_TABU_SEARCH_CORE_TABU_SEARCH_CORE_TERMINATION_STATUS_H__
 
 namespace printemps::solver::tabu_search::core {
 /*****************************************************************************/
@@ -20,7 +20,7 @@ enum class TabuSearchCoreTerminationStatus {
 };
 
 /*****************************************************************************/
-static std::unordered_map<std::string, TabuSearchCoreTerminationStatus>
+inline const std::unordered_map<std::string, TabuSearchCoreTerminationStatus>
     TabuSearchCoreTerminationStatusMap = {
         {"INTERRUPTION", TabuSearchCoreTerminationStatus::INTERRUPTION},
         {"TIME_OVER", TabuSearchCoreTerminationStatus::TIME_OVER},
@@ -33,7 +33,7 @@ static std::unordered_map<std::string, TabuSearchCoreTerminationStatus>
          TabuSearchCoreTerminationStatus::PENALTY_COEFFICIENT_TOO_LARGE}};
 
 /*****************************************************************************/
-static std::unordered_map<TabuSearchCoreTerminationStatus, std::string>
+inline const std::unordered_map<TabuSearchCoreTerminationStatus, std::string>
     TabuSearchCoreTerminationStatusInverseMap = {
         {TabuSearchCoreTerminationStatus::INTERRUPTION, "INTERRUPTION"},
         {TabuSearchCoreTerminationStatus::TIME_OVER, "TIME_OVER"},

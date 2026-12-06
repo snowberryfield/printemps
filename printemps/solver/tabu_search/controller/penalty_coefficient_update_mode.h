@@ -11,7 +11,7 @@ namespace printemps::solver::tabu_search::controller {
 enum class PenaltyCoefficientUpdateMode { Keep, Relax, Tighten, Reset };
 
 /*****************************************************************************/
-static std::unordered_map<std::string, PenaltyCoefficientUpdateMode>
+inline const std::unordered_map<std::string, PenaltyCoefficientUpdateMode>
     PenaltyCoefficientUpdateModeMap = {
         {"Keep", PenaltyCoefficientUpdateMode::Keep},        //
         {"Relax", PenaltyCoefficientUpdateMode::Relax},      //
@@ -20,7 +20,7 @@ static std::unordered_map<std::string, PenaltyCoefficientUpdateMode>
 };
 
 /*****************************************************************************/
-static std::unordered_map<PenaltyCoefficientUpdateMode, std::string>
+inline const std::unordered_map<PenaltyCoefficientUpdateMode, std::string>
     PenaltyCoefficientUpdateModeInverseMap = {
         {PenaltyCoefficientUpdateMode::Keep, "Keep"},        //
         {PenaltyCoefficientUpdateMode::Relax, "Relax"},      //

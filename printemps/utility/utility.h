@@ -3,8 +3,8 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_UTILITY_H__
-#define PRINTEMPS_UTILITY_H__
+#ifndef PRINTEMPS_UTILITY_UTILITY_H__
+#define PRINTEMPS_UTILITY_UTILITY_H__
 
 #include "console_utility.h"
 #include "string_utility.h"

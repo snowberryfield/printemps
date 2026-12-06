@@ -3,8 +3,8 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_SOLVER_PDLP_LINEAR_CORE_PROGRAMMING_CORE_H_
-#define PRINTEMPS_SOLVER_PDLP_LINEAR_CORE_PROGRAMMING_CORE_H_
+#ifndef PRINTEMPS_SOLVER_PDLP_CORE_PDLP_CORE_H__
+#define PRINTEMPS_SOLVER_PDLP_CORE_PDLP_CORE_H__
 
 #include "matrix_model/matrix_model.h"
 #include "pdlp_core_termination_status.h"
