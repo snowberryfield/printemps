@@ -79,7 +79,7 @@ class TabuSearchCore {
         m_incumbent_solutions;
 
     TabuSearchCoreStateManager<T_Variable, T_Expression> m_state_manager;
-    TabuSearchCoreResult<T_Variable, T_Expression>       m_result;
+    TabuSearchCoreResult                                 m_result;
     std::mt19937                                         m_mt19937;
 
     /*************************************************************************/
@@ -160,7 +160,7 @@ class TabuSearchCore {
         /**
          * Prepare the result.
          */
-        m_result = TabuSearchCoreResult<T_Variable, T_Expression>(
+        m_result = TabuSearchCoreResult(
             m_state_manager.state(), m_option);
     }
 
@@ -766,7 +766,7 @@ class TabuSearchCore {
     }
 
     /*************************************************************************/
-    inline void print_table_header(const bool a_IS_ENABLED_PRINT) {
+    inline void print_table_header(const bool a_IS_ENABLED_PRINT) const {
         if (!a_IS_ENABLED_PRINT) {
             return;
         }
@@ -789,7 +789,7 @@ class TabuSearchCore {
             true);
     }
     /*************************************************************************/
-    inline void print_table_initial(const bool a_IS_ENABLED_PRINT) {
+    inline void print_table_initial(const bool a_IS_ENABLED_PRINT) const {
         if (!a_IS_ENABLED_PRINT) {
             return;
         }
@@ -835,7 +835,7 @@ class TabuSearchCore {
     }
 
     /*************************************************************************/
-    inline void print_table_body(const bool a_IS_ENABLED_PRINT) {
+    inline void print_table_body(const bool a_IS_ENABLED_PRINT) const {
         if (!a_IS_ENABLED_PRINT) {
             return;
         }
@@ -949,7 +949,7 @@ class TabuSearchCore {
             color_incumbent_feasible_end.c_str());
     }
     /*************************************************************************/
-    inline void print_table_footer(const bool a_IS_ENABLED_PRINT) {
+    inline void print_table_footer(const bool a_IS_ENABLED_PRINT) const {
         if (!a_IS_ENABLED_PRINT) {
             return;
         }
@@ -1411,12 +1411,12 @@ class TabuSearchCore {
     }
 
     /*************************************************************************/
-    inline bool check_interrupt(void) {
+    inline bool check_interrupt(void) const {
         return m_check_interrupt.has_value() && m_check_interrupt.value()();
     }
 
     /*************************************************************************/
-    inline const TabuSearchCoreResult<T_Variable, T_Expression>& result(
+    inline const TabuSearchCoreResult& result(
         void) const {
         return m_result;
     }

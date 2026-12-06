@@ -102,7 +102,7 @@ TEST_F(TestTabuSearchControllerStateManager, update) {
     TabuSearchControllerStateManager<int, double> manager(&model, &global_state,
                                                           option);
 
-    solver::tabu_search::core::TabuSearchCoreResult<int, double> core_result;
+    solver::tabu_search::core::TabuSearchCoreResult core_result;
     core_result.number_of_iterations = 10;
     core_result.elapsed_time         = 0.01;
     std::mt19937 engine(0);

@@ -24,7 +24,7 @@ class TestLocalSearchControllerResult : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestLocalSearchControllerResult, initialize) {
-    LocalSearchControllerResult<int, double> result;
+    LocalSearchControllerResult result;
 
     EXPECT_EQ(result.core.total_update_status, 0);
     EXPECT_EQ(result.core.number_of_iterations, 0);
@@ -35,14 +35,14 @@ TEST_F(TestLocalSearchControllerResult, initialize) {
 
 /*****************************************************************************/
 TEST_F(TestLocalSearchControllerResult, constructor) {
-    LocalSearchCoreResult<int, double> core_result;
+    LocalSearchCoreResult core_result;
     core_result.total_update_status  = 2;
     core_result.number_of_iterations = 20;
     core_result.elapsed_time         = 1.2;
     core_result.termination_status =
         LocalSearchCoreTerminationStatus::LOCAL_OPTIMAL;
 
-    LocalSearchControllerResult<int, double> result(core_result);
+    LocalSearchControllerResult result(core_result);
 
     EXPECT_EQ(result.core.total_update_status, 2);
     EXPECT_EQ(result.core.number_of_iterations, 20);

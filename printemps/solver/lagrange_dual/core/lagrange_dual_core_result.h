@@ -37,26 +37,8 @@ struct LagrangeDualCoreResult {
 
     /*************************************************************************/
     LagrangeDualCoreResult(const LagrangeDualCoreState &a_STATE,
-                           const option::Option        &a_OPTION)
-        : total_update_status(a_STATE.total_update_status),
-          number_of_iterations(a_STATE.iteration),
-          elapsed_time(a_STATE.elapsed_time),
-          termination_status(a_STATE.termination_status),
-          lagrangian(a_STATE.lagrangian_incumbent),
-          primal(a_STATE.primal_incumbent),
-          dual(a_STATE.dual_incumbent),
-          reduced_costs(a_STATE.reduced_costs_incumbent),
-          has_updated_local_augmented_incumbent(
-              a_STATE.has_updated_local_augmented_incumbent),
-          has_updated_global_augmented_incumbent(
-              a_STATE.has_updated_global_augmented_incumbent),
-          has_updated_feasible_incumbent(
-              a_STATE.has_updated_feasible_incumbent),
-          best_local_augmented_primal(a_STATE.best_local_augmented_primal),
-          best_global_augmented_primal(a_STATE.best_global_augmented_primal),
-          best_feasible_primal(a_STATE.best_feasible_primal),
-          option(a_OPTION) {
-        /// nothing to do
+                           const option::Option        &a_OPTION) {
+        this->setup(a_STATE, a_OPTION);
     }
 
     /*************************************************************************/
@@ -79,6 +61,32 @@ struct LagrangeDualCoreResult {
         this->best_feasible_primal.clear();
 
         this->option.initialize();
+    }
+
+    /*************************************************************************/
+    inline void setup(const LagrangeDualCoreState &a_STATE,
+                      const option::Option        &a_OPTION) {
+        this->total_update_status  = a_STATE.total_update_status;
+        this->number_of_iterations = a_STATE.iteration;
+        this->elapsed_time         = a_STATE.elapsed_time;
+        this->termination_status   = a_STATE.termination_status;
+        this->lagrangian           = a_STATE.lagrangian_incumbent;
+        this->primal               = a_STATE.primal_incumbent;
+        this->dual                 = a_STATE.dual_incumbent;
+        this->reduced_costs        = a_STATE.reduced_costs_incumbent;
+
+        this->has_updated_local_augmented_incumbent =
+            a_STATE.has_updated_local_augmented_incumbent;
+        this->has_updated_global_augmented_incumbent =
+            a_STATE.has_updated_global_augmented_incumbent;
+        this->has_updated_feasible_incumbent =
+            a_STATE.has_updated_feasible_incumbent;
+        this->best_local_augmented_primal = a_STATE.best_local_augmented_primal;
+        this->best_global_augmented_primal =
+            a_STATE.best_global_augmented_primal;
+        this->best_feasible_primal = a_STATE.best_feasible_primal;
+
+        this->option = a_OPTION;
     }
 };
 }  // namespace printemps::solver::lagrange_dual::core

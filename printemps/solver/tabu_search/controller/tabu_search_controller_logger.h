@@ -21,8 +21,9 @@ class TabuSearchControllerLogger {
     TabuSearchControllerState<T_Variable, T_Expression> *m_state_ptr;
 
     /*************************************************************************/
-    TabuSearchControllerLogger(const TabuSearchControllerLogger &);
-    TabuSearchControllerLogger &operator=(const TabuSearchControllerLogger &);
+    TabuSearchControllerLogger(const TabuSearchControllerLogger &) = delete;
+    TabuSearchControllerLogger &operator=(const TabuSearchControllerLogger &) =
+        delete;
 
    public:
     /*************************************************************************/
@@ -66,7 +67,7 @@ class TabuSearchControllerLogger {
         m_ofstream << "#instance_name: " << model_ptr->name() << '\n';
         m_ofstream << "#number_of_variables: "
                    << model_ptr->reference().number_of_variables() << '\n';
-        m_ofstream << "#number_of_Constraints: "
+        m_ofstream << "#number_of_constraints: "
                    << model_ptr->reference().number_of_constraints() << '\n';
     }
 

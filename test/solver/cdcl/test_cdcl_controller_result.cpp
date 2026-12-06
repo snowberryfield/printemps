@@ -24,7 +24,7 @@ class TestCDCLControllerResult : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestCDCLControllerResult, initialize) {
-    CDCLControllerResult<int, double> result;
+    CDCLControllerResult result;
 
     EXPECT_EQ(result.core.termination_status,
               CDCLCoreTerminationStatus::NOT_SOLVED);
@@ -37,7 +37,7 @@ TEST_F(TestCDCLControllerResult, constructor) {
     core_result.termination_status = CDCLCoreTerminationStatus::FEASIBLE;
     core_result.solution           = {1, 0};
 
-    CDCLControllerResult<int, double> result(core_result);
+    CDCLControllerResult result(core_result);
 
     EXPECT_EQ(result.core.termination_status,
               CDCLCoreTerminationStatus::FEASIBLE);

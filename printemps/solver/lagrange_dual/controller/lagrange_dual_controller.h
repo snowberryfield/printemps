@@ -104,7 +104,7 @@ class LagrangeDualController {
     }
 
     /*************************************************************************/
-    inline bool check_interrupt(void) {
+    inline bool check_interrupt(void) const {
         return m_check_interrupt.has_value() && m_check_interrupt.value()();
     }
 

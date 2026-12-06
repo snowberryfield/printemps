@@ -10,9 +10,8 @@
 
 namespace printemps::solver::local_search::controller {
 /*****************************************************************************/
-template <class T_Variable, class T_Expression>
 struct LocalSearchControllerResult {
-    core::LocalSearchCoreResult<T_Variable, T_Expression> core;
+    core::LocalSearchCoreResult core;
 
     /*************************************************************************/
     LocalSearchControllerResult(void) {
@@ -21,8 +20,7 @@ struct LocalSearchControllerResult {
 
     /*************************************************************************/
     LocalSearchControllerResult(
-        const core::LocalSearchCoreResult<T_Variable, T_Expression>
-            &a_CORE_RESULT)
+        const core::LocalSearchCoreResult &a_CORE_RESULT)
         : core(a_CORE_RESULT) {
         /// nothing to do
     }

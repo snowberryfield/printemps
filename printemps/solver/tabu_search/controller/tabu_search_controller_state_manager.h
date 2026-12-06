@@ -182,9 +182,8 @@ class TabuSearchControllerStateManager {
     }
 
     /*************************************************************************/
-    inline void update(const tabu_search::core::TabuSearchCoreResult<
-                           T_Variable, T_Expression>& a_RESULT,
-                       std::mt19937*                  a_mt19937_ptr) {
+    inline void update(const tabu_search::core::TabuSearchCoreResult& a_RESULT,
+                       std::mt19937* a_mt19937_ptr) {
         /**
          * Update the distances between local augmented solution and reference
          * solutions. This method must be called before
@@ -430,7 +429,7 @@ class TabuSearchControllerStateManager {
 
     /*************************************************************************/
     inline void update_last_tabu_search_result(
-        const tabu_search::core::TabuSearchCoreResult<T_Variable, T_Expression>&
+        const tabu_search::core::TabuSearchCoreResult&
             a_RESULT) {
         /**
          * Update the incumbent update flags.

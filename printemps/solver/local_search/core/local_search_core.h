@@ -29,7 +29,7 @@ class LocalSearchCore {
         m_incumbent_solutions;
 
     LocalSearchCoreStateManager<T_Variable, T_Expression> m_state_manager;
-    LocalSearchCoreResult<T_Variable, T_Expression>       m_result;
+    LocalSearchCoreResult                                 m_result;
     std::mt19937                                          m_mt19937;
 
     /*************************************************************************/
@@ -98,7 +98,7 @@ class LocalSearchCore {
         /**
          * Prepare the result.
          */
-        m_result = LocalSearchCoreResult<T_Variable, T_Expression>(
+        m_result = LocalSearchCoreResult(
             m_state_manager.state(), m_option);
     }
 
@@ -254,7 +254,7 @@ class LocalSearchCore {
     }
 
     /*************************************************************************/
-    inline void print_table_header(const bool a_IS_ENABLED_PRINT) {
+    inline void print_table_header(const bool a_IS_ENABLED_PRINT) const {
         if (!a_IS_ENABLED_PRINT) {
             return;
         }
@@ -278,7 +278,7 @@ class LocalSearchCore {
     }
 
     /*************************************************************************/
-    inline void print_table_initial(const bool a_IS_ENABLED_PRINT) {
+    inline void print_table_initial(const bool a_IS_ENABLED_PRINT) const {
         if (!a_IS_ENABLED_PRINT) {
             return;
         }
@@ -324,7 +324,7 @@ class LocalSearchCore {
     }
 
     /*************************************************************************/
-    inline void print_table_body(const bool a_IS_ENABLED_PRINT) {
+    inline void print_table_body(const bool a_IS_ENABLED_PRINT) const {
         if (!a_IS_ENABLED_PRINT) {
             return;
         }
@@ -409,7 +409,7 @@ class LocalSearchCore {
     }
 
     /*************************************************************************/
-    inline void print_table_footer(const bool a_IS_ENABLED_PRINT) {
+    inline void print_table_footer(const bool a_IS_ENABLED_PRINT) const {
         if (!a_IS_ENABLED_PRINT) {
             return;
         }
@@ -886,12 +886,12 @@ class LocalSearchCore {
     }
 
     /*************************************************************************/
-    inline bool check_interrupt(void) {
+    inline bool check_interrupt(void) const {
         return m_check_interrupt.has_value() && m_check_interrupt.value()();
     }
 
     /*************************************************************************/
-    inline const LocalSearchCoreResult<T_Variable, T_Expression>& result(
+    inline const LocalSearchCoreResult& result(
         void) const {
         return m_result;
     }

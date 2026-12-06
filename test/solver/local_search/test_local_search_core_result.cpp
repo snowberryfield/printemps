@@ -23,7 +23,7 @@ class TestLocalSearchCoreResult : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestLocalSearchCoreResult, initialize) {
-    LocalSearchCoreResult<int, double> result;
+    LocalSearchCoreResult result;
 
     EXPECT_EQ(result.total_update_status, 0);
     EXPECT_EQ(result.number_of_iterations, 0);
@@ -41,7 +41,7 @@ TEST_F(TestLocalSearchCoreResult, constructor) {
     state.termination_status  = LocalSearchCoreTerminationStatus::LOCAL_OPTIMAL;
 
     option::Option                     option;
-    LocalSearchCoreResult<int, double> result(state, option);
+    LocalSearchCoreResult result(state, option);
 
     EXPECT_EQ(result.total_update_status, 1);
     EXPECT_EQ(result.number_of_iterations, 10);

@@ -8,7 +8,6 @@
 
 namespace printemps::solver::local_search::core {
 /*****************************************************************************/
-template <class T_Variable, class T_Expression>
 struct LocalSearchCoreResult {
     int    total_update_status;
     int    number_of_iterations;
@@ -24,25 +23,33 @@ struct LocalSearchCoreResult {
     }
 
     /*************************************************************************/
+    template <class T_Variable, class T_Expression>
     LocalSearchCoreResult(
         const LocalSearchCoreState<T_Variable, T_Expression> &a_STATE,
-        const option::Option                                 &a_OPTION)
-        : total_update_status(a_STATE.total_update_status),
-          number_of_iterations(a_STATE.iteration),
-          elapsed_time(a_STATE.elapsed_time),
-          termination_status(a_STATE.termination_status),
-          option(a_OPTION) {
-        /// nothing to do
+        const option::Option                                 &a_OPTION) {
+        this->setup(a_STATE, a_OPTION);
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->total_update_status  = 0;
         this->number_of_iterations = 0;
         this->elapsed_time         = 0.0;
         this->termination_status =
             LocalSearchCoreTerminationStatus::ITERATION_OVER;
         this->option.initialize();
+    }
+
+    /*************************************************************************/
+    template <class T_Variable, class T_Expression>
+    inline void setup(
+        const LocalSearchCoreState<T_Variable, T_Expression> &a_STATE,
+        const option::Option                                 &a_OPTION) {
+        this->total_update_status  = a_STATE.total_update_status;
+        this->number_of_iterations = a_STATE.iteration;
+        this->elapsed_time         = a_STATE.elapsed_time;
+        this->termination_status   = a_STATE.termination_status;
+        this->option               = a_OPTION;
     }
 };
 }  // namespace printemps::solver::local_search::core

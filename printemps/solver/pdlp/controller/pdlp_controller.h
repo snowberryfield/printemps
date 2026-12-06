@@ -90,7 +90,7 @@ class PDLPController {
     }
 
     /*************************************************************************/
-    inline bool check_interrupt(void) {
+    inline bool check_interrupt(void) const {
         return m_check_interrupt.has_value() && m_check_interrupt.value()();
     }
 
@@ -107,7 +107,7 @@ class PDLPController {
     }
 
     /*************************************************************************/
-    inline bool satisfy_nonsense_skip_condition(
+    inline bool satisfy_not_applicable_skip_condition(
         const matrix_model::MatrixModel& a_LP_INSTANCE,
         const bool                       a_IS_ENABLED_PRINT) {
         if (a_LP_INSTANCE.number_of_variables <= 1 ||
@@ -194,7 +194,7 @@ class PDLPController {
         /**
          * Skip PDLP if the problem does not make sense.
          */
-        if (this->satisfy_nonsense_skip_condition(
+        if (this->satisfy_not_applicable_skip_condition(
                 instance,
                 this->m_option.output.verbose >= option::verbose::Outer)) {
             m_result.initialize();

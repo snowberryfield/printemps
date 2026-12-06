@@ -25,24 +25,30 @@ struct PDLPCoreResult {
     }
 
     /*************************************************************************/
-    PDLPCoreResult(const PDLPCoreState &a_STATE, const option::Option &a_OPTION)
-        : number_of_iterations(a_STATE.total_iteration),
-          elapsed_time(a_STATE.elapsed_time),
-          primal(a_STATE.primal),
-          dual(a_STATE.dual),
-          termination_status(a_STATE.termination_status),
-          option(a_OPTION) {
-        /// nothing to do
+    PDLPCoreResult(const PDLPCoreState &a_STATE,
+                   const option::Option &a_OPTION) {
+        this->setup(a_STATE, a_OPTION);
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->number_of_iterations = 0;
         this->elapsed_time         = 0.0;
         this->primal.initialize();
         this->dual.initialize();
         this->termination_status = PDLPCoreTerminationStatus::ITERATION_OVER;
         this->option.initialize();
+    }
+
+    /*************************************************************************/
+    inline void setup(const PDLPCoreState &a_STATE,
+                      const option::Option &a_OPTION) {
+        this->number_of_iterations = a_STATE.total_iteration;
+        this->elapsed_time         = a_STATE.elapsed_time;
+        this->primal               = a_STATE.primal;
+        this->dual                 = a_STATE.dual;
+        this->termination_status   = a_STATE.termination_status;
+        this->option               = a_OPTION;
     }
 
     /*************************************************************************/

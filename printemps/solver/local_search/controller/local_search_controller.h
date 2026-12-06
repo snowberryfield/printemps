@@ -26,7 +26,7 @@ class LocalSearchController {
 
     option::Option m_option;
 
-    LocalSearchControllerResult<T_Variable, T_Expression> m_result;
+    LocalSearchControllerResult m_result;
 
    public:
     /*************************************************************************/
@@ -88,8 +88,21 @@ class LocalSearchController {
     }
 
     /*************************************************************************/
-    inline bool check_interrupt(void) {
+    inline bool check_interrupt(void) const {
         return m_check_interrupt.has_value() && m_check_interrupt.value()();
+    }
+
+    /*************************************************************************/
+    inline bool satisfy_solved_skip_condition(const bool a_IS_ENABLED_PRINT) {
+        if (this->m_model_ptr->reference()
+                .variable.mutable_variable_ptrs.size() == 0) {
+            utility::print_warning(
+                "Local search was skipped because the problem has already "
+                "been solved.",
+                a_IS_ENABLED_PRINT);
+            return true;
+        }
+        return false;
     }
 
     /*************************************************************************/
@@ -135,6 +148,15 @@ class LocalSearchController {
     /*************************************************************************/
     inline void run(void) {
         const double TOTAL_ELAPSED_TIME = this->m_time_keeper.clock();
+
+        /**
+         * Skip local search if already solved.
+         */
+        if (this->satisfy_solved_skip_condition(
+                this->m_option.output.verbose >= option::verbose::Outer)) {
+            m_result.initialize();
+            return;
+        }
 
         /**
          * Skip local search if interrupted.
@@ -201,7 +223,7 @@ class LocalSearchController {
         /**
          * Store the result.
          */
-        m_result = LocalSearchControllerResult<T_Variable, T_Expression>(
+        m_result = LocalSearchControllerResult(
             local_search_result);
 
         /**
@@ -259,7 +281,7 @@ class LocalSearchController {
     }
 
     /*************************************************************************/
-    inline const LocalSearchControllerResult<T_Variable, T_Expression>& result(
+    inline const LocalSearchControllerResult& result(
         void) const {
         return m_result;
     }

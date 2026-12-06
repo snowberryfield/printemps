@@ -23,7 +23,7 @@ class TestTabuSearchCoreResult : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestTabuSearchCoreResult, initialize) {
-    TabuSearchCoreResult<int, double> result;
+    TabuSearchCoreResult result;
 
     EXPECT_EQ(result.total_update_status, 0);
     EXPECT_EQ(result.number_of_iterations, 0);
@@ -50,7 +50,7 @@ TEST_F(TestTabuSearchCoreResult, constructor) {
     state.tabu_tenure         = 7;
 
     option::Option                    option;
-    TabuSearchCoreResult<int, double> result(state, option);
+    TabuSearchCoreResult result(state, option);
 
     EXPECT_EQ(result.total_update_status, 1);
     EXPECT_EQ(result.number_of_iterations, 50);

@@ -11,7 +11,6 @@
 
 namespace printemps::solver::cdcl::controller {
 /*****************************************************************************/
-template <class T_Variable, class T_Expression>
 struct CDCLControllerResult {
     core::CDCLCoreResult core;
 

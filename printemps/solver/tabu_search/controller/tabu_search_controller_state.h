@@ -65,7 +65,7 @@ struct TabuSearchControllerState {
     bool is_inner_stagnation;
     bool is_outer_stagnation;
 
-    tabu_search::core::TabuSearchCoreResult<T_Variable, T_Expression>
+    tabu_search::core::TabuSearchCoreResult
         tabu_search_result;
 
     InitialSolutionMode          initial_solution_mode;

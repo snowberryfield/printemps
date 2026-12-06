@@ -34,7 +34,7 @@ class CDCLController {
 
     option::Option m_option;
 
-    CDCLControllerResult<T_Variable, T_Expression> m_result;
+    CDCLControllerResult m_result;
 
    public:
     /*************************************************************************/
@@ -96,7 +96,7 @@ class CDCLController {
     }
 
     /*************************************************************************/
-    inline bool check_interrupt(void) {
+    inline bool check_interrupt(void) const {
         return m_check_interrupt.has_value() && m_check_interrupt.value()();
     }
 
@@ -623,7 +623,7 @@ class CDCLController {
         /**
          * Store the result.
          */
-        m_result = CDCLControllerResult<T_Variable, T_Expression>(cdcl_result);
+        m_result = CDCLControllerResult(cdcl_result);
 
         /**
          * Print the search summary.
@@ -751,7 +751,7 @@ class CDCLController {
     }
 
     /*************************************************************************/
-    inline const CDCLControllerResult<T_Variable, T_Expression>& result(
+    inline const CDCLControllerResult& result(
         void) const {
         return m_result;
     }

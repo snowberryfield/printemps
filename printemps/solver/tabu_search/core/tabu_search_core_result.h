@@ -8,7 +8,6 @@
 
 namespace printemps::solver::tabu_search::core {
 /*****************************************************************************/
-template <class T_Variable, class T_Expression>
 struct TabuSearchCoreResult {
     int    total_update_status;
     int    number_of_iterations;
@@ -42,6 +41,7 @@ struct TabuSearchCoreResult {
     }
 
     /*************************************************************************/
+    template <class T_Variable, class T_Expression>
     TabuSearchCoreResult(
         const TabuSearchCoreState<T_Variable, T_Expression> &a_STATE,
         const option::Option                                &a_OPTION) {
@@ -79,6 +79,7 @@ struct TabuSearchCoreResult {
     }
 
     /*************************************************************************/
+    template <class T_Variable, class T_Expression>
     inline void setup(
         const TabuSearchCoreState<T_Variable, T_Expression> &a_STATE,
         const option::Option                                &a_OPTION) {
