@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestOption : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestOption, setup) {
+TEST(TestOption, setup) {
     using namespace printemps::option;
 
     {
@@ -673,7 +663,7 @@ TEST_F(TestOption, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestOption, to_json) {
+TEST(TestOption, to_json) {
     using namespace printemps::option;
 
     Option option;

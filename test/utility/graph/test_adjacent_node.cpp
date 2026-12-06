@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestAdjacentNode : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestAdjacentNode, default_constructor) {
+TEST(TestAdjacentNode, default_constructor) {
     utility::graph::AdjacentNode adjacent_node;
 
     EXPECT_EQ(0, adjacent_node.node_index);
@@ -29,7 +19,7 @@ TEST_F(TestAdjacentNode, default_constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestAdjacentNode, constructor_with_args) {
+TEST(TestAdjacentNode, constructor_with_args) {
     utility::graph::AdjacentNode node_default_args(5);
     EXPECT_EQ(5, node_default_args.node_index);
     EXPECT_DOUBLE_EQ(0.0, node_default_args.weight);

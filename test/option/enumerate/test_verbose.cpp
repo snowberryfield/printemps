@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestVerbose : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestVerbose, VerboseMap) {
+TEST(TestVerbose, VerboseMap) {
     using namespace printemps::option::verbose;
     EXPECT_EQ(Off, VerboseMap.at("Off"));
     EXPECT_EQ(Warning, VerboseMap.at("Warning"));
@@ -32,7 +22,7 @@ TEST_F(TestVerbose, VerboseMap) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVerbose, VerboseInverseMap) {
+TEST(TestVerbose, VerboseInverseMap) {
     using namespace printemps::option::verbose;
     EXPECT_EQ("Off", VerboseInverseMap.at(Off));
     EXPECT_EQ("Warning", VerboseInverseMap.at(Warning));

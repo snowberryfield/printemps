@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestPartialFeasibleEnumerationMoveGenerator : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestPartialFeasibleEnumerationMoveGenerator, setup) {
+TEST(TestPartialFeasibleEnumerationMoveGenerator, setup) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 4, 0, 1);
@@ -60,8 +50,8 @@ TEST_F(TestPartialFeasibleEnumerationMoveGenerator, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPartialFeasibleEnumerationMoveGenerator,
-       remove_moves_on_fixed_variables) {
+TEST(TestPartialFeasibleEnumerationMoveGenerator,
+     remove_moves_on_fixed_variables) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 4, 0, 1);
@@ -101,7 +91,7 @@ TEST_F(TestPartialFeasibleEnumerationMoveGenerator,
 }
 
 /*****************************************************************************/
-TEST_F(TestPartialFeasibleEnumerationMoveGenerator, sparse_update) {
+TEST(TestPartialFeasibleEnumerationMoveGenerator, sparse_update) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 4, 0, 1);

@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver::cdcl::core;
 
 /*****************************************************************************/
-class TestCDCLStaticModel : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestCDCLStaticModel, constructor) {
+TEST(TestCDCLStaticModel, constructor) {
     CDCLStaticModel default_static_model;
     EXPECT_EQ(default_static_model.number_of_variables(), 0);
     EXPECT_EQ(default_static_model.number_of_constraints(), 0);
@@ -30,7 +19,7 @@ TEST_F(TestCDCLStaticModel, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, initialize) {
+TEST(TestCDCLStaticModel, initialize) {
     CDCLStaticModel static_model;
     static_model.initialize();
     EXPECT_EQ(static_model.number_of_variables(), 0);
@@ -46,7 +35,7 @@ TEST_F(TestCDCLStaticModel, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, setup) {
+TEST(TestCDCLStaticModel, setup) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 3, 0, 1);
     auto&          c = model.create_constraints("c", 2);
@@ -93,115 +82,112 @@ TEST_F(TestCDCLStaticModel, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, setup_variables) {
+TEST(TestCDCLStaticModel, setup_variables) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, setup_selections) {
+TEST(TestCDCLStaticModel, setup_selections) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, setup_constraints) {
+TEST(TestCDCLStaticModel, setup_constraints) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, setup_initial_activities) {
+TEST(TestCDCLStaticModel, setup_initial_activities) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, setup_initial_phases) {
+TEST(TestCDCLStaticModel, setup_initial_phases) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, number_of_variables) {
+TEST(TestCDCLStaticModel, number_of_variables) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, number_of_constraints) {
+TEST(TestCDCLStaticModel, number_of_constraints) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, number_of_cardinality_constraints) {
+TEST(TestCDCLStaticModel, number_of_cardinality_constraints) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, number_of_pseudo_boolean_constraints) {
+TEST(TestCDCLStaticModel, number_of_pseudo_boolean_constraints) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, cardinality_constraints) {
+TEST(TestCDCLStaticModel, cardinality_constraints) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, selection_variable_indices) {
+TEST(TestCDCLStaticModel, selection_variable_indices) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, initial_activities) {
+TEST(TestCDCLStaticModel, initial_activities) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, initial_phases) {
+TEST(TestCDCLStaticModel, initial_phases) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, instance_ptr) {
+TEST(TestCDCLStaticModel, instance_ptr) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, pseudo_boolean_constraints) {
+TEST(TestCDCLStaticModel, pseudo_boolean_constraints) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, variable_to_pseudo_boolean_positive_constraints) {
+TEST(TestCDCLStaticModel, variable_to_pseudo_boolean_positive_constraints) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, variable_to_pseudo_boolean_negative_constraints) {
+TEST(TestCDCLStaticModel, variable_to_pseudo_boolean_negative_constraints) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, variable_to_cardinality_positive_constraints) {
+TEST(TestCDCLStaticModel, variable_to_cardinality_positive_constraints) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, variable_to_cardinality_negative_constraints) {
+TEST(TestCDCLStaticModel, variable_to_cardinality_negative_constraints) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLStaticModel, original_constraint_ptr) {
+TEST(TestCDCLStaticModel, original_constraint_ptr) {
     CDCLStaticModel static_model;
-    EXPECT_EQ(
-        nullptr,
-        static_model.original_constraint_ptr(
-            CDCLConstraintReference(CDCLConstraintType::CARDINALITY, 0)));
-    EXPECT_EQ(
-        nullptr,
-        static_model.original_constraint_ptr(
-            CDCLConstraintReference(CDCLConstraintType::PSEUDO_BOOLEAN, 0)));
-    EXPECT_EQ(
-        nullptr,
-        static_model.original_constraint_ptr(
-            CDCLConstraintReference(CDCLConstraintType::LEARNED, 0)));
+    EXPECT_EQ(nullptr,
+              static_model.original_constraint_ptr(
+                  CDCLConstraintReference(CDCLConstraintType::CARDINALITY, 0)));
+    EXPECT_EQ(nullptr,
+              static_model.original_constraint_ptr(CDCLConstraintReference(
+                  CDCLConstraintType::PSEUDO_BOOLEAN, 0)));
+    EXPECT_EQ(nullptr,
+              static_model.original_constraint_ptr(
+                  CDCLConstraintReference(CDCLConstraintType::LEARNED, 0)));
 }
 
 }  // namespace

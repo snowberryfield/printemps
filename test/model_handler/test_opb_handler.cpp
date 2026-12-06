@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestModelOPBHandler : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestModelOPBHandler, import) {
+TEST(TestModelOPBHandler, import) {
     opb::OPB opb;
     opb.read_opb("./dat/pb/test_00a.pb");
 

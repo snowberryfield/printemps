@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestBinaryMatrix : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestBinaryMatrix, setup) {
+TEST(TestBinaryMatrix, setup) {
     utility::BinaryMatrix binary_matrix(10, 20);
 
     EXPECT_EQ(10, binary_matrix.number_of_rows());
@@ -28,7 +18,7 @@ TEST_F(TestBinaryMatrix, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBinaryMatrix, inverse_and_rank) {
+TEST(TestBinaryMatrix, inverse_and_rank) {
     {
         utility::BinaryMatrix binary_matrix(3, 3);
 
@@ -72,7 +62,7 @@ TEST_F(TestBinaryMatrix, inverse_and_rank) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBinaryMatrix, reachability) {
+TEST(TestBinaryMatrix, reachability) {
     auto binary_matrix  = utility::BinaryMatrix::identity(4);
     binary_matrix[0][1] = 1;
     binary_matrix[1][2] = 1;
@@ -87,7 +77,7 @@ TEST_F(TestBinaryMatrix, reachability) {
     }
 }
 /*****************************************************************************/
-TEST_F(TestBinaryMatrix, identity) {
+TEST(TestBinaryMatrix, identity) {
     {
         auto identity = utility::BinaryMatrix::identity(2);
         EXPECT_EQ(2, identity.number_of_columns());

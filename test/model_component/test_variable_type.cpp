@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestVariableType : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestVariableType, VariableTypeMap) {
+TEST(TestVariableType, VariableTypeMap) {
     using namespace printemps::model_component;
     EXPECT_EQ(VariableType::Binary, VariableTypeMap.at("Binary"));
     EXPECT_EQ(VariableType::Integer, VariableTypeMap.at("Integer"));
@@ -34,7 +23,7 @@ TEST_F(TestVariableType, VariableTypeMap) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVariableType, VariableTypeInverseMap) {
+TEST(TestVariableType, VariableTypeInverseMap) {
     using namespace printemps::model_component;
     EXPECT_EQ("Binary", VariableTypeInverseMap.at(VariableType::Binary));
     EXPECT_EQ("Integer", VariableTypeInverseMap.at(VariableType::Integer));
@@ -47,7 +36,7 @@ TEST_F(TestVariableType, VariableTypeInverseMap) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVariableType, VariableTypeShortInverseMap) {
+TEST(TestVariableType, VariableTypeShortInverseMap) {
     using namespace printemps::model_component;
     EXPECT_EQ("Binary", VariableTypeShortInverseMap.at(VariableType::Binary));
     EXPECT_EQ("Int", VariableTypeShortInverseMap.at(VariableType::Integer));

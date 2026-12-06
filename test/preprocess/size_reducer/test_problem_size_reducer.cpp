@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestProblemSizeReducer : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestProblemSizeReducer, initialize) {
+TEST(TestProblemSizeReducer, initialize) {
     model::Model<int, double>                   model;
     preprocess::ProblemSizeReducer<int, double> problem_size_reducer(&model);
     problem_size_reducer.initialize();
@@ -29,7 +18,7 @@ TEST_F(TestProblemSizeReducer, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducer, setup) {
+TEST(TestProblemSizeReducer, setup) {
     model::Model<int, double>                   model;
     preprocess::ProblemSizeReducer<int, double> problem_size_reducer;
     problem_size_reducer.setup(&model);
@@ -37,7 +26,7 @@ TEST_F(TestProblemSizeReducer, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducer, run) {
+TEST(TestProblemSizeReducer, run) {
     model::Model<int, double> model;
 
     auto &x = model.create_variables("x", 10, -10, 10);
@@ -75,14 +64,14 @@ TEST_F(TestProblemSizeReducer, run) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducer, basic_accessor) {
+TEST(TestProblemSizeReducer, basic_accessor) {
     model::Model<int, double>                   model;
     preprocess::ProblemSizeReducer<int, double> problem_size_reducer(&model);
     EXPECT_TRUE(problem_size_reducer.basic().is_preprocess());
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducer, accessors) {
+TEST(TestProblemSizeReducer, accessors) {
     model::Model<int, double>                   model;
     preprocess::ProblemSizeReducer<int, double> problem_size_reducer(&model);
     EXPECT_EQ("Duplicated Constraint Remover",

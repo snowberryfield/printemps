@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestEvaluationScore : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestEvaluationScore, constructor) {
+TEST(TestEvaluationScore, constructor) {
     solution::EvaluationScore score;
 
     EXPECT_DOUBLE_EQ(0.0, score.local_augmented_objective);
@@ -33,7 +23,7 @@ TEST_F(TestEvaluationScore, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestEvaluationScore, is_feasible) {
+TEST(TestEvaluationScore, is_feasible) {
     solution::EvaluationScore score;
     EXPECT_FALSE(score.is_feasible());
 
@@ -45,7 +35,7 @@ TEST_F(TestEvaluationScore, is_feasible) {
 }
 
 /*****************************************************************************/
-TEST_F(TestEvaluationScore, is_objective_improvable) {
+TEST(TestEvaluationScore, is_objective_improvable) {
     solution::EvaluationScore score;
     EXPECT_FALSE(score.is_objective_improvable());
 
@@ -57,7 +47,7 @@ TEST_F(TestEvaluationScore, is_objective_improvable) {
 }
 
 /*****************************************************************************/
-TEST_F(TestEvaluationScore, is_feasibility_improvable) {
+TEST(TestEvaluationScore, is_feasibility_improvable) {
     solution::EvaluationScore score;
     EXPECT_FALSE(score.is_feasibility_improvable());
 
@@ -69,7 +59,7 @@ TEST_F(TestEvaluationScore, is_feasibility_improvable) {
 }
 
 /*****************************************************************************/
-TEST_F(TestEvaluationScore, is_improvable) {
+TEST(TestEvaluationScore, is_improvable) {
     solution::EvaluationScore score;
     EXPECT_FALSE(score.is_improvable());
 

@@ -26,18 +26,7 @@ inline std::string find_test_file(const std::string &relative_path) {
 }
 
 /*****************************************************************************/
-class TestStandalone : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestStandalone, initialize) {
+TEST(TestStandalone, initialize) {
     const std::string MPS_FILE = find_test_file("dat/mps/test_00.mps");
     const char       *argv[] = {"printemps", "--accept-continuous", "-k", "50",
                                 MPS_FILE.c_str()};
@@ -55,28 +44,28 @@ TEST_F(TestStandalone, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestStandalone, setup) {
+TEST(TestStandalone, setup) {
     /// This test is covered by help_version_and_no_args() and
     /// direct_option_overrides().
 }
 
 /*****************************************************************************/
-TEST_F(TestStandalone, run) {
+TEST(TestStandalone, run) {
     /// This test is covered by help_version_and_no_args().
 }
 
 /*****************************************************************************/
-TEST_F(TestStandalone, should_run) {
+TEST(TestStandalone, should_run) {
     /// This test is covered by initialize() and help_version_and_no_args().
 }
 
 /*****************************************************************************/
-TEST_F(TestStandalone, exit_code) {
+TEST(TestStandalone, exit_code) {
     /// This test is covered by initialize() and help_version_and_no_args().
 }
 
 /*****************************************************************************/
-TEST_F(TestStandalone, option_iteration_and_time_limits_without_option_file) {
+TEST(TestStandalone, option_iteration_and_time_limits_without_option_file) {
     const std::string mps_file = find_test_file("dat/mps/test_00.mps");
 
     /**
@@ -134,7 +123,7 @@ TEST_F(TestStandalone, option_iteration_and_time_limits_without_option_file) {
 }
 
 /*****************************************************************************/
-TEST_F(TestStandalone, option_iteration_and_time_limits_with_option_file) {
+TEST(TestStandalone, option_iteration_and_time_limits_with_option_file) {
     const std::string mps_file    = find_test_file("dat/mps/test_00.mps");
     const std::string option_file = find_test_file("dat/option/option_00.json");
 
@@ -200,8 +189,8 @@ TEST_F(TestStandalone, option_iteration_and_time_limits_with_option_file) {
 }
 
 /*****************************************************************************/
-TEST_F(TestStandalone,
-       option_iteration_and_time_limits_with_option_file_without_limits) {
+TEST(TestStandalone,
+     option_iteration_and_time_limits_with_option_file_without_limits) {
     const std::string MPS_FILE    = find_test_file("dat/mps/test_00.mps");
     const std::string OPTION_FILE = find_test_file("dat/option/option_01.json");
 
@@ -268,8 +257,8 @@ TEST_F(TestStandalone,
 }
 
 /*****************************************************************************/
-TEST_F(TestStandalone,
-       option_iteration_and_time_limits_with_partial_general_limits) {
+TEST(TestStandalone,
+     option_iteration_and_time_limits_with_partial_general_limits) {
     struct ScopedTempFile {
         std::string path;
         ScopedTempFile(const std::string &a_PATH, const std::string &a_CONTENT)
@@ -361,7 +350,7 @@ TEST_F(TestStandalone,
 }
 
 /*****************************************************************************/
-TEST_F(TestStandalone, help_version_and_no_args) {
+TEST(TestStandalone, help_version_and_no_args) {
     {
         const char            *argv[] = {"printemps"};
         standalone::Standalone standalone(1, argv);
@@ -386,7 +375,7 @@ TEST_F(TestStandalone, help_version_and_no_args) {
 }
 
 /*****************************************************************************/
-TEST_F(TestStandalone, direct_option_overrides) {
+TEST(TestStandalone, direct_option_overrides) {
     const std::string MPS_FILE    = find_test_file("dat/mps/test_00.mps");
     const std::string OPTION_FILE = find_test_file("dat/option/option_00.json");
 
@@ -479,17 +468,17 @@ TEST_F(TestStandalone, direct_option_overrides) {
 }
 
 /*****************************************************************************/
-TEST_F(TestStandalone, option) {
+TEST(TestStandalone, option) {
     /// This test is covered by direct_option_overrides().
 }
 
 /*****************************************************************************/
-TEST_F(TestStandalone, argparser) {
+TEST(TestStandalone, argparser) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestStandalone, configuration) {
+TEST(TestStandalone, configuration) {
     /// This test is covered by initialize().
 }
 

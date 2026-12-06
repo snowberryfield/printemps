@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestSolutionArchive : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestSolutionArchive, initialize) {
+TEST(TestSolutionArchive, initialize) {
     solution::SolutionArchive<int, double> archive;
 
     EXPECT_EQ(0, archive.size());
@@ -33,7 +23,7 @@ TEST_F(TestSolutionArchive, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolutionArchive, setup) {
+TEST(TestSolutionArchive, setup) {
     {
         solution::SolutionArchive<int, double>  //
             archive(100, solution::SortMode::Ascending, "name", 10, 20);
@@ -61,7 +51,7 @@ TEST_F(TestSolutionArchive, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolutionArchive, push) {
+TEST(TestSolutionArchive, push) {
     solution::SparseSolution<int, double> solution_0;
     solution_0.objective        = 10;
     solution_0.variables["x_0"] = 0;
@@ -144,22 +134,22 @@ TEST_F(TestSolutionArchive, push) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolutionArchive, remove_infeasible_solutions) {
+TEST(TestSolutionArchive, remove_infeasible_solutions) {
     /// This test is covered by has_feasible_solution().
 }
 
 /*****************************************************************************/
-TEST_F(TestSolutionArchive, size) {
+TEST(TestSolutionArchive, size) {
     /// This test is covered by push().
 }
 
 /*****************************************************************************/
-TEST_F(TestSolutionArchive, max_size) {
+TEST(TestSolutionArchive, max_size) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestSolutionArchive, sort_mode) {
+TEST(TestSolutionArchive, sort_mode) {
     solution::SolutionArchive<int, double> archive;
     archive.setup(5, solution::SortMode::Ascending, "model", 2, 1);
     EXPECT_EQ(solution::SortMode::Ascending, archive.sort_mode());
@@ -169,27 +159,27 @@ TEST_F(TestSolutionArchive, sort_mode) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolutionArchive, name) {
+TEST(TestSolutionArchive, name) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestSolutionArchive, number_of_variables) {
+TEST(TestSolutionArchive, number_of_variables) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestSolutionArchive, number_of_constraints) {
+TEST(TestSolutionArchive, number_of_constraints) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestSolutionArchive, update_has_feasible_solution) {
+TEST(TestSolutionArchive, update_has_feasible_solution) {
     /// This test is covered by has_feasible_solution().
 }
 
 /*****************************************************************************/
-TEST_F(TestSolutionArchive, has_feasible_solution) {
+TEST(TestSolutionArchive, has_feasible_solution) {
     solution::SolutionArchive<int, double> archive;
     archive.setup(5, solution::SortMode::Ascending, "model", 1, 1);
     EXPECT_FALSE(archive.has_feasible_solution());
@@ -216,7 +206,7 @@ TEST_F(TestSolutionArchive, has_feasible_solution) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolutionArchive, solutions) {
+TEST(TestSolutionArchive, solutions) {
     /// This test is covered by push().
 }
 }  // namespace

@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestVectorUtility : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestVectorUtility, count_duplicate) {
+TEST(TestVectorUtility, count_duplicate) {
     std::vector<int>         v_int_0  = {1, 2, 3, 4, 5};
     std::vector<int>         v_int_1  = {1, 1, 3, 4, 5};
     std::vector<double>      v_double = {1.0, 1.0, 3.0, 4.0, 1.0};
@@ -33,7 +23,7 @@ TEST_F(TestVectorUtility, count_duplicate) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVectorUtility, count) {
+TEST(TestVectorUtility, count) {
     std::vector<int>         v_int_0  = {1, 2, 3, 4, 5};
     std::vector<int>         v_int_1  = {1, 1, 3, 4, 5};
     std::vector<double>      v_double = {1.0, 1.0, 3.0, 4.0, 1.0};
@@ -47,7 +37,7 @@ TEST_F(TestVectorUtility, count) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVectorUtility, min) {
+TEST(TestVectorUtility, min) {
     std::vector<int>    v_int    = {-3, -2, -1, -20, 10, 2, 3, 4, 5};
     std::vector<double> v_double = {-5.0,  -4.0, -3.0, -2.0, -1.0,
                                     -30.0, 20.0, 2.0,  3.0};
@@ -56,7 +46,7 @@ TEST_F(TestVectorUtility, min) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVectorUtility, max) {
+TEST(TestVectorUtility, max) {
     std::vector<int>    v_int    = {-3, -2, -1, -20, 10, 2, 3, 4, 5};
     std::vector<double> v_double = {-5.0,  -4.0, -3.0, -2.0, -1.0,
                                     -30.0, 20.0, 2.0,  3.0};
@@ -65,7 +55,7 @@ TEST_F(TestVectorUtility, max) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVectorUtility, max_abs) {
+TEST(TestVectorUtility, max_abs) {
     std::vector<int>    v_int    = {-3, -2, -1, -10, 20, 2, 3, 4, 5};
     std::vector<double> v_double = {-5.0,  -4.0, -3.0, -2.0, -1.0,
                                     -20.0, 30.0, 2.0,  3.0};
@@ -74,7 +64,7 @@ TEST_F(TestVectorUtility, max_abs) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVectorUtility, argmin) {
+TEST(TestVectorUtility, argmin) {
     std::vector<int>    v_int    = {-3, -2, -1, -20, 10, 2, 3, 4, 5};
     std::vector<double> v_double = {-5.0,  -4.0, -3.0, -2.0, -1.0,
                                     -30.0, 20.0, 2.0,  3.0};
@@ -83,7 +73,7 @@ TEST_F(TestVectorUtility, argmin) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVectorUtility, argmax) {
+TEST(TestVectorUtility, argmax) {
     std::vector<int>    v_int    = {-3, -2, -1, -20, 10, 2, 3, 4, 5};
     std::vector<double> v_double = {-5.0,  -4.0, -3.0, -2.0, -1.0,
                                     -30.0, 20.0, 2.0,  3.0};
@@ -92,7 +82,7 @@ TEST_F(TestVectorUtility, argmax) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVectorUtility, sequence) {
+TEST(TestVectorUtility, sequence) {
     int min = 5;
     int max = 100;
 

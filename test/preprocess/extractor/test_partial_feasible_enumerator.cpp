@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestPartialFeasibleEnumerator : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestPartialFeasibleEnumerator, initialize) {
+TEST(TestPartialFeasibleEnumerator, initialize) {
     model::Model<int, double>                          model;
     preprocess::PartialFeasibleEnumerator<int, double> enumerator(&model);
     enumerator.initialize();
@@ -28,7 +18,7 @@ TEST_F(TestPartialFeasibleEnumerator, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPartialFeasibleEnumerator, setup) {
+TEST(TestPartialFeasibleEnumerator, setup) {
     model::Model<int, double>                          model;
     preprocess::PartialFeasibleEnumerator<int, double> enumerator;
     enumerator.setup(&model);
@@ -36,7 +26,7 @@ TEST_F(TestPartialFeasibleEnumerator, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPartialFeasibleEnumerator, run) {
+TEST(TestPartialFeasibleEnumerator, run) {
     /// case 01: basic
     {
         model::Model<int, double> model;
@@ -179,13 +169,13 @@ TEST_F(TestPartialFeasibleEnumerator, run) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPartialFeasibleEnumerator, LABEL) {
+TEST(TestPartialFeasibleEnumerator, LABEL) {
     EXPECT_EQ("Partial Feasible Enumerator",
               (preprocess::PartialFeasibleEnumerator<int, double>::LABEL));
 }
 
 /*****************************************************************************/
-TEST_F(TestPartialFeasibleEnumerator, small_constraint_groups) {
+TEST(TestPartialFeasibleEnumerator, small_constraint_groups) {
     model::Model<int, double>                          model;
     preprocess::PartialFeasibleEnumerator<int, double> enumerator(&model);
     EXPECT_EQ(0, static_cast<int>(enumerator.small_constraint_groups().size()));

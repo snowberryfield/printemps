@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestUCB1Learner : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestUCB1Learner, constructor_without_arg) {
+TEST(TestUCB1Learner, constructor_without_arg) {
     utility::ucb1::Learner<int> learner;
 
     EXPECT_EQ(0, static_cast<int>(learner.actions().size()));
@@ -30,7 +20,7 @@ TEST_F(TestUCB1Learner, constructor_without_arg) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUCB1Learner, constructor_with_arg) {
+TEST(TestUCB1Learner, constructor_with_arg) {
     std::vector<utility::ucb1::Action<int>> actions(2);
     actions[0].body = 0;
     actions[1].body = 1;
@@ -45,7 +35,7 @@ TEST_F(TestUCB1Learner, constructor_with_arg) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUCB1Learner, initialize) {
+TEST(TestUCB1Learner, initialize) {
     std::vector<utility::ucb1::Action<int>> actions(2);
     actions[0].body = 0;
     actions[1].body = 1;
@@ -64,7 +54,7 @@ TEST_F(TestUCB1Learner, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUCB1Learner, setup) {
+TEST(TestUCB1Learner, setup) {
     utility::ucb1::Learner<int>             learner;
     std::vector<utility::ucb1::Action<int>> actions(2);
     actions[0].body = 0;
@@ -80,7 +70,7 @@ TEST_F(TestUCB1Learner, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUCB1Learner, learn) {
+TEST(TestUCB1Learner, learn) {
     std::vector<utility::ucb1::Action<int>> actions(2);
     actions[0].body = 0;
     actions[1].body = 1;
@@ -98,22 +88,22 @@ TEST_F(TestUCB1Learner, learn) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUCB1Learner, total_number_of_samples) {
+TEST(TestUCB1Learner, total_number_of_samples) {
     /// This test is covered by constructor_with_arg().
 }
 
 /*****************************************************************************/
-TEST_F(TestUCB1Learner, decay_factor) {
+TEST(TestUCB1Learner, decay_factor) {
     /// This test is covered by constructor_with_arg().
 }
 
 /*****************************************************************************/
-TEST_F(TestUCB1Learner, actions) {
+TEST(TestUCB1Learner, actions) {
     /// This test is covered by constructor_with_arg().
 }
 
 /*****************************************************************************/
-TEST_F(TestUCB1Learner, best_action) {
+TEST(TestUCB1Learner, best_action) {
     /// This test is covered by constructor_with_arg().
 }
 

@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestSparseSolution : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestSparseSolution, constructor) {
+TEST(TestSparseSolution, constructor) {
     solution::SparseSolution<int, double> solution;
 
     EXPECT_DOUBLE_EQ(0.0, solution.objective);
@@ -30,7 +20,7 @@ TEST_F(TestSparseSolution, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseSolution, initialize) {
+TEST(TestSparseSolution, initialize) {
     solution::SparseSolution<int, double> solution;
     solution.objective       = 100.0;
     solution.total_violation = 1000.0;
@@ -46,7 +36,7 @@ TEST_F(TestSparseSolution, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseSolution, distance) {
+TEST(TestSparseSolution, distance) {
     solution::SparseSolution<int, double> solution_0;
     solution::SparseSolution<int, double> solution_1;
     solution_0.variables["x"] = 1;

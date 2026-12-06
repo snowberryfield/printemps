@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestIntensity : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestIntensity, reset) {
+TEST(TestIntensity, reset) {
     utility::Intensity<int> intensity;
     intensity.increment(1);
     intensity.increment(2);
@@ -38,7 +28,7 @@ TEST_F(TestIntensity, reset) {
 }
 
 /*****************************************************************************/
-TEST_F(TestIntensity, increment_single_key) {
+TEST(TestIntensity, increment_single_key) {
     utility::Intensity<std::string> intensity;
 
     intensity.increment("A");
@@ -60,7 +50,7 @@ TEST_F(TestIntensity, increment_single_key) {
 }
 
 /*****************************************************************************/
-TEST_F(TestIntensity, increment_uniform) {
+TEST(TestIntensity, increment_uniform) {
     utility::Intensity<int> intensity;
 
     // 2 elements uniform: (1^2 + 1^2) / 2^2 = 2 / 4 = 0.5
@@ -85,7 +75,7 @@ TEST_F(TestIntensity, increment_uniform) {
 }
 
 /*****************************************************************************/
-TEST_F(TestIntensity, increment_skewed) {
+TEST(TestIntensity, increment_skewed) {
     utility::Intensity<std::string> intensity;
 
     // "A": 3, "B": 1 => sum_sq = 3^2 + 1^2 = 10, total = 4 => 10 / 16 = 0.625
@@ -103,7 +93,7 @@ TEST_F(TestIntensity, increment_skewed) {
 }
 
 /*****************************************************************************/
-TEST_F(TestIntensity, update_with_previous_count) {
+TEST(TestIntensity, update_with_previous_count) {
     utility::Intensity<int> intensity_direct;
     utility::Intensity<int> intensity_sim;
 
@@ -124,7 +114,7 @@ TEST_F(TestIntensity, update_with_previous_count) {
 }
 
 /*****************************************************************************/
-TEST_F(TestIntensity, count) {
+TEST(TestIntensity, count) {
     utility::Intensity<char> intensity;
     intensity.increment('x');
     intensity.increment('y');
@@ -136,7 +126,7 @@ TEST_F(TestIntensity, count) {
 }
 
 /*****************************************************************************/
-TEST_F(TestIntensity, counts) {
+TEST(TestIntensity, counts) {
     utility::Intensity<char> intensity;
     intensity.increment('x');
     intensity.increment('y');
@@ -149,7 +139,7 @@ TEST_F(TestIntensity, counts) {
 }
 
 /*****************************************************************************/
-TEST_F(TestIntensity, initialize) {
+TEST(TestIntensity, initialize) {
     utility::Intensity<int> intensity;
 
     EXPECT_EQ(0, intensity.total_count());

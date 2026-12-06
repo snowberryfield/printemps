@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestSelectionMode : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestSelectionMode, SelectionModeMap) {
+TEST(TestSelectionMode, SelectionModeMap) {
     using namespace printemps::option::selection_mode;
     EXPECT_EQ(Off, SelectionModeMap.at("Off"));
     EXPECT_EQ(Defined, SelectionModeMap.at("Defined"));
@@ -31,7 +21,7 @@ TEST_F(TestSelectionMode, SelectionModeMap) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSelectionMode, SelectionModeInverseMap) {
+TEST(TestSelectionMode, SelectionModeInverseMap) {
     using namespace printemps::option::selection_mode;
     EXPECT_EQ("Off", SelectionModeInverseMap.at(Off));
     EXPECT_EQ("Defined", SelectionModeInverseMap.at(Defined));

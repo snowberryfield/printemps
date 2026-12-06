@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestJson : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestJson, parse_json_object) {
+TEST(TestJson, parse_json_object) {
     using JsonObject = utility::json::JsonObject;
     using JsonArray  = utility::json::JsonArray;
 
@@ -40,7 +30,7 @@ TEST_F(TestJson, parse_json_object) {
 }
 
 /*****************************************************************************/
-TEST_F(TestJson, parse_json_array) {
+TEST(TestJson, parse_json_array) {
     using JsonObject = utility::json::JsonObject;
     using JsonArray  = utility::json::JsonArray;
 
@@ -59,7 +49,7 @@ TEST_F(TestJson, parse_json_array) {
 }
 
 /*****************************************************************************/
-TEST_F(TestJson, add_integer_item) {
+TEST(TestJson, add_integer_item) {
     using JsonObject = utility::json::JsonObject;
     using JsonArray  = utility::json::JsonArray;
     JsonObject object;
@@ -75,7 +65,7 @@ TEST_F(TestJson, add_integer_item) {
 }
 
 /*****************************************************************************/
-TEST_F(TestJson, add_double_item) {
+TEST(TestJson, add_double_item) {
     using JsonObject = utility::json::JsonObject;
     using JsonArray  = utility::json::JsonArray;
     JsonObject object;
@@ -91,7 +81,7 @@ TEST_F(TestJson, add_double_item) {
 }
 
 /*****************************************************************************/
-TEST_F(TestJson, add_string_item) {
+TEST(TestJson, add_string_item) {
     using JsonObject = utility::json::JsonObject;
     using JsonArray  = utility::json::JsonArray;
     JsonObject object;
@@ -107,7 +97,7 @@ TEST_F(TestJson, add_string_item) {
 }
 
 /*****************************************************************************/
-TEST_F(TestJson, add_json_object_item) {
+TEST(TestJson, add_json_object_item) {
     using JsonObject = utility::json::JsonObject;
     using JsonArray  = utility::json::JsonArray;
     JsonObject object;
@@ -128,7 +118,7 @@ TEST_F(TestJson, add_json_object_item) {
 }
 
 /*****************************************************************************/
-TEST_F(TestJson, add_json_array_item) {
+TEST(TestJson, add_json_array_item) {
     using JsonObject = utility::json::JsonObject;
     using JsonArray  = utility::json::JsonArray;
     JsonObject object;
@@ -149,7 +139,7 @@ TEST_F(TestJson, add_json_array_item) {
 }
 
 /*****************************************************************************/
-TEST_F(TestJson, find) {
+TEST(TestJson, find) {
     using JsonObject = utility::json::JsonObject;
     JsonObject object;
     object.emplace_back("key", 0);
@@ -159,7 +149,7 @@ TEST_F(TestJson, find) {
 }
 
 /*****************************************************************************/
-TEST_F(TestJson, parse_edge_cases_and_errors) {
+TEST(TestJson, parse_edge_cases_and_errors) {
     using JsonObject = utility::json::JsonObject;
     using JsonArray  = utility::json::JsonArray;
 

@@ -8,30 +8,20 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestPrinter : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestPrinter, constructor) {
+TEST(TestPrinter, constructor) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestPrinter, initialize) {
+TEST(TestPrinter, initialize) {
     model_handler::Printer<int, double> printer;
     EXPECT_NO_THROW(printer.initialize());
 }
 
 /*****************************************************************************/
-TEST_F(TestPrinter, setup) {
+TEST(TestPrinter, setup) {
     model::IPModel model;
     auto          &x = model.create_variables("x", 2, 0, 1);
     model.minimize(x(0) + x(1));
@@ -44,7 +34,7 @@ TEST_F(TestPrinter, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPrinter, print_size_summary) {
+TEST(TestPrinter, print_size_summary) {
     model::IPModel model;
     auto          &x = model.create_variables("x", 2, 0, 1);
     model.minimize(x(0) + x(1));
@@ -62,7 +52,7 @@ TEST_F(TestPrinter, print_size_summary) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPrinter, print_number_of_variables) {
+TEST(TestPrinter, print_number_of_variables) {
     model::IPModel model;
     auto          &x = model.create_variables("x", 2, 0, 1);
     model.minimize(x(0) + x(1));
@@ -80,7 +70,7 @@ TEST_F(TestPrinter, print_number_of_variables) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPrinter, print_number_of_constraints) {
+TEST(TestPrinter, print_number_of_constraints) {
     model::IPModel model;
     auto          &x = model.create_variables("x", 2, 0, 1);
     model.minimize(x(0) + x(1));

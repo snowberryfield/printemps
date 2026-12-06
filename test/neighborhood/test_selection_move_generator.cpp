@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestSelectionMoveGenerator : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestSelectionMoveGenerator, setup) {
+TEST(TestSelectionMoveGenerator, setup) {
     model::Model<int, double> model;
 
     constexpr int          N = 10;
@@ -85,7 +75,7 @@ TEST_F(TestSelectionMoveGenerator, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSelectionMoveGenerator, sparse_update) {
+TEST(TestSelectionMoveGenerator, sparse_update) {
     model::Model<int, double> model;
 
     constexpr int N = 5;
@@ -155,7 +145,7 @@ TEST_F(TestSelectionMoveGenerator, sparse_update) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSelectionMoveGenerator, global_search) {
+TEST(TestSelectionMoveGenerator, global_search) {
     model::Model<int, double> model;
 
     constexpr int N = 4;
@@ -202,7 +192,7 @@ TEST_F(TestSelectionMoveGenerator, global_search) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSelectionMoveGenerator, deduplication) {
+TEST(TestSelectionMoveGenerator, deduplication) {
     model::Model<int, double> model;
 
     constexpr int N = 3;
@@ -239,7 +229,7 @@ TEST_F(TestSelectionMoveGenerator, deduplication) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSelectionMoveGenerator, mutable_variable_ptrs) {
+TEST(TestSelectionMoveGenerator, mutable_variable_ptrs) {
     /// This test is covered by setup().
 }
 }  // namespace

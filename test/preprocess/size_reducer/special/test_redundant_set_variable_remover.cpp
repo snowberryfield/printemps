@@ -10,37 +10,26 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestRedundantSetVariableRemover : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestRedundantSetVariableRemover, initialize) {
+TEST(TestRedundantSetVariableRemover, initialize) {
     model::Model<int, double>                            model;
     preprocess::RedundantSetVariableRemover<int, double> remover(&model);
     remover.initialize();
 }
 
 /*****************************************************************************/
-TEST_F(TestRedundantSetVariableRemover, setup) {
+TEST(TestRedundantSetVariableRemover, setup) {
     model::Model<int, double>                            model;
     preprocess::RedundantSetVariableRemover<int, double> remover;
     remover.setup(&model);
 }
 
 /*****************************************************************************/
-TEST_F(TestRedundantSetVariableRemover, apply) {
+TEST(TestRedundantSetVariableRemover, apply) {
     /// This test is covered by run().
 }
 
 /*****************************************************************************/
-TEST_F(TestRedundantSetVariableRemover, run) {
+TEST(TestRedundantSetVariableRemover, run) {
     model::Model<int, double> model;
 
     auto &x = model.create_variables("x", 9, 0, 1);
@@ -71,13 +60,13 @@ TEST_F(TestRedundantSetVariableRemover, run) {
 }
 
 /*****************************************************************************/
-TEST_F(TestRedundantSetVariableRemover, LABEL) {
+TEST(TestRedundantSetVariableRemover, LABEL) {
     EXPECT_EQ("Redundant Set Variable Remover",
               (preprocess::RedundantSetVariableRemover<int, double>::LABEL));
 }
 
 /*****************************************************************************/
-TEST_F(TestRedundantSetVariableRemover, extract) {
+TEST(TestRedundantSetVariableRemover, extract) {
     /// This test is covered by run().
 }
 

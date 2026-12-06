@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestKnapsack : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestKnapsack, knapsack) {
+TEST(TestKnapsack, knapsack) {
     /*************************************************************************/
     /// Problem statement
     /*************************************************************************/

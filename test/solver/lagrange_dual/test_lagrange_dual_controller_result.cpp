@@ -12,18 +12,7 @@ using namespace printemps::solver::lagrange_dual::core;
 using namespace printemps::solver::lagrange_dual::controller;
 
 /*****************************************************************************/
-class TestLagrangeDualControllerResult : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestLagrangeDualControllerResult, constructor) {
+TEST(TestLagrangeDualControllerResult, constructor) {
     LagrangeDualCoreResult core_result;
     core_result.total_update_status  = 2;
     core_result.number_of_iterations = 30;
@@ -41,7 +30,7 @@ TEST_F(TestLagrangeDualControllerResult, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestLagrangeDualControllerResult, initialize) {
+TEST(TestLagrangeDualControllerResult, initialize) {
     LagrangeDualControllerResult result;
 
     EXPECT_EQ(result.core.total_update_status, 0);

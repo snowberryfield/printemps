@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestMPSConstraint : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestMPSConstraint, initialize) {
+TEST(TestMPSConstraint, initialize) {
     mps::MPSConstraint constraint;
     EXPECT_EQ(mps::MPSConstraintSense::Less, constraint.sense);
     EXPECT_EQ("", constraint.name);

@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestEvaluationCacheEntry : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestEvaluationCacheEntry, set_cached_iteration) {
+TEST(TestEvaluationCacheEntry, set_cached_iteration) {
     using namespace printemps::evaluation_cache;
     EvaluationCacheTag entry;
     EXPECT_EQ(0, entry.cached_iteration);

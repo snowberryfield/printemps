@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestUnorderedMapUtility : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestUnorderedMapUtility, to_vector_pair) {
+TEST(TestUnorderedMapUtility, to_vector_pair) {
     std::unordered_map<int, double>         umap_int;
     std::unordered_map<std::string, double> umap_str;
 
@@ -41,7 +31,7 @@ TEST_F(TestUnorderedMapUtility, to_vector_pair) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUnorderedMapUtility, to_pair_vector) {
+TEST(TestUnorderedMapUtility, to_pair_vector) {
     std::unordered_map<int, double>         umap_int;
     std::unordered_map<std::string, double> umap_str;
 
@@ -58,7 +48,7 @@ TEST_F(TestUnorderedMapUtility, to_pair_vector) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUnorderedMapUtility, distance_l1) {
+TEST(TestUnorderedMapUtility, distance_l1) {
     {
         std::unordered_map<std::string, int> first;
         std::unordered_map<std::string, int> second;
@@ -89,7 +79,7 @@ TEST_F(TestUnorderedMapUtility, distance_l1) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUnorderedMapUtility, distance_l0) {
+TEST(TestUnorderedMapUtility, distance_l0) {
     {
         std::unordered_map<std::string, int> first;
         std::unordered_map<std::string, int> second;

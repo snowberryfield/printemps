@@ -25,18 +25,7 @@ class DummyMoveGenerator
 };
 
 /*****************************************************************************/
-class TestAbstractMoveGenerator : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestAbstractMoveGenerator, initialize) {
+TEST(TestAbstractMoveGenerator, initialize) {
     neighborhood::AbstractMoveGenerator<int, double> move_generator;
 
     EXPECT_TRUE(move_generator.moves().empty());
@@ -45,22 +34,22 @@ TEST_F(TestAbstractMoveGenerator, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestAbstractMoveGenerator, collect_moves) {
+TEST(TestAbstractMoveGenerator, collect_moves) {
     /// The test for this method is omitted.
 }
 
 /*****************************************************************************/
-TEST_F(TestAbstractMoveGenerator, set_moves) {
+TEST(TestAbstractMoveGenerator, set_moves) {
     /// This test is covered by moves().
 }
 
 /*****************************************************************************/
-TEST_F(TestAbstractMoveGenerator, set_flags) {
+TEST(TestAbstractMoveGenerator, set_flags) {
     /// This test is covered by flags().
 }
 
 /*****************************************************************************/
-TEST_F(TestAbstractMoveGenerator, is_enabled) {
+TEST(TestAbstractMoveGenerator, is_enabled) {
     neighborhood::AbstractMoveGenerator<int, double> move_generator;
     EXPECT_FALSE(move_generator.is_enabled());
     move_generator.enable();
@@ -70,17 +59,17 @@ TEST_F(TestAbstractMoveGenerator, is_enabled) {
 }
 
 /*****************************************************************************/
-TEST_F(TestAbstractMoveGenerator, enable) {
+TEST(TestAbstractMoveGenerator, enable) {
     /// This test is covered by is_enabled().
 }
 
 /*****************************************************************************/
-TEST_F(TestAbstractMoveGenerator, disable) {
+TEST(TestAbstractMoveGenerator, disable) {
     /// This test is covered by is_enabled().
 }
 
 /*****************************************************************************/
-TEST_F(TestAbstractMoveGenerator, reset_availability) {
+TEST(TestAbstractMoveGenerator, reset_availability) {
     neighborhood::AbstractMoveGenerator<int, double> move_generator;
     std::vector<neighborhood::Move<int, double>>     moves(10);
 
@@ -96,7 +85,7 @@ TEST_F(TestAbstractMoveGenerator, reset_availability) {
 }
 
 /*****************************************************************************/
-TEST_F(TestAbstractMoveGenerator, advance_epoch) {
+TEST(TestAbstractMoveGenerator, advance_epoch) {
     DummyMoveGenerator generator;
     generator.moves().resize(3);
     generator.setup_epochs();
@@ -120,7 +109,7 @@ TEST_F(TestAbstractMoveGenerator, advance_epoch) {
 }
 
 /*****************************************************************************/
-TEST_F(TestAbstractMoveGenerator, move_index) {
+TEST(TestAbstractMoveGenerator, move_index) {
     DummyMoveGenerator        generator;
     model::Model<int, double> model;
 
@@ -153,7 +142,7 @@ TEST_F(TestAbstractMoveGenerator, move_index) {
 }
 
 /*****************************************************************************/
-TEST_F(TestAbstractMoveGenerator, moves) {
+TEST(TestAbstractMoveGenerator, moves) {
     neighborhood::AbstractMoveGenerator<int, double> move_generator;
     std::vector<neighborhood::Move<int, double>>     moves(10);
     move_generator.set_moves(moves);
@@ -161,7 +150,7 @@ TEST_F(TestAbstractMoveGenerator, moves) {
 }
 
 /*****************************************************************************/
-TEST_F(TestAbstractMoveGenerator, flags) {
+TEST(TestAbstractMoveGenerator, flags) {
     neighborhood::AbstractMoveGenerator<int, double> move_generator;
     std::vector<short>                               flags(10);
     move_generator.set_flags(flags);
@@ -169,7 +158,7 @@ TEST_F(TestAbstractMoveGenerator, flags) {
 }
 
 /*****************************************************************************/
-TEST_F(TestAbstractMoveGenerator, related_move_indices) {
+TEST(TestAbstractMoveGenerator, related_move_indices) {
     neighborhood::AbstractMoveGenerator<int, double> generator;
     auto variable = model_component::Variable<int, double>::create_instance();
     variable.set_global_index(5);

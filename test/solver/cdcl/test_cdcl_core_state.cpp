@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver::cdcl::core;
 
 /*****************************************************************************/
-class TestCDCLCoreState : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreState, initialize) {
+TEST(TestCDCLCoreState, initialize) {
     CDCLCoreState state;
 
     EXPECT_EQ(state.number_of_conflicts, 0);

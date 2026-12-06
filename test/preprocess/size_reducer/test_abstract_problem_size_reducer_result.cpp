@@ -28,18 +28,7 @@ struct ConcreteProblemSizeReducerResult
 };
 
 /*****************************************************************************/
-class TestAbstractProblemSizeReducerResult : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestAbstractProblemSizeReducerResult, initialize) {
+TEST(TestAbstractProblemSizeReducerResult, initialize) {
     ConcreteProblemSizeReducerResult result(1, 1, 1);
     result.initialize();
 
@@ -49,7 +38,7 @@ TEST_F(TestAbstractProblemSizeReducerResult, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestAbstractProblemSizeReducerResult, reset) {
+TEST(TestAbstractProblemSizeReducerResult, reset) {
     ConcreteProblemSizeReducerResult result(1, 1, 1);
     result.reset();
     EXPECT_EQ(0, result.number_of_fixed_variables);
@@ -58,7 +47,7 @@ TEST_F(TestAbstractProblemSizeReducerResult, reset) {
 }
 
 /*****************************************************************************/
-TEST_F(TestAbstractProblemSizeReducerResult, is_reduced) {
+TEST(TestAbstractProblemSizeReducerResult, is_reduced) {
     ConcreteProblemSizeReducerResult result;
     EXPECT_FALSE(result.is_reduced());
     result.number_of_fixed_variables = 1;
@@ -72,13 +61,13 @@ TEST_F(TestAbstractProblemSizeReducerResult, is_reduced) {
 }
 
 /*****************************************************************************/
-TEST_F(TestAbstractProblemSizeReducerResult, is_abstract) {
+TEST(TestAbstractProblemSizeReducerResult, is_abstract) {
     EXPECT_TRUE(
         std::is_abstract_v<preprocess::AbstractProblemSizeReducerResult>);
 }
 
 /*****************************************************************************/
-TEST_F(TestAbstractProblemSizeReducerResult, operator_plus_equal) {
+TEST(TestAbstractProblemSizeReducerResult, operator_plus_equal) {
     ConcreteProblemSizeReducerResult result_0(1, 2, 3);
     ConcreteProblemSizeReducerResult result_1(4, 5, 6);
     result_0 += result_1;

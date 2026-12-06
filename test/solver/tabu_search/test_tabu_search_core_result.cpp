@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver::tabu_search::core;
 
 /*****************************************************************************/
-class TestTabuSearchCoreResult : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestTabuSearchCoreResult, constructor) {
+TEST(TestTabuSearchCoreResult, constructor) {
     TabuSearchCoreState<int, double> state;
     state.total_update_status = 1;
     state.iteration           = 50;
@@ -31,7 +20,7 @@ TEST_F(TestTabuSearchCoreResult, constructor) {
     state.termination_status  = TabuSearchCoreTerminationStatus::OPTIMAL;
     state.tabu_tenure         = 7;
 
-    option::Option                    option;
+    option::Option       option;
     TabuSearchCoreResult result(state, option);
 
     EXPECT_EQ(result.total_update_status, 1);
@@ -43,7 +32,7 @@ TEST_F(TestTabuSearchCoreResult, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestTabuSearchCoreResult, initialize) {
+TEST(TestTabuSearchCoreResult, initialize) {
     TabuSearchCoreResult result;
 
     EXPECT_EQ(result.total_update_status, 0);
@@ -61,7 +50,7 @@ TEST_F(TestTabuSearchCoreResult, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestTabuSearchCoreResult, setup) {
+TEST(TestTabuSearchCoreResult, setup) {
     /// This test is covered by constructor.
 }
 

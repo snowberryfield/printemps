@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestDependentBinaryVariableExtractor : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestDependentBinaryVariableExtractor, apply) {
+TEST(TestDependentBinaryVariableExtractor, apply) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 2, 0, 1);
     x(0).set_name("x_0");
@@ -44,7 +34,7 @@ TEST_F(TestDependentBinaryVariableExtractor, apply) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDependentBinaryVariableExtractor, format_message) {
+TEST(TestDependentBinaryVariableExtractor, format_message) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 2, 0, 1);
     x(0).set_name("x_0");
@@ -68,7 +58,7 @@ TEST_F(TestDependentBinaryVariableExtractor, format_message) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDependentBinaryVariableExtractor, run) {
+TEST(TestDependentBinaryVariableExtractor, run) {
     /// case 01
     {
         model::Model<int, double> model;
@@ -192,14 +182,14 @@ TEST_F(TestDependentBinaryVariableExtractor, run) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDependentBinaryVariableExtractor, LABEL) {
+TEST(TestDependentBinaryVariableExtractor, LABEL) {
     EXPECT_EQ(
         "Dependent Binary Variable Extractor",
         (preprocess::DependentBinaryVariableExtractor<int, double>::LABEL));
 }
 
 /*****************************************************************************/
-TEST_F(TestDependentBinaryVariableExtractor, extract) {
+TEST(TestDependentBinaryVariableExtractor, extract) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 2, 0, 1);
     x(0).set_name("x_0");

@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver::cdcl::core;
 
 /*****************************************************************************/
-class TestCDCLConstraintReference : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestCDCLConstraintReference, constructor) {
+TEST(TestCDCLConstraintReference, constructor) {
     CDCLConstraintReference default_reference;
     EXPECT_EQ(default_reference.index, CDCLCoreConstant::NO_CONSTRAINT);
     EXPECT_EQ(default_reference.type, CDCLConstraintType::NONE);
@@ -33,7 +22,7 @@ TEST_F(TestCDCLConstraintReference, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLConstraintReference, operator_equal) {
+TEST(TestCDCLConstraintReference, operator_equal) {
     CDCLConstraintReference reference1(CDCLConstraintType::LEARNED, 10);
     CDCLConstraintReference reference2(CDCLConstraintType::LEARNED, 10);
     CDCLConstraintReference reference3(CDCLConstraintType::CARDINALITY, 10);
@@ -50,7 +39,7 @@ TEST_F(TestCDCLConstraintReference, operator_equal) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLConstraintReference, operator_not_equal) {
+TEST(TestCDCLConstraintReference, operator_not_equal) {
     /// This test is covered by operator_equal().
 }
 

@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver;
 
 /*****************************************************************************/
-class TestSolverUtility : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestSolverUtility, print_total_elapsed_time) {
+TEST(TestSolverUtility, print_total_elapsed_time) {
     utility::TimeKeeper time_keeper;
     time_keeper.set_start_time();
 
@@ -39,7 +28,7 @@ TEST_F(TestSolverUtility, print_total_elapsed_time) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolverUtility, print_memory_usage) {
+TEST(TestSolverUtility, print_memory_usage) {
     testing::internal::CaptureStdout();
     print_memory_usage(false);
     const std::string OUTPUT_DISABLED = testing::internal::GetCapturedStdout();

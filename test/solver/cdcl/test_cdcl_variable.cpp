@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver::cdcl::core;
 
 /*****************************************************************************/
-class TestCDCLVariable : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestCDCLVariable, initialize) {
+TEST(TestCDCLVariable, initialize) {
     CDCLVariable variable;
 
     EXPECT_EQ(variable.index, CDCLCoreConstant::NO_VARIABLE);
@@ -36,12 +25,12 @@ TEST_F(TestCDCLVariable, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLVariable, is_assigned) {
+TEST(TestCDCLVariable, is_assigned) {
     /// This test is covered by assign().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLVariable, assign) {
+TEST(TestCDCLVariable, assign) {
     CDCLVariable variable;
     variable.index = 0;
 
@@ -56,7 +45,7 @@ TEST_F(TestCDCLVariable, assign) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLVariable, remove) {
+TEST(TestCDCLVariable, remove) {
     CDCLVariable variable;
     variable.index = 0;
 

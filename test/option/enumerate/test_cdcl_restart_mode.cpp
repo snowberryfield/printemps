@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestCDCLRestartMode : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestCDCLRestartMode, CDCLRestartModeMap) {
+TEST(TestCDCLRestartMode, CDCLRestartModeMap) {
     using namespace printemps::option::cdcl_restart_mode;
     EXPECT_EQ(Geometric, CDCLRestartModeMap.at("Geometric"));
     EXPECT_EQ(Luby, CDCLRestartModeMap.at("Luby"));
@@ -28,7 +18,7 @@ TEST_F(TestCDCLRestartMode, CDCLRestartModeMap) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLRestartMode, CDCLRestartModeInverseMap) {
+TEST(TestCDCLRestartMode, CDCLRestartModeInverseMap) {
     using namespace printemps::option::cdcl_restart_mode;
     EXPECT_EQ("Geometric", CDCLRestartModeInverseMap.at(Geometric));
     EXPECT_EQ("Luby", CDCLRestartModeInverseMap.at(Luby));

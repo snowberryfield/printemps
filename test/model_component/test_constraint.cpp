@@ -20,9 +20,6 @@ class TestConstraint : public ::testing::Test {
         m_random_integer.setup(-1000, 1000, 0);
         m_random_positive_integer.setup(1, 1000, 0);
     }
-    virtual void TearDown() {
-        /// nothing to do
-    }
     int random_integer(void) {
         return m_random_integer.generate_random();
     }

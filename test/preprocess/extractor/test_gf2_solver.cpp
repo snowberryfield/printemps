@@ -10,32 +10,21 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestGF2Solver : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestGF2Solver, initialize) {
+TEST(TestGF2Solver, initialize) {
     model::Model<int, double>          model;
     preprocess::GF2Solver<int, double> solver(&model);
     solver.initialize();
 }
 
 /*****************************************************************************/
-TEST_F(TestGF2Solver, setup) {
+TEST(TestGF2Solver, setup) {
     model::Model<int, double>          model;
     preprocess::GF2Solver<int, double> solver;
     solver.setup(&model);
 }
 
 /*****************************************************************************/
-TEST_F(TestGF2Solver, solve) {
+TEST(TestGF2Solver, solve) {
     /// Case 01: Solvable GF(2) equations
     {
         model::Model<int, double> model;
@@ -82,7 +71,7 @@ TEST_F(TestGF2Solver, solve) {
 }
 
 /*****************************************************************************/
-TEST_F(TestGF2Solver, apply) {
+TEST(TestGF2Solver, apply) {
     model::Model<int, double> model;
 
     auto &x = model.create_variables("x", 3, 0, 1);
@@ -114,7 +103,7 @@ TEST_F(TestGF2Solver, apply) {
 }
 
 /*****************************************************************************/
-TEST_F(TestGF2Solver, format_message) {
+TEST(TestGF2Solver, format_message) {
     model::Model<int, double> model;
     auto                     &x = model.create_variable("x", 0, 1);
     x(0).set_name("x");
@@ -125,7 +114,7 @@ TEST_F(TestGF2Solver, format_message) {
 }
 
 /*****************************************************************************/
-TEST_F(TestGF2Solver, run) {
+TEST(TestGF2Solver, run) {
     model::Model<int, double> model;
 
     auto &x = model.create_variables("x", 3, 0, 1);
@@ -151,7 +140,7 @@ TEST_F(TestGF2Solver, run) {
 }
 
 /*****************************************************************************/
-TEST_F(TestGF2Solver, LABEL) {
+TEST(TestGF2Solver, LABEL) {
     EXPECT_EQ("GF2 Solver", (preprocess::GF2Solver<int, double>::LABEL));
 }
 

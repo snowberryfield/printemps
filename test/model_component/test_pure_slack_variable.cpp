@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestPureSlackVariable : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestPureSlackVariable, initialize) {
+TEST(TestPureSlackVariable, initialize) {
     model_component::PureSlackVariable<int, double> pure_slack;
     EXPECT_EQ(nullptr, pure_slack.variable_ptr);
     EXPECT_EQ(model_component::PureSlackType::None, pure_slack.slack_type);
@@ -29,7 +18,7 @@ TEST_F(TestPureSlackVariable, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPureSlackVariable, setup) {
+TEST(TestPureSlackVariable, setup) {
     auto variable = model_component::Variable<int, double>::create_instance();
 
     model_component::PureSlackVariable<int, double> pure_slack(

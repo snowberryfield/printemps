@@ -12,19 +12,8 @@ using namespace printemps;
 namespace pbc = printemps::extra::pb_competition;
 
 /*****************************************************************************/
-class TestPBCompetitionSolver : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
-
 /*****************************************************************************/
-/*****************************************************************************/
-TEST_F(TestPBCompetitionSolver, supported_pure_opb_intsize_53) {
+TEST(TestPBCompetitionSolver, supported_pure_opb_intsize_53) {
     const char              *argv[] = {"pb_competition_solver",
                                        "./dat/pb/test_pbc_supported_pure.opb"};
     pbc::PBCompetitionSolver app;
@@ -33,7 +22,7 @@ TEST_F(TestPBCompetitionSolver, supported_pure_opb_intsize_53) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPBCompetitionSolver, supported_wbo_intsize_52) {
+TEST(TestPBCompetitionSolver, supported_wbo_intsize_52) {
     const char              *argv[] = {"pb_competition_solver",
                                        "./dat/pb/test_pbc_supported_wbo.wbo"};
     pbc::PBCompetitionSolver app;
@@ -42,7 +31,7 @@ TEST_F(TestPBCompetitionSolver, supported_wbo_intsize_52) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPBCompetitionSolver, supported_wbo_border) {
+TEST(TestPBCompetitionSolver, supported_wbo_border) {
     const char              *argv[] = {"pb_competition_solver",
                                        "./dat/pb/test_pbc_supported_wbo_border.wbo"};
     pbc::PBCompetitionSolver app;
@@ -51,7 +40,7 @@ TEST_F(TestPBCompetitionSolver, supported_wbo_border) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPBCompetitionSolver, unsupported_pure_opb_intsize_54) {
+TEST(TestPBCompetitionSolver, unsupported_pure_opb_intsize_54) {
     EXPECT_EXIT(([]() {
                     std::cout.rdbuf(std::cerr.rdbuf());
                     const char *argv[] = {
@@ -65,7 +54,7 @@ TEST_F(TestPBCompetitionSolver, unsupported_pure_opb_intsize_54) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPBCompetitionSolver, unsupported_wbo_intsize_53) {
+TEST(TestPBCompetitionSolver, unsupported_wbo_intsize_53) {
     EXPECT_EXIT(([]() {
                     std::cout.rdbuf(std::cerr.rdbuf());
                     const char *argv[] = {
@@ -79,7 +68,7 @@ TEST_F(TestPBCompetitionSolver, unsupported_wbo_intsize_53) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPBCompetitionSolver, unsupported_wbo_sumcost) {
+TEST(TestPBCompetitionSolver, unsupported_wbo_sumcost) {
     EXPECT_EXIT(([]() {
                     std::cout.rdbuf(std::cerr.rdbuf());
                     const char *argv[] = {

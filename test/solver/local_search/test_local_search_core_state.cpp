@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver::local_search::core;
 
 /*****************************************************************************/
-class TestLocalSearchCoreState : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestLocalSearchCoreState, initialize) {
+TEST(TestLocalSearchCoreState, initialize) {
     LocalSearchCoreState<int, double> state;
 
     EXPECT_EQ(state.update_status, 0);

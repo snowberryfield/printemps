@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestWCNFMetadata : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestWCNFMetadata, initialize) {
+TEST(TestWCNFMetadata, initialize) {
     wcnf::WCNFMetadata metadata;
     EXPECT_EQ(0, metadata.number_of_variables);
     EXPECT_EQ(0, metadata.number_of_clauses);

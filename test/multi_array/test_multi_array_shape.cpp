@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestMultiArrayShape : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestMultiArrayShape, direct_instantiation) {
+TEST(TestMultiArrayShape, direct_instantiation) {
     /// Scalar
     multi_array::MultiArrayShape shape_0(10);
     EXPECT_EQ(10, shape_0.index());
@@ -60,7 +50,7 @@ TEST_F(TestMultiArrayShape, direct_instantiation) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMultiArrayShape, scalar_create_instance) {
+TEST(TestMultiArrayShape, scalar_create_instance) {
     /**
      * VariableProxy delegates shape management to MultiArrayShape.
      */
@@ -74,7 +64,7 @@ TEST_F(TestMultiArrayShape, scalar_create_instance) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMultiArrayShape, one_dimensional_create_instance) {
+TEST(TestMultiArrayShape, one_dimensional_create_instance) {
     model::Model<int, double> model;
 
     auto& variable_proxy = model.create_variables("x", 2);
@@ -86,7 +76,7 @@ TEST_F(TestMultiArrayShape, one_dimensional_create_instance) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMultiArrayShape, two_dimensional_create_instance) {
+TEST(TestMultiArrayShape, two_dimensional_create_instance) {
     model::Model<int, double> model;
     auto& variable_proxy = model.create_variables("x", {2, 3});
     EXPECT_EQ(0, variable_proxy.index());
@@ -99,7 +89,7 @@ TEST_F(TestMultiArrayShape, two_dimensional_create_instance) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMultiArrayShape, three_dimensional_create_instance) {
+TEST(TestMultiArrayShape, three_dimensional_create_instance) {
     model::Model<int, double> model;
     auto& variable_proxy = model.create_variables("x", {2, 3, 4});
     EXPECT_EQ(0, variable_proxy.index());
@@ -114,7 +104,7 @@ TEST_F(TestMultiArrayShape, three_dimensional_create_instance) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMultiArrayShape, four_dimensional_create_instance) {
+TEST(TestMultiArrayShape, four_dimensional_create_instance) {
     model::Model<int, double> model;
     auto& variable_proxy = model.create_variables("x", {2, 3, 4, 5});
     EXPECT_EQ(0, variable_proxy.index());

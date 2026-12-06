@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestQLearningAction : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestQLearningAction, initialize) {
+TEST(TestQLearningAction, initialize) {
     utility::q_learning::Action<int, int> action;
     EXPECT_EQ(nullptr, action.state_ptr);
     EXPECT_DOUBLE_EQ(0.0, action.q_value);

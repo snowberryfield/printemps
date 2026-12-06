@@ -8,20 +8,10 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestEvaluationCacheDisabledReason : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestEvaluationCacheDisabledReason,
-       EvaluationCacheDisabledReasonInverseMap) {
+TEST(TestEvaluationCacheDisabledReason,
+     EvaluationCacheDisabledReasonInverseMap) {
     using namespace printemps::evaluation_cache;
     EXPECT_EQ("None", EvaluationCacheDisabledReasonInverseMap.at(
                           EvaluationCacheDisabledReason::None));
@@ -54,7 +44,7 @@ TEST_F(TestEvaluationCacheDisabledReason,
 }
 
 /*****************************************************************************/
-TEST_F(TestEvaluationCacheDisabledReason, EvaluationCacheDisabledReasonMap) {
+TEST(TestEvaluationCacheDisabledReason, EvaluationCacheDisabledReasonMap) {
     using namespace printemps::evaluation_cache;
     EXPECT_EQ(EvaluationCacheDisabledReason::None,
               EvaluationCacheDisabledReasonMap.at("None"));

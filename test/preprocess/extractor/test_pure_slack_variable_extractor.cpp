@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestPureSlackVariableExtractor : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestPureSlackVariableExtractor, apply) {
+TEST(TestPureSlackVariableExtractor, apply) {
     model::Model<int, double> model;
     auto&                     x = model.create_variable("x", 0, 1);
     auto&                     s = model.create_variable("s", 0, 100);
@@ -44,7 +33,7 @@ TEST_F(TestPureSlackVariableExtractor, apply) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPureSlackVariableExtractor, format_message) {
+TEST(TestPureSlackVariableExtractor, format_message) {
     model::Model<int, double> model;
     auto&                     s = model.create_variable("s", 0, 10);
     s(0).set_name("s");
@@ -62,7 +51,7 @@ TEST_F(TestPureSlackVariableExtractor, format_message) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPureSlackVariableExtractor, tighten) {
+TEST(TestPureSlackVariableExtractor, tighten) {
     /// Case 1: multiple slacks in same constraint
     {
         model::Model<int, double> model;
@@ -120,7 +109,7 @@ TEST_F(TestPureSlackVariableExtractor, tighten) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPureSlackVariableExtractor, run) {
+TEST(TestPureSlackVariableExtractor, run) {
     model::Model<int, double> model;
     auto&                     x = model.create_variable("x", 0, 1);
     auto&                     s = model.create_variable("s", 0, 100);
@@ -139,13 +128,13 @@ TEST_F(TestPureSlackVariableExtractor, run) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPureSlackVariableExtractor, LABEL) {
+TEST(TestPureSlackVariableExtractor, LABEL) {
     EXPECT_EQ("Pure Slack Variable Extractor",
               (preprocess::PureSlackVariableExtractor<int, double>::LABEL));
 }
 
 /*****************************************************************************/
-TEST_F(TestPureSlackVariableExtractor, pure_slack_variable_struct) {
+TEST(TestPureSlackVariableExtractor, pure_slack_variable_struct) {
     model_component::PureSlackVariable<int, double> pure_slack_variable;
     EXPECT_EQ(pure_slack_variable.variable_ptr, nullptr);
     EXPECT_EQ(pure_slack_variable.slack_type,
@@ -163,7 +152,7 @@ TEST_F(TestPureSlackVariableExtractor, pure_slack_variable_struct) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPureSlackVariableExtractor, classify_and_extract) {
+TEST(TestPureSlackVariableExtractor, classify_and_extract) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 2, 0, 1);
     auto& s_up                  = model.create_variable("s_up", 0, 1000000000);
@@ -205,15 +194,17 @@ TEST_F(TestPureSlackVariableExtractor, classify_and_extract) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPureSlackVariableExtractor, classify_and_extract_lower_relaxation_nonnegative) {
+TEST(TestPureSlackVariableExtractor,
+     classify_and_extract_lower_relaxation_nonnegative) {
     model::Model<int, double> model;
-    auto&                     x  = model.create_variables("x", 2, 0, 1);
-    auto&                     s1 = model.create_variable("s1", 0, constant::INT_HALF_MAX);
-    auto&                     s2 = model.create_variable("s2", 0, 1000);
+    auto&                     x = model.create_variables("x", 2, 0, 1);
+    auto& s1 = model.create_variable("s1", 0, constant::INT_HALF_MAX);
+    auto& s2 = model.create_variable("s2", 0, 1000);
 
     // C1: x(0) + x(1) + 10 * s1 + 5 * s2 <= 1000000
     model.create_constraint("c1", x(0) + x(1) + 10 * s1 + 5 * s2 <= 1000000);
-    // Minimizing 100 * s1 + 10 * s2: smaller values improve both feasibility and objective
+    // Minimizing 100 * s1 + 10 * s2: smaller values improve both feasibility
+    // and objective
     model.minimize(100 * s1 + 10 * s2);
 
     option::Option option;
@@ -224,7 +215,8 @@ TEST_F(TestPureSlackVariableExtractor, classify_and_extract_lower_relaxation_non
     EXPECT_TRUE(s1(0).is_pure_slack());
     EXPECT_EQ(s1(0).pure_slack_type(),
               model_component::PureSlackType::LowerRelaxation);
-    // Since lower bound is 0 and smaller values improve objective, safe_value must be 0
+    // Since lower bound is 0 and smaller values improve objective, safe_value
+    // must be 0
     EXPECT_EQ(s1(0).pure_slack_safe_value(), 0);
 
     EXPECT_TRUE(s2(0).is_pure_slack());
@@ -234,7 +226,7 @@ TEST_F(TestPureSlackVariableExtractor, classify_and_extract_lower_relaxation_non
 }
 
 /*****************************************************************************/
-TEST_F(TestPureSlackVariableExtractor, extract) {
+TEST(TestPureSlackVariableExtractor, extract) {
     model::Model<int, double> model;
     auto&                     x = model.create_variable("x", 0, 1);
     auto&                     s = model.create_variable("s", 0, 100);

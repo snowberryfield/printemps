@@ -8,26 +8,16 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestUtilityArgParser : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, constructor) {
+TEST(TestUtilityArgParser, constructor) {
     utility::ArgParser parser("mytool", "1.2.3", "MyTool 1.2.3");
     EXPECT_EQ("mytool", parser.program_name());
     EXPECT_EQ("MyTool 1.2.3", parser.format_version());
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, parse_integer) {
+TEST(TestUtilityArgParser, parse_integer) {
     EXPECT_EQ(42, utility::ArgParser::parse_integer("42", "-n"));
     EXPECT_EQ(-1, utility::ArgParser::parse_integer("-1", "-n"));
     EXPECT_THROW(utility::ArgParser::parse_integer("12abc", "-n"),
@@ -35,7 +25,7 @@ TEST_F(TestUtilityArgParser, parse_integer) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, parse_integer64) {
+TEST(TestUtilityArgParser, parse_integer64) {
     EXPECT_EQ(10000000000LL,
               utility::ArgParser::parse_integer64("10000000000", "-n"));
     EXPECT_THROW(utility::ArgParser::parse_integer64("invalid", "-n"),
@@ -43,7 +33,7 @@ TEST_F(TestUtilityArgParser, parse_integer64) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, parse_double) {
+TEST(TestUtilityArgParser, parse_double) {
     EXPECT_DOUBLE_EQ(2.5, utility::ArgParser::parse_double("2.5", "-t"));
     EXPECT_DOUBLE_EQ(-1.0, utility::ArgParser::parse_double("-1.0", "-t"));
     EXPECT_THROW(utility::ArgParser::parse_double("2.5x", "-t"),
@@ -51,7 +41,7 @@ TEST_F(TestUtilityArgParser, parse_double) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, parse_boolean) {
+TEST(TestUtilityArgParser, parse_boolean) {
     EXPECT_TRUE(utility::ArgParser::parse_boolean("true", "-b"));
     EXPECT_TRUE(utility::ArgParser::parse_boolean("TRUE", "-b"));
     EXPECT_TRUE(utility::ArgParser::parse_boolean("1", "-b"));
@@ -66,7 +56,7 @@ TEST_F(TestUtilityArgParser, parse_boolean) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, initialize) {
+TEST(TestUtilityArgParser, initialize) {
     utility::ArgParser parser("mytool", "1.2.3", "MyTool 1.2.3");
     parser.initialize();
     EXPECT_EQ("program", parser.program_name());
@@ -74,42 +64,42 @@ TEST_F(TestUtilityArgParser, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, set_program_name) {
+TEST(TestUtilityArgParser, set_program_name) {
     /// This test is covered by format_usage().
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, set_version) {
+TEST(TestUtilityArgParser, set_version) {
     /// This test is covered by format_version().
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, set_header) {
+TEST(TestUtilityArgParser, set_header) {
     /// This test is covered by format_usage().
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, enable_help_option) {
+TEST(TestUtilityArgParser, enable_help_option) {
     /// This test is covered by parse().
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, enable_version_option) {
+TEST(TestUtilityArgParser, enable_version_option) {
     /// This test is covered by parse().
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, set_line_width) {
+TEST(TestUtilityArgParser, set_line_width) {
     /// This test is covered by format_usage().
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, set_description_indent) {
+TEST(TestUtilityArgParser, set_description_indent) {
     /// This test is covered by format_usage().
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, set_dynamic_option_handler) {
+TEST(TestUtilityArgParser, set_dynamic_option_handler) {
     utility::ArgParser                               parser;
     std::vector<std::pair<std::string, std::string>> captured;
     std::string                                      input_file;
@@ -144,34 +134,34 @@ TEST_F(TestUtilityArgParser, set_dynamic_option_handler) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, add_help_note) {
+TEST(TestUtilityArgParser, add_help_note) {
     /// This test is covered by format_usage().
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, add_option) {
+TEST(TestUtilityArgParser, add_option) {
     utility::ArgParser parser;
     EXPECT_THROW(parser.add_option({}), std::logic_error);
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, add_flag) {
+TEST(TestUtilityArgParser, add_flag) {
     utility::ArgParser parser;
     EXPECT_THROW(parser.add_flag({}), std::logic_error);
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, add_positional) {
+TEST(TestUtilityArgParser, add_positional) {
     /// This test is covered by parse().
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, program_name) {
+TEST(TestUtilityArgParser, program_name) {
     /// This test is covered by constructor() and parse().
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, format_version) {
+TEST(TestUtilityArgParser, format_version) {
     utility::ArgParser parser;
     parser.set_program_name("mytool");
     parser.set_version("2.0.0");
@@ -182,7 +172,7 @@ TEST_F(TestUtilityArgParser, format_version) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, print_version) {
+TEST(TestUtilityArgParser, print_version) {
     utility::ArgParser parser("mytool", "1.0.0", "MyTool 1.0.0");
     std::ostringstream output_stream;
     parser.print_version(output_stream);
@@ -190,7 +180,7 @@ TEST_F(TestUtilityArgParser, print_version) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, format_usage) {
+TEST(TestUtilityArgParser, format_usage) {
     utility::ArgParser parser;
     parser.set_program_name("mytool");
     parser.set_version("1.0.0");
@@ -247,7 +237,7 @@ TEST_F(TestUtilityArgParser, format_usage) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, print_usage) {
+TEST(TestUtilityArgParser, print_usage) {
     utility::ArgParser parser("mytool", "1.0.0", "MyTool 1.0.0");
     std::ostringstream output_stream;
     parser.print_usage(output_stream);
@@ -255,7 +245,7 @@ TEST_F(TestUtilityArgParser, print_usage) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUtilityArgParser, parse) {
+TEST(TestUtilityArgParser, parse) {
     // Options, flags, positionals, and inline values
     {
         utility::ArgParser    parser;

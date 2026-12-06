@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestRange : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestRange, update) {
+TEST(TestRange, update) {
     {
         utility::Range<int> range;
         range.update(10);
@@ -43,7 +33,7 @@ TEST_F(TestRange, update) {
 }
 
 /*****************************************************************************/
-TEST_F(TestRange, initialize) {
+TEST(TestRange, initialize) {
     {
         utility::Range<int> range;
         EXPECT_EQ(std::numeric_limits<int>::max(), range.min());
@@ -58,22 +48,22 @@ TEST_F(TestRange, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestRange, min) {
+TEST(TestRange, min) {
     /// This test is covered by update().
 }
 
 /*****************************************************************************/
-TEST_F(TestRange, max) {
+TEST(TestRange, max) {
     /// This test is covered by update().
 }
 
 /*****************************************************************************/
-TEST_F(TestRange, max_abs) {
+TEST(TestRange, max_abs) {
     /// This test is covered by update().
 }
 
 /*****************************************************************************/
-TEST_F(TestRange, range) {
+TEST(TestRange, range) {
     /// This test is covered by update().
 }
 }  // namespace

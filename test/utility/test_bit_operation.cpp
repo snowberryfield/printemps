@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestBitOperation : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestBitOperation, countr_zero) {
+TEST(TestBitOperation, countr_zero) {
     EXPECT_EQ(64, utility::countr_zero(0ULL));
     EXPECT_EQ(0, utility::countr_zero(1ULL));
     EXPECT_EQ(1, utility::countr_zero(2ULL));
@@ -33,7 +22,7 @@ TEST_F(TestBitOperation, countr_zero) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBitOperation, popcount) {
+TEST(TestBitOperation, popcount) {
     EXPECT_EQ(0, utility::popcount(0ULL));
     EXPECT_EQ(1, utility::popcount(1ULL));
     EXPECT_EQ(1, utility::popcount(1ULL << 63));

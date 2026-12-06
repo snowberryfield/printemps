@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestFlippableVariablePairExtractor : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestFlippableVariablePairExtractor, extract) {
+TEST(TestFlippableVariablePairExtractor, extract) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 2, 0, 1);
     x(0).set_name("x_0");
@@ -49,7 +38,7 @@ TEST_F(TestFlippableVariablePairExtractor, extract) {
 }
 
 /*****************************************************************************/
-TEST_F(TestFlippableVariablePairExtractor, format_message) {
+TEST(TestFlippableVariablePairExtractor, format_message) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 2, 0, 1);
     x(0).set_name("x_0");
@@ -64,7 +53,7 @@ TEST_F(TestFlippableVariablePairExtractor, format_message) {
 }
 
 /*****************************************************************************/
-TEST_F(TestFlippableVariablePairExtractor, write_pairs) {
+TEST(TestFlippableVariablePairExtractor, write_pairs) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 2, 0, 1);
     x(0).set_name("x_0");
@@ -94,7 +83,7 @@ TEST_F(TestFlippableVariablePairExtractor, write_pairs) {
 }
 
 /*****************************************************************************/
-TEST_F(TestFlippableVariablePairExtractor, run) {
+TEST(TestFlippableVariablePairExtractor, run) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 2, 0, 1);
     x(0).set_name("x_0");
@@ -115,7 +104,7 @@ TEST_F(TestFlippableVariablePairExtractor, run) {
 }
 
 /*****************************************************************************/
-TEST_F(TestFlippableVariablePairExtractor, LABEL) {
+TEST(TestFlippableVariablePairExtractor, LABEL) {
     EXPECT_EQ("Flippable Variable Pair Extractor",
               (preprocess::FlippableVariablePairExtractor<int, double>::LABEL));
 }

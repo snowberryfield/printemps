@@ -8,36 +8,26 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestBidirectionalMap : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestBidirectionalMap, initialize) {
+TEST(TestBidirectionalMap, initialize) {
     utility::BidirectionalMap<int, std::string> bmap;
 
     EXPECT_TRUE(bmap.empty());
 }
 
 /*****************************************************************************/
-TEST_F(TestBidirectionalMap, size) {
+TEST(TestBidirectionalMap, size) {
     /// This test is covered by insert().
 }
 
 /*****************************************************************************/
-TEST_F(TestBidirectionalMap, empty) {
+TEST(TestBidirectionalMap, empty) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestBidirectionalMap, insert) {
+TEST(TestBidirectionalMap, insert) {
     utility::BidirectionalMap<int, std::string> bidirectional_map;
 
     bidirectional_map.insert(0, "zero");
@@ -79,42 +69,42 @@ TEST_F(TestBidirectionalMap, insert) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBidirectionalMap, erase_by_first) {
+TEST(TestBidirectionalMap, erase_by_first) {
     /// This test is covered by insert().
 }
 
 /*****************************************************************************/
-TEST_F(TestBidirectionalMap, erase_by_second) {
+TEST(TestBidirectionalMap, erase_by_second) {
     /// This test is covered by insert().
 }
 
 /*****************************************************************************/
-TEST_F(TestBidirectionalMap, contains_first) {
+TEST(TestBidirectionalMap, contains_first) {
     /// This test is covered by insert().
 }
 
 /*****************************************************************************/
-TEST_F(TestBidirectionalMap, contains_second) {
+TEST(TestBidirectionalMap, contains_second) {
     /// This test is covered by insert().
 }
 
 /*****************************************************************************/
-TEST_F(TestBidirectionalMap, forward_at) {
+TEST(TestBidirectionalMap, forward_at) {
     /// This test is covered by insert().
 }
 
 /*****************************************************************************/
-TEST_F(TestBidirectionalMap, reverse_at) {
+TEST(TestBidirectionalMap, reverse_at) {
     /// This test is covered by insert().
 }
 
 /*****************************************************************************/
-TEST_F(TestBidirectionalMap, forward) {
+TEST(TestBidirectionalMap, forward) {
     /// This test is covered by insert().
 }
 
 /*****************************************************************************/
-TEST_F(TestBidirectionalMap, reverse) {
+TEST(TestBidirectionalMap, reverse) {
     /// This test is covered by insert().
 }
 }  // namespace

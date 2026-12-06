@@ -8,23 +8,13 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestParallelOption : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestParallelOption, initialize) {
+TEST(TestParallelOption, initialize) {
     using namespace printemps::option;
     ParallelOption option;
-    EXPECT_EQ(                                                           //
-        ParallelOption::DEFAULT_IS_ENABLED_PREPROCESS_PARALLELIZATION,   //
+    EXPECT_EQ(                                                          //
+        ParallelOption::DEFAULT_IS_ENABLED_PREPROCESS_PARALLELIZATION,  //
         option.is_enabled_preprocess_parallelization);
 
     EXPECT_EQ(                                                               //
@@ -35,8 +25,8 @@ TEST_F(TestParallelOption, initialize) {
         ParallelOption::DEFAULT_IS_ENABLED_CDCL_PARALLELIZATION,  //
         option.is_enabled_cdcl_parallelization);
 
-    EXPECT_EQ(                                                //
-        ParallelOption::DEFAULT_NUMBER_OF_THREADS_PREPROCESS, //
+    EXPECT_EQ(                                                 //
+        ParallelOption::DEFAULT_NUMBER_OF_THREADS_PREPROCESS,  //
         option.number_of_threads_preprocess);
 
     EXPECT_EQ(                                                      //

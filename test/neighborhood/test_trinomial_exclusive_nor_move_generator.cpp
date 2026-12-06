@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestTrinomialExclusiveNORMoveGenerator : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestTrinomialExclusiveNORMoveGenerator, setup) {
+TEST(TestTrinomialExclusiveNORMoveGenerator, setup) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 3, 0, 1);
@@ -73,8 +63,7 @@ TEST_F(TestTrinomialExclusiveNORMoveGenerator, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestTrinomialExclusiveNORMoveGenerator,
-       remove_moves_on_fixed_variables) {
+TEST(TestTrinomialExclusiveNORMoveGenerator, remove_moves_on_fixed_variables) {
     model::Model<int, double> model;
 
     auto&                  x = model.create_variables("x", 6, 0, 1);
@@ -109,7 +98,7 @@ TEST_F(TestTrinomialExclusiveNORMoveGenerator,
 }
 
 /*****************************************************************************/
-TEST_F(TestTrinomialExclusiveNORMoveGenerator, sparse_update) {
+TEST(TestTrinomialExclusiveNORMoveGenerator, sparse_update) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 3, 0, 1);

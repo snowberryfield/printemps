@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestSoftSelectionMoveGenerator : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestSoftSelectionMoveGenerator, setup) {
+TEST(TestSoftSelectionMoveGenerator, setup) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 10, 0, 1);
@@ -65,7 +55,7 @@ TEST_F(TestSoftSelectionMoveGenerator, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSoftSelectionMoveGenerator, remove_moves_on_fixed_variables) {
+TEST(TestSoftSelectionMoveGenerator, remove_moves_on_fixed_variables) {
     model::Model<int, double> model;
 
     auto&                  x0 = model.create_variables("x0", 2, 0, 1);
@@ -97,7 +87,7 @@ TEST_F(TestSoftSelectionMoveGenerator, remove_moves_on_fixed_variables) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSoftSelectionMoveGenerator, sparse_update) {
+TEST(TestSoftSelectionMoveGenerator, sparse_update) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, 0, 1);

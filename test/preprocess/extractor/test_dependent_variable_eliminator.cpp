@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestDependentVariableEliminator : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestDependentVariableEliminator, flatten_dependent_expressions) {
+TEST(TestDependentVariableEliminator, flatten_dependent_expressions) {
     /// Multi-hop dependency chain: z == y, y == x
     model::Model<int, double> model;
     auto                     &x = model.create_variable("x", 0, 1);
@@ -50,7 +39,7 @@ TEST_F(TestDependentVariableEliminator, flatten_dependent_expressions) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDependentVariableEliminator, format_message) {
+TEST(TestDependentVariableEliminator, format_message) {
     model::Model<int, double> model;
     auto                     &x = model.create_variable("x", 0, 1);
     x(0).set_name("x");
@@ -92,7 +81,7 @@ TEST_F(TestDependentVariableEliminator, format_message) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDependentVariableEliminator, run) {
+TEST(TestDependentVariableEliminator, run) {
     model::Model<int, double> model;
     auto                     &x = model.create_variable("x", 0, 1);
     auto                     &y = model.create_variable("y", 0, 1);
@@ -118,13 +107,13 @@ TEST_F(TestDependentVariableEliminator, run) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDependentVariableEliminator, LABEL) {
+TEST(TestDependentVariableEliminator, LABEL) {
     EXPECT_EQ("Dependent Variable Eliminator",
               (preprocess::DependentVariableEliminator<int, double>::LABEL));
 }
 
 /*****************************************************************************/
-TEST_F(TestDependentVariableEliminator, collect_dependent_variable_ptrs) {
+TEST(TestDependentVariableEliminator, collect_dependent_variable_ptrs) {
     model::Model<int, double> model;
     auto                     &x = model.create_variable("x", 0, 1);
     auto                     &y = model.create_variable("y", 0, 1);
@@ -148,7 +137,7 @@ TEST_F(TestDependentVariableEliminator, collect_dependent_variable_ptrs) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDependentVariableEliminator, eliminate) {
+TEST(TestDependentVariableEliminator, eliminate) {
     model::Model<int, double> model;
     auto                     &x = model.create_variable("x", 0, 1);
     auto                     &y = model.create_variable("y", 0, 1);

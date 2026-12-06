@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestModelJSONHandler : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestModelJSONHandler, create_json_object) {
+TEST(TestModelJSONHandler, create_json_object) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 5, 0, 1);

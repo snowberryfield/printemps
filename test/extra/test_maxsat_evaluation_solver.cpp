@@ -14,13 +14,6 @@ namespace mse = printemps::extra::maxsat_evaluation;
 /*****************************************************************************/
 class TestMaxSATEvaluationSolver : public ::testing::Test {
    protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-
     /**
      * Drive MaxSATEvaluationSolver end-to-end against an on-disk WCNF
      * instance, capturing stdout. The argv layout matches the MSE 2026

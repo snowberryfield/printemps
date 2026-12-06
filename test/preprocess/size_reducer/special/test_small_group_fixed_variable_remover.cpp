@@ -10,37 +10,26 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestSmallGroupFixedVariableRemover : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestSmallGroupFixedVariableRemover, initialize) {
+TEST(TestSmallGroupFixedVariableRemover, initialize) {
     model::Model<int, double>                               model;
     preprocess::SmallGroupFixedVariableRemover<int, double> remover(&model);
     remover.initialize();
 }
 
 /*****************************************************************************/
-TEST_F(TestSmallGroupFixedVariableRemover, setup) {
+TEST(TestSmallGroupFixedVariableRemover, setup) {
     model::Model<int, double>                               model;
     preprocess::SmallGroupFixedVariableRemover<int, double> remover;
     remover.setup(&model);
 }
 
 /*****************************************************************************/
-TEST_F(TestSmallGroupFixedVariableRemover, apply) {
+TEST(TestSmallGroupFixedVariableRemover, apply) {
     /// This test is covered by run().
 }
 
 /*****************************************************************************/
-TEST_F(TestSmallGroupFixedVariableRemover, run) {
+TEST(TestSmallGroupFixedVariableRemover, run) {
     model::Model<int, double> model;
 
     auto &x = model.create_variables("x", 3, 0, 1);
@@ -64,13 +53,13 @@ TEST_F(TestSmallGroupFixedVariableRemover, run) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSmallGroupFixedVariableRemover, LABEL) {
+TEST(TestSmallGroupFixedVariableRemover, LABEL) {
     EXPECT_EQ("Small Group Fixed Variable Remover",
               (preprocess::SmallGroupFixedVariableRemover<int, double>::LABEL));
 }
 
 /*****************************************************************************/
-TEST_F(TestSmallGroupFixedVariableRemover, extract) {
+TEST(TestSmallGroupFixedVariableRemover, extract) {
     /// This test is covered by run().
 }
 

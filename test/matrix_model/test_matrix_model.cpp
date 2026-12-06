@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestMatrixModel : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestMatrixModel, initialize) {
+TEST(TestMatrixModel, initialize) {
     matrix_model::MatrixModel matrix_model;
     EXPECT_EQ(0, matrix_model.number_of_variables);
     EXPECT_EQ(0, matrix_model.number_of_constraints);
@@ -58,7 +47,7 @@ TEST_F(TestMatrixModel, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMatrixModel, scaling) {
+TEST(TestMatrixModel, scaling) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 2, 0, 10);
     model.create_constraint("c0", 10 * x(0) + 20 * x(1) <= 100);
@@ -105,14 +94,15 @@ TEST_F(TestMatrixModel, scaling) {
 
         instance.scaling(10, true);
 
-        const auto& ROW_SCALER    = instance.constraint_coefficients.row_scaler;
+        const auto& ROW_SCALER = instance.constraint_coefficients.row_scaler;
         const auto& COLUMN_SCALER =
             instance.constraint_coefficients.column_scaler;
 
         EXPECT_EQ(instance.number_of_constraints,
                   static_cast<int>(ROW_SCALER.diagonal_vector.values.size()));
-        EXPECT_EQ(instance.number_of_variables,
-                  static_cast<int>(COLUMN_SCALER.diagonal_vector.values.size()));
+        EXPECT_EQ(
+            instance.number_of_variables,
+            static_cast<int>(COLUMN_SCALER.diagonal_vector.values.size()));
         EXPECT_EQ(instance.number_of_variables,
                   instance.dual_constraint_coefficients.number_of_rows);
         EXPECT_EQ(instance.number_of_constraints,

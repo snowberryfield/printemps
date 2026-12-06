@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestNeighborhoodOption : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestNeighborhoodOption, initialize) {
+TEST(TestNeighborhoodOption, initialize) {
     using namespace printemps::option;
     NeighborhoodOption option;
 

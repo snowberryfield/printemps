@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestInitialSolutionHandler : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestInitialSolutionHandler, import_solution_arg_dense_solution) {
+TEST(TestInitialSolutionHandler, import_solution_arg_dense_solution) {
     model::Model<int, double> model;
 
     auto& x = model.create_variable("x");
@@ -64,7 +54,7 @@ TEST_F(TestInitialSolutionHandler, import_solution_arg_dense_solution) {
 }
 
 /*****************************************************************************/
-TEST_F(TestInitialSolutionHandler, import_solution_arg_sparse_solution) {
+TEST(TestInitialSolutionHandler, import_solution_arg_sparse_solution) {
     model::Model<int, double> model;
 
     auto& x = model.create_variable("x");
@@ -90,7 +80,7 @@ TEST_F(TestInitialSolutionHandler, import_solution_arg_sparse_solution) {
 }
 
 /*****************************************************************************/
-TEST_F(TestInitialSolutionHandler, import_solution_arg_unordered_map) {
+TEST(TestInitialSolutionHandler, import_solution_arg_unordered_map) {
     model::Model<int, double> model;
 
     auto& x = model.create_variable("x");
@@ -116,7 +106,7 @@ TEST_F(TestInitialSolutionHandler, import_solution_arg_unordered_map) {
 }
 
 /*****************************************************************************/
-TEST_F(TestInitialSolutionHandler, fix_variables) {
+TEST(TestInitialSolutionHandler, fix_variables) {
     model::Model<int, double> model;
 
     auto& x = model.create_variable("x");
@@ -147,7 +137,7 @@ TEST_F(TestInitialSolutionHandler, fix_variables) {
 }
 
 /*****************************************************************************/
-TEST_F(TestInitialSolutionHandler, unfix_variables) {
+TEST(TestInitialSolutionHandler, unfix_variables) {
     model::Model<int, double> model;
 
     auto& x = model.create_variable("x");

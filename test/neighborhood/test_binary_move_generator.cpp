@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestBinaryMoveGenerator : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestBinaryMoveGenerator, setup) {
+TEST(TestBinaryMoveGenerator, setup) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 10, 0, 1);
@@ -56,7 +46,7 @@ TEST_F(TestBinaryMoveGenerator, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBinaryMoveGenerator, sparse_update) {
+TEST(TestBinaryMoveGenerator, sparse_update) {
     model::Model<int, double> model;
 
     constexpr int N = 5;
@@ -84,7 +74,7 @@ TEST_F(TestBinaryMoveGenerator, sparse_update) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBinaryMoveGenerator, mutable_variable_ptrs) {
+TEST(TestBinaryMoveGenerator, mutable_variable_ptrs) {
     /// This test is covered by setup().
 }
 

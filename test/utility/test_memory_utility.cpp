@@ -8,31 +8,21 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestMemoryUtility : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestMemoryUtility, get_current_rss_bytes) {
+TEST(TestMemoryUtility, get_current_rss_bytes) {
     const std::size_t rss_bytes = utility::get_current_rss_bytes();
     EXPECT_GT(rss_bytes, 0u);
 }
 
 /*****************************************************************************/
-TEST_F(TestMemoryUtility, get_peak_rss_bytes) {
+TEST(TestMemoryUtility, get_peak_rss_bytes) {
     const std::size_t peak_bytes = utility::get_peak_rss_bytes();
     EXPECT_GT(peak_bytes, 0u);
 }
 
 /*****************************************************************************/
-TEST_F(TestMemoryUtility, get_current_rss_mb) {
+TEST(TestMemoryUtility, get_current_rss_mb) {
     const std::size_t rss_bytes = utility::get_current_rss_bytes();
     const double      rss_mb    = utility::get_current_rss_mb();
     EXPECT_GT(rss_mb, 0.0);
@@ -41,7 +31,7 @@ TEST_F(TestMemoryUtility, get_current_rss_mb) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMemoryUtility, get_peak_rss_mb) {
+TEST(TestMemoryUtility, get_peak_rss_mb) {
     const std::size_t peak_bytes = utility::get_peak_rss_bytes();
     const double      peak_mb    = utility::get_peak_rss_mb();
     EXPECT_GT(peak_mb, 0.0);
@@ -50,7 +40,7 @@ TEST_F(TestMemoryUtility, get_peak_rss_mb) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMemoryUtility, allocation_increase) {
+TEST(TestMemoryUtility, allocation_increase) {
     const double before_mb = utility::get_current_rss_mb();
     {
         std::vector<char> large_buffer(20 * 1024 * 1024, 1);  // 20MB

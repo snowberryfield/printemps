@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestTabuSearchBehavior : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestTabuSearchBehavior, solve_knapsack_maximization) {
+TEST(TestTabuSearchBehavior, solve_knapsack_maximization) {
     /**
      * Maximize 10 x0 + 7 x1 + 8 x2 + 4 x3
      * s.t.
@@ -55,7 +44,7 @@ TEST_F(TestTabuSearchBehavior, solve_knapsack_maximization) {
 }
 
 /*****************************************************************************/
-TEST_F(TestTabuSearchBehavior, recover_feasibility_for_integer_minimization) {
+TEST(TestTabuSearchBehavior, recover_feasibility_for_integer_minimization) {
     /**
      * Minimize 2 x0 + 3 x1 + 4 x2
      * s.t.
@@ -92,7 +81,7 @@ TEST_F(TestTabuSearchBehavior, recover_feasibility_for_integer_minimization) {
 }
 
 /*****************************************************************************/
-TEST_F(TestTabuSearchBehavior, solve_selection_with_target_objective) {
+TEST(TestTabuSearchBehavior, solve_selection_with_target_objective) {
     /**
      * Selection assignment:
      *   x0 + x1 + x2 == 1
@@ -112,16 +101,16 @@ TEST_F(TestTabuSearchBehavior, solve_selection_with_target_objective) {
                    3 * y(0) + 5 * y(1) + 8 * y(2));
 
     option::Option option;
-    option.output.verbose                   = option::verbose::Off;
-    option.preprocess.is_enabled_presolve   = false;
-    option.neighborhood.selection_mode      = option::selection_mode::Defined;
-    option.pdlp.is_enabled                  = false;
-    option.cdcl.is_enabled                  = false;
-    option.lagrange_dual.is_enabled         = false;
-    option.local_search.is_enabled          = false;
-    option.tabu_search.iteration_max        = 1000;
-    option.general.target_objective_value   = 7.0;
-    option.general.seed                     = 0;
+    option.output.verbose                 = option::verbose::Off;
+    option.preprocess.is_enabled_presolve = false;
+    option.neighborhood.selection_mode    = option::selection_mode::Defined;
+    option.pdlp.is_enabled                = false;
+    option.cdcl.is_enabled                = false;
+    option.lagrange_dual.is_enabled       = false;
+    option.local_search.is_enabled        = false;
+    option.tabu_search.iteration_max      = 1000;
+    option.general.target_objective_value = 7.0;
+    option.general.seed                   = 0;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -133,9 +122,9 @@ TEST_F(TestTabuSearchBehavior, solve_selection_with_target_objective) {
 }
 
 /*****************************************************************************/
-TEST_F(TestTabuSearchBehavior, improvability_screening_modes) {
-    const std::vector<option::improvability_screening_mode::
-                          ImprovabilityScreeningMode>
+TEST(TestTabuSearchBehavior, improvability_screening_modes) {
+    const std::vector<
+        option::improvability_screening_mode::ImprovabilityScreeningMode>
         MODES = {
             option::improvability_screening_mode::Off,
             option::improvability_screening_mode::Soft,
@@ -152,12 +141,12 @@ TEST_F(TestTabuSearchBehavior, improvability_screening_modes) {
         model.maximize(10 * x(0) + 7 * x(1) + 8 * x(2) + 4 * x(3));
 
         option::Option option;
-        option.output.verbose                 = option::verbose::Off;
-        option.preprocess.is_enabled_presolve = false;
-        option.pdlp.is_enabled                = false;
-        option.cdcl.is_enabled                = false;
-        option.lagrange_dual.is_enabled       = false;
-        option.local_search.is_enabled        = false;
+        option.output.verbose                            = option::verbose::Off;
+        option.preprocess.is_enabled_presolve            = false;
+        option.pdlp.is_enabled                           = false;
+        option.cdcl.is_enabled                           = false;
+        option.lagrange_dual.is_enabled                  = false;
+        option.local_search.is_enabled                   = false;
         option.neighborhood.improvability_screening_mode = mode;
         option.tabu_search.iteration_max                 = 500;
         option.general.seed                              = 0;
@@ -169,7 +158,7 @@ TEST_F(TestTabuSearchBehavior, improvability_screening_modes) {
 }
 
 /*****************************************************************************/
-TEST_F(TestTabuSearchBehavior, tabu_modes_and_restart_modes) {
+TEST(TestTabuSearchBehavior, tabu_modes_and_restart_modes) {
     const std::vector<option::tabu_mode::TabuMode> TABU_MODES = {
         option::tabu_mode::All,
         option::tabu_mode::Any,
@@ -185,22 +174,22 @@ TEST_F(TestTabuSearchBehavior, tabu_modes_and_restart_modes) {
             model::IPModel model;
             auto&          x = model.create_variables("x", 5, 0, 1);
             model.create_constraint(
-                "c0", 3 * x(0) + 4 * x(1) + 2 * x(2) + 5 * x(3) + 3 * x(4) <=
-                          8);
+                "c0",
+                3 * x(0) + 4 * x(1) + 2 * x(2) + 5 * x(3) + 3 * x(4) <= 8);
             model.create_constraint("c1", x(0) + x(1) + x(2) >= 1);
             model.maximize(6 * x(0) + 7 * x(1) + 5 * x(2) + 9 * x(3) +
                            4 * x(4));
 
             option::Option option;
-            option.output.verbose                  = option::verbose::Off;
-            option.preprocess.is_enabled_presolve  = false;
-            option.pdlp.is_enabled                 = false;
-            option.cdcl.is_enabled                 = false;
-            option.lagrange_dual.is_enabled        = false;
-            option.local_search.is_enabled         = false;
-            option.tabu_search.tabu_mode           = tabu_mode;
-            option.tabu_search.restart_mode        = restart_mode;
-            option.tabu_search.iteration_max       = 300;
+            option.output.verbose                 = option::verbose::Off;
+            option.preprocess.is_enabled_presolve = false;
+            option.pdlp.is_enabled                = false;
+            option.cdcl.is_enabled                = false;
+            option.lagrange_dual.is_enabled       = false;
+            option.local_search.is_enabled        = false;
+            option.tabu_search.tabu_mode          = tabu_mode;
+            option.tabu_search.restart_mode       = restart_mode;
+            option.tabu_search.iteration_max      = 300;
             option.tabu_search.number_of_initial_modification = 2;
             option.general.seed                               = 0;
 
@@ -212,28 +201,27 @@ TEST_F(TestTabuSearchBehavior, tabu_modes_and_restart_modes) {
 }
 
 /*****************************************************************************/
-TEST_F(TestTabuSearchBehavior, special_neighborhood_moves_and_parallel) {
+TEST(TestTabuSearchBehavior, special_neighborhood_moves_and_parallel) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 6, 0, 1);
     model.create_constraint("xor0", x(0) + x(1) == 1);
-    model.create_constraint("cap",
-                            2 * x(0) + 3 * x(1) + 4 * x(2) + 2 * x(3) +
-                                    3 * x(4) + 2 * x(5) <=
-                                7);
+    model.create_constraint(
+        "cap",
+        2 * x(0) + 3 * x(1) + 4 * x(2) + 2 * x(3) + 3 * x(4) + 2 * x(5) <= 7);
     model.create_constraint("cover", x(2) + x(3) + x(4) + x(5) >= 1);
     model.maximize(5 * x(0) + 6 * x(1) + 8 * x(2) + 4 * x(3) + 7 * x(4) +
                    5 * x(5));
 
     option::Option option;
-    option.output.verbose                              = option::verbose::Off;
-    option.preprocess.is_enabled_presolve              = false;
-    option.pdlp.is_enabled                             = false;
-    option.cdcl.is_enabled                             = false;
-    option.lagrange_dual.is_enabled                    = false;
-    option.local_search.is_enabled                     = false;
-    option.neighborhood.is_enabled_exclusive_or_move   = true;
-    option.neighborhood.is_enabled_two_flip_move       = true;
-    option.neighborhood.is_enabled_chain_move          = true;
+    option.output.verbose                            = option::verbose::Off;
+    option.preprocess.is_enabled_presolve            = false;
+    option.pdlp.is_enabled                           = false;
+    option.cdcl.is_enabled                           = false;
+    option.lagrange_dual.is_enabled                  = false;
+    option.local_search.is_enabled                   = false;
+    option.neighborhood.is_enabled_exclusive_or_move = true;
+    option.neighborhood.is_enabled_two_flip_move     = true;
+    option.neighborhood.is_enabled_chain_move        = true;
     option.parallel.is_enabled_move_evaluation_parallelization = true;
     option.parallel.number_of_threads_move_evaluation          = 2;
     option.tabu_search.iteration_max                           = 300;
@@ -246,7 +234,7 @@ TEST_F(TestTabuSearchBehavior, special_neighborhood_moves_and_parallel) {
 }
 
 /*****************************************************************************/
-TEST_F(TestTabuSearchBehavior, iteration_limit_termination) {
+TEST(TestTabuSearchBehavior, iteration_limit_termination) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 6, 0, 1);
     model.create_constraint("c", x.sum() >= 3);

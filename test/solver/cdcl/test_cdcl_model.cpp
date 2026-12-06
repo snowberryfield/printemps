@@ -11,25 +11,14 @@ using namespace printemps;
 using namespace printemps::solver::cdcl::core;
 
 /*****************************************************************************/
-class TestCDCLModel : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestCDCLModel, constructor) {
+TEST(TestCDCLModel, constructor) {
     CDCLModel model;
     EXPECT_EQ(model.number_of_variables(), 0);
     EXPECT_EQ(model.number_of_constraints(), 0);
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, initialize) {
+TEST(TestCDCLModel, initialize) {
     CDCLModel model;
 
     EXPECT_EQ(model.number_of_variables(), 0);
@@ -43,7 +32,7 @@ TEST_F(TestCDCLModel, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, setup) {
+TEST(TestCDCLModel, setup) {
     // 2 variables: x0 + x1 >= 1
     matrix_model::MatrixModel matrix_model;
     matrix_model.number_of_variables   = 2;
@@ -72,12 +61,12 @@ TEST_F(TestCDCLModel, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, setup_initial_propagation_queue) {
+TEST(TestCDCLModel, setup_initial_propagation_queue) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, assign) {
+TEST(TestCDCLModel, assign) {
     matrix_model::MatrixModel matrix_model;
     matrix_model.number_of_variables   = 2;
     matrix_model.number_of_constraints = 1;
@@ -108,33 +97,33 @@ TEST_F(TestCDCLModel, assign) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, rollback) {
+TEST(TestCDCLModel, rollback) {
     /// This test is covered by assign().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, propagate) {
+TEST(TestCDCLModel, propagate) {
     /// This test is covered by test_cdcl_behavior.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, add_learned_constraint) {
+TEST(TestCDCLModel, add_learned_constraint) {
     /// This test is covered by test_cdcl_behavior.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, reduce_learned_constraints) {
+TEST(TestCDCLModel, reduce_learned_constraints) {
     /// This test is covered by test_cdcl_behavior.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, clear_propagation_queue) {
+TEST(TestCDCLModel, clear_propagation_queue) {
     CDCLModel model;
     EXPECT_NO_THROW(model.clear_propagation_queue());
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, positive_variable_indices) {
+TEST(TestCDCLModel, positive_variable_indices) {
     matrix_model::MatrixModel matrix_model;
     matrix_model.number_of_variables   = 2;
     matrix_model.number_of_constraints = 1;
@@ -161,17 +150,17 @@ TEST_F(TestCDCLModel, positive_variable_indices) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, negative_variable_indices) {
+TEST(TestCDCLModel, negative_variable_indices) {
     /// This test is covered by positive_variable_indices().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, clause) {
+TEST(TestCDCLModel, clause) {
     /// This test is covered by test_cdcl_behavior.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, variables) {
+TEST(TestCDCLModel, variables) {
     matrix_model::MatrixModel matrix_model;
     matrix_model.number_of_variables   = 2;
     matrix_model.number_of_constraints = 1;
@@ -198,17 +187,17 @@ TEST_F(TestCDCLModel, variables) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, variable) {
+TEST(TestCDCLModel, variable) {
     /// This test is covered by variables().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, mutable_variable) {
+TEST(TestCDCLModel, mutable_variable) {
     /// This test is covered by variables().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, initial_activities) {
+TEST(TestCDCLModel, initial_activities) {
     matrix_model::MatrixModel matrix_model;
     matrix_model.number_of_variables   = 2;
     matrix_model.number_of_constraints = 1;
@@ -232,44 +221,44 @@ TEST_F(TestCDCLModel, initial_activities) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, number_of_variables) {
+TEST(TestCDCLModel, number_of_variables) {
     /// This test is covered by initialize() and setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, number_of_pseudo_boolean_constraints) {
+TEST(TestCDCLModel, number_of_pseudo_boolean_constraints) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, number_of_cardinality_constraints) {
+TEST(TestCDCLModel, number_of_cardinality_constraints) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, number_of_learned_constraints) {
+TEST(TestCDCLModel, number_of_learned_constraints) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, number_of_constraints) {
+TEST(TestCDCLModel, number_of_constraints) {
     /// This test is covered by initialize() and setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, is_selection_variable) {
+TEST(TestCDCLModel, is_selection_variable) {
     CDCLModel model;
     EXPECT_FALSE(model.is_selection_variable(0));
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, selection_variable_indices) {
+TEST(TestCDCLModel, selection_variable_indices) {
     CDCLModel model;
     EXPECT_TRUE(model.selection_variable_indices().empty());
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, static_model) {
+TEST(TestCDCLModel, static_model) {
     CDCLModel model;
     EXPECT_EQ(nullptr, model.static_model());
     EXPECT_TRUE(model.cardinality_states().empty());
@@ -277,17 +266,17 @@ TEST_F(TestCDCLModel, static_model) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, cardinality_states) {
+TEST(TestCDCLModel, cardinality_states) {
     /// This test is covered by static_model().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, pseudo_boolean_states) {
+TEST(TestCDCLModel, pseudo_boolean_states) {
     /// This test is covered by static_model().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, extract_current_solution) {
+TEST(TestCDCLModel, extract_current_solution) {
     matrix_model::MatrixModel matrix_model;
     matrix_model.number_of_variables   = 2;
     matrix_model.number_of_constraints = 1;
@@ -323,7 +312,7 @@ TEST_F(TestCDCLModel, extract_current_solution) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLModel, compute_total_violation) {
+TEST(TestCDCLModel, compute_total_violation) {
     /// This test is covered by extract_current_solution().
 }
 

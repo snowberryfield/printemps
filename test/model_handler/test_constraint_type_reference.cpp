@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestConstraintTypeReference : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestConstraintTypeReference, initialize) {
+TEST(TestConstraintTypeReference, initialize) {
     model_handler::ConstraintTypeReference<int, double> reference;
 
     EXPECT_TRUE(reference.singleton_ptrs.empty());
@@ -59,7 +49,7 @@ TEST_F(TestConstraintTypeReference, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintTypeReference, has_chain_move_effective_constraints) {
+TEST(TestConstraintTypeReference, has_chain_move_effective_constraints) {
     /// None
     {
         model::Model<int, double> model;

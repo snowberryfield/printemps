@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestMPSVariable : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestMPSVariable, initialize) {
+TEST(TestMPSVariable, initialize) {
     mps::MPSVariable variable;
     EXPECT_EQ(mps::MPSVariableType::Continuous, variable.type);
     EXPECT_EQ("", variable.name);

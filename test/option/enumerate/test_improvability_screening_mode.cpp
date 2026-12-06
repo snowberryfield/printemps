@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestImprovabilityScreeningMode : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestImprovabilityScreeningMode, ImprovabilityScreeningModeMap) {
+TEST(TestImprovabilityScreeningMode, ImprovabilityScreeningModeMap) {
     using namespace printemps::option::improvability_screening_mode;
     EXPECT_EQ(Off, ImprovabilityScreeningModeMap.at("Off"));
     EXPECT_EQ(Soft, ImprovabilityScreeningModeMap.at("Soft"));
@@ -30,7 +20,7 @@ TEST_F(TestImprovabilityScreeningMode, ImprovabilityScreeningModeMap) {
 }
 
 /*****************************************************************************/
-TEST_F(TestImprovabilityScreeningMode, ImprovabilityScreeningModeInverseMap) {
+TEST(TestImprovabilityScreeningMode, ImprovabilityScreeningModeInverseMap) {
     using namespace printemps::option::improvability_screening_mode;
     EXPECT_EQ("Off", ImprovabilityScreeningModeInverseMap.at(Off));
     EXPECT_EQ("Soft", ImprovabilityScreeningModeInverseMap.at(Soft));

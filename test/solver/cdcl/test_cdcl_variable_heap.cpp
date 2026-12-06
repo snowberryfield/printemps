@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver::cdcl::core;
 
 /*****************************************************************************/
-class TestCDCLVariableHeap : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, greater_than) {
+TEST(TestCDCLVariableHeap, greater_than) {
     CDCLVariableHeap    heap;
     std::vector<double> activities = {10.0, 20.0, 10.0};
 
@@ -36,7 +25,7 @@ TEST_F(TestCDCLVariableHeap, greater_than) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, initialize) {
+TEST(TestCDCLVariableHeap, initialize) {
     CDCLVariableHeap heap;
     EXPECT_TRUE(heap.empty());
     EXPECT_EQ(heap.size(), 0);
@@ -51,7 +40,7 @@ TEST_F(TestCDCLVariableHeap, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, setup) {
+TEST(TestCDCLVariableHeap, setup) {
     std::vector<double> activities = {10.0, 50.0, 20.0};
     CDCLVariableHeap    heap;
     heap.setup(3, activities);
@@ -69,17 +58,17 @@ TEST_F(TestCDCLVariableHeap, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, empty) {
+TEST(TestCDCLVariableHeap, empty) {
     /// This test is covered by initialize() and push().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, size) {
+TEST(TestCDCLVariableHeap, size) {
     /// This test is covered by initialize() and push().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, contains) {
+TEST(TestCDCLVariableHeap, contains) {
     std::vector<double> activities = {5.0, 15.0};
     CDCLVariableHeap    heap;
     heap.setup(2, activities);
@@ -95,12 +84,12 @@ TEST_F(TestCDCLVariableHeap, contains) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, position_of) {
+TEST(TestCDCLVariableHeap, position_of) {
     /// This test is covered by contains().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, heap_array) {
+TEST(TestCDCLVariableHeap, heap_array) {
     std::vector<double> activities = {10.0, 50.0, 20.0};
     CDCLVariableHeap    heap;
     heap.setup(3, activities);
@@ -110,7 +99,7 @@ TEST_F(TestCDCLVariableHeap, heap_array) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, heap_positions) {
+TEST(TestCDCLVariableHeap, heap_positions) {
     std::vector<double> activities = {10.0, 50.0, 20.0};
     CDCLVariableHeap    heap;
     heap.setup(3, activities);
@@ -119,7 +108,7 @@ TEST_F(TestCDCLVariableHeap, heap_positions) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, push) {
+TEST(TestCDCLVariableHeap, push) {
     CDCLVariableHeap    heap;
     std::vector<double> activities = {1.0, 5.0, 3.0};
     heap.setup(3, activities);
@@ -148,7 +137,7 @@ TEST_F(TestCDCLVariableHeap, push) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, update_after_bump) {
+TEST(TestCDCLVariableHeap, update_after_bump) {
     std::vector<double> activities = {10.0, 20.0, 30.0};
     CDCLVariableHeap    heap;
     heap.setup(3, activities);
@@ -165,12 +154,12 @@ TEST_F(TestCDCLVariableHeap, update_after_bump) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, pop) {
+TEST(TestCDCLVariableHeap, pop) {
     /// This test is covered by push().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLVariableHeap, remove) {
+TEST(TestCDCLVariableHeap, remove) {
     std::vector<double> activities = {10.0, 20.0, 30.0, 40.0};
     CDCLVariableHeap    heap;
     heap.setup(4, activities);

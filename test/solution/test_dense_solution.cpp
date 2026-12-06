@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestDenseSolution : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestDenseSolution, constructor) {
+TEST(TestDenseSolution, constructor) {
     solution::DenseSolution<int, double> solution;
 
     EXPECT_TRUE(solution.variable_value_proxies.empty());
@@ -34,7 +24,7 @@ TEST_F(TestDenseSolution, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDenseSolution, initialize) {
+TEST(TestDenseSolution, initialize) {
     solution::DenseSolution<int, double> solution;
     solution.variable_value_proxies.resize(10);
     solution.expression_value_proxies.resize(10);
@@ -58,7 +48,7 @@ TEST_F(TestDenseSolution, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDenseSolution, distance) {
+TEST(TestDenseSolution, distance) {
     solution::DenseSolution<int, double> solution_0;
     solution_0.variable_value_proxies.push_back(
         multi_array::ValueProxy<int>(-1, {2, 2}));
@@ -82,7 +72,7 @@ TEST_F(TestDenseSolution, distance) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDenseSolution, to_sparse) {
+TEST(TestDenseSolution, to_sparse) {
     solution::DenseSolution<int, double> solution;
     solution.variable_value_proxies.push_back(
         multi_array::ValueProxy<int>(-1, {2, 2}));

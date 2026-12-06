@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestBuilder : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestBuilder, setup_variable_related_constraints) {
+TEST(TestBuilder, setup_variable_related_constraints) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 10, 0, 1);
@@ -70,22 +60,22 @@ TEST_F(TestBuilder, setup_variable_related_constraints) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBuilder, setup_variable_related_binary_coefficient_constraints) {
+TEST(TestBuilder, setup_variable_related_binary_coefficient_constraints) {
     /// This test is covered by setup_variable_related_constraints().
 }
 
 /*****************************************************************************/
-TEST_F(TestBuilder, build) {
+TEST(TestBuilder, build) {
     /// This test is covered by the following submethods.
 }
 
 /*****************************************************************************/
-TEST_F(TestBuilder, update_derived_components) {
+TEST(TestBuilder, update_derived_components) {
     /// This test is covered by the following submethods.
 }
 
 /*****************************************************************************/
-TEST_F(TestBuilder, setup_unique_names) {
+TEST(TestBuilder, setup_unique_names) {
     model::Model<int, double> model;
 
     auto& x = model.create_variable("x");
@@ -111,22 +101,22 @@ TEST_F(TestBuilder, setup_unique_names) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBuilder, setup_is_all_binary_variables) {
+TEST(TestBuilder, setup_is_all_binary_variables) {
     /// This test is covered by test_inspector.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestBuilder, setup_is_all_integer_coefficients) {
+TEST(TestBuilder, setup_is_all_integer_coefficients) {
     /// This test is covered by test_inspector.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestBuilder, setup_is_monotone) {
+TEST(TestBuilder, setup_is_monotone) {
     /// This test is covered by test_inspector.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestBuilder, setup_variable_objective_sensitivities) {
+TEST(TestBuilder, setup_variable_objective_sensitivities) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 10, 0, 1);
@@ -147,7 +137,7 @@ TEST_F(TestBuilder, setup_variable_objective_sensitivities) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBuilder, setup_variable_constraint_sensitivities) {
+TEST(TestBuilder, setup_variable_constraint_sensitivities) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 10, 0, 1);
@@ -188,18 +178,18 @@ TEST_F(TestBuilder, setup_variable_constraint_sensitivities) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBuilder, setup_neighborhood) {
+TEST(TestBuilder, setup_neighborhood) {
     /// This test is covered by test_neighborhood.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestBuilder,
-       setup_positive_and_negative_coefficient_mutable_variable_ptrs) {
+TEST(TestBuilder,
+     setup_positive_and_negative_coefficient_mutable_variable_ptrs) {
     /// This test is covered by test_expression.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestBuilder, shrink_global_penalty_coefficient) {
+TEST(TestBuilder, shrink_global_penalty_coefficient) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, -1, 1);
@@ -216,7 +206,7 @@ TEST_F(TestBuilder, shrink_global_penalty_coefficient) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBuilder, setup_selections) {
+TEST(TestBuilder, setup_selections) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 10, 0, 1);
@@ -244,7 +234,7 @@ TEST_F(TestBuilder, setup_selections) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBuilder, setup_user_defined_selection_constraints) {
+TEST(TestBuilder, setup_user_defined_selection_constraints) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 3, 0, 1);
@@ -263,7 +253,7 @@ TEST_F(TestBuilder, setup_user_defined_selection_constraints) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBuilder, setup_flippable_variable_ptr_pairs) {
+TEST(TestBuilder, setup_flippable_variable_ptr_pairs) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 3, 0, 1);
@@ -285,7 +275,7 @@ TEST_F(TestBuilder, setup_flippable_variable_ptr_pairs) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBuilder, global_index_assignment) {
+TEST(TestBuilder, global_index_assignment) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 5, 0, 1);

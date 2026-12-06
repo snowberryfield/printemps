@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestDependentIntegerVariableExtractor : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestDependentIntegerVariableExtractor, apply) {
+TEST(TestDependentIntegerVariableExtractor, apply) {
     model::Model<int, double> model;
     auto&                     x = model.create_variable("x", 0, 1);
     auto&                     y = model.create_variable("y", 0, 1);
@@ -46,7 +36,7 @@ TEST_F(TestDependentIntegerVariableExtractor, apply) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDependentIntegerVariableExtractor, format_message) {
+TEST(TestDependentIntegerVariableExtractor, format_message) {
     model::Model<int, double> model;
     auto&                     x = model.create_variable("x", 0, 1);
     x(0).set_name("x");
@@ -64,7 +54,7 @@ TEST_F(TestDependentIntegerVariableExtractor, format_message) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDependentIntegerVariableExtractor, format_constraint_message) {
+TEST(TestDependentIntegerVariableExtractor, format_constraint_message) {
     model::Model<int, double> model;
     auto&                     x = model.create_variable("x", 0, 1);
     x(0).set_name("x");
@@ -77,14 +67,14 @@ TEST_F(TestDependentIntegerVariableExtractor, format_constraint_message) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDependentIntegerVariableExtractor, LABEL) {
+TEST(TestDependentIntegerVariableExtractor, LABEL) {
     EXPECT_EQ(
         "Dependent Integer Variable Extractor",
         (preprocess::DependentIntegerVariableExtractor<int, double>::LABEL));
 }
 
 /*****************************************************************************/
-TEST_F(TestDependentIntegerVariableExtractor, create_enable_map) {
+TEST(TestDependentIntegerVariableExtractor, create_enable_map) {
     using namespace model_component;
     {
         option::Option option;
@@ -140,7 +130,7 @@ TEST_F(TestDependentIntegerVariableExtractor, create_enable_map) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDependentIntegerVariableExtractor, run) {
+TEST(TestDependentIntegerVariableExtractor, run) {
     /// case 01
     {
         model::Model<int, double> model;
@@ -325,7 +315,7 @@ TEST_F(TestDependentIntegerVariableExtractor, run) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDependentIntegerVariableExtractor, extract) {
+TEST(TestDependentIntegerVariableExtractor, extract) {
     model::Model<int, double> model;
     auto&                     x = model.create_variable("x", 0, 1);
     auto&                     y = model.create_variable("y", 0, 1);

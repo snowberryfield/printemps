@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestAggregationMoveGenerator : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestAggregationMoveGenerator, setup) {
+TEST(TestAggregationMoveGenerator, setup) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, -10, 10);
@@ -95,7 +85,7 @@ TEST_F(TestAggregationMoveGenerator, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestAggregationMoveGenerator, remove_moves_on_fixed_variables) {
+TEST(TestAggregationMoveGenerator, remove_moves_on_fixed_variables) {
     model::Model<int, double> model;
 
     auto&                  x = model.create_variables("x", 4, -10, 10);
@@ -124,7 +114,7 @@ TEST_F(TestAggregationMoveGenerator, remove_moves_on_fixed_variables) {
 }
 
 /*****************************************************************************/
-TEST_F(TestAggregationMoveGenerator, sparse_update) {
+TEST(TestAggregationMoveGenerator, sparse_update) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, -10, 10);

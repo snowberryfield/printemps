@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestLagrangeDualOption : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestLagrangeDualOption, initialize) {
+TEST(TestLagrangeDualOption, initialize) {
     using namespace printemps::option;
     LagrangeDualOption option;
     EXPECT_EQ(                                   //

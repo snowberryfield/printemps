@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver::pdlp::core;
 
 /*****************************************************************************/
-class TestPDLPCoreResult : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestPDLPCoreResult, constructor) {
+TEST(TestPDLPCoreResult, constructor) {
     PDLPCoreState state;
     state.total_iteration    = 100;
     state.elapsed_time       = 3.2;
@@ -37,7 +26,7 @@ TEST_F(TestPDLPCoreResult, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPDLPCoreResult, initialize) {
+TEST(TestPDLPCoreResult, initialize) {
     PDLPCoreResult result;
 
     EXPECT_EQ(result.number_of_iterations, 0);
@@ -49,7 +38,7 @@ TEST_F(TestPDLPCoreResult, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPDLPCoreResult, scaling) {
+TEST(TestPDLPCoreResult, scaling) {
     PDLPCoreState state;
     state.primal = PrimalDualState(2);
     state.dual   = PrimalDualState(2);

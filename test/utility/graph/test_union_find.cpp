@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestUnionFind : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestUnionFind, constructor) {
+TEST(TestUnionFind, constructor) {
     std::vector<int>               elements = {10, 20, 30};
     utility::graph::UnionFind<int> union_find(elements);
 
@@ -33,7 +23,7 @@ TEST_F(TestUnionFind, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUnionFind, initialize) {
+TEST(TestUnionFind, initialize) {
     std::vector<int>               elements = {0, 1, 2, 3, 4, 5, 6};
     utility::graph::UnionFind<int> union_find;
     union_find.setup(elements);
@@ -55,12 +45,12 @@ TEST_F(TestUnionFind, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUnionFind, setup) {
+TEST(TestUnionFind, setup) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestUnionFind, root_with_parity) {
+TEST(TestUnionFind, root_with_parity) {
     utility::graph::UnionFind<int> union_find;
 
     union_find.unite(1, 2, 1);
@@ -78,7 +68,7 @@ TEST_F(TestUnionFind, root_with_parity) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUnionFind, root) {
+TEST(TestUnionFind, root) {
     utility::graph::UnionFind<int> union_find;
 
     union_find.unite(1, 2, 0);
@@ -89,7 +79,7 @@ TEST_F(TestUnionFind, root) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUnionFind, unite) {
+TEST(TestUnionFind, unite) {
     utility::graph::UnionFind<int> union_find;
 
     EXPECT_TRUE(union_find.unite(1, 2, 0));
@@ -109,7 +99,7 @@ TEST_F(TestUnionFind, unite) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUnionFind, has_same_root) {
+TEST(TestUnionFind, has_same_root) {
     utility::graph::UnionFind<int> union_find;
     EXPECT_THROW(union_find.has_same_root(1, 2), std::runtime_error);
 
@@ -121,7 +111,7 @@ TEST_F(TestUnionFind, has_same_root) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUnionFind, parity_between) {
+TEST(TestUnionFind, parity_between) {
     utility::graph::UnionFind<int> union_find;
 
     union_find.unite(1, 2, 1);
@@ -135,7 +125,7 @@ TEST_F(TestUnionFind, parity_between) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUnionFind, groups) {
+TEST(TestUnionFind, groups) {
     utility::graph::UnionFind<int> union_find;
 
     union_find.unite(1, 2, 1);
@@ -160,17 +150,17 @@ TEST_F(TestUnionFind, groups) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUnionFind, parents) {
+TEST(TestUnionFind, parents) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestUnionFind, sizes) {
+TEST(TestUnionFind, sizes) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestUnionFind, parities) {
+TEST(TestUnionFind, parities) {
     /// This test is covered by initialize().
 }
 }  // namespace

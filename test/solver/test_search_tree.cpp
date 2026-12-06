@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver;
 
 /*****************************************************************************/
-class TestSearchTree : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestSearchTree, constructor) {
+TEST(TestSearchTree, constructor) {
     solution::SparseSolution<int, double> solution_0;
     solution_0.variables["x_0"]           = 0;
     solution_0.variables["x_1"]           = 0;
@@ -51,7 +40,7 @@ TEST_F(TestSearchTree, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSearchTree, initialize) {
+TEST(TestSearchTree, initialize) {
     SearchTree<int, double> search_tree;
 
     EXPECT_TRUE(search_tree.frontier_solutions().empty());
@@ -59,7 +48,7 @@ TEST_F(TestSearchTree, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSearchTree, update) {
+TEST(TestSearchTree, update) {
     solution::SparseSolution<int, double> solution_0;
     solution_0.variables["x_0"]           = 0;
     solution_0.variables["x_1"]           = 0;
@@ -83,17 +72,17 @@ TEST_F(TestSearchTree, update) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSearchTree, setup) {
+TEST(TestSearchTree, setup) {
     /// This test is covered by constructor().
 }
 
 /*****************************************************************************/
-TEST_F(TestSearchTree, frontier_solutions) {
+TEST(TestSearchTree, frontier_solutions) {
     /// This test is covered by constructor().
 }
 
 /*****************************************************************************/
-TEST_F(TestSearchTree, locally_optimal_solutions) {
+TEST(TestSearchTree, locally_optimal_solutions) {
     /// This test is covered by constructor().
 }
 

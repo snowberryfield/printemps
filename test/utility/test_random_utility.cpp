@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestRandomUtility : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestRandomUtility, seed) {
+TEST(TestRandomUtility, seed) {
     utility::UniformRandom<std::uniform_int_distribution<>, int>
         random_integer_generator_1;
     utility::UniformRandom<std::uniform_int_distribution<>, int>
@@ -70,7 +60,7 @@ TEST_F(TestRandomUtility, seed) {
 }
 
 /*****************************************************************************/
-TEST_F(TestRandomUtility, generate_random) {
+TEST(TestRandomUtility, generate_random) {
     utility::UniformRandom<std::uniform_int_distribution<>, int>
         random_integer_generator;
     utility::UniformRandom<std::uniform_int_distribution<>, int>

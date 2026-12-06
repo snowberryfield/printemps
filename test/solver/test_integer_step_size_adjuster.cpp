@@ -11,45 +11,34 @@ using namespace printemps;
 using namespace printemps::solver;
 
 /*****************************************************************************/
-class TestIntegerStepSizeAdjuster : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestIntegerStepSizeAdjuster, constructor) {
+TEST(TestIntegerStepSizeAdjuster, constructor) {
     /// This test is covered by adjust().
 }
 
 /*****************************************************************************/
-TEST_F(TestIntegerStepSizeAdjuster, initialize) {
+TEST(TestIntegerStepSizeAdjuster, initialize) {
     IntegerStepSizeAdjuster<int, double> adjuster;
     EXPECT_NO_THROW(adjuster.initialize());
 }
 
 /*****************************************************************************/
-TEST_F(TestIntegerStepSizeAdjuster, setup) {
+TEST(TestIntegerStepSizeAdjuster, setup) {
     model::IPModel model;
     model.create_variable("x", 0, 10);
 
-    option::Option                       option;
+    option::Option option;
     option.output.verbose = option::verbose::Off;
     IntegerStepSizeAdjuster<int, double> adjuster;
     EXPECT_NO_THROW(adjuster.setup(&model, option));
 }
 
 /*****************************************************************************/
-TEST_F(TestIntegerStepSizeAdjuster, adjust) {
+TEST(TestIntegerStepSizeAdjuster, adjust) {
     model::IPModel model;
     auto&          x = model.create_variable("x", 0, 10);
     model.minimize(-5 * x);
 
-    option::Option                      option;
+    option::Option option;
     option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
@@ -61,7 +50,8 @@ TEST_F(TestIntegerStepSizeAdjuster, adjust) {
     move.as_general();
     move.is_univariable_move = true;
     move.type                = neighborhood::MoveType::Integer;
-    move.general.alterations.emplace_back(x.flat_indexed_variables(0).reference(), 1);
+    move.general.alterations.emplace_back(
+        x.flat_indexed_variables(0).reference(), 1);
 
     solution::SolutionScore reference_score;
     adjuster.adjust(&move, reference_score);

@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestModelMPSHandler : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestModelMPSHandler, import) {
+TEST(TestModelMPSHandler, import) {
     mps::MPS mps;
     mps.read_mps("./dat/mps/test_00.mps");
 

@@ -257,18 +257,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_lagrangian_penalty) {
 }
 
 /*****************************************************************************/
-class TestTabuSearchCoreMoveSelectionResult : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestTabuSearchCoreMoveSelectionResult, initialize) {
+TEST(TestTabuSearchCoreMoveSelectionResult, initialize) {
     TabuSearchCoreMoveSelectionResult result;
 
     EXPECT_EQ(0, result.selected_move_index);

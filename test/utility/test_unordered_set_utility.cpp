@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestUnorderedSetUtility : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestUnorderedSetUtility, intersection_set) {
+TEST(TestUnorderedSetUtility, intersection_set) {
     std::unordered_set<int>         set_int_0    = {1, 2, 3, 4, 5};
     std::unordered_set<int>         set_int_1    = {3, 4, 5, 6, 7};
     std::unordered_set<std::string> set_string_0 = {"a", "b", "c", "d", "e"};
@@ -49,7 +39,7 @@ TEST_F(TestUnorderedSetUtility, intersection_set) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUnorderedSetUtility, update_intersection_set) {
+TEST(TestUnorderedSetUtility, update_intersection_set) {
     std::unordered_set<int>         set_int_0    = {1, 2, 3, 4, 5};
     std::unordered_set<int>         set_int_1    = {3, 4, 5, 6, 7};
     std::unordered_set<std::string> set_string_0 = {"a", "b", "c", "d", "e"};
@@ -76,7 +66,7 @@ TEST_F(TestUnorderedSetUtility, update_intersection_set) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUnorderedSetUtility, union_set) {
+TEST(TestUnorderedSetUtility, union_set) {
     std::unordered_set<int>         set_int_0    = {1, 2, 3, 4, 5};
     std::unordered_set<int>         set_int_1    = {3, 4, 5, 6, 7};
     std::unordered_set<std::string> set_string_0 = {"a", "b", "c", "d", "e"};
@@ -103,7 +93,7 @@ TEST_F(TestUnorderedSetUtility, union_set) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUnorderedSetUtility, update_union_set) {
+TEST(TestUnorderedSetUtility, update_union_set) {
     std::unordered_set<int>         set_int_0    = {1, 2, 3, 4, 5};
     std::unordered_set<int>         set_int_1    = {3, 4, 5, 6, 7};
     std::unordered_set<std::string> set_string_0 = {"a", "b", "c", "d", "e"};
@@ -130,7 +120,7 @@ TEST_F(TestUnorderedSetUtility, update_union_set) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUnorderedSetUtility, to_vector) {
+TEST(TestUnorderedSetUtility, to_vector) {
     std::unordered_set<int>         set_int    = {1, 2, 3, 4, 5};
     std::unordered_set<std::string> set_string = {"a", "b", "c", "d", "e"};
 
@@ -161,7 +151,7 @@ TEST_F(TestUnorderedSetUtility, to_vector) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUnorderedSetUtility, from_vector) {
+TEST(TestUnorderedSetUtility, from_vector) {
     std::vector<int>         vector_int    = {1, 2, 2, 4, 5};
     std::vector<std::string> vector_string = {"a", "b", "b", "d", "e"};
 

@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver::tabu_search::core;
 
 /*****************************************************************************/
-class TestTabuSearchCoreMoveScore : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestTabuSearchCoreMoveScore, initialize) {
+TEST(TestTabuSearchCoreMoveScore, initialize) {
     TabuSearchCoreMoveScore score;
 
     EXPECT_FALSE(score.is_permissible);

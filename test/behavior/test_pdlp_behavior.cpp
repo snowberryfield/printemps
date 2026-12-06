@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver::pdlp::core;
 
 /*****************************************************************************/
-class TestPDLPBehavior : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestPDLPBehavior, solve_optimal_lp_minimization) {
+TEST(TestPDLPBehavior, solve_optimal_lp_minimization) {
     /**
      * Minimize 3 x0 + 2 x1 + x2
      * s.t.
@@ -70,7 +59,7 @@ TEST_F(TestPDLPBehavior, solve_optimal_lp_minimization) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPDLPBehavior, solve_optimal_lp_with_equality_and_solver) {
+TEST(TestPDLPBehavior, solve_optimal_lp_with_equality_and_solver) {
     /**
      * Maximize 5 x0 + 4 x1 + 3 x2
      * s.t.
@@ -109,7 +98,7 @@ TEST_F(TestPDLPBehavior, solve_optimal_lp_with_equality_and_solver) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPDLPBehavior, detect_infeasible_lp) {
+TEST(TestPDLPBehavior, detect_infeasible_lp) {
     /**
      * Infeasible LP relaxation:
      *   x0, x1 in [0, 5]
@@ -145,7 +134,7 @@ TEST_F(TestPDLPBehavior, detect_infeasible_lp) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPDLPBehavior, scaling_enabled_vs_disabled_parity) {
+TEST(TestPDLPBehavior, scaling_enabled_vs_disabled_parity) {
     auto run_with_scaling = [](const bool a_ENABLE_SCALING) {
         model::IPModel model;
         auto&          x = model.create_variables("x", 3, 0, 10);
@@ -160,7 +149,7 @@ TEST_F(TestPDLPBehavior, scaling_enabled_vs_disabled_parity) {
         option.pdlp.tolerance                 = 1e-6;
         option.pdlp.iteration_max             = 20000;
         if (!a_ENABLE_SCALING) {
-            option.pdlp.number_of_ruiz_scaling             = 0;
+            option.pdlp.number_of_ruiz_scaling            = 0;
             option.pdlp.is_enabled_pock_chambolle_scaling = false;
         }
 
@@ -194,7 +183,7 @@ TEST_F(TestPDLPBehavior, scaling_enabled_vs_disabled_parity) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPDLPBehavior, iteration_limit_and_interruption) {
+TEST(TestPDLPBehavior, iteration_limit_and_interruption) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 3, 0, 10);
     model.create_constraint("c0", x(0) + x(1) >= 4);
@@ -230,7 +219,7 @@ TEST_F(TestPDLPBehavior, iteration_limit_and_interruption) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPDLPBehavior, solver_pdlp_infeasible_skips_later_phases) {
+TEST(TestPDLPBehavior, solver_pdlp_infeasible_skips_later_phases) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 2, 0, 5);
     model.create_constraint("c0", x(0) + x(1) >= 8);

@@ -9,31 +9,21 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestTimeKeeper : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestTimeKeeper, constructor) {
+TEST(TestTimeKeeper, constructor) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestTimeKeeper, get_time) {
+TEST(TestTimeKeeper, get_time) {
     const double FIRST_TIME  = utility::TimeKeeper::get_time();
     const double SECOND_TIME = utility::TimeKeeper::get_time();
     EXPECT_LE(FIRST_TIME, SECOND_TIME);
 }
 
 /*****************************************************************************/
-TEST_F(TestTimeKeeper, set_start_time) {
+TEST(TestTimeKeeper, set_start_time) {
     utility::TimeKeeper time_keeper;
     time_keeper.set_start_time();
     EXPECT_TRUE(time_keeper.is_started());
@@ -41,7 +31,7 @@ TEST_F(TestTimeKeeper, set_start_time) {
 }
 
 /*****************************************************************************/
-TEST_F(TestTimeKeeper, initialize) {
+TEST(TestTimeKeeper, initialize) {
     utility::TimeKeeper time_keeper;
     EXPECT_FALSE(time_keeper.is_started());
     EXPECT_DOUBLE_EQ(0.0, time_keeper.start_time());
@@ -56,7 +46,7 @@ TEST_F(TestTimeKeeper, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestTimeKeeper, clock) {
+TEST(TestTimeKeeper, clock) {
     utility::TimeKeeper time_keeper;
     time_keeper.set_start_time();
     std::this_thread::sleep_for(std::chrono::milliseconds(5));
@@ -65,12 +55,12 @@ TEST_F(TestTimeKeeper, clock) {
 }
 
 /*****************************************************************************/
-TEST_F(TestTimeKeeper, start_time) {
+TEST(TestTimeKeeper, start_time) {
     /// This test is covered by set_start_time().
 }
 
 /*****************************************************************************/
-TEST_F(TestTimeKeeper, elapsed_time) {
+TEST(TestTimeKeeper, elapsed_time) {
     utility::TimeKeeper time_keeper;
     EXPECT_DOUBLE_EQ(0.0, time_keeper.elapsed_time());
 
@@ -84,7 +74,7 @@ TEST_F(TestTimeKeeper, elapsed_time) {
 }
 
 /*****************************************************************************/
-TEST_F(TestTimeKeeper, is_started) {
+TEST(TestTimeKeeper, is_started) {
     /// This test is covered by initialize() and set_start_time().
 }
 }  // namespace

@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestExpressionStructure : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestExpressionStructure, initialize) {
+TEST(TestExpressionStructure, initialize) {
     model_component::ExpressionStructure<int, double> structure;
     EXPECT_EQ(0, structure.number_of_mutable_variables);
     EXPECT_DOUBLE_EQ(0.0, structure.constant_value);

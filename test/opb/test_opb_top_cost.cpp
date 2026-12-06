@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestOPBTopCost : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestOPBTopCost, initialize) {
+TEST(TestOPBTopCost, initialize) {
     opb::OPBTopCost top_cost;
     EXPECT_FALSE(top_cost.is_defined);
     EXPECT_EQ(std::numeric_limits<int64_t>::max(), top_cost.value);

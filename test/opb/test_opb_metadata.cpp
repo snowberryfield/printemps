@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestOPBMetadata : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestOPBMetadata, initialize) {
+TEST(TestOPBMetadata, initialize) {
     opb::OPBMetadata metadata;
     EXPECT_EQ(0, metadata.number_of_variables);
     EXPECT_EQ(0, metadata.number_of_constraints);

@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver::local_search::core;
 
 /*****************************************************************************/
-class TestLocalSearchCoreStateManager : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestLocalSearchCoreStateManager, constructor) {
+TEST(TestLocalSearchCoreStateManager, constructor) {
     LocalSearchCoreStateManager<int, double> default_manager;
     EXPECT_EQ(0, default_manager.state().iteration);
 
@@ -46,7 +35,7 @@ TEST_F(TestLocalSearchCoreStateManager, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestLocalSearchCoreStateManager, initialize) {
+TEST(TestLocalSearchCoreStateManager, initialize) {
     LocalSearchCoreStateManager<int, double> manager;
     manager.next_iteration();
     manager.initialize();
@@ -55,7 +44,7 @@ TEST_F(TestLocalSearchCoreStateManager, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestLocalSearchCoreStateManager, setup) {
+TEST(TestLocalSearchCoreStateManager, setup) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 2, 0, 1);
     x(0)             = 1;
@@ -79,7 +68,7 @@ TEST_F(TestLocalSearchCoreStateManager, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestLocalSearchCoreStateManager, update) {
+TEST(TestLocalSearchCoreStateManager, update) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 2, 0, 1);
     x(0)             = 1;
@@ -114,39 +103,39 @@ TEST_F(TestLocalSearchCoreStateManager, update) {
 }
 
 /*****************************************************************************/
-TEST_F(TestLocalSearchCoreStateManager, update_move) {
+TEST(TestLocalSearchCoreStateManager, update_move) {
     /// This test is covered by update().
 }
 
 /*****************************************************************************/
-TEST_F(TestLocalSearchCoreStateManager, update_solution_score) {
+TEST(TestLocalSearchCoreStateManager, update_solution_score) {
     /// This test is covered by update().
 }
 
 /*****************************************************************************/
-TEST_F(TestLocalSearchCoreStateManager, update_update_status) {
+TEST(TestLocalSearchCoreStateManager, update_update_status) {
     /// This test is covered by update().
 }
 
 /*****************************************************************************/
-TEST_F(TestLocalSearchCoreStateManager, set_number_of_moves) {
+TEST(TestLocalSearchCoreStateManager, set_number_of_moves) {
     LocalSearchCoreStateManager<int, double> manager;
     manager.set_number_of_moves(12);
     EXPECT_EQ(12, manager.state().number_of_moves);
 }
 
 /*****************************************************************************/
-TEST_F(TestLocalSearchCoreStateManager, update_number_of_performed_moves) {
+TEST(TestLocalSearchCoreStateManager, update_number_of_performed_moves) {
     /// This test is covered by update().
 }
 
 /*****************************************************************************/
-TEST_F(TestLocalSearchCoreStateManager, update_is_found_improving_solution) {
+TEST(TestLocalSearchCoreStateManager, update_is_found_improving_solution) {
     /// This test is covered by update().
 }
 
 /*****************************************************************************/
-TEST_F(TestLocalSearchCoreStateManager, set_termination_status) {
+TEST(TestLocalSearchCoreStateManager, set_termination_status) {
     LocalSearchCoreStateManager<int, double> manager;
     manager.set_termination_status(
         LocalSearchCoreTerminationStatus::LOCAL_OPTIMAL);
@@ -155,14 +144,14 @@ TEST_F(TestLocalSearchCoreStateManager, set_termination_status) {
 }
 
 /*****************************************************************************/
-TEST_F(TestLocalSearchCoreStateManager, set_elapsed_time) {
+TEST(TestLocalSearchCoreStateManager, set_elapsed_time) {
     LocalSearchCoreStateManager<int, double> manager;
     manager.set_elapsed_time(0.75);
     EXPECT_DOUBLE_EQ(0.75, manager.state().elapsed_time);
 }
 
 /*****************************************************************************/
-TEST_F(TestLocalSearchCoreStateManager, reset_iteration) {
+TEST(TestLocalSearchCoreStateManager, reset_iteration) {
     LocalSearchCoreStateManager<int, double> manager;
     manager.next_iteration();
     manager.next_iteration();
@@ -173,12 +162,12 @@ TEST_F(TestLocalSearchCoreStateManager, reset_iteration) {
 }
 
 /*****************************************************************************/
-TEST_F(TestLocalSearchCoreStateManager, next_iteration) {
+TEST(TestLocalSearchCoreStateManager, next_iteration) {
     /// This test is covered by reset_iteration().
 }
 
 /*****************************************************************************/
-TEST_F(TestLocalSearchCoreStateManager, state) {
+TEST(TestLocalSearchCoreStateManager, state) {
     /// This test is covered by setup() and set_number_of_moves().
 }
 

@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestChainMoveGenerator : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestChainMoveGenerator, set_cache_ptr) {
+TEST(TestChainMoveGenerator, set_cache_ptr) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 3, 0, 1);
     model.minimize(x(0) + x(1) + x(2));
@@ -57,7 +47,7 @@ TEST_F(TestChainMoveGenerator, set_cache_ptr) {
 }
 
 /*****************************************************************************/
-TEST_F(TestChainMoveGenerator, collect_moves) {
+TEST(TestChainMoveGenerator, collect_moves) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 4, 0, 1);
@@ -185,7 +175,7 @@ TEST_F(TestChainMoveGenerator, collect_moves) {
 }
 
 /*****************************************************************************/
-TEST_F(TestChainMoveGenerator, setup) {
+TEST(TestChainMoveGenerator, setup) {
     model::Model<int, double> model;
     model.neighborhood().chain().setup(&model);
     EXPECT_TRUE(model.neighborhood().chain().moves().empty());
@@ -193,7 +183,7 @@ TEST_F(TestChainMoveGenerator, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestChainMoveGenerator, register_move) {
+TEST(TestChainMoveGenerator, register_move) {
     model::Model<int, double>       model;
     neighborhood::Move<int, double> move;
 
@@ -208,17 +198,17 @@ TEST_F(TestChainMoveGenerator, register_move) {
 }
 
 /*****************************************************************************/
-TEST_F(TestChainMoveGenerator, clear_moves) {
+TEST(TestChainMoveGenerator, clear_moves) {
     /// This test is covered by register_move().
 }
 
 /*****************************************************************************/
-TEST_F(TestChainMoveGenerator, reindex_cached_moves) {
+TEST(TestChainMoveGenerator, reindex_cached_moves) {
     /// This test is covered by set_cache_ptr().
 }
 
 /*****************************************************************************/
-TEST_F(TestChainMoveGenerator, deduplicate_moves) {
+TEST(TestChainMoveGenerator, deduplicate_moves) {
     model::Model<int, double> model;
 
     neighborhood::Move<int, double> move_0;
@@ -259,7 +249,7 @@ TEST_F(TestChainMoveGenerator, deduplicate_moves) {
 }
 
 /*****************************************************************************/
-TEST_F(TestChainMoveGenerator, sort_moves) {
+TEST(TestChainMoveGenerator, sort_moves) {
     model::Model<int, double> model;
 
     neighborhood::Move<int, double> move_0;
@@ -282,7 +272,7 @@ TEST_F(TestChainMoveGenerator, sort_moves) {
 }
 
 /*****************************************************************************/
-TEST_F(TestChainMoveGenerator, shuffle_moves) {
+TEST(TestChainMoveGenerator, shuffle_moves) {
     model::Model<int, double> model;
     for (int i = 0; i < 20; i++) {
         neighborhood::Move<int, double> move;
@@ -310,7 +300,7 @@ TEST_F(TestChainMoveGenerator, shuffle_moves) {
 }
 
 /*****************************************************************************/
-TEST_F(TestChainMoveGenerator, reduce_moves) {
+TEST(TestChainMoveGenerator, reduce_moves) {
     model::Model<int, double>       model;
     neighborhood::Move<int, double> move;
 
@@ -347,7 +337,7 @@ TEST_F(TestChainMoveGenerator, reduce_moves) {
 }
 
 /*****************************************************************************/
-TEST_F(TestChainMoveGenerator, remove_moves_on_fixed_variables) {
+TEST(TestChainMoveGenerator, remove_moves_on_fixed_variables) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 4, 0, 1);
 

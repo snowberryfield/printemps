@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestUCB1Action : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestUCB1Action, constructor_without_arg) {
+TEST(TestUCB1Action, constructor_without_arg) {
     utility::ucb1::Action<int> action;
 
     EXPECT_EQ(0, action.number_of_samples);
@@ -33,7 +23,7 @@ TEST_F(TestUCB1Action, constructor_without_arg) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUCB1Action, constructor_with_arg) {
+TEST(TestUCB1Action, constructor_with_arg) {
     utility::ucb1::Action<int> action(10);
 
     EXPECT_EQ(10, action.body);
@@ -47,7 +37,7 @@ TEST_F(TestUCB1Action, constructor_with_arg) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUCB1Action, initialize) {
+TEST(TestUCB1Action, initialize) {
     utility::ucb1::Action<int> action(10);
 
     action.number_of_samples = 1;
@@ -71,7 +61,7 @@ TEST_F(TestUCB1Action, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUCB1Action, learn) {
+TEST(TestUCB1Action, learn) {
     utility::ucb1::Action<int> action(0);
     action.learn(10.0, 0.5);
     EXPECT_EQ(1, action.number_of_samples);
@@ -99,7 +89,7 @@ TEST_F(TestUCB1Action, learn) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUCB1Action, update_confidence) {
+TEST(TestUCB1Action, update_confidence) {
     /// number_of_samples = 0
     {
         utility::ucb1::Action<int> action(0);

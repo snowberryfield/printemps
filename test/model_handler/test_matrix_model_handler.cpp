@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestMatrixModelHandler : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestMatrixModelHandler, export_matrix_model) {
+TEST(TestMatrixModelHandler, export_matrix_model) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 4, -10, 10);
@@ -111,7 +101,7 @@ TEST_F(TestMatrixModelHandler, export_matrix_model) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMatrixModelHandler, import_solution_exceptions) {
+TEST(TestMatrixModelHandler, import_solution_exceptions) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 4, -10, 10);
@@ -151,7 +141,7 @@ TEST_F(TestMatrixModelHandler, import_solution_exceptions) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMatrixModelHandler, objective_constant_and_selection_exclusion) {
+TEST(TestMatrixModelHandler, objective_constant_and_selection_exclusion) {
     model::Model<int, double> model;
 
     auto& b = model.create_variables("b", 2, 0, 1);

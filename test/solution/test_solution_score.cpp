@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestSolutionScore : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestSolutionScore, constructor) {
+TEST(TestSolutionScore, constructor) {
     solution::SolutionScore score;
 
     EXPECT_DOUBLE_EQ(0.0, score.objective);
@@ -36,7 +26,7 @@ TEST_F(TestSolutionScore, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolutionScore, argmax_index_objective_improvement) {
+TEST(TestSolutionScore, argmax_index_objective_improvement) {
     std::vector<solution::SolutionScore> scores(5);
     scores[0].objective_improvement = 2.0;
     scores[1].objective_improvement = 3.0;
@@ -48,7 +38,7 @@ TEST_F(TestSolutionScore, argmax_index_objective_improvement) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolutionScore, argmin_index_objective) {
+TEST(TestSolutionScore, argmin_index_objective) {
     std::vector<solution::SolutionScore> scores(5);
     scores[0].objective = 2.0;
     scores[1].objective = 3.0;
@@ -60,7 +50,7 @@ TEST_F(TestSolutionScore, argmin_index_objective) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolutionScore, argmin_index_local_penalty) {
+TEST(TestSolutionScore, argmin_index_local_penalty) {
     std::vector<solution::SolutionScore> scores(5);
     scores[0].local_penalty = 2.0;
     scores[1].local_penalty = 3.0;
@@ -72,7 +62,7 @@ TEST_F(TestSolutionScore, argmin_index_local_penalty) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolutionScore, argmin_index_global_penalty) {
+TEST(TestSolutionScore, argmin_index_global_penalty) {
     std::vector<solution::SolutionScore> scores(5);
     scores[0].global_penalty = 2.0;
     scores[1].global_penalty = 3.0;
@@ -84,7 +74,7 @@ TEST_F(TestSolutionScore, argmin_index_global_penalty) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolutionScore, argmin_index_local_augmented_objective) {
+TEST(TestSolutionScore, argmin_index_local_augmented_objective) {
     std::vector<solution::SolutionScore> scores(5);
     scores[0].local_augmented_objective = 2.0;
     scores[1].local_augmented_objective = 3.0;
@@ -96,7 +86,7 @@ TEST_F(TestSolutionScore, argmin_index_local_augmented_objective) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolutionScore, argmin_index_global_augmented_objective) {
+TEST(TestSolutionScore, argmin_index_global_augmented_objective) {
     std::vector<solution::SolutionScore> scores(5);
     scores[0].global_augmented_objective = 2.0;
     scores[1].global_augmented_objective = 3.0;

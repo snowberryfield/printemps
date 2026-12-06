@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestConstraintType : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestConstraintType, ConstraintTypeMap) {
+TEST(TestConstraintType, ConstraintTypeMap) {
     using namespace printemps::model_component;
     EXPECT_EQ(ConstraintType::Empty, ConstraintTypeMap.at("Empty"));
     EXPECT_EQ(ConstraintType::Singleton, ConstraintTypeMap.at("Singleton"));
@@ -78,7 +68,7 @@ TEST_F(TestConstraintType, ConstraintTypeMap) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintType, ConstraintTypeInverseMap) {
+TEST(TestConstraintType, ConstraintTypeInverseMap) {
     using namespace printemps::model_component;
 
     EXPECT_EQ("Empty", ConstraintTypeInverseMap.at(ConstraintType::Empty));
@@ -149,7 +139,7 @@ TEST_F(TestConstraintType, ConstraintTypeInverseMap) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintType, ConstraintTypeShortInverseMap) {
+TEST(TestConstraintType, ConstraintTypeShortInverseMap) {
     using namespace printemps::model_component;
     EXPECT_EQ(ConstraintTypeInverseMap.size(),
               ConstraintTypeShortInverseMap.size());

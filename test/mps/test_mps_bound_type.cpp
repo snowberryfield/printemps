@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestMPSBoundType : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestMPSBoundType, bound_type_map) {
+TEST(TestMPSBoundType, bound_type_map) {
     using namespace printemps::mps;
     EXPECT_EQ(MPSBoundType::BV, bound_type_map("BV"));
     EXPECT_EQ(MPSBoundType::FR, bound_type_map("FR"));

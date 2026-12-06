@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestWCNFClause : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestWCNFClause, initialize) {
+TEST(TestWCNFClause, initialize) {
     wcnf::WCNFClause clause;
     EXPECT_TRUE(clause.literals.empty());
     EXPECT_EQ(0u, clause.weight);
@@ -30,7 +19,7 @@ TEST_F(TestWCNFClause, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestWCNFClause, number_of_negative_literals) {
+TEST(TestWCNFClause, number_of_negative_literals) {
     wcnf::WCNFClause clause;
     clause.literals = {1, -2, 3, -4, -5};
     EXPECT_EQ(3, clause.number_of_negative_literals());

@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestVariableReference : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestVariableReference, initialize) {
+TEST(TestVariableReference, initialize) {
     model_handler::VariableReference<int, double> reference;
 
     EXPECT_TRUE(reference.variable_ptrs.empty());

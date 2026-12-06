@@ -13,13 +13,6 @@ using namespace printemps::solver::lagrange_dual::core;
 /*****************************************************************************/
 class TestLagrangeDualCoreStateManager : public ::testing::Test {
    protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-
     matrix_model::MatrixModel create_sample_instance(void) {
         model::IPModel model;
         auto&          x = model.create_variables("x", 3, 0, 1);

@@ -12,18 +12,7 @@ using namespace printemps::solver::cdcl::core;
 using namespace printemps::solver::cdcl::controller;
 
 /*****************************************************************************/
-class TestCDCLControllerResult : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestCDCLControllerResult, constructor) {
+TEST(TestCDCLControllerResult, constructor) {
     CDCLCoreResult core_result;
     core_result.termination_status = CDCLCoreTerminationStatus::FEASIBLE;
     core_result.solution           = {1, 0};
@@ -36,7 +25,7 @@ TEST_F(TestCDCLControllerResult, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLControllerResult, initialize) {
+TEST(TestCDCLControllerResult, initialize) {
     CDCLControllerResult result;
 
     EXPECT_EQ(result.core.termination_status,

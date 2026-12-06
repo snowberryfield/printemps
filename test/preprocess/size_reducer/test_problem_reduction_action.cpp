@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestProblemReductionAction : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestProblemReductionAction, default_constructor) {
+TEST(TestProblemReductionAction, default_constructor) {
     preprocess::ProblemReductionAction<int, double> action;
     EXPECT_EQ(preprocess::ProblemReductionActionType::DisableConstraint,
               action.type);
@@ -33,7 +22,7 @@ TEST_F(TestProblemReductionAction, default_constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemReductionAction, fix_variable) {
+TEST(TestProblemReductionAction, fix_variable) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 1, 0, 10);
 
@@ -49,7 +38,7 @@ TEST_F(TestProblemReductionAction, fix_variable) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemReductionAction, tighten_lower_bound) {
+TEST(TestProblemReductionAction, tighten_lower_bound) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 1, 0, 10);
 
@@ -67,7 +56,7 @@ TEST_F(TestProblemReductionAction, tighten_lower_bound) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemReductionAction, tighten_upper_bound) {
+TEST(TestProblemReductionAction, tighten_upper_bound) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 1, 0, 10);
 
@@ -86,14 +75,14 @@ TEST_F(TestProblemReductionAction, tighten_upper_bound) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemReductionAction, infeasible) {
+TEST(TestProblemReductionAction, infeasible) {
     const auto ACTION =
         preprocess::ProblemReductionAction<int, double>::infeasible();
     EXPECT_EQ(preprocess::ProblemReductionActionType::Infeasible, ACTION.type);
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemReductionAction, disable_constraint) {
+TEST(TestProblemReductionAction, disable_constraint) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 1, 0, 10);
     auto                     &c = model.create_constraints("c", 1);

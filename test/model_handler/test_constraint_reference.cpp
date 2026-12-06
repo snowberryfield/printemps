@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestConstraintReference : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestConstraintReference, initialize) {
+TEST(TestConstraintReference, initialize) {
     model_handler::ConstraintReference<int, double> reference;
 
     EXPECT_TRUE(reference.constraint_ptrs.empty());

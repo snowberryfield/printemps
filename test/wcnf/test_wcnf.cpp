@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestWCNF : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestWCNF, initialize) {
+TEST(TestWCNF, initialize) {
     wcnf::WCNF instance;
     EXPECT_EQ("", instance.name);
     EXPECT_TRUE(instance.hard_clauses.empty());
@@ -35,7 +24,7 @@ TEST_F(TestWCNF, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestWCNF, parse_clause_hard) {
+TEST(TestWCNF, parse_clause_hard) {
     const auto CLAUSE = wcnf::WCNF::parse_clause("h 1 -2 3 0", 0);
     EXPECT_TRUE(CLAUSE.is_hard);
     EXPECT_EQ("hard_clause_0", CLAUSE.name);
@@ -47,7 +36,7 @@ TEST_F(TestWCNF, parse_clause_hard) {
 }
 
 /*****************************************************************************/
-TEST_F(TestWCNF, parse_clause_soft) {
+TEST(TestWCNF, parse_clause_soft) {
     const auto CLAUSE = wcnf::WCNF::parse_clause("7 -1 -2 0", 5);
     EXPECT_FALSE(CLAUSE.is_hard);
     EXPECT_EQ("soft_clause_5", CLAUSE.name);
@@ -59,7 +48,7 @@ TEST_F(TestWCNF, parse_clause_soft) {
 }
 
 /*****************************************************************************/
-TEST_F(TestWCNF, parse_clause_large_weight) {
+TEST(TestWCNF, parse_clause_large_weight) {
     const std::string LINE   = std::to_string((1ULL << 60)) + " 1 -2 0";
     const auto        CLAUSE = wcnf::WCNF::parse_clause(LINE, 0);
     EXPECT_FALSE(CLAUSE.is_hard);
@@ -67,32 +56,32 @@ TEST_F(TestWCNF, parse_clause_large_weight) {
 }
 
 /*****************************************************************************/
-TEST_F(TestWCNF, parse_clause_missing_terminator) {
+TEST(TestWCNF, parse_clause_missing_terminator) {
     EXPECT_THROW(wcnf::WCNF::parse_clause("h 1 -2 3", 0), std::runtime_error);
 }
 
 /*****************************************************************************/
-TEST_F(TestWCNF, parse_clause_zero_weight_rejected) {
+TEST(TestWCNF, parse_clause_zero_weight_rejected) {
     EXPECT_THROW(wcnf::WCNF::parse_clause("0 1 0", 0), std::runtime_error);
 }
 
 /*****************************************************************************/
-TEST_F(TestWCNF, parse_clause_negative_weight_rejected) {
+TEST(TestWCNF, parse_clause_negative_weight_rejected) {
     EXPECT_THROW(wcnf::WCNF::parse_clause("-3 1 0", 0), std::runtime_error);
 }
 
 /*****************************************************************************/
-TEST_F(TestWCNF, parse_clause_trailing_token_rejected) {
+TEST(TestWCNF, parse_clause_trailing_token_rejected) {
     EXPECT_THROW(wcnf::WCNF::parse_clause("1 -2 3 0 4", 0), std::runtime_error);
 }
 
 /*****************************************************************************/
-TEST_F(TestWCNF, parse_clause_malformed_weight) {
+TEST(TestWCNF, parse_clause_malformed_weight) {
     EXPECT_THROW(wcnf::WCNF::parse_clause("abc 1 0", 0), std::runtime_error);
 }
 
 /*****************************************************************************/
-TEST_F(TestWCNF, read_wcnf_test_00a) {
+TEST(TestWCNF, read_wcnf_test_00a) {
     wcnf::WCNF instance;
     instance.read_wcnf("./dat/wcnf/test_00a.wcnf");
 
@@ -115,7 +104,7 @@ TEST_F(TestWCNF, read_wcnf_test_00a) {
 }
 
 /*****************************************************************************/
-TEST_F(TestWCNF, read_wcnf_test_00b) {
+TEST(TestWCNF, read_wcnf_test_00b) {
     wcnf::WCNF instance;
     instance.read_wcnf("./dat/wcnf/test_00b.wcnf");
 
@@ -125,7 +114,7 @@ TEST_F(TestWCNF, read_wcnf_test_00b) {
 }
 
 /*****************************************************************************/
-TEST_F(TestWCNF, read_wcnf_test_00c_tautology) {
+TEST(TestWCNF, read_wcnf_test_00c_tautology) {
     wcnf::WCNF instance;
     instance.read_wcnf("./dat/wcnf/test_00c.wcnf");
 
@@ -137,7 +126,7 @@ TEST_F(TestWCNF, read_wcnf_test_00c_tautology) {
 }
 
 /*****************************************************************************/
-TEST_F(TestWCNF, read_wcnf_test_00d_with_comments_and_blanks) {
+TEST(TestWCNF, read_wcnf_test_00d_with_comments_and_blanks) {
     wcnf::WCNF instance;
     instance.read_wcnf("./dat/wcnf/test_00d.wcnf");
 
@@ -148,13 +137,13 @@ TEST_F(TestWCNF, read_wcnf_test_00d_with_comments_and_blanks) {
 }
 
 /*****************************************************************************/
-TEST_F(TestWCNF, read_wcnf_missing_file) {
+TEST(TestWCNF, read_wcnf_missing_file) {
     wcnf::WCNF instance;
     EXPECT_THROW(instance.read_wcnf("does_not_exist.wcnf"), std::runtime_error);
 }
 
 /*****************************************************************************/
-TEST_F(TestWCNF, import_wcnf_minimization) {
+TEST(TestWCNF, import_wcnf_minimization) {
     wcnf::WCNF instance;
     instance.read_wcnf("./dat/wcnf/test_00a.wcnf");
 
@@ -165,7 +154,7 @@ TEST_F(TestWCNF, import_wcnf_minimization) {
 }
 
 /*****************************************************************************/
-TEST_F(TestWCNF, import_wcnf_proxies) {
+TEST(TestWCNF, import_wcnf_proxies) {
     wcnf::WCNF instance;
     instance.read_wcnf("./dat/wcnf/test_00a.wcnf");
 
@@ -196,7 +185,7 @@ TEST_F(TestWCNF, import_wcnf_proxies) {
 }
 
 /*****************************************************************************/
-TEST_F(TestWCNF, import_wcnf_hard_only) {
+TEST(TestWCNF, import_wcnf_hard_only) {
     wcnf::WCNF instance;
     instance.read_wcnf("./dat/wcnf/test_00a.wcnf");
     /// Drop soft clauses to simulate the all-hard case.

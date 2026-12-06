@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestSparseMatrixBinaryOperator : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixBinaryOperator, operator_add_vector_and_double) {
+TEST(TestSparseMatrixBinaryOperator, operator_add_vector_and_double) {
     printemps::utility::sparse::Vector x;
     x.values = std::vector<double>{1.0, 2.0, 3.0};
 
@@ -31,7 +21,7 @@ TEST_F(TestSparseMatrixBinaryOperator, operator_add_vector_and_double) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixBinaryOperator, operator_add_double_and_vector) {
+TEST(TestSparseMatrixBinaryOperator, operator_add_double_and_vector) {
     printemps::utility::sparse::Vector x;
     x.values = std::vector<double>{1.0, 2.0, 3.0};
 
@@ -42,7 +32,7 @@ TEST_F(TestSparseMatrixBinaryOperator, operator_add_double_and_vector) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixBinaryOperator, operator_add_vector_and_vector) {
+TEST(TestSparseMatrixBinaryOperator, operator_add_vector_and_vector) {
     printemps::utility::sparse::Vector x;
     printemps::utility::sparse::Vector y;
     x.values = std::vector<double>{1.0, 2.0, 3.0};
@@ -55,7 +45,7 @@ TEST_F(TestSparseMatrixBinaryOperator, operator_add_vector_and_vector) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixBinaryOperator, operator_subtract_vector_and_double) {
+TEST(TestSparseMatrixBinaryOperator, operator_subtract_vector_and_double) {
     printemps::utility::sparse::Vector x;
     x.values = std::vector<double>{1.0, 2.0, 3.0};
 
@@ -66,7 +56,7 @@ TEST_F(TestSparseMatrixBinaryOperator, operator_subtract_vector_and_double) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixBinaryOperator, operator_subtract_double_and_vector) {
+TEST(TestSparseMatrixBinaryOperator, operator_subtract_double_and_vector) {
     printemps::utility::sparse::Vector x;
     x.values = std::vector<double>{1, 2, 3};
 
@@ -77,7 +67,7 @@ TEST_F(TestSparseMatrixBinaryOperator, operator_subtract_double_and_vector) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixBinaryOperator, operator_subtract_vector_and_vector) {
+TEST(TestSparseMatrixBinaryOperator, operator_subtract_vector_and_vector) {
     printemps::utility::sparse::Vector x;
     printemps::utility::sparse::Vector y;
     x.values = std::vector<double>{1.0, 2.0, 3.0};
@@ -90,7 +80,7 @@ TEST_F(TestSparseMatrixBinaryOperator, operator_subtract_vector_and_vector) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixBinaryOperator, operator_product_vector_and_double) {
+TEST(TestSparseMatrixBinaryOperator, operator_product_vector_and_double) {
     printemps::utility::sparse::Vector x;
     x.values = std::vector<double>{1, 2, 3};
 
@@ -101,7 +91,7 @@ TEST_F(TestSparseMatrixBinaryOperator, operator_product_vector_and_double) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixBinaryOperator, operator_product_double_and_vector) {
+TEST(TestSparseMatrixBinaryOperator, operator_product_double_and_vector) {
     printemps::utility::sparse::Vector x;
     x.values = std::vector<double>{1, 2, 3};
 
@@ -112,7 +102,7 @@ TEST_F(TestSparseMatrixBinaryOperator, operator_product_double_and_vector) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixBinaryOperator, operator_divide_vector_and_double) {
+TEST(TestSparseMatrixBinaryOperator, operator_divide_vector_and_double) {
     printemps::utility::sparse::Vector x;
     x.values = std::vector<double>{1.0, 2.0, 3.0};
 
@@ -123,8 +113,8 @@ TEST_F(TestSparseMatrixBinaryOperator, operator_divide_vector_and_double) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixBinaryOperator,
-       operator_product_sparse_matrix_and_vector) {
+TEST(TestSparseMatrixBinaryOperator,
+     operator_product_sparse_matrix_and_vector) {
     std::vector<double> values         = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
     std::vector<int>    row_indices    = {0, 0, 1, 1, 2, 2};
     std::vector<int>    column_indices = {0, 2, 1, 3, 0, 2};
@@ -142,8 +132,8 @@ TEST_F(TestSparseMatrixBinaryOperator,
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixBinaryOperator,
-       operator_product_sparse_matrix_and_diagonal) {
+TEST(TestSparseMatrixBinaryOperator,
+     operator_product_sparse_matrix_and_diagonal) {
     std::vector<double> values         = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
     std::vector<int>    row_indices    = {0, 0, 1, 1, 2, 2};
     std::vector<int>    column_indices = {0, 2, 1, 3, 0, 2};
@@ -164,8 +154,8 @@ TEST_F(TestSparseMatrixBinaryOperator,
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixBinaryOperator,
-       operator_product_diagonal_and_sparse_matrix) {
+TEST(TestSparseMatrixBinaryOperator,
+     operator_product_diagonal_and_sparse_matrix) {
     std::vector<double> values         = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
     std::vector<int>    row_indices    = {0, 0, 1, 1, 2, 2};
     std::vector<int>    column_indices = {0, 2, 1, 3, 0, 2};

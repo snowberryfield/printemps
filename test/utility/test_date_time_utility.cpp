@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestDateTimeUtility : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestDateTimeUtility, date_time) {
+TEST(TestDateTimeUtility, date_time) {
     const std::string TIMESTAMP = utility::date_time();
     EXPECT_FALSE(TIMESTAMP.empty());
     /// Expected format contains date separators '-' or ':'

@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver;
 
 /*****************************************************************************/
-class TestGlobalState : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestGlobalState, is_proven_infeasible) {
+TEST(TestGlobalState, is_proven_infeasible) {
     GlobalState<int, double> state;
 
     state.termination_status = TerminationStatus::INFEASIBLE;
@@ -36,7 +25,7 @@ TEST_F(TestGlobalState, is_proven_infeasible) {
 }
 
 /*****************************************************************************/
-TEST_F(TestGlobalState, initialize) {
+TEST(TestGlobalState, initialize) {
     GlobalState<int, double> state;
 
     EXPECT_EQ(state.model_ptr, nullptr);
@@ -47,7 +36,7 @@ TEST_F(TestGlobalState, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestGlobalState, update_feasible_solution_archive) {
+TEST(TestGlobalState, update_feasible_solution_archive) {
     GlobalState<int, double> state;
     state.feasible_solution_archive.setup(10, solution::SortMode::Ascending,
                                           "feasible", 2, 0);
@@ -67,7 +56,7 @@ TEST_F(TestGlobalState, update_feasible_solution_archive) {
 }
 
 /*****************************************************************************/
-TEST_F(TestGlobalState, update_incumbent_solution_archive_and_search_tree) {
+TEST(TestGlobalState, update_incumbent_solution_archive_and_search_tree) {
     GlobalState<int, double> state;
     state.incumbent_solution_archive.setup(10, solution::SortMode::Ascending,
                                            "incumbent", 2, 0);
@@ -101,7 +90,7 @@ TEST_F(TestGlobalState, update_incumbent_solution_archive_and_search_tree) {
 }
 
 /*****************************************************************************/
-TEST_F(TestGlobalState, print_incumbent_summary) {
+TEST(TestGlobalState, print_incumbent_summary) {
     GlobalState<int, double> state;
 
     testing::internal::CaptureStdout();
@@ -117,7 +106,7 @@ TEST_F(TestGlobalState, print_incumbent_summary) {
 }
 
 /*****************************************************************************/
-TEST_F(TestGlobalState, print_dual_bound) {
+TEST(TestGlobalState, print_dual_bound) {
     GlobalState<int, double> state;
 
     testing::internal::CaptureStdout();

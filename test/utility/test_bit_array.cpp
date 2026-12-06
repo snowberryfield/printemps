@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestBitArray : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestBitArray, resize) {
+TEST(TestBitArray, resize) {
     utility::BitArray array;
 
     array.resize(64);
@@ -33,7 +23,7 @@ TEST_F(TestBitArray, resize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, clear) {
+TEST(TestBitArray, clear) {
     utility::BitArray array(64);
 
     array.clear();
@@ -43,7 +33,7 @@ TEST_F(TestBitArray, clear) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, reset) {
+TEST(TestBitArray, reset) {
     utility::BitArray array(130);
 
     array.set(10, true);
@@ -59,7 +49,7 @@ TEST_F(TestBitArray, reset) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, reset_sparse_words) {
+TEST(TestBitArray, reset_sparse_words) {
     utility::BitArray array(130);
 
     /// Case 1: Sparse mode
@@ -93,7 +83,7 @@ TEST_F(TestBitArray, reset_sparse_words) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, set_word) {
+TEST(TestBitArray, set_word) {
     utility::BitArray array(128);
 
     array.set_word(0, 0x0000000000000005ULL);  // Bits 0 and 2 set
@@ -111,7 +101,7 @@ TEST_F(TestBitArray, set_word) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, set_bit_to_word) {
+TEST(TestBitArray, set_bit_to_word) {
     std::uint64_t word = 0;
 
     // set_bit_to_word (set true)
@@ -126,7 +116,7 @@ TEST_F(TestBitArray, set_bit_to_word) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, set_bits_to_word) {
+TEST(TestBitArray, set_bits_to_word) {
     std::uint64_t word = 0;
     utility::BitArray::set_bits_to_word(&word, 4, 0x0FULL);  // Bits 4..7
     EXPECT_EQ(0x00000000000000F0ULL, word);
@@ -136,7 +126,7 @@ TEST_F(TestBitArray, set_bits_to_word) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, set_bit_in_word) {
+TEST(TestBitArray, set_bit_in_word) {
     utility::BitArray array(130);
 
     array.set_bit_in_word(0, 5, true);
@@ -149,7 +139,7 @@ TEST_F(TestBitArray, set_bit_in_word) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, set_bits_in_word) {
+TEST(TestBitArray, set_bits_in_word) {
     utility::BitArray array(130);
 
     array.set_bits_in_word(0, 16, 0x05ULL);  // Bits 16 (0x1) and 18 (0x4)
@@ -159,7 +149,7 @@ TEST_F(TestBitArray, set_bits_in_word) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, set) {
+TEST(TestBitArray, set) {
     utility::BitArray array(150);
 
     // Initial state: all false
@@ -189,12 +179,12 @@ TEST_F(TestBitArray, set) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, get) {
+TEST(TestBitArray, get) {
     /// This test is covered by set().
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, initialize) {
+TEST(TestBitArray, initialize) {
     /// Default constructor
     utility::BitArray array_default;
     EXPECT_EQ(0, array_default.size());
@@ -223,7 +213,7 @@ TEST_F(TestBitArray, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, subscript_operator) {
+TEST(TestBitArray, subscript_operator) {
     utility::BitArray array(100);
 
     array.set(10, true);
@@ -241,12 +231,12 @@ TEST_F(TestBitArray, subscript_operator) {
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, words) {
+TEST(TestBitArray, words) {
     /// This test is covered by set_word().
 }
 
 /*****************************************************************************/
-TEST_F(TestBitArray, vector_assignment_operator) {
+TEST(TestBitArray, vector_assignment_operator) {
     utility::BitArray  array;
     std::vector<short> vec = {0, 1, 0, 1, 1};
 

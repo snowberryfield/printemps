@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestUpdater : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestUpdater, update_arg_void) {
+TEST(TestUpdater, update_arg_void) {
     model::Model<int, double> model;
 
     auto sequence = utility::sequence(10);
@@ -42,7 +32,7 @@ TEST_F(TestUpdater, update_arg_void) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUpdater, update_arg_move) {
+TEST(TestUpdater, update_arg_move) {
     model::Model<int, double> model;
 
     auto sequence = utility::sequence(10);
@@ -76,7 +66,7 @@ TEST_F(TestUpdater, update_arg_move) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUpdater, update_variable_improvability) {
+TEST(TestUpdater, update_variable_improvability) {
     {
         model::Model<int, double> model;
 
@@ -347,7 +337,7 @@ TEST_F(TestUpdater, update_variable_improvability) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUpdater, update_fast) {
+TEST(TestUpdater, update_fast) {
     model::Model<int, double> model;
 
     auto sequence = utility::sequence(10);
@@ -397,7 +387,7 @@ TEST_F(TestUpdater, update_fast) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUpdater, update_dependent_variables_and_disabled_constraints) {
+TEST(TestUpdater, update_dependent_variables_and_disabled_constraints) {
     model::Model<int, double> model;
     option::Option            option;
 
@@ -425,7 +415,7 @@ TEST_F(TestUpdater, update_dependent_variables_and_disabled_constraints) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUpdater, update_variable_bounds) {
+TEST(TestUpdater, update_variable_bounds) {
     {
         model::Model<int, double> model;
 
@@ -520,7 +510,7 @@ TEST_F(TestUpdater, update_variable_bounds) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUpdater, update_violative_constraint_ptrs_and_feasibility) {
+TEST(TestUpdater, update_violative_constraint_ptrs_and_feasibility) {
     model::Model<int, double> model;
 
     auto&                  x = model.create_variable("x", 0, 10);
@@ -551,7 +541,7 @@ TEST_F(TestUpdater, update_violative_constraint_ptrs_and_feasibility) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUpdater, reset_variable_objective_improvabilities_arg_void) {
+TEST(TestUpdater, reset_variable_objective_improvabilities_arg_void) {
     model::Model<int, double> model;
 
     auto& x = model.create_variable("x", 0, 1);
@@ -559,8 +549,8 @@ TEST_F(TestUpdater, reset_variable_objective_improvabilities_arg_void) {
     model.minimize(x + y.sum());
     model.builder().update_derived_components(true, false, 1);
     model.builder()
-        .setup_positive_and_negative_coefficient_mutable_variable_ptrs(
-            false, 1);
+        .setup_positive_and_negative_coefficient_mutable_variable_ptrs(false,
+                                                                       1);
 
     x(0) = 1;
     for (int i = 0; i < 10; i++) {
@@ -582,7 +572,7 @@ TEST_F(TestUpdater, reset_variable_objective_improvabilities_arg_void) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUpdater, reset_variable_feasibility_improvabilities_arg_void) {
+TEST(TestUpdater, reset_variable_feasibility_improvabilities_arg_void) {
     model::Model<int, double> model;
 
     auto& x = model.create_variable("x", 0, 1);
@@ -594,8 +584,8 @@ TEST_F(TestUpdater, reset_variable_feasibility_improvabilities_arg_void) {
     }
     model.builder().update_derived_components(true, false, 1);
     model.builder()
-        .setup_positive_and_negative_coefficient_mutable_variable_ptrs(
-            false, 1);
+        .setup_positive_and_negative_coefficient_mutable_variable_ptrs(false,
+                                                                       1);
 
     x(0) = 1;
     for (int i = 0; i < 10; i++) {

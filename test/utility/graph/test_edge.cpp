@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestEdge : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestEdge, default_constructor) {
+TEST(TestEdge, default_constructor) {
     utility::graph::Edge<int> edge;
 
     EXPECT_EQ(0, edge.first);
@@ -29,7 +19,7 @@ TEST_F(TestEdge, default_constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestEdge, constructor_with_args) {
+TEST(TestEdge, constructor_with_args) {
     utility::graph::Edge<int> edge_default_weight(1, 2);
     EXPECT_EQ(1, edge_default_weight.first);
     EXPECT_EQ(2, edge_default_weight.second);

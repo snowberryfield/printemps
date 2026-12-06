@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestLocalSearchOption : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestLocalSearchOption, initialize) {
+TEST(TestLocalSearchOption, initialize) {
     using namespace printemps::option;
     LocalSearchOption option;
     EXPECT_EQ(                                  //

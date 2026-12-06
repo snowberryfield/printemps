@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestCDCLOption : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestCDCLOption, initialize) {
+TEST(TestCDCLOption, initialize) {
     using namespace printemps::option;
     CDCLOption option;
     EXPECT_EQ(                           //

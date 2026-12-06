@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestConstraintCompact : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestConstraintCompact, initialize) {
+TEST(TestConstraintCompact, initialize) {
     model_component::ConstraintCompact<int, double> compact;
     EXPECT_DOUBLE_EQ(0.0, compact.constraint_value);
     EXPECT_DOUBLE_EQ(0.0, compact.local_penalty_coefficient_less);
@@ -35,11 +24,10 @@ TEST_F(TestConstraintCompact, initialize) {
     compact.local_penalty_coefficient_less    = 2.0;
     compact.local_penalty_coefficient_greater = 3.0;
     compact.global_index                      = 7;
-    compact.flags =
-        model_component::CONSTRAINT_COMPACT_ENABLED |
-        model_component::CONSTRAINT_COMPACT_EVALUATION_IGNORABLE |
-        model_component::CONSTRAINT_COMPACT_LESS_OR_EQUAL |
-        model_component::CONSTRAINT_COMPACT_GREATER_OR_EQUAL;
+    compact.flags = model_component::CONSTRAINT_COMPACT_ENABLED |
+                    model_component::CONSTRAINT_COMPACT_EVALUATION_IGNORABLE |
+                    model_component::CONSTRAINT_COMPACT_LESS_OR_EQUAL |
+                    model_component::CONSTRAINT_COMPACT_GREATER_OR_EQUAL;
 
     EXPECT_EQ(0x0F, compact.flags);
 

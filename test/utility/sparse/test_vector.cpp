@@ -8,26 +8,16 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestSparseVector : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, constructor_without_arg) {
+TEST(TestSparseVector, constructor_without_arg) {
     utility::sparse::Vector vector;
 
     EXPECT_TRUE(vector.values.empty());
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, constructor_with_arg) {
+TEST(TestSparseVector, constructor_with_arg) {
     utility::sparse::Vector vector(5, 1.0);
 
     EXPECT_EQ(5, static_cast<int>(vector.size()));
@@ -36,14 +26,14 @@ TEST_F(TestSparseVector, constructor_with_arg) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, initialize) {
+TEST(TestSparseVector, initialize) {
     utility::sparse::Vector vector(5, 1.0);
     vector.initialize();
     EXPECT_TRUE(vector.values.empty());
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, setup) {
+TEST(TestSparseVector, setup) {
     utility::sparse::Vector vector;
     vector.setup(5, 1.0);
 
@@ -53,7 +43,7 @@ TEST_F(TestSparseVector, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, max) {
+TEST(TestSparseVector, max) {
     utility::sparse::Vector vector(5, 0.0);
     vector[0] = 2.0;
     vector[1] = 5.0;
@@ -64,7 +54,7 @@ TEST_F(TestSparseVector, max) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, min) {
+TEST(TestSparseVector, min) {
     utility::sparse::Vector vector(5, 0.0);
     vector[0] = 2.0;
     vector[1] = 5.0;
@@ -75,7 +65,7 @@ TEST_F(TestSparseVector, min) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, square_sum) {
+TEST(TestSparseVector, square_sum) {
     utility::sparse::Vector vector(5, 0.0);
     vector[0] = -2.0;
     vector[1] = 5.0;
@@ -86,7 +76,7 @@ TEST_F(TestSparseVector, square_sum) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, norm_without_arg) {
+TEST(TestSparseVector, norm_without_arg) {
     utility::sparse::Vector vector(5, 0.0);
     vector[0] = -2.0;
     vector[1] = 5.0;
@@ -97,7 +87,7 @@ TEST_F(TestSparseVector, norm_without_arg) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, norm_with_arg) {
+TEST(TestSparseVector, norm_with_arg) {
     utility::sparse::Vector vector(5, 0.0);
     vector[0] = -2.0;
     vector[1] = 5.0;
@@ -109,12 +99,12 @@ TEST_F(TestSparseVector, norm_with_arg) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, size) {
+TEST(TestSparseVector, size) {
     /// This test is covered by constructor_with_arg().
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, reset) {
+TEST(TestSparseVector, reset) {
     utility::sparse::Vector vector(5, 0.0);
     vector[0] = -2.0;
     vector[1] = 5.0;
@@ -130,7 +120,7 @@ TEST_F(TestSparseVector, reset) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, clamp) {
+TEST(TestSparseVector, clamp) {
     utility::sparse::Vector lower_bound(5, -1.0);
     utility::sparse::Vector upper_bound(5, 1.0);
 
@@ -150,7 +140,7 @@ TEST_F(TestSparseVector, clamp) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, clamp_positive) {
+TEST(TestSparseVector, clamp_positive) {
     utility::sparse::Vector vector(5, 0.0);
     vector[0] = -1.5;
     vector[1] = -0.5;
@@ -167,7 +157,7 @@ TEST_F(TestSparseVector, clamp_positive) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, clamp_negative) {
+TEST(TestSparseVector, clamp_negative) {
     utility::sparse::Vector vector(5, 0.0);
     vector[0] = -1.5;
     vector[1] = -0.5;
@@ -184,7 +174,7 @@ TEST_F(TestSparseVector, clamp_negative) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, dot) {
+TEST(TestSparseVector, dot) {
     utility::sparse::Vector vector_0(5, 1.0);
     utility::sparse::Vector vector_1(5, 2.0);
 
@@ -192,7 +182,7 @@ TEST_F(TestSparseVector, dot) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, extend) {
+TEST(TestSparseVector, extend) {
     utility::sparse::Vector vector_0(2, -1.0);
     utility::sparse::Vector vector_1(3, 1.0);
 
@@ -207,7 +197,7 @@ TEST_F(TestSparseVector, extend) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, learn) {
+TEST(TestSparseVector, learn) {
     utility::sparse::Vector vector_0(5, 1.0);
     utility::sparse::Vector vector_1(5, 2.0);
 
@@ -218,12 +208,12 @@ TEST_F(TestSparseVector, learn) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, operator_square_bracket) {
+TEST(TestSparseVector, operator_square_bracket) {
     /// This test is covered by constructor_with_arg().
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, operator_plus) {
+TEST(TestSparseVector, operator_plus) {
     utility::sparse::Vector vector(5, 1.0);
 
     auto vector_plus = +vector;
@@ -233,7 +223,7 @@ TEST_F(TestSparseVector, operator_plus) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, operator_minus) {
+TEST(TestSparseVector, operator_minus) {
     utility::sparse::Vector vector(5, 1.0);
 
     auto vector_minus = -vector;
@@ -243,7 +233,7 @@ TEST_F(TestSparseVector, operator_minus) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, operator_plus_equal_scaler) {
+TEST(TestSparseVector, operator_plus_equal_scaler) {
     utility::sparse::Vector vector(5, 1.0);
     vector += 2.0;
 
@@ -252,7 +242,7 @@ TEST_F(TestSparseVector, operator_plus_equal_scaler) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, operator_plus_equal_vector) {
+TEST(TestSparseVector, operator_plus_equal_vector) {
     utility::sparse::Vector vector(5, 1.0);
     vector += utility::sparse::Vector(5, 2.0);
 
@@ -261,7 +251,7 @@ TEST_F(TestSparseVector, operator_plus_equal_vector) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, operator_minus_equal_scaler) {
+TEST(TestSparseVector, operator_minus_equal_scaler) {
     utility::sparse::Vector vector(5, 1.0);
     vector -= 2.0;
 
@@ -270,7 +260,7 @@ TEST_F(TestSparseVector, operator_minus_equal_scaler) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, operator_minus_equal_vector) {
+TEST(TestSparseVector, operator_minus_equal_vector) {
     utility::sparse::Vector vector(5, 1.0);
     vector -= utility::sparse::Vector(5, 2.0);
 
@@ -279,7 +269,7 @@ TEST_F(TestSparseVector, operator_minus_equal_vector) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, operator_product_equal) {
+TEST(TestSparseVector, operator_product_equal) {
     utility::sparse::Vector vector(5, 1.0);
     vector *= 1.5;
 
@@ -288,7 +278,7 @@ TEST_F(TestSparseVector, operator_product_equal) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseVector, operator_divide_equal) {
+TEST(TestSparseVector, operator_divide_equal) {
     utility::sparse::Vector vector(5, 1.0);
     vector /= 2.0;
 

@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestReadJson : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestReadJson, read_json_int_or_double) {
+TEST(TestReadJson, read_json_int_or_double) {
     using namespace printemps;
     {
         utility::json::JsonObject object;
@@ -55,7 +45,7 @@ TEST_F(TestReadJson, read_json_int_or_double) {
 }
 
 /*****************************************************************************/
-TEST_F(TestReadJson, read_json_int64) {
+TEST(TestReadJson, read_json_int64) {
     using namespace printemps;
     const std::string KEY       = "int64_value";
     const std::string WRONG_KEY = "wrong";
@@ -87,7 +77,7 @@ TEST_F(TestReadJson, read_json_int64) {
 }
 
 /*****************************************************************************/
-TEST_F(TestReadJson, read_json_int_chain_move_reduce_mode) {
+TEST(TestReadJson, read_json_int_chain_move_reduce_mode) {
     using namespace printemps;
     {
         utility::json::JsonObject object;
@@ -151,7 +141,7 @@ TEST_F(TestReadJson, read_json_int_chain_move_reduce_mode) {
 }
 
 /*****************************************************************************/
-TEST_F(TestReadJson, read_json_int_selection_mode) {
+TEST(TestReadJson, read_json_int_selection_mode) {
     using namespace printemps;
     {
         utility::json::JsonObject object;
@@ -335,7 +325,7 @@ TEST_F(TestReadJson, read_json_int_selection_mode) {
 }
 
 /*****************************************************************************/
-TEST_F(TestReadJson, read_json_improvability_screening_mode) {
+TEST(TestReadJson, read_json_improvability_screening_mode) {
     using namespace printemps;
     {
         utility::json::JsonObject object;
@@ -499,7 +489,7 @@ TEST_F(TestReadJson, read_json_improvability_screening_mode) {
 }
 
 /*****************************************************************************/
-TEST_F(TestReadJson, read_json_verbose) {
+TEST(TestReadJson, read_json_verbose) {
     using namespace printemps;
     {
         utility::json::JsonObject object;
@@ -694,7 +684,7 @@ TEST_F(TestReadJson, read_json_verbose) {
 }
 
 /*****************************************************************************/
-TEST_F(TestReadJson, read_json_int_tabu_mode) {
+TEST(TestReadJson, read_json_int_tabu_mode) {
     using namespace printemps;
     {
         utility::json::JsonObject object;
@@ -758,7 +748,7 @@ TEST_F(TestReadJson, read_json_int_tabu_mode) {
 }
 
 /*****************************************************************************/
-TEST_F(TestReadJson, read_json_int_cdcl_restart_mode) {
+TEST(TestReadJson, read_json_int_cdcl_restart_mode) {
     using namespace printemps;
     {
         utility::json::JsonObject object;
@@ -852,7 +842,7 @@ TEST_F(TestReadJson, read_json_int_cdcl_restart_mode) {
 }
 
 /*****************************************************************************/
-TEST_F(TestReadJson, read_json_tabu_search_restart_mode) {
+TEST(TestReadJson, read_json_tabu_search_restart_mode) {
     using namespace printemps;
     const std::string KEY       = "restart_mode";
     const std::string WRONG_KEY = "wrong";

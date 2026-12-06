@@ -13,13 +13,6 @@ using namespace printemps::solver::lagrange_dual::core;
 /*****************************************************************************/
 class TestLagrangeDualCoreSolutionUpdater : public ::testing::Test {
    protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-
     matrix_model::MatrixModel create_sample_instance(void) {
         model::IPModel model;
         auto&          b = model.create_variables("b", 2, 0, 1);
@@ -55,8 +48,8 @@ TEST_F(TestLagrangeDualCoreSolutionUpdater, initialize) {
 
 /*****************************************************************************/
 TEST_F(TestLagrangeDualCoreSolutionUpdater, setup) {
-    auto                  instance = this->create_sample_instance();
-    LagrangeDualCoreState state;
+    auto                            instance = this->create_sample_instance();
+    LagrangeDualCoreState           state;
     LagrangeDualCoreSolutionUpdater updater;
     updater.setup(&instance, &state);
 
@@ -74,8 +67,8 @@ TEST_F(TestLagrangeDualCoreSolutionUpdater, setup) {
 
 /*****************************************************************************/
 TEST_F(TestLagrangeDualCoreSolutionUpdater, update) {
-    auto                  instance = this->create_sample_instance();
-    LagrangeDualCoreState state;
+    auto                            instance = this->create_sample_instance();
+    LagrangeDualCoreState           state;
     LagrangeDualCoreSolutionUpdater updater;
     updater.setup(&instance, &state);
     state.step_size = 1.0;
@@ -92,8 +85,8 @@ TEST_F(TestLagrangeDualCoreSolutionUpdater, update) {
 
 /*****************************************************************************/
 TEST_F(TestLagrangeDualCoreSolutionUpdater, materialize_lagrangian_incumbent) {
-    auto                  instance = this->create_sample_instance();
-    LagrangeDualCoreState state;
+    auto                            instance = this->create_sample_instance();
+    LagrangeDualCoreState           state;
     LagrangeDualCoreSolutionUpdater updater;
     updater.setup(&instance, &state);
 

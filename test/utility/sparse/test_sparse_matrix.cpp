@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestSparseMatrix : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrix, constructor_without_arg) {
+TEST(TestSparseMatrix, constructor_without_arg) {
     utility::sparse::SparseMatrix sparse_matrix;
 
     EXPECT_TRUE(sparse_matrix.values.empty());
@@ -33,7 +23,7 @@ TEST_F(TestSparseMatrix, constructor_without_arg) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrix, constructor_with_arg) {
+TEST(TestSparseMatrix, constructor_with_arg) {
     std::vector<double> values         = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
     std::vector<int>    row_indices    = {0, 0, 1, 1, 2, 2};
     std::vector<int>    column_indices = {0, 2, 1, 3, 0, 2};
@@ -51,7 +41,7 @@ TEST_F(TestSparseMatrix, constructor_with_arg) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrix, initialize) {
+TEST(TestSparseMatrix, initialize) {
     std::vector<double> values         = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
     std::vector<int>    row_indices    = {0, 0, 1, 1, 2, 2};
     std::vector<int>    column_indices = {0, 2, 1, 3, 0, 2};
@@ -71,7 +61,7 @@ TEST_F(TestSparseMatrix, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrix, setup) {
+TEST(TestSparseMatrix, setup) {
     utility::sparse::SparseMatrix sparse_matrix;
 
     std::vector<double> values         = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
@@ -90,7 +80,7 @@ TEST_F(TestSparseMatrix, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrix, setup_csr) {
+TEST(TestSparseMatrix, setup_csr) {
     utility::sparse::SparseMatrix sparse_matrix;
 
     std::vector<double> values         = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
@@ -110,7 +100,7 @@ TEST_F(TestSparseMatrix, setup_csr) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrix, pock_chambolle_scaling) {
+TEST(TestSparseMatrix, pock_chambolle_scaling) {
     std::vector<double> values         = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
     std::vector<int>    row_indices    = {0, 0, 1, 1, 2, 2};
     std::vector<int>    column_indices = {0, 2, 1, 3, 0, 2};
@@ -132,7 +122,7 @@ TEST_F(TestSparseMatrix, pock_chambolle_scaling) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrix, ruiz_scaling) {
+TEST(TestSparseMatrix, ruiz_scaling) {
     std::vector<double> values         = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
     std::vector<int>    row_indices    = {0, 0, 1, 1, 2, 2};
     std::vector<int>    column_indices = {0, 2, 1, 3, 0, 2};
@@ -154,7 +144,7 @@ TEST_F(TestSparseMatrix, ruiz_scaling) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrix, transpose) {
+TEST(TestSparseMatrix, transpose) {
     std::vector<double> values         = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
     std::vector<int>    row_indices    = {0, 0, 1, 1, 2, 2};
     std::vector<int>    column_indices = {0, 2, 1, 3, 0, 2};
@@ -182,7 +172,7 @@ TEST_F(TestSparseMatrix, transpose) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrix, dot_with_buffer) {
+TEST(TestSparseMatrix, dot_with_buffer) {
     std::vector<double> values         = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
     std::vector<int>    row_indices    = {0, 0, 1, 1, 2, 2};
     std::vector<int>    column_indices = {0, 2, 1, 3, 0, 2};
@@ -201,7 +191,7 @@ TEST_F(TestSparseMatrix, dot_with_buffer) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrix, dot_without_buffer) {
+TEST(TestSparseMatrix, dot_without_buffer) {
     std::vector<double> values         = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
     std::vector<int>    row_indices    = {0, 0, 1, 1, 2, 2};
     std::vector<int>    column_indices = {0, 2, 1, 3, 0, 2};
@@ -224,7 +214,7 @@ TEST_F(TestSparseMatrix, dot_without_buffer) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrix, dot_unrolled) {
+TEST(TestSparseMatrix, dot_unrolled) {
     // 3x6 matrix with row lengths 6 (4 + 2), 0, and 5 (4 + 1)
     std::vector<double> values         = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0,
                                           2.0, 1.0, 3.0, 5.0, -1.0};
@@ -248,7 +238,7 @@ TEST_F(TestSparseMatrix, dot_unrolled) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrix, scale_row_and_column) {
+TEST(TestSparseMatrix, scale_row_and_column) {
     std::vector<double> values         = {1.0, 2.0, 3.0, 4.0};
     std::vector<int>    row_indices    = {0, 0, 1, 1};
     std::vector<int>    column_indices = {0, 1, 0, 1};
@@ -280,7 +270,7 @@ TEST_F(TestSparseMatrix, scale_row_and_column) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrix, scaling_sub_unit_values) {
+TEST(TestSparseMatrix, scaling_sub_unit_values) {
     std::vector<double> values         = {0.25, 0.04};
     std::vector<int>    row_indices    = {0, 1};
     std::vector<int>    column_indices = {0, 1};

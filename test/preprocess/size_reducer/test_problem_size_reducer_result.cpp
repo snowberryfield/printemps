@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestProblemSizeReducerResult : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerResult, initialize) {
+TEST(TestProblemSizeReducerResult, initialize) {
     preprocess::ProblemSizeReducerResult result(1, 1, 1);
     result.initialize();
 
@@ -30,7 +20,7 @@ TEST_F(TestProblemSizeReducerResult, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerResult, reset) {
+TEST(TestProblemSizeReducerResult, reset) {
     preprocess::ProblemSizeReducerResult result(1, 1, 1);
     result.reset();
     EXPECT_EQ(0, result.number_of_fixed_variables);
@@ -39,7 +29,7 @@ TEST_F(TestProblemSizeReducerResult, reset) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerResult, operator_plus_equal) {
+TEST(TestProblemSizeReducerResult, operator_plus_equal) {
     preprocess::ProblemSizeReducerResult result_0(1, 2, 3);
     preprocess::ProblemSizeReducerResult result_1(4, 5, 6);
     result_0 += result_1;
@@ -49,7 +39,7 @@ TEST_F(TestProblemSizeReducerResult, operator_plus_equal) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerResult, is_reduced) {
+TEST(TestProblemSizeReducerResult, is_reduced) {
     preprocess::ProblemSizeReducerResult result;
     EXPECT_FALSE(result.is_reduced());
     result.number_of_fixed_variables = 1;

@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestConstantSumIntegersMoveGenerator : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestConstantSumIntegersMoveGenerator, setup) {
+TEST(TestConstantSumIntegersMoveGenerator, setup) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, -10, 10);
@@ -65,7 +55,7 @@ TEST_F(TestConstantSumIntegersMoveGenerator, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstantSumIntegersMoveGenerator, remove_moves_on_fixed_variables) {
+TEST(TestConstantSumIntegersMoveGenerator, remove_moves_on_fixed_variables) {
     model::Model<int, double> model;
 
     auto&                  x  = model.create_variables("x", 4, -10, 10);
@@ -99,7 +89,7 @@ TEST_F(TestConstantSumIntegersMoveGenerator, remove_moves_on_fixed_variables) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstantSumIntegersMoveGenerator, sparse_update) {
+TEST(TestConstantSumIntegersMoveGenerator, sparse_update) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, -10, 10);

@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestEvaluationCacheBehavior : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestEvaluationCacheBehavior, consistency_between_cached_and_uncached) {
+TEST(TestEvaluationCacheBehavior, consistency_between_cached_and_uncached) {
     auto build_and_solve = [](const bool a_CACHE_ENABLED) {
         model::Model<int, double> model;
 
@@ -76,7 +65,7 @@ TEST_F(TestEvaluationCacheBehavior, consistency_between_cached_and_uncached) {
 }
 
 /*****************************************************************************/
-TEST_F(TestEvaluationCacheBehavior, local_search_and_tabu_search_interaction) {
+TEST(TestEvaluationCacheBehavior, local_search_and_tabu_search_interaction) {
     model::Model<int, double> model;
 
     // 4 independent pairs of binary variables
@@ -111,7 +100,7 @@ TEST_F(TestEvaluationCacheBehavior, local_search_and_tabu_search_interaction) {
 }
 
 /*****************************************************************************/
-TEST_F(TestEvaluationCacheBehavior, dense_variable_screening_and_fallback) {
+TEST(TestEvaluationCacheBehavior, dense_variable_screening_and_fallback) {
     model::Model<int, double> model;
 
     // Create a dense clique constraint connecting 20 binary variables
@@ -146,7 +135,7 @@ TEST_F(TestEvaluationCacheBehavior, dense_variable_screening_and_fallback) {
 }
 
 /*****************************************************************************/
-TEST_F(TestEvaluationCacheBehavior, selection_constraint_consistency) {
+TEST(TestEvaluationCacheBehavior, selection_constraint_consistency) {
     auto build_and_solve = [](const bool a_CACHE_ENABLED) {
         model::Model<int, double> model;
 

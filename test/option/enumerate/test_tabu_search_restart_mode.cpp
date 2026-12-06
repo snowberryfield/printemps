@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestTabuSearchRestartMode : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestTabuSearchRestartMode, TabuSearchRestartModeMap) {
+TEST(TestTabuSearchRestartMode, TabuSearchRestartModeMap) {
     using namespace printemps::option::tabu_search_restart_mode;
     EXPECT_EQ(TabuSearchRestartMode::Simple,
               TabuSearchRestartModeMap.at("Simple"));
@@ -31,10 +20,10 @@ TEST_F(TestTabuSearchRestartMode, TabuSearchRestartModeMap) {
 }
 
 /*****************************************************************************/
-TEST_F(TestTabuSearchRestartMode, TabuSearchRestartModeInverseMap) {
+TEST(TestTabuSearchRestartMode, TabuSearchRestartModeInverseMap) {
     using namespace printemps::option::tabu_search_restart_mode;
-    EXPECT_EQ("Simple",
-              TabuSearchRestartModeInverseMap.at(TabuSearchRestartMode::Simple));
+    EXPECT_EQ("Simple", TabuSearchRestartModeInverseMap.at(
+                            TabuSearchRestartMode::Simple));
     EXPECT_EQ("Smart",
               TabuSearchRestartModeInverseMap.at(TabuSearchRestartMode::Smart));
     EXPECT_EQ(2, static_cast<int>(TabuSearchRestartModeInverseMap.size()));

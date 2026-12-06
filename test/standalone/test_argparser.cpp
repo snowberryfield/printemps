@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestArgParser : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestArgParser, constructor) {
+TEST(TestArgParser, constructor) {
     standalone::ArgParser argparser;
     const auto           &CONFIGURATION = argparser.configuration();
 
@@ -59,7 +49,7 @@ TEST_F(TestArgParser, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestArgParser, initialize) {
+TEST(TestArgParser, initialize) {
     standalone::ArgParser argparser;
     const char *argv[] = {"printemps", "-p",        "option.json", "-k",
                           "10",        "-t",        "5.5",         "-r",
@@ -80,7 +70,7 @@ TEST_F(TestArgParser, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestArgParser, set_program_name) {
+TEST(TestArgParser, set_program_name) {
     standalone::ArgParser argparser;
     argparser.set_program_name("custom_printemps");
     EXPECT_NE(std::string::npos,
@@ -89,7 +79,7 @@ TEST_F(TestArgParser, set_program_name) {
 }
 
 /*****************************************************************************/
-TEST_F(TestArgParser, parse) {
+TEST(TestArgParser, parse) {
     // Standard options
     {
         standalone::ArgParser argparser;
@@ -332,7 +322,7 @@ TEST_F(TestArgParser, parse) {
 }
 
 /*****************************************************************************/
-TEST_F(TestArgParser, format_usage) {
+TEST(TestArgParser, format_usage) {
     standalone::ArgParser argparser;
     EXPECT_EQ(standalone::ArgParser::ParseStatus::HelpRequested,
               argparser.parse({"./printemps", "-h"}));
@@ -362,7 +352,7 @@ TEST_F(TestArgParser, format_usage) {
 }
 
 /*****************************************************************************/
-TEST_F(TestArgParser, print_usage) {
+TEST(TestArgParser, print_usage) {
     standalone::ArgParser argparser;
     argparser.set_program_name("printemps");
     std::ostringstream output_stream;
@@ -371,7 +361,7 @@ TEST_F(TestArgParser, print_usage) {
 }
 
 /*****************************************************************************/
-TEST_F(TestArgParser, format_version) {
+TEST(TestArgParser, format_version) {
     standalone::ArgParser argparser;
     EXPECT_EQ(standalone::ArgParser::ParseStatus::VersionRequested,
               argparser.parse({"./printemps", "--version"}));
@@ -380,7 +370,7 @@ TEST_F(TestArgParser, format_version) {
 }
 
 /*****************************************************************************/
-TEST_F(TestArgParser, print_version) {
+TEST(TestArgParser, print_version) {
     standalone::ArgParser argparser;
     std::ostringstream    output_stream;
     argparser.print_version(output_stream);
@@ -388,7 +378,7 @@ TEST_F(TestArgParser, print_version) {
 }
 
 /*****************************************************************************/
-TEST_F(TestArgParser, configuration) {
+TEST(TestArgParser, configuration) {
     /// This test is covered by constructor() and parse().
 }
 

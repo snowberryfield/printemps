@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestInteger : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestInteger, is_integer) {
+TEST(TestInteger, is_integer) {
     EXPECT_TRUE(utility::is_integer(0.0));
     EXPECT_TRUE(utility::is_integer(0));
     EXPECT_TRUE(utility::is_integer(1.0E6));
@@ -28,7 +18,7 @@ TEST_F(TestInteger, is_integer) {
 }
 
 /*****************************************************************************/
-TEST_F(TestInteger, decimal_places) {
+TEST(TestInteger, decimal_places) {
     EXPECT_EQ(0, utility::decimal_places(0.0));
     EXPECT_EQ(0, utility::decimal_places(2.0));
     EXPECT_EQ(1, utility::decimal_places(0.5));
@@ -38,7 +28,7 @@ TEST_F(TestInteger, decimal_places) {
 }
 
 /*****************************************************************************/
-TEST_F(TestInteger, luby_value) {
+TEST(TestInteger, luby_value) {
     std::vector<int> expected = {1, 1, 2, 1, 1, 2, 4, 1, 1,
                                  2, 1, 1, 2, 4, 8, 1, 1, 2};
     for (size_t i = 0; i < expected.size(); i++) {

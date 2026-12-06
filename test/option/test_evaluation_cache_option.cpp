@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestEvaluationCacheOption : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestEvaluationCacheOption, initialize) {
+TEST(TestEvaluationCacheOption, initialize) {
     using namespace printemps::option;
     EvaluationCacheOption option;
     EXPECT_EQ(                                      //
@@ -45,17 +35,17 @@ TEST_F(TestEvaluationCacheOption, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestEvaluationCacheOption, print) {
+TEST(TestEvaluationCacheOption, print) {
     /// This test is covered by test_option.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestEvaluationCacheOption, setup) {
+TEST(TestEvaluationCacheOption, setup) {
     /// This test is covered by test_option.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestEvaluationCacheOption, to_json) {
+TEST(TestEvaluationCacheOption, to_json) {
     /// This test is covered by test_option.cpp.
 }
 

@@ -11,25 +11,14 @@ using namespace printemps;
 using namespace printemps::solver::local_search::core;
 
 /*****************************************************************************/
-class TestLocalSearchCoreResult : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestLocalSearchCoreResult, constructor) {
+TEST(TestLocalSearchCoreResult, constructor) {
     LocalSearchCoreState<int, double> state;
     state.total_update_status = 1;
     state.iteration           = 10;
     state.elapsed_time        = 0.5;
     state.termination_status  = LocalSearchCoreTerminationStatus::LOCAL_OPTIMAL;
 
-    option::Option                     option;
+    option::Option        option;
     LocalSearchCoreResult result(state, option);
 
     EXPECT_EQ(result.total_update_status, 1);
@@ -40,7 +29,7 @@ TEST_F(TestLocalSearchCoreResult, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestLocalSearchCoreResult, initialize) {
+TEST(TestLocalSearchCoreResult, initialize) {
     LocalSearchCoreResult result;
 
     EXPECT_EQ(result.total_update_status, 0);

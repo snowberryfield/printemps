@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver::tabu_search::controller;
 
 /*****************************************************************************/
-class TestTabuSearchControllerState : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestTabuSearchControllerState, initialize) {
+TEST(TestTabuSearchControllerState, initialize) {
     TabuSearchControllerState<int, double> state;
 
     EXPECT_DOUBLE_EQ(state.total_elapsed_time, 0.0);

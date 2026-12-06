@@ -8,26 +8,16 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestSparseDiagonal : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestSparseDiagonal, constructor_without_arg) {
+TEST(TestSparseDiagonal, constructor_without_arg) {
     utility::sparse::Diagonal diagonal;
 
     EXPECT_TRUE(diagonal.diagonal_vector.values.empty());
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseDiagonal, constructor_with_arg) {
+TEST(TestSparseDiagonal, constructor_with_arg) {
     utility::sparse::Diagonal diagonal(5);
 
     EXPECT_EQ(5, static_cast<int>(diagonal.size()));
@@ -36,14 +26,14 @@ TEST_F(TestSparseDiagonal, constructor_with_arg) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseDiagonal, initialize) {
+TEST(TestSparseDiagonal, initialize) {
     utility::sparse::Diagonal diagonal(5);
     diagonal.initialize();
     EXPECT_TRUE(diagonal.diagonal_vector.values.empty());
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseDiagonal, setup) {
+TEST(TestSparseDiagonal, setup) {
     utility::sparse::Diagonal diagonal;
     diagonal.setup(5);
 
@@ -53,7 +43,7 @@ TEST_F(TestSparseDiagonal, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseDiagonal, inverse) {
+TEST(TestSparseDiagonal, inverse) {
     utility::sparse::Diagonal diagonal(5);
     diagonal *= 2.0;
 
@@ -64,12 +54,12 @@ TEST_F(TestSparseDiagonal, inverse) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseDiagonal, size) {
+TEST(TestSparseDiagonal, size) {
     /// This test is covered by constructor_with_arg().
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseDiagonal, dot_with_buffer) {
+TEST(TestSparseDiagonal, dot_with_buffer) {
     utility::sparse::Diagonal diagonal(5);
     utility::sparse::Vector   vector(5);
     utility::sparse::Vector   result(5);
@@ -91,7 +81,7 @@ TEST_F(TestSparseDiagonal, dot_with_buffer) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseDiagonal, dot_without_buffer) {
+TEST(TestSparseDiagonal, dot_without_buffer) {
     utility::sparse::Diagonal diagonal(5);
     utility::sparse::Vector   vector(5);
     utility::sparse::Vector   result(5);
@@ -113,7 +103,7 @@ TEST_F(TestSparseDiagonal, dot_without_buffer) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseDiagonal, operator_plus_equal_scaler) {
+TEST(TestSparseDiagonal, operator_plus_equal_scaler) {
     utility::sparse::Diagonal diagonal(5);
     diagonal *= 2.0;
 
@@ -122,7 +112,7 @@ TEST_F(TestSparseDiagonal, operator_plus_equal_scaler) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseDiagonal, operator_plus_equal_diagonal) {
+TEST(TestSparseDiagonal, operator_plus_equal_diagonal) {
     utility::sparse::Diagonal diagonal_0(5);
     utility::sparse::Diagonal diagonal_1(5);
     diagonal_0 *= 2.0;

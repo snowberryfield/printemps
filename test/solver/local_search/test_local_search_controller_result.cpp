@@ -12,18 +12,7 @@ using namespace printemps::solver::local_search::core;
 using namespace printemps::solver::local_search::controller;
 
 /*****************************************************************************/
-class TestLocalSearchControllerResult : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestLocalSearchControllerResult, constructor) {
+TEST(TestLocalSearchControllerResult, constructor) {
     LocalSearchCoreResult core_result;
     core_result.total_update_status  = 2;
     core_result.number_of_iterations = 20;
@@ -41,7 +30,7 @@ TEST_F(TestLocalSearchControllerResult, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestLocalSearchControllerResult, initialize) {
+TEST(TestLocalSearchControllerResult, initialize) {
     LocalSearchControllerResult result;
 
     EXPECT_EQ(result.core.total_update_status, 0);

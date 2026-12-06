@@ -13,13 +13,6 @@ using namespace printemps::solver::pdlp::core;
 /*****************************************************************************/
 class TestPDLPCoreStateManager : public ::testing::Test {
    protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-
     matrix_model::MatrixModel create_sample_instance(void) {
         model::IPModel model;
         auto&          x = model.create_variables("x", 3, 0, 10);
@@ -94,9 +87,8 @@ TEST_F(TestPDLPCoreStateManager, setup_initial_primal_weight) {
     PDLPCoreStateManager manager(&instance, option);
     manager.setup_initial_primal_weight();
 
-    const double EXPECTED_WEIGHT =
-        instance.objective_coefficients.norm() /
-        instance.dual_objective_coefficients.norm();
+    const double EXPECTED_WEIGHT = instance.objective_coefficients.norm() /
+                                   instance.dual_objective_coefficients.norm();
     EXPECT_DOUBLE_EQ(EXPECTED_WEIGHT, manager.state().primal_weight);
 }
 

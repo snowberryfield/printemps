@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestPreprocessOption : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestPreprocessOption, initialize) {
+TEST(TestPreprocessOption, initialize) {
     using namespace printemps::option;
     PreprocessOption option;
     EXPECT_EQ(                                          //

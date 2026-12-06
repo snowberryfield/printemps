@@ -11,28 +11,17 @@ using namespace printemps;
 using namespace printemps::solver::cdcl::core;
 
 /*****************************************************************************/
-class TestPseudoBooleanConstraint : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestPseudoBooleanConstraint, constructor) {
+TEST(TestPseudoBooleanConstraint, constructor) {
     // 2*x0 + 3*x1 + (~x2) >= 4
     // Positive terms: (0, 2), (1, 3)
     // Negative terms: (2, 1)
     // unassigned_max_contribution = 2 + 3 + 1 = 6
-    std::vector<std::pair<int, int64_t>> positive_terms = {{0, 2}, {1, 3}};
-    std::vector<std::pair<int, int64_t>> negative_terms = {{2, 1}};
+    std::vector<std::pair<int, int64_t>>     positive_terms = {{0, 2}, {1, 3}};
+    std::vector<std::pair<int, int64_t>>     negative_terms = {{2, 1}};
     model_component::Constraint<int, double> original_constraint;
 
-    PseudoBooleanConstraint constraint(10, 4, 6, positive_terms,
-                                       negative_terms, &original_constraint);
+    PseudoBooleanConstraint constraint(10, 4, 6, positive_terms, negative_terms,
+                                       &original_constraint);
 
     EXPECT_EQ(constraint.index, 10);
     EXPECT_EQ(constraint.original_constraint_ptr, &original_constraint);
@@ -43,7 +32,7 @@ TEST_F(TestPseudoBooleanConstraint, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPseudoBooleanConstraint, initialize) {
+TEST(TestPseudoBooleanConstraint, initialize) {
     PseudoBooleanConstraint constraint;
     EXPECT_EQ(constraint.index, CDCLCoreConstant::NO_CONSTRAINT);
     EXPECT_EQ(constraint.original_constraint_ptr, nullptr);
@@ -56,7 +45,7 @@ TEST_F(TestPseudoBooleanConstraint, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPseudoBooleanConstraint, setup) {
+TEST(TestPseudoBooleanConstraint, setup) {
     /// This test is covered by constructor.
 }
 

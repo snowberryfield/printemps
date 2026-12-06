@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestAuxiliaryFileReader : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestAuxiliaryFileReader, read_names_and_values) {
+TEST(TestAuxiliaryFileReader, read_names_and_values) {
     auto names_and_values =
         helper::read_names_and_values("./dat/helper/names_and_values.txt");
     EXPECT_DOUBLE_EQ(1.0, names_and_values["a"]);
@@ -30,7 +20,7 @@ TEST_F(TestAuxiliaryFileReader, read_names_and_values) {
 }
 
 /*****************************************************************************/
-TEST_F(TestAuxiliaryFileReader, read_names) {
+TEST(TestAuxiliaryFileReader, read_names) {
     auto names = helper::read_names("./dat/helper/names.txt");
     EXPECT_NE(names.end(), names.find("a"));
     EXPECT_NE(names.end(), names.find("b"));
@@ -39,7 +29,7 @@ TEST_F(TestAuxiliaryFileReader, read_names) {
 }
 
 /*****************************************************************************/
-TEST_F(TestAuxiliaryFileReader, read_name_pairs) {
+TEST(TestAuxiliaryFileReader, read_name_pairs) {
     auto name_pairs = helper::read_name_pairs("./dat/helper/name_pairs.txt");
     EXPECT_EQ("a", name_pairs[0].first);
     EXPECT_EQ("b", name_pairs[0].second);

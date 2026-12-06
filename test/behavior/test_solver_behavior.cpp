@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestSolverBehavior : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestSolverBehavior, solve_empty_model_throws) {
+TEST(TestSolverBehavior, solve_empty_model_throws) {
     model::IPModel model;
 
     option::Option option;
@@ -34,7 +23,7 @@ TEST_F(TestSolverBehavior, solve_empty_model_throws) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolverBehavior, solve_variables_without_constraints) {
+TEST(TestSolverBehavior, solve_variables_without_constraints) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 3, -2, 5);
     model.minimize(2 * x(0) - 3 * x(1) + 4 * x(2) + 10);
@@ -52,7 +41,7 @@ TEST_F(TestSolverBehavior, solve_variables_without_constraints) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolverBehavior, solve_all_variables_fixed) {
+TEST(TestSolverBehavior, solve_all_variables_fixed) {
     /// Feasible fixed model
     {
         model::IPModel model;
@@ -94,7 +83,7 @@ TEST_F(TestSolverBehavior, solve_all_variables_fixed) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolverBehavior, solve_undefined_and_constant_objective) {
+TEST(TestSolverBehavior, solve_undefined_and_constant_objective) {
     /// Undefined objective (feasibility problem)
     {
         model::IPModel model;
@@ -132,7 +121,7 @@ TEST_F(TestSolverBehavior, solve_undefined_and_constant_objective) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolverBehavior, solve_twice_throws_runtime_error) {
+TEST(TestSolverBehavior, solve_twice_throws_runtime_error) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 2, 0, 1);
     model.create_constraint("c", x(0) + x(1) >= 1);
@@ -151,7 +140,7 @@ TEST_F(TestSolverBehavior, solve_twice_throws_runtime_error) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolverBehavior, solve_minimization_and_maximization_with_offset) {
+TEST(TestSolverBehavior, solve_minimization_and_maximization_with_offset) {
     /// Minimization with negative coefficients and constant offset
     {
         model::IPModel model;
@@ -198,7 +187,7 @@ TEST_F(TestSolverBehavior, solve_minimization_and_maximization_with_offset) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolverBehavior, check_interrupt_terminates_solver) {
+TEST(TestSolverBehavior, check_interrupt_terminates_solver) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 10, 0, 1);
     model.create_constraint("c", x.sum() >= 5);
@@ -223,7 +212,7 @@ TEST_F(TestSolverBehavior, check_interrupt_terminates_solver) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolverBehavior, callback_and_warm_start) {
+TEST(TestSolverBehavior, callback_and_warm_start) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 4, 0, 1);
     /// Provide a feasible initial solution: x = (1, 1, 1, 1), objective = 10
@@ -246,11 +235,11 @@ TEST_F(TestSolverBehavior, callback_and_warm_start) {
 
     int                         callback_count = 0;
     solver::Solver<int, double> solver(&model, option);
-    solver.set_callback([&callback_count](
-                            solver::GlobalState<int, double>* a_state_ptr) {
-        EXPECT_NE(nullptr, a_state_ptr);
-        callback_count++;
-    });
+    solver.set_callback(
+        [&callback_count](solver::GlobalState<int, double>* a_state_ptr) {
+            EXPECT_NE(nullptr, a_state_ptr);
+            callback_count++;
+        });
     auto result = solver.solve();
 
     EXPECT_GT(callback_count, 0);
@@ -262,15 +251,14 @@ TEST_F(TestSolverBehavior, callback_and_warm_start) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolverBehavior, deterministic_seed_reproducibility) {
+TEST(TestSolverBehavior, deterministic_seed_reproducibility) {
     auto run_once = [](const int a_SEED) {
         model::IPModel model;
         auto&          x = model.create_variables("x", 8, 0, 1);
-        model.create_constraint("c0",
-                                3 * x(0) + 4 * x(1) + 2 * x(2) + 5 * x(3) +
-                                        3 * x(4) + 2 * x(5) + 4 * x(6) +
-                                        3 * x(7) <=
-                                    12);
+        model.create_constraint("c0", 3 * x(0) + 4 * x(1) + 2 * x(2) +
+                                              5 * x(3) + 3 * x(4) + 2 * x(5) +
+                                              4 * x(6) + 3 * x(7) <=
+                                          12);
         model.create_constraint("c1", x(0) + x(2) + x(4) + x(6) >= 2);
         model.maximize(6 * x(0) + 7 * x(1) + 5 * x(2) + 9 * x(3) + 4 * x(4) +
                        3 * x(5) + 8 * x(6) + 5 * x(7));
@@ -307,7 +295,7 @@ TEST_F(TestSolverBehavior, deterministic_seed_reproducibility) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSolverBehavior, full_pipeline_with_presolve_dependent_and_archive) {
+TEST(TestSolverBehavior, full_pipeline_with_presolve_dependent_and_archive) {
     /**
      * Exercises the full solver pipeline:
      *   Presolve + Dependent binary variable (y == 1 - x0)
@@ -323,8 +311,8 @@ TEST_F(TestSolverBehavior, full_pipeline_with_presolve_dependent_and_archive) {
 
     model.create_constraint("dep", x(0) + y == 1);
     model.create_constraint("slack_eq", x(0) + x(1) + s == 2);
-    model.create_constraint("cap", 2 * x(0) + 3 * x(1) + 4 * x(2) + 2 * x(3) <=
-                                       5);
+    model.create_constraint("cap",
+                            2 * x(0) + 3 * x(1) + 4 * x(2) + 2 * x(3) <= 5);
     auto& disabled_constraint =
         model.create_constraint("disabled", x(0) + x(1) <= 0);
     disabled_constraint.disable();
@@ -332,16 +320,16 @@ TEST_F(TestSolverBehavior, full_pipeline_with_presolve_dependent_and_archive) {
     model.maximize(5 * x(0) + 4 * x(1) + 7 * x(2) + 3 * x(3) + 2 * y);
 
     option::Option option;
-    option.output.verbose                              = option::verbose::Off;
-    option.preprocess.is_enabled_presolve              = true;
-    option.pdlp.is_enabled                             = true;
-    option.pdlp.iteration_max                          = 5000;
-    option.cdcl.is_enabled                             = true;
-    option.lagrange_dual.is_enabled                    = true;
-    option.local_search.is_enabled                     = true;
-    option.tabu_search.iteration_max                   = 300;
+    option.output.verbose                             = option::verbose::Off;
+    option.preprocess.is_enabled_presolve             = true;
+    option.pdlp.is_enabled                            = true;
+    option.pdlp.iteration_max                         = 5000;
+    option.cdcl.is_enabled                            = true;
+    option.lagrange_dual.is_enabled                   = true;
+    option.local_search.is_enabled                    = true;
+    option.tabu_search.iteration_max                  = 300;
     option.output.is_enabled_store_feasible_solutions = true;
-    option.general.seed                                = 0;
+    option.general.seed                               = 0;
 
     auto result = solver::solve(&model, option);
 

@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver::pdlp::core;
 
 /*****************************************************************************/
-class TestPDLPCoreState : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestPDLPCoreState, initialize) {
+TEST(TestPDLPCoreState, initialize) {
     PDLPCoreState state;
 
     EXPECT_EQ(state.inner_iteration, 0);

@@ -11,23 +11,12 @@ using namespace printemps;
 using namespace printemps::solver;
 
 /*****************************************************************************/
-class TestMemory : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestMemory, constructor) {
+TEST(TestMemory, constructor) {
     /// This test is covered by initialize() and setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestMemory, initialize) {
+TEST(TestMemory, initialize) {
     Memory<int, double> memory;
 
     EXPECT_DOUBLE_EQ(memory.primal_intensity(), 0.0);
@@ -39,12 +28,12 @@ TEST_F(TestMemory, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMemory, setup) {
+TEST(TestMemory, setup) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 2, 0, 1);
     model.minimize(x(0) + x(1));
 
-    option::Option                      option;
+    option::Option option;
     option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
@@ -57,57 +46,57 @@ TEST_F(TestMemory, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMemory, update_count) {
+TEST(TestMemory, update_count) {
     /// This test is covered by update() and variable_update_counts().
 }
 
 /*****************************************************************************/
-TEST_F(TestMemory, increment_update_count) {
+TEST(TestMemory, increment_update_count) {
     /// This test is covered by variable_update_counts().
 }
 
 /*****************************************************************************/
-TEST_F(TestMemory, increment_violation_count_less) {
+TEST(TestMemory, increment_violation_count_less) {
     /// This test is covered by variable_update_counts().
 }
 
 /*****************************************************************************/
-TEST_F(TestMemory, increment_violation_count_greater) {
+TEST(TestMemory, increment_violation_count_greater) {
     /// This test is covered by variable_update_counts().
 }
 
 /*****************************************************************************/
-TEST_F(TestMemory, violation_count_less) {
+TEST(TestMemory, violation_count_less) {
     /// This test is covered by variable_update_counts().
 }
 
 /*****************************************************************************/
-TEST_F(TestMemory, violation_count_greater) {
+TEST(TestMemory, violation_count_greater) {
     /// This test is covered by variable_update_counts().
 }
 
 /*****************************************************************************/
-TEST_F(TestMemory, violation_count) {
+TEST(TestMemory, violation_count) {
     /// This test is covered by variable_update_counts().
 }
 
 /*****************************************************************************/
-TEST_F(TestMemory, primal_intensity) {
+TEST(TestMemory, primal_intensity) {
     /// This test is covered by initialize() and update().
 }
 
 /*****************************************************************************/
-TEST_F(TestMemory, dual_intensity) {
+TEST(TestMemory, dual_intensity) {
     /// This test is covered by initialize() and setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestMemory, update) {
+TEST(TestMemory, update) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 2, 0, 1);
     model.minimize(x(0) + x(1));
 
-    option::Option                      option;
+    option::Option option;
     option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
@@ -130,12 +119,12 @@ TEST_F(TestMemory, update) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMemory, reset_local_last_update_iterations) {
+TEST(TestMemory, reset_local_last_update_iterations) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 2, 0, 1);
     model.minimize(x(0) + x(1));
 
-    option::Option                      option;
+    option::Option option;
     option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
@@ -155,33 +144,33 @@ TEST_F(TestMemory, reset_local_last_update_iterations) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMemory, total_update_count) {
+TEST(TestMemory, total_update_count) {
     /// This test is covered by initialize() and update().
 }
 
 /*****************************************************************************/
-TEST_F(TestMemory, total_update_count_reciprocal) {
+TEST(TestMemory, total_update_count_reciprocal) {
     /// This test is covered by initialize() and update().
 }
 
 /*****************************************************************************/
-TEST_F(TestMemory, total_violation_count) {
+TEST(TestMemory, total_violation_count) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestMemory, total_violation_count_reciprocal) {
+TEST(TestMemory, total_violation_count_reciprocal) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestMemory, variable_update_counts) {
+TEST(TestMemory, variable_update_counts) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 2, 0, 1);
     model.create_constraint("c", x(0) + x(1) >= 1);
     model.minimize(x(0) + x(1));
 
-    option::Option                      option;
+    option::Option option;
     option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
@@ -192,12 +181,12 @@ TEST_F(TestMemory, variable_update_counts) {
     memory.increment_update_count(x(0).global_index());
     EXPECT_EQ(1, memory.update_count(x(0).global_index()));
 
-    auto* constraint_ptr =
-        model.reference().constraint.constraint_ptrs.front();
+    auto* constraint_ptr = model.reference().constraint.constraint_ptrs.front();
     memory.increment_violation_count_less(constraint_ptr->global_index());
     memory.increment_violation_count_greater(constraint_ptr->global_index());
     EXPECT_EQ(1, memory.violation_count_less(constraint_ptr->global_index()));
-    EXPECT_EQ(1, memory.violation_count_greater(constraint_ptr->global_index()));
+    EXPECT_EQ(1,
+              memory.violation_count_greater(constraint_ptr->global_index()));
     EXPECT_EQ(2, memory.violation_count(constraint_ptr->global_index()));
     EXPECT_EQ(2, memory.violation_count(constraint_ptr));
 }

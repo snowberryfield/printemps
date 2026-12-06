@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestTwoFlipMoveGenerator : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestTwoFlipMoveGenerator, setup) {
+TEST(TestTwoFlipMoveGenerator, setup) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 3, 0, 1);
@@ -79,7 +69,7 @@ TEST_F(TestTwoFlipMoveGenerator, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestTwoFlipMoveGenerator, remove_moves_on_fixed_variables) {
+TEST(TestTwoFlipMoveGenerator, remove_moves_on_fixed_variables) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 5, 0, 1);
@@ -114,7 +104,7 @@ TEST_F(TestTwoFlipMoveGenerator, remove_moves_on_fixed_variables) {
 }
 
 /*****************************************************************************/
-TEST_F(TestTwoFlipMoveGenerator, sparse_update) {
+TEST(TestTwoFlipMoveGenerator, sparse_update) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, 0, 1);

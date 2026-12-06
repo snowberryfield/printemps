@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestFixedSizeQueue : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestFixedSizeQueue, constructor) {
+TEST(TestFixedSizeQueue, constructor) {
     utility::FixedSizeQueue<int> default_queue;
     EXPECT_EQ(0, default_queue.size());
     EXPECT_EQ(0, default_queue.max_size());
@@ -37,7 +27,7 @@ TEST_F(TestFixedSizeQueue, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestFixedSizeQueue, initialize) {
+TEST(TestFixedSizeQueue, initialize) {
     utility::FixedSizeQueue<int> queue(10);
     queue.push(1);
     queue.push(2);
@@ -51,7 +41,7 @@ TEST_F(TestFixedSizeQueue, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestFixedSizeQueue, setup) {
+TEST(TestFixedSizeQueue, setup) {
     utility::FixedSizeQueue<int> queue;
     queue.setup(5);
     EXPECT_EQ(0, queue.size());
@@ -63,7 +53,7 @@ TEST_F(TestFixedSizeQueue, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestFixedSizeQueue, clear) {
+TEST(TestFixedSizeQueue, clear) {
     utility::FixedSizeQueue<int> queue(300);
     for (int i = 0; i < 350; i++) {
         queue.push(i);
@@ -87,7 +77,7 @@ TEST_F(TestFixedSizeQueue, clear) {
 }
 
 /*****************************************************************************/
-TEST_F(TestFixedSizeQueue, push) {
+TEST(TestFixedSizeQueue, push) {
     /// Large window (> 256) monotonic deque path verified against exact
     /// brute-force sliding window over multiple full wraps
     const int WINDOW_SIZE = 300;
@@ -133,7 +123,7 @@ TEST_F(TestFixedSizeQueue, push) {
 }
 
 /*****************************************************************************/
-TEST_F(TestFixedSizeQueue, size) {
+TEST(TestFixedSizeQueue, size) {
     utility::FixedSizeQueue<int> queue(100);
     EXPECT_EQ(100, queue.max_size());
     EXPECT_EQ(0, queue.size());
@@ -148,12 +138,12 @@ TEST_F(TestFixedSizeQueue, size) {
 }
 
 /*****************************************************************************/
-TEST_F(TestFixedSizeQueue, max_size) {
+TEST(TestFixedSizeQueue, max_size) {
     /// This test is covered by size().
 }
 
 /*****************************************************************************/
-TEST_F(TestFixedSizeQueue, min) {
+TEST(TestFixedSizeQueue, min) {
     {
         utility::FixedSizeQueue<int> queue(10);
 
@@ -235,12 +225,12 @@ TEST_F(TestFixedSizeQueue, min) {
 }
 
 /*****************************************************************************/
-TEST_F(TestFixedSizeQueue, max) {
+TEST(TestFixedSizeQueue, max) {
     /// This test is covered by min() and push().
 }
 
 /*****************************************************************************/
-TEST_F(TestFixedSizeQueue, average) {
+TEST(TestFixedSizeQueue, average) {
     /// This test is covered by min() and push().
 }
 }  // namespace

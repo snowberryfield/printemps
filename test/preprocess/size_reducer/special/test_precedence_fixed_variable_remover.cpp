@@ -10,37 +10,26 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestPrecedenceFixedVariableRemover : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestPrecedenceFixedVariableRemover, initialize) {
+TEST(TestPrecedenceFixedVariableRemover, initialize) {
     model::Model<int, double>                               model;
     preprocess::PrecedenceFixedVariableRemover<int, double> remover(&model);
     remover.initialize();
 }
 
 /*****************************************************************************/
-TEST_F(TestPrecedenceFixedVariableRemover, setup) {
+TEST(TestPrecedenceFixedVariableRemover, setup) {
     model::Model<int, double>                               model;
     preprocess::PrecedenceFixedVariableRemover<int, double> remover;
     remover.setup(&model);
 }
 
 /*****************************************************************************/
-TEST_F(TestPrecedenceFixedVariableRemover, apply) {
+TEST(TestPrecedenceFixedVariableRemover, apply) {
     /// This test is covered by run().
 }
 
 /*****************************************************************************/
-TEST_F(TestPrecedenceFixedVariableRemover, run) {
+TEST(TestPrecedenceFixedVariableRemover, run) {
     model::Model<int, double> model;
 
     auto &x = model.create_variables("x", 4, 0, 1);
@@ -57,13 +46,13 @@ TEST_F(TestPrecedenceFixedVariableRemover, run) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPrecedenceFixedVariableRemover, LABEL) {
+TEST(TestPrecedenceFixedVariableRemover, LABEL) {
     EXPECT_EQ("Precedence Fixed Variable Remover",
               (preprocess::PrecedenceFixedVariableRemover<int, double>::LABEL));
 }
 
 /*****************************************************************************/
-TEST_F(TestPrecedenceFixedVariableRemover, extract) {
+TEST(TestPrecedenceFixedVariableRemover, extract) {
     /// This test is covered by run().
 }
 

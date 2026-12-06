@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver::cdcl::core;
 
 /*****************************************************************************/
-class TestCDCLClause : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestCDCLClause, constructor) {
+TEST(TestCDCLClause, constructor) {
     std::vector<int> literals = {make_literal(0, 0), make_literal(1, 1)};
     CDCLClause       clause(5, 2, true, std::move(literals));
 
@@ -37,22 +26,22 @@ TEST_F(TestCDCLClause, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLClause, literal_variable) {
+TEST(TestCDCLClause, literal_variable) {
     /// This test is covered by make_literal().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLClause, literal_sign) {
+TEST(TestCDCLClause, literal_sign) {
     /// This test is covered by make_literal().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLClause, literal_negate) {
+TEST(TestCDCLClause, literal_negate) {
     /// This test is covered by make_literal().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLClause, make_literal) {
+TEST(TestCDCLClause, make_literal) {
     // Variable index 3, positive polarity (sign = 0)
     const int LITERAL_POSITIVE = make_literal(3, 0);
     EXPECT_EQ(literal_variable(LITERAL_POSITIVE), 3);
@@ -69,17 +58,17 @@ TEST_F(TestCDCLClause, make_literal) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLClause, size) {
+TEST(TestCDCLClause, size) {
     /// This test is covered by initialize() and constructor().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLClause, empty) {
+TEST(TestCDCLClause, empty) {
     /// This test is covered by initialize() and constructor().
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLClause, initialize) {
+TEST(TestCDCLClause, initialize) {
     CDCLClause clause;
     EXPECT_EQ(clause.index, CDCLCoreConstant::NO_CONSTRAINT);
     EXPECT_EQ(clause.literal_block_distance, 0);

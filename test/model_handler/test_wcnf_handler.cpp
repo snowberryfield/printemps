@@ -9,19 +9,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestModelWCNFHandler : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestModelWCNFHandler, import) {
+TEST(TestModelWCNFHandler, import) {
     wcnf::WCNF wcnf;
     wcnf.read_wcnf("./dat/wcnf/test_00a.wcnf");
 

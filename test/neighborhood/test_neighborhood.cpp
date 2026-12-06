@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestNeighborhood : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestNeighborhood, initialize) {
+TEST(TestNeighborhood, initialize) {
     neighborhood::Neighborhood<int, double> neighborhood;
     EXPECT_TRUE(neighborhood.move_ptrs().empty());
     EXPECT_EQ(0, neighborhood.number_of_updated_moves());
@@ -34,7 +23,7 @@ TEST_F(TestNeighborhood, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, setup) {
+TEST(TestNeighborhood, setup) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 4, 0, 1);
     auto&                     y = model.create_variables("y", 2, 0, 5);
@@ -43,13 +32,13 @@ TEST_F(TestNeighborhood, setup) {
     model.minimize(x.sum() + y.sum());
 
     option::Option option;
-    option.output.verbose                              = option::verbose::Off;
-    option.preprocess.is_enabled_presolve              = false;
-    option.neighborhood.is_enabled_binary_move         = true;
-    option.neighborhood.is_enabled_integer_move        = true;
-    option.neighborhood.is_enabled_exclusive_or_move   = true;
-    option.neighborhood.is_enabled_chain_move          = true;
-    option.neighborhood.chain_move_capacity            = 100000;
+    option.output.verbose                            = option::verbose::Off;
+    option.preprocess.is_enabled_presolve            = false;
+    option.neighborhood.is_enabled_binary_move       = true;
+    option.neighborhood.is_enabled_integer_move      = true;
+    option.neighborhood.is_enabled_exclusive_or_move = true;
+    option.neighborhood.is_enabled_chain_move        = true;
+    option.neighborhood.chain_move_capacity          = 100000;
     model.builder().build(option, false);
     model.neighborhood().setup(&model, option);
 
@@ -61,7 +50,7 @@ TEST_F(TestNeighborhood, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, notify_move_applied) {
+TEST(TestNeighborhood, notify_move_applied) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 3, 0, 1);
     auto&                     y = model.create_variables("y", 2, 0, 5);
@@ -105,7 +94,7 @@ TEST_F(TestNeighborhood, notify_move_applied) {
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, setup_cache_parameters) {
+TEST(TestNeighborhood, setup_cache_parameters) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 4, 0, 1);
     model.minimize(x(0) + x(1) + x(2) + x(3));
@@ -143,32 +132,32 @@ TEST_F(TestNeighborhood, setup_cache_parameters) {
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, reset_cache) {
+TEST(TestNeighborhood, reset_cache) {
     /// This test is covered by setup_cache_parameters().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, is_cache_enabled) {
+TEST(TestNeighborhood, is_cache_enabled) {
     /// This test is covered by setup_cache_parameters().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, cache_disabled_reason_detail) {
+TEST(TestNeighborhood, cache_disabled_reason_detail) {
     /// This test is covered by setup_cache_parameters().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, cache_disabled_reason_message) {
+TEST(TestNeighborhood, cache_disabled_reason_message) {
     /// This test is covered by setup_cache_parameters().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, invalidate_cache) {
+TEST(TestNeighborhood, invalidate_cache) {
     /// This test is covered by setup_cache_parameters().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, update_moves) {
+TEST(TestNeighborhood, update_moves) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 4, 0, 1);
@@ -217,7 +206,7 @@ TEST_F(TestNeighborhood, update_moves) {
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, remove_moves_on_fixed_variables) {
+TEST(TestNeighborhood, remove_moves_on_fixed_variables) {
     model::Model<int, double> model;
 
     auto&                  x  = model.create_variables("x", 4, -10, 10);
@@ -245,7 +234,7 @@ TEST_F(TestNeighborhood, remove_moves_on_fixed_variables) {
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, shuffle_moves) {
+TEST(TestNeighborhood, shuffle_moves) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 6, 0, 1);
     model.minimize(x.sum());
@@ -259,29 +248,29 @@ TEST_F(TestNeighborhood, shuffle_moves) {
     model.neighborhood().enable_default_moves(option.neighborhood);
     model.neighborhood().update_moves(true, false, false);
 
-    const auto ORIGINAL = model.neighborhood().move_ptrs();
+    const auto   ORIGINAL = model.neighborhood().move_ptrs();
     std::mt19937 generator(0);
     model.neighborhood().shuffle_moves(&generator);
     EXPECT_EQ(ORIGINAL.size(), model.neighborhood().move_ptrs().size());
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, reset_special_neighborhood_moves_availability) {
+TEST(TestNeighborhood, reset_special_neighborhood_moves_availability) {
     /// This test is covered by enable_special_neighborhood_moves().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, is_enabled_special_neighborhood_move) {
+TEST(TestNeighborhood, is_enabled_special_neighborhood_move) {
     /// This test is covered by enable_special_neighborhood_moves().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, disable_special_neighborhood_moves) {
+TEST(TestNeighborhood, disable_special_neighborhood_moves) {
     /// This test is covered by enable_special_neighborhood_moves().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, enable_special_neighborhood_moves) {
+TEST(TestNeighborhood, enable_special_neighborhood_moves) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 2, 0, 1);
     model.create_constraint("xor0", x(0) + x(1) == 1);
@@ -311,7 +300,7 @@ TEST_F(TestNeighborhood, enable_special_neighborhood_moves) {
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, enable_default_moves) {
+TEST(TestNeighborhood, enable_default_moves) {
     model::Model<int, double> model;
 
     auto&                  x = model.create_variables("x", 5, 0, 1);
@@ -376,112 +365,112 @@ TEST_F(TestNeighborhood, enable_default_moves) {
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, number_of_updated_moves) {
+TEST(TestNeighborhood, number_of_updated_moves) {
     /// This test is covered by update_moves().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, cache_disabled_reason) {
+TEST(TestNeighborhood, cache_disabled_reason) {
     /// This test is covered by setup_cache_parameters().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, move_ptrs) {
+TEST(TestNeighborhood, move_ptrs) {
     /// This test is covered by update_moves().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, binary) {
+TEST(TestNeighborhood, binary) {
     /// This test is covered by enable_default_moves().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, integer) {
+TEST(TestNeighborhood, integer) {
     /// This test is covered by enable_default_moves().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, selection) {
+TEST(TestNeighborhood, selection) {
     /// This test is covered by enable_default_moves().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, exclusive_or) {
+TEST(TestNeighborhood, exclusive_or) {
     /// This test is covered by enable_special_neighborhood_moves().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, exclusive_nor) {
+TEST(TestNeighborhood, exclusive_nor) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, inverted_integers) {
+TEST(TestNeighborhood, inverted_integers) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, balanced_integers) {
+TEST(TestNeighborhood, balanced_integers) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, constant_sum_integers) {
+TEST(TestNeighborhood, constant_sum_integers) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, constant_difference_integers) {
+TEST(TestNeighborhood, constant_difference_integers) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, constant_ratio_integers) {
+TEST(TestNeighborhood, constant_ratio_integers) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, aggregation) {
+TEST(TestNeighborhood, aggregation) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, precedence) {
+TEST(TestNeighborhood, precedence) {
     /// This test is covered by remove_moves_on_fixed_variables().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, variable_bound) {
+TEST(TestNeighborhood, variable_bound) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, soft_selection) {
+TEST(TestNeighborhood, soft_selection) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, trinomial_exclusive_nor) {
+TEST(TestNeighborhood, trinomial_exclusive_nor) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, chain) {
+TEST(TestNeighborhood, chain) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, two_flip) {
+TEST(TestNeighborhood, two_flip) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, partial_feasible_enumeration) {
+TEST(TestNeighborhood, partial_feasible_enumeration) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestNeighborhood, evaluation_cache) {
+TEST(TestNeighborhood, evaluation_cache) {
     /// This test is covered by setup_cache_parameters().
 }
 

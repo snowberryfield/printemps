@@ -8,31 +8,21 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestMinimalProgressTracker : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestMinimalProgressTracker, constructor) {
+TEST(TestMinimalProgressTracker, constructor) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestMinimalProgressTracker, stop_spinner) {
+TEST(TestMinimalProgressTracker, stop_spinner) {
     solver::MinimalProgressTracker tracker;
     EXPECT_NO_THROW(tracker.stop_spinner());
     EXPECT_NO_THROW(tracker.stop_spinner());
 }
 
 /*****************************************************************************/
-TEST_F(TestMinimalProgressTracker, format_elapsed_time) {
+TEST(TestMinimalProgressTracker, format_elapsed_time) {
     EXPECT_EQ("  0.50s",
               solver::MinimalProgressTracker::format_elapsed_time(0.5));
     EXPECT_EQ("123.45s",
@@ -46,7 +36,7 @@ TEST_F(TestMinimalProgressTracker, format_elapsed_time) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMinimalProgressTracker, format_memory) {
+TEST(TestMinimalProgressTracker, format_memory) {
     EXPECT_EQ("123.4MB", solver::MinimalProgressTracker::format_memory(123.4));
     EXPECT_EQ("  2.0GB", solver::MinimalProgressTracker::format_memory(2048.0));
     EXPECT_EQ("  1.0TB",
@@ -54,7 +44,7 @@ TEST_F(TestMinimalProgressTracker, format_memory) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMinimalProgressTracker, initialize) {
+TEST(TestMinimalProgressTracker, initialize) {
     solver::MinimalProgressTracker tracker;
     EXPECT_TRUE(tracker.is_improved(false, 0.0, 10.0));
     EXPECT_TRUE(tracker.is_improved(true, 100.0, 0.0));
@@ -68,7 +58,7 @@ TEST_F(TestMinimalProgressTracker, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMinimalProgressTracker, is_improved) {
+TEST(TestMinimalProgressTracker, is_improved) {
     solver::MinimalProgressTracker tracker;
 
     EXPECT_TRUE(tracker.is_improved(false, 0.0, 5.0));
@@ -89,12 +79,12 @@ TEST_F(TestMinimalProgressTracker, is_improved) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMinimalProgressTracker, update_state) {
+TEST(TestMinimalProgressTracker, update_state) {
     /// This test is covered by is_improved().
 }
 
 /*****************************************************************************/
-TEST_F(TestMinimalProgressTracker, update_running_status) {
+TEST(TestMinimalProgressTracker, update_running_status) {
     solver::MinimalProgressTracker tracker;
     utility::TimeKeeper            time_keeper;
     time_keeper.set_start_time();
@@ -107,13 +97,13 @@ TEST_F(TestMinimalProgressTracker, update_running_status) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMinimalProgressTracker, clear_running_status) {
+TEST(TestMinimalProgressTracker, clear_running_status) {
     solver::MinimalProgressTracker tracker;
     EXPECT_NO_THROW(tracker.clear_running_status(false));
 }
 
 /*****************************************************************************/
-TEST_F(TestMinimalProgressTracker, check_and_print) {
+TEST(TestMinimalProgressTracker, check_and_print) {
     model::IPModel model;
     auto          &x = model.create_variables("x", 2, 0, 1);
     model.minimize(x(0) + 2 * x(1));

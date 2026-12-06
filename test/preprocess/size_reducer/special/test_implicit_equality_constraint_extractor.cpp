@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestImplicitEqualityConstraintExtractor : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestImplicitEqualityConstraintExtractor, initialize) {
+TEST(TestImplicitEqualityConstraintExtractor, initialize) {
     model::Model<int, double>                                    model;
     preprocess::ImplicitEqualityConstraintExtractor<int, double> extractor(
         &model);
@@ -29,31 +18,31 @@ TEST_F(TestImplicitEqualityConstraintExtractor, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestImplicitEqualityConstraintExtractor, setup) {
+TEST(TestImplicitEqualityConstraintExtractor, setup) {
     model::Model<int, double>                                    model;
     preprocess::ImplicitEqualityConstraintExtractor<int, double> extractor;
     extractor.setup(&model);
 }
 
 /*****************************************************************************/
-TEST_F(TestImplicitEqualityConstraintExtractor, LABEL) {
+TEST(TestImplicitEqualityConstraintExtractor, LABEL) {
     EXPECT_EQ(
         "Implicit Equality Constraint Extractor",
         (preprocess::ImplicitEqualityConstraintExtractor<int, double>::LABEL));
 }
 
 /*****************************************************************************/
-TEST_F(TestImplicitEqualityConstraintExtractor, extract) {
+TEST(TestImplicitEqualityConstraintExtractor, extract) {
     /// This test is covered by run().
 }
 
 /*****************************************************************************/
-TEST_F(TestImplicitEqualityConstraintExtractor, apply) {
+TEST(TestImplicitEqualityConstraintExtractor, apply) {
     /// This test is covered by run().
 }
 
 /*****************************************************************************/
-TEST_F(TestImplicitEqualityConstraintExtractor, run) {
+TEST(TestImplicitEqualityConstraintExtractor, run) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 4, -10, 10);
     auto &c0 = model.create_constraint("c0", x(0) + x(1) <= 10);

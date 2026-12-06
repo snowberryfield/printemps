@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestConstraintMultinomial : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestConstraintMultinomial, initialize) {
+TEST(TestConstraintMultinomial, initialize) {
     model_component::ConstraintMultinomial<int, double> nomial;
 
     EXPECT_EQ(nullptr, nomial.constraint_ptr);
@@ -31,7 +21,7 @@ TEST_F(TestConstraintMultinomial, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintMultinomial, setup) {
+TEST(TestConstraintMultinomial, setup) {
     model_component::ConstraintMultinomial<int, double> nomial;
 
     model::Model<int, double> model;

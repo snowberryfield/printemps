@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestConstantRatioIntegersMoveGenerator : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestConstantRatioIntegersMoveGenerator, setup) {
+TEST(TestConstantRatioIntegersMoveGenerator, setup) {
     {
         model::Model<int, double> model;
 
@@ -110,8 +100,7 @@ TEST_F(TestConstantRatioIntegersMoveGenerator, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstantRatioIntegersMoveGenerator,
-       remove_moves_on_fixed_variables) {
+TEST(TestConstantRatioIntegersMoveGenerator, remove_moves_on_fixed_variables) {
     model::Model<int, double> model;
 
     auto&                  x = model.create_variables("x", 4, -10, 10);
@@ -146,7 +135,7 @@ TEST_F(TestConstantRatioIntegersMoveGenerator,
 }
 
 /*****************************************************************************/
-TEST_F(TestConstantRatioIntegersMoveGenerator, sparse_update) {
+TEST(TestConstantRatioIntegersMoveGenerator, sparse_update) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, -10, 10);

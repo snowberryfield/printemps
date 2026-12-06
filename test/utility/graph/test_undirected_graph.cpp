@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestUndirectedGraph : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, constructor) {
+TEST(TestUndirectedGraph, constructor) {
     std::vector<int>                     nodes = {10, 20, 30};
     utility::graph::UndirectedGraph<int> graph(nodes);
 
@@ -33,7 +23,7 @@ TEST_F(TestUndirectedGraph, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, initialize) {
+TEST(TestUndirectedGraph, initialize) {
     utility::graph::UndirectedGraph<int> graph;
     graph.add_edge(1, 2, 3.0);
 
@@ -49,7 +39,7 @@ TEST_F(TestUndirectedGraph, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, add_node) {
+TEST(TestUndirectedGraph, add_node) {
     utility::graph::UndirectedGraph<int> graph;
     const int                            INDEX_0 = graph.add_node(100, 2.5);
     EXPECT_EQ(0, INDEX_0);
@@ -66,7 +56,7 @@ TEST_F(TestUndirectedGraph, add_node) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, add_edge) {
+TEST(TestUndirectedGraph, add_edge) {
     utility::graph::UndirectedGraph<int> graph;
     const int                            EDGE_INDEX = graph.add_edge(1, 2, 4.5);
 
@@ -78,7 +68,7 @@ TEST_F(TestUndirectedGraph, add_edge) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, has_edge) {
+TEST(TestUndirectedGraph, has_edge) {
     utility::graph::UndirectedGraph<int> graph;
     graph.add_edge(1, 2);
 
@@ -89,7 +79,7 @@ TEST_F(TestUndirectedGraph, has_edge) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, degree) {
+TEST(TestUndirectedGraph, degree) {
     utility::graph::UndirectedGraph<int> graph;
     graph.add_edge(1, 2);
     graph.add_edge(1, 3);
@@ -101,7 +91,7 @@ TEST_F(TestUndirectedGraph, degree) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, neighbors) {
+TEST(TestUndirectedGraph, neighbors) {
     utility::graph::UndirectedGraph<int> graph;
     graph.add_edge(1, 2);
     graph.add_edge(1, 3);
@@ -117,7 +107,7 @@ TEST_F(TestUndirectedGraph, neighbors) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, minimum_spanning_tree) {
+TEST(TestUndirectedGraph, minimum_spanning_tree) {
     utility::graph::UndirectedGraph<int> graph;
     // Triangle: (0, 1, 1.0), (1, 2, 2.0), (0, 2, 3.0)
     graph.add_edge(0, 1, 1.0);
@@ -139,7 +129,7 @@ TEST_F(TestUndirectedGraph, minimum_spanning_tree) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, connected_components) {
+TEST(TestUndirectedGraph, connected_components) {
     utility::graph::UndirectedGraph<int> graph;
     // Component 1: {0, 1, 2}
     graph.add_edge(0, 1);
@@ -170,7 +160,7 @@ TEST_F(TestUndirectedGraph, connected_components) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, has_cycle) {
+TEST(TestUndirectedGraph, has_cycle) {
     utility::graph::UndirectedGraph<int> tree_graph;
     tree_graph.add_edge(0, 1);
     tree_graph.add_edge(1, 2);
@@ -183,7 +173,7 @@ TEST_F(TestUndirectedGraph, has_cycle) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, is_bipartite) {
+TEST(TestUndirectedGraph, is_bipartite) {
     // Even cycle: bipartite
     utility::graph::UndirectedGraph<int> c4;
     c4.add_edge(0, 1);
@@ -201,7 +191,7 @@ TEST_F(TestUndirectedGraph, is_bipartite) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, number_of_nodes) {
+TEST(TestUndirectedGraph, number_of_nodes) {
     utility::graph::UndirectedGraph<int> graph;
     EXPECT_EQ(0, graph.number_of_nodes());
 
@@ -213,7 +203,7 @@ TEST_F(TestUndirectedGraph, number_of_nodes) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, number_of_edges) {
+TEST(TestUndirectedGraph, number_of_edges) {
     utility::graph::UndirectedGraph<int> graph;
     EXPECT_EQ(0, graph.number_of_edges());
 
@@ -225,7 +215,7 @@ TEST_F(TestUndirectedGraph, number_of_edges) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, size) {
+TEST(TestUndirectedGraph, size) {
     utility::graph::UndirectedGraph<int> graph;
     EXPECT_EQ(0, graph.size());
 
@@ -234,7 +224,7 @@ TEST_F(TestUndirectedGraph, size) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, empty) {
+TEST(TestUndirectedGraph, empty) {
     utility::graph::UndirectedGraph<int> graph;
     EXPECT_TRUE(graph.empty());
 
@@ -243,7 +233,7 @@ TEST_F(TestUndirectedGraph, empty) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, has_node) {
+TEST(TestUndirectedGraph, has_node) {
     utility::graph::UndirectedGraph<std::string> graph;
     EXPECT_FALSE(graph.has_node("a"));
 
@@ -253,7 +243,7 @@ TEST_F(TestUndirectedGraph, has_node) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, add_nodes) {
+TEST(TestUndirectedGraph, add_nodes) {
     utility::graph::UndirectedGraph<int> graph;
     graph.add_nodes({1, 2, 3});
 
@@ -264,7 +254,7 @@ TEST_F(TestUndirectedGraph, add_nodes) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, node_weight) {
+TEST(TestUndirectedGraph, node_weight) {
     utility::graph::UndirectedGraph<int> graph;
     graph.add_node(1, 3.14);
 
@@ -273,7 +263,7 @@ TEST_F(TestUndirectedGraph, node_weight) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, nodes) {
+TEST(TestUndirectedGraph, nodes) {
     utility::graph::UndirectedGraph<int> graph;
     graph.add_node(10);
     graph.add_node(20);
@@ -285,7 +275,7 @@ TEST_F(TestUndirectedGraph, nodes) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, edges) {
+TEST(TestUndirectedGraph, edges) {
     utility::graph::UndirectedGraph<int> graph;
     graph.add_edge(1, 2, 10.0);
 
@@ -297,7 +287,7 @@ TEST_F(TestUndirectedGraph, edges) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, set_node_weight) {
+TEST(TestUndirectedGraph, set_node_weight) {
     utility::graph::UndirectedGraph<int> graph;
     graph.add_node(1, 5.0);
     EXPECT_DOUBLE_EQ(5.0, graph.node_weight(1));
@@ -307,7 +297,7 @@ TEST_F(TestUndirectedGraph, set_node_weight) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, node_index) {
+TEST(TestUndirectedGraph, node_index) {
     utility::graph::UndirectedGraph<std::string> graph;
     graph.add_node("a");
     graph.add_node("b");
@@ -318,7 +308,7 @@ TEST_F(TestUndirectedGraph, node_index) {
 }
 
 /*****************************************************************************/
-TEST_F(TestUndirectedGraph, adjacent_nodes) {
+TEST(TestUndirectedGraph, adjacent_nodes) {
     utility::graph::UndirectedGraph<int> graph;
     graph.add_edge(1, 2, 4.0);
 

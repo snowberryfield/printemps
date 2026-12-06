@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestEvaluationScoreDiff : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestEvaluationScoreDiff, constructor) {
+TEST(TestEvaluationScoreDiff, constructor) {
     solution::EvaluationScoreDiff diff;
 
     EXPECT_DOUBLE_EQ(0.0, diff.diff_local_augmented_objective);
@@ -32,7 +22,7 @@ TEST_F(TestEvaluationScoreDiff, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestEvaluationScoreDiff, is_objective_improvable) {
+TEST(TestEvaluationScoreDiff, is_objective_improvable) {
     solution::EvaluationScoreDiff diff;
     EXPECT_FALSE(diff.is_objective_improvable());
 
@@ -43,7 +33,7 @@ TEST_F(TestEvaluationScoreDiff, is_objective_improvable) {
 }
 
 /*****************************************************************************/
-TEST_F(TestEvaluationScoreDiff, is_feasibility_improvable) {
+TEST(TestEvaluationScoreDiff, is_feasibility_improvable) {
     solution::EvaluationScoreDiff diff;
     EXPECT_FALSE(diff.is_feasibility_improvable());
 
@@ -54,7 +44,7 @@ TEST_F(TestEvaluationScoreDiff, is_feasibility_improvable) {
 }
 
 /*****************************************************************************/
-TEST_F(TestEvaluationScoreDiff, is_improvable) {
+TEST(TestEvaluationScoreDiff, is_improvable) {
     solution::EvaluationScoreDiff diff;
     EXPECT_FALSE(diff.is_improvable());
 

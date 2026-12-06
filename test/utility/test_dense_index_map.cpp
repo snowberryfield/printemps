@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestDenseIndexMap : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestDenseIndexMap, initialize) {
+TEST(TestDenseIndexMap, initialize) {
     utility::DenseIndexMap<model_component::Variable<int, double>> dense_map;
 
     EXPECT_TRUE(dense_map.empty());
@@ -28,17 +18,17 @@ TEST_F(TestDenseIndexMap, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDenseIndexMap, size) {
+TEST(TestDenseIndexMap, size) {
     /// This test is covered by insert().
 }
 
 /*****************************************************************************/
-TEST_F(TestDenseIndexMap, empty) {
+TEST(TestDenseIndexMap, empty) {
     /// This test is covered by insert().
 }
 
 /*****************************************************************************/
-TEST_F(TestDenseIndexMap, insert) {
+TEST(TestDenseIndexMap, insert) {
     utility::DenseIndexMap<model_component::Variable<int, double>> dense_map(5);
 
     auto variable_0 = model_component::Variable<int, double>::create_instance();
@@ -47,7 +37,8 @@ TEST_F(TestDenseIndexMap, insert) {
 
     variable_0.set_global_index(0);
     variable_1.set_global_index(2);
-    variable_2.set_global_index(6);  // out of initial size 5, should auto-resize
+    variable_2.set_global_index(
+        6);  // out of initial size 5, should auto-resize
 
     EXPECT_FALSE(dense_map.contains_first(&variable_0));
     EXPECT_FALSE(dense_map.contains_first(&variable_1));
@@ -85,27 +76,27 @@ TEST_F(TestDenseIndexMap, insert) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDenseIndexMap, forward_at) {
+TEST(TestDenseIndexMap, forward_at) {
     /// This test is covered by insert().
 }
 
 /*****************************************************************************/
-TEST_F(TestDenseIndexMap, contains_first) {
+TEST(TestDenseIndexMap, contains_first) {
     /// This test is covered by insert().
 }
 
 /*****************************************************************************/
-TEST_F(TestDenseIndexMap, contains_second) {
+TEST(TestDenseIndexMap, contains_second) {
     /// This test is covered by insert().
 }
 
 /*****************************************************************************/
-TEST_F(TestDenseIndexMap, reverse_at) {
+TEST(TestDenseIndexMap, reverse_at) {
     /// This test is covered by insert().
 }
 
 /*****************************************************************************/
-TEST_F(TestDenseIndexMap, dense_to_ptrs) {
+TEST(TestDenseIndexMap, dense_to_ptrs) {
     /// This test is covered by insert().
 }
 

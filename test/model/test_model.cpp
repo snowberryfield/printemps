@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestModel : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestModel, initialize) {
+TEST(TestModel, initialize) {
     model::Model<int, double> model;
 
     /// These declarations are for googletest constraint.
@@ -64,12 +54,12 @@ TEST_F(TestModel, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, build) {
+TEST(TestModel, build) {
     /// This test is covered by test_builder.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, set_name) {
+TEST(TestModel, set_name) {
     model::Model<int, double> model;
     EXPECT_EQ("", model.name());
     model.set_name("name");
@@ -77,22 +67,22 @@ TEST_F(TestModel, set_name) {
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, minimize) {
+TEST(TestModel, minimize) {
     /// This test is covered by test_component_creator.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, maximize) {
+TEST(TestModel, maximize) {
     /// This test is covered by test_component_creator.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, is_defined_objective) {
+TEST(TestModel, is_defined_objective) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, set_is_minimization) {
+TEST(TestModel, set_is_minimization) {
     model::Model<int, double> model;
     EXPECT_TRUE(model.is_minimization());
     model.set_is_minimization(false);
@@ -102,12 +92,12 @@ TEST_F(TestModel, set_is_minimization) {
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, is_minimization) {
+TEST(TestModel, is_minimization) {
     /// This test is covered by set_is_minimization().
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, set_is_solved) {
+TEST(TestModel, set_is_solved) {
     model::Model<int, double> model;
     EXPECT_FALSE(model.is_solved());
     model.set_is_solved(true);
@@ -117,235 +107,235 @@ TEST_F(TestModel, set_is_solved) {
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, is_solved) {
+TEST(TestModel, is_solved) {
     /// This test is covered by set_is_solved().
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, is_all_integer_coefficients) {
+TEST(TestModel, is_all_integer_coefficients) {
     /// This test is covered by test_builder.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, is_all_binary_variables) {
+TEST(TestModel, is_all_binary_variables) {
     /// This test is covered by test_builder.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, is_monotone) {
+TEST(TestModel, is_monotone) {
     /// This test is covered by test_builder.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, is_feasible) {
+TEST(TestModel, is_feasible) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, current_is_feasible) {
+TEST(TestModel, current_is_feasible) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, previous_is_feasible) {
+TEST(TestModel, previous_is_feasible) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, set_global_penalty_coefficient) {
+TEST(TestModel, set_global_penalty_coefficient) {
     model::Model<int, double> model;
     model.set_global_penalty_coefficient(1E7);
     EXPECT_DOUBLE_EQ(1E7, model.global_penalty_coefficient());
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, global_penalty_coefficient) {
+TEST(TestModel, global_penalty_coefficient) {
     /// This test is covered by set_global_penalty_coefficient().
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, sign) {
+TEST(TestModel, sign) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, constructor_arg_name) {
+TEST(TestModel, constructor_arg_name) {
     model::Model<int, double> model("name");
     EXPECT_EQ("name", model.name());
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, name) {
+TEST(TestModel, name) {
     /// This test is covered by set_name().
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, create_variable) {
+TEST(TestModel, create_variable) {
     /// This test is covered by test_component_creator.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, create_variables) {
+TEST(TestModel, create_variables) {
     /// This test is covered by test_component_creator.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, create_expression) {
+TEST(TestModel, create_expression) {
     /// This test is covered by test_component_creator.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, create_expressions) {
+TEST(TestModel, create_expressions) {
     /// This test is covered by test_component_creator.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, create_constraint) {
+TEST(TestModel, create_constraint) {
     /// This test is covered by test_component_creator.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, create_constraints) {
+TEST(TestModel, create_constraints) {
     /// This test is covered by test_component_creator.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, variable_proxies) {
+TEST(TestModel, variable_proxies) {
     /// This test is covered by test_component_creator.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, expression_proxies) {
+TEST(TestModel, expression_proxies) {
     /// This test is covered by test_component_creator.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, constraint_proxies) {
+TEST(TestModel, constraint_proxies) {
     /// This test is covered by test_component_creator.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, objective) {
+TEST(TestModel, objective) {
     /// This test is covered by test_component_creator.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, variable_names) {
+TEST(TestModel, variable_names) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, expression_names) {
+TEST(TestModel, expression_names) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, constraint_names) {
+TEST(TestModel, constraint_names) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, selections) {
+TEST(TestModel, selections) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, current_violative_constraint_ptrs) {
+TEST(TestModel, current_violative_constraint_ptrs) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, flippable_variable_ptr_pairs) {
+TEST(TestModel, flippable_variable_ptr_pairs) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, neighborhood) {
+TEST(TestModel, neighborhood) {
     /// This test is skipped because it is just a getter.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, problem_size_reducer) {
+TEST(TestModel, problem_size_reducer) {
     /// This test is skipped because it is just a getter.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, verifier) {
+TEST(TestModel, verifier) {
     /// This test is skipped because it is just a getter.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, reference) {
+TEST(TestModel, reference) {
     /// This test is skipped because it is just a getter.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, reference_original) {
+TEST(TestModel, reference_original) {
     /// This test is skipped because it is just a getter.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, builder) {
+TEST(TestModel, builder) {
     /// This test is skipped because it is just a getter.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, component_creator) {
+TEST(TestModel, component_creator) {
     /// This test is skipped because it is just a getter.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, evaluator) {
+TEST(TestModel, evaluator) {
     /// This test is skipped because it is just a getter.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, updater) {
+TEST(TestModel, updater) {
     /// This test is skipped because it is just a getter.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, printer) {
+TEST(TestModel, printer) {
     /// This test is skipped because it is just a getter.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, mps_handler) {
+TEST(TestModel, mps_handler) {
     /// This test is skipped because it is just a getter.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, opb_handler) {
+TEST(TestModel, opb_handler) {
     /// This test is skipped because it is just a getter.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, wcnf_handler) {
+TEST(TestModel, wcnf_handler) {
     /// This test is covered by test_wcnf_handler.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, json_handler) {
+TEST(TestModel, json_handler) {
     /// This test is covered by test_json_handler.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, matrix_model_handler) {
+TEST(TestModel, matrix_model_handler) {
     /// This test is covered by test_matrix_model_handler.cpp.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, initial_solution_handler) {
+TEST(TestModel, initial_solution_handler) {
     /// This test is skipped because it is just a getter.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, state_exporter) {
+TEST(TestModel, state_exporter) {
     /// This test is skipped because it is just a getter.
 }
 
 /*****************************************************************************/
-TEST_F(TestModel, inspector) {
+TEST(TestModel, inspector) {
     /// This test is skipped because it is just a getter.
 }
 

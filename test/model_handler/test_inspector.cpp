@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestInspector : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestInspector, setup) {
+TEST(TestInspector, setup) {
     model::Model<int, double>             model;
     model_handler::Inspector<int, double> inspector;
 
@@ -32,7 +22,7 @@ TEST_F(TestInspector, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestInspector, initialize) {
+TEST(TestInspector, initialize) {
     model_handler::Inspector<int, double> inspector;
 
     EXPECT_FALSE(inspector.compute_is_all_binary_variables());
@@ -41,7 +31,7 @@ TEST_F(TestInspector, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestInspector, compute_is_all_binary_variables) {
+TEST(TestInspector, compute_is_all_binary_variables) {
     /// Only binary variables
     {
         model::Model<int, double> model;
@@ -71,7 +61,7 @@ TEST_F(TestInspector, compute_is_all_binary_variables) {
 }
 
 /*****************************************************************************/
-TEST_F(TestInspector, compute_is_all_integer_coefficients) {
+TEST(TestInspector, compute_is_all_integer_coefficients) {
     /// All integer coefficients
     {
         model::Model<int, double> model;
@@ -107,7 +97,7 @@ TEST_F(TestInspector, compute_is_all_integer_coefficients) {
 }
 
 /*****************************************************************************/
-TEST_F(TestInspector, compute_is_monotone) {
+TEST(TestInspector, compute_is_monotone) {
     /// No variables / No constraints
     {
         model::Model<int, double> model;

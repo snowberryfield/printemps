@@ -8,24 +8,14 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestSparseMatrixFunction : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixFunction, squared_distance) {
+TEST(TestSparseMatrixFunction, squared_distance) {
     /// This test is covered by distance().
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixFunction, distance) {
+TEST(TestSparseMatrixFunction, distance) {
     printemps::utility::sparse::Vector x;
     x.values = std::vector<double>{1.0, 2.0, 3.0};
     printemps::utility::sparse::Vector y;
@@ -38,7 +28,7 @@ TEST_F(TestSparseMatrixFunction, distance) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixFunction, sum) {
+TEST(TestSparseMatrixFunction, sum) {
     printemps::utility::sparse::Vector x;
     x.values = std::vector<double>{1.0, 2.0, 3.0};
     printemps::utility::sparse::Vector y;
@@ -53,7 +43,7 @@ TEST_F(TestSparseMatrixFunction, sum) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixFunction, subtract) {
+TEST(TestSparseMatrixFunction, subtract) {
     printemps::utility::sparse::Vector x;
     x.values = std::vector<double>{1.0, 2.0, 3.0};
     printemps::utility::sparse::Vector y;
@@ -68,7 +58,7 @@ TEST_F(TestSparseMatrixFunction, subtract) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixFunction, linear_combination_1) {
+TEST(TestSparseMatrixFunction, linear_combination_1) {
     printemps::utility::sparse::Vector x;
     x.values = std::vector<double>{1.0, 2.0, 3.0};
     printemps::utility::sparse::Vector y;
@@ -84,7 +74,7 @@ TEST_F(TestSparseMatrixFunction, linear_combination_1) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixFunction, linear_combination_2) {
+TEST(TestSparseMatrixFunction, linear_combination_2) {
     printemps::utility::sparse::Vector x;
     x.values = std::vector<double>{1.0, 2.0, 3.0};
     printemps::utility::sparse::Vector y;
@@ -102,7 +92,7 @@ TEST_F(TestSparseMatrixFunction, linear_combination_2) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixFunction, linear_combination_3) {
+TEST(TestSparseMatrixFunction, linear_combination_3) {
     printemps::utility::sparse::Vector x;
     x.values = std::vector<double>{1.0, 2.0, 3.0};
     printemps::utility::sparse::Vector y;
@@ -121,7 +111,7 @@ TEST_F(TestSparseMatrixFunction, linear_combination_3) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixFunction, linear_combination_4) {
+TEST(TestSparseMatrixFunction, linear_combination_4) {
     printemps::utility::sparse::Vector x;
     x.values = std::vector<double>{1.0, 2.0, 3.0};
     printemps::utility::sparse::Vector y;
@@ -147,7 +137,7 @@ TEST_F(TestSparseMatrixFunction, linear_combination_4) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixFunction, linear_combination_5) {
+TEST(TestSparseMatrixFunction, linear_combination_5) {
     printemps::utility::sparse::Vector x;
     x.values = std::vector<double>{1.0, 2.0, 3.0};
     printemps::utility::sparse::Vector y;
@@ -173,7 +163,7 @@ TEST_F(TestSparseMatrixFunction, linear_combination_5) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSparseMatrixFunction, dot_dot) {
+TEST(TestSparseMatrixFunction, dot_dot) {
     printemps::utility::sparse::Vector x;
     x.values = std::vector<double>{1.0, 2.0, 3.0, 4.0};
     printemps::utility::sparse::Vector y;

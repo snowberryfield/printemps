@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver::lagrange_dual::core;
 
 /*****************************************************************************/
-class TestLagrangeDualCoreResult : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestLagrangeDualCoreResult, constructor) {
+TEST(TestLagrangeDualCoreResult, constructor) {
     LagrangeDualCoreState state;
     state.total_update_status  = 1;
     state.iteration            = 25;
@@ -63,7 +52,7 @@ TEST_F(TestLagrangeDualCoreResult, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestLagrangeDualCoreResult, initialize) {
+TEST(TestLagrangeDualCoreResult, initialize) {
     LagrangeDualCoreResult result;
 
     EXPECT_EQ(result.total_update_status, 0);

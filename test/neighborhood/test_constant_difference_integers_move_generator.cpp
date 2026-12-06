@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestConstantDifferenceIntegersMoveGenerator : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestConstantDifferenceIntegersMoveGenerator, setup) {
+TEST(TestConstantDifferenceIntegersMoveGenerator, setup) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, -10, 10);
@@ -68,8 +58,8 @@ TEST_F(TestConstantDifferenceIntegersMoveGenerator, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstantDifferenceIntegersMoveGenerator,
-       remove_moves_on_fixed_variables) {
+TEST(TestConstantDifferenceIntegersMoveGenerator,
+     remove_moves_on_fixed_variables) {
     model::Model<int, double> model;
 
     auto&                  x  = model.create_variables("x", 4, -10, 10);
@@ -105,7 +95,7 @@ TEST_F(TestConstantDifferenceIntegersMoveGenerator,
 }
 
 /*****************************************************************************/
-TEST_F(TestConstantDifferenceIntegersMoveGenerator, sparse_update) {
+TEST(TestConstantDifferenceIntegersMoveGenerator, sparse_update) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, -10, 10);

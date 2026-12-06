@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestComponentCreator : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestComponentCreator, minimize_arg_expression_like) {
+TEST(TestComponentCreator, minimize_arg_expression_like) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 10, -1, 1);
@@ -47,7 +37,7 @@ TEST_F(TestComponentCreator, minimize_arg_expression_like) {
 }
 
 /*****************************************************************************/
-TEST_F(TestComponentCreator, minimize_arg_expression) {
+TEST(TestComponentCreator, minimize_arg_expression) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 10, -1, 1);
@@ -74,7 +64,7 @@ TEST_F(TestComponentCreator, minimize_arg_expression) {
 }
 
 /*****************************************************************************/
-TEST_F(TestComponentCreator, maximize_arg_expression_like) {
+TEST(TestComponentCreator, maximize_arg_expression_like) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 10, -1, 1);
@@ -101,7 +91,7 @@ TEST_F(TestComponentCreator, maximize_arg_expression_like) {
 }
 
 /*****************************************************************************/
-TEST_F(TestComponentCreator, maximize_arg_expression) {
+TEST(TestComponentCreator, maximize_arg_expression) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 10, -1, 1);
     auto&                     p = model.create_expression("p", x.sum() + 1);
@@ -126,7 +116,7 @@ TEST_F(TestComponentCreator, maximize_arg_expression) {
 }
 
 /*****************************************************************************/
-TEST_F(TestComponentCreator, create_variable_scalar_without_bound) {
+TEST(TestComponentCreator, create_variable_scalar_without_bound) {
     {
         model::Model<int, double> model;
         for (auto i = 0; i < model_handler::ComponentCreatorConstant::
@@ -152,7 +142,7 @@ TEST_F(TestComponentCreator, create_variable_scalar_without_bound) {
 }
 
 /*****************************************************************************/
-TEST_F(TestComponentCreator, create_variable_scalar_with_bound) {
+TEST(TestComponentCreator, create_variable_scalar_with_bound) {
     {
         model::Model<int, double> model;
         for (auto i = 0; i < model_handler::ComponentCreatorConstant::
@@ -179,7 +169,7 @@ TEST_F(TestComponentCreator, create_variable_scalar_with_bound) {
 }
 
 /*****************************************************************************/
-TEST_F(TestComponentCreator, create_variable_one_dimensional_without_bound) {
+TEST(TestComponentCreator, create_variable_one_dimensional_without_bound) {
     {
         model::Model<int, double> model;
         for (auto i = 0; i < model_handler::ComponentCreatorConstant::
@@ -206,7 +196,7 @@ TEST_F(TestComponentCreator, create_variable_one_dimensional_without_bound) {
 }
 
 /*****************************************************************************/
-TEST_F(TestComponentCreator, create_variable_one_dimensional_with_bound) {
+TEST(TestComponentCreator, create_variable_one_dimensional_with_bound) {
     {
         model::Model<int, double> model;
         for (auto i = 0; i < model_handler::ComponentCreatorConstant::
@@ -234,7 +224,7 @@ TEST_F(TestComponentCreator, create_variable_one_dimensional_with_bound) {
 }
 
 /*****************************************************************************/
-TEST_F(TestComponentCreator, create_variable_two_dimensional_without_bound) {
+TEST(TestComponentCreator, create_variable_two_dimensional_without_bound) {
     {
         model::Model<int, double> model;
         for (auto i = 0; i < model_handler::ComponentCreatorConstant::
@@ -262,7 +252,7 @@ TEST_F(TestComponentCreator, create_variable_two_dimensional_without_bound) {
 }
 
 /*****************************************************************************/
-TEST_F(TestComponentCreator, create_variable_two_dimensional_with_bound) {
+TEST(TestComponentCreator, create_variable_two_dimensional_with_bound) {
     {
         model::Model<int, double> model;
         for (auto i = 0; i < model_handler::ComponentCreatorConstant::
@@ -290,7 +280,7 @@ TEST_F(TestComponentCreator, create_variable_two_dimensional_with_bound) {
 }
 
 /*****************************************************************************/
-TEST_F(TestComponentCreator, create_expression_scalar) {
+TEST(TestComponentCreator, create_expression_scalar) {
     {
         model::Model<int, double> model;
         for (auto i = 0; i < model_handler::ComponentCreatorConstant::
@@ -313,7 +303,7 @@ TEST_F(TestComponentCreator, create_expression_scalar) {
 }
 
 /*****************************************************************************/
-TEST_F(TestComponentCreator, create_expression_one_dimensional) {
+TEST(TestComponentCreator, create_expression_one_dimensional) {
     {
         model::Model<int, double> model;
         for (auto i = 0; i < model_handler::ComponentCreatorConstant::
@@ -337,7 +327,7 @@ TEST_F(TestComponentCreator, create_expression_one_dimensional) {
 }
 
 /*****************************************************************************/
-TEST_F(TestComponentCreator, create_expression_two_dimensional) {
+TEST(TestComponentCreator, create_expression_two_dimensional) {
     {
         model::Model<int, double> model;
         for (auto i = 0; i < model_handler::ComponentCreatorConstant::
@@ -362,7 +352,7 @@ TEST_F(TestComponentCreator, create_expression_two_dimensional) {
 }
 
 /*****************************************************************************/
-TEST_F(TestComponentCreator, create_expression_arg_expression_like) {
+TEST(TestComponentCreator, create_expression_arg_expression_like) {
     {
         model::Model<int, double> model;
 
@@ -396,7 +386,7 @@ TEST_F(TestComponentCreator, create_expression_arg_expression_like) {
 }
 
 /*****************************************************************************/
-TEST_F(TestComponentCreator, create_expression_arg_expression) {
+TEST(TestComponentCreator, create_expression_arg_expression) {
     {
         model::Model<int, double> model;
 
@@ -431,7 +421,7 @@ TEST_F(TestComponentCreator, create_expression_arg_expression) {
 }
 
 /*****************************************************************************/
-TEST_F(TestComponentCreator, create_constraint_scalar) {
+TEST(TestComponentCreator, create_constraint_scalar) {
     {
         model::Model<int, double> model;
         for (auto i = 0; i < model_handler::ComponentCreatorConstant::
@@ -454,7 +444,7 @@ TEST_F(TestComponentCreator, create_constraint_scalar) {
 }
 
 /*****************************************************************************/
-TEST_F(TestComponentCreator, create_constraint_one_dimensional) {
+TEST(TestComponentCreator, create_constraint_one_dimensional) {
     {
         model::Model<int, double> model;
         for (auto i = 0; i < model_handler::ComponentCreatorConstant::
@@ -478,7 +468,7 @@ TEST_F(TestComponentCreator, create_constraint_one_dimensional) {
 }
 
 /*****************************************************************************/
-TEST_F(TestComponentCreator, create_constraint_two_dimensional) {
+TEST(TestComponentCreator, create_constraint_two_dimensional) {
     {
         model::Model<int, double> model;
         for (auto i = 0; i < model_handler::ComponentCreatorConstant::
@@ -503,7 +493,7 @@ TEST_F(TestComponentCreator, create_constraint_two_dimensional) {
 }
 
 /*****************************************************************************/
-TEST_F(TestComponentCreator, create_constraint_arg_constraint) {
+TEST(TestComponentCreator, create_constraint_arg_constraint) {
     {
         model::Model<int, double> model;
 

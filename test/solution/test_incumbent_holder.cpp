@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestIncumbentHolder : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, constructor) {
+TEST(TestIncumbentHolder, constructor) {
     solution::IncumbentHolder<int, double> incumbent_holder;
 
     EXPECT_FALSE(incumbent_holder.is_found_feasible_solution());
@@ -33,7 +23,7 @@ TEST_F(TestIncumbentHolder, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, initialize) {
+TEST(TestIncumbentHolder, initialize) {
     solution::IncumbentHolder<int, double> incumbent_holder;
 
     solution::DenseSolution<int, double> solution;
@@ -65,7 +55,7 @@ TEST_F(TestIncumbentHolder, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, try_update_incumbent_arg_model_ptr) {
+TEST(TestIncumbentHolder, try_update_incumbent_arg_model_ptr) {
     solution::IncumbentHolder<int, double> incumbent_holder;
     model::Model<int, double>              model;
 
@@ -171,7 +161,7 @@ TEST_F(TestIncumbentHolder, try_update_incumbent_arg_model_ptr) {
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, try_update_incumbent_arg_solution) {
+TEST(TestIncumbentHolder, try_update_incumbent_arg_solution) {
     solution::IncumbentHolder<int, double> incumbent_holder;
 
     {
@@ -268,8 +258,8 @@ TEST_F(TestIncumbentHolder, try_update_incumbent_arg_solution) {
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder,
-       try_update_incumbent_incremental_diff_and_lazy_materialization) {
+TEST(TestIncumbentHolder,
+     try_update_incumbent_incremental_diff_and_lazy_materialization) {
     solution::IncumbentHolder<int, double> incumbent_holder;
     model::Model<int, double>              model;
 
@@ -332,7 +322,7 @@ TEST_F(TestIncumbentHolder,
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, reset_local_augmented_incumbent) {
+TEST(TestIncumbentHolder, reset_local_augmented_incumbent) {
     solution::IncumbentHolder<int, double> incumbent_holder;
 
     solution::DenseSolution<int, double> solution;
@@ -352,12 +342,12 @@ TEST_F(TestIncumbentHolder, reset_local_augmented_incumbent) {
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, is_found_feasible_solution) {
+TEST(TestIncumbentHolder, is_found_feasible_solution) {
     /// This test is covered by try_update_incumbent_arg_solution().
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, restore_local_augmented_incumbent_to_model) {
+TEST(TestIncumbentHolder, restore_local_augmented_incumbent_to_model) {
     solution::IncumbentHolder<int, double> incumbent_holder;
     model::Model<int, double>              model;
 
@@ -390,32 +380,32 @@ TEST_F(TestIncumbentHolder, restore_local_augmented_incumbent_to_model) {
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, update_dual_bound) {
+TEST(TestIncumbentHolder, update_dual_bound) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, dual_bound) {
+TEST(TestIncumbentHolder, dual_bound) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, local_augmented_incumbent_objective) {
+TEST(TestIncumbentHolder, local_augmented_incumbent_objective) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, global_augmented_incumbent_objective) {
+TEST(TestIncumbentHolder, global_augmented_incumbent_objective) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, feasible_incumbent_objective) {
+TEST(TestIncumbentHolder, feasible_incumbent_objective) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, objective_gap) {
+TEST(TestIncumbentHolder, objective_gap) {
     solution::IncumbentHolder<int, double> incumbent_holder;
     EXPECT_DOUBLE_EQ(0.0, incumbent_holder.objective_gap());
 
@@ -443,37 +433,37 @@ TEST_F(TestIncumbentHolder, objective_gap) {
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, local_augmented_incumbent_solution) {
+TEST(TestIncumbentHolder, local_augmented_incumbent_solution) {
     /// This test is covered by try_update_incumbent_arg_solution().
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, global_augmented_incumbent_solution) {
+TEST(TestIncumbentHolder, global_augmented_incumbent_solution) {
     /// This test is covered by try_update_incumbent_arg_solution().
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, feasible_incumbent_solution) {
+TEST(TestIncumbentHolder, feasible_incumbent_solution) {
     /// This test is covered by try_update_incumbent_arg_solution().
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, local_augmented_incumbent_score) {
+TEST(TestIncumbentHolder, local_augmented_incumbent_score) {
     /// This test is covered by try_update_incumbent_arg_solution().
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, global_augmented_incumbent_score) {
+TEST(TestIncumbentHolder, global_augmented_incumbent_score) {
     /// This test is covered by try_update_incumbent_arg_solution().
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, feasible_incumbent_score) {
+TEST(TestIncumbentHolder, feasible_incumbent_score) {
     /// This test is covered by try_update_incumbent_arg_solution().
 }
 
 /*****************************************************************************/
-TEST_F(TestIncumbentHolder, incumbent_sparse_solution_and_variables) {
+TEST(TestIncumbentHolder, incumbent_sparse_solution_and_variables) {
     solution::IncumbentHolder<int, double> incumbent_holder;
     model::Model<int, double>              model;
 

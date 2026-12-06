@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver;
 
 /*****************************************************************************/
-class TestResult : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestResult, constructor) {
+TEST(TestResult, constructor) {
     solution::NamedSolution<int, double>   solution;
     Status<int, double>                    status;
     solution::SolutionArchive<int, double> archive;
@@ -35,7 +24,7 @@ TEST_F(TestResult, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestResult, initialize) {
+TEST(TestResult, initialize) {
     Result<int, double> result;
 
     EXPECT_EQ(result.status.termination_status, TerminationStatus::UNKNOWN);

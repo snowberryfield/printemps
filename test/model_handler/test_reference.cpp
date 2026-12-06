@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestReference : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestReference, update_variable_reference) {
+TEST(TestReference, update_variable_reference) {
     model::Model<int, double> model;
 
     auto& x = model.create_variable("x", 0, 1);
@@ -57,7 +47,7 @@ TEST_F(TestReference, update_variable_reference) {
 }
 
 /*****************************************************************************/
-TEST_F(TestReference, update_constraint_reference) {
+TEST(TestReference, update_constraint_reference) {
     model::Model<int, double> model;
     auto                      coefficients = utility::sequence(10, 20);
 
@@ -169,7 +159,7 @@ TEST_F(TestReference, update_constraint_reference) {
 }
 
 /*****************************************************************************/
-TEST_F(TestReference, update_variable_name_map) {
+TEST(TestReference, update_variable_name_map) {
     model::Model<int, double> model;
 
     auto& x = model.create_variable("x");
@@ -184,7 +174,7 @@ TEST_F(TestReference, update_variable_name_map) {
 }
 
 /*****************************************************************************/
-TEST_F(TestReference, update_contraint_name_map) {
+TEST(TestReference, update_contraint_name_map) {
     model::Model<int, double> model;
 
     auto& c_1 = model.create_constraint("c_1");
@@ -199,62 +189,62 @@ TEST_F(TestReference, update_contraint_name_map) {
 }
 
 /*****************************************************************************/
-TEST_F(TestReference, number_of_variables) {
+TEST(TestReference, number_of_variables) {
     /// This test is covered by TestReference.update_variable_reference.
 }
 
 /*****************************************************************************/
-TEST_F(TestReference, number_of_fixed_variables) {
+TEST(TestReference, number_of_fixed_variables) {
     /// This test is covered by TestReference.update_variable_reference.
 }
 
 /*****************************************************************************/
-TEST_F(TestReference, number_of_mutable_variables) {
+TEST(TestReference, number_of_mutable_variables) {
     /// This test is covered by TestReference.update_variable_reference.
 }
 
 /*****************************************************************************/
-TEST_F(TestReference, number_of_binary_variables) {
+TEST(TestReference, number_of_binary_variables) {
     /// This test is covered by TestReference.update_variable_reference.
 }
 
 /*****************************************************************************/
-TEST_F(TestReference, number_of_integer_variables) {
+TEST(TestReference, number_of_integer_variables) {
     /// This test is covered by TestReference.update_variable_reference.
 }
 
 /*****************************************************************************/
-TEST_F(TestReference, number_of_selection_variables) {
+TEST(TestReference, number_of_selection_variables) {
     /// This test is covered by TestReference.update_variable_reference.
 }
 
 /*****************************************************************************/
-TEST_F(TestReference, number_of_dependent_binary_variables) {
+TEST(TestReference, number_of_dependent_binary_variables) {
     /// This test is covered by TestReference.update_variable_reference.
 }
 
 /*****************************************************************************/
-TEST_F(TestReference, number_of_dependent_integer_variables) {
+TEST(TestReference, number_of_dependent_integer_variables) {
     /// This test is covered by TestReference.update_variable_reference.
 }
 
 /*****************************************************************************/
-TEST_F(TestReference, number_of_constraints) {
+TEST(TestReference, number_of_constraints) {
     /// This test is covered by TestReference.update_constraint_reference.
 }
 
 /*****************************************************************************/
-TEST_F(TestReference, number_of_enabled_constraints) {
+TEST(TestReference, number_of_enabled_constraints) {
     /// This test is covered by TestReference.update_constraint_reference.
 }
 
 /*****************************************************************************/
-TEST_F(TestReference, number_of_disabled_constraints) {
+TEST(TestReference, number_of_disabled_constraints) {
     /// This test is covered by TestReference.update_constraint_reference.
 }
 
 /*****************************************************************************/
-TEST_F(TestReference, count_mutable_variables) {
+TEST(TestReference, count_mutable_variables) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 5, 0, 1);
     x(0).fix_by(0);
@@ -271,7 +261,7 @@ TEST_F(TestReference, count_mutable_variables) {
 }
 
 /*****************************************************************************/
-TEST_F(TestReference, count_enabled_constraints) {
+TEST(TestReference, count_enabled_constraints) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 5, 0, 1);
     auto&                     c = model.create_constraints("c", 4);

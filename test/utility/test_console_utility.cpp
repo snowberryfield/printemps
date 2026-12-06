@@ -8,25 +8,15 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestConsoleUtility : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestConsoleUtility, is_terminal) {
+TEST(TestConsoleUtility, is_terminal) {
     const bool RESULT = utility::is_terminal();
     EXPECT_TRUE(RESULT == true || RESULT == false);
 }
 
 /*****************************************************************************/
-TEST_F(TestConsoleUtility, compute_visible_length) {
+TEST(TestConsoleUtility, compute_visible_length) {
     EXPECT_EQ(0, utility::compute_visible_length(""));
     EXPECT_EQ(5, utility::compute_visible_length("hello"));
     EXPECT_EQ(10, utility::compute_visible_length("\033[36m0.0000e+00\033[0m"));
@@ -35,7 +25,7 @@ TEST_F(TestConsoleUtility, compute_visible_length) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConsoleUtility, print_with_label) {
+TEST(TestConsoleUtility, print_with_label) {
     testing::internal::CaptureStdout();
     utility::print_with_label("INFO    : ", "short message", false);
     EXPECT_EQ("", testing::internal::GetCapturedStdout());

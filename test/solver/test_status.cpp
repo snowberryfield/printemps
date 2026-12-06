@@ -13,23 +13,12 @@ using namespace printemps;
 using namespace printemps::solver;
 
 /*****************************************************************************/
-class TestStatus : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestStatus, constructor) {
+TEST(TestStatus, constructor) {
     /// This test is covered by initialize() and setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestStatus, is_proven_infeasible) {
+TEST(TestStatus, is_proven_infeasible) {
     Status<int, double> status;
 
     status.termination_status = TerminationStatus::INFEASIBLE;
@@ -46,7 +35,7 @@ TEST_F(TestStatus, is_proven_infeasible) {
 }
 
 /*****************************************************************************/
-TEST_F(TestStatus, initialize) {
+TEST(TestStatus, initialize) {
     Status<int, double> status;
 
     EXPECT_EQ(status.solver_ptr, nullptr);
@@ -63,7 +52,7 @@ TEST_F(TestStatus, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestStatus, setup) {
+TEST(TestStatus, setup) {
     model::IPModel model;
     model.set_name("status_test_model");
     auto& x = model.create_variables("x", 2, 0, 1);
@@ -110,67 +99,67 @@ TEST_F(TestStatus, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestStatus, print_penalty_coefficients) {
+TEST(TestStatus, print_penalty_coefficients) {
     /// Output helper; verified by manual inspection and CLI runs.
 }
 
 /*****************************************************************************/
-TEST_F(TestStatus, print_update_counts) {
+TEST(TestStatus, print_update_counts) {
     /// Output helper; verified by manual inspection and CLI runs.
 }
 
 /*****************************************************************************/
-TEST_F(TestStatus, print_violation_counts) {
+TEST(TestStatus, print_violation_counts) {
     /// Output helper; verified by manual inspection and CLI runs.
 }
 
 /*****************************************************************************/
-TEST_F(TestStatus, add_summary_json) {
+TEST(TestStatus, add_summary_json) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestStatus, add_option_json) {
+TEST(TestStatus, add_option_json) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestStatus, add_nonzero_detail) {
+TEST(TestStatus, add_nonzero_detail) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestStatus, add_variable_detail) {
+TEST(TestStatus, add_variable_detail) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestStatus, add_variable_type_detail) {
+TEST(TestStatus, add_variable_type_detail) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestStatus, add_constraint_detail) {
+TEST(TestStatus, add_constraint_detail) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestStatus, add_constraint_type_detail) {
+TEST(TestStatus, add_constraint_type_detail) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestStatus, write_json_by_name) {
+TEST(TestStatus, write_json_by_name) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestStatus, write_json_by_array) {
+TEST(TestStatus, write_json_by_array) {
     /// This test is covered by setup().
 }
 
 /*****************************************************************************/
-TEST_F(TestStatus, termination_status_maps) {
+TEST(TestStatus, termination_status_maps) {
     EXPECT_EQ(TerminationStatus::REACH_TARGET,
               TerminationStatusMap.at("REACH_TARGET"));
     EXPECT_EQ("REACH_TARGET",

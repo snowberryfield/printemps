@@ -13,13 +13,6 @@ using namespace printemps::solver::pdlp::core;
 /*****************************************************************************/
 class TestPDLPCoreSolutionUpdater : public ::testing::Test {
    protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-
     matrix_model::MatrixModel create_sample_instance(void) {
         model::IPModel model;
         auto&          x = model.create_variables("x", 2, 0, 10);
@@ -43,9 +36,9 @@ class TestPDLPCoreSolutionUpdater : public ::testing::Test {
         PDLPCoreState state;
         state.primal = PrimalDualState(a_INSTANCE.number_of_variables);
         state.dual   = PrimalDualState(a_INSTANCE.number_of_constraints);
-        state.primal.solution   = a_INSTANCE.variable_initial_solution;
-        state.dual.solution     = a_INSTANCE.dual_initial_solution;
-        state.step_size_current = 0.25;
+        state.primal.solution    = a_INSTANCE.variable_initial_solution;
+        state.dual.solution      = a_INSTANCE.dual_initial_solution;
+        state.step_size_current  = 0.25;
         state.step_size_previous = 0.25;
         state.primal_weight      = 1.0;
         return state;
@@ -91,7 +84,7 @@ TEST_F(TestPDLPCoreSolutionUpdater, update_products) {
     option::Option          option;
     PDLPCoreSolutionUpdater updater(&instance, option);
 
-    auto state              = this->create_initialized_state(instance);
+    auto state               = this->create_initialized_state(instance);
     state.primal.solution[0] = 2.0;
     state.primal.solution[1] = 3.0;
     state.dual.solution[0]   = 1.0;
@@ -146,12 +139,12 @@ TEST_F(TestPDLPCoreSolutionUpdater, update_averaged_solution) {
     option::Option          option;
     PDLPCoreSolutionUpdater updater(&instance, option);
 
-    auto state                    = this->create_initialized_state(instance);
-    state.primal.solution[0]      = 2.0;
-    state.primal.solution[1]      = 4.0;
-    state.dual.solution[0]        = 1.0;
-    state.dual.solution[1]        = 3.0;
-    state.step_size_previous      = 1.0;
+    auto state                     = this->create_initialized_state(instance);
+    state.primal.solution[0]       = 2.0;
+    state.primal.solution[1]       = 4.0;
+    state.dual.solution[0]         = 1.0;
+    state.dual.solution[1]         = 3.0;
+    state.step_size_previous       = 1.0;
     state.step_size_cumulative_sum = 0.0;
     updater.update_products(&state);
 
@@ -177,7 +170,7 @@ TEST_F(TestPDLPCoreSolutionUpdater, update_restart_solution) {
     option::Option          option;
     PDLPCoreSolutionUpdater updater(&instance, option);
 
-    auto state                      = this->create_initialized_state(instance);
+    auto state                       = this->create_initialized_state(instance);
     state.primal.solution_average[0] = 1.5;
     state.primal.solution_average[1] = 2.5;
     state.dual.solution_average[0]   = 0.5;

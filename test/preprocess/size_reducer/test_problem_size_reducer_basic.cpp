@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestProblemSizeReducerBasic : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestProblemSizeReducerBasic, initialize) {
+TEST(TestProblemSizeReducerBasic, initialize) {
     model::Model<int, double>                        model;
     preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
         &model);
@@ -30,7 +19,7 @@ TEST_F(TestProblemSizeReducerBasic, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerBasic, setup) {
+TEST(TestProblemSizeReducerBasic, setup) {
     model::Model<int, double>                        model;
     preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic;
     problem_size_reducer_basic.setup(&model);
@@ -38,7 +27,7 @@ TEST_F(TestProblemSizeReducerBasic, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerBasic, apply) {
+TEST(TestProblemSizeReducerBasic, apply) {
     model::Model<int, double> model;
 
     auto &x  = model.create_variables("x", 2, 0, 10);
@@ -65,7 +54,7 @@ TEST_F(TestProblemSizeReducerBasic, apply) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerBasic, format_message) {
+TEST(TestProblemSizeReducerBasic, format_message) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 1, 0, 10);
     x(0).set_name("x");
@@ -83,7 +72,7 @@ TEST_F(TestProblemSizeReducerBasic, format_message) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerBasic, variable_bound_update_count_in_preprocess) {
+TEST(TestProblemSizeReducerBasic, variable_bound_update_count_in_preprocess) {
     model::Model<int, double>                        model;
     preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
         &model);
@@ -93,8 +82,7 @@ TEST_F(TestProblemSizeReducerBasic, variable_bound_update_count_in_preprocess) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerBasic,
-       variable_bound_update_count_in_optimization) {
+TEST(TestProblemSizeReducerBasic, variable_bound_update_count_in_optimization) {
     model::Model<int, double>                        model;
     preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
         &model);
@@ -103,7 +91,7 @@ TEST_F(TestProblemSizeReducerBasic,
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerBasic, set_is_preprocess) {
+TEST(TestProblemSizeReducerBasic, set_is_preprocess) {
     model::Model<int, double>                        model;
     preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
         &model);
@@ -112,7 +100,7 @@ TEST_F(TestProblemSizeReducerBasic, set_is_preprocess) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerBasic, is_preprocess) {
+TEST(TestProblemSizeReducerBasic, is_preprocess) {
     model::Model<int, double>                        model;
     preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(
         &model);
@@ -120,7 +108,7 @@ TEST_F(TestProblemSizeReducerBasic, is_preprocess) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerBasic, run) {
+TEST(TestProblemSizeReducerBasic, run) {
     model::Model<int, double> model;
 
     auto &x = model.create_variables("x", 10, -10, 10);
@@ -153,21 +141,21 @@ TEST_F(TestProblemSizeReducerBasic, run) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerBasic, LABEL_INSENSITIVE_VARIABLE) {
+TEST(TestProblemSizeReducerBasic, LABEL_INSENSITIVE_VARIABLE) {
     EXPECT_EQ("Problem Size Reducer (Insensitive Variable)",
               (preprocess::ProblemSizeReducerBasic<
                   int, double>::LABEL_INSENSITIVE_VARIABLE));
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerBasic, LABEL_INACTIVE_BINARY_VARIABLE) {
+TEST(TestProblemSizeReducerBasic, LABEL_INACTIVE_BINARY_VARIABLE) {
     EXPECT_EQ("Problem Size Reducer (Inactive Binary Variable)",
               (preprocess::ProblemSizeReducerBasic<
                   int, double>::LABEL_INACTIVE_BINARY_VARIABLE));
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerBasic, LABEL_BOUND_TIGHTENING) {
+TEST(TestProblemSizeReducerBasic, LABEL_BOUND_TIGHTENING) {
     EXPECT_EQ(
         "Problem Size Reducer (Bound Tightening)",
         (preprocess::ProblemSizeReducerBasic<int,
@@ -175,14 +163,14 @@ TEST_F(TestProblemSizeReducerBasic, LABEL_BOUND_TIGHTENING) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerBasic, LABEL_IMPLICIT_FIXED_VARIABLE) {
+TEST(TestProblemSizeReducerBasic, LABEL_IMPLICIT_FIXED_VARIABLE) {
     EXPECT_EQ("Problem Size Reducer (Implicit Fixed Variable)",
               (preprocess::ProblemSizeReducerBasic<
                   int, double>::LABEL_IMPLICIT_FIXED_VARIABLE));
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerBasic, remove_insensitive_variables) {
+TEST(TestProblemSizeReducerBasic, remove_insensitive_variables) {
     model::Model<int, double> model;
 
     auto &x = model.create_variables("x", 10, 0, 1);
@@ -200,7 +188,7 @@ TEST_F(TestProblemSizeReducerBasic, remove_insensitive_variables) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerBasic, remove_inactive_binary_variables) {
+TEST(TestProblemSizeReducerBasic, remove_inactive_binary_variables) {
     model::Model<int, double> model;
 
     auto &x = model.create_variables("x", 2, 0, 1);
@@ -221,7 +209,7 @@ TEST_F(TestProblemSizeReducerBasic, remove_inactive_binary_variables) {
     /// InactiveBinaryOne: minimize -y(0) - y(1) s.t. y(0) + y(1) >= 1
     {
         model::Model<int, double> model_one;
-        auto &y = model_one.create_variables("y", 2, 0, 1);
+        auto                     &y = model_one.create_variables("y", 2, 0, 1);
         model_one.minimize(-y(0) - y(1));
         model_one.create_constraint("c0", y(0) + y(1) >= 1);
         model_one.builder().update_derived_components(true, false, 1);
@@ -238,8 +226,8 @@ TEST_F(TestProblemSizeReducerBasic, remove_inactive_binary_variables) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerBasic,
-       remove_redundant_constraints_with_tightening_variable_bounds) {
+TEST(TestProblemSizeReducerBasic,
+     remove_redundant_constraints_with_tightening_variable_bounds) {
     model::Model<int, double> model;
 
     auto &x = model.create_variables("x", 4, 0, 10);
@@ -274,7 +262,7 @@ TEST_F(TestProblemSizeReducerBasic,
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemSizeReducerBasic, remove_implicit_fixed_variables) {
+TEST(TestProblemSizeReducerBasic, remove_implicit_fixed_variables) {
     model::Model<int, double> model;
 
     auto &x = model.create_variables("x", 2, 5, 5);

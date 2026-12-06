@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver::pdlp::core;
 
 /*****************************************************************************/
-class TestPrimalDualState : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestPrimalDualState, constructor) {
+TEST(TestPrimalDualState, constructor) {
     PrimalDualState state(5);
 
     EXPECT_EQ(state.solution.size(), 5U);
@@ -39,7 +28,7 @@ TEST_F(TestPrimalDualState, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPrimalDualState, initialize) {
+TEST(TestPrimalDualState, initialize) {
     PrimalDualState state;
 
     EXPECT_DOUBLE_EQ(state.objective, 0.0);
@@ -59,7 +48,7 @@ TEST_F(TestPrimalDualState, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPrimalDualState, setup) {
+TEST(TestPrimalDualState, setup) {
     /// This test is covered by constructor.
 }
 

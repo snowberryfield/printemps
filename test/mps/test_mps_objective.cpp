@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestMPSObjective : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestMPSObjective, initialize) {
+TEST(TestMPSObjective, initialize) {
     mps::MPSObjective objective;
     EXPECT_TRUE(objective.is_minimization);
     EXPECT_EQ("", objective.name);

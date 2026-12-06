@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestMPS : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestMPS, initialize) {
+TEST(TestMPS, initialize) {
     mps::MPS mps;
     EXPECT_EQ("", mps.name);
     EXPECT_TRUE(mps.variables.empty());
@@ -30,7 +20,7 @@ TEST_F(TestMPS, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMPS, parse_value) {
+TEST(TestMPS, parse_value) {
     mps::MPS mps;
     EXPECT_DOUBLE_EQ(0.0, mps.parse_value("0"));
     EXPECT_DOUBLE_EQ(1.0, mps.parse_value("1"));
@@ -49,7 +39,7 @@ TEST_F(TestMPS, parse_value) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMPS, parse_name) {
+TEST(TestMPS, parse_name) {
     {
         mps::MPS                      mps;
         std::vector<std::string_view> items = {"NAME", "problem"};
@@ -72,7 +62,7 @@ TEST_F(TestMPS, parse_name) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMPS, parse_objsense) {
+TEST(TestMPS, parse_objsense) {
     {
         mps::MPS                      mps;
         std::vector<std::string_view> items = {"OBJSENSE", "minimization"};
@@ -166,7 +156,7 @@ TEST_F(TestMPS, parse_objsense) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMPS, parse_objname) {
+TEST(TestMPS, parse_objname) {
     {
         mps::MPS                      mps;
         std::vector<std::string_view> items = {"OBJNAME", "obj"};
@@ -189,7 +179,7 @@ TEST_F(TestMPS, parse_objname) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMPS, parse_rows) {
+TEST(TestMPS, parse_rows) {
     {
         mps::MPS                      mps;
         std::vector<std::string_view> items = {"E", "c1"};
@@ -256,7 +246,7 @@ TEST_F(TestMPS, parse_rows) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMPS, parse_columns) {
+TEST(TestMPS, parse_columns) {
     {
         mps::MPS mps;
 
@@ -389,7 +379,7 @@ TEST_F(TestMPS, parse_columns) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMPS, parse_rhs) {
+TEST(TestMPS, parse_rhs) {
     {
         mps::MPS                      mps;
         std::vector<std::string_view> rows1 = {"E", "_C1"};
@@ -422,12 +412,12 @@ TEST_F(TestMPS, parse_rhs) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMPS, parse_range) {
+TEST(TestMPS, parse_range) {
     /// This test is covered by read_mps_01 and read_mps_02 below.
 }
 
 /*****************************************************************************/
-TEST_F(TestMPS, parse_bounds) {
+TEST(TestMPS, parse_bounds) {
     {
         mps::MPS                      mps;
         std::vector<std::string_view> items = {"FR", "bnd", "x_0"};
@@ -583,7 +573,7 @@ TEST_F(TestMPS, parse_bounds) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMPS, read_mps_00) {
+TEST(TestMPS, read_mps_00) {
     // Default case
     mps::MPS mps;
     mps.read_mps("./dat/mps/test_00.mps");
@@ -668,7 +658,7 @@ TEST_F(TestMPS, read_mps_00) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMPS, read_mps_01) {
+TEST(TestMPS, read_mps_01) {
     // Parse a MPS file including the RANGE section with positive range
     // values.
     mps::MPS mps("./dat/mps/test_01.mps");
@@ -699,7 +689,7 @@ TEST_F(TestMPS, read_mps_01) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMPS, read_mps_02) {
+TEST(TestMPS, read_mps_02) {
     // Parse a MPS file including the RANGE section with negative range
     // values.
     mps::MPS mps("./dat/mps/test_02.mps");
@@ -730,7 +720,7 @@ TEST_F(TestMPS, read_mps_02) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMPS, read_mps_03) {
+TEST(TestMPS, read_mps_03) {
     // Parse a MPS file including variables not appear in COLUMNS section
     // but in the BOUNDS section.
     mps::MPS mps("./dat/mps/test_03.mps");
@@ -742,7 +732,7 @@ TEST_F(TestMPS, read_mps_03) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMPS, read_mps_04) {
+TEST(TestMPS, read_mps_04) {
     // Parse a MPS file without problem name.
     {
         mps::MPS mps("./dat/mps/test_04a.mps");
@@ -757,7 +747,7 @@ TEST_F(TestMPS, read_mps_04) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMPS, read_mps_05) {
+TEST(TestMPS, read_mps_05) {
     // Parse a MPS file including the OBJNAME section.
     {
         mps::MPS mps("./dat/mps/test_05a.mps");
@@ -779,7 +769,7 @@ TEST_F(TestMPS, read_mps_05) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMPS, read_mps_06a) {
+TEST(TestMPS, read_mps_06a) {
     // Parse a MPS file including the OBJSENSE section for minimization.
     {
         mps::MPS mps("./dat/mps/test_06a.mps");
@@ -819,7 +809,7 @@ TEST_F(TestMPS, read_mps_06a) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMPS, read_mps_07a) {
+TEST(TestMPS, read_mps_07a) {
     // Parse a MPS file including the OBJSENSE section for maximization.
     {
         mps::MPS mps("./dat/mps/test_07a.mps");

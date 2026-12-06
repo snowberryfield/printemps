@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestOPBObjective : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestOPBObjective, initialize) {
+TEST(TestOPBObjective, initialize) {
     opb::OPBObjective objective;
     EXPECT_TRUE(objective.is_minimization);
     EXPECT_EQ("", objective.name);

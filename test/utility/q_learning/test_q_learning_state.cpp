@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestQLearningState : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestQLearningState, initialize) {
+TEST(TestQLearningState, initialize) {
     utility::q_learning::State<int, int> state;
     EXPECT_EQ(nullptr, state.learner_ptr);
     EXPECT_TRUE(state.actions.empty());
@@ -33,7 +22,7 @@ TEST_F(TestQLearningState, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestQLearningState, update_best_action) {
+TEST(TestQLearningState, update_best_action) {
     utility::q_learning::State<int, int> state(1);
     state.add_action(10).add_action(20).add_action(30);
     state.actions[0].q_value = 1.0;
@@ -45,7 +34,7 @@ TEST_F(TestQLearningState, update_best_action) {
 }
 
 /*****************************************************************************/
-TEST_F(TestQLearningState, observe) {
+TEST(TestQLearningState, observe) {
     utility::q_learning::Learner<int, int> learner;
     learner.add_state(0).add_action(100).add_action(200);
     learner.setup();
@@ -57,7 +46,7 @@ TEST_F(TestQLearningState, observe) {
 }
 
 /*****************************************************************************/
-TEST_F(TestQLearningState, add_action) {
+TEST(TestQLearningState, add_action) {
     utility::q_learning::State<int, int> state(1);
     state.add_action(10).add_action(20);
     EXPECT_EQ(2u, state.actions.size());
@@ -68,7 +57,7 @@ TEST_F(TestQLearningState, add_action) {
 }
 
 /*****************************************************************************/
-TEST_F(TestQLearningState, epsilon_greedy_selected_action_ptr) {
+TEST(TestQLearningState, epsilon_greedy_selected_action_ptr) {
     utility::q_learning::State<int, int> state(1);
     state.add_action(10).add_action(20);
     state.actions[0].q_value = 1.0;

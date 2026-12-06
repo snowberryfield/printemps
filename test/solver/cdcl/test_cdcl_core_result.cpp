@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver::cdcl::core;
 
 /*****************************************************************************/
-class TestCDCLCoreResult : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreResult, constructor) {
+TEST(TestCDCLCoreResult, constructor) {
     CDCLCoreState state;
     state.termination_status     = CDCLCoreTerminationStatus::FEASIBLE;
     state.solution               = {1, 0, 1};
@@ -56,7 +45,7 @@ TEST_F(TestCDCLCoreResult, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLCoreResult, initialize) {
+TEST(TestCDCLCoreResult, initialize) {
     CDCLCoreResult result;
 
     EXPECT_EQ(result.termination_status, CDCLCoreTerminationStatus::NOT_SOLVED);
@@ -79,7 +68,7 @@ TEST_F(TestCDCLCoreResult, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLCoreResult, setup) {
+TEST(TestCDCLCoreResult, setup) {
     /// This test is covered by constructor.
 }
 

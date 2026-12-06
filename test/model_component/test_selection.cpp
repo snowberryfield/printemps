@@ -10,18 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestSelection : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestSelection, initialize) {
+TEST(TestSelection, initialize) {
     model_component::Selection<int, double> selection;
     EXPECT_TRUE(selection.variable_ptrs.empty());
     EXPECT_EQ(nullptr, selection.selected_variable_ptr);
@@ -30,7 +19,7 @@ TEST_F(TestSelection, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSelection, setup) {
+TEST(TestSelection, setup) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 3, 0, 1);
     auto&          c = model.create_constraint("sel", x(0) + x(1) + x(2) == 1);
@@ -47,13 +36,13 @@ TEST_F(TestSelection, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestSelection, setup_related_constraint_ptrs) {
+TEST(TestSelection, setup_related_constraint_ptrs) {
     model::IPModel model;
-    auto&          x        = model.create_variables("x", 3, 0, 1);
-    auto&          sel_cons = model.create_constraint("sel", x(0) + x(1) + x(2) == 1);
-    auto&          c1       = model.create_constraint("c1", x(0) + x(1) <= 1);
-    auto&          c2       = model.create_constraint("c2", x(1) + x(2) <= 1);
-    auto&          c3       = model.create_constraint("c3", x(0) <= 1);
+    auto&          x = model.create_variables("x", 3, 0, 1);
+    auto& sel_cons   = model.create_constraint("sel", x(0) + x(1) + x(2) == 1);
+    auto& c1         = model.create_constraint("c1", x(0) + x(1) <= 1);
+    auto& c2         = model.create_constraint("c2", x(1) + x(2) <= 1);
+    auto& c3         = model.create_constraint("c3", x(0) <= 1);
     c3.disable();
 
     option::Option option;

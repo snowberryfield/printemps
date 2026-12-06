@@ -11,18 +11,7 @@ using namespace printemps;
 using namespace printemps::solver::cdcl::core;
 
 /*****************************************************************************/
-class TestCardinalityConstraint : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestCardinalityConstraint, constructor) {
+TEST(TestCardinalityConstraint, constructor) {
     // x0 + x1 + (~x2) >= 2
     model_component::Constraint<int, double> original_constraint;
     CardinalityConstraint constraint(1, 2, {0, 1}, {2}, &original_constraint);
@@ -34,7 +23,7 @@ TEST_F(TestCardinalityConstraint, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCardinalityConstraint, initialize) {
+TEST(TestCardinalityConstraint, initialize) {
     CardinalityConstraint constraint;
     EXPECT_EQ(constraint.index, CDCLCoreConstant::NO_CONSTRAINT);
     EXPECT_EQ(constraint.original_constraint_ptr, nullptr);
@@ -45,7 +34,7 @@ TEST_F(TestCardinalityConstraint, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCardinalityConstraint, setup) {
+TEST(TestCardinalityConstraint, setup) {
     /// This test is covered by constructor.
 }
 

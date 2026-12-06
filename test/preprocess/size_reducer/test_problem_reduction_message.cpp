@@ -10,36 +10,28 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestProblemReductionMessage : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestProblemReductionMessage, variable_fixed) {
+TEST(TestProblemReductionMessage, variable_fixed) {
     /// Case 1: without constraint
     {
-        const auto MESSAGE = preprocess::problem_reduction_message::variable_fixed(
-            "x", 0, "insensitive variable");
+        const auto MESSAGE =
+            preprocess::problem_reduction_message::variable_fixed(
+                "x", 0, "insensitive variable");
         EXPECT_EQ("Fix variable: x = 0 (insensitive variable)", MESSAGE);
     }
 
     /// Case 2: with constraint
     {
-        const auto MESSAGE = preprocess::problem_reduction_message::variable_fixed(
-            "x", 5, "implicit fixed variable", "c0");
-        EXPECT_EQ("Fix variable: x = 5 (implicit fixed variable, constraint: c0)",
-                  MESSAGE);
+        const auto MESSAGE =
+            preprocess::problem_reduction_message::variable_fixed(
+                "x", 5, "implicit fixed variable", "c0");
+        EXPECT_EQ(
+            "Fix variable: x = 5 (implicit fixed variable, constraint: c0)",
+            MESSAGE);
     }
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemReductionMessage, constraint_removed) {
+TEST(TestProblemReductionMessage, constraint_removed) {
     const auto MESSAGE =
         preprocess::problem_reduction_message::constraint_removed(
             "c0", "duplicated constraint");
@@ -47,7 +39,7 @@ TEST_F(TestProblemReductionMessage, constraint_removed) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemReductionMessage, constraints_removed) {
+TEST(TestProblemReductionMessage, constraints_removed) {
     const auto MESSAGE =
         preprocess::problem_reduction_message::constraints_removed(
             "c0", "c1", "implicit equality constraint");
@@ -56,11 +48,12 @@ TEST_F(TestProblemReductionMessage, constraints_removed) {
 }
 
 /*****************************************************************************/
-TEST_F(TestProblemReductionMessage, bound_tightened) {
+TEST(TestProblemReductionMessage, bound_tightened) {
     /// Case 1: lower bound
     {
-        const auto MESSAGE = preprocess::problem_reduction_message::bound_tightened(
-            "x", true, 0, 5, "bound tightening", "c0");
+        const auto MESSAGE =
+            preprocess::problem_reduction_message::bound_tightened(
+                "x", true, 0, 5, "bound tightening", "c0");
         EXPECT_EQ(
             "Tighten variable lower bound: x from 0 to 5 (bound tightening, "
             "constraint: c0)",
@@ -69,8 +62,9 @@ TEST_F(TestProblemReductionMessage, bound_tightened) {
 
     /// Case 2: upper bound
     {
-        const auto MESSAGE = preprocess::problem_reduction_message::bound_tightened(
-            "x", false, 10, 5, "bound tightening", "c0");
+        const auto MESSAGE =
+            preprocess::problem_reduction_message::bound_tightened(
+                "x", false, 10, 5, "bound tightening", "c0");
         EXPECT_EQ(
             "Tighten variable upper bound: x from 10 to 5 (bound tightening, "
             "constraint: c0)",

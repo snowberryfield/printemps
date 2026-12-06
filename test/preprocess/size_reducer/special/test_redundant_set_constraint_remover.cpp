@@ -10,37 +10,26 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-class TestRedundantSetConstraintRemover : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-};
-
-/*****************************************************************************/
-TEST_F(TestRedundantSetConstraintRemover, initialize) {
+TEST(TestRedundantSetConstraintRemover, initialize) {
     model::Model<int, double>                              model;
     preprocess::RedundantSetConstraintRemover<int, double> remover(&model);
     remover.initialize();
 }
 
 /*****************************************************************************/
-TEST_F(TestRedundantSetConstraintRemover, setup) {
+TEST(TestRedundantSetConstraintRemover, setup) {
     model::Model<int, double>                              model;
     preprocess::RedundantSetConstraintRemover<int, double> remover;
     remover.setup(&model);
 }
 
 /*****************************************************************************/
-TEST_F(TestRedundantSetConstraintRemover, apply) {
+TEST(TestRedundantSetConstraintRemover, apply) {
     /// This test is covered by run().
 }
 
 /*****************************************************************************/
-TEST_F(TestRedundantSetConstraintRemover, run) {
+TEST(TestRedundantSetConstraintRemover, run) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 10, 0, 1);
 
@@ -57,13 +46,13 @@ TEST_F(TestRedundantSetConstraintRemover, run) {
 }
 
 /*****************************************************************************/
-TEST_F(TestRedundantSetConstraintRemover, LABEL) {
+TEST(TestRedundantSetConstraintRemover, LABEL) {
     EXPECT_EQ("Redundant Set Constraint Remover",
               (preprocess::RedundantSetConstraintRemover<int, double>::LABEL));
 }
 
 /*****************************************************************************/
-TEST_F(TestRedundantSetConstraintRemover, extract) {
+TEST(TestRedundantSetConstraintRemover, extract) {
     /// This test is covered by run().
 }
 

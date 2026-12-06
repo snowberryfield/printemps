@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestPrecedenceMoveGenerator : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestPrecedenceMoveGenerator, setup) {
+TEST(TestPrecedenceMoveGenerator, setup) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, -10, 10);
@@ -63,7 +53,7 @@ TEST_F(TestPrecedenceMoveGenerator, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPrecedenceMoveGenerator, remove_moves_on_fixed_variables) {
+TEST(TestPrecedenceMoveGenerator, remove_moves_on_fixed_variables) {
     model::Model<int, double> model;
 
     auto&                  x  = model.create_variables("x", 4, -10, 10);
@@ -91,7 +81,7 @@ TEST_F(TestPrecedenceMoveGenerator, remove_moves_on_fixed_variables) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPrecedenceMoveGenerator, sparse_update) {
+TEST(TestPrecedenceMoveGenerator, sparse_update) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, -10, 10);

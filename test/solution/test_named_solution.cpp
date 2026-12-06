@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestNamedSolution : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestNamedSolution, constructor) {
+TEST(TestNamedSolution, constructor) {
     solution::NamedSolution<int, double> solution;
 
     EXPECT_EQ("", solution.name());
@@ -34,7 +24,7 @@ TEST_F(TestNamedSolution, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestNamedSolution, initialize) {
+TEST(TestNamedSolution, initialize) {
     model::Model<int, double> model("name");
     auto&                     x = model.create_variables("x", 2, 0, 1);
     auto&                     p = model.create_expression("p");
@@ -83,7 +73,7 @@ TEST_F(TestNamedSolution, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestNamedSolution, write_solution) {
+TEST(TestNamedSolution, write_solution) {
     model::Model<int, double> model("test_model");
     auto&                     x = model.create_variables("x", 2, 0, 1);
     model.minimize(x(0) + x(1));
@@ -109,77 +99,77 @@ TEST_F(TestNamedSolution, write_solution) {
 }
 
 /*****************************************************************************/
-TEST_F(TestNamedSolution, variables_without_arguments) {
+TEST(TestNamedSolution, variables_without_arguments) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestNamedSolution, variables_with_arguments) {
+TEST(TestNamedSolution, variables_with_arguments) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestNamedSolution, expressions_without_arguments) {
+TEST(TestNamedSolution, expressions_without_arguments) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestNamedSolution, expressions_with_arguments) {
+TEST(TestNamedSolution, expressions_with_arguments) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestNamedSolution, constraints_without_arguments) {
+TEST(TestNamedSolution, constraints_without_arguments) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestNamedSolution, constraints_with_arguments) {
+TEST(TestNamedSolution, constraints_with_arguments) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestNamedSolution, violations_without_arguments) {
+TEST(TestNamedSolution, violations_without_arguments) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestNamedSolution, violations_with_arguments) {
+TEST(TestNamedSolution, violations_with_arguments) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestNamedSolution, name) {
+TEST(TestNamedSolution, name) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestNamedSolution, number_of_variables) {
+TEST(TestNamedSolution, number_of_variables) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestNamedSolution, number_of_constraints) {
+TEST(TestNamedSolution, number_of_constraints) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestNamedSolution, objective) {
+TEST(TestNamedSolution, objective) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestNamedSolution, total_violation) {
+TEST(TestNamedSolution, total_violation) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestNamedSolution, is_feasible) {
+TEST(TestNamedSolution, is_feasible) {
     /// This test is covered by initialize().
 }
 
 /*****************************************************************************/
-TEST_F(TestNamedSolution, termination_status) {
+TEST(TestNamedSolution, termination_status) {
     solution::NamedSolution<int, double> solution;
     EXPECT_EQ("UNKNOWN", solution.termination_status());
     solution.set_termination_status("OPTIMAL");
@@ -187,7 +177,7 @@ TEST_F(TestNamedSolution, termination_status) {
 }
 
 /*****************************************************************************/
-TEST_F(TestNamedSolution, is_proven_infeasible) {
+TEST(TestNamedSolution, is_proven_infeasible) {
     solution::NamedSolution<int, double> solution;
     EXPECT_FALSE(solution.is_proven_infeasible());
     solution.set_is_proven_infeasible(true);

@@ -8,19 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestDirectedGraph : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, constructor) {
+TEST(TestDirectedGraph, constructor) {
     std::vector<int>                   nodes = {10, 20, 30};
     utility::graph::DirectedGraph<int> graph(nodes);
 
@@ -33,7 +23,7 @@ TEST_F(TestDirectedGraph, constructor) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, initialize) {
+TEST(TestDirectedGraph, initialize) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_edge(1, 2, 3.0);
 
@@ -50,7 +40,7 @@ TEST_F(TestDirectedGraph, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, add_node) {
+TEST(TestDirectedGraph, add_node) {
     utility::graph::DirectedGraph<int> graph;
     const int                          INDEX_0 = graph.add_node(100);
     EXPECT_EQ(0, INDEX_0);
@@ -62,7 +52,7 @@ TEST_F(TestDirectedGraph, add_node) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, add_edge) {
+TEST(TestDirectedGraph, add_edge) {
     utility::graph::DirectedGraph<int> graph;
     const int                          EDGE_INDEX = graph.add_edge(1, 2, 4.5);
 
@@ -74,7 +64,7 @@ TEST_F(TestDirectedGraph, add_edge) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, has_edge) {
+TEST(TestDirectedGraph, has_edge) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_edge(1, 2);
 
@@ -85,7 +75,7 @@ TEST_F(TestDirectedGraph, has_edge) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, in_degree) {
+TEST(TestDirectedGraph, in_degree) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_edge(1, 2);
     graph.add_edge(3, 2);
@@ -97,7 +87,7 @@ TEST_F(TestDirectedGraph, in_degree) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, out_degree) {
+TEST(TestDirectedGraph, out_degree) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_edge(1, 2);
     graph.add_edge(1, 3);
@@ -109,7 +99,7 @@ TEST_F(TestDirectedGraph, out_degree) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, successors) {
+TEST(TestDirectedGraph, successors) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_edge(1, 2);
     graph.add_edge(1, 3);
@@ -124,7 +114,7 @@ TEST_F(TestDirectedGraph, successors) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, predecessors) {
+TEST(TestDirectedGraph, predecessors) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_edge(1, 3);
     graph.add_edge(2, 3);
@@ -139,7 +129,7 @@ TEST_F(TestDirectedGraph, predecessors) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, topological_sort) {
+TEST(TestDirectedGraph, topological_sort) {
     // Chain: 0 -> 1 -> 2
     {
         utility::graph::DirectedGraph<int> graph;
@@ -187,7 +177,7 @@ TEST_F(TestDirectedGraph, topological_sort) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, has_cycle) {
+TEST(TestDirectedGraph, has_cycle) {
     utility::graph::DirectedGraph<int> dag;
     dag.add_edge(0, 1);
     dag.add_edge(1, 2);
@@ -200,7 +190,7 @@ TEST_F(TestDirectedGraph, has_cycle) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, strongly_connected_components) {
+TEST(TestDirectedGraph, strongly_connected_components) {
     // 1. DAG: each node is its own SCC
     {
         utility::graph::DirectedGraph<int> dag;
@@ -244,7 +234,7 @@ TEST_F(TestDirectedGraph, strongly_connected_components) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, number_of_nodes) {
+TEST(TestDirectedGraph, number_of_nodes) {
     utility::graph::DirectedGraph<int> graph;
     EXPECT_EQ(0, graph.number_of_nodes());
 
@@ -256,7 +246,7 @@ TEST_F(TestDirectedGraph, number_of_nodes) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, number_of_edges) {
+TEST(TestDirectedGraph, number_of_edges) {
     utility::graph::DirectedGraph<int> graph;
     EXPECT_EQ(0, graph.number_of_edges());
 
@@ -268,7 +258,7 @@ TEST_F(TestDirectedGraph, number_of_edges) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, size) {
+TEST(TestDirectedGraph, size) {
     utility::graph::DirectedGraph<int> graph;
     EXPECT_EQ(0, graph.size());
 
@@ -277,7 +267,7 @@ TEST_F(TestDirectedGraph, size) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, empty) {
+TEST(TestDirectedGraph, empty) {
     utility::graph::DirectedGraph<int> graph;
     EXPECT_TRUE(graph.empty());
 
@@ -286,7 +276,7 @@ TEST_F(TestDirectedGraph, empty) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, has_node) {
+TEST(TestDirectedGraph, has_node) {
     utility::graph::DirectedGraph<std::string> graph;
     EXPECT_FALSE(graph.has_node("a"));
 
@@ -296,7 +286,7 @@ TEST_F(TestDirectedGraph, has_node) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, add_nodes) {
+TEST(TestDirectedGraph, add_nodes) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_nodes({1, 2, 3});
 
@@ -307,7 +297,7 @@ TEST_F(TestDirectedGraph, add_nodes) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, nodes) {
+TEST(TestDirectedGraph, nodes) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_node(10);
     graph.add_node(20);
@@ -319,7 +309,7 @@ TEST_F(TestDirectedGraph, nodes) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, edges) {
+TEST(TestDirectedGraph, edges) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_edge(1, 2, 10.0);
 
@@ -331,7 +321,7 @@ TEST_F(TestDirectedGraph, edges) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, node_weight) {
+TEST(TestDirectedGraph, node_weight) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_node(1, 10.5);
 
@@ -340,7 +330,7 @@ TEST_F(TestDirectedGraph, node_weight) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, set_node_weight) {
+TEST(TestDirectedGraph, set_node_weight) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_node(1, 10.5);
     graph.set_node_weight(1, 20.5);
@@ -348,7 +338,7 @@ TEST_F(TestDirectedGraph, set_node_weight) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, node_index) {
+TEST(TestDirectedGraph, node_index) {
     utility::graph::DirectedGraph<std::string> graph;
     graph.add_node("a");
     graph.add_node("b");
@@ -359,7 +349,7 @@ TEST_F(TestDirectedGraph, node_index) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, successor_nodes) {
+TEST(TestDirectedGraph, successor_nodes) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_edge(1, 2, 3.5);
 
@@ -372,7 +362,7 @@ TEST_F(TestDirectedGraph, successor_nodes) {
 }
 
 /*****************************************************************************/
-TEST_F(TestDirectedGraph, predecessor_nodes) {
+TEST(TestDirectedGraph, predecessor_nodes) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_edge(1, 2, 3.5);
 

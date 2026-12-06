@@ -11,12 +11,6 @@ using namespace printemps;
 /*****************************************************************************/
 class TestOPB : public ::testing::Test {
    protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
-    }
     std::string common_terms_string(void) {
         return "1 x1 -2 x2 x1 +3 x3 x3 -4 ~x4 x4 +5 x1 ~x2 x3 ~x4";
     }

@@ -15,13 +15,6 @@ class TestCDCLCoreStateManager : public ::testing::Test {
    protected:
     model::IPModel m_model;
 
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
-    }
-
     matrix_model::MatrixModel create_sample_instance(void) {
         m_model.initialize();
         auto& x = m_model.create_variables("x", 3, 0, 1);
@@ -348,9 +341,9 @@ TEST_F(TestCDCLCoreStateManager, on_variable_unassigned) {
 
 /*****************************************************************************/
 TEST_F(TestCDCLCoreStateManager, on_learned_constraint_added) {
-    auto                 instance = this->create_sample_instance();
-    CDCLStaticModel      static_model(&instance);
-    option::Option       option;
+    auto            instance = this->create_sample_instance();
+    CDCLStaticModel static_model(&instance);
+    option::Option  option;
     option.cdcl.restart_mode =
         option::cdcl_restart_mode::CDCLRestartMode::Adaptive;
     CDCLCoreStateManager manager(&static_model, option);

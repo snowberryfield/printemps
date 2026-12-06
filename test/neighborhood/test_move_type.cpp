@@ -8,17 +8,9 @@
 
 namespace {
 using namespace printemps;
-/*****************************************************************************/
-class TestMoveType : public ::testing::Test {
-   protected:
-    virtual void SetUp(void) {
-    }
-    virtual void TearDown() {
-    }
-};
 
 /*****************************************************************************/
-TEST_F(TestMoveType, MoveTypeMap) {
+TEST(TestMoveType, MoveTypeMap) {
     using namespace printemps::neighborhood;
 
     EXPECT_EQ(MoveType::Binary, MoveTypeMap.at("Binary"));
@@ -48,7 +40,7 @@ TEST_F(TestMoveType, MoveTypeMap) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMoveType, MoveTypeInverseMap) {
+TEST(TestMoveType, MoveTypeInverseMap) {
     using namespace printemps::neighborhood;
 
     EXPECT_EQ("Binary", MoveTypeInverseMap.at(MoveType::Binary));
