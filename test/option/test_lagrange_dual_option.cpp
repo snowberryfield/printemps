@@ -35,10 +35,6 @@ TEST_F(TestLagrangeDualOption, initialize) {
         LagrangeDualOption::DEFAULT_TIME_MAX,  //
         option.time_max);
 
-    EXPECT_FLOAT_EQ(                              //
-        LagrangeDualOption::DEFAULT_TIME_OFFSET,  //
-        option.time_offset);
-
     EXPECT_FLOAT_EQ(  //
         LagrangeDualOption::DEFAULT_STEP_SIZE_EXTEND_RATE,
         option.step_size_extend_rate);

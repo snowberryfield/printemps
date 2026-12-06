@@ -96,7 +96,7 @@ TEST_F(TestEvaluationCacheBehavior, local_search_and_tabu_search_interaction) {
     option.local_search.iteration_max               = 10;
     option.tabu_search.iteration_max                = 10;
     option.tabu_search.time_max                     = 5.0;
-    option.tabu_search.seed                         = 0;
+    option.general.seed                             = 0;
     option.evaluation_cache.is_enabled              = true;
     option.evaluation_cache.survival_rate_threshold = 0.50;
     option.output.verbose                           = option::verbose::Off;
@@ -128,7 +128,7 @@ TEST_F(TestEvaluationCacheBehavior, dense_variable_screening_and_fallback) {
     option.evaluation_cache.survival_rate_threshold = 0.85;
     option.tabu_search.iteration_max                = 5;
     option.tabu_search.time_max                     = 5.0;
-    option.tabu_search.seed                         = 0;
+    option.general.seed                             = 0;
     option.output.verbose                           = option::verbose::Off;
 
     solver::Solver<int, double> solver(&model, option);

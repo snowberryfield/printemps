@@ -779,14 +779,15 @@ class CDCLCore {
     }
 
     /*************************************************************************/
-    inline bool satisfy_time_over_terminate_condition(void) {
+    inline bool satisfy_time_over_terminate_condition(
+        const double a_TIME_OFFSET) {
         if (m_state_manager.elapsed_time() > m_option.cdcl.time_max) {
             m_state_manager.set_termination_status(
                 CDCLCoreTerminationStatus::TIME_OVER);
             return true;
         }
         if (m_option.general.time_max >= 0 &&
-            m_state_manager.elapsed_time() + m_option.cdcl.time_offset >
+            m_state_manager.elapsed_time() + a_TIME_OFFSET >
                 m_option.general.time_max) {
             m_state_manager.set_termination_status(
                 CDCLCoreTerminationStatus::TIME_OVER);
@@ -1100,13 +1101,13 @@ class CDCLCore {
         m_option           = a_OPTION;
         m_historical_max_number_of_assigned_variables_ptr =
             a_historical_max_number_of_assigned_variables_ptr;
-        m_random_engine.seed(static_cast<unsigned int>(m_option.cdcl.seed));
+        m_random_engine.seed(static_cast<unsigned int>(m_option.general.seed));
         m_state_manager.setup(m_static_model_ptr, m_option);
     }
 
    public:
     /*************************************************************************/
-    void run(void) {
+    void run(const double a_TIME_OFFSET = 0.0) {
         utility::TimeKeeper time_keeper;
         time_keeper.set_start_time();
 
@@ -1139,7 +1140,8 @@ class CDCLCore {
                 /**
                  * Terminate the loop if the time is over.
                  */
-                if (this->satisfy_time_over_terminate_condition()) {
+                if (this->satisfy_time_over_terminate_condition(
+                        a_TIME_OFFSET)) {
                     break;
                 }
             }

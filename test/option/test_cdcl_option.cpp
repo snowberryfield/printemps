@@ -35,10 +35,6 @@ TEST_F(TestCDCLOption, initialize) {
         CDCLOption::DEFAULT_TIME_MAX,  //
         option.time_max);
 
-    EXPECT_FLOAT_EQ(                      //
-        CDCLOption::DEFAULT_TIME_OFFSET,  //
-        option.time_offset);
-
     EXPECT_EQ(                             //
         CDCLOption::DEFAULT_LOG_INTERVAL,  //
         option.log_interval);
@@ -46,10 +42,6 @@ TEST_F(TestCDCLOption, initialize) {
     EXPECT_EQ(                             //
         CDCLOption::DEFAULT_CONFLICT_MAX,  //
         option.conflict_max);
-
-    EXPECT_EQ(                     //
-        CDCLOption::DEFAULT_SEED,  //
-        option.seed);
 
     EXPECT_EQ(                                   //
         CDCLOption::DEFAULT_IS_ENABLED_RESTART,  //

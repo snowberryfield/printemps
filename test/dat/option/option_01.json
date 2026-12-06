@@ -1,7 +1,4 @@
 {
-    "restart": {
-        "restart_mode": "Simple"
-    },
     "neighborhood": {
         "chain_move_reduce_mode": "OverlapRate",
         "selection_mode": "Off",
@@ -14,6 +11,7 @@
         "restart_mode": "Luby"
     },
     "tabu_search": {
-        "tabu_mode": "All"
+        "tabu_mode": "All",
+        "restart_mode": "Simple"
     }
 }

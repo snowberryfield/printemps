@@ -31,10 +31,6 @@ TEST_F(TestGeneralOption, initialize) {
         GeneralOption::DEFAULT_TIME_MAX,  //
         option.time_max);
 
-    EXPECT_FLOAT_EQ(                         //
-        GeneralOption::DEFAULT_TIME_OFFSET,  //
-        option.time_offset);
-
     EXPECT_FLOAT_EQ(                                    //
         GeneralOption::DEFAULT_TARGET_OBJECTIVE_VALUE,  //
         option.target_objective_value);

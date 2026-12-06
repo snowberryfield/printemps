@@ -46,7 +46,8 @@ class PDLPCore {
     }
 
     /*************************************************************************/
-    inline bool satisfy_time_over_terminate_condition(void) {
+    inline bool satisfy_time_over_terminate_condition(
+        const double a_TIME_OFFSET) {
         const auto& STATE = m_state_manager.state();
 
         if (STATE.elapsed_time > m_option.pdlp.time_max) {
@@ -56,8 +57,7 @@ class PDLPCore {
         }
 
         if (m_option.general.time_max >= 0 &&
-            STATE.elapsed_time + m_option.pdlp.time_offset >
-                m_option.general.time_max) {
+            STATE.elapsed_time + a_TIME_OFFSET > m_option.general.time_max) {
             m_state_manager.set_termination_status(
                 PDLPCoreTerminationStatus::TIME_OVER);
             return true;
@@ -291,7 +291,7 @@ class PDLPCore {
     }
 
     /*************************************************************************/
-    inline void run(void) {
+    inline void run(const double a_TIME_OFFSET = 0.0) {
         /**
          * Start to measure computational time.
          */
@@ -343,7 +343,7 @@ class PDLPCore {
             /**
              * Terminate the loop if the time is over.
              */
-            if (this->satisfy_time_over_terminate_condition()) {
+            if (this->satisfy_time_over_terminate_condition(a_TIME_OFFSET)) {
                 if (!previous_iteration_log_flag) {
                     this->print_table_body(m_option.output.verbose >=
                                            option::verbose::Inner);

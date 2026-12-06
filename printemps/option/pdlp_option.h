@@ -12,7 +12,6 @@ struct PDLPOption {
     bool   is_enabled;
     int    iteration_max;
     double time_max;
-    double time_offset;
     double tolerance;
     double step_size_extend_exponent;
     double step_size_reduce_exponent;
@@ -21,14 +20,13 @@ struct PDLPOption {
     double restart_threshold_artificial;
     int    restart_check_interval;
     int    convergence_check_interval;
-    int    counts_of_ruiz_scaling;
+    int    number_of_ruiz_scaling;
     bool   is_enabled_pock_chambolle_scaling;
     int    log_interval;
 
     static constexpr bool   DEFAULT_IS_ENABLED                        = false;
     static constexpr int    DEFAULT_ITERATION_MAX                     = 100000;
     static constexpr double DEFAULT_TIME_MAX                          = 120.0;
-    static constexpr double DEFAULT_TIME_OFFSET                       = 0.0;
     static constexpr double DEFAULT_TOLERANCE                         = 1E-5;
     static constexpr double DEFAULT_STEP_SIZE_EXTEND_EXPONENT         = -0.6;
     static constexpr double DEFAULT_STEP_SIZE_REDUCE_EXPONENT         = -0.3;
@@ -37,7 +35,7 @@ struct PDLPOption {
     static constexpr double DEFAULT_RESTART_THRESHOLD_ARTIFICIAL      = 0.5;
     static constexpr int    DEFAULT_RESTART_CHECK_INTERVAL            = 10;
     static constexpr int    DEFAULT_CONVERGENCE_CHECK_INTERVAL        = 10;
-    static constexpr int    DEFAULT_COUNTS_OF_RUIZ_SCALING            = 10;
+    static constexpr int    DEFAULT_NUMBER_OF_RUIZ_SCALING            = 10;
     static constexpr bool   DEFAULT_IS_ENABLED_POCK_CHAMBOLLE_SCALING = true;
     static constexpr int    DEFAULT_LOG_INTERVAL                      = 10;
 
@@ -56,7 +54,6 @@ struct PDLPOption {
         this->is_enabled                = DEFAULT_IS_ENABLED;
         this->iteration_max             = DEFAULT_ITERATION_MAX;
         this->time_max                  = DEFAULT_TIME_MAX;
-        this->time_offset               = DEFAULT_TIME_OFFSET;
         this->tolerance                 = DEFAULT_TOLERANCE;
         this->step_size_extend_exponent = DEFAULT_STEP_SIZE_EXTEND_EXPONENT;
         this->step_size_reduce_exponent = DEFAULT_STEP_SIZE_REDUCE_EXPONENT;
@@ -67,7 +64,7 @@ struct PDLPOption {
             DEFAULT_RESTART_THRESHOLD_ARTIFICIAL;
         this->restart_check_interval     = DEFAULT_RESTART_CHECK_INTERVAL;
         this->convergence_check_interval = DEFAULT_CONVERGENCE_CHECK_INTERVAL;
-        this->counts_of_ruiz_scaling     = DEFAULT_COUNTS_OF_RUIZ_SCALING;
+        this->number_of_ruiz_scaling     = DEFAULT_NUMBER_OF_RUIZ_SCALING;
         this->is_enabled_pock_chambolle_scaling =
             DEFAULT_IS_ENABLED_POCK_CHAMBOLLE_SCALING;
         this->log_interval = DEFAULT_LOG_INTERVAL;
@@ -89,11 +86,6 @@ struct PDLPOption {
             " -- pdlp.time_max: " +  //
             utility::to_string(      //
                 this->time_max, "%f"));
-
-        utility::print(                 //
-            " -- pdlp.time_offset: " +  //
-            utility::to_string(         //
-                this->time_offset, "%f"));
 
         utility::print(               //
             " -- pdlp.tolerance: " +  //
@@ -136,14 +128,14 @@ struct PDLPOption {
                 this->convergence_check_interval, "%d"));
 
         utility::print(                            //
-            " -- pdlp.counts_of_ruiz_scaling: " +  //
+            " -- pdlp.number_of_ruiz_scaling: " +  //
             utility::to_string(                    //
-                this->counts_of_ruiz_scaling, "%d"));
+                this->number_of_ruiz_scaling, "%d"));
 
         utility::print(                                       //
             " -- pdlp.is_enabled_pock_chambolle_scaling: " +  //
-            utility::to_string(                               //
-                this->is_enabled_pock_chambolle_scaling, "%d"));
+            utility::to_true_or_false(                        //
+                this->is_enabled_pock_chambolle_scaling));
 
         utility::print(                  //
             " -- pdlp.log_interval: " +  //
@@ -166,10 +158,6 @@ struct PDLPOption {
         read_json(            //
             &this->time_max,  //
             "time_max", a_OBJECT);
-
-        read_json(               //
-            &this->time_offset,  //
-            "time_offset", a_OBJECT);
 
         read_json(             //
             &this->tolerance,  //
@@ -204,8 +192,8 @@ struct PDLPOption {
             "convergence_check_interval", a_OBJECT);
 
         read_json(                          //
-            &this->counts_of_ruiz_scaling,  //
-            "counts_of_ruiz_scaling", a_OBJECT);
+            &this->number_of_ruiz_scaling,  //
+            "number_of_ruiz_scaling", a_OBJECT);
 
         read_json(                                     //
             &this->is_enabled_pock_chambolle_scaling,  //
@@ -230,10 +218,6 @@ struct PDLPOption {
         object.emplace_back(  //
             "time_max",       //
             this->time_max);
-
-        object.emplace_back(  //
-            "time_offset",    //
-            this->time_offset);
 
         object.emplace_back(  //
             "tolerance",      //
@@ -268,8 +252,8 @@ struct PDLPOption {
             this->convergence_check_interval);
 
         object.emplace_back(           //
-            "counts_of_ruiz_scaling",  //
-            this->counts_of_ruiz_scaling);
+            "number_of_ruiz_scaling",  //
+            this->number_of_ruiz_scaling);
 
         object.emplace_back(                      //
             "is_enabled_pock_chambolle_scaling",  //

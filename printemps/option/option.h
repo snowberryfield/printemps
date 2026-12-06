@@ -13,15 +13,14 @@
 #include "penalty_option.h"
 #include "parallel_option.h"
 #include "preprocess_option.h"
-#include "restart_option.h"
 #include "neighborhood_option.h"
 #include "output_option.h"
+#include "cdcl_option.h"
 #include "pdlp_option.h"
 #include "lagrange_dual_option.h"
 #include "local_search_option.h"
 #include "tabu_search_option.h"
 #include "evaluation_cache_option.h"
-#include "cdcl_option.h"
 
 namespace printemps::option {
 /*****************************************************************************/
@@ -30,11 +29,10 @@ struct Option {
     PenaltyOption         penalty;
     ParallelOption        parallel;
     PreprocessOption      preprocess;
-    RestartOption         restart;
     NeighborhoodOption    neighborhood;
     OutputOption          output;
-    PDLPOption            pdlp;
     CDCLOption            cdcl;
+    PDLPOption            pdlp;
     LagrangeDualOption    lagrange_dual;
     LocalSearchOption     local_search;
     TabuSearchOption      tabu_search;
@@ -56,7 +54,6 @@ struct Option {
         this->penalty.initialize();
         this->parallel.initialize();
         this->preprocess.initialize();
-        this->restart.initialize();
         this->neighborhood.initialize();
         this->output.initialize();
         this->cdcl.initialize();
@@ -77,7 +74,6 @@ struct Option {
         this->penalty.print();
         this->parallel.print();
         this->preprocess.print();
-        this->restart.print();
         this->neighborhood.print();
         this->output.print();
         this->cdcl.print();
@@ -120,12 +116,6 @@ struct Option {
             option.preprocess =
                 PreprocessOption(std::any_cast<utility::json::JsonObject>(
                     a_OPTION_OBJECT.at("preprocess")));
-        }
-
-        if (a_OPTION_OBJECT.find("restart")) {
-            option.restart =
-                RestartOption(std::any_cast<utility::json::JsonObject>(
-                    a_OPTION_OBJECT.at("restart")));
         }
 
         if (a_OPTION_OBJECT.find("neighborhood")) {
@@ -184,7 +174,6 @@ struct Option {
         object.emplace_back("penalty", this->penalty.to_json());
         object.emplace_back("parallel", this->parallel.to_json());
         object.emplace_back("preprocess", this->preprocess.to_json());
-        object.emplace_back("restart", this->restart.to_json());
         object.emplace_back("neighborhood", this->neighborhood.to_json());
         object.emplace_back("output", this->output.to_json());
         object.emplace_back("cdcl", this->cdcl.to_json());

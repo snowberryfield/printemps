@@ -107,7 +107,7 @@ class TabuSearchCore {
         /**
          * Prepare a random generator, which is used for shuffling moves.
          */
-        m_mt19937.seed(m_option.tabu_search.seed);
+        m_mt19937.seed(m_option.general.seed);
 
         /**
          * Initialize the solution and update the model.
@@ -175,7 +175,8 @@ class TabuSearchCore {
     }
 
     /*************************************************************************/
-    inline bool satisfy_time_over_terminate_condition(void) {
+    inline bool satisfy_time_over_terminate_condition(
+        const double a_TIME_OFFSET) {
         const auto& STATE = m_state_manager.state();
 
         if (STATE.elapsed_time > m_option.tabu_search.time_max) {
@@ -185,8 +186,7 @@ class TabuSearchCore {
         }
 
         if (m_option.general.time_max >= 0 &&
-            STATE.elapsed_time + m_option.tabu_search.time_offset >
-                m_option.general.time_max) {
+            STATE.elapsed_time + a_TIME_OFFSET > m_option.general.time_max) {
             m_state_manager.set_termination_status(
                 TabuSearchCoreTerminationStatus::TIME_OVER);
             return true;
@@ -649,7 +649,7 @@ class TabuSearchCore {
                  : -1.0;
 
         const bool IS_GLOBAL_ASPIRATED =
-            m_option.tabu_search.ignore_tabu_if_global_incumbent &&
+            m_option.tabu_search.is_enabled_ignore_tabu_if_global_incumbent &&
             (CURRENT_GLOBAL_AUGMENTED_OBJECTIVE + best_global.objective +
                  constant::EPSILON <
              m_global_state_ptr->incumbent_holder
@@ -1049,7 +1049,7 @@ class TabuSearchCore {
     }
 
     /*************************************************************************/
-    inline void run(void) {
+    inline void run(const double a_TIME_OFFSET = 0.0) {
         /**
          * Start to measure computational time.
          */
@@ -1118,7 +1118,8 @@ class TabuSearchCore {
                 /**
                  * Terminate the loop if the time is over.
                  */
-                if (this->satisfy_time_over_terminate_condition()) {
+                if (this->satisfy_time_over_terminate_condition(
+                        a_TIME_OFFSET)) {
                     break;
                 }
 

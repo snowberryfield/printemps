@@ -228,7 +228,7 @@ class CDCLController {
             portfolio[i].output.verbose = (a_NUMBER_OF_THREADS == 1)
                                               ? a_BASE_OPTION.output.verbose
                                               : option::verbose::Off;
-            portfolio[i].cdcl.seed      = a_BASE_OPTION.cdcl.seed + i;
+            portfolio[i].general.seed   = a_BASE_OPTION.general.seed + i;
 
             // Disable random perturbations (differentiate portfolio purely by
             // feedback rate)
@@ -406,7 +406,6 @@ class CDCLController {
                 RELAX_SLACKS, false);
         core::CDCLStaticModel static_model(&matrix_model);
         option::Option        base_option = this->m_option;
-        base_option.cdcl.time_offset      = TOTAL_ELAPSED_TIME;
 
         const int NUMBER_OF_THREADS = [&]() -> int {
 #ifdef _OPENMP
@@ -434,7 +433,7 @@ class CDCLController {
         if (NUMBER_OF_THREADS <= 1) {
             core::CDCLCore cdcl_core(&static_model, this->m_check_interrupt,
                                      PORTFOLIO_OPTIONS[0]);
-            cdcl_core.run();
+            cdcl_core.run(TOTAL_ELAPSED_TIME);
             cdcl_result       = cdcl_core.result();
             thread_results    = {cdcl_result};
             winning_thread_id = 0;
@@ -493,7 +492,7 @@ class CDCLController {
                     &thread_historical_max_number_of_assigned_variables
                          [THREAD_ID]
                              .value);
-                cdcl_core.run();
+                cdcl_core.run(TOTAL_ELAPSED_TIME);
 
                 auto result               = cdcl_core.result();
                 thread_results[THREAD_ID] = result;

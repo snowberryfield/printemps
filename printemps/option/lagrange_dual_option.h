@@ -12,7 +12,6 @@ struct LagrangeDualOption {
     bool   is_enabled;
     int    iteration_max;
     double time_max;
-    double time_offset;
     double step_size_extend_rate;
     double step_size_reduce_rate;
     double tolerance;
@@ -22,7 +21,6 @@ struct LagrangeDualOption {
     static constexpr bool   DEFAULT_IS_ENABLED            = false;
     static constexpr int    DEFAULT_ITERATION_MAX         = 10000;
     static constexpr double DEFAULT_TIME_MAX              = 120.0;
-    static constexpr double DEFAULT_TIME_OFFSET           = 0.0;
     static constexpr double DEFAULT_STEP_SIZE_EXTEND_RATE = 1.05;
     static constexpr double DEFAULT_STEP_SIZE_REDUCE_RATE = 0.95;
     static constexpr double DEFAULT_TOLERANCE             = 1E-5;
@@ -44,7 +42,6 @@ struct LagrangeDualOption {
         this->is_enabled            = DEFAULT_IS_ENABLED;
         this->iteration_max         = DEFAULT_ITERATION_MAX;
         this->time_max              = DEFAULT_TIME_MAX;
-        this->time_offset           = DEFAULT_TIME_OFFSET;
         this->step_size_extend_rate = DEFAULT_STEP_SIZE_EXTEND_RATE;
         this->step_size_reduce_rate = DEFAULT_STEP_SIZE_REDUCE_RATE;
         this->tolerance             = DEFAULT_TOLERANCE;
@@ -68,11 +65,6 @@ struct LagrangeDualOption {
             " -- lagrange_dual.time_max: " +  //
             utility::to_string(               //
                 this->time_max, "%f"));
-
-        utility::print(                          //
-            " -- lagrange_dual.time_offset: " +  //
-            utility::to_string(                  //
-                this->time_offset, "%f"));
 
         utility::print(                                    //
             " -- lagrange_dual.step_size_extend_rate: " +  //
@@ -116,10 +108,6 @@ struct LagrangeDualOption {
             &this->time_max,  //
             "time_max", a_OBJECT);
 
-        read_json(               //
-            &this->time_offset,  //
-            "time_offset", a_OBJECT);
-
         read_json(                         //
             &this->step_size_extend_rate,  //
             "step_size_extend_rate", a_OBJECT);
@@ -155,10 +143,6 @@ struct LagrangeDualOption {
         object.emplace_back(  //
             "time_max",       //
             this->time_max);
-
-        object.emplace_back(  //
-            "time_offset",    //
-            this->time_offset);
 
         object.emplace_back(          //
             "step_size_extend_rate",  //

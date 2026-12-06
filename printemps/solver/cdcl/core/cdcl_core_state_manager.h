@@ -60,7 +60,7 @@ class CDCLCoreStateManager {
         if (m_option.cdcl.initial_activity_noise_ratio > 0.0 ||
             m_option.cdcl.initial_phase_perturbation_rate > 0.0) {
             std::mt19937 random_engine(
-                static_cast<unsigned int>(m_option.cdcl.seed));
+                static_cast<unsigned int>(m_option.general.seed));
             std::uniform_real_distribution<double> distribution_real(0.0, 1.0);
 
             if (m_option.cdcl.initial_activity_noise_ratio > 0.0) {

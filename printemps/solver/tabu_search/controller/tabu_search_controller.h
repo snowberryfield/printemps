@@ -1156,7 +1156,7 @@ class TabuSearchController {
                 tabu_search.reset(state.current_solution, option);
 
                 PROFILE("core") {
-                    tabu_search.run();
+                    tabu_search.run(state.total_elapsed_time);
                 }
 
                 /**

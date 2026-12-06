@@ -2,7 +2,6 @@
     "general": {
         "iteration_max": 1,
         "time_max": 0.1,
-        "time_offset": 0.1,
         "target_objective_value": 1E100,
         "seed": 2
     },
@@ -95,7 +94,6 @@
         "is_enabled": false,
         "iteration_max": 1,
         "time_max": 0.1,
-        "time_offset": 0.1,
         "tolerance": 0.1,
         "step_size_extend_exponent": 0.1,
         "step_size_reduce_exponent": 0.1,
@@ -104,7 +102,7 @@
         "restart_threshold_artificial": 0.1,
         "restart_check_interval": 1,
         "convergence_check_interval": 1,
-        "counts_of_ruiz_scaling": 1,
+        "number_of_ruiz_scaling": 1,
         "is_enabled_pock_chambolle_scaling": false,
         "log_interval": 1
     },
@@ -112,10 +110,8 @@
         "is_enabled": false, 
         "iteration_max": 1 , 
         "time_max": 0.1,
-        "time_offset": 0.1,
         "log_interval": 1, 
         "conflict_max": 1, 
-        "seed": 2, 
         "is_enabled_restart": false, 
         "restart_mode": "Adaptive",
         "initial_conflict_limit": 1, 
@@ -139,7 +135,6 @@
         "is_enabled": true,
         "iteration_max": 1,
         "time_max": 0.1,
-        "time_offset": 0.1,
         "step_size_extend_rate": 0.1,
         "step_size_reduce_rate": 0.1,
         "tolerance": 0.1,
@@ -149,13 +144,11 @@
         "is_enabled": false,
         "iteration_max": 1,
         "time_max": 0.1,
-        "time_offset": 0.1,
         "log_interval": 1
     },
     "tabu_search": {
         "iteration_max": 1,
         "time_max": 0.1,
-        "time_offset": 0.1,
         "log_interval": 1,
         "initial_tabu_tenure": 1,
         "tabu_tenure_randomize_rate": 0.1,
@@ -175,9 +168,8 @@
         "intensity_decrease_count_threshold": 1,
         "iteration_increase_rate": 0.1,
         "iteration_decrease_rate": 0.1,
-        "ignore_tabu_if_global_incumbent": false,
-        "number_of_initial_modification": 1,
-        "seed": 2
+        "is_enabled_ignore_tabu_if_global_incumbent": false,
+        "number_of_initial_modification": 1
     },
     "evaluation_cache": {
         "is_enabled": false,

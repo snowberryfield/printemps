@@ -171,8 +171,7 @@ class TabuSearchControllerStateManager {
         option.neighborhood.improvability_screening_mode =
             m_state.improvability_screening_mode;
         option.tabu_search.iteration_max = m_state.iteration_max;
-        option.tabu_search.time_offset   = m_state.total_elapsed_time;
-        option.tabu_search.seed = m_option.tabu_search.seed + m_state.iteration;
+        option.general.seed              = m_option.general.seed + m_state.iteration;
         option.tabu_search.number_of_initial_modification =
             m_state.number_of_initial_modification;
         option.tabu_search.initial_tabu_tenure = m_state.initial_tabu_tenure;
@@ -254,12 +253,12 @@ class TabuSearchControllerStateManager {
          * coefficients are to be relaxed or tightened.
          */
         PROFILE("update_restart_mode") {
-            switch (m_option.restart.restart_mode) {
-                case option::restart_mode::Simple: {
+            switch (m_option.tabu_search.restart_mode) {
+                case option::tabu_search_restart_mode::Simple: {
                     this->update_initial_solution_and_penalty_coefficient_flags_simple();
                     break;
                 }
-                case option::restart_mode::Smart: {
+                case option::tabu_search_restart_mode::Smart: {
                     this->update_initial_solution_and_penalty_coefficient_flags_smart();
                     break;
                 }

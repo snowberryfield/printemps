@@ -272,8 +272,7 @@ class LagrangeDualController {
         /**
          * Prepare an option object for lagrange dual search.
          */
-        option::Option option            = this->m_option;
-        option.lagrange_dual.time_offset = TOTAL_ELAPSED_TIME;
+        option::Option option = this->m_option;
 
         /**
          * Run the lagrange dual search.
@@ -295,7 +294,7 @@ class LagrangeDualController {
             m_global_state_ptr->incumbent_holder
                 .feasible_incumbent_objective());
         PROFILE("core") {
-            lagrange_dual.run();
+            lagrange_dual.run(TOTAL_ELAPSED_TIME);
         }
 
         const auto& LAGRANGE_DUAL_RESULT = lagrange_dual.result();

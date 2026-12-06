@@ -62,7 +62,8 @@ class LagrangeDualCore {
     }
 
     /*************************************************************************/
-    inline bool satisfy_time_over_terminate_condition(void) {
+    inline bool satisfy_time_over_terminate_condition(
+        const double a_TIME_OFFSET) {
         const auto& STATE  = m_state_manager.state();
         const auto& OPTION = this->m_option;
 
@@ -73,8 +74,7 @@ class LagrangeDualCore {
         }
 
         if (OPTION.general.time_max >= 0 &&
-            STATE.elapsed_time + OPTION.lagrange_dual.time_offset >
-                OPTION.general.time_max) {
+            STATE.elapsed_time + a_TIME_OFFSET > OPTION.general.time_max) {
             m_state_manager.set_termination_status(
                 LagrangeDualCoreTerminationStatus::TIME_OVER);
             return true;
@@ -396,7 +396,7 @@ class LagrangeDualCore {
     }
 
     /*************************************************************************/
-    inline void run(void) {
+    inline void run(const double a_TIME_OFFSET = 0.0) {
         utility::TimeKeeper time_keeper;
         time_keeper.set_start_time();
 
@@ -430,7 +430,8 @@ class LagrangeDualCore {
                     break;
                 }
 
-                if (this->satisfy_time_over_terminate_condition()) {
+                if (this->satisfy_time_over_terminate_condition(
+                        a_TIME_OFFSET)) {
                     break;
                 }
 

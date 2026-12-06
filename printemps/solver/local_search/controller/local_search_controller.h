@@ -168,8 +168,7 @@ class LocalSearchController {
         /**
          * Prepare an option object for local search.
          */
-        option::Option option           = this->m_option;
-        option.local_search.time_offset = TOTAL_ELAPSED_TIME;
+        option::Option option = this->m_option;
 
         /**
          * Run the local search.
@@ -181,7 +180,7 @@ class LocalSearchController {
             this->m_check_interrupt,   //
             option);
 
-        local_search.run();
+        local_search.run(TOTAL_ELAPSED_TIME);
 
         auto local_search_result = local_search.result();
 

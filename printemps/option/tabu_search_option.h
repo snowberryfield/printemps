@@ -11,13 +11,13 @@ namespace printemps::option {
 struct TabuSearchOption {
     int                 iteration_max;
     double              time_max;
-    double              time_offset;
     int                 log_interval;
     int                 initial_tabu_tenure;
     double              tabu_tenure_randomize_rate;
     double              initial_modification_fixed_rate;
     double              initial_modification_randomize_rate;
     tabu_mode::TabuMode tabu_mode;
+    tabu_search_restart_mode::TabuSearchRestartMode restart_mode;
     double              move_preserve_rate;
     double              frequency_penalty_coefficient;
     double              lagrangian_penalty_coefficient;
@@ -31,20 +31,21 @@ struct TabuSearchOption {
     int                 intensity_decrease_count_threshold;
     double              iteration_increase_rate;
     double              iteration_decrease_rate;
-    bool                ignore_tabu_if_global_incumbent;
+    bool                is_enabled_ignore_tabu_if_global_incumbent;
     int                 number_of_initial_modification;
-    int                 seed;
 
     static constexpr int    DEFAULT_ITERATION_MAX                       = 200;
     static constexpr double DEFAULT_TIME_MAX                            = 120.0;
-    static constexpr double DEFAULT_TIME_OFFSET                         = 0.0;
     static constexpr int    DEFAULT_LOG_INTERVAL                        = 10;
     static constexpr int    DEFAULT_INITIAL_TABU_TENURE                 = 10;
     static constexpr double DEFAULT_TABU_TENURE_RANDOMIZE_RATE          = 0.3;
     static constexpr double DEFAULT_INITIAL_MODIFICATION_FIXED_RATE     = 0.5;
     static constexpr double DEFAULT_INITIAL_MODIFICATION_RANDOMIZE_RATE = 0.5;
     static constexpr tabu_mode::TabuMode DEFAULT_TABU_MODE = tabu_mode::All;
-    static constexpr double              DEFAULT_MOVE_PRESERVE_RATE = 1.0;
+    static constexpr tabu_search_restart_mode::TabuSearchRestartMode
+        DEFAULT_RESTART_MODE =
+            tabu_search_restart_mode::TabuSearchRestartMode::Smart;
+    static constexpr double DEFAULT_MOVE_PRESERVE_RATE              = 1.0;
     static constexpr double DEFAULT_FREQUENCY_PENALTY_COEFFICIENT   = 1E-4;
     static constexpr double DEFAULT_LAGRANGIAN_PENALTY_COEFFICIENT  = 1.0;
     static constexpr double DEFAULT_PRUNING_RATE_THRESHOLD          = 1.0;
@@ -61,9 +62,9 @@ struct TabuSearchOption {
     static constexpr int    DEFAULT_INTENSITY_DECREASE_COUNT_THRESHOLD = 10;
     static constexpr double DEFAULT_ITERATION_INCREASE_RATE            = 1.5;
     static constexpr double DEFAULT_ITERATION_DECREASE_RATE            = 0.9;
-    static constexpr double DEFAULT_IGNORE_TABU_IF_GLOBAL_INCUMBENT    = true;
-    static constexpr bool   DEFAULT_NUMBER_OF_INITIAL_MODIFICATION     = 0;
-    static constexpr int    DEFAULT_SEED                               = 1;
+    static constexpr bool   DEFAULT_IS_ENABLED_IGNORE_TABU_IF_GLOBAL_INCUMBENT =
+        true;
+    static constexpr int DEFAULT_NUMBER_OF_INITIAL_MODIFICATION = 0;
 
     /*************************************************************************/
     TabuSearchOption(void) {
@@ -79,7 +80,6 @@ struct TabuSearchOption {
     void initialize(void) {
         this->iteration_max              = DEFAULT_ITERATION_MAX;
         this->time_max                   = DEFAULT_TIME_MAX;
-        this->time_offset                = DEFAULT_TIME_OFFSET;
         this->log_interval               = DEFAULT_LOG_INTERVAL;
         this->initial_tabu_tenure        = DEFAULT_INITIAL_TABU_TENURE;
         this->tabu_tenure_randomize_rate = DEFAULT_TABU_TENURE_RANDOMIZE_RATE;
@@ -88,6 +88,7 @@ struct TabuSearchOption {
         this->initial_modification_randomize_rate =
             DEFAULT_INITIAL_MODIFICATION_RANDOMIZE_RATE;
         this->tabu_mode          = DEFAULT_TABU_MODE;
+        this->restart_mode       = DEFAULT_RESTART_MODE;
         this->move_preserve_rate = DEFAULT_MOVE_PRESERVE_RATE;
         this->frequency_penalty_coefficient =
             DEFAULT_FREQUENCY_PENALTY_COEFFICIENT;
@@ -108,11 +109,10 @@ struct TabuSearchOption {
             DEFAULT_INTENSITY_DECREASE_COUNT_THRESHOLD;
         this->iteration_increase_rate = DEFAULT_ITERATION_INCREASE_RATE;
         this->iteration_decrease_rate = DEFAULT_ITERATION_DECREASE_RATE;
-        this->ignore_tabu_if_global_incumbent =
-            DEFAULT_IGNORE_TABU_IF_GLOBAL_INCUMBENT;
+        this->is_enabled_ignore_tabu_if_global_incumbent =
+            DEFAULT_IS_ENABLED_IGNORE_TABU_IF_GLOBAL_INCUMBENT;
         this->number_of_initial_modification =
             DEFAULT_NUMBER_OF_INITIAL_MODIFICATION;
-        this->seed = DEFAULT_SEED;
     }
 
     /*************************************************************************/
@@ -126,11 +126,6 @@ struct TabuSearchOption {
             " -- tabu_search.time_max: " +  //
             utility::to_string(             //
                 this->time_max, "%f"));
-
-        utility::print(                        //
-            " -- tabu_search.time_offset: " +  //
-            utility::to_string(                //
-                this->time_offset, "%f"));
 
         utility::print(                         //
             " -- tabu_search.log_interval: " +  //
@@ -160,6 +155,11 @@ struct TabuSearchOption {
         utility::print(                      //
             " -- tabu_search.tabu_mode: " +  //
             tabu_mode::TabuModeInverseMap.at(this->tabu_mode));
+
+        utility::print(                         //
+            " -- tabu_search.restart_mode: " +  //
+            tabu_search_restart_mode::TabuSearchRestartModeInverseMap.at(
+                this->restart_mode));
 
         utility::print(                               //
             " -- tabu_search.move_preserve_rate: " +  //
@@ -226,20 +226,15 @@ struct TabuSearchOption {
             utility::to_string(                            //
                 this->iteration_decrease_rate, "%f"));
 
-        utility::print(                                            //
-            " -- tabu_search.ignore_tabu_if_global_incumbent: " +  //
-            utility::to_true_or_false(                             //
-                this->ignore_tabu_if_global_incumbent));
+        utility::print(  //
+            " -- tabu_search.is_enabled_ignore_tabu_if_global_incumbent: " +  //
+            utility::to_true_or_false(                                        //
+                this->is_enabled_ignore_tabu_if_global_incumbent));
 
         utility::print(                                           //
             " -- tabu_search.number_of_initial_modification: " +  //
             utility::to_string(                                   //
                 this->number_of_initial_modification, "%d"));
-
-        utility::print(               //
-            " -- tabu_search.seed: "  //
-            + utility::to_string(     //
-                  this->seed, "%d"));
     }
 
     /**************************************************************************/
@@ -253,10 +248,6 @@ struct TabuSearchOption {
         read_json(            //
             &this->time_max,  //
             "time_max", a_OBJECT);
-
-        read_json(               //
-            &this->time_offset,  //
-            "time_offset", a_OBJECT);
 
         read_json(                //
             &this->log_interval,  //
@@ -281,6 +272,10 @@ struct TabuSearchOption {
         read_json(             //
             &this->tabu_mode,  //
             "tabu_mode", a_OBJECT);
+
+        read_json(                //
+            &this->restart_mode,  //
+            "restart_mode", a_OBJECT);
 
         read_json(                      //
             &this->move_preserve_rate,  //
@@ -334,17 +329,13 @@ struct TabuSearchOption {
             &this->iteration_decrease_rate,  //
             "iteration_decrease_rate", a_OBJECT);
 
-        read_json(                                   //
-            &this->ignore_tabu_if_global_incumbent,  //
-            "ignore_tabu_if_global_incumbent", a_OBJECT);
+        read_json(                                              //
+            &this->is_enabled_ignore_tabu_if_global_incumbent,  //
+            "is_enabled_ignore_tabu_if_global_incumbent", a_OBJECT);
 
         read_json(                                  //
             &this->number_of_initial_modification,  //
             "number_of_initial_modification", a_OBJECT);
-
-        read_json(        //
-            &this->seed,  //
-            "seed", a_OBJECT);
     }
 
     /**************************************************************************/
@@ -357,10 +348,6 @@ struct TabuSearchOption {
         object.emplace_back(  //
             "time_max",       //
             this->time_max);
-
-        object.emplace_back(  //
-            "time_offset",    //
-            this->time_offset);
 
         object.emplace_back(  //
             "log_interval",   //
@@ -385,6 +372,11 @@ struct TabuSearchOption {
         object.emplace_back(  //
             "tabu_mode",      //
             tabu_mode::TabuModeInverseMap.at(this->tabu_mode));
+
+        object.emplace_back(  //
+            "restart_mode",   //
+            tabu_search_restart_mode::TabuSearchRestartModeInverseMap.at(
+                this->restart_mode));
 
         object.emplace_back(       //
             "move_preserve_rate",  //
@@ -438,17 +430,13 @@ struct TabuSearchOption {
             "iteration_decrease_rate",  //
             this->iteration_decrease_rate);
 
-        object.emplace_back(                    //
-            "ignore_tabu_if_global_incumbent",  //
-            this->ignore_tabu_if_global_incumbent);
+        object.emplace_back(                               //
+            "is_enabled_ignore_tabu_if_global_incumbent",  //
+            this->is_enabled_ignore_tabu_if_global_incumbent);
 
         object.emplace_back(                   //
             "number_of_initial_modification",  //
             this->number_of_initial_modification);
-
-        object.emplace_back(  //
-            "seed",           //
-            this->seed);
 
         return object;
     }

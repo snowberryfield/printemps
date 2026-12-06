@@ -12,10 +12,8 @@ struct CDCLOption {
     bool   is_enabled;
     int    iteration_max;
     double time_max;
-    double time_offset;
     int    log_interval;
     int    conflict_max;
-    int    seed;
 
     bool                               is_enabled_restart;
     cdcl_restart_mode::CDCLRestartMode restart_mode;
@@ -44,10 +42,8 @@ struct CDCLOption {
     static constexpr bool   DEFAULT_IS_ENABLED    = true;
     static constexpr int    DEFAULT_ITERATION_MAX = 100000000;
     static constexpr double DEFAULT_TIME_MAX      = 10.0;
-    static constexpr double DEFAULT_TIME_OFFSET   = 0.0;
     static constexpr int    DEFAULT_LOG_INTERVAL  = 1000;
     static constexpr int    DEFAULT_CONFLICT_MAX  = -1;
-    static constexpr int    DEFAULT_SEED          = 1;
 
     static constexpr bool DEFAULT_IS_ENABLED_RESTART = true;
     static constexpr cdcl_restart_mode::CDCLRestartMode DEFAULT_RESTART_MODE =
@@ -93,10 +89,8 @@ struct CDCLOption {
         this->is_enabled    = DEFAULT_IS_ENABLED;
         this->iteration_max = DEFAULT_ITERATION_MAX;
         this->time_max      = DEFAULT_TIME_MAX;
-        this->time_offset   = DEFAULT_TIME_OFFSET;
         this->log_interval  = DEFAULT_LOG_INTERVAL;
         this->conflict_max  = DEFAULT_CONFLICT_MAX;
-        this->seed          = DEFAULT_SEED;
 
         this->is_enabled_restart     = DEFAULT_IS_ENABLED_RESTART;
         this->restart_mode           = DEFAULT_RESTART_MODE;
@@ -153,11 +147,6 @@ struct CDCLOption {
             utility::to_string(      //
                 this->time_max, "%f"));
 
-        utility::print(                 //
-            " -- cdcl.time_offset: " +  //
-            utility::to_string(         //
-                this->time_offset, "%f"));
-
         utility::print(                  //
             " -- cdcl.log_interval: " +  //
             utility::to_string(          //
@@ -167,11 +156,6 @@ struct CDCLOption {
             " -- cdcl.conflict_max: " +  //
             utility::to_string(          //
                 this->conflict_max, "%d"));
-
-        utility::print(          //
-            " -- cdcl.seed: " +  //
-            utility::to_string(  //
-                this->seed, "%d"));
 
         utility::print(                        //
             " -- cdcl.is_enabled_restart: " +  //
@@ -278,10 +262,8 @@ struct CDCLOption {
         read_json(&this->is_enabled, "is_enabled", a_OBJECT);
         read_json(&this->iteration_max, "iteration_max", a_OBJECT);
         read_json(&this->time_max, "time_max", a_OBJECT);
-        read_json(&this->time_offset, "time_offset", a_OBJECT);
         read_json(&this->log_interval, "log_interval", a_OBJECT);
         read_json(&this->conflict_max, "conflict_max", a_OBJECT);
-        read_json(&this->seed, "seed", a_OBJECT);
 
         read_json(&this->is_enabled_restart, "is_enabled_restart", a_OBJECT);
         read_json(&this->restart_mode, "restart_mode", a_OBJECT);
@@ -333,10 +315,8 @@ struct CDCLOption {
         object.emplace_back("is_enabled", this->is_enabled);
         object.emplace_back("iteration_max", this->iteration_max);
         object.emplace_back("time_max", this->time_max);
-        object.emplace_back("time_offset", this->time_offset);
         object.emplace_back("log_interval", this->log_interval);
         object.emplace_back("conflict_max", this->conflict_max);
-        object.emplace_back("seed", this->seed);
 
         object.emplace_back("is_enabled_restart", this->is_enabled_restart);
         object.emplace_back("restart_mode",

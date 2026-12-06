@@ -35,10 +35,6 @@ TEST_F(TestLocalSearchOption, initialize) {
         LocalSearchOption::DEFAULT_TIME_MAX,  //
         option.time_max);
 
-    EXPECT_FLOAT_EQ(                             //
-        LocalSearchOption::DEFAULT_TIME_OFFSET,  //
-        option.time_offset);
-
     EXPECT_EQ(                                    //
         LocalSearchOption::DEFAULT_LOG_INTERVAL,  //
         option.log_interval);

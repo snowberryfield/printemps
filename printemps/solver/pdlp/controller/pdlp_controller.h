@@ -180,8 +180,7 @@ class PDLPController {
         /**
          * Prepare an option object for PDLP.
          */
-        option::Option option   = this->m_option;
-        option.pdlp.time_offset = TOTAL_ELAPSED_TIME;
+        option::Option option = this->m_option;
 
         /**
          * Run the PDLP
@@ -202,11 +201,11 @@ class PDLPController {
             return;
         }
 
-        instance.scaling(m_option.pdlp.counts_of_ruiz_scaling,
+        instance.scaling(m_option.pdlp.number_of_ruiz_scaling,
                          m_option.pdlp.is_enabled_pock_chambolle_scaling);
 
         pdlp::core::PDLPCore pdlp_core(&instance, m_check_interrupt, option);
-        pdlp_core.run();
+        pdlp_core.run(TOTAL_ELAPSED_TIME);
 
         auto pdlp_result = pdlp_core.result();
         pdlp_result.scaling(instance.constraint_coefficients.row_scaler,

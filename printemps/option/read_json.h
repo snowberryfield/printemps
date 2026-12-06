@@ -11,8 +11,8 @@ namespace printemps::option {
 template <class T>
 inline const auto &get_enum_map(void) {
     if constexpr (  //
-        std::is_same_v<T, restart_mode::RestartMode>) {
-        return restart_mode::RestartModeMap;
+        std::is_same_v<T, tabu_search_restart_mode::TabuSearchRestartMode>) {
+        return tabu_search_restart_mode::TabuSearchRestartModeMap;
     } else if constexpr (  //
         std::is_same_v<T, chain_move_reduce_mode::ChainMoveReduceMode>) {
         return chain_move_reduce_mode::ChainMoveReduceModeMap;

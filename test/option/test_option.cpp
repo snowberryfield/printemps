@@ -37,10 +37,6 @@ TEST_F(TestOption, setup) {
             option.general.time_max);
 
         EXPECT_FLOAT_EQ(  //
-            0.1,          //
-            option.general.time_offset);
-
-        EXPECT_FLOAT_EQ(  //
             1E100,        //
             option.general.target_objective_value);
 
@@ -370,10 +366,6 @@ TEST_F(TestOption, setup) {
 
         EXPECT_FLOAT_EQ(  //
             0.1,          //
-            option.pdlp.time_offset);
-
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
             option.pdlp.tolerance);
 
         EXPECT_FLOAT_EQ(  //
@@ -406,7 +398,7 @@ TEST_F(TestOption, setup) {
 
         EXPECT_EQ(  //
             1,      //
-            option.pdlp.counts_of_ruiz_scaling);
+            option.pdlp.number_of_ruiz_scaling);
 
         EXPECT_EQ(  //
             false,  //
@@ -429,10 +421,6 @@ TEST_F(TestOption, setup) {
             0.1,          //
             option.cdcl.time_max);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
-            option.cdcl.time_offset);
-
         EXPECT_EQ(  //
             1,      //
             option.cdcl.log_interval);
@@ -440,10 +428,6 @@ TEST_F(TestOption, setup) {
         EXPECT_EQ(  //
             1,      //
             option.cdcl.conflict_max);
-
-        EXPECT_EQ(  //
-            2,      //
-            option.cdcl.seed);
 
         EXPECT_EQ(  //
             false,  //
@@ -533,10 +517,6 @@ TEST_F(TestOption, setup) {
 
         EXPECT_FLOAT_EQ(  //
             0.1,          //
-            option.lagrange_dual.time_offset);
-
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
             option.lagrange_dual.step_size_extend_rate);
 
         EXPECT_FLOAT_EQ(  //
@@ -564,10 +544,6 @@ TEST_F(TestOption, setup) {
             0.1,          //
             option.local_search.time_max);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
-            option.local_search.time_offset);
-
         EXPECT_EQ(  //
             1,      //
             option.local_search.log_interval);
@@ -580,10 +556,6 @@ TEST_F(TestOption, setup) {
         EXPECT_FLOAT_EQ(  //
             0.1,          //
             option.tabu_search.time_max);
-
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
-            option.tabu_search.time_offset);
 
         EXPECT_EQ(  //
             1,      //
@@ -663,15 +635,11 @@ TEST_F(TestOption, setup) {
 
         EXPECT_EQ(  //
             false,  //
-            option.tabu_search.ignore_tabu_if_global_incumbent);
+            option.tabu_search.is_enabled_ignore_tabu_if_global_incumbent);
 
         EXPECT_EQ(  //
             1,      //
             option.tabu_search.number_of_initial_modification);
-
-        EXPECT_EQ(  //
-            2,      //
-            option.tabu_search.seed);
 
         /// evaluation_cache
         EXPECT_EQ(  //
@@ -700,9 +668,9 @@ TEST_F(TestOption, setup) {
         option.setup("./dat/option/option_01.json");
 
         /// restart
-        EXPECT_EQ(                 //
-            restart_mode::Simple,  //
-            option.restart.restart_mode);
+        EXPECT_EQ(                             //
+            tabu_search_restart_mode::Simple,  //
+            option.tabu_search.restart_mode);
 
         EXPECT_EQ(                                //
             chain_move_reduce_mode::OverlapRate,  //
@@ -734,9 +702,9 @@ TEST_F(TestOption, setup) {
         option.setup("./dat/option/option_02.json");
 
         /// restart
-        EXPECT_EQ(                //
-            restart_mode::Smart,  //
-            option.restart.restart_mode);
+        EXPECT_EQ(                            //
+            tabu_search_restart_mode::Smart,  //
+            option.tabu_search.restart_mode);
 
         EXPECT_EQ(                            //
             chain_move_reduce_mode::Shuffle,  //
@@ -822,10 +790,6 @@ TEST_F(TestOption, to_json) {
     EXPECT_FLOAT_EQ(  //
         0.1,          //
         to_double(general.at("time_max")));
-
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
-        to_double(general.at("time_offset")));
 
     EXPECT_FLOAT_EQ(  //
         1E100,        //
@@ -1102,10 +1066,6 @@ TEST_F(TestOption, to_json) {
         0.1,          //
         to_double(cdcl.at("time_max")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
-        to_double(cdcl.at("time_offset")));
-
     EXPECT_EQ(  //
         1,      //
         to_int(cdcl.at("log_interval")));
@@ -1113,10 +1073,6 @@ TEST_F(TestOption, to_json) {
     EXPECT_EQ(  //
         1,      //
         to_int(cdcl.at("conflict_max")));
-
-    EXPECT_EQ(  //
-        2,      //
-        to_int(cdcl.at("seed")));
 
     EXPECT_EQ(  //
         false,  //
@@ -1209,10 +1165,6 @@ TEST_F(TestOption, to_json) {
 
     EXPECT_FLOAT_EQ(  //
         0.1,          //
-        to_double(lagrange_dual.at("time_offset")));
-
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
         to_double(lagrange_dual.at("step_size_extend_rate")));
 
     EXPECT_FLOAT_EQ(  //
@@ -1243,10 +1195,6 @@ TEST_F(TestOption, to_json) {
         0.1,          //
         to_double(local_search.at("time_max")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
-        to_double(local_search.at("time_offset")));
-
     EXPECT_EQ(  //
         1,      //
         to_int(local_search.at("log_interval")));
@@ -1262,10 +1210,6 @@ TEST_F(TestOption, to_json) {
     EXPECT_FLOAT_EQ(  //
         0.1,          //
         to_double(tabu_search.at("time_max")));
-
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
-        to_double(tabu_search.at("time_offset")));
 
     EXPECT_EQ(  //
         1,      //
@@ -1345,15 +1289,11 @@ TEST_F(TestOption, to_json) {
 
     EXPECT_EQ(  //
         false,  //
-        to_bool(tabu_search.at("ignore_tabu_if_global_incumbent")));
+        to_bool(tabu_search.at("is_enabled_ignore_tabu_if_global_incumbent")));
 
     EXPECT_EQ(  //
         1,      //
         to_int(tabu_search.at("number_of_initial_modification")));
-
-    EXPECT_EQ(  //
-        2,      //
-        to_int(tabu_search.at("seed")));
 
     /// evaluation_cache
     auto evaluation_cache =

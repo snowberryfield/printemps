@@ -31,10 +31,6 @@ TEST_F(TestTabuSearchOption, initialize) {
         TabuSearchOption::DEFAULT_TIME_MAX,  //
         option.time_max);
 
-    EXPECT_FLOAT_EQ(                            //
-        TabuSearchOption::DEFAULT_TIME_OFFSET,  //
-        option.time_offset);
-
     EXPECT_EQ(                                   //
         TabuSearchOption::DEFAULT_LOG_INTERVAL,  //
         option.log_interval);
@@ -58,6 +54,10 @@ TEST_F(TestTabuSearchOption, initialize) {
     EXPECT_EQ(                                //
         TabuSearchOption::DEFAULT_TABU_MODE,  //
         option.tabu_mode);
+
+    EXPECT_EQ(                                   //
+        TabuSearchOption::DEFAULT_RESTART_MODE,  //
+        option.restart_mode);
 
     EXPECT_FLOAT_EQ(                                   //
         TabuSearchOption::DEFAULT_MOVE_PRESERVE_RATE,  //
@@ -112,17 +112,13 @@ TEST_F(TestTabuSearchOption, initialize) {
         TabuSearchOption::DEFAULT_ITERATION_DECREASE_RATE,  //
         option.iteration_decrease_rate);
 
-    EXPECT_EQ(                                                      //
-        TabuSearchOption::DEFAULT_IGNORE_TABU_IF_GLOBAL_INCUMBENT,  //
-        option.ignore_tabu_if_global_incumbent);
+    EXPECT_EQ(  //
+        TabuSearchOption::DEFAULT_IS_ENABLED_IGNORE_TABU_IF_GLOBAL_INCUMBENT,
+        option.is_enabled_ignore_tabu_if_global_incumbent);
 
     EXPECT_EQ(                                                     //
         TabuSearchOption::DEFAULT_NUMBER_OF_INITIAL_MODIFICATION,  //
         option.number_of_initial_modification);
-
-    EXPECT_EQ(                           //
-        TabuSearchOption::DEFAULT_SEED,  //
-        option.seed);
 }
 
 }  // namespace

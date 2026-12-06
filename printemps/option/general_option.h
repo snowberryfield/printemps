@@ -10,14 +10,12 @@ namespace printemps::option {
 /*****************************************************************************/
 struct GeneralOption {
     int    iteration_max;
-    double time_offset;
     double time_max;
     double target_objective_value;
     int    seed;
 
     static constexpr int    DEFAULT_ITERATION_MAX          = 100;
     static constexpr double DEFAULT_TIME_MAX               = 120.0;
-    static constexpr double DEFAULT_TIME_OFFSET            = 0.0;
     static constexpr double DEFAULT_TARGET_OBJECTIVE_VALUE = -1E100;
     static constexpr int    DEFAULT_SEED                   = 1;
 
@@ -35,7 +33,6 @@ struct GeneralOption {
     void initialize(void) {
         this->iteration_max          = DEFAULT_ITERATION_MAX;
         this->time_max               = DEFAULT_TIME_MAX;
-        this->time_offset            = DEFAULT_TIME_OFFSET;
         this->target_objective_value = DEFAULT_TARGET_OBJECTIVE_VALUE;
         this->seed                   = DEFAULT_SEED;
     }
@@ -46,11 +43,6 @@ struct GeneralOption {
             " -- general.iteration_max: " +  //
             utility::to_string(              //
                 this->iteration_max, "%d"));
-
-        utility::print(                    //
-            " -- general.time_offset: " +  //
-            utility::to_string(            //
-                this->time_offset, "%f"));
 
         utility::print(                 //
             " -- general.time_max: " +  //
@@ -76,10 +68,6 @@ struct GeneralOption {
             &this->iteration_max,  //
             "iteration_max", a_OBJECT);
 
-        read_json(               //
-            &this->time_offset,  //
-            "time_offset", a_OBJECT);
-
         read_json(            //
             &this->time_max,  //
             "time_max", a_OBJECT);
@@ -99,10 +87,6 @@ struct GeneralOption {
         object.emplace_back(  //
             "iteration_max",  //
             this->iteration_max);
-
-        object.emplace_back(  //
-            "time_offset",    //
-            this->time_offset);
 
         object.emplace_back(  //
             "time_max",       //

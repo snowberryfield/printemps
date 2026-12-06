@@ -35,10 +35,6 @@ TEST_F(TestPDLPOption, initialize) {
         PDLPOption::DEFAULT_TIME_MAX,  //
         option.time_max);
 
-    EXPECT_FLOAT_EQ(                      //
-        PDLPOption::DEFAULT_TIME_OFFSET,  //
-        option.time_offset);
-
     EXPECT_FLOAT_EQ(                    //
         PDLPOption::DEFAULT_TOLERANCE,  //
         option.tolerance);
@@ -72,8 +68,8 @@ TEST_F(TestPDLPOption, initialize) {
         option.convergence_check_interval);
 
     EXPECT_EQ(                                       //
-        PDLPOption::DEFAULT_COUNTS_OF_RUIZ_SCALING,  //
-        option.counts_of_ruiz_scaling);
+        PDLPOption::DEFAULT_NUMBER_OF_RUIZ_SCALING,  //
+        option.number_of_ruiz_scaling);
 
     EXPECT_EQ(                                                  //
         PDLPOption::DEFAULT_IS_ENABLED_POCK_CHAMBOLLE_SCALING,  //

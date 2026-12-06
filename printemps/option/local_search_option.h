@@ -12,16 +12,12 @@ struct LocalSearchOption {
     bool   is_enabled;
     int    iteration_max;
     double time_max;
-    double time_offset;
     int    log_interval;
-    int    seed;
 
     static constexpr bool   DEFAULT_IS_ENABLED    = true;
     static constexpr int    DEFAULT_ITERATION_MAX = 10000;
     static constexpr double DEFAULT_TIME_MAX      = 120.0;
-    static constexpr double DEFAULT_TIME_OFFSET   = 0.0;
     static constexpr int    DEFAULT_LOG_INTERVAL  = 10;
-    static constexpr int    DEFAULT_SEED          = 1;
 
     /*************************************************************************/
     LocalSearchOption(void) {
@@ -38,9 +34,7 @@ struct LocalSearchOption {
         this->is_enabled    = DEFAULT_IS_ENABLED;
         this->iteration_max = DEFAULT_ITERATION_MAX;
         this->time_max      = DEFAULT_TIME_MAX;
-        this->time_offset   = DEFAULT_TIME_OFFSET;
         this->log_interval  = DEFAULT_LOG_INTERVAL;
-        this->seed          = DEFAULT_SEED;
     }
 
     /*************************************************************************/
@@ -60,20 +54,10 @@ struct LocalSearchOption {
             utility::to_string(              //
                 this->time_max, "%f"));
 
-        utility::print(                         //
-            " -- local_search.time_offset: " +  //
-            utility::to_string(                 //
-                this->time_offset, "%f"));
-
         utility::print(                          //
             " -- local_search.log_interval: " +  //
             utility::to_string(                  //
                 this->log_interval, "%d"));
-
-        utility::print(                  //
-            " -- local_search.seed: " +  //
-            utility::to_string(          //
-                this->seed, "%d"));
     }
 
     /**************************************************************************/
@@ -92,17 +76,9 @@ struct LocalSearchOption {
             &this->time_max,  //
             "time_max", a_OBJECT);
 
-        read_json(               //
-            &this->time_offset,  //
-            "time_offset", a_OBJECT);
-
         read_json(                //
             &this->log_interval,  //
             "log_interval", a_OBJECT);
-
-        read_json(        //
-            &this->seed,  //
-            "seed", a_OBJECT);
     }
 
     /**************************************************************************/
@@ -121,16 +97,8 @@ struct LocalSearchOption {
             this->time_max);
 
         object.emplace_back(  //
-            "time_offset",    //
-            this->time_offset);
-
-        object.emplace_back(  //
             "log_interval",   //
             this->log_interval);
-
-        object.emplace_back(  //
-            "seed",           //
-            this->seed);
 
         return object;
     }

@@ -52,7 +52,7 @@ TEST_F(TestPDLPBehavior, solve_optimal_lp_minimization) {
 
     auto instance =
         model.matrix_model_handler().export_matrix_model(false, false);
-    instance.scaling(option.pdlp.counts_of_ruiz_scaling,
+    instance.scaling(option.pdlp.number_of_ruiz_scaling,
                      option.pdlp.is_enabled_pock_chambolle_scaling);
 
     PDLPCore pdlp_core(&instance, std::nullopt, option);
@@ -134,7 +134,7 @@ TEST_F(TestPDLPBehavior, detect_infeasible_lp) {
 
     auto instance =
         model.matrix_model_handler().export_matrix_model(false, false);
-    instance.scaling(option.pdlp.counts_of_ruiz_scaling,
+    instance.scaling(option.pdlp.number_of_ruiz_scaling,
                      option.pdlp.is_enabled_pock_chambolle_scaling);
 
     PDLPCore pdlp_core(&instance, std::nullopt, option);
