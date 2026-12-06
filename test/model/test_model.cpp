@@ -55,7 +55,7 @@ TEST_F(TestModel, initialize) {
     EXPECT_FALSE(model.current_is_feasible());
     EXPECT_FALSE(model.previous_is_feasible());
     EXPECT_EQ(0.0, model.global_penalty_coefficient());
-    EXPECT_FLOAT_EQ(1.0, model.sign());
+    EXPECT_DOUBLE_EQ(1.0, model.sign());
 
     EXPECT_TRUE(model.selections().empty());
     EXPECT_TRUE(model.current_violative_constraint_ptrs().empty());
@@ -155,7 +155,7 @@ TEST_F(TestModel, previous_is_feasible) {
 TEST_F(TestModel, set_global_penalty_coefficient) {
     model::Model<int, double> model;
     model.set_global_penalty_coefficient(1E7);
-    EXPECT_FLOAT_EQ(1E7, model.global_penalty_coefficient());
+    EXPECT_DOUBLE_EQ(1E7, model.global_penalty_coefficient());
 }
 
 /*****************************************************************************/

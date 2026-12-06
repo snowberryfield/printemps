@@ -28,8 +28,8 @@ TEST_F(TestDenseSolution, constructor) {
     EXPECT_TRUE(solution.constraint_value_proxies.empty());
     EXPECT_TRUE(solution.violation_value_proxies.empty());
 
-    EXPECT_FLOAT_EQ(0.0, solution.objective);
-    EXPECT_FLOAT_EQ(0.0, solution.total_violation);
+    EXPECT_DOUBLE_EQ(0.0, solution.objective);
+    EXPECT_DOUBLE_EQ(0.0, solution.total_violation);
     EXPECT_FALSE(solution.is_feasible);
 }
 
@@ -52,8 +52,8 @@ TEST_F(TestDenseSolution, initialize) {
     EXPECT_TRUE(solution.constraint_value_proxies.empty());
     EXPECT_TRUE(solution.violation_value_proxies.empty());
 
-    EXPECT_FLOAT_EQ(0.0, solution.objective);
-    EXPECT_FLOAT_EQ(0.0, solution.total_violation);
+    EXPECT_DOUBLE_EQ(0.0, solution.objective);
+    EXPECT_DOUBLE_EQ(0.0, solution.total_violation);
     EXPECT_FALSE(solution.is_feasible);
 }
 
@@ -118,9 +118,9 @@ TEST_F(TestDenseSolution, to_sparse) {
     EXPECT_EQ(4, sparse_solution.variables.at("x_1_1"));
     EXPECT_EQ(3, static_cast<int>(sparse_solution.variables.size()));
 
-    EXPECT_FLOAT_EQ(3.14, sparse_solution.objective);
+    EXPECT_DOUBLE_EQ(3.14, sparse_solution.objective);
     EXPECT_EQ(15, sparse_solution.total_violation);
-    EXPECT_FLOAT_EQ(1E5, sparse_solution.global_augmented_objective);
+    EXPECT_DOUBLE_EQ(1E5, sparse_solution.global_augmented_objective);
     EXPECT_TRUE(sparse_solution.is_feasible);
 }
 }  // namespace

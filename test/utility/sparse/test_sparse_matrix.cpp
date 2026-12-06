@@ -28,8 +28,8 @@ TEST_F(TestSparseMatrix, constructor_without_arg) {
     EXPECT_TRUE(sparse_matrix.column_indices.empty());
     EXPECT_EQ(0, sparse_matrix.number_of_rows);
     EXPECT_EQ(0, sparse_matrix.number_of_columns);
-    EXPECT_FLOAT_EQ(0.0, sparse_matrix.norm_one);
-    EXPECT_FLOAT_EQ(0.0, sparse_matrix.norm_infty);
+    EXPECT_DOUBLE_EQ(0.0, sparse_matrix.norm_one);
+    EXPECT_DOUBLE_EQ(0.0, sparse_matrix.norm_infty);
 }
 
 /*****************************************************************************/
@@ -46,8 +46,8 @@ TEST_F(TestSparseMatrix, constructor_with_arg) {
     EXPECT_EQ(6, static_cast<int>(sparse_matrix.column_indices.size()));
     EXPECT_EQ(3, sparse_matrix.number_of_rows);
     EXPECT_EQ(4, sparse_matrix.number_of_columns);
-    EXPECT_FLOAT_EQ(8.0, sparse_matrix.norm_one);
-    EXPECT_FLOAT_EQ(6.0, sparse_matrix.norm_infty);
+    EXPECT_DOUBLE_EQ(8.0, sparse_matrix.norm_one);
+    EXPECT_DOUBLE_EQ(6.0, sparse_matrix.norm_infty);
 }
 
 /*****************************************************************************/
@@ -66,8 +66,8 @@ TEST_F(TestSparseMatrix, initialize) {
     EXPECT_TRUE(sparse_matrix.column_indices.empty());
     EXPECT_EQ(0, sparse_matrix.number_of_rows);
     EXPECT_EQ(0, sparse_matrix.number_of_columns);
-    EXPECT_FLOAT_EQ(0.0, sparse_matrix.norm_one);
-    EXPECT_FLOAT_EQ(0.0, sparse_matrix.norm_infty);
+    EXPECT_DOUBLE_EQ(0.0, sparse_matrix.norm_one);
+    EXPECT_DOUBLE_EQ(0.0, sparse_matrix.norm_infty);
 }
 
 /*****************************************************************************/
@@ -85,8 +85,8 @@ TEST_F(TestSparseMatrix, setup) {
     EXPECT_EQ(6, static_cast<int>(sparse_matrix.column_indices.size()));
     EXPECT_EQ(3, sparse_matrix.number_of_rows);
     EXPECT_EQ(4, sparse_matrix.number_of_columns);
-    EXPECT_FLOAT_EQ(8.0, sparse_matrix.norm_one);
-    EXPECT_FLOAT_EQ(6.0, sparse_matrix.norm_infty);
+    EXPECT_DOUBLE_EQ(8.0, sparse_matrix.norm_one);
+    EXPECT_DOUBLE_EQ(6.0, sparse_matrix.norm_infty);
 }
 
 /*****************************************************************************/
@@ -105,8 +105,8 @@ TEST_F(TestSparseMatrix, setup_csr) {
     EXPECT_EQ(6, static_cast<int>(sparse_matrix.values.size()));
     EXPECT_EQ(3, sparse_matrix.number_of_rows);
     EXPECT_EQ(4, sparse_matrix.number_of_columns);
-    EXPECT_FLOAT_EQ(8.0, sparse_matrix.norm_one);
-    EXPECT_FLOAT_EQ(6.0, sparse_matrix.norm_infty);
+    EXPECT_DOUBLE_EQ(8.0, sparse_matrix.norm_one);
+    EXPECT_DOUBLE_EQ(6.0, sparse_matrix.norm_infty);
 }
 
 /*****************************************************************************/
@@ -127,7 +127,7 @@ TEST_F(TestSparseMatrix, pock_chambolle_scaling) {
             sparse_matrix.values[i] *
             sparse_matrix.row_scaler[sparse_matrix.row_indices[i]] *
             sparse_matrix.column_scaler[sparse_matrix.column_indices[i]];
-        EXPECT_FLOAT_EQ(values[i], invert_scaled);
+        EXPECT_NEAR(values[i], invert_scaled, 1e-12);
     }
 }
 
@@ -149,7 +149,7 @@ TEST_F(TestSparseMatrix, ruiz_scaling) {
             sparse_matrix.values[i] *
             sparse_matrix.row_scaler[sparse_matrix.row_indices[i]] *
             sparse_matrix.column_scaler[sparse_matrix.column_indices[i]];
-        EXPECT_FLOAT_EQ(values[i], invert_scaled);
+        EXPECT_NEAR(values[i], invert_scaled, 1e-12);
     }
 }
 
@@ -166,11 +166,11 @@ TEST_F(TestSparseMatrix, transpose) {
     EXPECT_EQ(4, transposed.number_of_rows);
     EXPECT_EQ(3, transposed.number_of_columns);
     EXPECT_EQ(6, static_cast<int>(transposed.values.size()));
-    EXPECT_FLOAT_EQ(11.0, transposed.norm_one);
-    EXPECT_FLOAT_EQ(6.0, transposed.norm_infty);
+    EXPECT_DOUBLE_EQ(11.0, transposed.norm_one);
+    EXPECT_DOUBLE_EQ(6.0, transposed.norm_infty);
 
     /// (A^T)^T == A via dot product verification
-    auto double_transposed = transposed.transpose();
+    auto                    double_transposed = transposed.transpose();
     utility::sparse::Vector x;
     x.values      = std::vector<double>{1.0, 2.0, 3.0, 4.0};
     auto y_orig   = sparse_matrix.dot(x);
@@ -257,8 +257,8 @@ TEST_F(TestSparseMatrix, scale_row_and_column) {
                                                 column_indices, 2, 2);
 
     utility::sparse::Diagonal row_weights(2);
-    row_weights[0] = 2.0;
-    row_weights[1] = 3.0;
+    row_weights[0]  = 2.0;
+    row_weights[1]  = 3.0;
     auto scaled_row = sparse_matrix.scale_row(row_weights);
 
     utility::sparse::Diagonal column_weights(2);

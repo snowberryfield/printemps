@@ -32,19 +32,19 @@ TEST_F(TestMPS, initialize) {
 /*****************************************************************************/
 TEST_F(TestMPS, parse_value) {
     mps::MPS mps;
-    EXPECT_FLOAT_EQ(0.0, mps.parse_value("0"));
-    EXPECT_FLOAT_EQ(1.0, mps.parse_value("1"));
-    EXPECT_FLOAT_EQ(-1.0, mps.parse_value("-1"));
-    EXPECT_FLOAT_EQ(100.0, mps.parse_value("100"));
-    EXPECT_FLOAT_EQ(-100.0, mps.parse_value("-100"));
-    EXPECT_FLOAT_EQ(0.1, mps.parse_value("0.1"));
-    EXPECT_FLOAT_EQ(-0.1, mps.parse_value("-0.1"));
-    EXPECT_FLOAT_EQ(1E10, mps.parse_value("1E10"));
-    EXPECT_FLOAT_EQ(-1E10, mps.parse_value("-1E10"));
-    EXPECT_FLOAT_EQ(1E-10, mps.parse_value("1E-10"));
-    EXPECT_FLOAT_EQ(-1E-10, mps.parse_value("-1E-10"));
-    EXPECT_FLOAT_EQ(3.14159, mps.parse_value("3.14159"));
-    EXPECT_FLOAT_EQ(-3.14159, mps.parse_value("-3.14159"));
+    EXPECT_DOUBLE_EQ(0.0, mps.parse_value("0"));
+    EXPECT_DOUBLE_EQ(1.0, mps.parse_value("1"));
+    EXPECT_DOUBLE_EQ(-1.0, mps.parse_value("-1"));
+    EXPECT_DOUBLE_EQ(100.0, mps.parse_value("100"));
+    EXPECT_DOUBLE_EQ(-100.0, mps.parse_value("-100"));
+    EXPECT_DOUBLE_EQ(0.1, mps.parse_value("0.1"));
+    EXPECT_DOUBLE_EQ(-0.1, mps.parse_value("-0.1"));
+    EXPECT_DOUBLE_EQ(1E10, mps.parse_value("1E10"));
+    EXPECT_DOUBLE_EQ(-1E10, mps.parse_value("-1E10"));
+    EXPECT_DOUBLE_EQ(1E-10, mps.parse_value("1E-10"));
+    EXPECT_DOUBLE_EQ(-1E-10, mps.parse_value("-1E-10"));
+    EXPECT_DOUBLE_EQ(3.14159, mps.parse_value("3.14159"));
+    EXPECT_DOUBLE_EQ(-3.14159, mps.parse_value("-3.14159"));
     ASSERT_THROW(mps.parse_value("hoge"), std::runtime_error);
 }
 
@@ -287,8 +287,8 @@ TEST_F(TestMPS, parse_columns) {
 
         EXPECT_EQ("x1", mps.variable("x1").name);
         EXPECT_EQ(mps::MPSVariableType::Continuous, mps.variable("x1").type);
-        EXPECT_FLOAT_EQ(1.0, get_sensitivity(mps.constraint("c1"), "x1"));
-        EXPECT_FLOAT_EQ(2.0, get_sensitivity(mps.constraint("c2"), "x1"));
+        EXPECT_DOUBLE_EQ(1.0, get_sensitivity(mps.constraint("c1"), "x1"));
+        EXPECT_DOUBLE_EQ(2.0, get_sensitivity(mps.constraint("c2"), "x1"));
     }
 
     {
@@ -330,13 +330,13 @@ TEST_F(TestMPS, parse_columns) {
 
         EXPECT_EQ("x1", mps.variable("x1").name);
         EXPECT_EQ(mps::MPSVariableType::Integer, mps.variable("x1").type);
-        EXPECT_FLOAT_EQ(1.0, get_sensitivity(mps.constraint("c1"), "x1"));
-        EXPECT_FLOAT_EQ(2.0, get_sensitivity(mps.constraint("c2"), "x1"));
+        EXPECT_DOUBLE_EQ(1.0, get_sensitivity(mps.constraint("c1"), "x1"));
+        EXPECT_DOUBLE_EQ(2.0, get_sensitivity(mps.constraint("c2"), "x1"));
 
         EXPECT_EQ("x2", mps.variable("x2").name);
         EXPECT_EQ(mps::MPSVariableType::Continuous, mps.variable("x2").type);
-        EXPECT_FLOAT_EQ(1.0, get_sensitivity(mps.constraint("c1"), "x2"));
-        EXPECT_FLOAT_EQ(2.0, get_sensitivity(mps.constraint("c2"), "x2"));
+        EXPECT_DOUBLE_EQ(1.0, get_sensitivity(mps.constraint("c1"), "x2"));
+        EXPECT_DOUBLE_EQ(2.0, get_sensitivity(mps.constraint("c2"), "x2"));
     }
 
     {
@@ -439,8 +439,8 @@ TEST_F(TestMPS, parse_bounds) {
         EXPECT_EQ(mps::MPSVariableType::Continuous, x_0.type);
         EXPECT_EQ(constant::INT_HALF_MIN, x_0.integer_lower_bound);
         EXPECT_EQ(constant::INT_HALF_MAX, x_0.integer_upper_bound);
-        EXPECT_FLOAT_EQ(-HUGE_VAL, x_0.continuous_lower_bound);
-        EXPECT_FLOAT_EQ(HUGE_VAL, x_0.continuous_upper_bound);
+        EXPECT_DOUBLE_EQ(-HUGE_VAL, x_0.continuous_lower_bound);
+        EXPECT_DOUBLE_EQ(HUGE_VAL, x_0.continuous_upper_bound);
     }
 
     {
@@ -454,8 +454,8 @@ TEST_F(TestMPS, parse_bounds) {
         EXPECT_EQ(mps::MPSVariableType::Integer, x.type);
         EXPECT_EQ(0, x.integer_lower_bound);
         EXPECT_EQ(1, x.integer_upper_bound);
-        EXPECT_FLOAT_EQ(0, x.continuous_lower_bound);
-        EXPECT_FLOAT_EQ(1, x.continuous_upper_bound);
+        EXPECT_DOUBLE_EQ(0, x.continuous_lower_bound);
+        EXPECT_DOUBLE_EQ(1, x.continuous_upper_bound);
     }
 
     {
@@ -469,8 +469,8 @@ TEST_F(TestMPS, parse_bounds) {
         EXPECT_EQ(mps::MPSVariableType::Continuous, x.type);
         EXPECT_EQ(constant::INT_HALF_MIN, x.integer_lower_bound);
         EXPECT_EQ(0, x.integer_upper_bound);
-        EXPECT_FLOAT_EQ(-HUGE_VAL, x.continuous_lower_bound);
-        EXPECT_FLOAT_EQ(0, x.continuous_upper_bound);
+        EXPECT_DOUBLE_EQ(-HUGE_VAL, x.continuous_lower_bound);
+        EXPECT_DOUBLE_EQ(0, x.continuous_upper_bound);
     }
 
     {
@@ -484,8 +484,8 @@ TEST_F(TestMPS, parse_bounds) {
         EXPECT_EQ(mps::MPSVariableType::Continuous, x.type);
         EXPECT_EQ(0, x.integer_lower_bound);
         EXPECT_EQ(constant::INT_HALF_MAX, x.integer_upper_bound);
-        EXPECT_FLOAT_EQ(0, x.continuous_lower_bound);
-        EXPECT_FLOAT_EQ(HUGE_VAL, x.continuous_upper_bound);
+        EXPECT_DOUBLE_EQ(0, x.continuous_lower_bound);
+        EXPECT_DOUBLE_EQ(HUGE_VAL, x.continuous_upper_bound);
     }
 
     {
@@ -499,8 +499,8 @@ TEST_F(TestMPS, parse_bounds) {
         EXPECT_EQ(mps::MPSVariableType::Continuous, x.type);
         EXPECT_EQ(0, x.integer_lower_bound);
         EXPECT_EQ(constant::INT_HALF_MAX, x.integer_upper_bound);
-        EXPECT_FLOAT_EQ(0, x.continuous_lower_bound);
-        EXPECT_FLOAT_EQ(HUGE_VAL, x.continuous_upper_bound);
+        EXPECT_DOUBLE_EQ(0, x.continuous_lower_bound);
+        EXPECT_DOUBLE_EQ(HUGE_VAL, x.continuous_upper_bound);
     }
 
     {
@@ -514,8 +514,8 @@ TEST_F(TestMPS, parse_bounds) {
         EXPECT_EQ(mps::MPSVariableType::Integer, x.type);
         EXPECT_EQ(0, x.integer_lower_bound);
         EXPECT_EQ(constant::INT_HALF_MAX, x.integer_upper_bound);
-        EXPECT_FLOAT_EQ(0, x.continuous_lower_bound);
-        EXPECT_FLOAT_EQ(HUGE_VAL, x.continuous_upper_bound);
+        EXPECT_DOUBLE_EQ(0, x.continuous_lower_bound);
+        EXPECT_DOUBLE_EQ(HUGE_VAL, x.continuous_upper_bound);
     }
 
     {
@@ -529,8 +529,8 @@ TEST_F(TestMPS, parse_bounds) {
         EXPECT_EQ(mps::MPSVariableType::Continuous, x.type);
         EXPECT_EQ(0, x.integer_lower_bound);
         EXPECT_EQ(100, x.integer_upper_bound);
-        EXPECT_FLOAT_EQ(0.0, x.continuous_lower_bound);
-        EXPECT_FLOAT_EQ(100, x.continuous_upper_bound);
+        EXPECT_DOUBLE_EQ(0.0, x.continuous_lower_bound);
+        EXPECT_DOUBLE_EQ(100, x.continuous_upper_bound);
     }
 
     {
@@ -544,8 +544,8 @@ TEST_F(TestMPS, parse_bounds) {
         EXPECT_EQ(mps::MPSVariableType::Integer, x.type);
         EXPECT_EQ(0, x.integer_lower_bound);
         EXPECT_EQ(100, x.integer_upper_bound);
-        EXPECT_FLOAT_EQ(0.0, x.continuous_lower_bound);
-        EXPECT_FLOAT_EQ(100, x.continuous_upper_bound);
+        EXPECT_DOUBLE_EQ(0.0, x.continuous_lower_bound);
+        EXPECT_DOUBLE_EQ(100, x.continuous_upper_bound);
     }
 
     {
@@ -559,8 +559,8 @@ TEST_F(TestMPS, parse_bounds) {
         EXPECT_EQ(mps::MPSVariableType::Continuous, x.type);
         EXPECT_EQ(10, x.integer_lower_bound);
         EXPECT_EQ(10, x.integer_upper_bound);
-        EXPECT_FLOAT_EQ(10, x.continuous_lower_bound);
-        EXPECT_FLOAT_EQ(10, x.continuous_upper_bound);
+        EXPECT_DOUBLE_EQ(10, x.continuous_lower_bound);
+        EXPECT_DOUBLE_EQ(10, x.continuous_upper_bound);
     }
 
     {
@@ -618,8 +618,8 @@ TEST_F(TestMPS, read_mps_00) {
         EXPECT_EQ(mps::MPSVariableType::Continuous, y_0.type);
         EXPECT_EQ(constant::INT_HALF_MIN, y_0.integer_lower_bound);
         EXPECT_EQ(constant::INT_HALF_MAX, y_0.integer_upper_bound);
-        EXPECT_FLOAT_EQ(-HUGE_VAL, y_0.continuous_lower_bound);
-        EXPECT_FLOAT_EQ(HUGE_VAL, y_0.continuous_upper_bound);
+        EXPECT_DOUBLE_EQ(-HUGE_VAL, y_0.continuous_lower_bound);
+        EXPECT_DOUBLE_EQ(HUGE_VAL, y_0.continuous_upper_bound);
         EXPECT_TRUE(y_0.is_bound_defined);
         EXPECT_FALSE(y_0.is_fixed);
     }
@@ -649,7 +649,7 @@ TEST_F(TestMPS, read_mps_00) {
         EXPECT_EQ(mps::MPSConstraintSense::Less, c_2.sense);
         EXPECT_EQ(1, get_sensitivity(c_2.sensitivities, "y_0"));
         EXPECT_EQ(20, get_sensitivity(c_2.sensitivities, "y_19"));
-        EXPECT_FLOAT_EQ(2E7, c_2.rhs);
+        EXPECT_DOUBLE_EQ(2E7, c_2.rhs);
     }
 
     {
@@ -658,7 +658,7 @@ TEST_F(TestMPS, read_mps_00) {
         EXPECT_EQ(mps::MPSConstraintSense::Greater, c_3.sense);
         EXPECT_EQ(1, get_sensitivity(c_3.sensitivities, "z_0"));
         EXPECT_EQ(30, get_sensitivity(c_3.sensitivities, "z_29"));
-        EXPECT_FLOAT_EQ(300, c_3.rhs);
+        EXPECT_DOUBLE_EQ(300, c_3.rhs);
     }
 
     {

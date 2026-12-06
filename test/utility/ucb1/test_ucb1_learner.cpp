@@ -26,7 +26,7 @@ TEST_F(TestUCB1Learner, constructor_without_arg) {
     EXPECT_EQ(0, static_cast<int>(learner.actions().size()));
     EXPECT_EQ(nullptr, &(learner.best_action()));
     EXPECT_EQ(0, learner.total_number_of_samples());
-    EXPECT_FLOAT_EQ(0.0, learner.decay_factor());
+    EXPECT_DOUBLE_EQ(0.0, learner.decay_factor());
 }
 
 /*****************************************************************************/
@@ -41,7 +41,7 @@ TEST_F(TestUCB1Learner, constructor_with_arg) {
     EXPECT_EQ(1, learner.actions()[1].body);
     EXPECT_EQ(0, learner.best_action().body);
     EXPECT_EQ(0, learner.total_number_of_samples());
-    EXPECT_FLOAT_EQ(0.5, learner.decay_factor());
+    EXPECT_DOUBLE_EQ(0.5, learner.decay_factor());
 }
 
 /*****************************************************************************/
@@ -53,14 +53,14 @@ TEST_F(TestUCB1Learner, initialize) {
 
     learner.learn(10.0);
     EXPECT_EQ(1, learner.total_number_of_samples());
-    EXPECT_FLOAT_EQ(10.0, learner.actions()[0].total_score);
+    EXPECT_DOUBLE_EQ(10.0, learner.actions()[0].total_score);
 
     learner.initialize();
 
     EXPECT_EQ(0, static_cast<int>(learner.actions().size()));
     EXPECT_EQ(nullptr, &(learner.best_action()));
     EXPECT_EQ(0, learner.total_number_of_samples());
-    EXPECT_FLOAT_EQ(0.0, learner.decay_factor());
+    EXPECT_DOUBLE_EQ(0.0, learner.decay_factor());
 }
 
 /*****************************************************************************/
@@ -76,7 +76,7 @@ TEST_F(TestUCB1Learner, setup) {
     EXPECT_EQ(1, learner.actions()[1].body);
     EXPECT_EQ(0, learner.best_action().body);
     EXPECT_EQ(0, learner.total_number_of_samples());
-    EXPECT_FLOAT_EQ(0.5, learner.decay_factor());
+    EXPECT_DOUBLE_EQ(0.5, learner.decay_factor());
 }
 
 /*****************************************************************************/

@@ -27,11 +27,11 @@ TEST_F(TestGeneralOption, initialize) {
         GeneralOption::DEFAULT_ITERATION_MAX,  //
         option.iteration_max);
 
-    EXPECT_FLOAT_EQ(                      //
+    EXPECT_DOUBLE_EQ(                     //
         GeneralOption::DEFAULT_TIME_MAX,  //
         option.time_max);
 
-    EXPECT_FLOAT_EQ(                                    //
+    EXPECT_DOUBLE_EQ(                                   //
         GeneralOption::DEFAULT_TARGET_OBJECTIVE_VALUE,  //
         option.target_objective_value);
 

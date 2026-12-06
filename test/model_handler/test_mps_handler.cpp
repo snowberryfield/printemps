@@ -41,10 +41,10 @@ TEST_F(TestModelMPSHandler, import) {
 
         auto &x_0 = variable_name_map.at("x_0");
         auto &x_9 = variable_name_map.at("x_9");
-        EXPECT_FLOAT_EQ(1.0, expression.sensitivities().at(x_0));
-        EXPECT_FLOAT_EQ(1.0, expression.sensitivities().at(x_9));
+        EXPECT_DOUBLE_EQ(1.0, expression.sensitivities().at(x_0));
+        EXPECT_DOUBLE_EQ(1.0, expression.sensitivities().at(x_9));
         EXPECT_EQ(model_component::ConstraintSense::Equal, c_1->sense());
-        EXPECT_FLOAT_EQ(-1.0, expression.constant_value());
+        EXPECT_DOUBLE_EQ(-1.0, expression.constant_value());
     }
 
     {
@@ -53,10 +53,10 @@ TEST_F(TestModelMPSHandler, import) {
 
         auto &y_0  = variable_name_map.at("y_0");
         auto &y_19 = variable_name_map.at("y_19");
-        EXPECT_FLOAT_EQ(1.0, expression.sensitivities().at(y_0));
-        EXPECT_FLOAT_EQ(20.0, expression.sensitivities().at(y_19));
+        EXPECT_DOUBLE_EQ(1.0, expression.sensitivities().at(y_0));
+        EXPECT_DOUBLE_EQ(20.0, expression.sensitivities().at(y_19));
         EXPECT_EQ(model_component::ConstraintSense::Less, c_2->sense());
-        EXPECT_FLOAT_EQ(-2.0e7, expression.constant_value());
+        EXPECT_DOUBLE_EQ(-2.0e7, expression.constant_value());
     }
 
     {
@@ -65,25 +65,26 @@ TEST_F(TestModelMPSHandler, import) {
 
         auto &z_0  = variable_name_map.at("z_0");
         auto &z_29 = variable_name_map.at("z_29");
-        EXPECT_FLOAT_EQ(1.0, expression.sensitivities().at(z_0));
-        EXPECT_FLOAT_EQ(30.0, expression.sensitivities().at(z_29));
+        EXPECT_DOUBLE_EQ(1.0, expression.sensitivities().at(z_0));
+        EXPECT_DOUBLE_EQ(30.0, expression.sensitivities().at(z_29));
         EXPECT_EQ(model_component::ConstraintSense::Greater, c_3->sense());
-        EXPECT_FLOAT_EQ(-300.0, expression.constant_value());
+        EXPECT_DOUBLE_EQ(-300.0, expression.constant_value());
     }
 
-    EXPECT_FLOAT_EQ(1.0, variable_name_map.at("x_0")->objective_sensitivity());
-    EXPECT_FLOAT_EQ(10.0, variable_name_map.at("x_9")->objective_sensitivity());
+    EXPECT_DOUBLE_EQ(1.0, variable_name_map.at("x_0")->objective_sensitivity());
+    EXPECT_DOUBLE_EQ(10.0,
+                     variable_name_map.at("x_9")->objective_sensitivity());
 
-    EXPECT_FLOAT_EQ(0.0, variable_name_map.at("x_0")->lower_bound());
-    EXPECT_FLOAT_EQ(1.0, variable_name_map.at("x_0")->upper_bound());
+    EXPECT_DOUBLE_EQ(0.0, variable_name_map.at("x_0")->lower_bound());
+    EXPECT_DOUBLE_EQ(1.0, variable_name_map.at("x_0")->upper_bound());
 
-    EXPECT_FLOAT_EQ(constant::INT_HALF_MIN,
-                    variable_name_map.at("y_0")->lower_bound());
-    EXPECT_FLOAT_EQ(constant::INT_HALF_MAX,
-                    variable_name_map.at("y_0")->upper_bound());
+    EXPECT_DOUBLE_EQ(constant::INT_HALF_MIN,
+                     variable_name_map.at("y_0")->lower_bound());
+    EXPECT_DOUBLE_EQ(constant::INT_HALF_MAX,
+                     variable_name_map.at("y_0")->upper_bound());
 
-    EXPECT_FLOAT_EQ(-100.0, variable_name_map.at("z_0")->lower_bound());
-    EXPECT_FLOAT_EQ(100.0, variable_name_map.at("z_0")->upper_bound());
+    EXPECT_DOUBLE_EQ(-100.0, variable_name_map.at("z_0")->lower_bound());
+    EXPECT_DOUBLE_EQ(100.0, variable_name_map.at("z_0")->upper_bound());
 }
 
 }  // namespace

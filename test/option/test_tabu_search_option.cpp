@@ -27,7 +27,7 @@ TEST_F(TestTabuSearchOption, initialize) {
         TabuSearchOption::DEFAULT_ITERATION_MAX,  //
         option.iteration_max);
 
-    EXPECT_FLOAT_EQ(                         //
+    EXPECT_DOUBLE_EQ(                        //
         TabuSearchOption::DEFAULT_TIME_MAX,  //
         option.time_max);
 
@@ -39,15 +39,15 @@ TEST_F(TestTabuSearchOption, initialize) {
         TabuSearchOption::DEFAULT_INITIAL_TABU_TENURE,  //
         option.initial_tabu_tenure);
 
-    EXPECT_FLOAT_EQ(                                           //
+    EXPECT_DOUBLE_EQ(                                          //
         TabuSearchOption::DEFAULT_TABU_TENURE_RANDOMIZE_RATE,  //
         option.tabu_tenure_randomize_rate);
 
-    EXPECT_FLOAT_EQ(                                                //
+    EXPECT_DOUBLE_EQ(                                               //
         TabuSearchOption::DEFAULT_INITIAL_MODIFICATION_FIXED_RATE,  //
         option.initial_modification_fixed_rate);
 
-    EXPECT_FLOAT_EQ(                                                    //
+    EXPECT_DOUBLE_EQ(                                                   //
         TabuSearchOption::DEFAULT_INITIAL_MODIFICATION_RANDOMIZE_RATE,  //
         option.initial_modification_randomize_rate);
 
@@ -59,19 +59,19 @@ TEST_F(TestTabuSearchOption, initialize) {
         TabuSearchOption::DEFAULT_RESTART_MODE,  //
         option.restart_mode);
 
-    EXPECT_FLOAT_EQ(                                   //
+    EXPECT_DOUBLE_EQ(                                  //
         TabuSearchOption::DEFAULT_MOVE_PRESERVE_RATE,  //
         option.move_preserve_rate);
 
-    EXPECT_FLOAT_EQ(                                              //
+    EXPECT_DOUBLE_EQ(                                             //
         TabuSearchOption::DEFAULT_FREQUENCY_PENALTY_COEFFICIENT,  //
         option.frequency_penalty_coefficient);
 
-    EXPECT_FLOAT_EQ(                                               //
+    EXPECT_DOUBLE_EQ(                                              //
         TabuSearchOption::DEFAULT_LAGRANGIAN_PENALTY_COEFFICIENT,  //
         option.lagrangian_penalty_coefficient);
 
-    EXPECT_FLOAT_EQ(                                       //
+    EXPECT_DOUBLE_EQ(                                      //
         TabuSearchOption::DEFAULT_PRUNING_RATE_THRESHOLD,  //
         option.pruning_rate_threshold);
 
@@ -104,11 +104,11 @@ TEST_F(TestTabuSearchOption, initialize) {
         TabuSearchOption::DEFAULT_INTENSITY_DECREASE_COUNT_THRESHOLD,  //
         option.intensity_decrease_count_threshold);
 
-    EXPECT_FLOAT_EQ(                                        //
+    EXPECT_DOUBLE_EQ(                                       //
         TabuSearchOption::DEFAULT_ITERATION_INCREASE_RATE,  //
         option.iteration_increase_rate);
 
-    EXPECT_FLOAT_EQ(                                        //
+    EXPECT_DOUBLE_EQ(                                       //
         TabuSearchOption::DEFAULT_ITERATION_DECREASE_RATE,  //
         option.iteration_decrease_rate);
 

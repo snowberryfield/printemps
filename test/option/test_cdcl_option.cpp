@@ -31,7 +31,7 @@ TEST_F(TestCDCLOption, initialize) {
         CDCLOption::DEFAULT_ITERATION_MAX,  //
         option.iteration_max);
 
-    EXPECT_FLOAT_EQ(                   //
+    EXPECT_DOUBLE_EQ(                  //
         CDCLOption::DEFAULT_TIME_MAX,  //
         option.time_max);
 
@@ -55,7 +55,7 @@ TEST_F(TestCDCLOption, initialize) {
         CDCLOption::DEFAULT_INITIAL_CONFLICT_LIMIT,  //
         option.initial_conflict_limit);
 
-    EXPECT_FLOAT_EQ(                                            //
+    EXPECT_DOUBLE_EQ(                                           //
         CDCLOption::DEFAULT_RESTART_EXPONENTIAL_INCREASE_RATE,  //
         option.restart_exponential_increase_rate);
 
@@ -63,7 +63,7 @@ TEST_F(TestCDCLOption, initialize) {
         CDCLOption::DEFAULT_RESTART_ADAPTIVE_WINDOW,  //
         option.restart_adaptive_window);
 
-    EXPECT_FLOAT_EQ(  //
+    EXPECT_DOUBLE_EQ(  //
         CDCLOption::
             DEFAULT_RESTART_ADAPTIVE_LITERAL_BLOCK_DISTANCE_RATIO_THRESHOLD,  //
         option.restart_adaptive_literal_block_distance_ratio_threshold);
@@ -76,7 +76,7 @@ TEST_F(TestCDCLOption, initialize) {
         CDCLOption::DEFAULT_LEARNED_CONSTRAINT_CAPACITY,  //
         option.learned_constraint_capacity);
 
-    EXPECT_FLOAT_EQ(                                            //
+    EXPECT_DOUBLE_EQ(                                           //
         CDCLOption::DEFAULT_LEARNED_CONSTRAINT_REDUCTION_RATE,  //
         option.learned_constraint_reduction_rate);
 
@@ -85,11 +85,11 @@ TEST_F(TestCDCLOption, initialize) {
         DEFAULT_LITERAL_BLOCK_DISTANCE_PROTECTION_THRESHOLD,  //
         option.literal_block_distance_protection_threshold);
 
-    EXPECT_FLOAT_EQ(                                       //
+    EXPECT_DOUBLE_EQ(                                      //
         CDCLOption::DEFAULT_VARIABLE_ACTIVITY_DECAY_RATE,  //
         option.variable_activity_decay_rate);
 
-    EXPECT_FLOAT_EQ(                                          //
+    EXPECT_DOUBLE_EQ(                                         //
         CDCLOption::DEFAULT_VARIABLE_ACTIVITY_FEEDBACK_RATE,  //
         option.variable_activity_feedback_rate);
 
@@ -101,15 +101,15 @@ TEST_F(TestCDCLOption, initialize) {
         CDCLOption::DEFAULT_IS_ENABLED_CLAUSE_MINIMIZATION,  //
         option.is_enabled_clause_minimization);
 
-    EXPECT_FLOAT_EQ(                                         //
+    EXPECT_DOUBLE_EQ(                                        //
         CDCLOption::DEFAULT_RANDOM_VARIABLE_SELECTION_RATE,  //
         option.random_variable_selection_rate);
 
-    EXPECT_FLOAT_EQ(                                       //
+    EXPECT_DOUBLE_EQ(                                      //
         CDCLOption::DEFAULT_INITIAL_ACTIVITY_NOISE_RATIO,  //
         option.initial_activity_noise_ratio);
 
-    EXPECT_FLOAT_EQ(                                          //
+    EXPECT_DOUBLE_EQ(                                         //
         CDCLOption::DEFAULT_INITIAL_PHASE_PERTURBATION_RATE,  //
         option.initial_phase_perturbation_rate);
 

@@ -32,12 +32,12 @@ TEST_F(TestOption, setup) {
             1,      //
             option.general.iteration_max);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.general.time_max);
 
-        EXPECT_FLOAT_EQ(  //
-            1E100,        //
+        EXPECT_DOUBLE_EQ(  //
+            1E100,         //
             option.general.target_objective_value);
 
         EXPECT_EQ(  //
@@ -45,40 +45,40 @@ TEST_F(TestOption, setup) {
             option.general.seed);
 
         /// penalty
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.penalty.penalty_coefficient_relaxing_rate);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.penalty.penalty_coefficient_tightening_rate);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.penalty.penalty_coefficient_pullback_rate);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.penalty.penalty_coefficient_updating_balance);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.penalty.initial_penalty_coefficient);
 
-        EXPECT_FLOAT_EQ(  //
-            0.0,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.0,           //
             option.penalty.penalty_coefficient_relaxing_rate_min);
 
-        EXPECT_FLOAT_EQ(  //
-            2.0,          //
+        EXPECT_DOUBLE_EQ(  //
+            2.0,           //
             option.penalty.penalty_coefficient_relaxing_rate_max);
 
-        EXPECT_FLOAT_EQ(  //
-            1.0,          //
+        EXPECT_DOUBLE_EQ(  //
+            1.0,           //
             option.penalty.penalty_coefficient_relaxing_rate_increase_rate);
 
-        EXPECT_FLOAT_EQ(  //
-            0.5,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.5,           //
             option.penalty.penalty_coefficient_relaxing_rate_decrease_rate);
 
         EXPECT_EQ(  //
@@ -126,8 +126,8 @@ TEST_F(TestOption, setup) {
             false,  //
             option.parallel.is_enabled_thread_count_optimization);
 
-        EXPECT_FLOAT_EQ(  //
-            0.6,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.6,           //
             option.parallel.thread_count_optimization_decay_factor);
 
         /// preprocess
@@ -290,8 +290,8 @@ TEST_F(TestOption, setup) {
             1,      //
             option.neighborhood.chain_move_reduce_mode);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.neighborhood.chain_move_overlap_rate_threshold);
 
         EXPECT_EQ(  //
@@ -360,32 +360,32 @@ TEST_F(TestOption, setup) {
             1,      //
             option.pdlp.iteration_max);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.pdlp.time_max);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.pdlp.tolerance);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.pdlp.step_size_extend_exponent);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.pdlp.step_size_reduce_exponent);
 
-        EXPECT_FLOAT_EQ(  //
-            0.2,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.2,           //
             option.pdlp.restart_threshold_sufficient);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.pdlp.restart_threshold_necessary);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.pdlp.restart_threshold_artificial);
 
         EXPECT_EQ(  //
@@ -417,8 +417,8 @@ TEST_F(TestOption, setup) {
             1,      //
             option.cdcl.iteration_max);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.cdcl.time_max);
 
         EXPECT_EQ(  //
@@ -441,16 +441,16 @@ TEST_F(TestOption, setup) {
             1,      //
             option.cdcl.initial_conflict_limit);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.cdcl.restart_exponential_increase_rate);
 
         EXPECT_EQ(  //
             1,      //
             option.cdcl.restart_adaptive_window);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.cdcl
                 .restart_adaptive_literal_block_distance_ratio_threshold);
 
@@ -462,20 +462,20 @@ TEST_F(TestOption, setup) {
             1,      //
             option.cdcl.learned_constraint_capacity);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.cdcl.learned_constraint_reduction_rate);
 
         EXPECT_EQ(  //
             1,      //
             option.cdcl.literal_block_distance_protection_threshold);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.cdcl.variable_activity_decay_rate);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.cdcl.variable_activity_feedback_rate);
 
         EXPECT_EQ(  //
@@ -486,16 +486,16 @@ TEST_F(TestOption, setup) {
             false,  //
             option.cdcl.is_enabled_clause_minimization);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.cdcl.random_variable_selection_rate);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.cdcl.initial_activity_noise_ratio);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.cdcl.initial_phase_perturbation_rate);
 
         EXPECT_EQ(  //
@@ -511,20 +511,20 @@ TEST_F(TestOption, setup) {
             1,      //
             option.lagrange_dual.iteration_max);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.lagrange_dual.time_max);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.lagrange_dual.step_size_extend_rate);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.lagrange_dual.step_size_reduce_rate);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.lagrange_dual.tolerance);
 
         EXPECT_EQ(  //
@@ -540,8 +540,8 @@ TEST_F(TestOption, setup) {
             1,      //
             option.local_search.iteration_max);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.local_search.time_max);
 
         EXPECT_EQ(  //
@@ -553,8 +553,8 @@ TEST_F(TestOption, setup) {
             1,      //
             option.tabu_search.iteration_max);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.tabu_search.time_max);
 
         EXPECT_EQ(  //
@@ -565,36 +565,36 @@ TEST_F(TestOption, setup) {
             1,      //
             option.tabu_search.initial_tabu_tenure);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.tabu_search.tabu_tenure_randomize_rate);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.tabu_search.initial_modification_fixed_rate);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.tabu_search.initial_modification_randomize_rate);
 
         EXPECT_EQ(  //
             1,      //
             option.tabu_search.tabu_mode);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.tabu_search.move_preserve_rate);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.tabu_search.frequency_penalty_coefficient);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.tabu_search.lagrangian_penalty_coefficient);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.tabu_search.pruning_rate_threshold);
 
         EXPECT_EQ(  //
@@ -625,12 +625,12 @@ TEST_F(TestOption, setup) {
             1,      //
             option.tabu_search.intensity_decrease_count_threshold);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.tabu_search.iteration_increase_rate);
 
-        EXPECT_FLOAT_EQ(  //
-            0.1,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.1,           //
             option.tabu_search.iteration_decrease_rate);
 
         EXPECT_EQ(  //
@@ -650,16 +650,16 @@ TEST_F(TestOption, setup) {
             1000000,  //
             option.evaluation_cache.max_edge_count);
 
-        EXPECT_FLOAT_EQ(  //
-            0.8,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.8,           //
             option.evaluation_cache.survival_rate_threshold);
 
-        EXPECT_FLOAT_EQ(  //
-            0.8,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.8,           //
             option.evaluation_cache.screening_rate_threshold);
 
-        EXPECT_FLOAT_EQ(  //
-            0.4,          //
+        EXPECT_DOUBLE_EQ(  //
+            0.4,           //
             option.evaluation_cache.dense_variable_rate_threshold);
     }
 
@@ -787,12 +787,12 @@ TEST_F(TestOption, to_json) {
         1,      //
         to_int(general.at("iteration_max")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(general.at("time_max")));
 
-    EXPECT_FLOAT_EQ(  //
-        1E100,        //
+    EXPECT_DOUBLE_EQ(  //
+        1E100,         //
         to_double(general.at("target_objective_value")));
 
     EXPECT_EQ(  //
@@ -803,20 +803,20 @@ TEST_F(TestOption, to_json) {
     auto penalty =
         std::any_cast<utility::json::JsonObject>(object.at("penalty"));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(penalty.at("penalty_coefficient_relaxing_rate")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(penalty.at("penalty_coefficient_tightening_rate")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(penalty.at("penalty_coefficient_updating_balance")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(penalty.at("initial_penalty_coefficient")));
 
     EXPECT_EQ(  //
@@ -1020,8 +1020,8 @@ TEST_F(TestOption, to_json) {
         "Shuffle",  //
         to_str(neighborhood.at("chain_move_reduce_mode")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(neighborhood.at("chain_move_overlap_rate_threshold")));
 
     EXPECT_EQ(  //
@@ -1062,8 +1062,8 @@ TEST_F(TestOption, to_json) {
         1,      //
         to_int(cdcl.at("iteration_max")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(cdcl.at("time_max")));
 
     EXPECT_EQ(  //
@@ -1086,16 +1086,16 @@ TEST_F(TestOption, to_json) {
         1,      //
         to_int(cdcl.at("initial_conflict_limit")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(cdcl.at("restart_exponential_increase_rate")));
 
     EXPECT_EQ(  //
         1,      //
         to_int(cdcl.at("restart_adaptive_window")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(cdcl.at(
             "restart_adaptive_literal_block_distance_ratio_threshold")));
 
@@ -1107,20 +1107,20 @@ TEST_F(TestOption, to_json) {
         1,      //
         to_int(cdcl.at("learned_constraint_capacity")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(cdcl.at("learned_constraint_reduction_rate")));
 
     EXPECT_EQ(  //
         1,      //
         to_int(cdcl.at("literal_block_distance_protection_threshold")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(cdcl.at("variable_activity_decay_rate")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(cdcl.at("variable_activity_feedback_rate")));
 
     EXPECT_EQ(  //
@@ -1131,16 +1131,16 @@ TEST_F(TestOption, to_json) {
         false,  //
         to_bool(cdcl.at("is_enabled_clause_minimization")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(cdcl.at("random_variable_selection_rate")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(cdcl.at("initial_activity_noise_ratio")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(cdcl.at("initial_phase_perturbation_rate")));
 
     EXPECT_EQ(  //
@@ -1159,20 +1159,20 @@ TEST_F(TestOption, to_json) {
         1,      //
         to_int(lagrange_dual.at("iteration_max")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(lagrange_dual.at("time_max")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(lagrange_dual.at("step_size_extend_rate")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(lagrange_dual.at("step_size_reduce_rate")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(lagrange_dual.at("tolerance")));
 
     EXPECT_EQ(  //
@@ -1191,8 +1191,8 @@ TEST_F(TestOption, to_json) {
         1,      //
         to_int(local_search.at("iteration_max")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(local_search.at("time_max")));
 
     EXPECT_EQ(  //
@@ -1207,8 +1207,8 @@ TEST_F(TestOption, to_json) {
         1,      //
         to_int(tabu_search.at("iteration_max")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(tabu_search.at("time_max")));
 
     EXPECT_EQ(  //
@@ -1219,36 +1219,36 @@ TEST_F(TestOption, to_json) {
         1,      //
         to_int(tabu_search.at("initial_tabu_tenure")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(tabu_search.at("tabu_tenure_randomize_rate")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(tabu_search.at("initial_modification_fixed_rate")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(tabu_search.at("initial_modification_randomize_rate")));
 
     EXPECT_EQ(  //
         "Any",  //
         to_str(tabu_search.at("tabu_mode")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(tabu_search.at("move_preserve_rate")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(tabu_search.at("frequency_penalty_coefficient")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(tabu_search.at("lagrangian_penalty_coefficient")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(tabu_search.at("pruning_rate_threshold")));
 
     EXPECT_EQ(  //
@@ -1279,12 +1279,12 @@ TEST_F(TestOption, to_json) {
         1,      //
         to_int(tabu_search.at("intensity_decrease_count_threshold")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(tabu_search.at("iteration_increase_rate")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.1,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.1,           //
         to_double(tabu_search.at("iteration_decrease_rate")));
 
     EXPECT_EQ(  //
@@ -1307,16 +1307,16 @@ TEST_F(TestOption, to_json) {
         1000000,  //
         to_int64(evaluation_cache.at("max_edge_count")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.8,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.8,           //
         to_double(evaluation_cache.at("survival_rate_threshold")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.8,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.8,           //
         to_double(evaluation_cache.at("screening_rate_threshold")));
 
-    EXPECT_FLOAT_EQ(  //
-        0.4,          //
+    EXPECT_DOUBLE_EQ(  //
+        0.4,           //
         to_double(evaluation_cache.at("dense_variable_rate_threshold")));
 }
 }  // namespace

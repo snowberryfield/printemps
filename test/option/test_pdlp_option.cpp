@@ -31,31 +31,31 @@ TEST_F(TestPDLPOption, initialize) {
         PDLPOption::DEFAULT_ITERATION_MAX,  //
         option.iteration_max);
 
-    EXPECT_FLOAT_EQ(                   //
+    EXPECT_DOUBLE_EQ(                  //
         PDLPOption::DEFAULT_TIME_MAX,  //
         option.time_max);
 
-    EXPECT_FLOAT_EQ(                    //
+    EXPECT_DOUBLE_EQ(                   //
         PDLPOption::DEFAULT_TOLERANCE,  //
         option.tolerance);
 
-    EXPECT_FLOAT_EQ(                                    //
+    EXPECT_DOUBLE_EQ(                                   //
         PDLPOption::DEFAULT_STEP_SIZE_EXTEND_EXPONENT,  //
         option.step_size_extend_exponent);
 
-    EXPECT_FLOAT_EQ(                                    //
+    EXPECT_DOUBLE_EQ(                                   //
         PDLPOption::DEFAULT_STEP_SIZE_REDUCE_EXPONENT,  //
         option.step_size_reduce_exponent);
 
-    EXPECT_FLOAT_EQ(                                       //
+    EXPECT_DOUBLE_EQ(                                      //
         PDLPOption::DEFAULT_RESTART_THRESHOLD_SUFFICIENT,  //
         option.restart_threshold_sufficient);
 
-    EXPECT_FLOAT_EQ(                                      //
+    EXPECT_DOUBLE_EQ(                                     //
         PDLPOption::DEFAULT_RESTART_THRESHOLD_NECESSARY,  //
         option.restart_threshold_necessary);
 
-    EXPECT_FLOAT_EQ(                                       //
+    EXPECT_DOUBLE_EQ(                                      //
         PDLPOption::DEFAULT_RESTART_THRESHOLD_ARTIFICIAL,  //
         option.restart_threshold_artificial);
 

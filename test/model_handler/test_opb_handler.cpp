@@ -45,63 +45,63 @@ TEST_F(TestModelOPBHandler, import) {
         auto &c_1        = constraint_name_map.at("hard_constraint_0");
         auto &expression = c_1->expression();
 
-        EXPECT_FLOAT_EQ(1.0, expression.sensitivities().at(x1));
-        EXPECT_FLOAT_EQ(4.0, expression.sensitivities().at(x2));
-        EXPECT_FLOAT_EQ(-2.0, expression.sensitivities().at(x5));
+        EXPECT_DOUBLE_EQ(1.0, expression.sensitivities().at(x1));
+        EXPECT_DOUBLE_EQ(4.0, expression.sensitivities().at(x2));
+        EXPECT_DOUBLE_EQ(-2.0, expression.sensitivities().at(x5));
         EXPECT_EQ(model_component::ConstraintSense::Greater, c_1->sense());
-        EXPECT_FLOAT_EQ(-2.0, expression.constant_value());
+        EXPECT_DOUBLE_EQ(-2.0, expression.constant_value());
     }
 
     {
         auto &c_2        = constraint_name_map.at("hard_constraint_1");
         auto &expression = c_2->expression();
 
-        EXPECT_FLOAT_EQ(-1.0, expression.sensitivities().at(x1));
-        EXPECT_FLOAT_EQ(4.0, expression.sensitivities().at(x2));
-        EXPECT_FLOAT_EQ(-2.0, expression.sensitivities().at(x5));
+        EXPECT_DOUBLE_EQ(-1.0, expression.sensitivities().at(x1));
+        EXPECT_DOUBLE_EQ(4.0, expression.sensitivities().at(x2));
+        EXPECT_DOUBLE_EQ(-2.0, expression.sensitivities().at(x5));
         EXPECT_EQ(model_component::ConstraintSense::Greater, c_2->sense());
-        EXPECT_FLOAT_EQ(-3.0, expression.constant_value());
+        EXPECT_DOUBLE_EQ(-3.0, expression.constant_value());
     }
 
     {
         auto &c_3        = constraint_name_map.at("hard_constraint_2");
         auto &expression = c_3->expression();
 
-        EXPECT_FLOAT_EQ(12345.0, expression.sensitivities().at(x4));
-        EXPECT_FLOAT_EQ(4.0, expression.sensitivities().at(x3));
+        EXPECT_DOUBLE_EQ(12345.0, expression.sensitivities().at(x4));
+        EXPECT_DOUBLE_EQ(4.0, expression.sensitivities().at(x3));
         EXPECT_EQ(model_component::ConstraintSense::Greater, c_3->sense());
-        EXPECT_FLOAT_EQ(-10.0, expression.constant_value());
+        EXPECT_DOUBLE_EQ(-10.0, expression.constant_value());
     }
 
     {
         auto &c_4        = constraint_name_map.at("hard_constraint_3");
         auto &expression = c_4->expression();
 
-        EXPECT_FLOAT_EQ(2.0, expression.sensitivities().at(x2));
-        EXPECT_FLOAT_EQ(3.0, expression.sensitivities().at(x4));
-        EXPECT_FLOAT_EQ(2.0, expression.sensitivities().at(x1));
-        EXPECT_FLOAT_EQ(3.0, expression.sensitivities().at(x5));
+        EXPECT_DOUBLE_EQ(2.0, expression.sensitivities().at(x2));
+        EXPECT_DOUBLE_EQ(3.0, expression.sensitivities().at(x4));
+        EXPECT_DOUBLE_EQ(2.0, expression.sensitivities().at(x1));
+        EXPECT_DOUBLE_EQ(3.0, expression.sensitivities().at(x5));
         EXPECT_EQ(model_component::ConstraintSense::Equal, c_4->sense());
-        EXPECT_FLOAT_EQ(-5.0, expression.constant_value());
+        EXPECT_DOUBLE_EQ(-5.0, expression.constant_value());
     }
 
-    EXPECT_FLOAT_EQ(1.0, variable_name_map.at("x2")->objective_sensitivity());
-    EXPECT_FLOAT_EQ(-1.0, variable_name_map.at("x3")->objective_sensitivity());
+    EXPECT_DOUBLE_EQ(1.0, variable_name_map.at("x2")->objective_sensitivity());
+    EXPECT_DOUBLE_EQ(-1.0, variable_name_map.at("x3")->objective_sensitivity());
 
-    EXPECT_FLOAT_EQ(0.0, variable_name_map.at("x1")->lower_bound());
-    EXPECT_FLOAT_EQ(1.0, variable_name_map.at("x1")->upper_bound());
+    EXPECT_DOUBLE_EQ(0.0, variable_name_map.at("x1")->lower_bound());
+    EXPECT_DOUBLE_EQ(1.0, variable_name_map.at("x1")->upper_bound());
 
-    EXPECT_FLOAT_EQ(0.0, variable_name_map.at("x2")->lower_bound());
-    EXPECT_FLOAT_EQ(1.0, variable_name_map.at("x2")->upper_bound());
+    EXPECT_DOUBLE_EQ(0.0, variable_name_map.at("x2")->lower_bound());
+    EXPECT_DOUBLE_EQ(1.0, variable_name_map.at("x2")->upper_bound());
 
-    EXPECT_FLOAT_EQ(0.0, variable_name_map.at("x3")->lower_bound());
-    EXPECT_FLOAT_EQ(1.0, variable_name_map.at("x3")->upper_bound());
+    EXPECT_DOUBLE_EQ(0.0, variable_name_map.at("x3")->lower_bound());
+    EXPECT_DOUBLE_EQ(1.0, variable_name_map.at("x3")->upper_bound());
 
-    EXPECT_FLOAT_EQ(0.0, variable_name_map.at("x4")->lower_bound());
-    EXPECT_FLOAT_EQ(1.0, variable_name_map.at("x4")->upper_bound());
+    EXPECT_DOUBLE_EQ(0.0, variable_name_map.at("x4")->lower_bound());
+    EXPECT_DOUBLE_EQ(1.0, variable_name_map.at("x4")->upper_bound());
 
-    EXPECT_FLOAT_EQ(0.0, variable_name_map.at("x5")->lower_bound());
-    EXPECT_FLOAT_EQ(1.0, variable_name_map.at("x5")->upper_bound());
+    EXPECT_DOUBLE_EQ(0.0, variable_name_map.at("x5")->lower_bound());
+    EXPECT_DOUBLE_EQ(1.0, variable_name_map.at("x5")->upper_bound());
 }
 }  // namespace
 /*****************************************************************************/

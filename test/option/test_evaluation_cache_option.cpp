@@ -31,15 +31,15 @@ TEST_F(TestEvaluationCacheOption, initialize) {
         EvaluationCacheOption::DEFAULT_MAX_EDGE_COUNT,  //
         option.max_edge_count);
 
-    EXPECT_FLOAT_EQ(                                             //
+    EXPECT_DOUBLE_EQ(                                            //
         EvaluationCacheOption::DEFAULT_SURVIVAL_RATE_THRESHOLD,  //
         option.survival_rate_threshold);
 
-    EXPECT_FLOAT_EQ(                                              //
+    EXPECT_DOUBLE_EQ(                                             //
         EvaluationCacheOption::DEFAULT_SCREENING_RATE_THRESHOLD,  //
         option.screening_rate_threshold);
 
-    EXPECT_FLOAT_EQ(                                                   //
+    EXPECT_DOUBLE_EQ(                                                  //
         EvaluationCacheOption::DEFAULT_DENSE_VARIABLE_RATE_THRESHOLD,  //
         option.dense_variable_rate_threshold);
 }

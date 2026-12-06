@@ -666,7 +666,7 @@ TEST_F(TestExpression, structure) {
         EXPECT_FALSE(structure.is_integer);
         EXPECT_FALSE(structure.has_only_binary_coefficient);
         EXPECT_FALSE(structure.has_only_plus_or_minus_one_coefficient);
-        EXPECT_FLOAT_EQ(1.5, structure.max_abs_coefficient);
+        EXPECT_DOUBLE_EQ(1.5, structure.max_abs_coefficient);
 
         EXPECT_EQ(1, static_cast<int>(
                          structure.plus_one_coefficient_variable_ptrs.size()));

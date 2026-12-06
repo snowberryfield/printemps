@@ -35,10 +35,10 @@ TEST_F(TestRange, update) {
         utility::Range<double> range;
         range.update(10.0);
         range.update(-20.0);
-        EXPECT_FLOAT_EQ(-20.0, range.min());
-        EXPECT_FLOAT_EQ(10.0, range.max());
-        EXPECT_FLOAT_EQ(20, range.max_abs());
-        EXPECT_FLOAT_EQ(30.0, range.range());
+        EXPECT_DOUBLE_EQ(-20.0, range.min());
+        EXPECT_DOUBLE_EQ(10.0, range.max());
+        EXPECT_DOUBLE_EQ(20, range.max_abs());
+        EXPECT_DOUBLE_EQ(30.0, range.range());
     }
 }
 

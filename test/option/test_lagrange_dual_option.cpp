@@ -31,23 +31,23 @@ TEST_F(TestLagrangeDualOption, initialize) {
         LagrangeDualOption::DEFAULT_ITERATION_MAX,  //
         option.iteration_max);
 
-    EXPECT_FLOAT_EQ(                           //
+    EXPECT_DOUBLE_EQ(                          //
         LagrangeDualOption::DEFAULT_TIME_MAX,  //
         option.time_max);
 
-    EXPECT_FLOAT_EQ(  //
+    EXPECT_DOUBLE_EQ(  //
         LagrangeDualOption::DEFAULT_STEP_SIZE_EXTEND_RATE,
         option.step_size_extend_rate);
 
-    EXPECT_FLOAT_EQ(  //
+    EXPECT_DOUBLE_EQ(  //
         LagrangeDualOption::DEFAULT_STEP_SIZE_REDUCE_RATE,
         option.step_size_reduce_rate);
 
-    EXPECT_FLOAT_EQ(                            //
+    EXPECT_DOUBLE_EQ(                           //
         LagrangeDualOption::DEFAULT_TOLERANCE,  //
         option.tolerance);
 
-    EXPECT_FLOAT_EQ(                             //
+    EXPECT_DOUBLE_EQ(                            //
         LagrangeDualOption::DEFAULT_QUEUE_SIZE,  //
         option.queue_size);
 

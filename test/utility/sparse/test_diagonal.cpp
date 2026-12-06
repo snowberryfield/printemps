@@ -31,8 +31,8 @@ TEST_F(TestSparseDiagonal, constructor_with_arg) {
     utility::sparse::Diagonal diagonal(5);
 
     EXPECT_EQ(5, static_cast<int>(diagonal.size()));
-    EXPECT_FLOAT_EQ(1, diagonal[0]);
-    EXPECT_FLOAT_EQ(1, diagonal[4]);
+    EXPECT_DOUBLE_EQ(1, diagonal[0]);
+    EXPECT_DOUBLE_EQ(1, diagonal[4]);
 }
 
 /*****************************************************************************/
@@ -48,8 +48,8 @@ TEST_F(TestSparseDiagonal, setup) {
     diagonal.setup(5);
 
     EXPECT_EQ(5, static_cast<int>(diagonal.size()));
-    EXPECT_FLOAT_EQ(1, diagonal[0]);
-    EXPECT_FLOAT_EQ(1, diagonal[4]);
+    EXPECT_DOUBLE_EQ(1, diagonal[0]);
+    EXPECT_DOUBLE_EQ(1, diagonal[4]);
 }
 
 /*****************************************************************************/
@@ -59,8 +59,8 @@ TEST_F(TestSparseDiagonal, inverse) {
 
     auto inverse = diagonal.inverse();
     EXPECT_EQ(5, static_cast<int>(inverse.size()));
-    EXPECT_FLOAT_EQ(0.5, inverse[0]);
-    EXPECT_FLOAT_EQ(0.5, inverse[4]);
+    EXPECT_DOUBLE_EQ(0.5, inverse[0]);
+    EXPECT_DOUBLE_EQ(0.5, inverse[4]);
 }
 
 /*****************************************************************************/
@@ -83,11 +83,11 @@ TEST_F(TestSparseDiagonal, dot_with_buffer) {
 
     diagonal.dot(&result, vector);
 
-    EXPECT_FLOAT_EQ(2.0, result[0]);
-    EXPECT_FLOAT_EQ(4.0, result[1]);
-    EXPECT_FLOAT_EQ(6.0, result[2]);
-    EXPECT_FLOAT_EQ(8.0, result[3]);
-    EXPECT_FLOAT_EQ(10.0, result[4]);
+    EXPECT_DOUBLE_EQ(2.0, result[0]);
+    EXPECT_DOUBLE_EQ(4.0, result[1]);
+    EXPECT_DOUBLE_EQ(6.0, result[2]);
+    EXPECT_DOUBLE_EQ(8.0, result[3]);
+    EXPECT_DOUBLE_EQ(10.0, result[4]);
 }
 
 /*****************************************************************************/
@@ -105,11 +105,11 @@ TEST_F(TestSparseDiagonal, dot_without_buffer) {
 
     result = diagonal.dot(vector);
 
-    EXPECT_FLOAT_EQ(2.0, result[0]);
-    EXPECT_FLOAT_EQ(4.0, result[1]);
-    EXPECT_FLOAT_EQ(6.0, result[2]);
-    EXPECT_FLOAT_EQ(8.0, result[3]);
-    EXPECT_FLOAT_EQ(10.0, result[4]);
+    EXPECT_DOUBLE_EQ(2.0, result[0]);
+    EXPECT_DOUBLE_EQ(4.0, result[1]);
+    EXPECT_DOUBLE_EQ(6.0, result[2]);
+    EXPECT_DOUBLE_EQ(8.0, result[3]);
+    EXPECT_DOUBLE_EQ(10.0, result[4]);
 }
 
 /*****************************************************************************/
@@ -117,8 +117,8 @@ TEST_F(TestSparseDiagonal, operator_plus_equal_scaler) {
     utility::sparse::Diagonal diagonal(5);
     diagonal *= 2.0;
 
-    EXPECT_FLOAT_EQ(2.0, diagonal[0]);
-    EXPECT_FLOAT_EQ(2.0, diagonal[2]);
+    EXPECT_DOUBLE_EQ(2.0, diagonal[0]);
+    EXPECT_DOUBLE_EQ(2.0, diagonal[2]);
 }
 
 /*****************************************************************************/
@@ -135,11 +135,11 @@ TEST_F(TestSparseDiagonal, operator_plus_equal_diagonal) {
 
     diagonal_0 *= diagonal_1;
 
-    EXPECT_FLOAT_EQ(2.0, diagonal_0[0]);
-    EXPECT_FLOAT_EQ(4.0, diagonal_0[1]);
-    EXPECT_FLOAT_EQ(6.0, diagonal_0[2]);
-    EXPECT_FLOAT_EQ(8.0, diagonal_0[3]);
-    EXPECT_FLOAT_EQ(10.0, diagonal_0[4]);
+    EXPECT_DOUBLE_EQ(2.0, diagonal_0[0]);
+    EXPECT_DOUBLE_EQ(4.0, diagonal_0[1]);
+    EXPECT_DOUBLE_EQ(6.0, diagonal_0[2]);
+    EXPECT_DOUBLE_EQ(8.0, diagonal_0[3]);
+    EXPECT_DOUBLE_EQ(10.0, diagonal_0[4]);
 }
 
 }  // namespace

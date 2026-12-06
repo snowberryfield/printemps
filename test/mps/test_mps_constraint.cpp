@@ -25,7 +25,7 @@ TEST_F(TestMPSConstraint, initialize) {
     EXPECT_EQ(mps::MPSConstraintSense::Less, constraint.sense);
     EXPECT_EQ("", constraint.name);
     EXPECT_TRUE(constraint.sensitivities.empty());
-    EXPECT_FLOAT_EQ(0.0, constraint.rhs);
+    EXPECT_DOUBLE_EQ(0.0, constraint.rhs);
 }
 
 }  // namespace

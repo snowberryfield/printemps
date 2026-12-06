@@ -29,7 +29,7 @@ TEST_F(TestIncumbentHolder, constructor) {
     EXPECT_EQ(HUGE_VALF,
               incumbent_holder.global_augmented_incumbent_objective());
     EXPECT_EQ(HUGE_VALF, incumbent_holder.feasible_incumbent_objective());
-    EXPECT_FLOAT_EQ(0.0, incumbent_holder.dual_bound());
+    EXPECT_DOUBLE_EQ(0.0, incumbent_holder.dual_bound());
 }
 
 /*****************************************************************************/
@@ -46,12 +46,12 @@ TEST_F(TestIncumbentHolder, initialize) {
     incumbent_holder.update_dual_bound(10.0);
 
     EXPECT_TRUE(incumbent_holder.is_found_feasible_solution());
-    EXPECT_FLOAT_EQ(10.0,
-                    incumbent_holder.local_augmented_incumbent_objective());
-    EXPECT_FLOAT_EQ(10.0,
-                    incumbent_holder.global_augmented_incumbent_objective());
-    EXPECT_FLOAT_EQ(10.0, incumbent_holder.feasible_incumbent_objective());
-    EXPECT_FLOAT_EQ(10.0, incumbent_holder.dual_bound());
+    EXPECT_DOUBLE_EQ(10.0,
+                     incumbent_holder.local_augmented_incumbent_objective());
+    EXPECT_DOUBLE_EQ(10.0,
+                     incumbent_holder.global_augmented_incumbent_objective());
+    EXPECT_DOUBLE_EQ(10.0, incumbent_holder.feasible_incumbent_objective());
+    EXPECT_DOUBLE_EQ(10.0, incumbent_holder.dual_bound());
 
     incumbent_holder.initialize();
 
@@ -61,7 +61,7 @@ TEST_F(TestIncumbentHolder, initialize) {
     EXPECT_EQ(HUGE_VALF,
               incumbent_holder.global_augmented_incumbent_objective());
     EXPECT_EQ(HUGE_VALF, incumbent_holder.feasible_incumbent_objective());
-    EXPECT_FLOAT_EQ(0.0, incumbent_holder.dual_bound());
+    EXPECT_DOUBLE_EQ(0.0, incumbent_holder.dual_bound());
 }
 
 /*****************************************************************************/
@@ -90,34 +90,34 @@ TEST_F(TestIncumbentHolder, try_update_incumbent_arg_model_ptr) {
         auto status = incumbent_holder.try_update_incumbent(&model, score);
 
         EXPECT_EQ(3, status);
-        EXPECT_FLOAT_EQ(  //
-            10.0,         //
+        EXPECT_DOUBLE_EQ(  //
+            10.0,          //
             incumbent_holder.local_augmented_incumbent_objective());
-        EXPECT_FLOAT_EQ(  //
-            20.0,         //
+        EXPECT_DOUBLE_EQ(  //
+            20.0,          //
             incumbent_holder.global_augmented_incumbent_objective());
-        EXPECT_FLOAT_EQ(  //
-            HUGE_VALF,    //
+        EXPECT_DOUBLE_EQ(  //
+            HUGE_VALF,     //
             incumbent_holder.feasible_incumbent_objective());
 
-        EXPECT_FLOAT_EQ(  //
-            2.0,          //
+        EXPECT_DOUBLE_EQ(  //
+            2.0,           //
             incumbent_holder.local_augmented_incumbent_score().objective);
-        EXPECT_FLOAT_EQ(  //
-            2.0,          //
+        EXPECT_DOUBLE_EQ(  //
+            2.0,           //
             incumbent_holder.global_augmented_incumbent_score().objective);
-        EXPECT_FLOAT_EQ(  //
-            0,            //
+        EXPECT_DOUBLE_EQ(  //
+            0,             //
             incumbent_holder.feasible_incumbent_score().objective);
 
-        EXPECT_FLOAT_EQ(  //
-            2.0,          //
+        EXPECT_DOUBLE_EQ(  //
+            2.0,           //
             incumbent_holder.local_augmented_incumbent_solution().objective);
-        EXPECT_FLOAT_EQ(  //
-            2.0,          //
+        EXPECT_DOUBLE_EQ(  //
+            2.0,           //
             incumbent_holder.global_augmented_incumbent_solution().objective);
-        EXPECT_FLOAT_EQ(  //
-            0,            //
+        EXPECT_DOUBLE_EQ(  //
+            0,             //
             incumbent_holder.feasible_incumbent_solution().objective);
 
         EXPECT_FALSE(incumbent_holder.is_found_feasible_solution());
@@ -136,34 +136,34 @@ TEST_F(TestIncumbentHolder, try_update_incumbent_arg_model_ptr) {
         auto status = incumbent_holder.try_update_incumbent(&model, score);
 
         EXPECT_EQ(7, status);
-        EXPECT_FLOAT_EQ(  //
-            1.0,          //
+        EXPECT_DOUBLE_EQ(  //
+            1.0,           //
             incumbent_holder.local_augmented_incumbent_objective());
-        EXPECT_FLOAT_EQ(  //
-            1.0,          //
+        EXPECT_DOUBLE_EQ(  //
+            1.0,           //
             incumbent_holder.global_augmented_incumbent_objective());
-        EXPECT_FLOAT_EQ(  //
-            1.0,          //
+        EXPECT_DOUBLE_EQ(  //
+            1.0,           //
             incumbent_holder.feasible_incumbent_objective());
 
-        EXPECT_FLOAT_EQ(  //
-            1.0,          //
+        EXPECT_DOUBLE_EQ(  //
+            1.0,           //
             incumbent_holder.local_augmented_incumbent_score().objective);
-        EXPECT_FLOAT_EQ(  //
-            1.0,          //
+        EXPECT_DOUBLE_EQ(  //
+            1.0,           //
             incumbent_holder.global_augmented_incumbent_score().objective);
-        EXPECT_FLOAT_EQ(  //
-            1.0,          //
+        EXPECT_DOUBLE_EQ(  //
+            1.0,           //
             incumbent_holder.feasible_incumbent_score().objective);
 
-        EXPECT_FLOAT_EQ(  //
-            1.0,          //
+        EXPECT_DOUBLE_EQ(  //
+            1.0,           //
             incumbent_holder.local_augmented_incumbent_solution().objective);
-        EXPECT_FLOAT_EQ(  //
-            1.0,          //
+        EXPECT_DOUBLE_EQ(  //
+            1.0,           //
             incumbent_holder.global_augmented_incumbent_solution().objective);
-        EXPECT_FLOAT_EQ(  //
-            1.0,          //
+        EXPECT_DOUBLE_EQ(  //
+            1.0,           //
             incumbent_holder.feasible_incumbent_solution().objective);
 
         EXPECT_TRUE(incumbent_holder.is_found_feasible_solution());
@@ -187,34 +187,34 @@ TEST_F(TestIncumbentHolder, try_update_incumbent_arg_solution) {
         auto status = incumbent_holder.try_update_incumbent(solution, score);
 
         EXPECT_EQ(3, status);
-        EXPECT_FLOAT_EQ(  //
-            300.0,        //
+        EXPECT_DOUBLE_EQ(  //
+            300.0,         //
             incumbent_holder.local_augmented_incumbent_objective());
-        EXPECT_FLOAT_EQ(  //
-            400.0,        //
+        EXPECT_DOUBLE_EQ(  //
+            400.0,         //
             incumbent_holder.global_augmented_incumbent_objective());
-        EXPECT_FLOAT_EQ(  //
-            HUGE_VALF,    //
+        EXPECT_DOUBLE_EQ(  //
+            HUGE_VALF,     //
             incumbent_holder.feasible_incumbent_objective());
 
-        EXPECT_FLOAT_EQ(  //
-            200.0,        //
+        EXPECT_DOUBLE_EQ(  //
+            200.0,         //
             incumbent_holder.local_augmented_incumbent_score().objective);
-        EXPECT_FLOAT_EQ(  //
-            200.0,        //
+        EXPECT_DOUBLE_EQ(  //
+            200.0,         //
             incumbent_holder.global_augmented_incumbent_score().objective);
-        EXPECT_FLOAT_EQ(  //
-            0,            //
+        EXPECT_DOUBLE_EQ(  //
+            0,             //
             incumbent_holder.feasible_incumbent_score().objective);
 
-        EXPECT_FLOAT_EQ(  //
-            100.0,        //
+        EXPECT_DOUBLE_EQ(  //
+            100.0,         //
             incumbent_holder.local_augmented_incumbent_solution().objective);
-        EXPECT_FLOAT_EQ(  //
-            100.0,        //
+        EXPECT_DOUBLE_EQ(  //
+            100.0,         //
             incumbent_holder.global_augmented_incumbent_solution().objective);
-        EXPECT_FLOAT_EQ(  //
-            0,            //
+        EXPECT_DOUBLE_EQ(  //
+            0,             //
             incumbent_holder.feasible_incumbent_solution().objective);
 
         EXPECT_FALSE(incumbent_holder.is_found_feasible_solution());
@@ -233,34 +233,34 @@ TEST_F(TestIncumbentHolder, try_update_incumbent_arg_solution) {
         auto status = incumbent_holder.try_update_incumbent(solution, score);
 
         EXPECT_EQ(7, status);
-        EXPECT_FLOAT_EQ(  //
-            150.0,        //
+        EXPECT_DOUBLE_EQ(  //
+            150.0,         //
             incumbent_holder.local_augmented_incumbent_objective());
-        EXPECT_FLOAT_EQ(  //
-            200.0,        //
+        EXPECT_DOUBLE_EQ(  //
+            200.0,         //
             incumbent_holder.global_augmented_incumbent_objective());
-        EXPECT_FLOAT_EQ(  //
-            100.0,        //
+        EXPECT_DOUBLE_EQ(  //
+            100.0,         //
             incumbent_holder.feasible_incumbent_objective());
 
-        EXPECT_FLOAT_EQ(  //
-            100.0,        //
+        EXPECT_DOUBLE_EQ(  //
+            100.0,         //
             incumbent_holder.local_augmented_incumbent_score().objective);
-        EXPECT_FLOAT_EQ(  //
-            100.0,        //
+        EXPECT_DOUBLE_EQ(  //
+            100.0,         //
             incumbent_holder.global_augmented_incumbent_score().objective);
-        EXPECT_FLOAT_EQ(  //
-            100.0,        //
+        EXPECT_DOUBLE_EQ(  //
+            100.0,         //
             incumbent_holder.feasible_incumbent_score().objective);
 
-        EXPECT_FLOAT_EQ(  //
-            50.0,         //
+        EXPECT_DOUBLE_EQ(  //
+            50.0,          //
             incumbent_holder.local_augmented_incumbent_solution().objective);
-        EXPECT_FLOAT_EQ(  //
-            50.0,         //
+        EXPECT_DOUBLE_EQ(  //
+            50.0,          //
             incumbent_holder.global_augmented_incumbent_solution().objective);
-        EXPECT_FLOAT_EQ(  //
-            50.0,         //
+        EXPECT_DOUBLE_EQ(  //
+            50.0,          //
             incumbent_holder.feasible_incumbent_solution().objective);
 
         EXPECT_TRUE(incumbent_holder.is_found_feasible_solution());
@@ -343,12 +343,12 @@ TEST_F(TestIncumbentHolder, reset_local_augmented_incumbent) {
     score.global_augmented_objective = 10.0;
 
     incumbent_holder.try_update_incumbent(solution, score);
-    EXPECT_FLOAT_EQ(10.0,
-                    incumbent_holder.local_augmented_incumbent_objective());
+    EXPECT_DOUBLE_EQ(10.0,
+                     incumbent_holder.local_augmented_incumbent_objective());
 
     incumbent_holder.reset_local_augmented_incumbent();
-    EXPECT_FLOAT_EQ(HUGE_VALF,
-                    incumbent_holder.local_augmented_incumbent_objective());
+    EXPECT_DOUBLE_EQ(HUGE_VALF,
+                     incumbent_holder.local_augmented_incumbent_objective());
 }
 
 /*****************************************************************************/

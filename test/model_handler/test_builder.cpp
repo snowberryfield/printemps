@@ -211,8 +211,8 @@ TEST_F(TestBuilder, shrink_global_penalty_coefficient) {
     const auto EXPECTED_UPPER_BOUND = 2.0 * (1 + 1) + 1;   // 5
     const auto EXPECTED_LOWER_BOUND = 2.0 * (-1 - 1) + 1;  // -3
 
-    EXPECT_FLOAT_EQ(EXPECTED_UPPER_BOUND - EXPECTED_LOWER_BOUND + 1,
-                    model.global_penalty_coefficient());  // 5 - (-3) + 1 = 9
+    EXPECT_DOUBLE_EQ(EXPECTED_UPPER_BOUND - EXPECTED_LOWER_BOUND + 1,
+                     model.global_penalty_coefficient());  // 5 - (-3) + 1 = 9
 }
 
 /*****************************************************************************/
@@ -306,8 +306,7 @@ TEST_F(TestBuilder, global_index_assignment) {
     // After build, all variables should have unique 0-based contiguous indices
     std::vector<bool> variable_index_seen(
         model.reference().variable.variable_ptrs.size(), false);
-    for (auto* variable_ptr :
-         model.reference().variable.variable_ptrs) {
+    for (auto* variable_ptr : model.reference().variable.variable_ptrs) {
         EXPECT_TRUE(variable_ptr->has_global_index());
         const int INDEX = variable_ptr->global_index();
         EXPECT_GE(INDEX, 0);
@@ -316,11 +315,11 @@ TEST_F(TestBuilder, global_index_assignment) {
         variable_index_seen[INDEX] = true;
     }
 
-    // After build, all constraints should have unique 0-based contiguous indices
+    // After build, all constraints should have unique 0-based contiguous
+    // indices
     std::vector<bool> constraint_index_seen(
         model.reference().constraint.constraint_ptrs.size(), false);
-    for (auto* constraint_ptr :
-         model.reference().constraint.constraint_ptrs) {
+    for (auto* constraint_ptr : model.reference().constraint.constraint_ptrs) {
         EXPECT_TRUE(constraint_ptr->has_global_index());
         const int INDEX = constraint_ptr->global_index();
         EXPECT_GE(INDEX, 0);

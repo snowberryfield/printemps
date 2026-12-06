@@ -76,13 +76,13 @@ TEST_F(TestModelJSONHandler, create_json_object) {
     {
         auto s = sensitivities.get<utility::json::JsonObject>(0);
         EXPECT_EQ("x[0]", s.get<std::string>("variable"));
-        EXPECT_FLOAT_EQ(1.0, s.get<double>("coefficient"));
+        EXPECT_DOUBLE_EQ(1.0, s.get<double>("coefficient"));
     }
 
     {
         auto s = sensitivities.get<utility::json::JsonObject>(5);
         EXPECT_EQ("y", s.get<std::string>("variable"));
-        EXPECT_FLOAT_EQ(2.0, s.get<double>("coefficient"));
+        EXPECT_DOUBLE_EQ(2.0, s.get<double>("coefficient"));
     }
 
     auto constraints = json_object.get<utility::json::JsonArray>("constraints");
@@ -91,7 +91,7 @@ TEST_F(TestModelJSONHandler, create_json_object) {
         auto c = constraints.get<utility::json::JsonObject>(0);
         EXPECT_EQ("c_1", c.get<std::string>("name"));
         EXPECT_TRUE(c.get<bool>("is_enabled"));
-        EXPECT_FLOAT_EQ(1.0, c.get<double>("rhs"));
+        EXPECT_DOUBLE_EQ(1.0, c.get<double>("rhs"));
         EXPECT_EQ("=", c.get<std::string>("sense"));
 
         auto sensitivities = c.get<utility::json::JsonArray>("sensitivities");
@@ -99,13 +99,13 @@ TEST_F(TestModelJSONHandler, create_json_object) {
         {
             auto s = sensitivities.get<utility::json::JsonObject>(0);
             EXPECT_EQ("x[0]", s.get<std::string>("variable"));
-            EXPECT_FLOAT_EQ(1.0, s.get<double>("coefficient"));
+            EXPECT_DOUBLE_EQ(1.0, s.get<double>("coefficient"));
         }
 
         {
             auto s = sensitivities.get<utility::json::JsonObject>(4);
             EXPECT_EQ("x[4]", s.get<std::string>("variable"));
-            EXPECT_FLOAT_EQ(1.0, s.get<double>("coefficient"));
+            EXPECT_DOUBLE_EQ(1.0, s.get<double>("coefficient"));
         }
     }
 
@@ -113,25 +113,25 @@ TEST_F(TestModelJSONHandler, create_json_object) {
         auto c = constraints.get<utility::json::JsonObject>(1);
         EXPECT_EQ("c_2", c.get<std::string>("name"));
         EXPECT_TRUE(c.get<bool>("is_enabled"));
-        EXPECT_FLOAT_EQ(5.0, c.get<double>("rhs"));
+        EXPECT_DOUBLE_EQ(5.0, c.get<double>("rhs"));
         EXPECT_EQ("<=", c.get<std::string>("sense"));
 
         auto sensitivities = c.get<utility::json::JsonArray>("sensitivities");
         {
             auto s = sensitivities.get<utility::json::JsonObject>(0);
             EXPECT_EQ("x[0]", s.get<std::string>("variable"));
-            EXPECT_FLOAT_EQ(-2.0, s.get<double>("coefficient"));
+            EXPECT_DOUBLE_EQ(-2.0, s.get<double>("coefficient"));
         }
 
         {
             auto s = sensitivities.get<utility::json::JsonObject>(4);
             EXPECT_EQ("x[4]", s.get<std::string>("variable"));
-            EXPECT_FLOAT_EQ(-2.0, s.get<double>("coefficient"));
+            EXPECT_DOUBLE_EQ(-2.0, s.get<double>("coefficient"));
         }
         {
             auto s = sensitivities.get<utility::json::JsonObject>(5);
             EXPECT_EQ("y", s.get<std::string>("variable"));
-            EXPECT_FLOAT_EQ(1.0, s.get<double>("coefficient"));
+            EXPECT_DOUBLE_EQ(1.0, s.get<double>("coefficient"));
         }
     }
 
@@ -139,25 +139,25 @@ TEST_F(TestModelJSONHandler, create_json_object) {
         auto c = constraints.get<utility::json::JsonObject>(2);
         EXPECT_EQ("c_3", c.get<std::string>("name"));
         EXPECT_FALSE(c.get<bool>("is_enabled"));
-        EXPECT_FLOAT_EQ(-10.0, c.get<double>("rhs"));
+        EXPECT_DOUBLE_EQ(-10.0, c.get<double>("rhs"));
         EXPECT_EQ(">=", c.get<std::string>("sense"));
 
         auto sensitivities = c.get<utility::json::JsonArray>("sensitivities");
         {
             auto s = sensitivities.get<utility::json::JsonObject>(0);
             EXPECT_EQ("x[0]", s.get<std::string>("variable"));
-            EXPECT_FLOAT_EQ(3.0, s.get<double>("coefficient"));
+            EXPECT_DOUBLE_EQ(3.0, s.get<double>("coefficient"));
         }
 
         {
             auto s = sensitivities.get<utility::json::JsonObject>(4);
             EXPECT_EQ("x[4]", s.get<std::string>("variable"));
-            EXPECT_FLOAT_EQ(3.0, s.get<double>("coefficient"));
+            EXPECT_DOUBLE_EQ(3.0, s.get<double>("coefficient"));
         }
         {
             auto s = sensitivities.get<utility::json::JsonObject>(5);
             EXPECT_EQ("y", s.get<std::string>("variable"));
-            EXPECT_FLOAT_EQ(1.0, s.get<double>("coefficient"));
+            EXPECT_DOUBLE_EQ(1.0, s.get<double>("coefficient"));
         }
     }
 }

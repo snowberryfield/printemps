@@ -89,8 +89,8 @@ TEST_F(TestStandalone, option_iteration_and_time_limits_without_option_file) {
         standalone::Standalone standalone(3, argv);
         EXPECT_EQ(option::GeneralOption::DEFAULT_ITERATION_MAX,
                   standalone.option().general.iteration_max);
-        EXPECT_FLOAT_EQ(option::GeneralOption::DEFAULT_TIME_MAX,
-                        standalone.option().general.time_max);
+        EXPECT_DOUBLE_EQ(option::GeneralOption::DEFAULT_TIME_MAX,
+                         standalone.option().general.time_max);
     }
 
     /**
@@ -103,7 +103,7 @@ TEST_F(TestStandalone, option_iteration_and_time_limits_without_option_file) {
                               mps_file.c_str()};
         standalone::Standalone standalone(5, argv);
         EXPECT_EQ(50, standalone.option().general.iteration_max);
-        EXPECT_FLOAT_EQ(-1.0, standalone.option().general.time_max);
+        EXPECT_DOUBLE_EQ(-1.0, standalone.option().general.time_max);
     }
 
     /**
@@ -116,7 +116,7 @@ TEST_F(TestStandalone, option_iteration_and_time_limits_without_option_file) {
                               mps_file.c_str()};
         standalone::Standalone standalone(5, argv);
         EXPECT_EQ(-1, standalone.option().general.iteration_max);
-        EXPECT_FLOAT_EQ(30.0, standalone.option().general.time_max);
+        EXPECT_DOUBLE_EQ(30.0, standalone.option().general.time_max);
     }
 
     /**
@@ -129,7 +129,7 @@ TEST_F(TestStandalone, option_iteration_and_time_limits_without_option_file) {
             "30.0",      mps_file.c_str()};
         standalone::Standalone standalone(7, argv);
         EXPECT_EQ(50, standalone.option().general.iteration_max);
-        EXPECT_FLOAT_EQ(30.0, standalone.option().general.time_max);
+        EXPECT_DOUBLE_EQ(30.0, standalone.option().general.time_max);
     }
 }
 
@@ -148,7 +148,7 @@ TEST_F(TestStandalone, option_iteration_and_time_limits_with_option_file) {
                               option_file.c_str(), mps_file.c_str()};
         standalone::Standalone standalone(5, argv);
         EXPECT_EQ(1, standalone.option().general.iteration_max);
-        EXPECT_FLOAT_EQ(0.1, standalone.option().general.time_max);
+        EXPECT_DOUBLE_EQ(0.1, standalone.option().general.time_max);
     }
 
     /**
@@ -162,7 +162,7 @@ TEST_F(TestStandalone, option_iteration_and_time_limits_with_option_file) {
             "50",        mps_file.c_str()};
         standalone::Standalone standalone(7, argv);
         EXPECT_EQ(50, standalone.option().general.iteration_max);
-        EXPECT_FLOAT_EQ(0.1, standalone.option().general.time_max);
+        EXPECT_DOUBLE_EQ(0.1, standalone.option().general.time_max);
     }
 
     /**
@@ -176,7 +176,7 @@ TEST_F(TestStandalone, option_iteration_and_time_limits_with_option_file) {
             "30.0",      mps_file.c_str()};
         standalone::Standalone standalone(7, argv);
         EXPECT_EQ(1, standalone.option().general.iteration_max);
-        EXPECT_FLOAT_EQ(30.0, standalone.option().general.time_max);
+        EXPECT_DOUBLE_EQ(30.0, standalone.option().general.time_max);
     }
 
     /**
@@ -195,7 +195,7 @@ TEST_F(TestStandalone, option_iteration_and_time_limits_with_option_file) {
                                          mps_file.c_str()};
         standalone::Standalone standalone(9, argv);
         EXPECT_EQ(50, standalone.option().general.iteration_max);
-        EXPECT_FLOAT_EQ(30.0, standalone.option().general.time_max);
+        EXPECT_DOUBLE_EQ(30.0, standalone.option().general.time_max);
     }
 }
 
@@ -215,8 +215,8 @@ TEST_F(TestStandalone,
         standalone::Standalone standalone(5, argv);
         EXPECT_EQ(option::GeneralOption::DEFAULT_ITERATION_MAX,
                   standalone.option().general.iteration_max);
-        EXPECT_FLOAT_EQ(option::GeneralOption::DEFAULT_TIME_MAX,
-                        standalone.option().general.time_max);
+        EXPECT_DOUBLE_EQ(option::GeneralOption::DEFAULT_TIME_MAX,
+                         standalone.option().general.time_max);
     }
 
     /**
@@ -230,7 +230,7 @@ TEST_F(TestStandalone,
             "50",        MPS_FILE.c_str()};
         standalone::Standalone standalone(7, argv);
         EXPECT_EQ(50, standalone.option().general.iteration_max);
-        EXPECT_FLOAT_EQ(-1.0, standalone.option().general.time_max);
+        EXPECT_DOUBLE_EQ(-1.0, standalone.option().general.time_max);
     }
 
     /**
@@ -244,7 +244,7 @@ TEST_F(TestStandalone,
             "30.0",      MPS_FILE.c_str()};
         standalone::Standalone standalone(7, argv);
         EXPECT_EQ(-1, standalone.option().general.iteration_max);
-        EXPECT_FLOAT_EQ(30.0, standalone.option().general.time_max);
+        EXPECT_DOUBLE_EQ(30.0, standalone.option().general.time_max);
     }
 
     /**
@@ -263,7 +263,7 @@ TEST_F(TestStandalone,
                                          MPS_FILE.c_str()};
         standalone::Standalone standalone(9, argv);
         EXPECT_EQ(50, standalone.option().general.iteration_max);
-        EXPECT_FLOAT_EQ(30.0, standalone.option().general.time_max);
+        EXPECT_DOUBLE_EQ(30.0, standalone.option().general.time_max);
     }
 }
 
@@ -303,7 +303,7 @@ TEST_F(TestStandalone,
                                          MPS_FILE.c_str()};
         standalone::Standalone standalone(7, argv);
         EXPECT_EQ(20, standalone.option().general.iteration_max);
-        EXPECT_FLOAT_EQ(30.0, standalone.option().general.time_max);
+        EXPECT_DOUBLE_EQ(30.0, standalone.option().general.time_max);
     }
 
     /**
@@ -321,7 +321,7 @@ TEST_F(TestStandalone,
                                          MPS_FILE.c_str()};
         standalone::Standalone standalone(7, argv);
         EXPECT_EQ(50, standalone.option().general.iteration_max);
-        EXPECT_FLOAT_EQ(-1.0, standalone.option().general.time_max);
+        EXPECT_DOUBLE_EQ(-1.0, standalone.option().general.time_max);
     }
 
     /**
@@ -338,7 +338,7 @@ TEST_F(TestStandalone,
                                          MPS_FILE.c_str()};
         standalone::Standalone standalone(7, argv);
         EXPECT_EQ(50, standalone.option().general.iteration_max);
-        EXPECT_FLOAT_EQ(15.0, standalone.option().general.time_max);
+        EXPECT_DOUBLE_EQ(15.0, standalone.option().general.time_max);
     }
 
     /**
@@ -356,7 +356,7 @@ TEST_F(TestStandalone,
                                          MPS_FILE.c_str()};
         standalone::Standalone standalone(7, argv);
         EXPECT_EQ(-1, standalone.option().general.iteration_max);
-        EXPECT_FLOAT_EQ(30.0, standalone.option().general.time_max);
+        EXPECT_DOUBLE_EQ(30.0, standalone.option().general.time_max);
     }
 }
 

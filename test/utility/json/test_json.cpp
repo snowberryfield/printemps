@@ -31,7 +31,7 @@ TEST_F(TestJson, parse_json_object) {
     auto object = utility::json::parse_json_object(str);
 
     EXPECT_EQ(1, object.get<int>("key_0"));
-    EXPECT_FLOAT_EQ(3.14, object.get<double>("key_1"));
+    EXPECT_DOUBLE_EQ(3.14, object.get<double>("key_1"));
     EXPECT_EQ("hoge hoge", object.get<std::string>("key_2"));
     EXPECT_EQ(nullptr,
               object.get<JsonObject>("key_3").get<std::nullptr_t>("key_3_1"));
@@ -81,8 +81,8 @@ TEST_F(TestJson, add_double_item) {
     JsonObject object;
     object.emplace_back("key", 3.14);
 
-    EXPECT_FLOAT_EQ(3.14, object.get<double>("key"));
-    EXPECT_FLOAT_EQ(3.14, std::any_cast<double>(object["key"]));
+    EXPECT_DOUBLE_EQ(3.14, object.get<double>("key"));
+    EXPECT_DOUBLE_EQ(3.14, std::any_cast<double>(object["key"]));
 
     ASSERT_THROW(object.get<int>("key"), std::runtime_error);
     ASSERT_THROW(object.get<std::string>("key"), std::runtime_error);
@@ -118,7 +118,7 @@ TEST_F(TestJson, add_json_object_item) {
     object.emplace_back("key", sub);
 
     EXPECT_EQ(0, object.get<JsonObject>("key").get<int>("sub_0"));
-    EXPECT_FLOAT_EQ(3.14, object.get<JsonObject>("key").get<double>("sub_1"));
+    EXPECT_DOUBLE_EQ(3.14, object.get<JsonObject>("key").get<double>("sub_1"));
     EXPECT_EQ("value", object.get<JsonObject>("key").get<std::string>("sub_2"));
 
     ASSERT_THROW(object.get<int>("key"), std::runtime_error);
@@ -139,7 +139,7 @@ TEST_F(TestJson, add_json_array_item) {
     object.emplace_back("key", sub);
 
     EXPECT_EQ(0, object.get<JsonArray>("key").get<int>(0));
-    EXPECT_FLOAT_EQ(3.14, object.get<JsonArray>("key").get<double>(1));
+    EXPECT_DOUBLE_EQ(3.14, object.get<JsonArray>("key").get<double>(1));
     EXPECT_EQ("value", object.get<JsonArray>("key").get<std::string>(2));
 
     ASSERT_THROW(object.get<int>("key"), std::runtime_error);
@@ -209,7 +209,7 @@ TEST_F(TestJson, parse_edge_cases_and_errors) {
         std::ostringstream output_stream;
         utility::json::serialize_json_object(output_stream, object, 0);
         const std::string SERIALIZED = output_stream.str();
-        auto parsed = utility::json::parse_json_object(SERIALIZED);
+        auto              parsed = utility::json::parse_json_object(SERIALIZED);
         EXPECT_EQ(123, parsed.get<int>("integer"));
         EXPECT_DOUBLE_EQ(2.5, parsed.get<double>("floating"));
         EXPECT_TRUE(parsed.get<bool>("flag"));

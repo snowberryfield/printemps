@@ -31,10 +31,10 @@ TEST_F(TestReadJson, read_json_int_or_double) {
 
         double parameter = 0.0;
         EXPECT_TRUE(option::read_json(&parameter, key, object));
-        EXPECT_FLOAT_EQ(1.0, parameter);
+        EXPECT_DOUBLE_EQ(1.0, parameter);
 
         EXPECT_FALSE(option::read_json(&parameter, wrong_key, object));
-        EXPECT_FLOAT_EQ(1.0, parameter);
+        EXPECT_DOUBLE_EQ(1.0, parameter);
     }
     {
         utility::json::JsonObject object;
@@ -47,10 +47,10 @@ TEST_F(TestReadJson, read_json_int_or_double) {
         double parameter = 0.0;
         option::read_json(&parameter, key, object);
         EXPECT_TRUE(option::read_json(&parameter, key, object));
-        EXPECT_FLOAT_EQ(2.0, parameter);
+        EXPECT_DOUBLE_EQ(2.0, parameter);
 
         EXPECT_FALSE(option::read_json(&parameter, wrong_key, object));
-        EXPECT_FLOAT_EQ(2.0, parameter);
+        EXPECT_DOUBLE_EQ(2.0, parameter);
     }
 }
 

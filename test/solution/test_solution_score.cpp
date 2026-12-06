@@ -23,13 +23,13 @@ class TestSolutionScore : public ::testing::Test {
 TEST_F(TestSolutionScore, constructor) {
     solution::SolutionScore score;
 
-    EXPECT_FLOAT_EQ(0.0, score.objective);
-    EXPECT_FLOAT_EQ(0.0, score.objective_improvement);
-    EXPECT_FLOAT_EQ(0.0, score.total_violation);
-    EXPECT_FLOAT_EQ(0.0, score.local_penalty);
-    EXPECT_FLOAT_EQ(0.0, score.global_penalty);
-    EXPECT_FLOAT_EQ(0.0, score.local_augmented_objective);
-    EXPECT_FLOAT_EQ(0.0, score.global_augmented_objective);
+    EXPECT_DOUBLE_EQ(0.0, score.objective);
+    EXPECT_DOUBLE_EQ(0.0, score.objective_improvement);
+    EXPECT_DOUBLE_EQ(0.0, score.total_violation);
+    EXPECT_DOUBLE_EQ(0.0, score.local_penalty);
+    EXPECT_DOUBLE_EQ(0.0, score.global_penalty);
+    EXPECT_DOUBLE_EQ(0.0, score.local_augmented_objective);
+    EXPECT_DOUBLE_EQ(0.0, score.global_augmented_objective);
     EXPECT_FALSE(score.is_feasible);
     EXPECT_FALSE(score.is_objective_improvable);
     EXPECT_FALSE(score.is_feasibility_improvable);

@@ -31,7 +31,7 @@ TEST_F(TestLocalSearchOption, initialize) {
         LocalSearchOption::DEFAULT_ITERATION_MAX,  //
         option.iteration_max);
 
-    EXPECT_FLOAT_EQ(                          //
+    EXPECT_DOUBLE_EQ(                         //
         LocalSearchOption::DEFAULT_TIME_MAX,  //
         option.time_max);
 

@@ -27,9 +27,9 @@ TEST_F(TestMPSVariable, initialize) {
     EXPECT_EQ(0, variable.integer_lower_bound);
     EXPECT_EQ(constant::INT_HALF_MAX, variable.integer_upper_bound);
     EXPECT_EQ(0, variable.integer_fixed_value);
-    EXPECT_FLOAT_EQ(0.0, variable.continuous_lower_bound);
-    EXPECT_FLOAT_EQ(HUGE_VAL, variable.continuous_upper_bound);
-    EXPECT_FLOAT_EQ(0.0, variable.continuous_fixed_value);
+    EXPECT_DOUBLE_EQ(0.0, variable.continuous_lower_bound);
+    EXPECT_DOUBLE_EQ(HUGE_VAL, variable.continuous_upper_bound);
+    EXPECT_DOUBLE_EQ(0.0, variable.continuous_fixed_value);
     EXPECT_FALSE(variable.is_bound_defined);
     EXPECT_FALSE(variable.is_fixed);
 }

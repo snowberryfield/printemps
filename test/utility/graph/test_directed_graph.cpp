@@ -52,7 +52,7 @@ TEST_F(TestDirectedGraph, initialize) {
 /*****************************************************************************/
 TEST_F(TestDirectedGraph, add_node) {
     utility::graph::DirectedGraph<int> graph;
-    const int INDEX_0 = graph.add_node(100);
+    const int                          INDEX_0 = graph.add_node(100);
     EXPECT_EQ(0, INDEX_0);
 
     // Duplicate node addition should return existing index
@@ -64,7 +64,7 @@ TEST_F(TestDirectedGraph, add_node) {
 /*****************************************************************************/
 TEST_F(TestDirectedGraph, add_edge) {
     utility::graph::DirectedGraph<int> graph;
-    const int EDGE_INDEX = graph.add_edge(1, 2, 4.5);
+    const int                          EDGE_INDEX = graph.add_edge(1, 2, 4.5);
 
     EXPECT_EQ(0, EDGE_INDEX);
     EXPECT_EQ(2, graph.number_of_nodes());
@@ -327,7 +327,7 @@ TEST_F(TestDirectedGraph, edges) {
     EXPECT_EQ(1, static_cast<int>(EDGES.size()));
     EXPECT_EQ(1, EDGES[0].first);
     EXPECT_EQ(2, EDGES[0].second);
-    EXPECT_FLOAT_EQ(10.0, EDGES[0].weight);
+    EXPECT_DOUBLE_EQ(10.0, EDGES[0].weight);
 }
 
 /*****************************************************************************/
@@ -335,8 +335,8 @@ TEST_F(TestDirectedGraph, node_weight) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_node(1, 10.5);
 
-    EXPECT_FLOAT_EQ(10.5, graph.node_weight(1));
-    EXPECT_FLOAT_EQ(0.0, graph.node_weight(2));  // Non-existent node
+    EXPECT_DOUBLE_EQ(10.5, graph.node_weight(1));
+    EXPECT_DOUBLE_EQ(0.0, graph.node_weight(2));  // Non-existent node
 }
 
 /*****************************************************************************/
@@ -344,7 +344,7 @@ TEST_F(TestDirectedGraph, set_node_weight) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_node(1, 10.5);
     graph.set_node_weight(1, 20.5);
-    EXPECT_FLOAT_EQ(20.5, graph.node_weight(1));
+    EXPECT_DOUBLE_EQ(20.5, graph.node_weight(1));
 }
 
 /*****************************************************************************/
@@ -366,7 +366,7 @@ TEST_F(TestDirectedGraph, successor_nodes) {
     const auto &SUCC_NODES = graph.successor_nodes(1);
     EXPECT_EQ(1, static_cast<int>(SUCC_NODES.size()));
     EXPECT_EQ(graph.node_index(2), SUCC_NODES[0].node_index);
-    EXPECT_FLOAT_EQ(3.5, SUCC_NODES[0].weight);
+    EXPECT_DOUBLE_EQ(3.5, SUCC_NODES[0].weight);
 
     EXPECT_TRUE(graph.successor_nodes(99).empty());
 }
@@ -379,7 +379,7 @@ TEST_F(TestDirectedGraph, predecessor_nodes) {
     const auto &PRED_NODES = graph.predecessor_nodes(2);
     EXPECT_EQ(1, static_cast<int>(PRED_NODES.size()));
     EXPECT_EQ(graph.node_index(1), PRED_NODES[0].node_index);
-    EXPECT_FLOAT_EQ(3.5, PRED_NODES[0].weight);
+    EXPECT_DOUBLE_EQ(3.5, PRED_NODES[0].weight);
 
     EXPECT_TRUE(graph.predecessor_nodes(99).empty());
 }

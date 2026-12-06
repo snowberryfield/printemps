@@ -102,7 +102,7 @@ TEST_F(TestNeighborhoodOption, initialize) {
         NeighborhoodOption::DEFAULT_CHAIN_MOVE_REDUCE_MODE,  //
         option.chain_move_reduce_mode);
 
-    EXPECT_FLOAT_EQ(                                                    //
+    EXPECT_DOUBLE_EQ(                                                   //
         NeighborhoodOption::DEFAULT_CHAIN_MOVE_OVERLAP_RATE_THRESHOLD,  //
         option.chain_move_overlap_rate_threshold);
 

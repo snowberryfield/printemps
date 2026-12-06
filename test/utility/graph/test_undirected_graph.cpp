@@ -51,24 +51,24 @@ TEST_F(TestUndirectedGraph, initialize) {
 /*****************************************************************************/
 TEST_F(TestUndirectedGraph, add_node) {
     utility::graph::UndirectedGraph<int> graph;
-    const int INDEX_0 = graph.add_node(100, 2.5);
+    const int                            INDEX_0 = graph.add_node(100, 2.5);
     EXPECT_EQ(0, INDEX_0);
-    EXPECT_FLOAT_EQ(2.5, graph.node_weight(100));
+    EXPECT_DOUBLE_EQ(2.5, graph.node_weight(100));
 
     // Re-adding existing node keeps existing weight and returns existing index
     const int INDEX_1 = graph.add_node(100, 5.0);
     EXPECT_EQ(0, INDEX_1);
-    EXPECT_FLOAT_EQ(2.5, graph.node_weight(100));
+    EXPECT_DOUBLE_EQ(2.5, graph.node_weight(100));
 
     // set_node_weight updates weight
     graph.set_node_weight(100, 5.0);
-    EXPECT_FLOAT_EQ(5.0, graph.node_weight(100));
+    EXPECT_DOUBLE_EQ(5.0, graph.node_weight(100));
 }
 
 /*****************************************************************************/
 TEST_F(TestUndirectedGraph, add_edge) {
     utility::graph::UndirectedGraph<int> graph;
-    const int EDGE_INDEX = graph.add_edge(1, 2, 4.5);
+    const int                            EDGE_INDEX = graph.add_edge(1, 2, 4.5);
 
     EXPECT_EQ(0, EDGE_INDEX);
     EXPECT_EQ(2, graph.number_of_nodes());
@@ -135,7 +135,7 @@ TEST_F(TestUndirectedGraph, minimum_spanning_tree) {
     for (const auto &edge : MST.edges()) {
         total_weight += edge.weight;
     }
-    EXPECT_FLOAT_EQ(3.0, total_weight);
+    EXPECT_DOUBLE_EQ(3.0, total_weight);
 }
 
 /*****************************************************************************/
@@ -268,8 +268,8 @@ TEST_F(TestUndirectedGraph, node_weight) {
     utility::graph::UndirectedGraph<int> graph;
     graph.add_node(1, 3.14);
 
-    EXPECT_FLOAT_EQ(3.14, graph.node_weight(1));
-    EXPECT_FLOAT_EQ(0.0, graph.node_weight(2));  // Non-existent node
+    EXPECT_DOUBLE_EQ(3.14, graph.node_weight(1));
+    EXPECT_DOUBLE_EQ(0.0, graph.node_weight(2));  // Non-existent node
 }
 
 /*****************************************************************************/
@@ -293,17 +293,17 @@ TEST_F(TestUndirectedGraph, edges) {
     EXPECT_EQ(1, static_cast<int>(EDGES.size()));
     EXPECT_EQ(1, EDGES[0].first);
     EXPECT_EQ(2, EDGES[0].second);
-    EXPECT_FLOAT_EQ(10.0, EDGES[0].weight);
+    EXPECT_DOUBLE_EQ(10.0, EDGES[0].weight);
 }
 
 /*****************************************************************************/
 TEST_F(TestUndirectedGraph, set_node_weight) {
     utility::graph::UndirectedGraph<int> graph;
     graph.add_node(1, 5.0);
-    EXPECT_FLOAT_EQ(5.0, graph.node_weight(1));
+    EXPECT_DOUBLE_EQ(5.0, graph.node_weight(1));
 
     graph.set_node_weight(1, 15.0);
-    EXPECT_FLOAT_EQ(15.0, graph.node_weight(1));
+    EXPECT_DOUBLE_EQ(15.0, graph.node_weight(1));
 }
 
 /*****************************************************************************/
@@ -325,7 +325,7 @@ TEST_F(TestUndirectedGraph, adjacent_nodes) {
     const auto &ADJ = graph.adjacent_nodes(1);
     EXPECT_EQ(1, static_cast<int>(ADJ.size()));
     EXPECT_EQ(graph.node_index(2), ADJ[0].node_index);
-    EXPECT_FLOAT_EQ(4.0, ADJ[0].weight);
+    EXPECT_DOUBLE_EQ(4.0, ADJ[0].weight);
 
     EXPECT_TRUE(graph.adjacent_nodes(99).empty());
 }

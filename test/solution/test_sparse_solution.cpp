@@ -23,8 +23,8 @@ class TestSparseSolution : public ::testing::Test {
 TEST_F(TestSparseSolution, constructor) {
     solution::SparseSolution<int, double> solution;
 
-    EXPECT_FLOAT_EQ(0.0, solution.objective);
-    EXPECT_FLOAT_EQ(0.0, solution.total_violation);
+    EXPECT_DOUBLE_EQ(0.0, solution.objective);
+    EXPECT_DOUBLE_EQ(0.0, solution.total_violation);
     EXPECT_FALSE(solution.is_feasible);
     EXPECT_TRUE(solution.variables.empty());
 }
@@ -39,8 +39,8 @@ TEST_F(TestSparseSolution, initialize) {
 
     solution.initialize();
 
-    EXPECT_FLOAT_EQ(0.0, solution.objective);
-    EXPECT_FLOAT_EQ(0.0, solution.total_violation);
+    EXPECT_DOUBLE_EQ(0.0, solution.objective);
+    EXPECT_DOUBLE_EQ(0.0, solution.total_violation);
     EXPECT_FALSE(solution.is_feasible);
     EXPECT_TRUE(solution.variables.empty());
 }

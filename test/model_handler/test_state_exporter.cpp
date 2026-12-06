@@ -208,15 +208,15 @@ TEST_F(TestStateExporter, export_local_penalty_coefficient_proxies) {
 
     for (auto&& value :
          local_penalty_coefficient_proxies[0].flat_indexed_values()) {
-        EXPECT_FLOAT_EQ(10.0, value);
+        EXPECT_DOUBLE_EQ(10.0, value);
     }
     for (auto&& value :
          local_penalty_coefficient_proxies[1].flat_indexed_values()) {
-        EXPECT_FLOAT_EQ(20.0, value);
+        EXPECT_DOUBLE_EQ(20.0, value);
     }
     for (auto&& value :
          local_penalty_coefficient_proxies[2].flat_indexed_values()) {
-        EXPECT_FLOAT_EQ(30.0, value);
+        EXPECT_DOUBLE_EQ(30.0, value);
     }
 }
 
@@ -685,11 +685,11 @@ TEST_F(TestStateExporter, export_named_penalty_coefficients) {
     auto named_penalty_coefficients =
         model.state_exporter().export_named_penalty_coefficients();
 
-    EXPECT_FLOAT_EQ(10.0, named_penalty_coefficients["g"](0));
-    EXPECT_FLOAT_EQ(20.0, named_penalty_coefficients["h"](0));
-    EXPECT_FLOAT_EQ(20.0, named_penalty_coefficients["h"](9));
-    EXPECT_FLOAT_EQ(30.0, named_penalty_coefficients["v"](0, 0));
-    EXPECT_FLOAT_EQ(30.0, named_penalty_coefficients["v"](9, 9));
+    EXPECT_DOUBLE_EQ(10.0, named_penalty_coefficients["g"](0));
+    EXPECT_DOUBLE_EQ(20.0, named_penalty_coefficients["h"](0));
+    EXPECT_DOUBLE_EQ(20.0, named_penalty_coefficients["h"](9));
+    EXPECT_DOUBLE_EQ(30.0, named_penalty_coefficients["v"](0, 0));
+    EXPECT_DOUBLE_EQ(30.0, named_penalty_coefficients["v"](9, 9));
 }
 
 /*****************************************************************************/
