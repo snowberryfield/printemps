@@ -375,7 +375,7 @@ TEST_F(TestConstraint, local_penalty_coefficient_less) {
         model_component::Constraint<int, double>::create_instance();
     EXPECT_EQ(HUGE_VAL, constraint.local_penalty_coefficient_less());
     constraint.local_penalty_coefficient_less() = 10.0;
-    EXPECT_EQ(10.0, constraint.local_penalty_coefficient_less());
+    EXPECT_DOUBLE_EQ(10.0, constraint.local_penalty_coefficient_less());
 }
 
 /*****************************************************************************/
@@ -384,7 +384,7 @@ TEST_F(TestConstraint, local_penalty_coefficient_greater) {
         model_component::Constraint<int, double>::create_instance();
     EXPECT_EQ(HUGE_VAL, constraint.local_penalty_coefficient_greater());
     constraint.local_penalty_coefficient_greater() = 10.0;
-    EXPECT_EQ(10.0, constraint.local_penalty_coefficient_greater());
+    EXPECT_DOUBLE_EQ(10.0, constraint.local_penalty_coefficient_greater());
 }
 
 /*****************************************************************************/
@@ -393,7 +393,7 @@ TEST_F(TestConstraint, global_penalty_coefficient) {
         model_component::Constraint<int, double>::create_instance();
     EXPECT_EQ(HUGE_VAL, constraint.global_penalty_coefficient());
     constraint.global_penalty_coefficient() = 100.0;
-    EXPECT_EQ(100.0, constraint.global_penalty_coefficient());
+    EXPECT_DOUBLE_EQ(100.0, constraint.global_penalty_coefficient());
 }
 
 /*****************************************************************************/
@@ -407,14 +407,14 @@ TEST_F(TestConstraint, reset_local_penalty_coefficient) {
     constraint.local_penalty_coefficient_less()    = 10.0;
     constraint.local_penalty_coefficient_greater() = 10.0;
     constraint.global_penalty_coefficient()        = 100.0;
-    EXPECT_EQ(10.0, constraint.local_penalty_coefficient_less());
-    EXPECT_EQ(10.0, constraint.local_penalty_coefficient_greater());
-    EXPECT_EQ(100.0, constraint.global_penalty_coefficient());
+    EXPECT_DOUBLE_EQ(10.0, constraint.local_penalty_coefficient_less());
+    EXPECT_DOUBLE_EQ(10.0, constraint.local_penalty_coefficient_greater());
+    EXPECT_DOUBLE_EQ(100.0, constraint.global_penalty_coefficient());
 
     constraint.reset_local_penalty_coefficient();
-    EXPECT_EQ(100.0, constraint.local_penalty_coefficient_less());
-    EXPECT_EQ(0.0, constraint.local_penalty_coefficient_greater());
-    EXPECT_EQ(100.0, constraint.global_penalty_coefficient());
+    EXPECT_DOUBLE_EQ(100.0, constraint.local_penalty_coefficient_less());
+    EXPECT_DOUBLE_EQ(0.0, constraint.local_penalty_coefficient_greater());
+    EXPECT_DOUBLE_EQ(100.0, constraint.global_penalty_coefficient());
 }
 
 /*****************************************************************************/
@@ -428,13 +428,13 @@ TEST_F(TestConstraint, limit_local_penalty_coefficient) {
     constraint.local_penalty_coefficient_less()    = 10.0;
     constraint.local_penalty_coefficient_greater() = 200.0;
     constraint.global_penalty_coefficient()        = 100.0;
-    EXPECT_EQ(10.0, constraint.local_penalty_coefficient_less());
-    EXPECT_EQ(200.0, constraint.local_penalty_coefficient_greater());
-    EXPECT_EQ(100.0, constraint.global_penalty_coefficient());
+    EXPECT_DOUBLE_EQ(10.0, constraint.local_penalty_coefficient_less());
+    EXPECT_DOUBLE_EQ(200.0, constraint.local_penalty_coefficient_greater());
+    EXPECT_DOUBLE_EQ(100.0, constraint.global_penalty_coefficient());
 
     constraint.limit_local_penalty_coefficient();
-    EXPECT_EQ(10.0, constraint.local_penalty_coefficient_less());
-    EXPECT_EQ(100.0, constraint.local_penalty_coefficient_greater());
+    EXPECT_DOUBLE_EQ(10.0, constraint.local_penalty_coefficient_less());
+    EXPECT_DOUBLE_EQ(100.0, constraint.local_penalty_coefficient_greater());
 }
 
 /*****************************************************************************/

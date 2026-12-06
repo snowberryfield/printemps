@@ -25,7 +25,7 @@ TEST_F(TestOPBConstraint, initialize) {
     EXPECT_EQ(opb::OPBConstraintSense::Less, constraint.sense);
     EXPECT_EQ("", constraint.name);
     EXPECT_TRUE(constraint.terms.empty());
-    EXPECT_EQ(0.0, constraint.rhs);
+    EXPECT_DOUBLE_EQ(0.0, constraint.rhs);
 }
 
 }  // namespace

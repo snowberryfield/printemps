@@ -156,10 +156,10 @@ TEST_F(TestDependentBinaryVariableExtractor, run) {
                 model.objective().expression().sensitivities();
 
             EXPECT_EQ(1, sensitivities_objective.at(&x(0)));
-            EXPECT_TRUE(sensitivities_objective.find(&x(1)) ==
-                        sensitivities_objective.end());
-            EXPECT_TRUE(sensitivities_objective.find(&x(2)) ==
-                        sensitivities_objective.end());
+            EXPECT_EQ(sensitivities_objective.end(),
+                      sensitivities_objective.find(&x(1)));
+            EXPECT_EQ(sensitivities_objective.end(),
+                      sensitivities_objective.find(&x(2)));
         }
     }
 

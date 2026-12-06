@@ -26,8 +26,8 @@ TEST_F(TestNamedSolution, constructor) {
     EXPECT_EQ("", solution.name());
     EXPECT_EQ(0, solution.number_of_variables());
     EXPECT_EQ(0, solution.number_of_constraints());
-    EXPECT_EQ(0.0, solution.objective());
-    EXPECT_EQ(0.0, solution.total_violation());
+    EXPECT_DOUBLE_EQ(0.0, solution.objective());
+    EXPECT_DOUBLE_EQ(0.0, solution.total_violation());
     EXPECT_FALSE(solution.is_feasible());
     EXPECT_EQ("UNKNOWN", solution.termination_status());
     EXPECT_FALSE(solution.is_proven_infeasible());
@@ -55,8 +55,8 @@ TEST_F(TestNamedSolution, initialize) {
     EXPECT_EQ("name", solution.name());
     EXPECT_EQ(2, solution.number_of_variables());
     EXPECT_EQ(2, solution.number_of_constraints());
-    EXPECT_EQ(2.0, solution.objective());
-    EXPECT_EQ(2.0, solution.total_violation());
+    EXPECT_DOUBLE_EQ(2.0, solution.objective());
+    EXPECT_DOUBLE_EQ(2.0, solution.total_violation());
     EXPECT_FALSE(solution.is_feasible());
 
     EXPECT_EQ(x(0).value(), solution.variables().at("x")[0]);
@@ -75,8 +75,8 @@ TEST_F(TestNamedSolution, initialize) {
     EXPECT_EQ("", solution.name());
     EXPECT_EQ(0, solution.number_of_variables());
     EXPECT_EQ(0, solution.number_of_constraints());
-    EXPECT_EQ(0.0, solution.objective());
-    EXPECT_EQ(0.0, solution.total_violation());
+    EXPECT_DOUBLE_EQ(0.0, solution.objective());
+    EXPECT_DOUBLE_EQ(0.0, solution.total_violation());
     EXPECT_FALSE(solution.is_feasible());
     EXPECT_EQ("UNKNOWN", solution.termination_status());
     EXPECT_FALSE(solution.is_proven_infeasible());

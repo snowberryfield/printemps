@@ -36,12 +36,12 @@ TEST_F(TestBuilder, setup_variable_related_constraints) {
     model.builder().setup_variable_related_constraint_ptrs();
 
     for (int i = 0; i < 10; i++) {
-        EXPECT_TRUE(std::find(x(i).related_constraint_ptrs().begin(),
-                              x(i).related_constraint_ptrs().end(),
-                              &g(0)) != x(i).related_constraint_ptrs().end());
-        EXPECT_FALSE(std::find(x(i).related_constraint_ptrs().begin(),
-                               x(i).related_constraint_ptrs().end(),
-                               &g(1)) != x(i).related_constraint_ptrs().end());
+        EXPECT_NE(x(i).related_constraint_ptrs().end(),
+                  std::find(x(i).related_constraint_ptrs().begin(),
+                            x(i).related_constraint_ptrs().end(), &g(0)));
+        EXPECT_EQ(x(i).related_constraint_ptrs().end(),
+                  std::find(x(i).related_constraint_ptrs().begin(),
+                            x(i).related_constraint_ptrs().end(), &g(1)));
         /// Only x(0) is related to g(2).
         EXPECT_EQ(i == 0,
                   std::find(x(i).related_constraint_ptrs().begin(),
@@ -51,14 +51,14 @@ TEST_F(TestBuilder, setup_variable_related_constraints) {
 
     for (int i = 0; i < 20; i++) {
         for (int j = 0; j < 30; j++) {
-            EXPECT_FALSE(std::find(y(i, j).related_constraint_ptrs().begin(),
-                                   y(i, j).related_constraint_ptrs().end(),
-                                   &g(0)) !=
-                         y(i, j).related_constraint_ptrs().end());
-            EXPECT_TRUE(std::find(y(i, j).related_constraint_ptrs().begin(),
-                                  y(i, j).related_constraint_ptrs().end(),
-                                  &g(1)) !=
-                        y(i, j).related_constraint_ptrs().end());
+            EXPECT_EQ(
+                y(i, j).related_constraint_ptrs().end(),
+                std::find(y(i, j).related_constraint_ptrs().begin(),
+                          y(i, j).related_constraint_ptrs().end(), &g(0)));
+            EXPECT_NE(
+                y(i, j).related_constraint_ptrs().end(),
+                std::find(y(i, j).related_constraint_ptrs().begin(),
+                          y(i, j).related_constraint_ptrs().end(), &g(1)));
             /// Only y(0,*) is related to g(2).
             EXPECT_EQ(
                 i == 0,

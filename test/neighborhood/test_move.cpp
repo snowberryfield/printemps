@@ -26,7 +26,7 @@ TEST_F(TestMove, constructor) {
     neighborhood::Move<int, double> move;
 
     EXPECT_EQ(0, static_cast<int>(move.hash));
-    EXPECT_EQ(0.0, move.overlap_rate);
+    EXPECT_FLOAT_EQ(0.0, move.overlap_rate);
 
     EXPECT_EQ(neighborhood::MoveType::General, move.type);
     EXPECT_FALSE(move.is_selection_move);

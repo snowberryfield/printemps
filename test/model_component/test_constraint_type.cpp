@@ -154,8 +154,8 @@ TEST_F(TestConstraintType, ConstraintTypeShortInverseMap) {
     EXPECT_EQ(ConstraintTypeInverseMap.size(),
               ConstraintTypeShortInverseMap.size());
     for (const auto& pair : ConstraintTypeInverseMap) {
-        EXPECT_TRUE(ConstraintTypeShortInverseMap.find(pair.first) !=
-                    ConstraintTypeShortInverseMap.end());
+        EXPECT_NE(ConstraintTypeShortInverseMap.end(),
+                  ConstraintTypeShortInverseMap.find(pair.first));
         EXPECT_FALSE(ConstraintTypeShortInverseMap.at(pair.first).empty());
     }
 }

@@ -39,7 +39,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, setup) {
     auto&          x = model.create_variable("x", 0, 1);
     model.minimize(x);
 
-    option::Option                      option;
+    option::Option option;
     option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
@@ -60,7 +60,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_permissibility) {
     auto&          x = model.create_variable("x", 0, 1);
     model.minimize(x);
 
-    option::Option                      option;
+    option::Option option;
     option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
@@ -85,7 +85,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_total_update_count) {
     auto&          x = model.create_variable("x", 0, 1);
     model.minimize(x);
 
-    option::Option                      option;
+    option::Option option;
     option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
@@ -108,7 +108,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, evaluate) {
     auto&          x = model.create_variable("x", 0, 1);
     model.minimize(x);
 
-    option::Option                      option;
+    option::Option option;
     option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
@@ -124,8 +124,8 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, evaluate) {
 
     auto score = evaluator.evaluate(move, 0);
     EXPECT_TRUE(score.is_permissible);
-    EXPECT_EQ(score.frequency_penalty, 0.0);
-    EXPECT_EQ(score.lagrangian_penalty, 0.0);
+    EXPECT_DOUBLE_EQ(score.frequency_penalty, 0.0);
+    EXPECT_DOUBLE_EQ(score.lagrangian_penalty, 0.0);
 }
 
 /*****************************************************************************/
@@ -134,7 +134,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, evaluate_single) {
     auto&          x = model.create_variable("x", 0, 5);
     model.minimize(x);
 
-    option::Option                      option;
+    option::Option option;
     option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
@@ -160,7 +160,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, update_iteration_coefficient) {
     model.minimize(x);
 
     option::Option option;
-    option.output.verbose = option::verbose::Off;
+    option.output.verbose                            = option::verbose::Off;
     option.tabu_search.frequency_penalty_coefficient = 2.0;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
@@ -176,7 +176,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, evaluate_binary) {
     auto&          x = model.create_variable("x", 0, 1);
     model.minimize(x);
 
-    option::Option                      option;
+    option::Option option;
     option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
@@ -193,13 +193,13 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, evaluate_binary) {
 
     auto score = evaluator.evaluate(move, 0);
     EXPECT_TRUE(score.is_permissible);
-    EXPECT_EQ(score.frequency_penalty, 0.0);
-    EXPECT_EQ(score.lagrangian_penalty, 0.0);
+    EXPECT_DOUBLE_EQ(score.frequency_penalty, 0.0);
+    EXPECT_DOUBLE_EQ(score.lagrangian_penalty, 0.0);
 
     auto direct_score = evaluator.evaluate_binary(move, 0);
     EXPECT_TRUE(direct_score.is_permissible);
-    EXPECT_EQ(direct_score.frequency_penalty, 0.0);
-    EXPECT_EQ(direct_score.lagrangian_penalty, 0.0);
+    EXPECT_DOUBLE_EQ(direct_score.frequency_penalty, 0.0);
+    EXPECT_DOUBLE_EQ(direct_score.lagrangian_penalty, 0.0);
 }
 
 /*****************************************************************************/
@@ -208,7 +208,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_minimum_update_count) {
     auto&          x = model.create_variable("x", 0, 1);
     model.minimize(x);
 
-    option::Option                      option;
+    option::Option option;
     option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
@@ -230,7 +230,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_frequency_penalty) {
     auto&          x = model.create_variable("x", 0, 1);
     model.minimize(x);
 
-    option::Option                      option;
+    option::Option option;
     option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
@@ -243,8 +243,8 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_frequency_penalty) {
     move.univariable.variable_ptr = x.flat_indexed_variables(0).reference();
     move.is_univariable_move      = true;
 
-    EXPECT_EQ(0.0, evaluator.compute_frequency_penalty(move, 0));
-    EXPECT_EQ(0.0, evaluator.compute_frequency_penalty(move, 1));
+    EXPECT_DOUBLE_EQ(0.0, evaluator.compute_frequency_penalty(move, 0));
+    EXPECT_DOUBLE_EQ(0.0, evaluator.compute_frequency_penalty(move, 1));
 }
 
 /*****************************************************************************/
@@ -253,7 +253,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_lagrangian_penalty) {
     auto&          x = model.create_variable("x", 0, 1);
     model.minimize(x);
 
-    option::Option                      option;
+    option::Option option;
     option.output.verbose = option::verbose::Off;
     model_handler::Builder<int, double> builder(&model);
     builder.build(option, false);
@@ -268,7 +268,7 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_lagrangian_penalty) {
     move.is_univariable_move      = true;
     move.is_binary_move           = true;
 
-    EXPECT_EQ(0.0, evaluator.compute_lagrangian_penalty(move));
+    EXPECT_DOUBLE_EQ(0.0, evaluator.compute_lagrangian_penalty(move));
 }
 
 /*****************************************************************************/

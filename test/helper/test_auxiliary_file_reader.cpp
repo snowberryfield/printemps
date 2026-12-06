@@ -23,19 +23,19 @@ class TestAuxiliaryFileReader : public ::testing::Test {
 TEST_F(TestAuxiliaryFileReader, read_names_and_values) {
     auto names_and_values =
         helper::read_names_and_values("./dat/helper/names_and_values.txt");
-    EXPECT_EQ(1.0, names_and_values["a"]);
-    EXPECT_EQ(2.0, names_and_values["b"]);
-    EXPECT_EQ(3.0, names_and_values["c"]);
-    EXPECT_EQ(4.0, names_and_values["d"]);
+    EXPECT_DOUBLE_EQ(1.0, names_and_values["a"]);
+    EXPECT_DOUBLE_EQ(2.0, names_and_values["b"]);
+    EXPECT_DOUBLE_EQ(3.0, names_and_values["c"]);
+    EXPECT_DOUBLE_EQ(4.0, names_and_values["d"]);
 }
 
 /*****************************************************************************/
 TEST_F(TestAuxiliaryFileReader, read_names) {
     auto names = helper::read_names("./dat/helper/names.txt");
-    EXPECT_TRUE(names.find("a") != names.end());
-    EXPECT_TRUE(names.find("b") != names.end());
-    EXPECT_TRUE(names.find("c") != names.end());
-    EXPECT_TRUE(names.find("d") != names.end());
+    EXPECT_NE(names.end(), names.find("a"));
+    EXPECT_NE(names.end(), names.find("b"));
+    EXPECT_NE(names.end(), names.find("c"));
+    EXPECT_NE(names.end(), names.find("d"));
 }
 
 /*****************************************************************************/

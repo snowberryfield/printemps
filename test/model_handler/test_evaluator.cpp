@@ -574,21 +574,21 @@ TEST_F(TestEvaluator, evaluate_single) {
     EXPECT_EQ(score_true.is_feasible, score_default.is_feasible);
 
     // Verify calculated score for x(1) = 1: p = 1*1 + 1 = 2
-    EXPECT_EQ(2.0, score_true.objective);
-    EXPECT_EQ(0.0, score_true.total_violation);
-    EXPECT_EQ(0.0, score_true.local_penalty);
-    EXPECT_EQ(0.0, score_true.global_penalty);
-    EXPECT_EQ(2.0, score_true.local_augmented_objective);
-    EXPECT_EQ(2.0, score_true.global_augmented_objective);
+    EXPECT_DOUBLE_EQ(2.0, score_true.objective);
+    EXPECT_DOUBLE_EQ(0.0, score_true.total_violation);
+    EXPECT_DOUBLE_EQ(0.0, score_true.local_penalty);
+    EXPECT_DOUBLE_EQ(0.0, score_true.global_penalty);
+    EXPECT_DOUBLE_EQ(2.0, score_true.local_augmented_objective);
+    EXPECT_DOUBLE_EQ(2.0, score_true.global_augmented_objective);
     EXPECT_TRUE(score_true.is_feasible);
 
     // evaluate_single<false> should yield same feasible result here
-    EXPECT_EQ(2.0, score_false.objective);
-    EXPECT_EQ(0.0, score_false.total_violation);
-    EXPECT_EQ(0.0, score_false.local_penalty);
-    EXPECT_EQ(0.0, score_false.global_penalty);
-    EXPECT_EQ(2.0, score_false.local_augmented_objective);
-    EXPECT_EQ(2.0, score_false.global_augmented_objective);
+    EXPECT_DOUBLE_EQ(2.0, score_false.objective);
+    EXPECT_DOUBLE_EQ(0.0, score_false.total_violation);
+    EXPECT_DOUBLE_EQ(0.0, score_false.local_penalty);
+    EXPECT_DOUBLE_EQ(0.0, score_false.global_penalty);
+    EXPECT_DOUBLE_EQ(2.0, score_false.local_augmented_objective);
+    EXPECT_DOUBLE_EQ(2.0, score_false.global_augmented_objective);
     EXPECT_TRUE(score_false.is_feasible);
 
     // Now test violation case: set x(0) = 1, then evaluate changing x(1) to 1
@@ -606,18 +606,18 @@ TEST_F(TestEvaluator, evaluate_single) {
     EXPECT_EQ(score_true.local_penalty, score_default.local_penalty);
     EXPECT_EQ(score_true.global_penalty, score_default.global_penalty);
 
-    EXPECT_EQ(2.0, score_true.objective);
-    EXPECT_EQ(1.0, score_true.total_violation);
-    EXPECT_EQ(100.0, score_true.local_penalty);
-    EXPECT_EQ(10000.0, score_true.global_penalty);
+    EXPECT_DOUBLE_EQ(2.0, score_true.objective);
+    EXPECT_DOUBLE_EQ(1.0, score_true.total_violation);
+    EXPECT_DOUBLE_EQ(100.0, score_true.local_penalty);
+    EXPECT_DOUBLE_EQ(10000.0, score_true.global_penalty);
     EXPECT_EQ(2.0 + 100.0, score_true.local_augmented_objective);
     EXPECT_EQ(2.0 + 10000.0, score_true.global_augmented_objective);
     EXPECT_FALSE(score_true.is_feasible);
 
-    EXPECT_EQ(2.0, score_false.objective);
-    EXPECT_EQ(1.0, score_false.total_violation);
-    EXPECT_EQ(100.0, score_false.local_penalty);
-    EXPECT_EQ(10000.0, score_false.global_penalty);
+    EXPECT_DOUBLE_EQ(2.0, score_false.objective);
+    EXPECT_DOUBLE_EQ(1.0, score_false.total_violation);
+    EXPECT_DOUBLE_EQ(100.0, score_false.local_penalty);
+    EXPECT_DOUBLE_EQ(10000.0, score_false.global_penalty);
     EXPECT_EQ(2.0 + 100.0, score_false.local_augmented_objective);
     EXPECT_EQ(2.0 + 10000.0, score_false.global_augmented_objective);
     EXPECT_FALSE(score_false.is_feasible);

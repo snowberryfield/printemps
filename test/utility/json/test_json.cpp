@@ -51,7 +51,7 @@ TEST_F(TestJson, parse_json_array) {
     auto array = utility::json::parse_json_array(str);
 
     EXPECT_EQ(1, array.get<JsonObject>(0).get<int>("key_0"));
-    EXPECT_EQ(3.14, array.get<JsonObject>(1).get<double>("key_1"));
+    EXPECT_DOUBLE_EQ(3.14, array.get<JsonObject>(1).get<double>("key_1"));
     EXPECT_EQ("hoge hoge", array.get<JsonObject>(2).get<std::string>("key_2"));
     EXPECT_EQ(nullptr, array.get<JsonObject>(3).get<std::nullptr_t>("key_3"));
     EXPECT_EQ(1, array.get<JsonObject>(4).get<JsonArray>("key_4").get<int>(0));

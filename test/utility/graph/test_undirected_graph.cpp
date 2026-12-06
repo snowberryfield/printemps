@@ -108,10 +108,10 @@ TEST_F(TestUndirectedGraph, neighbors) {
 
     const auto NEIGHBORS = graph.neighbors(1);
     EXPECT_EQ(2, static_cast<int>(NEIGHBORS.size()));
-    EXPECT_TRUE(std::find(NEIGHBORS.begin(), NEIGHBORS.end(), 2) !=
-                NEIGHBORS.end());
-    EXPECT_TRUE(std::find(NEIGHBORS.begin(), NEIGHBORS.end(), 3) !=
-                NEIGHBORS.end());
+    EXPECT_NE(NEIGHBORS.end(),
+              std::find(NEIGHBORS.begin(), NEIGHBORS.end(), 2));
+    EXPECT_NE(NEIGHBORS.end(),
+              std::find(NEIGHBORS.begin(), NEIGHBORS.end(), 3));
 
     EXPECT_TRUE(graph.neighbors(99).empty());  // Non-existent node
 }

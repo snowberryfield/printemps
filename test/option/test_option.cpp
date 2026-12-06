@@ -89,30 +89,21 @@ TEST_F(TestOption, setup) {
             50,     //
             option.penalty.outer_stagnation_threshold);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.penalty.is_enabled_inner_stagnation_breaker);
+        EXPECT_FALSE(option.penalty.is_enabled_inner_stagnation_breaker);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.penalty.is_enabled_outer_stagnation_breaker);
+        EXPECT_FALSE(option.penalty.is_enabled_outer_stagnation_breaker);
 
         EXPECT_EQ(  //
             true,   //
             option.penalty.is_enabled_group_penalty_coefficient);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.penalty.is_enabled_shrink_penalty_coefficient);
+        EXPECT_FALSE(option.penalty.is_enabled_shrink_penalty_coefficient);
 
         /// parallel
-        EXPECT_EQ(  //
-            false,  //
+        EXPECT_FALSE(
             option.parallel.is_enabled_move_evaluation_parallelization);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.parallel.is_enabled_cdcl_parallelization);
+        EXPECT_FALSE(option.parallel.is_enabled_cdcl_parallelization);
 
         EXPECT_EQ(  //
             2,      //
@@ -122,80 +113,60 @@ TEST_F(TestOption, setup) {
             2,      //
             option.parallel.number_of_threads_cdcl);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.parallel.is_enabled_thread_count_optimization);
+        EXPECT_FALSE(option.parallel.is_enabled_thread_count_optimization);
 
         EXPECT_DOUBLE_EQ(  //
             0.6,           //
             option.parallel.thread_count_optimization_decay_factor);
 
         /// preprocess
-        EXPECT_EQ(  //
-            false,  //
-            option.preprocess.is_enabled_presolve);
+        EXPECT_FALSE(option.preprocess.is_enabled_presolve);
 
-        EXPECT_EQ(  //
-            false,  //
+        EXPECT_FALSE(
             option.preprocess.is_enabled_remove_duplicated_constraints);
 
-        EXPECT_EQ(  //
-            false,  //
+        EXPECT_FALSE(
             option.preprocess.is_enabled_remove_implicit_fixed_variables);
 
-        EXPECT_EQ(  //
-            false,  //
+        EXPECT_FALSE(
             option.preprocess.is_enabled_remove_redundant_set_variables);
 
-        EXPECT_EQ(  //
-            false,  //
+        EXPECT_FALSE(
             option.preprocess.is_enabled_remove_redundant_set_constraints);
 
-        EXPECT_EQ(  //
-            false,  //
+        EXPECT_FALSE(
             option.preprocess.is_enabled_extract_implicit_equality_constraints);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.preprocess.is_enabled_online_bounding);
+        EXPECT_FALSE(option.preprocess.is_enabled_online_bounding);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.preprocess.is_enabled_initial_value_correction);
+        EXPECT_FALSE(option.preprocess.is_enabled_initial_value_correction);
 
         EXPECT_EQ(  //
             false, option.preprocess.is_enabled_partial_feasible_enumeration);
 
-        EXPECT_EQ(  //
-            false,  //
+        EXPECT_FALSE(
             option.preprocess.is_enabled_extract_dependent_exclusive_or);
 
         EXPECT_EQ(  //
             true,   //
             option.preprocess.is_enabled_extract_dependent_exclusive_nor);
 
-        EXPECT_EQ(  //
-            false,  //
+        EXPECT_FALSE(
             option.preprocess.is_enabled_extract_dependent_inverted_integers);
 
         EXPECT_EQ(  //
             true,   //
             option.preprocess.is_enabled_extract_dependent_balanced_integers);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.preprocess
-                .is_enabled_extract_dependent_constant_sum_integers);
+        EXPECT_FALSE(option.preprocess
+                         .is_enabled_extract_dependent_constant_sum_integers);
 
-        EXPECT_EQ(  //
-            false,  //
+        EXPECT_FALSE(
             option.preprocess
                 .is_enabled_extract_dependent_constant_difference_integers);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.preprocess
-                .is_enabled_extract_dependent_constant_ratio_integers);
+        EXPECT_FALSE(option.preprocess
+                         .is_enabled_extract_dependent_constant_ratio_integers);
 
         EXPECT_EQ(  //
             false, option.preprocess
@@ -214,72 +185,44 @@ TEST_F(TestOption, setup) {
                 .is_enabled_extract_dependent_using_partial_feasible_enumeration);
 
         /// neighborhood
-        EXPECT_EQ(  //
-            false,  //
-            option.neighborhood.is_enabled_binary_move);
+        EXPECT_FALSE(option.neighborhood.is_enabled_binary_move);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.neighborhood.is_enabled_integer_move);
+        EXPECT_FALSE(option.neighborhood.is_enabled_integer_move);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.neighborhood.is_enabled_exclusive_or_move);
+        EXPECT_FALSE(option.neighborhood.is_enabled_exclusive_or_move);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.neighborhood.is_enabled_exclusive_nor_move);
+        EXPECT_FALSE(option.neighborhood.is_enabled_exclusive_nor_move);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.neighborhood.is_enabled_inverted_integers_move);
+        EXPECT_FALSE(option.neighborhood.is_enabled_inverted_integers_move);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.neighborhood.is_enabled_balanced_integers_move);
+        EXPECT_FALSE(option.neighborhood.is_enabled_balanced_integers_move);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.neighborhood.is_enabled_constant_sum_integers_move);
+        EXPECT_FALSE(option.neighborhood.is_enabled_constant_sum_integers_move);
 
-        EXPECT_EQ(
-            false,
+        EXPECT_FALSE(
             option.neighborhood.is_enabled_constant_difference_integers_move);
 
-        EXPECT_EQ(  //
-            false,  //
+        EXPECT_FALSE(
             option.neighborhood.is_enabled_constant_ratio_integers_move);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.neighborhood.is_enabled_aggregation_move);
+        EXPECT_FALSE(option.neighborhood.is_enabled_aggregation_move);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.neighborhood.is_enabled_precedence_move);
+        EXPECT_FALSE(option.neighborhood.is_enabled_precedence_move);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.neighborhood.is_enabled_variable_bound_move);
+        EXPECT_FALSE(option.neighborhood.is_enabled_variable_bound_move);
 
-        EXPECT_EQ(  //
-            false,  //
+        EXPECT_FALSE(
             option.neighborhood.is_enabled_trinomial_exclusive_nor_move);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.neighborhood.is_enabled_soft_selection_move);
+        EXPECT_FALSE(option.neighborhood.is_enabled_soft_selection_move);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.neighborhood.is_enabled_chain_move);
+        EXPECT_FALSE(option.neighborhood.is_enabled_chain_move);
 
         EXPECT_EQ(  //
             true,   //
             option.neighborhood.is_enabled_two_flip_move);
 
-        EXPECT_EQ(  //
-            false,  //
+        EXPECT_FALSE(
             option.neighborhood.is_enabled_partial_feasible_enumeration_move);
 
         EXPECT_EQ(  //
@@ -323,38 +266,25 @@ TEST_F(TestOption, setup) {
             1,      //
             option.output.feasible_solutions_capacity);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.output.is_enabled_print_search_behavior_summary);
+        EXPECT_FALSE(option.output.is_enabled_print_search_behavior_summary);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.output.is_enabled_print_tree_summary);
+        EXPECT_FALSE(option.output.is_enabled_print_tree_summary);
 
-        EXPECT_EQ(  //
-            false,  //
+        EXPECT_FALSE(
             option.output.is_enabled_print_thread_count_optimizer_summary);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.output.is_enabled_print_variable_update_summary);
+        EXPECT_FALSE(option.output.is_enabled_print_variable_update_summary);
 
-        EXPECT_EQ(  //
-            false,  //
+        EXPECT_FALSE(
             option.output.is_enabled_print_constraint_violation_summary);
 
-        EXPECT_EQ(  //
-            false,  //
+        EXPECT_FALSE(
             option.output.is_enabled_print_violation_and_penalty_summary);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.output.is_enabled_print_tabu_search_parameter);
+        EXPECT_FALSE(option.output.is_enabled_print_tabu_search_parameter);
 
         /// pdlp
-        EXPECT_EQ(  //
-            false,  //
-            option.pdlp.is_enabled);
+        EXPECT_FALSE(option.pdlp.is_enabled);
 
         EXPECT_EQ(  //
             1,      //
@@ -400,18 +330,14 @@ TEST_F(TestOption, setup) {
             1,      //
             option.pdlp.number_of_ruiz_scaling);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.pdlp.is_enabled_pock_chambolle_scaling);
+        EXPECT_FALSE(option.pdlp.is_enabled_pock_chambolle_scaling);
 
         EXPECT_EQ(  //
             1,      //
             option.pdlp.log_interval);
 
         /// cdcl
-        EXPECT_EQ(  //
-            false,  //
-            option.cdcl.is_enabled);
+        EXPECT_FALSE(option.cdcl.is_enabled);
 
         EXPECT_EQ(  //
             1,      //
@@ -429,9 +355,7 @@ TEST_F(TestOption, setup) {
             1,      //
             option.cdcl.conflict_max);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.cdcl.is_enabled_restart);
+        EXPECT_FALSE(option.cdcl.is_enabled_restart);
 
         EXPECT_EQ(                        //
             cdcl_restart_mode::Adaptive,  //
@@ -454,9 +378,7 @@ TEST_F(TestOption, setup) {
             option.cdcl
                 .restart_adaptive_literal_block_distance_ratio_threshold);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.cdcl.is_enabled_learned_constraint_reduction);
+        EXPECT_FALSE(option.cdcl.is_enabled_learned_constraint_reduction);
 
         EXPECT_EQ(  //
             1,      //
@@ -478,13 +400,9 @@ TEST_F(TestOption, setup) {
             0.1,           //
             option.cdcl.variable_activity_feedback_rate);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.cdcl.is_enabled_phase_saving);
+        EXPECT_FALSE(option.cdcl.is_enabled_phase_saving);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.cdcl.is_enabled_clause_minimization);
+        EXPECT_FALSE(option.cdcl.is_enabled_clause_minimization);
 
         EXPECT_DOUBLE_EQ(  //
             0.1,           //
@@ -532,9 +450,7 @@ TEST_F(TestOption, setup) {
             option.lagrange_dual.log_interval);
 
         /// local_search
-        EXPECT_EQ(  //
-            false,  //
-            option.local_search.is_enabled);
+        EXPECT_FALSE(option.local_search.is_enabled);
 
         EXPECT_EQ(  //
             1,      //
@@ -597,25 +513,19 @@ TEST_F(TestOption, setup) {
             0.1,           //
             option.tabu_search.pruning_rate_threshold);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.tabu_search.is_enabled_shuffle);
+        EXPECT_FALSE(option.tabu_search.is_enabled_shuffle);
 
         EXPECT_EQ(  //
             true,   //
             option.tabu_search.is_enabled_move_curtail);
 
-        EXPECT_EQ(
-            false,
+        EXPECT_FALSE(
             option.tabu_search.is_enabled_automatic_tabu_tenure_adjustment);
 
-        EXPECT_EQ(  //
-            false,  //
+        EXPECT_FALSE(
             option.tabu_search.is_enabled_automatic_iteration_adjustment);
 
-        EXPECT_EQ(  //
-            false,  //
-            option.tabu_search.is_enabled_initial_modification);
+        EXPECT_FALSE(option.tabu_search.is_enabled_initial_modification);
 
         EXPECT_EQ(  //
             1,      //
@@ -633,8 +543,7 @@ TEST_F(TestOption, setup) {
             0.1,           //
             option.tabu_search.iteration_decrease_rate);
 
-        EXPECT_EQ(  //
-            false,  //
+        EXPECT_FALSE(
             option.tabu_search.is_enabled_ignore_tabu_if_global_incumbent);
 
         EXPECT_EQ(  //
@@ -642,9 +551,7 @@ TEST_F(TestOption, setup) {
             option.tabu_search.number_of_initial_modification);
 
         /// evaluation_cache
-        EXPECT_EQ(  //
-            false,  //
-            option.evaluation_cache.is_enabled);
+        EXPECT_FALSE(option.evaluation_cache.is_enabled);
 
         EXPECT_EQ(    //
             1000000,  //
@@ -827,13 +734,10 @@ TEST_F(TestOption, to_json) {
     auto parallel =
         std::any_cast<utility::json::JsonObject>(object.at("parallel"));
 
-    EXPECT_EQ(  //
-        false,  //
+    EXPECT_FALSE(
         to_bool(parallel.at("is_enabled_move_evaluation_parallelization")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(parallel.at("is_enabled_cdcl_parallelization")));
+    EXPECT_FALSE(to_bool(parallel.at("is_enabled_cdcl_parallelization")));
 
     EXPECT_EQ(  //
         2,      //
@@ -843,9 +747,7 @@ TEST_F(TestOption, to_json) {
         2,      //
         to_int(parallel.at("number_of_threads_cdcl")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(parallel.at("is_enabled_thread_count_optimization")));
+    EXPECT_FALSE(to_bool(parallel.at("is_enabled_thread_count_optimization")));
 
     EXPECT_EQ(  //
         0.6,    //
@@ -855,162 +757,107 @@ TEST_F(TestOption, to_json) {
     auto preprocess =
         std::any_cast<utility::json::JsonObject>(object.at("preprocess"));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(preprocess.at("is_enabled_presolve")));
+    EXPECT_FALSE(to_bool(preprocess.at("is_enabled_presolve")));
 
-    EXPECT_EQ(  //
-        false,  //
+    EXPECT_FALSE(
         to_bool(preprocess.at("is_enabled_remove_duplicated_constraints")));
 
-    EXPECT_EQ(  //
-        false,  //
+    EXPECT_FALSE(
         to_bool(preprocess.at("is_enabled_remove_implicit_fixed_variables")));
 
-    EXPECT_EQ(  //
-        false,  //
+    EXPECT_FALSE(
         to_bool(preprocess.at("is_enabled_remove_redundant_set_variables")));
 
-    EXPECT_EQ(  //
-        false,  //
+    EXPECT_FALSE(
         to_bool(preprocess.at("is_enabled_remove_redundant_set_constraints")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(
-            preprocess.at("is_enabled_extract_implicit_equality_constraints")));
+    EXPECT_FALSE(to_bool(
+        preprocess.at("is_enabled_extract_implicit_equality_constraints")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(preprocess.at("is_enabled_online_bounding")));
+    EXPECT_FALSE(to_bool(preprocess.at("is_enabled_online_bounding")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(preprocess.at("is_enabled_initial_value_correction")));
+    EXPECT_FALSE(to_bool(preprocess.at("is_enabled_initial_value_correction")));
 
-    EXPECT_EQ(  //
-        false,  //
+    EXPECT_FALSE(
         to_bool(preprocess.at("is_enabled_extract_dependent_exclusive_or")));
 
     EXPECT_EQ(  //
         true,   //
         to_bool(preprocess.at("is_enabled_extract_dependent_exclusive_nor")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(
-            preprocess.at("is_enabled_extract_dependent_inverted_integers")));
+    EXPECT_FALSE(to_bool(
+        preprocess.at("is_enabled_extract_dependent_inverted_integers")));
 
     EXPECT_EQ(  //
         true,   //
         to_bool(
             preprocess.at("is_enabled_extract_dependent_balanced_integers")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(preprocess.at(
-            "is_enabled_extract_dependent_constant_sum_integers")));
+    EXPECT_FALSE(to_bool(
+        preprocess.at("is_enabled_extract_dependent_constant_sum_integers")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(preprocess.at(
-            "is_enabled_extract_dependent_constant_difference_integers")));
+    EXPECT_FALSE(to_bool(preprocess.at(
+        "is_enabled_extract_dependent_constant_difference_integers")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(preprocess.at(
-            "is_enabled_extract_dependent_constant_ratio_integers")));
+    EXPECT_FALSE(to_bool(
+        preprocess.at("is_enabled_extract_dependent_constant_ratio_integers")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(preprocess.at(
-            "is_enabled_extract_dependent_trinomial_exclusive_nor")));
+    EXPECT_FALSE(to_bool(
+        preprocess.at("is_enabled_extract_dependent_trinomial_exclusive_nor")));
 
-    EXPECT_EQ(  //
-        false,  //
+    EXPECT_FALSE(
         to_bool(preprocess.at("is_enabled_extract_dependent_all_or_nothing")));
 
-    EXPECT_EQ(  //
-        false,  //
+    EXPECT_FALSE(
         to_bool(preprocess.at("is_enabled_extract_dependent_intermediate")));
 
-    EXPECT_EQ(  //
-        false,  //
+    EXPECT_FALSE(
         to_bool(preprocess.at("is_enabled_partial_feasible_enumeration")));
 
     /// neighborhood
     auto neighborhood =
         std::any_cast<utility::json::JsonObject>(object.at("neighborhood"));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(neighborhood.at("is_enabled_binary_move")));
+    EXPECT_FALSE(to_bool(neighborhood.at("is_enabled_binary_move")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(neighborhood.at("is_enabled_integer_move")));
+    EXPECT_FALSE(to_bool(neighborhood.at("is_enabled_integer_move")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(neighborhood.at("is_enabled_exclusive_or_move")));
+    EXPECT_FALSE(to_bool(neighborhood.at("is_enabled_exclusive_or_move")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(neighborhood.at("is_enabled_exclusive_or_move")));
+    EXPECT_FALSE(to_bool(neighborhood.at("is_enabled_exclusive_or_move")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(neighborhood.at("is_enabled_inverted_integers_move")));
+    EXPECT_FALSE(to_bool(neighborhood.at("is_enabled_inverted_integers_move")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(neighborhood.at("is_enabled_balanced_integers_move")));
+    EXPECT_FALSE(to_bool(neighborhood.at("is_enabled_balanced_integers_move")));
 
-    EXPECT_EQ(  //
-        false,  //
+    EXPECT_FALSE(
         to_bool(neighborhood.at("is_enabled_constant_sum_integers_move")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(
-            neighborhood.at("is_enabled_constant_difference_integers_move")));
+    EXPECT_FALSE(to_bool(
+        neighborhood.at("is_enabled_constant_difference_integers_move")));
 
-    EXPECT_EQ(  //
-        false,  //
+    EXPECT_FALSE(
         to_bool(neighborhood.at("is_enabled_constant_ratio_integers_move")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(neighborhood.at("is_enabled_aggregation_move")));
+    EXPECT_FALSE(to_bool(neighborhood.at("is_enabled_aggregation_move")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(neighborhood.at("is_enabled_precedence_move")));
+    EXPECT_FALSE(to_bool(neighborhood.at("is_enabled_precedence_move")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(neighborhood.at("is_enabled_variable_bound_move")));
+    EXPECT_FALSE(to_bool(neighborhood.at("is_enabled_variable_bound_move")));
 
-    EXPECT_EQ(  //
-        false,  //
+    EXPECT_FALSE(
         to_bool(neighborhood.at("is_enabled_trinomial_exclusive_nor_move")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(neighborhood.at("is_enabled_soft_selection_move")));
+    EXPECT_FALSE(to_bool(neighborhood.at("is_enabled_soft_selection_move")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(neighborhood.at("is_enabled_chain_move")));
+    EXPECT_FALSE(to_bool(neighborhood.at("is_enabled_chain_move")));
 
     EXPECT_EQ(  //
         true,   //
         to_bool(neighborhood.at("is_enabled_two_flip_move")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(
-            neighborhood.at("is_enabled_partial_feasible_enumeration_move")));
+    EXPECT_FALSE(to_bool(
+        neighborhood.at("is_enabled_partial_feasible_enumeration_move")));
 
     EXPECT_EQ(  //
         1,      //
@@ -1054,9 +901,7 @@ TEST_F(TestOption, to_json) {
     /// cdcl
     auto cdcl = std::any_cast<utility::json::JsonObject>(object.at("cdcl"));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(cdcl.at("is_enabled")));
+    EXPECT_FALSE(to_bool(cdcl.at("is_enabled")));
 
     EXPECT_EQ(  //
         1,      //
@@ -1074,9 +919,7 @@ TEST_F(TestOption, to_json) {
         1,      //
         to_int(cdcl.at("conflict_max")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(cdcl.at("is_enabled_restart")));
+    EXPECT_FALSE(to_bool(cdcl.at("is_enabled_restart")));
 
     EXPECT_EQ(       //
         "Adaptive",  //
@@ -1099,9 +942,7 @@ TEST_F(TestOption, to_json) {
         to_double(cdcl.at(
             "restart_adaptive_literal_block_distance_ratio_threshold")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(cdcl.at("is_enabled_learned_constraint_reduction")));
+    EXPECT_FALSE(to_bool(cdcl.at("is_enabled_learned_constraint_reduction")));
 
     EXPECT_EQ(  //
         1,      //
@@ -1123,13 +964,9 @@ TEST_F(TestOption, to_json) {
         0.1,           //
         to_double(cdcl.at("variable_activity_feedback_rate")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(cdcl.at("is_enabled_phase_saving")));
+    EXPECT_FALSE(to_bool(cdcl.at("is_enabled_phase_saving")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(cdcl.at("is_enabled_clause_minimization")));
+    EXPECT_FALSE(to_bool(cdcl.at("is_enabled_clause_minimization")));
 
     EXPECT_DOUBLE_EQ(  //
         0.1,           //
@@ -1183,9 +1020,7 @@ TEST_F(TestOption, to_json) {
     auto local_search =
         std::any_cast<utility::json::JsonObject>(object.at("local_search"));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(local_search.at("is_enabled")));
+    EXPECT_FALSE(to_bool(local_search.at("is_enabled")));
 
     EXPECT_EQ(  //
         1,      //
@@ -1251,25 +1086,19 @@ TEST_F(TestOption, to_json) {
         0.1,           //
         to_double(tabu_search.at("pruning_rate_threshold")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(tabu_search.at("is_enabled_shuffle")));
+    EXPECT_FALSE(to_bool(tabu_search.at("is_enabled_shuffle")));
 
     EXPECT_EQ(  //
         true,   //
         to_bool(tabu_search.at("is_enabled_move_curtail")));
 
-    EXPECT_EQ(  //
-        false,  //
+    EXPECT_FALSE(
         to_bool(tabu_search.at("is_enabled_automatic_tabu_tenure_adjustment")));
 
-    EXPECT_EQ(  //
-        false,  //
+    EXPECT_FALSE(
         to_bool(tabu_search.at("is_enabled_automatic_iteration_adjustment")));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(tabu_search.at("is_enabled_initial_modification")));
+    EXPECT_FALSE(to_bool(tabu_search.at("is_enabled_initial_modification")));
 
     EXPECT_EQ(  //
         1,      //
@@ -1287,8 +1116,7 @@ TEST_F(TestOption, to_json) {
         0.1,           //
         to_double(tabu_search.at("iteration_decrease_rate")));
 
-    EXPECT_EQ(  //
-        false,  //
+    EXPECT_FALSE(
         to_bool(tabu_search.at("is_enabled_ignore_tabu_if_global_incumbent")));
 
     EXPECT_EQ(  //
@@ -1299,9 +1127,7 @@ TEST_F(TestOption, to_json) {
     auto evaluation_cache =
         std::any_cast<utility::json::JsonObject>(object.at("evaluation_cache"));
 
-    EXPECT_EQ(  //
-        false,  //
-        to_bool(evaluation_cache.at("is_enabled")));
+    EXPECT_FALSE(to_bool(evaluation_cache.at("is_enabled")));
 
     EXPECT_EQ(    //
         1000000,  //

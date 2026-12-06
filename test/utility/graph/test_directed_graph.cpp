@@ -116,8 +116,8 @@ TEST_F(TestDirectedGraph, successors) {
 
     const auto SUCC = graph.successors(1);
     EXPECT_EQ(2, static_cast<int>(SUCC.size()));
-    EXPECT_TRUE(std::find(SUCC.begin(), SUCC.end(), 2) != SUCC.end());
-    EXPECT_TRUE(std::find(SUCC.begin(), SUCC.end(), 3) != SUCC.end());
+    EXPECT_NE(SUCC.end(), std::find(SUCC.begin(), SUCC.end(), 2));
+    EXPECT_NE(SUCC.end(), std::find(SUCC.begin(), SUCC.end(), 3));
 
     EXPECT_TRUE(graph.successors(2).empty());
     EXPECT_TRUE(graph.successors(99).empty());  // Non-existent node
@@ -131,8 +131,8 @@ TEST_F(TestDirectedGraph, predecessors) {
 
     const auto PRED = graph.predecessors(3);
     EXPECT_EQ(2, static_cast<int>(PRED.size()));
-    EXPECT_TRUE(std::find(PRED.begin(), PRED.end(), 1) != PRED.end());
-    EXPECT_TRUE(std::find(PRED.begin(), PRED.end(), 2) != PRED.end());
+    EXPECT_NE(PRED.end(), std::find(PRED.begin(), PRED.end(), 1));
+    EXPECT_NE(PRED.end(), std::find(PRED.begin(), PRED.end(), 2));
 
     EXPECT_TRUE(graph.predecessors(1).empty());
     EXPECT_TRUE(graph.predecessors(99).empty());  // Non-existent node
@@ -169,10 +169,10 @@ TEST_F(TestDirectedGraph, topological_sort) {
         const auto POS_2 = std::find(ORDER.begin(), ORDER.end(), 2);
         const auto POS_3 = std::find(ORDER.begin(), ORDER.end(), 3);
 
-        EXPECT_TRUE(POS_0 < POS_1);
-        EXPECT_TRUE(POS_0 < POS_2);
-        EXPECT_TRUE(POS_1 < POS_3);
-        EXPECT_TRUE(POS_2 < POS_3);
+        EXPECT_LT(POS_0, POS_1);
+        EXPECT_LT(POS_0, POS_2);
+        EXPECT_LT(POS_1, POS_3);
+        EXPECT_LT(POS_2, POS_3);
     }
 
     // Graph with cycle: returns empty vector

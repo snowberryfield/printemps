@@ -108,15 +108,15 @@ TEST_F(TestExpression, setup_mutable_variable_sensitivities) {
     EXPECT_EQ(3, static_cast<int>(mutable_variable_sensitivities.size()));
     EXPECT_EQ(1,
               static_cast<int>(positive_mutable_variable_sensitivities.size()));
-    EXPECT_TRUE(positive_mutable_variable_sensitivities.find(&variable_0) !=
-                positive_mutable_variable_sensitivities.end());
+    EXPECT_NE(positive_mutable_variable_sensitivities.end(),
+              positive_mutable_variable_sensitivities.find(&variable_0));
 
     EXPECT_EQ(2,
               static_cast<int>(negative_mutable_variable_sensitivities.size()));
-    EXPECT_TRUE(negative_mutable_variable_sensitivities.find(&variable_1) !=
-                negative_mutable_variable_sensitivities.end());
-    EXPECT_TRUE(negative_mutable_variable_sensitivities.find(&variable_2) !=
-                negative_mutable_variable_sensitivities.end());
+    EXPECT_NE(negative_mutable_variable_sensitivities.end(),
+              negative_mutable_variable_sensitivities.find(&variable_1));
+    EXPECT_NE(negative_mutable_variable_sensitivities.end(),
+              negative_mutable_variable_sensitivities.find(&variable_2));
 }
 
 /*****************************************************************************/
@@ -360,8 +360,8 @@ TEST_F(TestExpression, solve) {
 
     EXPECT_EQ(-2, solved.sensitivities().at(&variable_1));
     EXPECT_EQ(-4, solved.constant_value());
-    EXPECT_TRUE(solved.sensitivities().find(&variable_0) ==
-                solved.sensitivities().end());
+    EXPECT_EQ(solved.sensitivities().end(),
+              solved.sensitivities().find(&variable_0));
 }
 
 /*****************************************************************************/
@@ -376,8 +376,8 @@ TEST_F(TestExpression, erase) {
     expression.erase(&variable_0);
 
     EXPECT_EQ(2, expression.sensitivities().at(&variable_1));
-    EXPECT_TRUE(expression.sensitivities().find(&variable_0) ==
-                expression.sensitivities().end());
+    EXPECT_EQ(expression.sensitivities().end(),
+              expression.sensitivities().find(&variable_0));
 }
 
 /*****************************************************************************/
@@ -396,8 +396,8 @@ TEST_F(TestExpression, substitute) {
 
     EXPECT_EQ(7, expression_0.sensitivities().at(&variable_0));
     EXPECT_EQ(18, expression_0.constant_value());
-    EXPECT_TRUE(expression_0.sensitivities().find(&variable_1) ==
-                expression_0.sensitivities().end());
+    EXPECT_EQ(expression_0.sensitivities().end(),
+              expression_0.sensitivities().find(&variable_1));
 }
 
 /*****************************************************************************/

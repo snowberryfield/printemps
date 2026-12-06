@@ -54,7 +54,7 @@ TEST_F(TestModel, initialize) {
     EXPECT_FALSE(model.is_feasible());
     EXPECT_FALSE(model.current_is_feasible());
     EXPECT_FALSE(model.previous_is_feasible());
-    EXPECT_EQ(0.0, model.global_penalty_coefficient());
+    EXPECT_DOUBLE_EQ(0.0, model.global_penalty_coefficient());
     EXPECT_DOUBLE_EQ(1.0, model.sign());
 
     EXPECT_TRUE(model.selections().empty());

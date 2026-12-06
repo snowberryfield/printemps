@@ -131,20 +131,20 @@ TEST_F(TestChainMoveGenerator, collect_moves) {
     chain.collect_moves(&model.objective_improvable_variable_ptrs(), nullptr,
                         &move_ptrs);
     EXPECT_EQ(2, static_cast<int>(move_ptrs.size()));
-    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
-                          &chain.moves()[0]) != move_ptrs.end());
-    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
-                          &chain.moves()[3]) != move_ptrs.end());
+    EXPECT_NE(move_ptrs.end(),
+              std::find(move_ptrs.begin(), move_ptrs.end(), &chain.moves()[0]));
+    EXPECT_NE(move_ptrs.end(),
+              std::find(move_ptrs.begin(), move_ptrs.end(), &chain.moves()[3]));
 
     /// Feasibility improvable only: move_1 and move_3
     move_ptrs.clear();
     chain.collect_moves(nullptr, &model.feasibility_improvable_variable_ptrs(),
                         &move_ptrs);
     EXPECT_EQ(2, static_cast<int>(move_ptrs.size()));
-    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
-                          &chain.moves()[1]) != move_ptrs.end());
-    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
-                          &chain.moves()[3]) != move_ptrs.end());
+    EXPECT_NE(move_ptrs.end(),
+              std::find(move_ptrs.begin(), move_ptrs.end(), &chain.moves()[1]));
+    EXPECT_NE(move_ptrs.end(),
+              std::find(move_ptrs.begin(), move_ptrs.end(), &chain.moves()[3]));
 
     /// Both objective and feasibility improvable: move_0, move_1, move_3
     move_ptrs.clear();
@@ -152,12 +152,12 @@ TEST_F(TestChainMoveGenerator, collect_moves) {
                         &model.feasibility_improvable_variable_ptrs(),
                         &move_ptrs);
     EXPECT_EQ(3, static_cast<int>(move_ptrs.size()));
-    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
-                          &chain.moves()[0]) != move_ptrs.end());
-    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
-                          &chain.moves()[1]) != move_ptrs.end());
-    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
-                          &chain.moves()[3]) != move_ptrs.end());
+    EXPECT_NE(move_ptrs.end(),
+              std::find(move_ptrs.begin(), move_ptrs.end(), &chain.moves()[0]));
+    EXPECT_NE(move_ptrs.end(),
+              std::find(move_ptrs.begin(), move_ptrs.end(), &chain.moves()[1]));
+    EXPECT_NE(move_ptrs.end(),
+              std::find(move_ptrs.begin(), move_ptrs.end(), &chain.moves()[3]));
 
     /// Disable move_0 availability and verify
     chain.moves()[0].is_available = false;
@@ -166,22 +166,22 @@ TEST_F(TestChainMoveGenerator, collect_moves) {
                         &model.feasibility_improvable_variable_ptrs(),
                         &move_ptrs);
     EXPECT_EQ(2, static_cast<int>(move_ptrs.size()));
-    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
-                          &chain.moves()[1]) != move_ptrs.end());
-    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
-                          &chain.moves()[3]) != move_ptrs.end());
+    EXPECT_NE(move_ptrs.end(),
+              std::find(move_ptrs.begin(), move_ptrs.end(), &chain.moves()[1]));
+    EXPECT_NE(move_ptrs.end(),
+              std::find(move_ptrs.begin(), move_ptrs.end(), &chain.moves()[3]));
 
     /// Reset availability and test accept_all (dense mode)
     chain.reset_availability();
     move_ptrs.clear();
     chain.collect_all_moves(&move_ptrs);
     EXPECT_EQ(3, static_cast<int>(move_ptrs.size()));
-    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
-                          &chain.moves()[0]) != move_ptrs.end());
-    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
-                          &chain.moves()[1]) != move_ptrs.end());
-    EXPECT_TRUE(std::find(move_ptrs.begin(), move_ptrs.end(),
-                          &chain.moves()[3]) != move_ptrs.end());
+    EXPECT_NE(move_ptrs.end(),
+              std::find(move_ptrs.begin(), move_ptrs.end(), &chain.moves()[0]));
+    EXPECT_NE(move_ptrs.end(),
+              std::find(move_ptrs.begin(), move_ptrs.end(), &chain.moves()[1]));
+    EXPECT_NE(move_ptrs.end(),
+              std::find(move_ptrs.begin(), move_ptrs.end(), &chain.moves()[3]));
 }
 
 /*****************************************************************************/

@@ -87,12 +87,12 @@ TEST_F(TestUCB1Learner, learn) {
     utility::ucb1::Learner<int> learner(actions, 0.5);
 
     learner.learn(10.0);
-    EXPECT_EQ(10.0, learner.actions()[0].total_score);
+    EXPECT_DOUBLE_EQ(10.0, learner.actions()[0].total_score);
     EXPECT_EQ(1, learner.total_number_of_samples());
     EXPECT_EQ(1, learner.best_action().body);
 
     learner.learn(10.0);
-    EXPECT_EQ(10.0, learner.actions()[1].total_score);
+    EXPECT_DOUBLE_EQ(10.0, learner.actions()[1].total_score);
     EXPECT_EQ(2, learner.total_number_of_samples());
     EXPECT_EQ(0, learner.best_action().body);
 }

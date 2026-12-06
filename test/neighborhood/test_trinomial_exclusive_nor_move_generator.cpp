@@ -55,10 +55,9 @@ TEST_F(TestTrinomialExclusiveNORMoveGenerator, setup) {
     EXPECT_EQ(0, moves[0].general.alterations[1].second);
     EXPECT_EQ(0, moves[0].general.alterations[2].second);
     EXPECT_EQ(neighborhood::MoveType::TrinomialExclusiveNOR, moves[0].type);
-    EXPECT_TRUE(std::find(moves[0].general.related_constraint_ptrs.begin(),
-                          moves[0].general.related_constraint_ptrs.end(),
-                          &c[0]) !=
-                moves[0].general.related_constraint_ptrs.end());
+    EXPECT_NE(moves[0].general.related_constraint_ptrs.end(),
+              std::find(moves[0].general.related_constraint_ptrs.begin(),
+                        moves[0].general.related_constraint_ptrs.end(), &c[0]));
     /// (x0,x1,x2) = (1,1,1)
     EXPECT_FALSE(moves[1].is_univariable_move);
     EXPECT_TRUE(moves[1].is_special_neighborhood_move);
@@ -68,10 +67,9 @@ TEST_F(TestTrinomialExclusiveNORMoveGenerator, setup) {
     EXPECT_EQ(1, moves[1].general.alterations[1].second);
     EXPECT_EQ(1, moves[1].general.alterations[2].second);
     EXPECT_EQ(neighborhood::MoveType::TrinomialExclusiveNOR, moves[1].type);
-    EXPECT_TRUE(std::find(moves[1].general.related_constraint_ptrs.begin(),
-                          moves[1].general.related_constraint_ptrs.end(),
-                          &c[0]) !=
-                moves[1].general.related_constraint_ptrs.end());
+    EXPECT_NE(moves[1].general.related_constraint_ptrs.end(),
+              std::find(moves[1].general.related_constraint_ptrs.begin(),
+                        moves[1].general.related_constraint_ptrs.end(), &c[0]));
 }
 
 /*****************************************************************************/

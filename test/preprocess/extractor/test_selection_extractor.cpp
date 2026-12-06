@@ -123,10 +123,12 @@ TEST_F(TestSelectionExtractor, extract_by_defined_order) {
         auto variable_ptrs = model.selections()[0].variable_ptrs;
         EXPECT_EQ(10, static_cast<int>(variable_ptrs.size()));
 
-        EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                               &x_0(0, 0)) != variable_ptrs.end()));
-        EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                               &x_0(0, 9)) != variable_ptrs.end()));
+        EXPECT_NE(
+            variable_ptrs.end(),
+            std::find(variable_ptrs.begin(), variable_ptrs.end(), &x_0(0, 0)));
+        EXPECT_NE(
+            variable_ptrs.end(),
+            std::find(variable_ptrs.begin(), variable_ptrs.end(), &x_0(0, 9)));
     }
 
     {
@@ -134,10 +136,12 @@ TEST_F(TestSelectionExtractor, extract_by_defined_order) {
         auto variable_ptrs = model.selections()[1].variable_ptrs;
         EXPECT_EQ(400, static_cast<int>(variable_ptrs.size()));
 
-        EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                               &x_1(0, 0)) != variable_ptrs.end()));
-        EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                               &x_1(19, 19)) != variable_ptrs.end()));
+        EXPECT_NE(
+            variable_ptrs.end(),
+            std::find(variable_ptrs.begin(), variable_ptrs.end(), &x_1(0, 0)));
+        EXPECT_NE(variable_ptrs.end(),
+                  std::find(variable_ptrs.begin(), variable_ptrs.end(),
+                            &x_1(19, 19)));
     }
 
     /**
@@ -226,10 +230,12 @@ TEST_F(TestSelectionExtractor, extract_by_number_of_variables_order) {
             auto variable_ptrs = model.selections()[0].variable_ptrs;
             EXPECT_EQ(10, static_cast<int>(variable_ptrs.size()));
 
-            EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                                   &x_0(0, 0)) != variable_ptrs.end()));
-            EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                                   &x_0(0, 9)) != variable_ptrs.end()));
+            EXPECT_NE(variable_ptrs.end(),
+                      std::find(variable_ptrs.begin(), variable_ptrs.end(),
+                                &x_0(0, 0)));
+            EXPECT_NE(variable_ptrs.end(),
+                      std::find(variable_ptrs.begin(), variable_ptrs.end(),
+                                &x_0(0, 9)));
         }
 
         {
@@ -237,14 +243,18 @@ TEST_F(TestSelectionExtractor, extract_by_number_of_variables_order) {
             auto variable_ptrs = model.selections()[1].variable_ptrs;
             EXPECT_EQ(31, static_cast<int>(variable_ptrs.size()));
 
-            EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                                   &x_0(1, 0)) != variable_ptrs.end()));
-            EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                                   &x_0(1, 9)) != variable_ptrs.end()));
-            EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                                   &x_1(1, 0)) != variable_ptrs.end()));
-            EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                                   &x_1(1, 19)) != variable_ptrs.end()));
+            EXPECT_NE(variable_ptrs.end(),
+                      std::find(variable_ptrs.begin(), variable_ptrs.end(),
+                                &x_0(1, 0)));
+            EXPECT_NE(variable_ptrs.end(),
+                      std::find(variable_ptrs.begin(), variable_ptrs.end(),
+                                &x_0(1, 9)));
+            EXPECT_NE(variable_ptrs.end(),
+                      std::find(variable_ptrs.begin(), variable_ptrs.end(),
+                                &x_1(1, 0)));
+            EXPECT_NE(variable_ptrs.end(),
+                      std::find(variable_ptrs.begin(), variable_ptrs.end(),
+                                &x_1(1, 19)));
         }
 
         /**
@@ -331,10 +341,12 @@ TEST_F(TestSelectionExtractor, extract_by_number_of_variables_order) {
             auto variable_ptrs = model.selections()[0].variable_ptrs;
             EXPECT_EQ(400, static_cast<int>(variable_ptrs.size()));
 
-            EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                                   &x_1(0, 0)) != variable_ptrs.end()));
-            EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                                   &x_1(19, 19)) != variable_ptrs.end()));
+            EXPECT_NE(variable_ptrs.end(),
+                      std::find(variable_ptrs.begin(), variable_ptrs.end(),
+                                &x_1(0, 0)));
+            EXPECT_NE(variable_ptrs.end(),
+                      std::find(variable_ptrs.begin(), variable_ptrs.end(),
+                                &x_1(19, 19)));
         }
 
         {
@@ -342,10 +354,12 @@ TEST_F(TestSelectionExtractor, extract_by_number_of_variables_order) {
             auto variable_ptrs = model.selections()[1].variable_ptrs;
             EXPECT_EQ(10, static_cast<int>(variable_ptrs.size()));
 
-            EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                                   &x_0(0, 0)) != variable_ptrs.end()));
-            EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                                   &x_0(0, 9)) != variable_ptrs.end()));
+            EXPECT_NE(variable_ptrs.end(),
+                      std::find(variable_ptrs.begin(), variable_ptrs.end(),
+                                &x_0(0, 0)));
+            EXPECT_NE(variable_ptrs.end(),
+                      std::find(variable_ptrs.begin(), variable_ptrs.end(),
+                                &x_0(0, 9)));
         }
 
         /**
@@ -429,10 +443,12 @@ TEST_F(TestSelectionExtractor, extract_by_independent) {
         auto variable_ptrs = model.selections()[0].variable_ptrs;
         EXPECT_EQ(10, static_cast<int>(variable_ptrs.size()));
 
-        EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                               &x_0(0, 0)) != variable_ptrs.end()));
-        EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                               &x_0(0, 9)) != variable_ptrs.end()));
+        EXPECT_NE(
+            variable_ptrs.end(),
+            std::find(variable_ptrs.begin(), variable_ptrs.end(), &x_0(0, 0)));
+        EXPECT_NE(
+            variable_ptrs.end(),
+            std::find(variable_ptrs.begin(), variable_ptrs.end(), &x_0(0, 9)));
     }
 
     /**
@@ -513,18 +529,22 @@ TEST_F(TestSelectionExtractor, extract_by_user_defined) {
         auto variable_ptrs = model.selections()[0].variable_ptrs;
         EXPECT_EQ(31, static_cast<int>(variable_ptrs.size()));
 
-        EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                               &x_0(1, 0)) != variable_ptrs.end()));
-        EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                               &x_0(1, 9)) != variable_ptrs.end()));
+        EXPECT_NE(
+            variable_ptrs.end(),
+            std::find(variable_ptrs.begin(), variable_ptrs.end(), &x_0(1, 0)));
+        EXPECT_NE(
+            variable_ptrs.end(),
+            std::find(variable_ptrs.begin(), variable_ptrs.end(), &x_0(1, 9)));
 
-        EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                               &x_1(1, 0)) != variable_ptrs.end()));
-        EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                               &x_1(1, 19)) != variable_ptrs.end()));
+        EXPECT_NE(
+            variable_ptrs.end(),
+            std::find(variable_ptrs.begin(), variable_ptrs.end(), &x_1(1, 0)));
+        EXPECT_NE(
+            variable_ptrs.end(),
+            std::find(variable_ptrs.begin(), variable_ptrs.end(), &x_1(1, 19)));
 
-        EXPECT_TRUE((std::find(variable_ptrs.begin(), variable_ptrs.end(),
-                               &x_2(0)) != variable_ptrs.end()));
+        EXPECT_NE(variable_ptrs.end(), std::find(variable_ptrs.begin(),
+                                                 variable_ptrs.end(), &x_2(0)));
     }
 
     /**

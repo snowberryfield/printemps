@@ -53,10 +53,9 @@ TEST_F(TestAggregationMoveGenerator, setup) {
     EXPECT_EQ(1, moves[0].general.alterations[0].second);
     EXPECT_EQ(2, moves[0].general.alterations[1].second);
     EXPECT_EQ(neighborhood::MoveType::Aggregation, moves[0].type);
-    EXPECT_TRUE(std::find(moves[0].general.related_constraint_ptrs.begin(),
-                          moves[0].general.related_constraint_ptrs.end(),
-                          &c[0]) !=
-                moves[0].general.related_constraint_ptrs.end());
+    EXPECT_NE(moves[0].general.related_constraint_ptrs.end(),
+              std::find(moves[0].general.related_constraint_ptrs.begin(),
+                        moves[0].general.related_constraint_ptrs.end(), &c[0]));
 
     /// (x,y) = (0,0) -> (-1,3)
     EXPECT_FALSE(moves[1].is_univariable_move);
@@ -66,10 +65,9 @@ TEST_F(TestAggregationMoveGenerator, setup) {
     EXPECT_EQ(-1, moves[1].general.alterations[0].second);
     EXPECT_EQ(3, moves[1].general.alterations[1].second);
     EXPECT_EQ(neighborhood::MoveType::Aggregation, moves[1].type);
-    EXPECT_TRUE(std::find(moves[1].general.related_constraint_ptrs.begin(),
-                          moves[1].general.related_constraint_ptrs.end(),
-                          &c[0]) !=
-                moves[1].general.related_constraint_ptrs.end());
+    EXPECT_NE(moves[1].general.related_constraint_ptrs.end(),
+              std::find(moves[1].general.related_constraint_ptrs.begin(),
+                        moves[1].general.related_constraint_ptrs.end(), &c[0]));
 
     /// (x,y) = (0,0) -> (3,1)
     EXPECT_FALSE(moves[2].is_univariable_move);
@@ -79,10 +77,9 @@ TEST_F(TestAggregationMoveGenerator, setup) {
     EXPECT_EQ(3, moves[2].general.alterations[0].second);
     EXPECT_EQ(1, moves[2].general.alterations[1].second);
     EXPECT_EQ(neighborhood::MoveType::Aggregation, moves[2].type);
-    EXPECT_TRUE(std::find(moves[2].general.related_constraint_ptrs.begin(),
-                          moves[2].general.related_constraint_ptrs.end(),
-                          &c[0]) !=
-                moves[2].general.related_constraint_ptrs.end());
+    EXPECT_NE(moves[2].general.related_constraint_ptrs.end(),
+              std::find(moves[2].general.related_constraint_ptrs.begin(),
+                        moves[2].general.related_constraint_ptrs.end(), &c[0]));
 
     /// (x,y) = (0,0) -> (7,-1)
     EXPECT_FALSE(moves[3].is_univariable_move);
@@ -92,10 +89,9 @@ TEST_F(TestAggregationMoveGenerator, setup) {
     EXPECT_EQ(7, moves[3].general.alterations[0].second);
     EXPECT_EQ(-1, moves[3].general.alterations[1].second);
     EXPECT_EQ(neighborhood::MoveType::Aggregation, moves[3].type);
-    EXPECT_TRUE(std::find(moves[3].general.related_constraint_ptrs.begin(),
-                          moves[3].general.related_constraint_ptrs.end(),
-                          &c[0]) !=
-                moves[3].general.related_constraint_ptrs.end());
+    EXPECT_NE(moves[3].general.related_constraint_ptrs.end(),
+              std::find(moves[3].general.related_constraint_ptrs.begin(),
+                        moves[3].general.related_constraint_ptrs.end(), &c[0]));
 }
 
 /*****************************************************************************/

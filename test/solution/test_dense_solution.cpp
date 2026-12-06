@@ -104,14 +104,14 @@ TEST_F(TestDenseSolution, to_sparse) {
 
     auto sparse_solution = solution.to_sparse();
 
-    EXPECT_TRUE(sparse_solution.variables.find("x_0_0") !=
-                sparse_solution.variables.end());
-    EXPECT_FALSE(sparse_solution.variables.find("x_0_1") !=
-                 sparse_solution.variables.end());
-    EXPECT_TRUE(sparse_solution.variables.find("x_1_0") !=
-                sparse_solution.variables.end());
-    EXPECT_TRUE(sparse_solution.variables.find("x_1_1") !=
-                sparse_solution.variables.end());
+    EXPECT_NE(sparse_solution.variables.end(),
+              sparse_solution.variables.find("x_0_0"));
+    EXPECT_EQ(sparse_solution.variables.end(),
+              sparse_solution.variables.find("x_0_1"));
+    EXPECT_NE(sparse_solution.variables.end(),
+              sparse_solution.variables.find("x_1_0"));
+    EXPECT_NE(sparse_solution.variables.end(),
+              sparse_solution.variables.find("x_1_1"));
 
     EXPECT_EQ(1, sparse_solution.variables.at("x_0_0"));
     EXPECT_EQ(3, sparse_solution.variables.at("x_1_0"));

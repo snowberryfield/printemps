@@ -60,12 +60,12 @@ TEST_F(TestVariable, initialize) {
     EXPECT_EQ(0, variable.global_last_update_iteration());
 
     EXPECT_EQ(model_component::VariableType::Integer, variable.type());
-    EXPECT_EQ(0.0, variable.lagrangian_coefficient());
+    EXPECT_DOUBLE_EQ(0.0, variable.lagrangian_coefficient());
     EXPECT_EQ(nullptr, variable.selection_ptr());
     EXPECT_TRUE(variable.related_constraint_ptrs().empty());
     EXPECT_EQ(nullptr, variable.dependent_expression_ptr());
     EXPECT_TRUE(variable.constraint_sensitivities().empty());
-    EXPECT_EQ(0.0, variable.objective_sensitivity());
+    EXPECT_DOUBLE_EQ(0.0, variable.objective_sensitivity());
     EXPECT_EQ(0UL, variable.hash());
 }
 
@@ -618,9 +618,9 @@ TEST_F(TestVariable, reset_constraint_sensitivities) {
 /*****************************************************************************/
 TEST_F(TestVariable, set_objective_sensitivity) {
     auto variable = model_component::Variable<int, double>::create_instance();
-    EXPECT_EQ(0.0, variable.objective_sensitivity());
+    EXPECT_DOUBLE_EQ(0.0, variable.objective_sensitivity());
     variable.set_objective_sensitivity(100.0);
-    EXPECT_EQ(100.0, variable.objective_sensitivity());
+    EXPECT_DOUBLE_EQ(100.0, variable.objective_sensitivity());
 }
 
 /*****************************************************************************/

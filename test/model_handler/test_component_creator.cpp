@@ -34,7 +34,7 @@ TEST_F(TestComponentCreator, minimize_arg_expression_like) {
 
     EXPECT_TRUE(model.is_defined_objective());
     EXPECT_TRUE(model.is_minimization());
-    EXPECT_EQ(1.0, model.sign());
+    EXPECT_DOUBLE_EQ(1.0, model.sign());
     EXPECT_EQ(10, static_cast<int>(
                       model.objective().expression().sensitivities().size()));
     EXPECT_EQ(1, model.objective().expression().constant_value());
@@ -61,7 +61,7 @@ TEST_F(TestComponentCreator, minimize_arg_expression) {
 
     EXPECT_TRUE(model.is_defined_objective());
     EXPECT_TRUE(model.is_minimization());
-    EXPECT_EQ(1.0, model.sign());
+    EXPECT_DOUBLE_EQ(1.0, model.sign());
     EXPECT_EQ(10, static_cast<int>(
                       model.objective().expression().sensitivities().size()));
     EXPECT_EQ(1, model.objective().expression().constant_value());
@@ -88,7 +88,7 @@ TEST_F(TestComponentCreator, maximize_arg_expression_like) {
 
     EXPECT_TRUE(model.is_defined_objective());
     EXPECT_FALSE(model.is_minimization());
-    EXPECT_EQ(-1.0, model.sign());
+    EXPECT_DOUBLE_EQ(-1.0, model.sign());
     EXPECT_EQ(10, static_cast<int>(
                       model.objective().expression().sensitivities().size()));
     EXPECT_EQ(1, model.objective().expression().constant_value());
@@ -113,7 +113,7 @@ TEST_F(TestComponentCreator, maximize_arg_expression) {
 
     EXPECT_TRUE(model.is_defined_objective());
     EXPECT_FALSE(model.is_minimization());
-    EXPECT_EQ(-1.0, model.sign());
+    EXPECT_DOUBLE_EQ(-1.0, model.sign());
     EXPECT_EQ(10, static_cast<int>(
                       model.objective().expression().sensitivities().size()));
     EXPECT_EQ(1, model.objective().expression().constant_value());

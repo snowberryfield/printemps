@@ -76,11 +76,11 @@ TEST_F(TestSelectionMoveGenerator, setup) {
         EXPECT_FALSE(move.is_univariable_move);
 
         auto transition_move = move.create_bivariable_transition_move();
-        EXPECT_TRUE(
+        EXPECT_NE(
+            transition_move.general.related_constraint_ptrs.end(),
             std::find(transition_move.general.related_constraint_ptrs.begin(),
                       transition_move.general.related_constraint_ptrs.end(),
-                      &(g(0))) !=
-            transition_move.general.related_constraint_ptrs.end());
+                      &(g(0))));
     }
 }
 

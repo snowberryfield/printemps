@@ -52,7 +52,7 @@ TEST_F(TestVectorUtility, min) {
     std::vector<double> v_double = {-5.0,  -4.0, -3.0, -2.0, -1.0,
                                     -30.0, 20.0, 2.0,  3.0};
     EXPECT_EQ(-20, utility::min(v_int));
-    EXPECT_EQ(-30.0, utility::min(v_double));
+    EXPECT_DOUBLE_EQ(-30.0, utility::min(v_double));
 }
 
 /*****************************************************************************/
@@ -61,7 +61,7 @@ TEST_F(TestVectorUtility, max) {
     std::vector<double> v_double = {-5.0,  -4.0, -3.0, -2.0, -1.0,
                                     -30.0, 20.0, 2.0,  3.0};
     EXPECT_EQ(10, utility::max(v_int));
-    EXPECT_EQ(20.0, utility::max(v_double));
+    EXPECT_DOUBLE_EQ(20.0, utility::max(v_double));
 }
 
 /*****************************************************************************/
@@ -70,7 +70,7 @@ TEST_F(TestVectorUtility, max_abs) {
     std::vector<double> v_double = {-5.0,  -4.0, -3.0, -2.0, -1.0,
                                     -20.0, 30.0, 2.0,  3.0};
     EXPECT_EQ(20, utility::max_abs(v_int));
-    EXPECT_EQ(30.0, utility::max_abs(v_double));
+    EXPECT_DOUBLE_EQ(30.0, utility::max_abs(v_double));
 }
 
 /*****************************************************************************/

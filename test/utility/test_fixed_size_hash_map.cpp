@@ -165,7 +165,7 @@ TEST_F(TestFixedSizeHashMap, at) {
     }
 
     /// Key not in hash map must return 0
-    EXPECT_EQ(0.0, fixed_size_hash_map.at(&z(0)));
+    EXPECT_DOUBLE_EQ(0.0, fixed_size_hash_map.at(&z(0)));
 }
 
 /*****************************************************************************/
