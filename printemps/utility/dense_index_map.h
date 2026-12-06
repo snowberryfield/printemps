@@ -30,6 +30,9 @@ class DenseIndexMap {
     /*************************************************************************/
     inline void initialize(const int a_NUMBER_OF_ELEMENTS = 0) {
         m_dense_to_ptr.clear();
+        if (a_NUMBER_OF_ELEMENTS > 0) {
+            m_dense_to_ptr.reserve(a_NUMBER_OF_ELEMENTS);
+        }
         m_global_index_to_dense.assign(a_NUMBER_OF_ELEMENTS, -1);
     }
 
@@ -71,7 +74,8 @@ class DenseIndexMap {
         }
         const int GLOBAL_INDEX = a_ptr->global_index();
         return (GLOBAL_INDEX >= 0 &&
-                GLOBAL_INDEX < static_cast<int>(m_global_index_to_dense.size()) &&
+                GLOBAL_INDEX <
+                    static_cast<int>(m_global_index_to_dense.size()) &&
                 m_global_index_to_dense[GLOBAL_INDEX] >= 0);
     }
 
@@ -82,7 +86,8 @@ class DenseIndexMap {
     }
 
     /*************************************************************************/
-    inline const std::vector<T_Component *> &dense_to_ptrs(void) const noexcept {
+    inline const std::vector<T_Component *> &dense_to_ptrs(
+        void) const noexcept {
         return m_dense_to_ptr;
     }
 };

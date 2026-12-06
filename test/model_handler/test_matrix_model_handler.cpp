@@ -97,6 +97,18 @@ TEST_F(TestMatrixModelHandler, export_matrix_model) {
     EXPECT_FLOAT_EQ(0, mm_instance.dual_initial_solution[0]);
     EXPECT_FLOAT_EQ(0, mm_instance.dual_initial_solution[1]);
     EXPECT_FLOAT_EQ(0, mm_instance.dual_initial_solution[2]);
+    EXPECT_EQ(4, mm_instance.dual_constraint_coefficients.number_of_rows);
+    EXPECT_EQ(3, mm_instance.dual_constraint_coefficients.number_of_columns);
+
+    // Export with a_BUILD_TRANSPOSE = false skips transpose construction
+    auto matrix_model_without_transpose =
+        model.matrix_model_handler().export_matrix_model(false, false);
+    EXPECT_EQ(3, matrix_model_without_transpose.number_of_constraints);
+    EXPECT_EQ(4, matrix_model_without_transpose.number_of_variables);
+    EXPECT_EQ(0, matrix_model_without_transpose.dual_constraint_coefficients
+                     .number_of_rows);
+    EXPECT_EQ(6, static_cast<int>(matrix_model_without_transpose
+                                      .constraint_coefficients.values.size()));
 }
 
 /*****************************************************************************/
@@ -137,6 +149,48 @@ TEST_F(TestMatrixModelHandler, import_solution_exceptions) {
     EXPECT_EQ(3, x[1].value());
     EXPECT_EQ(4, x[2].value());
     EXPECT_EQ(5, x[3].value());
+}
+
+/*****************************************************************************/
+TEST_F(TestMatrixModelHandler, objective_constant_and_selection_exclusion) {
+    model::Model<int, double> model;
+
+    auto& b = model.create_variables("b", 2, 0, 1);
+    auto& z = model.create_variables("z", 1, 0, 5);
+    auto& s = model.create_variables("s", 3, 0, 1);
+    auto& c = model.create_constraints("c", 2);
+
+    c(0) = s[0] + s[1] + s[2] == 1;
+    c(1) = b[0] + b[1] + z[0] + s[0] >= 1;
+    model.minimize(2 * b[0] + 3 * b[1] + z[0] + 4 * s[0] + 5 * s[1] +
+                   6 * s[2] + 7);
+
+    option::Option option;
+    option.preprocess.is_enabled_presolve = false;
+    option.neighborhood.selection_mode    = option::selection_mode::Defined;
+    model.builder().build(option, false);
+
+    auto matrix_model_with_selection =
+        model.matrix_model_handler().export_matrix_model(false, true, true);
+    EXPECT_EQ(2, matrix_model_with_selection.number_of_constraints);
+    EXPECT_EQ(6, matrix_model_with_selection.number_of_variables);
+    EXPECT_DOUBLE_EQ(7.0, matrix_model_with_selection.objective_offset);
+
+    auto matrix_model_without_selection =
+        model.matrix_model_handler().export_matrix_model(false, true, false);
+    EXPECT_EQ(1, matrix_model_without_selection.number_of_constraints);
+    EXPECT_EQ(6, matrix_model_without_selection.number_of_variables);
+    EXPECT_DOUBLE_EQ(7.0, matrix_model_without_selection.objective_offset);
+    EXPECT_EQ(std::make_pair(0, 2),
+              matrix_model_without_selection.binary_variable_index_range);
+    EXPECT_EQ(std::make_pair(2, 3),
+              matrix_model_without_selection.integer_variable_index_range);
+    EXPECT_EQ(std::make_pair(3, 6),
+              matrix_model_without_selection.selection_variable_index_range);
+    ASSERT_EQ(2u,
+              matrix_model_without_selection.selection_group_offsets.size());
+    EXPECT_EQ(3, matrix_model_without_selection.selection_group_offsets[0]);
+    EXPECT_EQ(6, matrix_model_without_selection.selection_group_offsets[1]);
 }
 
 }  // namespace

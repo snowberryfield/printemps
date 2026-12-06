@@ -189,8 +189,8 @@ class PDLPController {
         m_model_ptr->initial_solution_handler().import_solution(
             m_initial_solution, true);
         m_model_ptr->updater().update();
-        auto instance =
-            m_model_ptr->matrix_model_handler().export_matrix_model();
+        auto instance = m_model_ptr->matrix_model_handler().export_matrix_model(
+            false, false);
 
         /**
          * Skip PDLP if the problem does not make sense.

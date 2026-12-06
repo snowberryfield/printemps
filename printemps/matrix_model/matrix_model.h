@@ -42,6 +42,11 @@ struct MatrixModel {
     // CDCL specific metadata
 
     // Ranges & Properties
+    std::pair<int, int> binary_variable_index_range;
+    std::pair<int, int> integer_variable_index_range;
+    std::pair<int, int> selection_variable_index_range;
+    std::vector<int>    selection_group_offsets;
+
     std::pair<int, int> less_constraint_index_range;
     std::pair<int, int> equal_constraint_index_range;
     std::pair<int, int> greater_constraint_index_range;
@@ -84,6 +89,11 @@ struct MatrixModel {
         this->dual_initial_solution.initialize();
         this->dual_constraint_coefficients.initialize();
 
+        this->binary_variable_index_range    = {0, 0};
+        this->integer_variable_index_range   = {0, 0};
+        this->selection_variable_index_range = {0, 0};
+        this->selection_group_offsets.clear();
+
         this->less_constraint_index_range    = {0, 0};
         this->equal_constraint_index_range   = {0, 0};
         this->greater_constraint_index_range = {0, 0};
@@ -108,7 +118,7 @@ struct MatrixModel {
         }
 
         this->dual_constraint_coefficients =
-            utility::sparse::SparseMatrix(constraint_coefficients.transpose());
+            this->constraint_coefficients.transpose();
 
         const auto &ROW_SCALER    = this->constraint_coefficients.row_scaler;
         const auto &COLUMN_SCALER = this->constraint_coefficients.column_scaler;

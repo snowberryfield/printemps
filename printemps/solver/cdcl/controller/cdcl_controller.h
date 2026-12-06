@@ -403,7 +403,7 @@ class CDCLController {
          */
         auto matrix_model =
             this->m_model_ptr->matrix_model_handler().export_matrix_model(
-                RELAX_SLACKS);
+                RELAX_SLACKS, false);
         core::CDCLStaticModel static_model(&matrix_model);
         option::Option        base_option = this->m_option;
         base_option.cdcl.time_offset      = TOTAL_ELAPSED_TIME;
