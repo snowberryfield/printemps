@@ -59,13 +59,18 @@ TEST_F(TestSearchTree, constructor) {
 }
 
 /*****************************************************************************/
+TEST_F(TestSearchTree, setup) {
+    /// This test is covered by constructor().
+}
+
+/*****************************************************************************/
 TEST_F(TestSearchTree, frontier_solutions) {
-    /// This method is tested in constructor.
+    /// This test is covered by constructor().
 }
 
 /*****************************************************************************/
 TEST_F(TestSearchTree, locally_optimal_solutions) {
-    /// This method is tested in constructor.
+    /// This test is covered by constructor().
 }
 
 /*****************************************************************************/

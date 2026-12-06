@@ -1,0 +1,210 @@
+/*****************************************************************************/
+// Copyright (c) 2020-2026 Yuji KOGUMA
+// Released under the MIT license
+// https://opensource.org/licenses/mit-license.php
+/*****************************************************************************/
+#include <gtest/gtest.h>
+#include <printemps.h>
+
+namespace {
+using namespace printemps;
+using namespace printemps::solver::cdcl::core;
+
+/*****************************************************************************/
+class TestCDCLStaticModel : public ::testing::Test {
+   protected:
+    virtual void SetUp(void) {
+        /// nothing to do
+    }
+    virtual void TearDown(void) {
+        /// nothing to do
+    }
+};
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, constructor) {
+    CDCLStaticModel default_static_model;
+    EXPECT_EQ(default_static_model.number_of_variables(), 0);
+    EXPECT_EQ(default_static_model.number_of_constraints(), 0);
+    EXPECT_EQ(default_static_model.instance_ptr(), nullptr);
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, initialize) {
+    CDCLStaticModel static_model;
+    static_model.initialize();
+    EXPECT_EQ(static_model.number_of_variables(), 0);
+    EXPECT_EQ(static_model.number_of_constraints(), 0);
+    EXPECT_EQ(static_model.number_of_cardinality_constraints(), 0);
+    EXPECT_EQ(static_model.number_of_pseudo_boolean_constraints(), 0);
+    EXPECT_TRUE(static_model.cardinality_constraints().empty());
+    EXPECT_TRUE(static_model.pseudo_boolean_constraints().empty());
+    EXPECT_TRUE(static_model.selection_variable_indices().empty());
+    EXPECT_TRUE(static_model.initial_activities().empty());
+    EXPECT_TRUE(static_model.initial_phases().empty());
+    EXPECT_EQ(static_model.instance_ptr(), nullptr);
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, setup) {
+    model::IPModel model;
+    auto&          x = model.create_variables("x", 3, 0, 1);
+    auto&          c = model.create_constraints("c", 2);
+    c(0)             = (x(0) + x(1) + x(2) == 1);
+    c(1)             = (2 * x(0) + 3 * x(1) + x(2) <= 3);
+    model.minimize(x(0) + 2 * x(1) + 3 * x(2));
+
+    option::Option option;
+    option.output.verbose                 = option::verbose::Off;
+    option.preprocess.is_enabled_presolve = false;
+    option.neighborhood.selection_mode    = option::selection_mode::Defined;
+    model.builder().build(option, false);
+    model.updater().update();
+
+    auto instance =
+        model.matrix_model_handler().export_matrix_model(false, false);
+
+    CDCLStaticModel static_model(&instance);
+    EXPECT_EQ(static_model.number_of_variables(), 3);
+    EXPECT_GT(static_model.number_of_constraints(), 0);
+    EXPECT_EQ(static_model.number_of_constraints(),
+              static_model.number_of_cardinality_constraints() +
+                  static_model.number_of_pseudo_boolean_constraints());
+    EXPECT_EQ(static_model.initial_activities().size(), 3u);
+    EXPECT_EQ(static_model.initial_phases().size(), 3u);
+    EXPECT_EQ(static_model.instance_ptr(), &instance);
+    EXPECT_EQ(
+        static_model.variable_to_pseudo_boolean_positive_constraints().size(),
+        3u);
+    EXPECT_EQ(
+        static_model.variable_to_pseudo_boolean_negative_constraints().size(),
+        3u);
+    EXPECT_EQ(
+        static_model.variable_to_cardinality_positive_constraints().size(), 3u);
+    EXPECT_EQ(
+        static_model.variable_to_cardinality_negative_constraints().size(), 3u);
+
+    /// Verify sharing a single CDCLStaticModel across multiple CDCLModels
+    CDCLModel first_model(&static_model);
+    CDCLModel second_model(&static_model);
+    first_model.assign(0, 1, 1, CDCLConstraintReference());
+    EXPECT_EQ(first_model.variable(0).value, 1);
+    EXPECT_EQ(second_model.variable(0).value, -1);
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, setup_variables) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, setup_selections) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, setup_constraints) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, setup_initial_activities) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, setup_initial_phases) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, number_of_variables) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, number_of_constraints) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, number_of_cardinality_constraints) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, number_of_pseudo_boolean_constraints) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, cardinality_constraints) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, pseudo_boolean_constraints) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, variable_to_pseudo_boolean_positive_constraints) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, variable_to_pseudo_boolean_negative_constraints) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, variable_to_cardinality_positive_constraints) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, variable_to_cardinality_negative_constraints) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, selection_variable_indices) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, initial_activities) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, initial_phases) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, instance_ptr) {
+    /// This test is covered by setup().
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLStaticModel, original_constraint_ptr) {
+    CDCLStaticModel static_model;
+    EXPECT_EQ(
+        nullptr,
+        static_model.original_constraint_ptr(
+            CDCLConstraintReference(CDCLConstraintType::CARDINALITY, 0)));
+    EXPECT_EQ(
+        nullptr,
+        static_model.original_constraint_ptr(
+            CDCLConstraintReference(CDCLConstraintType::PSEUDO_BOOLEAN, 0)));
+    EXPECT_EQ(
+        nullptr,
+        static_model.original_constraint_ptr(
+            CDCLConstraintReference(CDCLConstraintType::LEARNED, 0)));
+}
+
+}  // namespace
+/*****************************************************************************/
+// END
+/*****************************************************************************/
