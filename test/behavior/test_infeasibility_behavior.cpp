@@ -12,11 +12,20 @@ using namespace printemps;
 /*****************************************************************************/
 class TestInfeasibilityBehavior : public ::testing::Test {
    protected:
-    virtual void SetUp(void) {
-        /// nothing to do
+    option::Option m_option;
+
+    void SetUp(void) override {
+        m_option.output.verbose = option::verbose::Off;
     }
-    virtual void TearDown(void) {
-        /// nothing to do
+
+    void expect_infeasible(model::IPModel*       a_model_ptr,
+                           const option::Option& a_OPTION) const {
+        solver::IPSolver solver(a_model_ptr, a_OPTION);
+        const auto       RESULT = solver.solve();
+        EXPECT_EQ(solver::TerminationStatus::INFEASIBLE,
+                  RESULT.status.termination_status);
+        EXPECT_TRUE(RESULT.status.is_proven_infeasible());
+        EXPECT_FALSE(RESULT.status.is_found_feasible_solution);
     }
 };
 
@@ -37,16 +46,9 @@ TEST_F(TestInfeasibilityBehavior, preprocess_infeasible) {
     f(3) = (x(3) == x(4));
     f(4) = (x(4) == 1 - x(0));
 
-    option::Option option;
-    option.output.verbose = option::verbose::Off;
+    auto option = m_option;
 
-    solver::IPSolver solver(&model, option);
-    const auto       RESULT = solver.solve();
-
-    EXPECT_EQ(RESULT.status.termination_status,
-              solver::TerminationStatus::INFEASIBLE);
-    EXPECT_TRUE(RESULT.status.is_proven_infeasible());
-    EXPECT_FALSE(RESULT.status.is_found_feasible_solution);
+    expect_infeasible(&model, option);
 }
 
 /*****************************************************************************/
@@ -64,19 +66,12 @@ TEST_F(TestInfeasibilityBehavior, pdlp_infeasible) {
     c0                = (x(0) + x(1) <= 1);
     c1                = (x(0) + x(1) >= 2);
 
-    option::Option option;
-    option.output.verbose                 = option::verbose::Off;
+    auto option                           = m_option;
     option.preprocess.is_enabled_presolve = false;
     option.pdlp.is_enabled                = true;
     option.cdcl.is_enabled                = false;
 
-    solver::IPSolver solver(&model, option);
-    const auto       RESULT = solver.solve();
-
-    EXPECT_EQ(RESULT.status.termination_status,
-              solver::TerminationStatus::INFEASIBLE);
-    EXPECT_TRUE(RESULT.status.is_proven_infeasible());
-    EXPECT_FALSE(RESULT.status.is_found_feasible_solution);
+    expect_infeasible(&model, option);
 }
 
 /*****************************************************************************/
@@ -92,19 +87,12 @@ TEST_F(TestInfeasibilityBehavior, cdcl_infeasible) {
     c0                = (x(0) + x(1) == 1);
     c1                = (x(0) == x(1));
 
-    option::Option option;
-    option.output.verbose                 = option::verbose::Off;
+    auto option                           = m_option;
     option.preprocess.is_enabled_presolve = false;
     option.pdlp.is_enabled                = false;
     option.cdcl.is_enabled                = true;
 
-    solver::IPSolver solver(&model, option);
-    const auto       RESULT = solver.solve();
-
-    EXPECT_EQ(RESULT.status.termination_status,
-              solver::TerminationStatus::INFEASIBLE);
-    EXPECT_TRUE(RESULT.status.is_proven_infeasible());
-    EXPECT_FALSE(RESULT.status.is_found_feasible_solution);
+    expect_infeasible(&model, option);
 }
 
 /*****************************************************************************/
@@ -118,8 +106,7 @@ TEST_F(TestInfeasibilityBehavior, feasible_solution_status) {
     auto&          c = model.create_constraint("c");
     c                = (x(0) + x(1) <= 1);
 
-    option::Option option;
-    option.output.verbose = option::verbose::Off;
+    auto option = m_option;
 
     solver::IPSolver solver(&model, option);
     const auto       RESULT = solver.solve();
@@ -143,8 +130,7 @@ TEST_F(TestInfeasibilityBehavior, json_serialization) {
     f(3) = (x(3) == x(4));
     f(4) = (x(4) == 1 - x(0));
 
-    option::Option option;
-    option.output.verbose = option::verbose::Off;
+    auto option = m_option;
 
     solver::IPSolver solver(&model, option);
     const auto       RESULT = solver.solve();
@@ -161,10 +147,12 @@ TEST_F(TestInfeasibilityBehavior, json_serialization) {
     const std::string JSON_FILE = "test_named_solution.json";
     RESULT.solution.write_json_by_name(JSON_FILE);
     auto solution_json = utility::json::read_json_object(JSON_FILE);
-    EXPECT_EQ(solution_json.get<std::string>("termination_status"), "INFEASIBLE");
+    EXPECT_EQ(solution_json.get<std::string>("termination_status"),
+              "INFEASIBLE");
     EXPECT_FALSE(solution_json.get<bool>("is_found_feasible_solution"));
     EXPECT_EQ(solution_json.at("objective").type(), typeid(std::nullptr_t));
-    EXPECT_EQ(solution_json.at("total_violation").type(), typeid(std::nullptr_t));
+    EXPECT_EQ(solution_json.at("total_violation").type(),
+              typeid(std::nullptr_t));
     EXPECT_EQ(solution_json.at("variables").type(), typeid(std::nullptr_t));
     EXPECT_EQ(solution_json.at("expressions").type(), typeid(std::nullptr_t));
     EXPECT_EQ(solution_json.at("constraints").type(), typeid(std::nullptr_t));
@@ -204,8 +192,7 @@ TEST_F(TestInfeasibilityBehavior, cdcl_seeded_clauses) {
     f(0)             = (x(0) + x(1) - x(2) - x(3) == 0);
     f(1)             = (x(0) + x(1) + x(2) + x(3) == 2);
 
-    option::Option option;
-    option.output.verbose                 = option::verbose::Off;
+    auto option                           = m_option;
     option.preprocess.is_enabled_presolve = false;
     // option.cdcl.is_enabled_seed_clauses_from_partial_feasible_enumeration =
     // true;
@@ -215,8 +202,8 @@ TEST_F(TestInfeasibilityBehavior, cdcl_seeded_clauses) {
 
     // Verify CDCL solves it and finds feasible solution
     solver::cdcl::core::CDCLStaticModel cdcl_static_model(&matrix_model);
-    solver::cdcl::core::CDCLCore        cdcl_core(&cdcl_static_model,
-                                           std::nullopt, option);
+    solver::cdcl::core::CDCLCore cdcl_core(&cdcl_static_model, std::nullopt,
+                                           option);
     cdcl_core.run();
     EXPECT_EQ(solver::cdcl::core::CDCLCoreTerminationStatus::FEASIBLE,
               cdcl_core.result().termination_status);
@@ -246,16 +233,9 @@ TEST_F(TestInfeasibilityBehavior, preprocess_trivial_constraint_infeasible) {
     auto&          c = model.create_constraint("c");
     c                = (x(0) + x(1) <= -1);
 
-    option::Option option;
-    option.output.verbose = option::verbose::Off;
+    auto option = m_option;
 
-    solver::IPSolver solver(&model, option);
-    const auto       RESULT = solver.solve();
-
-    EXPECT_EQ(RESULT.status.termination_status,
-              solver::TerminationStatus::INFEASIBLE);
-    EXPECT_TRUE(RESULT.status.is_proven_infeasible());
-    EXPECT_FALSE(RESULT.status.is_found_feasible_solution);
+    expect_infeasible(&model, option);
 }
 
 /*****************************************************************************/
@@ -269,16 +249,9 @@ TEST_F(TestInfeasibilityBehavior, preprocess_trivial_equality_infeasible) {
     auto&          c = model.create_constraint("c");
     c                = (x == 10);
 
-    option::Option option;
-    option.output.verbose = option::verbose::Off;
+    auto option = m_option;
 
-    solver::IPSolver solver(&model, option);
-    const auto       RESULT = solver.solve();
-
-    EXPECT_EQ(RESULT.status.termination_status,
-              solver::TerminationStatus::INFEASIBLE);
-    EXPECT_TRUE(RESULT.status.is_proven_infeasible());
-    EXPECT_FALSE(RESULT.status.is_found_feasible_solution);
+    expect_infeasible(&model, option);
 }
 
 /*****************************************************************************/
@@ -371,8 +344,7 @@ TEST_F(TestInfeasibilityBehavior, reach_target_termination_status) {
     c                = (x(0) + x(1) <= 1);
     model.minimize(x(0) + x(1));
 
-    option::Option option;
-    option.output.verbose                 = option::verbose::Off;
+    auto option                           = m_option;
     option.general.target_objective_value = 0.0;
 
     solver::IPSolver solver(&model, option);
@@ -393,8 +365,7 @@ TEST_F(TestInfeasibilityBehavior, no_feasible_solution_found_iteration_over) {
     c1                = (x(0) + x(1) >= 2);
     c2                = (x(0) + x(1) <= 1);
 
-    option::Option option;
-    option.output.verbose                 = option::verbose::Off;
+    auto option                           = m_option;
     option.preprocess.is_enabled_presolve = false;
     option.cdcl.is_enabled                = false;
     option.lagrange_dual.is_enabled       = false;

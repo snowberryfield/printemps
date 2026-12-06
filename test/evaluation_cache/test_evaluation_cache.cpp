@@ -12,11 +12,23 @@ using namespace printemps;
 /*****************************************************************************/
 class TestEvaluationCache : public ::testing::Test {
    protected:
-    virtual void SetUp(void) {
-        /// nothing to do
+    option::Option m_option;
+
+    void SetUp(void) override {
+        m_option.evaluation_cache.is_enabled              = true;
+        m_option.evaluation_cache.survival_rate_threshold = 0.50;
     }
-    virtual void TearDown(void) {
-        /// nothing to do
+
+    void setup_model_neighborhood(model::Model<int, double>* a_model_ptr,
+                                  const option::Option&      a_OPTION) const {
+        a_model_ptr->builder().setup_unique_names();
+        a_model_ptr->builder().update_derived_components(true, false, 1);
+        preprocess::SelectionExtractor<int, double> selection_extractor(
+            a_model_ptr);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
+        a_model_ptr->builder().update_derived_components(false, false, 1);
+        a_model_ptr->neighborhood().setup(a_model_ptr, a_OPTION);
     }
 };
 
@@ -52,17 +64,10 @@ TEST_F(TestEvaluationCache, setup) {
     model.create_constraint("cs", s.selection());
     model.minimize(x(0) + y(0) + s(0));
 
-    option::Option option;
-    option.evaluation_cache.is_enabled              = true;
-    option.evaluation_cache.survival_rate_threshold = 0.50;
-    option.neighborhood.is_enabled_chain_move       = false;
+    auto option                               = m_option;
+    option.neighborhood.is_enabled_chain_move = false;
 
-    model.builder().setup_unique_names();
-    model.builder().update_derived_components(true, false, 1);
-    preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-    selection_extractor.run(option::selection_mode::Defined, false, false, 1);
-    model.builder().update_derived_components(false, false, 1);
-    model.neighborhood().setup(&model, option);
+    setup_model_neighborhood(&model, option);
 
     auto& cache = model.neighborhood().evaluation_cache();
     EXPECT_TRUE(cache.is_enabled());
@@ -83,9 +88,7 @@ TEST_F(TestEvaluationCache, set_enabled) {
     model.create_constraint("c", x(0) + x(1) <= 1);
     model.minimize(x(0) + x(1));
 
-    option::Option option;
-    option.evaluation_cache.is_enabled              = true;
-    option.evaluation_cache.survival_rate_threshold = 0.50;
+    auto option = m_option;
     model.builder().setup_unique_names();
     model.builder().update_derived_components(true, false, 1);
     model.neighborhood().setup(&model, option);
@@ -135,9 +138,7 @@ TEST_F(TestEvaluationCache, setup_cache_parameters) {
     model.builder().setup_unique_names();
     model.builder().update_derived_components(true, false, 1);
 
-    option::Option option;
-    option.evaluation_cache.is_enabled              = true;
-    option.evaluation_cache.survival_rate_threshold = 0.50;
+    auto option = m_option;
     model.neighborhood().setup(&model, option);
 
     auto& cache = model.neighborhood().evaluation_cache();
@@ -210,9 +211,7 @@ TEST_F(TestEvaluationCache, setup_bivariable_moves) {
     model.create_constraint("c", x(0) + x(1) <= 1);
     model.minimize(x(0));
 
-    option::Option option;
-    option.evaluation_cache.is_enabled              = true;
-    option.evaluation_cache.survival_rate_threshold = 0.50;
+    auto option = m_option;
 
     model.builder().setup_unique_names();
     model.builder().update_derived_components(true, false, 1);
@@ -246,9 +245,7 @@ TEST_F(TestEvaluationCache, reset_cache) {
     model.create_constraint("c", x(0) + x(1) <= 1);
     model.minimize(x(0) + x(1));
 
-    option::Option option;
-    option.evaluation_cache.is_enabled              = true;
-    option.evaluation_cache.survival_rate_threshold = 0.50;
+    auto option = m_option;
     model.builder().setup_unique_names();
     model.builder().update_derived_components(true, false, 1);
     model.neighborhood().setup(&model, option);
@@ -267,9 +264,7 @@ TEST_F(TestEvaluationCache, is_cachable) {
     model.create_constraint("c", x(0) + x(1) <= 1);
     model.minimize(x(0) + x(1));
 
-    option::Option option;
-    option.evaluation_cache.is_enabled              = true;
-    option.evaluation_cache.survival_rate_threshold = 0.50;
+    auto option = m_option;
     model.builder().setup_unique_names();
     model.builder().update_derived_components(true, false, 1);
     model.neighborhood().setup(&model, option);
@@ -287,9 +282,7 @@ TEST_F(TestEvaluationCache, is_valid) {
     model.create_constraint("c", x(0) + x(1) <= 1);
     model.minimize(x(0) + x(1));
 
-    option::Option option;
-    option.evaluation_cache.is_enabled              = true;
-    option.evaluation_cache.survival_rate_threshold = 0.50;
+    auto option = m_option;
     model.builder().setup_unique_names();
     model.builder().update_derived_components(true, false, 1);
     model.neighborhood().setup(&model, option);
@@ -334,11 +327,9 @@ TEST_F(TestEvaluationCache, register_dynamic_move) {
     model.create_constraint("c", x(0) + x(1) <= 1);
     model.minimize(x(0) + x(1));
 
-    option::Option option;
-    option.evaluation_cache.is_enabled              = true;
-    option.evaluation_cache.survival_rate_threshold = 0.50;
-    option.neighborhood.is_enabled_chain_move       = true;
-    option.neighborhood.chain_move_capacity         = 1;
+    auto option                               = m_option;
+    option.neighborhood.is_enabled_chain_move = true;
+    option.neighborhood.chain_move_capacity   = 1;
     model.builder().setup_unique_names();
     model.builder().update_derived_components(true, false, 1);
     model.neighborhood().setup(&model, option);
@@ -369,11 +360,9 @@ TEST_F(TestEvaluationCache, reset_dynamic_cache) {
     model.create_constraint("c", x(0) + x(1) <= 1);
     model.minimize(x(0) + x(1));
 
-    option::Option option;
-    option.evaluation_cache.is_enabled              = true;
-    option.evaluation_cache.survival_rate_threshold = 0.50;
-    option.neighborhood.is_enabled_chain_move       = true;
-    option.neighborhood.chain_move_capacity         = 2;
+    auto option                               = m_option;
+    option.neighborhood.is_enabled_chain_move = true;
+    option.neighborhood.chain_move_capacity   = 2;
     model.builder().setup_unique_names();
     model.builder().update_derived_components(true, false, 1);
     model.neighborhood().setup(&model, option);
@@ -409,11 +398,9 @@ TEST_F(TestEvaluationCache, reindex_dynamic_moves) {
     model.create_constraint("c", x(0) + x(1) <= 1);
     model.minimize(x(0) + x(1));
 
-    option::Option option;
-    option.evaluation_cache.is_enabled              = true;
-    option.evaluation_cache.survival_rate_threshold = 0.50;
-    option.neighborhood.is_enabled_chain_move       = true;
-    option.neighborhood.chain_move_capacity         = 2;
+    auto option                               = m_option;
+    option.neighborhood.is_enabled_chain_move = true;
+    option.neighborhood.chain_move_capacity   = 2;
     model.builder().setup_unique_names();
     model.builder().update_derived_components(true, false, 1);
     model.neighborhood().setup(&model, option);
@@ -488,9 +475,7 @@ TEST_F(TestEvaluationCache, invalidate_cache) {
     model.create_constraint("c2", x(1) + y(1) <= 5);
     model.minimize(x(0) + 2 * x(1) + 3 * y(0) + 4 * y(1));
 
-    option::Option option;
-    option.evaluation_cache.is_enabled              = true;
-    option.evaluation_cache.survival_rate_threshold = 0.50;
+    auto option = m_option;
 
     model.set_global_penalty_coefficient(10000);
     model.builder().setup_unique_names();
@@ -566,9 +551,7 @@ TEST_F(TestEvaluationCache, entry_reference) {
     model.create_constraint("c", x(0) + x(1) <= 1);
     model.minimize(x(0) + x(1));
 
-    option::Option option;
-    option.evaluation_cache.is_enabled              = true;
-    option.evaluation_cache.survival_rate_threshold = 0.50;
+    auto option = m_option;
     model.builder().setup_unique_names();
     model.builder().update_derived_components(true, false, 1);
     model.neighborhood().setup(&model, option);

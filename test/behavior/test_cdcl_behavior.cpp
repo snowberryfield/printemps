@@ -13,68 +13,63 @@ using namespace printemps::solver::cdcl::core;
 /*****************************************************************************/
 class TestCDCLBehavior : public ::testing::Test {
    protected:
-    virtual void SetUp(void) {
-        /// nothing to do
+    /*****************************************************************************/
+    // Helper: Run CDCL from a MatrixModel and return the termination status.
+    CDCLCoreTerminationStatus solve_from_matrix_model(
+        matrix_model::MatrixModel& a_matrix_model) {
+        option::Option option;
+        option.cdcl.time_max      = 10.0;
+        option.cdcl.iteration_max = 10000;
+        option.output.verbose     = option::verbose::Off;
+
+        CDCLStaticModel static_model(&a_matrix_model);
+        CDCLCore        solver(&static_model, std::nullopt, option);
+        solver.run();
+        return solver.result().termination_status;
     }
-    virtual void TearDown(void) {
-        /// nothing to do
+
+    /*****************************************************************************/
+    // Helper: Create a simple sum x_i >= rhs instance.
+    matrix_model::MatrixModel make_greater_equal_instance(
+        const int    a_NUMBER_OF_VARIABLES,  //
+        const double a_RIGHT_HAND_SIDE,      //
+        const bool   a_IS_EQUALITY = false) {
+        matrix_model::MatrixModel matrix_model;
+        matrix_model.number_of_variables   = a_NUMBER_OF_VARIABLES;
+        matrix_model.number_of_constraints = 1;
+
+        matrix_model.constraint_coefficients.row_ptrs.resize(2);
+        matrix_model.constraint_coefficients.row_ptrs[0] = 0;
+        matrix_model.constraint_coefficients.row_ptrs[1] =
+            a_NUMBER_OF_VARIABLES;
+        for (int i = 0; i < a_NUMBER_OF_VARIABLES; i++) {
+            matrix_model.constraint_coefficients.column_indices.push_back(i);
+            matrix_model.constraint_coefficients.values.push_back(1.0);
+        }
+
+        matrix_model.constraint_lower_bounds.values.push_back(
+            a_RIGHT_HAND_SIDE);
+        matrix_model.constraint_upper_bounds.values.push_back(
+            static_cast<double>(a_NUMBER_OF_VARIABLES));
+
+        if (a_IS_EQUALITY) {
+            matrix_model.equal_constraint_index_range   = {0, 1};
+            matrix_model.less_constraint_index_range    = {0, 0};
+            matrix_model.greater_constraint_index_range = {1, 1};
+        } else {
+            matrix_model.less_constraint_index_range    = {0, 0};
+            matrix_model.equal_constraint_index_range   = {0, 0};
+            matrix_model.greater_constraint_index_range = {0, 1};
+        }
+
+        for (int i = 0; i < a_NUMBER_OF_VARIABLES; i++) {
+            matrix_model.variable_lower_bounds.values.push_back(0.0);
+            matrix_model.variable_upper_bounds.values.push_back(1.0);
+        }
+        matrix_model.is_minimization = true;
+        return matrix_model;
     }
 };
-
-/*****************************************************************************/
-// Helper: Run CDCL from a MatrixModel and return the termination status.
-static CDCLCoreTerminationStatus solve_from_matrix_model(
-    matrix_model::MatrixModel& a_matrix_model) {
-    option::Option option;
-    option.cdcl.time_max      = 10.0;
-    option.cdcl.iteration_max = 10000;
-    option.output.verbose     = option::verbose::Off;
-
-    CDCLStaticModel static_model(&a_matrix_model);
-    CDCLCore        solver(&static_model, std::nullopt, option);
-    solver.run();
-    return solver.result().termination_status;
-}
-
-/*****************************************************************************/
-// Helper: Create a simple sum x_i >= rhs instance.
-static matrix_model::MatrixModel make_greater_equal_instance(
-    const int    a_NUMBER_OF_VARIABLES,  //
-    const double a_RIGHT_HAND_SIDE,      //
-    const bool   a_IS_EQUALITY = false) {
-    matrix_model::MatrixModel matrix_model;
-    matrix_model.number_of_variables   = a_NUMBER_OF_VARIABLES;
-    matrix_model.number_of_constraints = 1;
-
-    matrix_model.constraint_coefficients.row_ptrs.resize(2);
-    matrix_model.constraint_coefficients.row_ptrs[0] = 0;
-    matrix_model.constraint_coefficients.row_ptrs[1] = a_NUMBER_OF_VARIABLES;
-    for (int i = 0; i < a_NUMBER_OF_VARIABLES; i++) {
-        matrix_model.constraint_coefficients.column_indices.push_back(i);
-        matrix_model.constraint_coefficients.values.push_back(1.0);
-    }
-
-    matrix_model.constraint_lower_bounds.values.push_back(a_RIGHT_HAND_SIDE);
-    matrix_model.constraint_upper_bounds.values.push_back(
-        static_cast<double>(a_NUMBER_OF_VARIABLES));
-
-    if (a_IS_EQUALITY) {
-        matrix_model.equal_constraint_index_range   = {0, 1};
-        matrix_model.less_constraint_index_range    = {0, 0};
-        matrix_model.greater_constraint_index_range = {1, 1};
-    } else {
-        matrix_model.less_constraint_index_range    = {0, 0};
-        matrix_model.equal_constraint_index_range   = {0, 0};
-        matrix_model.greater_constraint_index_range = {0, 1};
-    }
-
-    for (int i = 0; i < a_NUMBER_OF_VARIABLES; i++) {
-        matrix_model.variable_lower_bounds.values.push_back(0.0);
-        matrix_model.variable_upper_bounds.values.push_back(1.0);
-    }
-    matrix_model.is_minimization = true;
-    return matrix_model;
-}
 
 /*****************************************************************************/
 TEST_F(TestCDCLBehavior, float_constraint_normalization) {
@@ -571,16 +566,16 @@ TEST_F(TestCDCLBehavior, uip_pseudo_boolean_reason_and_level_zero_restart) {
     model.create_constraint("c6", x(3) - x(0) >= 0);
 
     option::Option option;
-    option.preprocess.is_enabled_presolve         = false;
-    option.pdlp.is_enabled                        = false;
-    option.lagrange_dual.is_enabled               = false;
-    option.local_search.is_enabled                = false;
-    option.tabu_search.iteration_max              = 0;
-    option.cdcl.is_enabled                        = true;
-    option.cdcl.is_enabled_restart                = true;
-    option.cdcl.initial_conflict_limit            = 1;
-    option.cdcl.is_enabled_clause_minimization    = true;
-    option.output.verbose                         = option::verbose::Off;
+    option.preprocess.is_enabled_presolve      = false;
+    option.pdlp.is_enabled                     = false;
+    option.lagrange_dual.is_enabled            = false;
+    option.local_search.is_enabled             = false;
+    option.tabu_search.iteration_max           = 0;
+    option.cdcl.is_enabled                     = true;
+    option.cdcl.is_enabled_restart             = true;
+    option.cdcl.initial_conflict_limit         = 1;
+    option.cdcl.is_enabled_clause_minimization = true;
+    option.output.verbose                      = option::verbose::Off;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -602,14 +597,14 @@ TEST_F(TestCDCLBehavior, pure_slack_variable_relaxation_and_tightening) {
     model.minimize(100 * s + x(0) + x(1));
 
     option::Option option;
-    option.preprocess.is_enabled_presolve                      = false;
-    option.pdlp.is_enabled                                     = false;
-    option.lagrange_dual.is_enabled                            = false;
-    option.local_search.is_enabled                             = false;
-    option.tabu_search.iteration_max                           = 0;
-    option.cdcl.is_enabled                                     = true;
-    option.cdcl.is_enabled_pure_slack_variable_relaxation      = true;
-    option.output.verbose                                      = option::verbose::Off;
+    option.preprocess.is_enabled_presolve                 = false;
+    option.pdlp.is_enabled                                = false;
+    option.lagrange_dual.is_enabled                       = false;
+    option.local_search.is_enabled                        = false;
+    option.tabu_search.iteration_max                      = 0;
+    option.cdcl.is_enabled                                = true;
+    option.cdcl.is_enabled_pure_slack_variable_relaxation = true;
+    option.output.verbose = option::verbose::Off;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -622,15 +617,18 @@ TEST_F(TestCDCLBehavior, pure_slack_variable_relaxation_and_tightening) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLBehavior, pure_slack_variable_lower_relaxation_and_multiple_slacks) {
+TEST_F(TestCDCLBehavior,
+       pure_slack_variable_lower_relaxation_and_multiple_slacks) {
     model::Model<int, double> model;
-    auto&                     x  = model.create_variables("x", 2, 0, 1);
-    auto&                     s1 = model.create_variable("s1", 0, constant::INT_HALF_MAX);
-    auto&                     s2 = model.create_variable("s2", 0, constant::INT_HALF_MAX);
+    auto&                     x = model.create_variables("x", 2, 0, 1);
+    auto& s1 = model.create_variable("s1", 0, constant::INT_HALF_MAX);
+    auto& s2 = model.create_variable("s2", 0, constant::INT_HALF_MAX);
 
-    // Requires x(0) + x(1) >= 1, and x(0) + x(1) + 100 * s1 + 100 * s2 <= 1000000000
+    // Requires x(0) + x(1) >= 1, and x(0) + x(1) + 100 * s1 + 100 * s2 <=
+    // 1000000000
     model.create_constraint("c1", x(0) + x(1) >= 1);
-    model.create_constraint("c2", x(0) + x(1) + 100 * s1 + 100 * s2 <= 1000000000);
+    model.create_constraint("c2",
+                            x(0) + x(1) + 100 * s1 + 100 * s2 <= 1000000000);
     model.minimize(100 * s1 + 100 * s2 + x(0) + x(1));
 
     option::Option option;
@@ -641,7 +639,7 @@ TEST_F(TestCDCLBehavior, pure_slack_variable_lower_relaxation_and_multiple_slack
     option.tabu_search.iteration_max                      = 0;
     option.cdcl.is_enabled                                = true;
     option.cdcl.is_enabled_pure_slack_variable_relaxation = true;
-    option.output.verbose                                 = option::verbose::Off;
+    option.output.verbose = option::verbose::Off;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -659,9 +657,8 @@ TEST_F(TestCDCLBehavior, restart_modes_and_interruption) {
     auto build_pigeonhole_model = [](model::IPModel* a_model_ptr) {
         auto& x = a_model_ptr->create_variables("x", {4, 3}, 0, 1);
         for (int i = 0; i < 4; i++) {
-            a_model_ptr->create_constraint(
-                "pigeon_" + std::to_string(i),
-                x(i, 0) + x(i, 1) + x(i, 2) >= 1);
+            a_model_ptr->create_constraint("pigeon_" + std::to_string(i),
+                                           x(i, 0) + x(i, 1) + x(i, 2) >= 1);
         }
         for (int j = 0; j < 3; j++) {
             a_model_ptr->create_constraint(
@@ -707,10 +704,10 @@ TEST_F(TestCDCLBehavior, restart_modes_and_interruption) {
         build_pigeonhole_model(&model);
 
         option::Option option;
-        option.output.verbose                      = option::verbose::Off;
-        option.preprocess.is_enabled_presolve      = false;
-        option.pdlp.is_enabled                     = false;
-        option.cdcl.is_enabled                     = true;
+        option.output.verbose                           = option::verbose::Off;
+        option.preprocess.is_enabled_presolve           = false;
+        option.pdlp.is_enabled                          = false;
+        option.cdcl.is_enabled                          = true;
         option.parallel.is_enabled_cdcl_parallelization = true;
         option.parallel.number_of_threads_cdcl          = 2;
         option.lagrange_dual.is_enabled                 = false;

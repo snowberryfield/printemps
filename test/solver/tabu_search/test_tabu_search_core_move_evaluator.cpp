@@ -14,11 +14,16 @@ using namespace printemps::solver::tabu_search::core;
 /*****************************************************************************/
 class TestTabuSearchCoreMoveEvaluator : public ::testing::Test {
    protected:
-    virtual void SetUp(void) {
-        /// nothing to do
+    option::Option m_option;
+
+    void SetUp(void) override {
+        m_option.output.verbose = option::verbose::Off;
     }
-    virtual void TearDown(void) {
-        /// nothing to do
+
+    void build_model(model::IPModel*       a_model_ptr,
+                     const option::Option& a_OPTION) const {
+        model_handler::Builder<int, double> builder(a_model_ptr);
+        builder.build(a_OPTION, false);
     }
 };
 
@@ -39,10 +44,8 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, setup) {
     auto&          x = model.create_variable("x", 0, 1);
     model.minimize(x);
 
-    option::Option option;
-    option.output.verbose = option::verbose::Off;
-    model_handler::Builder<int, double> builder(&model);
-    builder.build(option, false);
+    auto option = m_option;
+    build_model(&model, option);
 
     Memory<int, double> memory(&model);
 
@@ -60,10 +63,8 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_permissibility) {
     auto&          x = model.create_variable("x", 0, 1);
     model.minimize(x);
 
-    option::Option option;
-    option.output.verbose = option::verbose::Off;
-    model_handler::Builder<int, double> builder(&model);
-    builder.build(option, false);
+    auto option = m_option;
+    build_model(&model, option);
 
     Memory<int, double> memory(&model);
 
@@ -85,10 +86,8 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_total_update_count) {
     auto&          x = model.create_variable("x", 0, 1);
     model.minimize(x);
 
-    option::Option option;
-    option.output.verbose = option::verbose::Off;
-    model_handler::Builder<int, double> builder(&model);
-    builder.build(option, false);
+    auto option = m_option;
+    build_model(&model, option);
 
     Memory<int, double> memory(&model);
 
@@ -108,10 +107,8 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, evaluate) {
     auto&          x = model.create_variable("x", 0, 1);
     model.minimize(x);
 
-    option::Option option;
-    option.output.verbose = option::verbose::Off;
-    model_handler::Builder<int, double> builder(&model);
-    builder.build(option, false);
+    auto option = m_option;
+    build_model(&model, option);
 
     Memory<int, double> memory(&model);
 
@@ -134,10 +131,8 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, evaluate_single) {
     auto&          x = model.create_variable("x", 0, 5);
     model.minimize(x);
 
-    option::Option option;
-    option.output.verbose = option::verbose::Off;
-    model_handler::Builder<int, double> builder(&model);
-    builder.build(option, false);
+    auto option = m_option;
+    build_model(&model, option);
 
     Memory<int, double>                      memory(&model);
     TabuSearchCoreMoveEvaluator<int, double> evaluator(&model, &memory, option);
@@ -159,11 +154,9 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, update_iteration_coefficient) {
     auto&          x = model.create_variable("x", 0, 5);
     model.minimize(x);
 
-    option::Option option;
-    option.output.verbose                            = option::verbose::Off;
+    auto option                                      = m_option;
     option.tabu_search.frequency_penalty_coefficient = 2.0;
-    model_handler::Builder<int, double> builder(&model);
-    builder.build(option, false);
+    build_model(&model, option);
 
     Memory<int, double>                      memory(&model);
     TabuSearchCoreMoveEvaluator<int, double> evaluator(&model, &memory, option);
@@ -176,10 +169,8 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, evaluate_binary) {
     auto&          x = model.create_variable("x", 0, 1);
     model.minimize(x);
 
-    option::Option option;
-    option.output.verbose = option::verbose::Off;
-    model_handler::Builder<int, double> builder(&model);
-    builder.build(option, false);
+    auto option = m_option;
+    build_model(&model, option);
 
     Memory<int, double> memory(&model);
 
@@ -208,10 +199,8 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_minimum_update_count) {
     auto&          x = model.create_variable("x", 0, 1);
     model.minimize(x);
 
-    option::Option option;
-    option.output.verbose = option::verbose::Off;
-    model_handler::Builder<int, double> builder(&model);
-    builder.build(option, false);
+    auto option = m_option;
+    build_model(&model, option);
 
     Memory<int, double> memory(&model);
 
@@ -230,10 +219,8 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_frequency_penalty) {
     auto&          x = model.create_variable("x", 0, 1);
     model.minimize(x);
 
-    option::Option option;
-    option.output.verbose = option::verbose::Off;
-    model_handler::Builder<int, double> builder(&model);
-    builder.build(option, false);
+    auto option = m_option;
+    build_model(&model, option);
 
     Memory<int, double> memory(&model);
 
@@ -253,10 +240,8 @@ TEST_F(TestTabuSearchCoreMoveEvaluator, compute_lagrangian_penalty) {
     auto&          x = model.create_variable("x", 0, 1);
     model.minimize(x);
 
-    option::Option option;
-    option.output.verbose = option::verbose::Off;
-    model_handler::Builder<int, double> builder(&model);
-    builder.build(option, false);
+    auto option = m_option;
+    build_model(&model, option);
 
     Memory<int, double> memory(&model);
 

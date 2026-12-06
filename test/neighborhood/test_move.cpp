@@ -11,11 +11,16 @@ using namespace printemps;
 /*****************************************************************************/
 class TestMove : public ::testing::Test {
    protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
+    neighborhood::Move<int, double> create_general_move(
+        std::initializer_list<
+            std::pair<model_component::Variable<int, double>*, int>>
+            a_ALTERATIONS) const {
+        neighborhood::Move<int, double> move;
+        move.as_general();
+        for (const auto& [variable_ptr, value] : a_ALTERATIONS) {
+            move.general.alterations.emplace_back(variable_ptr, value);
+        }
+        return move;
     }
 };
 
@@ -66,18 +71,13 @@ TEST_F(TestMove, has_fixed_variable) {
 
     /// The move does not have a fixed variable.
     {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&variable_0, 1);
+        auto move = create_general_move({{&variable_0, 1}});
         EXPECT_FALSE(move.has_fixed_variable());
     }
 
     /// The move have a fixed variable.
     {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&variable_0, 1);
-        move.general.alterations.emplace_back(&variable_1, 1);
+        auto move = create_general_move({{&variable_0, 1}, {&variable_1, 1}});
         EXPECT_TRUE(move.has_fixed_variable());
     }
 }
@@ -92,18 +92,13 @@ TEST_F(TestMove, has_selection_variable) {
 
     /// The move does not have a selection variable.
     {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&variable_0, 1);
+        auto move = create_general_move({{&variable_0, 1}});
         EXPECT_FALSE(move.has_selection_variable());
     }
 
     /// The move has a selection variable.
     {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&variable_0, 1);
-        move.general.alterations.emplace_back(&variable_1, 1);
+        auto move = create_general_move({{&variable_0, 1}, {&variable_1, 1}});
         EXPECT_TRUE(move.has_selection_variable());
     }
 }
@@ -117,18 +112,13 @@ TEST_F(TestMove, has_bound_violation) {
 
     /// The move does not have a bound violation.
     {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&variable_0, 1);
+        auto move = create_general_move({{&variable_0, 1}});
         EXPECT_FALSE(move.has_bound_violation());
     }
 
     /// The move has a bound violation.
     {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&variable_0, 1);
-        move.general.alterations.emplace_back(&variable_1, 20);
+        auto move = create_general_move({{&variable_0, 1}, {&variable_1, 20}});
         EXPECT_TRUE(move.has_bound_violation());
     }
 }
@@ -142,18 +132,13 @@ TEST_F(TestMove, has_objective_improvable_variable) {
 
     /// The move does not have an objective improvable variable.
     {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&variable_0, 1);
+        auto move = create_general_move({{&variable_0, 1}});
         EXPECT_FALSE(move.has_objective_improvable_variable());
     }
 
     /// The move has an objective improvable variable.
     {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&variable_0, 1);
-        move.general.alterations.emplace_back(&variable_1, 1);
+        auto move = create_general_move({{&variable_0, 1}, {&variable_1, 1}});
         EXPECT_TRUE(move.has_objective_improvable_variable());
     }
 }
@@ -167,18 +152,13 @@ TEST_F(TestMove, has_feasibility_improvable_variable) {
 
     /// The move does not have a feasibility improvable variable.
     {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&variable_0, 1);
+        auto move = create_general_move({{&variable_0, 1}});
         EXPECT_FALSE(move.has_feasibility_improvable_variable());
     }
 
     /// The move has a feasibility improvable variable.
     {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&variable_0, 1);
-        move.general.alterations.emplace_back(&variable_1, 1);
+        auto move = create_general_move({{&variable_0, 1}, {&variable_1, 1}});
         EXPECT_TRUE(move.has_feasibility_improvable_variable());
     }
 }
@@ -252,19 +232,13 @@ TEST_F(TestMove, has_duplicate_variable) {
 
     /// The move does not have a duplicated variable.
     {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&variable_0, 1);
-        move.general.alterations.emplace_back(&variable_1, 1);
+        auto move = create_general_move({{&variable_0, 1}, {&variable_1, 1}});
         EXPECT_FALSE(move.has_duplicate_variable());
     }
 
     /// The move has a duplicated variable.
     {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&variable_0, 1);
-        move.general.alterations.emplace_back(&variable_0, 1);
+        auto move = create_general_move({{&variable_0, 1}, {&variable_0, 1}});
         EXPECT_TRUE(move.has_duplicate_variable());
     }
 }
@@ -321,10 +295,7 @@ TEST_F(TestMove, setup_overlap_rate) {
 
     /// x(0) and x(1) have two common constraints.
     {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&x(0), 1);
-        move.general.alterations.emplace_back(&x(1), 1);
+        auto move = create_general_move({{&x(0), 1}, {&x(1), 1}});
         move.setup_overlap_rate();
 
         EXPECT_FLOAT_EQ(2.0 / 3.0, move.overlap_rate);
@@ -332,10 +303,7 @@ TEST_F(TestMove, setup_overlap_rate) {
 
     /// x(0), x(1), and x(2) have one common constraint.
     {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&x(0), 1);
-        move.general.alterations.emplace_back(&x(1), 1);
+        auto move = create_general_move({{&x(0), 1}, {&x(1), 1}});
         move.general.alterations.emplace_back(&x(2), 1);
         move.setup_overlap_rate();
 
@@ -344,10 +312,7 @@ TEST_F(TestMove, setup_overlap_rate) {
 
     /// x(0), x(1), x(2), and x(3) has no common constraint.
     {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&x(0), 1);
-        move.general.alterations.emplace_back(&x(1), 1);
+        auto move = create_general_move({{&x(0), 1}, {&x(1), 1}});
         move.general.alterations.emplace_back(&x(2), 1);
         move.general.alterations.emplace_back(&x(3), 1);
         move.setup_overlap_rate();
@@ -365,10 +330,7 @@ TEST_F(TestMove, setup_hash) {
 
     /// Case 1
     {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&x(0), 1);
-        move.general.alterations.emplace_back(&x(1), 1);
+        auto move = create_general_move({{&x(0), 1}, {&x(1), 1}});
 
         std::uint_fast64_t hash = 0;
         for (const auto& alteration : move.general.alterations) {
@@ -385,10 +347,7 @@ TEST_F(TestMove, setup_hash) {
 
     /// Case 2
     {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&x(0), 1);
-        move.general.alterations.emplace_back(&x(1), 1);
+        auto move = create_general_move({{&x(0), 1}, {&x(1), 1}});
         move.general.alterations.emplace_back(&x(2), 1);
 
         std::uint_fast64_t hash = 0;
@@ -406,10 +365,7 @@ TEST_F(TestMove, setup_hash) {
 
     /// Case 3
     {
-        neighborhood::Move<int, double> move;
-        move.as_general();
-        move.general.alterations.emplace_back(&x(0), 1);
-        move.general.alterations.emplace_back(&x(1), 1);
+        auto move = create_general_move({{&x(0), 1}, {&x(1), 1}});
         move.general.alterations.emplace_back(&x(2), 1);
         move.general.alterations.emplace_back(&x(3), 1);
 
@@ -441,10 +397,7 @@ TEST_F(TestMove, setup_related_constraint_ptrs) {
     model.builder().setup_unique_names();
     model.builder().update_derived_components(true, false, 1);
 
-    neighborhood::Move<int, double> move;
-    move.as_general();
-    move.general.alterations.emplace_back(&x(0), 1);
-    move.general.alterations.emplace_back(&x(1), 1);
+    auto move = create_general_move({{&x(0), 1}, {&x(1), 1}});
     move.general.alterations.emplace_back(&x(2), 1);
 
     move.setup_related_constraint_ptrs();
@@ -579,10 +532,7 @@ TEST_F(TestMove, related_variable_ptrs_vector) {
 
     auto& x = model.create_variables("x", 3, 0, 1);
 
-    neighborhood::Move<int, double> move;
-    move.as_general();
-    move.general.alterations.emplace_back(&x(0), 1);
-    move.general.alterations.emplace_back(&x(1), 1);
+    auto move = create_general_move({{&x(0), 1}, {&x(1), 1}});
     move.general.alterations.emplace_back(&x(2), 1);
 
     auto related_variable_ptrs_vector = move.related_variable_ptrs_vector();

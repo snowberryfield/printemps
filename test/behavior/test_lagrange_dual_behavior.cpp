@@ -13,11 +13,18 @@ using namespace printemps::solver::lagrange_dual::core;
 /*****************************************************************************/
 class TestLagrangeDualBehavior : public ::testing::Test {
    protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown(void) {
-        /// nothing to do
+    option::Option m_option;
+
+    void SetUp(void) override {
+        m_option.output.verbose                 = option::verbose::Off;
+        m_option.preprocess.is_enabled_presolve = false;
+        m_option.pdlp.is_enabled                = false;
+        m_option.cdcl.is_enabled                = false;
+        m_option.lagrange_dual.is_enabled       = true;
+        m_option.lagrange_dual.iteration_max    = 3000;
+        m_option.lagrange_dual.tolerance        = 1e-6;
+        m_option.local_search.is_enabled        = false;
+        m_option.tabu_search.iteration_max      = 0;
     }
 };
 
@@ -39,16 +46,7 @@ TEST_F(TestLagrangeDualBehavior, solve_binary_minimization) {
     c(1)             = (x(1) + x(2) >= 1);
     model.minimize(4 * x(0) + 5 * x(1) + 6 * x(2) + 2);
 
-    option::Option option;
-    option.output.verbose                 = option::verbose::Off;
-    option.preprocess.is_enabled_presolve = false;
-    option.pdlp.is_enabled                = false;
-    option.cdcl.is_enabled                = false;
-    option.lagrange_dual.is_enabled       = true;
-    option.lagrange_dual.iteration_max    = 3000;
-    option.lagrange_dual.tolerance        = 1e-6;
-    option.local_search.is_enabled        = false;
-    option.tabu_search.iteration_max      = 0;
+    auto option = m_option;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -82,16 +80,7 @@ TEST_F(TestLagrangeDualBehavior, solve_binary_maximization) {
     c(1)             = (x(1) + x(2) <= 1);
     model.maximize(4 * x(0) + 5 * x(1) + 6 * x(2) + 3);
 
-    option::Option option;
-    option.output.verbose                 = option::verbose::Off;
-    option.preprocess.is_enabled_presolve = false;
-    option.pdlp.is_enabled                = false;
-    option.cdcl.is_enabled                = false;
-    option.lagrange_dual.is_enabled       = true;
-    option.lagrange_dual.iteration_max    = 3000;
-    option.lagrange_dual.tolerance        = 1e-6;
-    option.local_search.is_enabled        = false;
-    option.tabu_search.iteration_max      = 0;
+    auto option = m_option;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -409,9 +398,9 @@ TEST_F(TestLagrangeDualBehavior, interruption_and_feasible_archive) {
         model.minimize(2 * x(0) + 3 * x(1) + 4 * x(2) + 5 * x(3));
 
         option::Option option;
-        option.output.verbose              = option::verbose::Off;
+        option.output.verbose                 = option::verbose::Off;
         option.preprocess.is_enabled_presolve = false;
-        option.lagrange_dual.iteration_max = 10000;
+        option.lagrange_dual.iteration_max    = 10000;
 
         model.builder().build(option, false);
         model.updater().update();
@@ -434,17 +423,10 @@ TEST_F(TestLagrangeDualBehavior, interruption_and_feasible_archive) {
         model.create_constraint("c1", x(0) + x(1) <= 1);
         model.minimize(2 * x(0) + 3 * x(1) + 4 * x(2) + 5 * x(3));
 
-        option::Option option;
-        option.output.verbose                              = option::verbose::Off;
-        option.preprocess.is_enabled_presolve              = false;
-        option.pdlp.is_enabled                             = false;
-        option.cdcl.is_enabled                             = false;
-        option.lagrange_dual.is_enabled                    = true;
-        option.lagrange_dual.iteration_max                 = 200;
-        option.local_search.is_enabled                     = false;
-        option.tabu_search.iteration_max                   = 0;
+        auto option                                       = m_option;
+        option.lagrange_dual.iteration_max                = 200;
         option.output.is_enabled_store_feasible_solutions = true;
-        option.general.seed                                = 0;
+        option.general.seed                               = 0;
 
         auto result = solver::solve(&model, option);
         EXPECT_TRUE(result.solution.is_feasible());

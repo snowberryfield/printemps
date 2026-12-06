@@ -11,11 +11,9 @@ using namespace printemps;
 /*****************************************************************************/
 class TestEvaluator : public ::testing::Test {
    protected:
-    virtual void SetUp(void) {
-        /// nothing to do
-    }
-    virtual void TearDown() {
-        /// nothing to do
+    void prepare_model(model::Model<int, double>* a_model_ptr) const {
+        a_model_ptr->builder().setup_unique_names();
+        a_model_ptr->builder().update_derived_components(true, false, 1);
     }
 };
 
@@ -26,8 +24,7 @@ TEST_F(TestEvaluator, create_evaluation_score) {
     model.minimize(x(0) + x(1));
     model.create_constraint("c", x(0) + x(1) >= 1);
     model.set_global_penalty_coefficient(1000.0);
-    model.builder().setup_unique_names();
-    model.builder().update_derived_components(true, false, 1);
+    prepare_model(&model);
 
     x(0) = 1;
     x(1) = 1;
@@ -73,8 +70,7 @@ TEST_F(TestEvaluator, evaluate) {
 
         model.minimize(p);
         model.set_global_penalty_coefficient(10000);
-        model.builder().setup_unique_names();
-        model.builder().update_derived_components(true, false, 1);
+        prepare_model(&model);
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
         selection_extractor.run(option::selection_mode::Independent, false,
                                 false, 1);
@@ -264,8 +260,7 @@ TEST_F(TestEvaluator, evaluate) {
 
         model.maximize(p);
         model.set_global_penalty_coefficient(10000);
-        model.builder().setup_unique_names();
-        model.builder().update_derived_components(true, false, 1);
+        prepare_model(&model);
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
         selection_extractor.run(option::selection_mode::Independent, false,
                                 false, 1);
@@ -448,8 +443,7 @@ TEST_F(TestEvaluator, evaluate_binary_diff) {
 
     model.minimize(p);
     model.set_global_penalty_coefficient(10000);
-    model.builder().setup_unique_names();
-    model.builder().update_derived_components(true, false, 1);
+    prepare_model(&model);
 
     for (auto&& element : x.flat_indexed_variables()) {
         element = 0;
@@ -491,8 +485,7 @@ TEST_F(TestEvaluator, evaluate_integer_diff) {
 
     model.minimize(p);
     model.set_global_penalty_coefficient(5000);
-    model.builder().setup_unique_names();
-    model.builder().update_derived_components(true, false, 1);
+    prepare_model(&model);
 
     y(0) = 2;
     y(1) = 1;
@@ -540,8 +533,7 @@ TEST_F(TestEvaluator, evaluate_single) {
 
     model.minimize(p);
     model.set_global_penalty_coefficient(10000);
-    model.builder().setup_unique_names();
-    model.builder().update_derived_components(true, false, 1);
+    prepare_model(&model);
 
     for (auto&& element : x.flat_indexed_variables()) {
         element = 0;
@@ -636,8 +628,7 @@ TEST_F(TestEvaluator, evaluate_bivariable_diff) {
 
     model.minimize(p);
     model.set_global_penalty_coefficient(10000);
-    model.builder().setup_unique_names();
-    model.builder().update_derived_components(true, false, 1);
+    prepare_model(&model);
 
     x(0) = 0;
     y(0) = 2;
@@ -684,8 +675,7 @@ TEST_F(TestEvaluator, evaluate_selection_diff) {
 
     model.minimize(p);
     model.set_global_penalty_coefficient(10000);
-    model.builder().setup_unique_names();
-    model.builder().update_derived_components(true, false, 1);
+    prepare_model(&model);
 
     preprocess::SelectionExtractor<int, double> selection_extractor(&model);
     selection_extractor.run(option::selection_mode::Independent, false, false,
@@ -735,8 +725,7 @@ TEST_F(TestEvaluator, evaluate_multi_diff) {
     c(0).local_penalty_coefficient_greater() = 100.0;
     model.minimize(x(0) + 2 * x(1) + 3 * x(2));
     model.set_global_penalty_coefficient(1000.0);
-    model.builder().setup_unique_names();
-    model.builder().update_derived_components(true, false, 1);
+    prepare_model(&model);
 
     x(0) = 1;
     x(1) = 1;
@@ -790,8 +779,7 @@ TEST_F(TestEvaluator, evaluate_selection) {
 
     model.minimize(p);
     model.set_global_penalty_coefficient(10000);
-    model.builder().setup_unique_names();
-    model.builder().update_derived_components(true, false, 1);
+    prepare_model(&model);
 
     preprocess::SelectionExtractor<int, double> selection_extractor(&model);
     selection_extractor.run(option::selection_mode::Independent, false, false,
