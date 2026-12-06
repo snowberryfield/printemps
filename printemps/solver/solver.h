@@ -639,9 +639,7 @@ class Solver {
             utility::print_message(
                 "Lagrange dual terminated early. Skipping remaining phases.",
                 m_option.output.verbose >= option::verbose::Outer);
-            auto result = this->postprocess();
-            utility::profiler::set_active_profiler(nullptr);
-            return result;
+            return this->postprocess();
         }
 
         /**
@@ -666,9 +664,7 @@ class Solver {
             utility::print_message(
                 "Local search terminated early. Skipping remaining phases.",
                 m_option.output.verbose >= option::verbose::Outer);
-            auto result = this->postprocess();
-            utility::profiler::set_active_profiler(nullptr);
-            return result;
+            return this->postprocess();
         }
 
         /**
@@ -685,159 +681,6 @@ class Solver {
          * Postprocessing; create the result object.
          */
         return this->postprocess();
-    }
-
-    /*************************************************************************/
-    inline void solve_without_postprocess(void) {
-        /**
-         * Preprocessing; setup the model and the solver.
-         */
-        PROFILE("preprocess") {
-            this->preprocess();
-        }
-
-        /**
-         * If preprocessing proved the problem infeasible, skip optimization.
-         */
-        if (m_global_state.is_proven_infeasible()) {
-            utility::print_message(
-                "Preprocessing proved infeasibility. Skipping remaining "
-                "phases.",
-                m_option.output.verbose >= option::verbose::Outer);
-            return;
-        }
-
-        /**
-         * Start optimization.
-         */
-        utility::print_single_line(  //
-            m_option.output.verbose >= option::verbose::Outer);
-
-        utility::print_message(  //
-            "Optimization starts.",
-            m_option.output.verbose >= option::verbose::Outer);
-
-        /**
-         * Solve relaxed LP to obtain a dual bound (Optional).
-         */
-        if (m_option.pdlp.is_enabled) {
-            m_global_state.minimal_progress_tracker.update_running_status(
-                "PDLP", m_time_keeper,
-                m_option.output.verbose == option::verbose::Minimal);
-            PROFILE("pdlp") {
-                this->run_pdlp();
-            }
-            m_global_state.minimal_progress_tracker.check_and_print(
-                "PDLP", m_model_ptr, &m_global_state, m_time_keeper,
-                m_option.output.verbose == option::verbose::Minimal, true);
-        }
-
-        /**
-         * If PDLP proved the LP relaxation infeasible, skip remaining phases.
-         */
-        if (m_global_state.is_proven_infeasible()) {
-            m_global_state.minimal_progress_tracker.clear_running_status(
-                m_option.output.verbose == option::verbose::Minimal);
-            utility::print_message(
-                "PDLP proved infeasibility. Skipping remaining phases.",
-                m_option.output.verbose >= option::verbose::Outer);
-            return;
-        }
-
-        /**
-         * Solve using CDCL to find a feasible solution (Optional).
-         */
-        if (m_option.cdcl.is_enabled) {
-            m_global_state.minimal_progress_tracker.update_running_status(
-                "CDCL", m_time_keeper,
-                m_option.output.verbose == option::verbose::Minimal);
-            PROFILE("cdcl") {
-                this->run_cdcl();
-            }
-            m_global_state.minimal_progress_tracker.check_and_print(
-                "CDCL", m_model_ptr, &m_global_state, m_time_keeper,
-                m_option.output.verbose == option::verbose::Minimal, true);
-        }
-
-        /**
-         * If CDCL proved the problem infeasible, skip remaining phases.
-         */
-        if (m_global_state.is_proven_infeasible()) {
-            m_global_state.minimal_progress_tracker.clear_running_status(
-                m_option.output.verbose == option::verbose::Minimal);
-            utility::print_message(
-                "CDCL proved infeasibility. Skipping remaining phases.",
-                m_option.output.verbose >= option::verbose::Outer);
-            return;
-        }
-
-        /**
-         * Solve Lagrange dual to obtain a better initial solution (Optional).
-         */
-        if (m_option.lagrange_dual.is_enabled) {
-            m_global_state.minimal_progress_tracker.update_running_status(
-                "LagrangeDual", m_time_keeper,
-                m_option.output.verbose == option::verbose::Minimal);
-            PROFILE("lagrange_dual") {
-                this->run_lagrange_dual();
-            }
-            m_global_state.minimal_progress_tracker.check_and_print(
-                "LagrangeDual", m_model_ptr, &m_global_state, m_time_keeper,
-                m_option.output.verbose == option::verbose::Minimal, true);
-        }
-
-        /**
-         * If Lagrange dual terminated early, skip remaining phases.
-         */
-        if (m_global_state.termination_status != TerminationStatus::UNKNOWN) {
-            m_global_state.minimal_progress_tracker.clear_running_status(
-                m_option.output.verbose == option::verbose::Minimal);
-            utility::print_message(
-                "Lagrange dual terminated early. Skipping remaining phases.",
-                m_option.output.verbose >= option::verbose::Outer);
-            return;
-        }
-
-        /**
-         * Run a local search to improve the initial solution (optional).
-         */
-        if (m_option.local_search.is_enabled) {
-            m_global_state.minimal_progress_tracker.update_running_status(
-                "LocalSearch", m_time_keeper,
-                m_option.output.verbose == option::verbose::Minimal);
-            PROFILE("local_search") {
-                this->run_local_search();
-            }
-            m_global_state.minimal_progress_tracker.check_and_print(
-                "LocalSearch", m_model_ptr, &m_global_state, m_time_keeper,
-                m_option.output.verbose == option::verbose::Minimal, true);
-        }
-
-        /**
-         * If local search terminated early, skip remaining phases.
-         */
-        if (m_global_state.termination_status != TerminationStatus::UNKNOWN) {
-            m_global_state.minimal_progress_tracker.clear_running_status(
-                m_option.output.verbose == option::verbose::Minimal);
-            utility::print_message(
-                "Local search terminated early. Skipping remaining phases.",
-                m_option.output.verbose >= option::verbose::Outer);
-            return;
-        }
-
-        /**
-         * Run tabu searches to find better solutions.
-         */
-        m_global_state.minimal_progress_tracker.update_running_status(
-            "TabuSearch", m_time_keeper,
-            m_option.output.verbose == option::verbose::Minimal);
-        PROFILE("tabu_search") {
-            this->run_tabu_search();
-        }
-
-        m_global_state.minimal_progress_tracker.stop_spinner();
-        m_global_state.minimal_progress_tracker.clear_running_status(
-            m_option.output.verbose == option::verbose::Minimal);
     }
 
     /*************************************************************************/

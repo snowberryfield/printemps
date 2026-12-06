@@ -319,52 +319,53 @@ class Standalone {
             profiler->write_json("profile.json");
             printemps::utility::profiler::set_active_profiler(nullptr);
             if (m_option.output.verbose >=
-                printemps::option::verbose::Warning) {
+                printemps::option::verbose::Minimal) {
                 printemps::utility::print_single_line(true);
                 printemps::utility::print("# Profiling report", true);
                 std::cout << profiler->create_report_table() << std::endl;
             }
         }
 
-        utility::print_single_line(m_option.output.verbose >=
-                                   printemps::option::verbose::Warning);
+        const bool IS_ENABLED_SUMMARY =
+            m_option.output.verbose >= printemps::option::verbose::Minimal;
+
+        utility::print_single_line(IS_ENABLED_SUMMARY);
 
         if (RESULT.status.is_proven_infeasible()) {
             printemps::utility::print_info(
                 " -- Status: INFEASIBLE (No feasible solution exists)",
-                m_option.output.verbose >= printemps::option::verbose::Warning);
+                IS_ENABLED_SUMMARY);
         } else {
             if (RESULT.solution.is_feasible()) {
                 printemps::utility::print_info(
                     " -- Status: " + RESULT.solution.termination_status() +
                         " (Feasible solution found)",
-                    m_option.output.verbose >=
-                        printemps::option::verbose::Warning);
+                    IS_ENABLED_SUMMARY);
             } else {
                 printemps::utility::print_info(
                     " -- Status: " + RESULT.solution.termination_status() +
                         " (No feasible solution found)",
-                    m_option.output.verbose >=
-                        printemps::option::verbose::Warning);
+                    IS_ENABLED_SUMMARY);
             }
 
             printemps::utility::print_info(
                 " -- Objective: " + std::to_string(RESULT.solution.objective()),
-                m_option.output.verbose >= printemps::option::verbose::Warning);
+                IS_ENABLED_SUMMARY);
 
             printemps::utility::print_info(
                 " -- Total violation: " +
                     std::to_string(RESULT.solution.total_violation()),
-                m_option.output.verbose >= printemps::option::verbose::Warning);
+                IS_ENABLED_SUMMARY);
 
-            if (m_model.neighborhood().is_cache_enabled()) {
+            if (m_model.neighborhood().is_cache_enabled() &&
+                m_option.output.verbose ==
+                    printemps::option::verbose::Minimal) {
                 const auto  &CACHE = m_model.neighborhood().evaluation_cache();
                 const double HIT_RATE = CACHE.cache_hit_rate() * 100.0;
                 printemps::utility::print_info(
                     " -- Evaluation cache hit rate: " +
                         printemps::utility::to_string(HIT_RATE, "%.2f%%"),
-                    m_option.output.verbose >=
-                        printemps::option::verbose::Warning);
+                    true);
             }
         }
         RESULT.solution.write_json_by_name("incumbent.json");

@@ -78,7 +78,7 @@ struct OPB {
         }
         std::cout << std::endl;
 
-        std::cout << "[soft constrtaints]" << std::endl;
+        std::cout << "[soft constraints]" << std::endl;
         for (const auto &constraint : this->soft_constraints) {
             std::cout << constraint.name << "(weight: " << constraint.weight
                       << ")" << std::endl;
@@ -92,7 +92,7 @@ struct OPB {
                     break;
                 }
                 case OPBConstraintSense::Equal: {
-                    std::cout << " <= ";
+                    std::cout << " = ";
                     break;
                 }
                 case OPBConstraintSense::Greater: {
@@ -103,7 +103,7 @@ struct OPB {
             std::cout << constraint.rhs << std::endl;
         }
 
-        std::cout << "[hard constrtaints]" << std::endl;
+        std::cout << "[hard constraints]" << std::endl;
         for (const auto &constraint : this->hard_constraints) {
             std::cout << constraint.name << "(weight: " << constraint.weight
                       << ")" << std::endl;

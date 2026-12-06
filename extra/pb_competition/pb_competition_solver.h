@@ -245,7 +245,7 @@ class PBCompetitionSolver {
 
         solver.set_check_interrupt([]() { return interrupted; });
         solver.set_callback(callback);
-        solver.solve_without_postprocess();
+        solver.solve();
         this->print_result(solver);
     }
 
