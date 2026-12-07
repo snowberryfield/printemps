@@ -32,6 +32,9 @@ inline const auto &get_enum_map(void) {
     } else if constexpr (  //
         std::is_same_v<T, cdcl_restart_mode::CDCLRestartMode>) {
         return cdcl_restart_mode::CDCLRestartModeMap;
+    } else if constexpr (  //
+        std::is_same_v<T, algorithm_type::AlgorithmType>) {
+        return algorithm_type::AlgorithmTypeMap;
     }
 }
 
@@ -76,6 +79,41 @@ inline bool read_json(T *a_parameter, const std::string &a_NAME,
         *a_parameter = a_JSON.get<T>(a_NAME);
         return true;
     }
+}
+
+/*****************************************************************************/
+template <class T>
+inline bool read_json(std::vector<T> *a_parameter, const std::string &a_NAME,
+                      const utility::json::JsonObject &a_JSON) {
+    if (!a_JSON.find(a_NAME)) {
+        return false;
+    }
+
+    const auto &ARRAY =
+        std::any_cast<const utility::json::JsonArray &>(a_JSON.at(a_NAME));
+    std::vector<T> result;
+    result.reserve(ARRAY.body.size());
+
+    for (std::size_t i = 0; i < ARRAY.body.size(); i++) {
+        const auto &ELEMENT = ARRAY.body[i];
+        if constexpr (std::is_enum_v<T>) {
+            if (ELEMENT.type() == typeid(int)) {
+                result.push_back(static_cast<T>(std::any_cast<int>(ELEMENT)));
+            } else if (ELEMENT.type() == typeid(std::string)) {
+                result.push_back(
+                    get_enum_map<T>().at(std::any_cast<std::string>(ELEMENT)));
+            } else {
+                throw std::runtime_error(utility::format_error_location(
+                    __FILE__, __LINE__, __func__,
+                    "Unsupported array element type for '" + a_NAME + "'."));
+            }
+        } else {
+            result.push_back(ARRAY.get<T>(i));
+        }
+    }
+
+    *a_parameter = std::move(result);
+    return true;
 }
 
 }  // namespace printemps::option

@@ -10,6 +10,7 @@
 #include "search_tree.h"
 #include "termination_status.h"
 #include "minimal_progress_tracker.h"
+#include "execution_statistics.h"
 
 namespace printemps::solver {
 /*****************************************************************************/
@@ -33,6 +34,10 @@ struct GlobalState {
     SearchTree<T_Variable, T_Expression> search_tree;
 
     MinimalProgressTracker minimal_progress_tracker;
+
+    ExecutionStatistics execution_statistics;
+
+    double last_bounded_objective;
 
     /**
      * Solver-level termination status.
@@ -60,7 +65,9 @@ struct GlobalState {
         this->incumbent_solution_archive.initialize();
         this->search_tree.initialize();
         this->minimal_progress_tracker.initialize();
-        this->termination_status = TerminationStatus::UNKNOWN;
+        this->execution_statistics.initialize();
+        this->last_bounded_objective = constant::LARGE_VALUE_50;
+        this->termination_status     = TerminationStatus::UNKNOWN;
     }
 
     /*************************************************************************/
@@ -111,6 +118,29 @@ struct GlobalState {
                                    "%.5e") +
                 " (Duplicate constraints included)",
             a_IS_ENABLED_PRINT);
+    }
+
+    /*************************************************************************/
+    inline void try_online_bounding(const option::Option& a_OPTION) {
+        if (this->model_ptr == nullptr) {
+            return;
+        }
+        if (!a_OPTION.preprocess.is_enabled_presolve ||
+            !a_OPTION.preprocess.is_enabled_online_bounding) {
+            return;
+        }
+        if (!this->incumbent_holder.is_found_feasible_solution()) {
+            return;
+        }
+        const double FEASIBLE_INCUMBENT_OBJECTIVE =
+            this->incumbent_holder.feasible_incumbent_objective();
+        if (FEASIBLE_INCUMBENT_OBJECTIVE <
+            this->last_bounded_objective - constant::EPSILON) {
+            this->last_bounded_objective = FEASIBLE_INCUMBENT_OBJECTIVE;
+            this->model_ptr->updater().update_variable_bounds(
+                FEASIBLE_INCUMBENT_OBJECTIVE, true,
+                a_OPTION.output.verbose >= option::verbose::Outer);
+        }
     }
 
     /*************************************************************************/

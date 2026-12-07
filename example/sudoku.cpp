@@ -142,7 +142,7 @@ int main(void) {
     printemps::option::Option option;
     option.output.verbose                  = printemps::option::verbose::Full;
     option.tabu_search.initial_tabu_tenure = 5;
-    option.general.iteration_max           = 1000;
+    option.tabu_search.outer_iteration_max = 1000;
 
     auto result = printemps::solver::solve(&model, option);
 

@@ -13,6 +13,7 @@
 #include "verbose.h"
 #include "tabu_mode.h"
 #include "cdcl_restart_mode.h"
+#include "algorithm_type.h"
 
 #endif
 /*****************************************************************************/

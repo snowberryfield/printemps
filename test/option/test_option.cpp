@@ -18,10 +18,6 @@ TEST(TestOption, setup) {
         option.setup("./dat/option/option_00.json");
 
         /// general
-        EXPECT_EQ(  //
-            1,      //
-            option.general.iteration_max);
-
         EXPECT_DOUBLE_EQ(  //
             0.1,           //
             option.general.time_max);
@@ -33,6 +29,14 @@ TEST(TestOption, setup) {
         EXPECT_EQ(  //
             2,      //
             option.general.seed);
+
+        ASSERT_EQ(3u, option.general.algorithm_sequence.size());
+        EXPECT_EQ(algorithm_type::AlgorithmType::CDCL,
+                  option.general.algorithm_sequence[0]);
+        EXPECT_EQ(algorithm_type::AlgorithmType::LocalSearch,
+                  option.general.algorithm_sequence[1]);
+        EXPECT_EQ(algorithm_type::AlgorithmType::TabuSearch,
+                  option.general.algorithm_sequence[2]);
 
         /// penalty
         EXPECT_DOUBLE_EQ(  //
@@ -455,13 +459,23 @@ TEST(TestOption, setup) {
             option.local_search.log_interval);
 
         /// tabu_search
+        EXPECT_FALSE(option.tabu_search.is_enabled);
+
         EXPECT_EQ(  //
             1,      //
-            option.tabu_search.iteration_max);
+            option.tabu_search.outer_iteration_max);
+
+        EXPECT_EQ(  //
+            2,      //
+            option.tabu_search.inner_iteration_max);
+
+        EXPECT_DOUBLE_EQ(  //
+            0.2,           //
+            option.tabu_search.outer_time_max);
 
         EXPECT_DOUBLE_EQ(  //
             0.1,           //
-            option.tabu_search.time_max);
+            option.tabu_search.inner_time_max);
 
         EXPECT_EQ(  //
             1,      //
@@ -634,7 +648,7 @@ TEST(TestOption, setup) {
      */
     {
         utility::json::JsonObject general_object;
-        general_object.emplace_back("iteration_max", 123);
+        general_object.emplace_back("seed", 123);
         general_object.emplace_back("time_max", 45.5);
 
         utility::json::JsonObject output_object;
@@ -650,15 +664,15 @@ TEST(TestOption, setup) {
         option_object.emplace_back("evaluation_cache", evaluation_cache_object);
 
         Option option;
-        option.tabu_search.iteration_max = 9999;
+        option.tabu_search.inner_iteration_max = 9999;
         option.setup(option_object);
 
-        EXPECT_EQ(123, option.general.iteration_max);
+        EXPECT_EQ(123, option.general.seed);
         EXPECT_DOUBLE_EQ(45.5, option.general.time_max);
         EXPECT_EQ(verbose::Minimal, option.output.verbose);
         EXPECT_EQ(5000000, option.evaluation_cache.max_edge_count);
-        EXPECT_EQ(TabuSearchOption::DEFAULT_ITERATION_MAX,
-                  option.tabu_search.iteration_max);
+        EXPECT_EQ(TabuSearchOption::DEFAULT_INNER_ITERATION_MAX,
+                  option.tabu_search.inner_iteration_max);
     }
 }
 
@@ -680,10 +694,6 @@ TEST(TestOption, to_json) {
     auto general =
         std::any_cast<utility::json::JsonObject>(object.at("general"));
 
-    EXPECT_EQ(  //
-        1,      //
-        to_int(general.at("iteration_max")));
-
     EXPECT_DOUBLE_EQ(  //
         0.1,           //
         to_double(general.at("time_max")));
@@ -695,6 +705,13 @@ TEST(TestOption, to_json) {
     EXPECT_EQ(  //
         2,      //
         to_int(general.at("seed")));
+
+    auto algorithm_sequence = std::any_cast<utility::json::JsonArray>(
+        general.at("algorithm_sequence"));
+    ASSERT_EQ(3u, algorithm_sequence.body.size());
+    EXPECT_EQ("CDCL", algorithm_sequence.get<std::string>(0));
+    EXPECT_EQ("LocalSearch", algorithm_sequence.get<std::string>(1));
+    EXPECT_EQ("TabuSearch", algorithm_sequence.get<std::string>(2));
 
     /// penalty
     auto penalty =
@@ -1028,13 +1045,23 @@ TEST(TestOption, to_json) {
     auto tabu_search =
         std::any_cast<utility::json::JsonObject>(object.at("tabu_search"));
 
+    EXPECT_FALSE(to_bool(tabu_search.at("is_enabled")));
+
     EXPECT_EQ(  //
         1,      //
-        to_int(tabu_search.at("iteration_max")));
+        to_int(tabu_search.at("outer_iteration_max")));
+
+    EXPECT_EQ(  //
+        2,      //
+        to_int(tabu_search.at("inner_iteration_max")));
+
+    EXPECT_DOUBLE_EQ(  //
+        0.2,           //
+        to_double(tabu_search.at("outer_time_max")));
 
     EXPECT_DOUBLE_EQ(  //
         0.1,           //
-        to_double(tabu_search.at("time_max")));
+        to_double(tabu_search.at("inner_time_max")));
 
     EXPECT_EQ(  //
         1,      //

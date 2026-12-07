@@ -67,7 +67,7 @@ TEST(TestStatus, setup) {
     option.cdcl.is_enabled                = false;
     option.lagrange_dual.is_enabled       = false;
     option.local_search.is_enabled        = false;
-    option.tabu_search.iteration_max      = 5;
+    option.tabu_search.inner_iteration_max = 5;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();

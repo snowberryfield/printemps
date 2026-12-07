@@ -696,13 +696,12 @@ PYBIND11_MODULE(_printemps, m) {
 
     // ----- Option (top-level + nested structs + JSON setup) --------------
     py::class_<pp::option::GeneralOption>(m, "GeneralOption")
-        .def_readwrite("iteration_max",
-                       &pp::option::GeneralOption::iteration_max)
         .def_readwrite("time_max", &pp::option::GeneralOption::time_max)
-        .def_readwrite("time_offset", &pp::option::GeneralOption::time_offset)
         .def_readwrite("target_objective_value",
                        &pp::option::GeneralOption::target_objective_value)
-        .def_readwrite("seed", &pp::option::GeneralOption::seed);
+        .def_readwrite("seed", &pp::option::GeneralOption::seed)
+        .def_readwrite("algorithm_sequence",
+                       &pp::option::GeneralOption::algorithm_sequence);
 
     py::class_<pp::option::OutputOption>(m, "OutputOption")
         .def_readwrite("verbose", &pp::option::OutputOption::verbose);
@@ -712,9 +711,15 @@ PYBIND11_MODULE(_printemps, m) {
                        &pp::option::NeighborhoodOption::selection_mode);
 
     py::class_<pp::option::TabuSearchOption>(m, "TabuSearchOption")
-        .def_readwrite("iteration_max",
-                       &pp::option::TabuSearchOption::iteration_max)
-        .def_readwrite("time_max", &pp::option::TabuSearchOption::time_max)
+        .def_readwrite("is_enabled", &pp::option::TabuSearchOption::is_enabled)
+        .def_readwrite("outer_iteration_max",
+                       &pp::option::TabuSearchOption::outer_iteration_max)
+        .def_readwrite("inner_iteration_max",
+                       &pp::option::TabuSearchOption::inner_iteration_max)
+        .def_readwrite("outer_time_max",
+                       &pp::option::TabuSearchOption::outer_time_max)
+        .def_readwrite("inner_time_max",
+                       &pp::option::TabuSearchOption::inner_time_max)
         .def_readwrite("initial_tabu_tenure",
                        &pp::option::TabuSearchOption::initial_tabu_tenure)
         .def_readwrite("tabu_mode", &pp::option::TabuSearchOption::tabu_mode);

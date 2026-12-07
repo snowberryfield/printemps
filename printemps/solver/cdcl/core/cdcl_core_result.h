@@ -17,6 +17,7 @@ struct CDCLCoreResult {
     std::vector<int>          best_solution;
     double                    best_total_violation;
 
+    int    number_of_iterations;
     int    number_of_conflicts;
     int    number_of_restarts;
     int    number_of_decisions;
@@ -47,6 +48,7 @@ struct CDCLCoreResult {
         this->solution.clear();
         this->best_solution.clear();
         this->best_total_violation   = std::numeric_limits<double>::infinity();
+        this->number_of_iterations   = 0;
         this->number_of_conflicts    = 0;
         this->number_of_restarts     = 0;
         this->number_of_decisions    = 0;
@@ -66,6 +68,7 @@ struct CDCLCoreResult {
                       [[maybe_unused]] const option::Option &a_OPTION = {}) {
         this->initialize();
         this->termination_status     = a_STATE.termination_status;
+        this->number_of_iterations   = a_STATE.iteration;
         this->number_of_conflicts    = a_STATE.number_of_conflicts;
         this->number_of_restarts     = a_STATE.number_of_restarts;
         this->number_of_decisions    = a_STATE.number_of_decisions;

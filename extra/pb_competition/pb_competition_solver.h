@@ -50,7 +50,8 @@ class PBCompetitionSolver {
 
     /*************************************************************************/
     inline void print_option(void) const {
-        std::cout << "c iteration_max: " << m_option.general.iteration_max
+        std::cout << "c iteration_max: "
+                  << m_option.tabu_search.outer_iteration_max
                   << std::endl;
         std::cout << "c time_max: " << m_option.general.time_max << std::endl;
         std::cout << "c number_of_threads(move evaluation): "
@@ -187,7 +188,8 @@ class PBCompetitionSolver {
         }
 
         if (m_argparser.is_specified_iteration_max) {
-            m_option.general.iteration_max = m_argparser.iteration_max;
+            m_option.tabu_search.outer_iteration_max =
+                m_argparser.iteration_max;
         }
         if (m_argparser.is_specified_time_max) {
             m_option.general.time_max = m_argparser.time_max;

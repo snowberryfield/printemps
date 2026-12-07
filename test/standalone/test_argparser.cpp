@@ -252,21 +252,23 @@ TEST(TestArgParser, parse) {
         standalone::ArgParser argparser;
         const auto            STATUS = argparser.parse(
             {"printemps", "--general.time_max", "45.5",
-                        "--general.iteration_max=200",
+                        "--tabu_search.outer_iteration_max=200",
                         "--neighborhood.is_enabled_two_flip_move", "true",
                         "--output.verbose=Minimal",
-                        "--evaluation_cache.max_edge_count=5000000000", "test.mps"});
+                        "--evaluation_cache.max_edge_count=5000000000",
+                        "--general.algorithm_sequence=CDCL,TabuSearch",
+                        "test.mps"});
 
         EXPECT_EQ(standalone::ArgParser::ParseStatus::Success, STATUS);
         const auto &OVERRIDES = argparser.configuration().option_overrides;
-        ASSERT_EQ(5u, OVERRIDES.size());
+        ASSERT_EQ(6u, OVERRIDES.size());
 
         EXPECT_EQ("general", OVERRIDES[0].section);
         EXPECT_EQ("time_max", OVERRIDES[0].key);
         EXPECT_DOUBLE_EQ(45.5, std::any_cast<double>(OVERRIDES[0].typed_value));
 
-        EXPECT_EQ("general", OVERRIDES[1].section);
-        EXPECT_EQ("iteration_max", OVERRIDES[1].key);
+        EXPECT_EQ("tabu_search", OVERRIDES[1].section);
+        EXPECT_EQ("outer_iteration_max", OVERRIDES[1].key);
         EXPECT_EQ(200, std::any_cast<int>(OVERRIDES[1].typed_value));
 
         EXPECT_EQ("neighborhood", OVERRIDES[2].section);
@@ -282,6 +284,14 @@ TEST(TestArgParser, parse) {
         EXPECT_EQ("max_edge_count", OVERRIDES[4].key);
         EXPECT_EQ(5000000000LL,
                   std::any_cast<int64_t>(OVERRIDES[4].typed_value));
+
+        EXPECT_EQ("general", OVERRIDES[5].section);
+        EXPECT_EQ("algorithm_sequence", OVERRIDES[5].key);
+        const auto PARSED_SEQUENCE =
+            std::any_cast<utility::json::JsonArray>(OVERRIDES[5].typed_value);
+        ASSERT_EQ(2u, PARSED_SEQUENCE.body.size());
+        EXPECT_EQ("CDCL", PARSED_SEQUENCE.get<std::string>(0));
+        EXPECT_EQ("TabuSearch", PARSED_SEQUENCE.get<std::string>(1));
     }
 
     // Validation errors

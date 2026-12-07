@@ -179,7 +179,8 @@ class TabuSearchCore {
         const double a_TIME_OFFSET) {
         const auto& STATE = m_state_manager.state();
 
-        if (STATE.elapsed_time > m_option.tabu_search.time_max) {
+        if (m_option.tabu_search.inner_time_max >= 0 &&
+            STATE.elapsed_time > m_option.tabu_search.inner_time_max) {
             m_state_manager.set_termination_status(
                 TabuSearchCoreTerminationStatus::TIME_OVER);
             return true;
@@ -198,7 +199,7 @@ class TabuSearchCore {
     inline bool satisfy_iteration_over_terminate_condition(void) {
         const auto& STATE = m_state_manager.state();
 
-        if (STATE.iteration >= m_option.tabu_search.iteration_max) {
+        if (STATE.iteration >= m_option.tabu_search.inner_iteration_max) {
             m_state_manager.set_termination_status(
                 TabuSearchCoreTerminationStatus::ITERATION_OVER);
             return true;
@@ -224,7 +225,7 @@ class TabuSearchCore {
 
         if (STATE.number_of_ineffective_updates >
             m_option.tabu_search.pruning_rate_threshold *
-                m_option.tabu_search.iteration_max) {
+                m_option.tabu_search.inner_iteration_max) {
             m_state_manager.set_termination_status(
                 TabuSearchCoreTerminationStatus::EARLY_STOP);
             return true;

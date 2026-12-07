@@ -13,10 +13,6 @@ using namespace printemps;
 TEST(TestGeneralOption, initialize) {
     using namespace printemps::option;
     GeneralOption option;
-    EXPECT_EQ(                                 //
-        GeneralOption::DEFAULT_ITERATION_MAX,  //
-        option.iteration_max);
-
     EXPECT_DOUBLE_EQ(                     //
         GeneralOption::DEFAULT_TIME_MAX,  //
         option.time_max);
@@ -28,6 +24,10 @@ TEST(TestGeneralOption, initialize) {
     EXPECT_EQ(                        //
         GeneralOption::DEFAULT_SEED,  //
         option.seed);
+
+    EXPECT_EQ(                                      //
+        GeneralOption::DEFAULT_ALGORITHM_SEQUENCE,  //
+        option.algorithm_sequence);
 }
 }  // namespace
 /*****************************************************************************/

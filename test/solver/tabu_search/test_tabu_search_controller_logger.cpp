@@ -78,7 +78,11 @@ TEST_F(TestTabuSearchControllerLogger, setup) {
                         std::istreambuf_iterator<char>());
     EXPECT_NE(std::string::npos,
               content.find("#instance_name: logger_test_model"));
-    EXPECT_NE(std::string::npos, content.find("#iteration elapsed_time"));
+    EXPECT_NE(std::string::npos,
+              content.find("#iteration cumulative_iteration "
+                           "tabu_search_run_count "
+                           "has_other_solver_since_last_tabu_search "
+                           "elapsed_time"));
 }
 
 /*****************************************************************************/

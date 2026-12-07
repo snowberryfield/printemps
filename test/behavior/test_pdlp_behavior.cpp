@@ -85,7 +85,7 @@ TEST(TestPDLPBehavior, solve_optimal_lp_with_equality_and_solver) {
     option.cdcl.is_enabled                = false;
     option.lagrange_dual.is_enabled       = false;
     option.local_search.is_enabled        = false;
-    option.tabu_search.iteration_max      = 0;
+    option.tabu_search.inner_iteration_max      = 0;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -235,7 +235,7 @@ TEST(TestPDLPBehavior, solver_pdlp_infeasible_skips_later_phases) {
     option.cdcl.is_enabled                = true;
     option.lagrange_dual.is_enabled       = true;
     option.local_search.is_enabled        = true;
-    option.tabu_search.iteration_max      = 100;
+    option.tabu_search.inner_iteration_max      = 100;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();

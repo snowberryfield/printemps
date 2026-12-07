@@ -36,12 +36,19 @@ struct Status {
     std::string name;
     int         number_of_variables;
     int         number_of_constraints;
-    double      elapsed_time;
-    int         number_of_lagrange_dual_iterations;
-    int         number_of_local_search_iterations;
-    long        number_of_tabu_search_iterations;
-    int         number_of_tabu_search_loops;
-    long        number_of_evaluated_moves;
+    double elapsed_time;
+    int    number_of_pdlp_runs;
+    int    number_of_cdcl_runs;
+    int    number_of_lagrange_dual_runs;
+    int    number_of_local_search_runs;
+    int    number_of_tabu_search_runs;
+    long   number_of_pdlp_iterations;
+    long   number_of_cdcl_iterations;
+    long   number_of_lagrange_dual_iterations;
+    long   number_of_local_search_iterations;
+    long   number_of_tabu_search_iterations;
+    long   number_of_tabu_search_loops;
+    long   number_of_evaluated_moves;
 
     double averaged_inner_iteration_speed;
     double averaged_move_evaluation_speed;
@@ -87,6 +94,13 @@ struct Status {
         this->number_of_variables                = 0;
         this->number_of_constraints              = 0;
         this->elapsed_time                       = 0.0;
+        this->number_of_pdlp_runs                = 0;
+        this->number_of_cdcl_runs                = 0;
+        this->number_of_lagrange_dual_runs       = 0;
+        this->number_of_local_search_runs        = 0;
+        this->number_of_tabu_search_runs         = 0;
+        this->number_of_pdlp_iterations          = 0;
+        this->number_of_cdcl_iterations          = 0;
         this->number_of_local_search_iterations  = 0;
         this->number_of_lagrange_dual_iterations = 0;
         this->number_of_tabu_search_iterations   = 0;
@@ -108,14 +122,11 @@ struct Status {
     /*************************************************************************/
     void setup(Solver<T_Variable, T_Expression> *a_solver_ptr) {
         this->solver_ptr = a_solver_ptr;
-        const auto &LAGRANGE_DUAL_RESULT =
-            a_solver_ptr->lagrange_dual_controller().result();
-        const auto &LOCAL_SEARCH_RESULT =
-            a_solver_ptr->local_search_controller().result();
         const auto &TABU_SEARCH_RESULT =
             a_solver_ptr->tabu_search_controller().result();
 
         const auto &GLOBAL_STATE = this->solver_ptr->global_state();
+        const auto &STATISTICS   = GLOBAL_STATE.execution_statistics;
         const auto &INCUMBENT_SOLUTION =
             GLOBAL_STATE.incumbent_holder.global_augmented_incumbent_solution();
 
@@ -133,9 +144,11 @@ struct Status {
                    a_solver_ptr->time_keeper().elapsed_time() >=
                        this->option.general.time_max) {
             this->termination_status = TerminationStatus::TIME_OVER;
-        } else if (this->option.general.iteration_max >= 0 &&
+        } else if (this->option.tabu_search.is_enabled &&
+                   this->option.tabu_search.outer_iteration_max >= 0 &&
+                   STATISTICS.number_of_tabu_search_runs > 0 &&
                    TABU_SEARCH_RESULT.state.iteration >=
-                       this->option.general.iteration_max) {
+                       this->option.tabu_search.outer_iteration_max) {
             this->termination_status = TerminationStatus::ITERATION_OVER;
         } else {
             this->termination_status = TerminationStatus::UNKNOWN;
@@ -151,22 +164,31 @@ struct Status {
             this->model_ptr->reference().number_of_constraints();
         this->elapsed_time = a_solver_ptr->time_keeper().elapsed_time();
 
+        this->number_of_pdlp_runs          = STATISTICS.number_of_pdlp_runs;
+        this->number_of_cdcl_runs          = STATISTICS.number_of_cdcl_runs;
+        this->number_of_lagrange_dual_runs = STATISTICS.number_of_lagrange_dual_runs;
+        this->number_of_local_search_runs  = STATISTICS.number_of_local_search_runs;
+        this->number_of_tabu_search_runs   = STATISTICS.number_of_tabu_search_runs;
+
+        this->number_of_pdlp_iterations = STATISTICS.number_of_pdlp_iterations;
+        this->number_of_cdcl_iterations = STATISTICS.number_of_cdcl_iterations;
         this->number_of_local_search_iterations =
-            LOCAL_SEARCH_RESULT.core.number_of_iterations;
+            STATISTICS.number_of_local_search_iterations;
         this->number_of_lagrange_dual_iterations =
-            LAGRANGE_DUAL_RESULT.core.number_of_iterations;
+            STATISTICS.number_of_lagrange_dual_iterations;
         this->number_of_tabu_search_iterations =
-            TABU_SEARCH_RESULT.state.total_number_of_inner_iterations;
-        this->number_of_tabu_search_loops = TABU_SEARCH_RESULT.state.iteration;
+            STATISTICS.number_of_tabu_search_inner_iterations;
+        this->number_of_tabu_search_loops =
+            STATISTICS.number_of_tabu_search_outer_iterations;
         this->number_of_evaluated_moves =
-            TABU_SEARCH_RESULT.state.total_number_of_evaluated_moves;
+            STATISTICS.number_of_tabu_search_evaluated_moves;
 
         this->averaged_inner_iteration_speed =
-            TABU_SEARCH_RESULT.state.averaged_inner_iteration_speed;
+            STATISTICS.averaged_inner_iteration_speed();
         this->averaged_move_evaluation_speed =
-            TABU_SEARCH_RESULT.state.averaged_move_evaluation_speed;
+            STATISTICS.averaged_move_evaluation_speed();
         this->averaged_number_of_threads_move_evaluation =
-            TABU_SEARCH_RESULT.state.averaged_number_of_threads_move_evaluation;
+            STATISTICS.averaged_number_of_threads_move_evaluation();
 
         this->penalty_coefficients = this->model_ptr->state_exporter()
                                          .export_named_penalty_coefficients();
@@ -237,6 +259,27 @@ struct Status {
 
         a_object->emplace_back(  //
             "elapsed_time", this->elapsed_time);
+
+        a_object->emplace_back(  //
+            "number_of_pdlp_runs", this->number_of_pdlp_runs);
+
+        a_object->emplace_back(  //
+            "number_of_cdcl_runs", this->number_of_cdcl_runs);
+
+        a_object->emplace_back(  //
+            "number_of_lagrange_dual_runs", this->number_of_lagrange_dual_runs);
+
+        a_object->emplace_back(  //
+            "number_of_local_search_runs", this->number_of_local_search_runs);
+
+        a_object->emplace_back(  //
+            "number_of_tabu_search_runs", this->number_of_tabu_search_runs);
+
+        a_object->emplace_back(  //
+            "number_of_pdlp_iterations", this->number_of_pdlp_iterations);
+
+        a_object->emplace_back(  //
+            "number_of_cdcl_iterations", this->number_of_cdcl_iterations);
 
         a_object->emplace_back(                    //
             "number_of_lagrange_dual_iterations",  //

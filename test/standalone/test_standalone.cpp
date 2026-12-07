@@ -76,8 +76,8 @@ TEST(TestStandalone, option_iteration_and_time_limits_without_option_file) {
         const char            *argv[] = {"printemps", "--accept-continuous",
                                          mps_file.c_str()};
         standalone::Standalone standalone(3, argv);
-        EXPECT_EQ(option::GeneralOption::DEFAULT_ITERATION_MAX,
-                  standalone.option().general.iteration_max);
+        EXPECT_EQ(option::TabuSearchOption::DEFAULT_OUTER_ITERATION_MAX,
+                  standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(option::GeneralOption::DEFAULT_TIME_MAX,
                          standalone.option().general.time_max);
     }
@@ -91,7 +91,7 @@ TEST(TestStandalone, option_iteration_and_time_limits_without_option_file) {
         const char *argv[] = {"printemps", "--accept-continuous", "-k", "50",
                               mps_file.c_str()};
         standalone::Standalone standalone(5, argv);
-        EXPECT_EQ(50, standalone.option().general.iteration_max);
+        EXPECT_EQ(50, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(-1.0, standalone.option().general.time_max);
     }
 
@@ -104,7 +104,7 @@ TEST(TestStandalone, option_iteration_and_time_limits_without_option_file) {
         const char *argv[] = {"printemps", "--accept-continuous", "-t", "30.0",
                               mps_file.c_str()};
         standalone::Standalone standalone(5, argv);
-        EXPECT_EQ(-1, standalone.option().general.iteration_max);
+        EXPECT_EQ(-1, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(30.0, standalone.option().general.time_max);
     }
 
@@ -117,7 +117,7 @@ TEST(TestStandalone, option_iteration_and_time_limits_without_option_file) {
             "printemps", "--accept-continuous", "-k", "50", "-t",
             "30.0",      mps_file.c_str()};
         standalone::Standalone standalone(7, argv);
-        EXPECT_EQ(50, standalone.option().general.iteration_max);
+        EXPECT_EQ(50, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(30.0, standalone.option().general.time_max);
     }
 }
@@ -136,7 +136,7 @@ TEST(TestStandalone, option_iteration_and_time_limits_with_option_file) {
         const char *argv[] = {"printemps", "--accept-continuous", "-p",
                               option_file.c_str(), mps_file.c_str()};
         standalone::Standalone standalone(5, argv);
-        EXPECT_EQ(1, standalone.option().general.iteration_max);
+        EXPECT_EQ(1, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(0.1, standalone.option().general.time_max);
     }
 
@@ -150,7 +150,7 @@ TEST(TestStandalone, option_iteration_and_time_limits_with_option_file) {
             "printemps", "--accept-continuous", "-p", option_file.c_str(), "-k",
             "50",        mps_file.c_str()};
         standalone::Standalone standalone(7, argv);
-        EXPECT_EQ(50, standalone.option().general.iteration_max);
+        EXPECT_EQ(50, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(0.1, standalone.option().general.time_max);
     }
 
@@ -164,7 +164,7 @@ TEST(TestStandalone, option_iteration_and_time_limits_with_option_file) {
             "printemps", "--accept-continuous", "-p", option_file.c_str(), "-t",
             "30.0",      mps_file.c_str()};
         standalone::Standalone standalone(7, argv);
-        EXPECT_EQ(1, standalone.option().general.iteration_max);
+        EXPECT_EQ(1, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(30.0, standalone.option().general.time_max);
     }
 
@@ -183,7 +183,7 @@ TEST(TestStandalone, option_iteration_and_time_limits_with_option_file) {
                                          "30.0",
                                          mps_file.c_str()};
         standalone::Standalone standalone(9, argv);
-        EXPECT_EQ(50, standalone.option().general.iteration_max);
+        EXPECT_EQ(50, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(30.0, standalone.option().general.time_max);
     }
 }
@@ -202,8 +202,8 @@ TEST(TestStandalone,
         const char *argv[] = {"printemps", "--accept-continuous", "-p",
                               OPTION_FILE.c_str(), MPS_FILE.c_str()};
         standalone::Standalone standalone(5, argv);
-        EXPECT_EQ(option::GeneralOption::DEFAULT_ITERATION_MAX,
-                  standalone.option().general.iteration_max);
+        EXPECT_EQ(option::TabuSearchOption::DEFAULT_OUTER_ITERATION_MAX,
+                  standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(option::GeneralOption::DEFAULT_TIME_MAX,
                          standalone.option().general.time_max);
     }
@@ -218,7 +218,7 @@ TEST(TestStandalone,
             "printemps", "--accept-continuous", "-p", OPTION_FILE.c_str(), "-k",
             "50",        MPS_FILE.c_str()};
         standalone::Standalone standalone(7, argv);
-        EXPECT_EQ(50, standalone.option().general.iteration_max);
+        EXPECT_EQ(50, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(-1.0, standalone.option().general.time_max);
     }
 
@@ -232,7 +232,7 @@ TEST(TestStandalone,
             "printemps", "--accept-continuous", "-p", OPTION_FILE.c_str(), "-t",
             "30.0",      MPS_FILE.c_str()};
         standalone::Standalone standalone(7, argv);
-        EXPECT_EQ(-1, standalone.option().general.iteration_max);
+        EXPECT_EQ(-1, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(30.0, standalone.option().general.time_max);
     }
 
@@ -251,7 +251,7 @@ TEST(TestStandalone,
                                          "30.0",
                                          MPS_FILE.c_str()};
         standalone::Standalone standalone(9, argv);
-        EXPECT_EQ(50, standalone.option().general.iteration_max);
+        EXPECT_EQ(50, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(30.0, standalone.option().general.time_max);
     }
 }
@@ -274,7 +274,7 @@ TEST(TestStandalone,
     const std::string    MPS_FILE = find_test_file("dat/mps/test_00.mps");
     const ScopedTempFile OPTION_ITERATION_FILE(
         "test_option_iteration_only.json",
-        "{\"general\": {\"iteration_max\": 20}}");
+        "{\"tabu_search\": {\"outer_iteration_max\": 20}}");
     const ScopedTempFile OPTION_TIME_FILE(
         "test_option_time_only.json", "{\"general\": {\"time_max\": 15.0}}");
 
@@ -291,7 +291,7 @@ TEST(TestStandalone,
                                          "30.0",
                                          MPS_FILE.c_str()};
         standalone::Standalone standalone(7, argv);
-        EXPECT_EQ(20, standalone.option().general.iteration_max);
+        EXPECT_EQ(20, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(30.0, standalone.option().general.time_max);
     }
 
@@ -309,7 +309,7 @@ TEST(TestStandalone,
                                          "50",
                                          MPS_FILE.c_str()};
         standalone::Standalone standalone(7, argv);
-        EXPECT_EQ(50, standalone.option().general.iteration_max);
+        EXPECT_EQ(50, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(-1.0, standalone.option().general.time_max);
     }
 
@@ -326,7 +326,7 @@ TEST(TestStandalone,
                                          "50",
                                          MPS_FILE.c_str()};
         standalone::Standalone standalone(7, argv);
-        EXPECT_EQ(50, standalone.option().general.iteration_max);
+        EXPECT_EQ(50, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(15.0, standalone.option().general.time_max);
     }
 
@@ -344,7 +344,7 @@ TEST(TestStandalone,
                                          "30.0",
                                          MPS_FILE.c_str()};
         standalone::Standalone standalone(7, argv);
-        EXPECT_EQ(-1, standalone.option().general.iteration_max);
+        EXPECT_EQ(-1, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(30.0, standalone.option().general.time_max);
     }
 }
@@ -386,18 +386,26 @@ TEST(TestStandalone, direct_option_overrides) {
                                          "--accept-continuous",
                                          "--general.time_max",
                                          "42.5",
-                                         "--tabu_search.iteration_max=300",
+                                         "--tabu_search.inner_iteration_max=300",
                                          "--neighborhood.is_enabled_two_flip_move",
                                          "true",
                                          "--output.verbose=Minimal",
                                          "--evaluation_cache.max_edge_count=2000000",
+                                         "--general.algorithm_sequence=CDCL,LocalSearch,TabuSearch",
                                          MPS_FILE.c_str()};
-        standalone::Standalone standalone(10, argv);
+        standalone::Standalone standalone(11, argv);
         EXPECT_DOUBLE_EQ(42.5, standalone.option().general.time_max);
-        EXPECT_EQ(300, standalone.option().tabu_search.iteration_max);
+        EXPECT_EQ(300, standalone.option().tabu_search.inner_iteration_max);
         EXPECT_TRUE(standalone.option().neighborhood.is_enabled_two_flip_move);
         EXPECT_EQ(option::verbose::Minimal, standalone.option().output.verbose);
         EXPECT_EQ(2000000, standalone.option().evaluation_cache.max_edge_count);
+        ASSERT_EQ(3u, standalone.option().general.algorithm_sequence.size());
+        EXPECT_EQ(option::algorithm_type::AlgorithmType::CDCL,
+                  standalone.option().general.algorithm_sequence[0]);
+        EXPECT_EQ(option::algorithm_type::AlgorithmType::LocalSearch,
+                  standalone.option().general.algorithm_sequence[1]);
+        EXPECT_EQ(option::algorithm_type::AlgorithmType::TabuSearch,
+                  standalone.option().general.algorithm_sequence[2]);
     }
 
     // Override on top of -p option file (option_00.json has iteration_max=1,
@@ -407,7 +415,7 @@ TEST(TestStandalone, direct_option_overrides) {
             "printemps",         "--accept-continuous",     "-p",
             OPTION_FILE.c_str(), "--general.time_max=99.0", MPS_FILE.c_str()};
         standalone::Standalone standalone(6, argv);
-        EXPECT_EQ(1, standalone.option().general.iteration_max);
+        EXPECT_EQ(1, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(99.0, standalone.option().general.time_max);
     }
 
@@ -418,7 +426,7 @@ TEST(TestStandalone, direct_option_overrides) {
                                          "-p",
                                          OPTION_FILE.c_str(),
                                          "--general.time_max=99.0",
-                                         "--general.iteration_max=200",
+                                         "--tabu_search.outer_iteration_max=200",
                                          "--general.seed=10",
                                          "--output.verbose=Full",
                                          "-t",
@@ -432,7 +440,7 @@ TEST(TestStandalone, direct_option_overrides) {
                                          MPS_FILE.c_str()};
         standalone::Standalone standalone(17, argv);
         EXPECT_DOUBLE_EQ(12.5, standalone.option().general.time_max);
-        EXPECT_EQ(75, standalone.option().general.iteration_max);
+        EXPECT_EQ(75, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_EQ(20, standalone.option().general.seed);
         EXPECT_EQ(option::verbose::Minimal, standalone.option().output.verbose);
     }
@@ -442,12 +450,12 @@ TEST(TestStandalone, direct_option_overrides) {
     {
         const char            *argv[] = {"printemps",
                                          "--accept-continuous",
-                                         "--general.iteration_max=50",
+                                         "--tabu_search.outer_iteration_max=50",
                                          "-t",
                                          "10.0",
                                          MPS_FILE.c_str()};
         standalone::Standalone standalone(6, argv);
-        EXPECT_EQ(50, standalone.option().general.iteration_max);
+        EXPECT_EQ(50, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(10.0, standalone.option().general.time_max);
     }
     {
@@ -455,7 +463,7 @@ TEST(TestStandalone, direct_option_overrides) {
             "printemps", "--accept-continuous", "--general.time_max=20.0", "-k",
             "50",        MPS_FILE.c_str()};
         standalone::Standalone standalone(6, argv);
-        EXPECT_EQ(50, standalone.option().general.iteration_max);
+        EXPECT_EQ(50, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(20.0, standalone.option().general.time_max);
     }
 

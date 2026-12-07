@@ -238,7 +238,7 @@ TEST_F(TestCDCLBehavior, controller) {
     option.pdlp.is_enabled                = false;
     option.lagrange_dual.is_enabled       = false;
     option.local_search.is_enabled        = false;
-    option.tabu_search.iteration_max      = 0;
+    option.tabu_search.inner_iteration_max      = 0;
     option.cdcl.is_enabled                = true;
     option.output.verbose                 = option::verbose::Off;
 
@@ -263,7 +263,7 @@ TEST_F(TestCDCLBehavior, controller_parallel_portfolio) {
     option.pdlp.is_enabled                          = false;
     option.lagrange_dual.is_enabled                 = false;
     option.local_search.is_enabled                  = false;
-    option.tabu_search.iteration_max                = 0;
+    option.tabu_search.inner_iteration_max                = 0;
     option.cdcl.is_enabled                          = true;
     option.parallel.is_enabled_cdcl_parallelization = true;
     option.parallel.number_of_threads_cdcl          = 4;
@@ -292,7 +292,7 @@ TEST_F(TestCDCLBehavior, best_intermediate_solution) {
     option.pdlp.is_enabled                         = false;
     option.lagrange_dual.is_enabled                = false;
     option.local_search.is_enabled                 = false;
-    option.tabu_search.iteration_max               = 0;
+    option.tabu_search.inner_iteration_max               = 0;
     option.cdcl.is_enabled                         = true;
     option.cdcl.is_enabled_evaluate_full_solutions = true;
     option.output.verbose                          = option::verbose::Off;
@@ -335,7 +335,7 @@ TEST_F(TestCDCLBehavior, full_solution_evaluation_disabled_by_default) {
     option.pdlp.is_enabled                = false;
     option.lagrange_dual.is_enabled       = false;
     option.local_search.is_enabled        = false;
-    option.tabu_search.iteration_max      = 0;
+    option.tabu_search.inner_iteration_max      = 0;
     option.cdcl.is_enabled                = true;
     // cdcl.is_enabled_evaluate_full_solutions is false by default
     option.output.verbose = option::verbose::Off;
@@ -379,7 +379,7 @@ TEST_F(TestCDCLBehavior, selection_constraint_satisfaction) {
     option.pdlp.is_enabled                         = false;
     option.lagrange_dual.is_enabled                = false;
     option.local_search.is_enabled                 = false;
-    option.tabu_search.iteration_max               = 0;
+    option.tabu_search.inner_iteration_max               = 0;
     option.cdcl.is_enabled                         = true;
     option.cdcl.is_enabled_evaluate_full_solutions = true;
     option.output.verbose                          = option::verbose::Off;
@@ -570,7 +570,7 @@ TEST_F(TestCDCLBehavior, uip_pseudo_boolean_reason_and_level_zero_restart) {
     option.pdlp.is_enabled                     = false;
     option.lagrange_dual.is_enabled            = false;
     option.local_search.is_enabled             = false;
-    option.tabu_search.iteration_max           = 0;
+    option.tabu_search.inner_iteration_max           = 0;
     option.cdcl.is_enabled                     = true;
     option.cdcl.is_enabled_restart             = true;
     option.cdcl.initial_conflict_limit         = 1;
@@ -601,7 +601,7 @@ TEST_F(TestCDCLBehavior, pure_slack_variable_relaxation_and_tightening) {
     option.pdlp.is_enabled                                = false;
     option.lagrange_dual.is_enabled                       = false;
     option.local_search.is_enabled                        = false;
-    option.tabu_search.iteration_max                      = 0;
+    option.tabu_search.inner_iteration_max                      = 0;
     option.cdcl.is_enabled                                = true;
     option.cdcl.is_enabled_pure_slack_variable_relaxation = true;
     option.output.verbose = option::verbose::Off;
@@ -636,7 +636,7 @@ TEST_F(TestCDCLBehavior,
     option.pdlp.is_enabled                                = false;
     option.lagrange_dual.is_enabled                       = false;
     option.local_search.is_enabled                        = false;
-    option.tabu_search.iteration_max                      = 0;
+    option.tabu_search.inner_iteration_max                      = 0;
     option.cdcl.is_enabled                                = true;
     option.cdcl.is_enabled_pure_slack_variable_relaxation = true;
     option.output.verbose = option::verbose::Off;
@@ -687,7 +687,7 @@ TEST_F(TestCDCLBehavior, restart_modes_and_interruption) {
         option.cdcl.iteration_max             = 10000;
         option.lagrange_dual.is_enabled       = false;
         option.local_search.is_enabled        = false;
-        option.tabu_search.iteration_max      = 0;
+        option.tabu_search.inner_iteration_max      = 0;
         option.general.seed                   = 0;
 
         solver::Solver<int, double> solver(&model, option);
@@ -712,7 +712,7 @@ TEST_F(TestCDCLBehavior, restart_modes_and_interruption) {
         option.parallel.number_of_threads_cdcl          = 2;
         option.lagrange_dual.is_enabled                 = false;
         option.local_search.is_enabled                  = false;
-        option.tabu_search.iteration_max                = 0;
+        option.tabu_search.inner_iteration_max                = 0;
         option.general.seed                             = 0;
 
         solver::Solver<int, double> solver(&model, option);

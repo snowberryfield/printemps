@@ -21,6 +21,12 @@ namespace printemps::solver {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 class Solver {
+   public:
+    using Scheduler =
+        std::function<std::optional<option::algorithm_type::AlgorithmType>(
+            const GlobalState<T_Variable, T_Expression>&,
+            const option::Option&)>;
+
    private:
     model::Model<T_Variable, T_Expression>* m_model_ptr;
     GlobalState<T_Variable, T_Expression>   m_global_state;
@@ -31,7 +37,8 @@ class Solver {
     std::optional<std::function<bool()>>               m_check_interrupt;
 
     std::function<void(solver::GlobalState<T_Variable, T_Expression>*)>
-        m_callback;
+                             m_callback;
+    std::optional<Scheduler> m_scheduler;
 
     option::Option m_option_original;
     option::Option m_option;
@@ -148,6 +155,7 @@ class Solver {
 
     /*************************************************************************/
     inline void run_pdlp(void) {
+        const double START_TIME = m_time_keeper.clock();
         m_pdlp_controller.setup(m_model_ptr,         //
                                 &m_global_state,     //
                                 m_current_solution,  //
@@ -156,10 +164,14 @@ class Solver {
                                 m_callback,          //
                                 m_option);
         m_pdlp_controller.run();
+        const double ELAPSED_TIME = m_time_keeper.clock() - START_TIME;
+        m_global_state.execution_statistics.record_pdlp_run(
+            m_pdlp_controller.result().core.number_of_iterations, ELAPSED_TIME);
     }
 
     /*************************************************************************/
     inline void run_cdcl(void) {
+        const double START_TIME = m_time_keeper.clock();
         m_cdcl_controller.setup(m_model_ptr,         //
                                 &m_global_state,     //
                                 m_current_solution,  //
@@ -168,12 +180,16 @@ class Solver {
                                 m_callback,          //
                                 m_option);
         m_cdcl_controller.run();
-        m_current_solution = m_global_state.incumbent_holder
+        const double ELAPSED_TIME = m_time_keeper.clock() - START_TIME;
+        m_current_solution        = m_global_state.incumbent_holder
                                  .global_augmented_incumbent_sparse_solution();
+        m_global_state.execution_statistics.record_cdcl_run(
+            m_cdcl_controller.result().core.number_of_iterations, ELAPSED_TIME);
     }
 
     /*************************************************************************/
     inline void run_lagrange_dual(void) {
+        const double START_TIME = m_time_keeper.clock();
         m_lagrange_dual_controller.setup(m_model_ptr,         //
                                          &m_global_state,     //
                                          m_current_solution,  //
@@ -182,12 +198,17 @@ class Solver {
                                          m_callback,          //
                                          m_option);
         m_lagrange_dual_controller.run();
-        m_current_solution = m_global_state.incumbent_holder
+        const double ELAPSED_TIME = m_time_keeper.clock() - START_TIME;
+        m_current_solution        = m_global_state.incumbent_holder
                                  .global_augmented_incumbent_sparse_solution();
+        m_global_state.execution_statistics.record_lagrange_dual_run(
+            m_lagrange_dual_controller.result().core.number_of_iterations,
+            ELAPSED_TIME);
     }
 
     /*************************************************************************/
     inline void run_local_search(void) {
+        const double START_TIME = m_time_keeper.clock();
         m_local_search_controller.setup(m_model_ptr,         //
                                         &m_global_state,     //
                                         m_current_solution,  //
@@ -196,12 +217,18 @@ class Solver {
                                         m_callback,          //
                                         m_option);
         m_local_search_controller.run();
-        m_current_solution = m_global_state.incumbent_holder
+        const double ELAPSED_TIME = m_time_keeper.clock() - START_TIME;
+        m_current_solution        = m_global_state.incumbent_holder
                                  .global_augmented_incumbent_sparse_solution();
+        m_global_state.execution_statistics.record_local_search_run(
+            m_local_search_controller.result().core.number_of_iterations,
+            ELAPSED_TIME);
     }
 
     /*************************************************************************/
     inline void run_tabu_search(void) {
+        const double START_TIME = m_time_keeper.clock();
+        m_global_state.execution_statistics.record_tabu_search_run_start();
         m_tabu_search_controller.setup(m_model_ptr,         //
                                        &m_global_state,     //
                                        m_current_solution,  //
@@ -210,8 +237,22 @@ class Solver {
                                        m_callback,          //
                                        m_option);
         m_tabu_search_controller.run();
-        m_current_solution = m_global_state.incumbent_holder
+        const double ELAPSED_TIME = m_time_keeper.clock() - START_TIME;
+        m_current_solution        = m_global_state.incumbent_holder
                                  .global_augmented_incumbent_sparse_solution();
+        const auto& STATE = m_tabu_search_controller.result().state;
+        m_global_state.execution_statistics.record_tabu_search_run_finish(
+            STATE.iteration, STATE.total_number_of_inner_iterations,
+            STATE.total_number_of_evaluated_moves, ELAPSED_TIME,
+            STATE.averaged_inner_iteration_speed,
+            STATE.averaged_move_evaluation_speed,
+            STATE.averaged_number_of_threads_move_evaluation);
+    }
+
+    /*************************************************************************/
+    inline bool should_terminate_early(void) const noexcept {
+        return m_global_state.is_proven_infeasible() ||
+               m_global_state.termination_status != TerminationStatus::UNKNOWN;
     }
 
    public:
@@ -241,6 +282,7 @@ class Solver {
         m_time_keeper.initialize();
         m_check_interrupt = std::nullopt;
         m_callback        = [](auto) {};
+        m_scheduler.reset();
 
         m_option_original.initialize();
         m_option.initialize();
@@ -296,6 +338,104 @@ class Solver {
     /*************************************************************************/
     inline void clear_callback(void) {
         m_callback = [](auto) {};
+    }
+
+    /*************************************************************************/
+    inline void set_scheduler(const Scheduler& a_SCHEDULER) {
+        m_scheduler = a_SCHEDULER;
+    }
+
+    /*************************************************************************/
+    inline void clear_scheduler(void) {
+        m_scheduler.reset();
+    }
+
+    /*************************************************************************/
+    inline bool is_algorithm_enabled(
+        const option::algorithm_type::AlgorithmType a_ALGORITHM)
+        const noexcept {
+        switch (a_ALGORITHM) {
+            case option::algorithm_type::AlgorithmType::PDLP:
+                return m_option.pdlp.is_enabled;
+            case option::algorithm_type::AlgorithmType::CDCL:
+                return m_option.cdcl.is_enabled;
+            case option::algorithm_type::AlgorithmType::LagrangeDual:
+                return m_option.lagrange_dual.is_enabled;
+            case option::algorithm_type::AlgorithmType::LocalSearch:
+                return m_option.local_search.is_enabled;
+            case option::algorithm_type::AlgorithmType::TabuSearch:
+                return m_option.tabu_search.is_enabled;
+            default:
+                return false;
+        }
+    }
+
+    /*************************************************************************/
+    inline bool run_algorithm(
+        const option::algorithm_type::AlgorithmType a_ALGORITHM) {
+        if (!this->is_algorithm_enabled(a_ALGORITHM)) {
+            return false;
+        }
+
+        const std::string ALGORITHM_NAME =
+            option::algorithm_type::AlgorithmTypeInverseMap.at(a_ALGORITHM);
+
+        m_global_state.minimal_progress_tracker.update_running_status(
+            ALGORITHM_NAME, m_time_keeper,
+            m_option.output.verbose == option::verbose::Minimal);
+
+        switch (a_ALGORITHM) {
+            case option::algorithm_type::AlgorithmType::PDLP: {
+                PROFILE("pdlp") {
+                    this->run_pdlp();
+                }
+                break;
+            }
+            case option::algorithm_type::AlgorithmType::CDCL: {
+                PROFILE("cdcl") {
+                    this->run_cdcl();
+                }
+                break;
+            }
+            case option::algorithm_type::AlgorithmType::LagrangeDual: {
+                PROFILE("lagrange_dual") {
+                    this->run_lagrange_dual();
+                }
+                break;
+            }
+            case option::algorithm_type::AlgorithmType::LocalSearch: {
+                PROFILE("local_search") {
+                    this->run_local_search();
+                }
+                break;
+            }
+            case option::algorithm_type::AlgorithmType::TabuSearch: {
+                PROFILE("tabu_search") {
+                    this->run_tabu_search();
+                }
+                break;
+            }
+            default: {
+                return false;
+            }
+        }
+
+        if (a_ALGORITHM != option::algorithm_type::AlgorithmType::TabuSearch) {
+            m_global_state.minimal_progress_tracker.check_and_print(
+                ALGORITHM_NAME, m_model_ptr, &m_global_state, m_time_keeper,
+                m_option.output.verbose == option::verbose::Minimal, true);
+        }
+
+        /**
+         * Run online bounding if the feasible incumbent objective improved.
+         */
+        if (!this->should_terminate_early()) {
+            PROFILE("update_bounds") {
+                m_global_state.try_online_bounding(m_option);
+            }
+        }
+
+        return true;
     }
 
     /*************************************************************************/
@@ -553,117 +693,42 @@ class Solver {
             m_option.output.verbose >= option::verbose::Outer);
 
         /**
-         * Solve relaxed LP to obtain a dual bound (Optional).
+         * Execute algorithms according to the custom scheduler or configured
+         * algorithm sequence.
          */
-        if (m_option.pdlp.is_enabled) {
-            m_global_state.minimal_progress_tracker.update_running_status(
-                "PDLP", m_time_keeper,
-                m_option.output.verbose == option::verbose::Minimal);
-            PROFILE("pdlp") {
-                this->run_pdlp();
+        if (m_scheduler.has_value()) {
+            while (true) {
+                const auto NEXT_ALGORITHM =
+                    (*m_scheduler)(m_global_state, m_option);
+                if (!NEXT_ALGORITHM.has_value()) {
+                    break;
+                }
+                this->run_algorithm(*NEXT_ALGORITHM);
+                if (this->should_terminate_early()) {
+                    const std::string ALGORITHM_NAME =
+                        option::algorithm_type::AlgorithmTypeInverseMap.at(
+                            *NEXT_ALGORITHM);
+                    utility::print_message(
+                        ALGORITHM_NAME +
+                            " terminated early. Skipping remaining phases.",
+                        m_option.output.verbose >= option::verbose::Outer);
+                    return this->postprocess();
+                }
             }
-            m_global_state.minimal_progress_tracker.check_and_print(
-                "PDLP", m_model_ptr, &m_global_state, m_time_keeper,
-                m_option.output.verbose == option::verbose::Minimal, true);
-        }
-
-        /**
-         * If PDLP proved the LP relaxation infeasible or terminated early, skip
-         * remaining phases.
-         */
-        if (m_global_state.is_proven_infeasible() ||
-            m_global_state.termination_status != TerminationStatus::UNKNOWN) {
-            utility::print_message(
-                "PDLP terminated early. Skipping remaining phases.",
-                m_option.output.verbose >= option::verbose::Outer);
-            return this->postprocess();
-        }
-
-        /**
-         * Solve using CDCL to find a feasible solution (Optional).
-         */
-        if (m_option.cdcl.is_enabled) {
-            m_global_state.minimal_progress_tracker.update_running_status(
-                "CDCL", m_time_keeper,
-                m_option.output.verbose == option::verbose::Minimal);
-            PROFILE("cdcl") {
-                this->run_cdcl();
+        } else {
+            for (const auto& algorithm : m_option.general.algorithm_sequence) {
+                this->run_algorithm(algorithm);
+                if (this->should_terminate_early()) {
+                    const std::string ALGORITHM_NAME =
+                        option::algorithm_type::AlgorithmTypeInverseMap.at(
+                            algorithm);
+                    utility::print_message(
+                        ALGORITHM_NAME +
+                            " terminated early. Skipping remaining phases.",
+                        m_option.output.verbose >= option::verbose::Outer);
+                    return this->postprocess();
+                }
             }
-            m_global_state.minimal_progress_tracker.check_and_print(
-                "CDCL", m_model_ptr, &m_global_state, m_time_keeper,
-                m_option.output.verbose == option::verbose::Minimal, true);
-        }
-
-        /**
-         * If CDCL proved the problem infeasible or terminated early, skip
-         * remaining phases.
-         */
-        if (m_global_state.is_proven_infeasible() ||
-            m_global_state.termination_status != TerminationStatus::UNKNOWN) {
-            utility::print_message(
-                "CDCL terminated early. Skipping remaining phases.",
-                m_option.output.verbose >= option::verbose::Outer);
-            return this->postprocess();
-        }
-
-        /**
-         * Solve Lagrange dual to obtain a better initial solution (Optional).
-         */
-        if (m_option.lagrange_dual.is_enabled) {
-            m_global_state.minimal_progress_tracker.update_running_status(
-                "LagrangeDual", m_time_keeper,
-                m_option.output.verbose == option::verbose::Minimal);
-            PROFILE("lagrange_dual") {
-                this->run_lagrange_dual();
-            }
-            m_global_state.minimal_progress_tracker.check_and_print(
-                "LagrangeDual", m_model_ptr, &m_global_state, m_time_keeper,
-                m_option.output.verbose == option::verbose::Minimal, true);
-        }
-
-        /**
-         * If Lagrange dual terminated early, skip remaining phases.
-         */
-        if (m_global_state.termination_status != TerminationStatus::UNKNOWN) {
-            utility::print_message(
-                "Lagrange dual terminated early. Skipping remaining phases.",
-                m_option.output.verbose >= option::verbose::Outer);
-            return this->postprocess();
-        }
-
-        /**
-         * Run a local search to improve the initial solution (optional).
-         */
-        if (m_option.local_search.is_enabled) {
-            m_global_state.minimal_progress_tracker.update_running_status(
-                "LocalSearch", m_time_keeper,
-                m_option.output.verbose == option::verbose::Minimal);
-            PROFILE("local_search") {
-                this->run_local_search();
-            }
-            m_global_state.minimal_progress_tracker.check_and_print(
-                "LocalSearch", m_model_ptr, &m_global_state, m_time_keeper,
-                m_option.output.verbose == option::verbose::Minimal, true);
-        }
-
-        /**
-         * If local search terminated early, skip remaining phases.
-         */
-        if (m_global_state.termination_status != TerminationStatus::UNKNOWN) {
-            utility::print_message(
-                "Local search terminated early. Skipping remaining phases.",
-                m_option.output.verbose >= option::verbose::Outer);
-            return this->postprocess();
-        }
-
-        /**
-         * Run tabu searches to find better solutions.
-         */
-        m_global_state.minimal_progress_tracker.update_running_status(
-            "TabuSearch", m_time_keeper,
-            m_option.output.verbose == option::verbose::Minimal);
-        PROFILE("tabu_search") {
-            this->run_tabu_search();
         }
 
         /**

@@ -34,8 +34,9 @@ class TabuSearchControllerLogger {
     TabuSearchControllerLogger(
         const std::string                                   &a_FILE_NAME,
         TabuSearchController<T_Variable, T_Expression>      *a_controller_ptr,
-        TabuSearchControllerState<T_Variable, T_Expression> *a_state_ptr) {
-        this->setup(a_FILE_NAME, a_controller_ptr, a_state_ptr);
+        TabuSearchControllerState<T_Variable, T_Expression> *a_state_ptr,
+        const bool                                           a_IS_APPEND = false) {
+        this->setup(a_FILE_NAME, a_controller_ptr, a_state_ptr, a_IS_APPEND);
     }
 
     /*************************************************************************/
@@ -52,10 +53,15 @@ class TabuSearchControllerLogger {
     void setup(
         const std::string                                   &a_FILE_NAME,
         TabuSearchController<T_Variable, T_Expression>      *a_controller_ptr,
-        TabuSearchControllerState<T_Variable, T_Expression> *a_state_ptr) {
+        TabuSearchControllerState<T_Variable, T_Expression> *a_state_ptr,
+        const bool                                           a_IS_APPEND = false) {
         this->initialize();
         m_file_name = a_FILE_NAME;
-        m_ofstream.open(a_FILE_NAME);
+        if (a_IS_APPEND) {
+            m_ofstream.open(a_FILE_NAME, std::ios::out | std::ios::app);
+        } else {
+            m_ofstream.open(a_FILE_NAME, std::ios::out | std::ios::trunc);
+        }
 
         m_controller_ptr = a_controller_ptr;
         m_state_ptr      = a_state_ptr;
@@ -75,6 +81,9 @@ class TabuSearchControllerLogger {
     void write_header(void) {
         m_ofstream                                            //
             << "#iteration "                                  //
+            << "cumulative_iteration "                        //
+            << "tabu_search_run_count "                       //
+            << "has_other_solver_since_last_tabu_search "     //
             << "elapsed_time "                                //
             << "averaged_inner_iteration_speed "              //
             << "averaged_move_evaluation_speed "              //
@@ -136,8 +145,19 @@ class TabuSearchControllerLogger {
             s.penalty_coefficient_update_mode ==
             PenaltyCoefficientUpdateMode::Reset;
 
+        const auto &STATISTICS = global_state_ptr->execution_statistics;
+        const long  CUMULATIVE_ITERATION =
+            STATISTICS.number_of_tabu_search_outer_iterations + s.iteration;
+        const int TABU_SEARCH_RUN_COUNT =
+            std::max(1, STATISTICS.number_of_tabu_search_runs);
+        const bool HAS_OTHER_SOLVER =
+            STATISTICS.has_other_solver_since_last_tabu_search;
+
         m_ofstream                                                //
             << s.iteration << " "                                 //
+            << CUMULATIVE_ITERATION << " "                        //
+            << TABU_SEARCH_RUN_COUNT << " "                       //
+            << HAS_OTHER_SOLVER << " "                            //
             << s.total_elapsed_time << " "                        //
             << s.averaged_inner_iteration_speed << " "            //
             << s.averaged_move_evaluation_speed << " "            //

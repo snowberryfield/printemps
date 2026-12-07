@@ -9,15 +9,23 @@
 namespace printemps::option {
 /*****************************************************************************/
 struct GeneralOption {
-    int    iteration_max;
-    double time_max;
-    double target_objective_value;
-    int    seed;
+    double                                       time_max;
+    double                                       target_objective_value;
+    int                                          seed;
+    std::vector<algorithm_type::AlgorithmType>   algorithm_sequence;
 
-    static constexpr int    DEFAULT_ITERATION_MAX          = 100;
     static constexpr double DEFAULT_TIME_MAX               = 120.0;
     static constexpr double DEFAULT_TARGET_OBJECTIVE_VALUE = -1E100;
     static constexpr int    DEFAULT_SEED                   = 1;
+
+    inline static const std::vector<algorithm_type::AlgorithmType>
+        DEFAULT_ALGORITHM_SEQUENCE = {
+            algorithm_type::AlgorithmType::PDLP,          //
+            algorithm_type::AlgorithmType::CDCL,          //
+            algorithm_type::AlgorithmType::LagrangeDual,  //
+            algorithm_type::AlgorithmType::LocalSearch,   //
+            algorithm_type::AlgorithmType::TabuSearch     //
+    };
 
     /*************************************************************************/
     GeneralOption(void) {
@@ -31,19 +39,14 @@ struct GeneralOption {
 
     /*************************************************************************/
     void initialize(void) {
-        this->iteration_max          = DEFAULT_ITERATION_MAX;
         this->time_max               = DEFAULT_TIME_MAX;
         this->target_objective_value = DEFAULT_TARGET_OBJECTIVE_VALUE;
         this->seed                   = DEFAULT_SEED;
+        this->algorithm_sequence     = DEFAULT_ALGORITHM_SEQUENCE;
     }
 
     /*************************************************************************/
     void print(void) const {
-        utility::print(                      //
-            " -- general.iteration_max: " +  //
-            utility::to_string(              //
-                this->iteration_max, "%d"));
-
         utility::print(                 //
             " -- general.time_max: " +  //
             utility::to_string(         //
@@ -58,15 +61,25 @@ struct GeneralOption {
             " -- general.seed: " +  //
             utility::to_string(     //
                 this->seed, "%d"));
+
+        std::string sequence_string = "[";
+        for (std::size_t i = 0; i < this->algorithm_sequence.size(); i++) {
+            if (i > 0) {
+                sequence_string += ", ";
+            }
+            sequence_string += algorithm_type::AlgorithmTypeInverseMap.at(
+                this->algorithm_sequence[i]);
+        }
+        sequence_string += "]";
+
+        utility::print(                           //
+            " -- general.algorithm_sequence: " +  //
+            sequence_string);
     }
 
     /**************************************************************************/
     inline void setup(const utility::json::JsonObject &a_OBJECT) {
         this->initialize();
-
-        read_json(                 //
-            &this->iteration_max,  //
-            "iteration_max", a_OBJECT);
 
         read_json(            //
             &this->time_max,  //
@@ -79,15 +92,15 @@ struct GeneralOption {
         read_json(        //
             &this->seed,  //
             "seed", a_OBJECT);
+
+        read_json(                      //
+            &this->algorithm_sequence,  //
+            "algorithm_sequence", a_OBJECT);
     }
 
     /**************************************************************************/
     inline utility::json::JsonObject to_json(void) const {
         utility::json::JsonObject object;
-        object.emplace_back(  //
-            "iteration_max",  //
-            this->iteration_max);
-
         object.emplace_back(  //
             "time_max",       //
             this->time_max);
@@ -99,6 +112,15 @@ struct GeneralOption {
         object.emplace_back(  //
             "seed",           //
             this->seed);
+
+        utility::json::JsonArray sequence_array;
+        for (const auto &algorithm : this->algorithm_sequence) {
+            sequence_array.emplace_back(
+                algorithm_type::AlgorithmTypeInverseMap.at(algorithm));
+        }
+        object.emplace_back(        //
+            "algorithm_sequence",   //
+            sequence_array);
 
         return object;
     }

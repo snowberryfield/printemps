@@ -9,8 +9,11 @@
 namespace printemps::option {
 /*****************************************************************************/
 struct TabuSearchOption {
-    int                 iteration_max;
-    double              time_max;
+    bool                is_enabled;
+    int                 outer_iteration_max;
+    int                 inner_iteration_max;
+    double              outer_time_max;
+    double              inner_time_max;
     int                 log_interval;
     int                 initial_tabu_tenure;
     double              tabu_tenure_randomize_rate;
@@ -34,8 +37,11 @@ struct TabuSearchOption {
     bool                is_enabled_ignore_tabu_if_global_incumbent;
     int                 number_of_initial_modification;
 
-    static constexpr int    DEFAULT_ITERATION_MAX                       = 200;
-    static constexpr double DEFAULT_TIME_MAX                            = 120.0;
+    static constexpr bool   DEFAULT_IS_ENABLED                          = true;
+    static constexpr int    DEFAULT_OUTER_ITERATION_MAX                 = 100;
+    static constexpr int    DEFAULT_INNER_ITERATION_MAX                 = 200;
+    static constexpr double DEFAULT_OUTER_TIME_MAX                      = -1.0;
+    static constexpr double DEFAULT_INNER_TIME_MAX                      = 120.0;
     static constexpr int    DEFAULT_LOG_INTERVAL                        = 10;
     static constexpr int    DEFAULT_INITIAL_TABU_TENURE                 = 10;
     static constexpr double DEFAULT_TABU_TENURE_RANDOMIZE_RATE          = 0.3;
@@ -78,8 +84,11 @@ struct TabuSearchOption {
 
     /*************************************************************************/
     void initialize(void) {
-        this->iteration_max              = DEFAULT_ITERATION_MAX;
-        this->time_max                   = DEFAULT_TIME_MAX;
+        this->is_enabled                 = DEFAULT_IS_ENABLED;
+        this->outer_iteration_max        = DEFAULT_OUTER_ITERATION_MAX;
+        this->inner_iteration_max        = DEFAULT_INNER_ITERATION_MAX;
+        this->outer_time_max             = DEFAULT_OUTER_TIME_MAX;
+        this->inner_time_max             = DEFAULT_INNER_TIME_MAX;
         this->log_interval               = DEFAULT_LOG_INTERVAL;
         this->initial_tabu_tenure        = DEFAULT_INITIAL_TABU_TENURE;
         this->tabu_tenure_randomize_rate = DEFAULT_TABU_TENURE_RANDOMIZE_RATE;
@@ -117,15 +126,30 @@ struct TabuSearchOption {
 
     /*************************************************************************/
     void print(void) const {
-        utility::print(                          //
-            " -- tabu_search.iteration_max: " +  //
-            utility::to_string(                  //
-                this->iteration_max, "%d"));
+        utility::print(                       //
+            " -- tabu_search.is_enabled: " +  //
+            utility::to_true_or_false(        //
+                this->is_enabled));
 
-        utility::print(                     //
-            " -- tabu_search.time_max: " +  //
-            utility::to_string(             //
-                this->time_max, "%f"));
+        utility::print(                                //
+            " -- tabu_search.outer_iteration_max: " +  //
+            utility::to_string(                        //
+                this->outer_iteration_max, "%d"));
+
+        utility::print(                                //
+            " -- tabu_search.inner_iteration_max: " +  //
+            utility::to_string(                        //
+                this->inner_iteration_max, "%d"));
+
+        utility::print(                           //
+            " -- tabu_search.outer_time_max: " +  //
+            utility::to_string(                   //
+                this->outer_time_max, "%f"));
+
+        utility::print(                           //
+            " -- tabu_search.inner_time_max: " +  //
+            utility::to_string(                   //
+                this->inner_time_max, "%f"));
 
         utility::print(                         //
             " -- tabu_search.log_interval: " +  //
@@ -241,13 +265,25 @@ struct TabuSearchOption {
     inline void setup(const utility::json::JsonObject &a_OBJECT) {
         this->initialize();
 
-        read_json(                 //
-            &this->iteration_max,  //
-            "iteration_max", a_OBJECT);
+        read_json(              //
+            &this->is_enabled,  //
+            "is_enabled", a_OBJECT);
 
-        read_json(            //
-            &this->time_max,  //
-            "time_max", a_OBJECT);
+        read_json(                       //
+            &this->outer_iteration_max,  //
+            "outer_iteration_max", a_OBJECT);
+
+        read_json(                       //
+            &this->inner_iteration_max,  //
+            "inner_iteration_max", a_OBJECT);
+
+        read_json(                  //
+            &this->outer_time_max,  //
+            "outer_time_max", a_OBJECT);
+
+        read_json(                  //
+            &this->inner_time_max,  //
+            "inner_time_max", a_OBJECT);
 
         read_json(                //
             &this->log_interval,  //
@@ -342,12 +378,24 @@ struct TabuSearchOption {
     inline utility::json::JsonObject to_json(void) const {
         utility::json::JsonObject object;
         object.emplace_back(  //
-            "iteration_max",  //
-            this->iteration_max);
+            "is_enabled",     //
+            this->is_enabled);
 
-        object.emplace_back(  //
-            "time_max",       //
-            this->time_max);
+        object.emplace_back(        //
+            "outer_iteration_max",  //
+            this->outer_iteration_max);
+
+        object.emplace_back(        //
+            "inner_iteration_max",  //
+            this->inner_iteration_max);
+
+        object.emplace_back(   //
+            "outer_time_max",  //
+            this->outer_time_max);
+
+        object.emplace_back(   //
+            "inner_time_max",  //
+            this->inner_time_max);
 
         object.emplace_back(  //
             "log_interval",   //

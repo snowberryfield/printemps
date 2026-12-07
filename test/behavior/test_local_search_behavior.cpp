@@ -22,7 +22,7 @@ class TestLocalSearchBehavior : public ::testing::Test {
         m_option.lagrange_dual.is_enabled       = false;
         m_option.local_search.is_enabled        = true;
         m_option.local_search.iteration_max     = 100;
-        m_option.tabu_search.iteration_max      = 0;
+        m_option.tabu_search.inner_iteration_max      = 0;
     }
 
     solver::Result<int, double> solve(model::IPModel* a_model_ptr) const {

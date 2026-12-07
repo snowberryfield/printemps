@@ -140,9 +140,14 @@ class Standalone {
                 const auto &GENERAL_OBJECT =
                     std::any_cast<const utility::json::JsonObject &>(
                         OPTION_OBJECT.at("general"));
-                is_specified_iteration_max_in_file =
-                    GENERAL_OBJECT.find("iteration_max");
                 is_specified_time_max_in_file = GENERAL_OBJECT.find("time_max");
+            }
+            if (OPTION_OBJECT.find("tabu_search")) {
+                const auto &TABU_SEARCH_OBJECT =
+                    std::any_cast<const utility::json::JsonObject &>(
+                        OPTION_OBJECT.at("tabu_search"));
+                is_specified_iteration_max_in_file =
+                    TABU_SEARCH_OBJECT.find("outer_iteration_max");
             }
         }
 
@@ -155,8 +160,8 @@ class Standalone {
                 auto &section_json = std::any_cast<utility::json::JsonObject &>(
                     option_json[override_item.section]);
                 section_json[override_item.key] = override_item.typed_value;
-                if (override_item.section == "general" &&
-                    override_item.key == "iteration_max") {
+                if (override_item.section == "tabu_search" &&
+                    override_item.key == "outer_iteration_max") {
                     is_specified_iteration_max_in_file = true;
                 }
                 if (override_item.section == "general" &&
@@ -176,7 +181,8 @@ class Standalone {
         }
 
         if (CONFIGURATION.iteration_max.has_value()) {
-            m_option.general.iteration_max = *CONFIGURATION.iteration_max;
+            m_option.tabu_search.outer_iteration_max =
+                *CONFIGURATION.iteration_max;
         }
         if (CONFIGURATION.time_max.has_value()) {
             m_option.general.time_max = *CONFIGURATION.time_max;
@@ -195,7 +201,7 @@ class Standalone {
         } else if (!CONFIGURATION.iteration_max.has_value() &&
                    CONFIGURATION.time_max.has_value()) {
             if (!is_specified_iteration_max_in_file) {
-                m_option.general.iteration_max = -1;
+                m_option.tabu_search.outer_iteration_max = -1;
             }
         }
         if (CONFIGURATION.verbose.has_value()) {

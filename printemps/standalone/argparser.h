@@ -154,6 +154,32 @@ class ArgParser {
             typed_value = utility::ArgParser::parse_boolean(RAW_VALUE, a_NAME);
         } else if (EXPECTED_TYPE == typeid(std::string)) {
             typed_value = RAW_VALUE;
+        } else if (EXPECTED_TYPE == typeid(utility::json::JsonArray)) {
+            utility::json::JsonArray parsed_array;
+            std::string              trimmed = RAW_VALUE;
+            const auto               FIRST   = trimmed.find_first_not_of(" \t");
+            if (FIRST != std::string::npos) {
+                const auto LAST = trimmed.find_last_not_of(" \t");
+                trimmed         = trimmed.substr(FIRST, LAST - FIRST + 1);
+            } else {
+                trimmed.clear();
+            }
+            if (trimmed.size() >= 2 && trimmed.front() == '[' &&
+                trimmed.back() == ']') {
+                trimmed = trimmed.substr(1, trimmed.size() - 2);
+            }
+            std::stringstream string_stream(trimmed);
+            std::string       token;
+            while (std::getline(string_stream, token, ',')) {
+                const auto TOKEN_FIRST = token.find_first_not_of(" \t\"'");
+                if (TOKEN_FIRST == std::string::npos) {
+                    continue;
+                }
+                const auto TOKEN_LAST = token.find_last_not_of(" \t\"'");
+                parsed_array.emplace_back(
+                    token.substr(TOKEN_FIRST, TOKEN_LAST - TOKEN_FIRST + 1));
+            }
+            typed_value = parsed_array;
         } else {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -221,12 +247,12 @@ class ArgParser {
             .group("Solver")
             .value_name("INT")
             .help(
-                "Specify the allowed maximum number of outer loop iterations. "
-                "Negative value indicates no limit; if only -t is specified "
-                "without -p or --general.iteration_max, this is set to no "
-                "limit.")
-            .default_label(
-                std::to_string(option::GeneralOption::DEFAULT_ITERATION_MAX))
+                "Specify the allowed maximum number of tabu search outer loop "
+                "iterations. Negative value indicates no limit; if only -t is "
+                "specified without -p or --tabu_search.outer_iteration_max, "
+                "this is set to no limit.")
+            .default_label(std::to_string(
+                option::TabuSearchOption::DEFAULT_OUTER_ITERATION_MAX))
             .bind(m_configuration.iteration_max);
 
         std::ostringstream default_time_max_stream;
@@ -333,7 +359,7 @@ class ArgParser {
         m_parser.add_help_note(
             "Option Overrides", "--<section>.<key> VALUE",
             "Override any solver option directly (e.g., --general.time_max 60, "
-            "--tabu_search.iteration_max 500, "
+            "--tabu_search.inner_iteration_max 500, "
             "--neighborhood.is_enabled_two_flip_move true). Supports both "
             "'--section.key VALUE' and '--section.key=VALUE'.");
 

@@ -24,7 +24,7 @@ class TestLagrangeDualBehavior : public ::testing::Test {
         m_option.lagrange_dual.iteration_max    = 3000;
         m_option.lagrange_dual.tolerance        = 1e-6;
         m_option.local_search.is_enabled        = false;
-        m_option.tabu_search.iteration_max      = 0;
+        m_option.tabu_search.inner_iteration_max      = 0;
     }
 };
 
@@ -130,7 +130,7 @@ TEST_F(TestLagrangeDualBehavior, solve_with_dependent_binary_variables) {
     option.lagrange_dual.iteration_max    = 3000;
     option.lagrange_dual.tolerance        = 1e-6;
     option.local_search.is_enabled        = false;
-    option.tabu_search.iteration_max      = 0;
+    option.tabu_search.inner_iteration_max      = 0;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -181,7 +181,7 @@ TEST_F(TestLagrangeDualBehavior, solve_with_selection_variables) {
     option.lagrange_dual.iteration_max    = 3000;
     option.lagrange_dual.tolerance        = 1e-6;
     option.local_search.is_enabled        = false;
-    option.tabu_search.iteration_max      = 0;
+    option.tabu_search.inner_iteration_max      = 0;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -224,7 +224,7 @@ TEST_F(TestLagrangeDualBehavior,
     option.cdcl.is_enabled                = false;
     option.lagrange_dual.is_enabled       = true;
     option.local_search.is_enabled        = false;
-    option.tabu_search.iteration_max      = 0;
+    option.tabu_search.inner_iteration_max      = 0;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -249,7 +249,7 @@ TEST_F(TestLagrangeDualBehavior, skip_when_integer_variables_present) {
     option.preprocess.is_enabled_presolve = false;
     option.lagrange_dual.is_enabled       = true;
     option.local_search.is_enabled        = false;
-    option.tabu_search.iteration_max      = 0;
+    option.tabu_search.inner_iteration_max      = 0;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -305,7 +305,7 @@ TEST_F(TestLagrangeDualBehavior,
     option.lagrange_dual.iteration_max    = 1500;
     option.lagrange_dual.tolerance        = 0.0;
     option.local_search.is_enabled        = false;
-    option.tabu_search.iteration_max      = 0;
+    option.tabu_search.inner_iteration_max      = 0;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();

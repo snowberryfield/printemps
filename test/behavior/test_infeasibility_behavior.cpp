@@ -370,7 +370,7 @@ TEST_F(TestInfeasibilityBehavior, no_feasible_solution_found_iteration_over) {
     option.cdcl.is_enabled                = false;
     option.lagrange_dual.is_enabled       = false;
     option.local_search.is_enabled        = false;
-    option.general.iteration_max          = 0;
+    option.tabu_search.outer_iteration_max          = 0;
 
     solver::IPSolver solver(&model, option);
     const auto       RESULT = solver.solve();

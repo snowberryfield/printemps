@@ -13,13 +13,25 @@ using namespace printemps;
 TEST(TestTabuSearchOption, initialize) {
     using namespace printemps::option;
     TabuSearchOption option;
-    EXPECT_EQ(                                    //
-        TabuSearchOption::DEFAULT_ITERATION_MAX,  //
-        option.iteration_max);
+    EXPECT_EQ(                                 //
+        TabuSearchOption::DEFAULT_IS_ENABLED,  //
+        option.is_enabled);
 
-    EXPECT_DOUBLE_EQ(                        //
-        TabuSearchOption::DEFAULT_TIME_MAX,  //
-        option.time_max);
+    EXPECT_EQ(                                          //
+        TabuSearchOption::DEFAULT_OUTER_ITERATION_MAX,  //
+        option.outer_iteration_max);
+
+    EXPECT_EQ(                                          //
+        TabuSearchOption::DEFAULT_INNER_ITERATION_MAX,  //
+        option.inner_iteration_max);
+
+    EXPECT_DOUBLE_EQ(                              //
+        TabuSearchOption::DEFAULT_OUTER_TIME_MAX,  //
+        option.outer_time_max);
+
+    EXPECT_DOUBLE_EQ(                              //
+        TabuSearchOption::DEFAULT_INNER_TIME_MAX,  //
+        option.inner_time_max);
 
     EXPECT_EQ(                                   //
         TabuSearchOption::DEFAULT_LOG_INTERVAL,  //

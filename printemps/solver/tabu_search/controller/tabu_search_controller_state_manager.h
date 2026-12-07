@@ -87,7 +87,7 @@ class TabuSearchControllerStateManager {
         m_state.pruning_rate_threshold =
             m_option.tabu_search.pruning_rate_threshold;
         m_state.number_of_initial_modification = 0;
-        m_state.iteration_max = m_option.tabu_search.iteration_max;
+        m_state.iteration_max = m_option.tabu_search.inner_iteration_max;
         m_state.penalty_coefficient_relaxing_rate =
             m_option.penalty.penalty_coefficient_relaxing_rate;
         m_state.penalty_coefficient_tightening_rate =
@@ -170,7 +170,7 @@ class TabuSearchControllerStateManager {
 
         option.neighborhood.improvability_screening_mode =
             m_state.improvability_screening_mode;
-        option.tabu_search.iteration_max = m_state.iteration_max;
+        option.tabu_search.inner_iteration_max = m_state.iteration_max;
         option.general.seed              = m_option.general.seed + m_state.iteration;
         option.tabu_search.number_of_initial_modification =
             m_state.number_of_initial_modification;
@@ -364,7 +364,7 @@ class TabuSearchControllerStateManager {
                  * not updated.
                  */
                 if (m_state.tabu_search_result.number_of_iterations ==
-                    m_option.tabu_search.iteration_max) {
+                    m_option.tabu_search.inner_iteration_max) {
                     this->enable_special_neighborhood_moves();
                 }
             }
@@ -1244,13 +1244,13 @@ class TabuSearchControllerStateManager {
 
         m_state.iteration_max = std::max(
             m_option.tabu_search.initial_tabu_tenure,
-            std::min(m_option.tabu_search.iteration_max, iteration_max));
+            std::min(m_option.tabu_search.inner_iteration_max, iteration_max));
     }
 
     /*************************************************************************/
     inline void update_pruning_rate_threshold(void) {
         m_state.pruning_rate_threshold =
-            (m_state.iteration_max == m_option.tabu_search.iteration_max)
+            (m_state.iteration_max == m_option.tabu_search.inner_iteration_max)
                 ? m_option.tabu_search.pruning_rate_threshold
                 : 1.0;
     }

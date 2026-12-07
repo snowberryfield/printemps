@@ -1,9 +1,9 @@
 {
     "general": {
-        "iteration_max": 1,
         "time_max": 0.1,
         "target_objective_value": 1E100,
-        "seed": 2
+        "seed": 2,
+        "algorithm_sequence": ["CDCL", "LocalSearch", "TabuSearch"]
     },
     "penalty": {
         "penalty_coefficient_relaxing_rate": 0.1,
@@ -147,8 +147,11 @@
         "log_interval": 1
     },
     "tabu_search": {
-        "iteration_max": 1,
-        "time_max": 0.1,
+        "is_enabled": false,
+        "outer_iteration_max": 1,
+        "inner_iteration_max": 2,
+        "outer_time_max": 0.2,
+        "inner_time_max": 0.1,
         "log_interval": 1,
         "initial_tabu_tenure": 1,
         "tabu_tenure_randomize_rate": 0.1,

@@ -129,9 +129,14 @@ class TabuSearchController {
         state.current_solution = this->m_initial_solution;
 
         if (this->m_option.output.is_enabled_write_trend) {
-            m_logger.setup("trend.txt", this, &state);
-            m_logger.write_instance_info();
-            m_logger.write_header();
+            const bool IS_APPEND =
+                this->m_global_state_ptr->execution_statistics
+                    .number_of_tabu_search_runs > 1;
+            m_logger.setup("trend.txt", this, &state, IS_APPEND);
+            if (!IS_APPEND) {
+                m_logger.write_instance_info();
+                m_logger.write_header();
+            }
         }
     }
 
@@ -139,6 +144,7 @@ class TabuSearchController {
     inline void postprocess(void) {
         m_result = TabuSearchControllerResult<T_Variable, T_Expression>(
             m_state_manager.state());
+        m_logger.initialize();
     }
 
     /*************************************************************************/
@@ -171,11 +177,32 @@ class TabuSearchController {
     }
 
     /*************************************************************************/
+    inline bool satisfy_outer_time_over_terminate_condition(
+        const bool a_IS_ENABLED_PRINT) {
+        const auto&  STATE = m_state_manager.state();
+        const double TABU_SEARCH_ELAPSED_TIME =
+            STATE.total_elapsed_time - STATE.tabu_search_start_time;
+
+        if (this->m_option.tabu_search.outer_time_max >= 0 &&
+            TABU_SEARCH_ELAPSED_TIME >
+                this->m_option.tabu_search.outer_time_max) {
+            utility::print_message(  //
+                "Outer loop was terminated because of tabu search outer "
+                "time-over (" +
+                    utility::to_string(TABU_SEARCH_ELAPSED_TIME, "%.3f") +
+                    "sec).",
+                a_IS_ENABLED_PRINT);
+            return true;
+        }
+        return false;
+    }
+
+    /*************************************************************************/
     inline bool satisfy_iteration_over_terminate_condition(
         const bool a_IS_ENABLED_PRINT) {
         const auto& STATE = m_state_manager.state();
-        if (this->m_option.general.iteration_max >= 0 &&
-            STATE.iteration >= this->m_option.general.iteration_max) {
+        if (this->m_option.tabu_search.outer_iteration_max >= 0 &&
+            STATE.iteration >= this->m_option.tabu_search.outer_iteration_max) {
             utility::print_message(  //
                 "Outer loop was terminated because of iteration limit (" +
                     utility::to_string(STATE.iteration, "%d") + " iterations).",
@@ -359,7 +386,7 @@ class TabuSearchController {
         utility::print_message(  //
             "Tabu search loop finished (" +
                 std::to_string(STATE.iteration + 1) + "/" +
-                std::to_string(this->m_option.general.iteration_max) +
+                std::to_string(this->m_option.tabu_search.outer_iteration_max) +
                 ", Reason: " +
                 core::TabuSearchCoreTerminationStatusInverseMap.at(
                     STATE.tabu_search_result.termination_status) +
@@ -1109,13 +1136,20 @@ class TabuSearchController {
                 }
 
                 /**
+                 * Terminate the loop if the tabu search outer time is over.
+                 */
+                if (this->satisfy_outer_time_over_terminate_condition(  //
+                        this->m_option.output.verbose >=
+                        option::verbose::Outer)) {
+                    break;
+                }
+
+                /**
                  * Terminate the loop if the iteration is over.
                  */
                 if (this->satisfy_iteration_over_terminate_condition(  //
                         this->m_option.output.verbose >=
                         option::verbose::Outer)) {
-                    this->m_global_state_ptr->termination_status =
-                        TerminationStatus::ITERATION_OVER;
                     break;
                 }
 
@@ -1163,15 +1197,10 @@ class TabuSearchController {
                  * Update variable bounds.
                  */
                 PROFILE("update_bounds") {
-                    if (m_option.preprocess.is_enabled_presolve &&
-                        m_option.preprocess.is_enabled_online_bounding &&
-                        state.current_is_feasible_incumbent_updated &&
+                    if (state.current_is_feasible_incumbent_updated &&
                         !state.previous_is_feasible_incumbent_updated) {
-                        m_model_ptr->updater().update_variable_bounds(
-                            m_global_state_ptr->incumbent_holder
-                                .feasible_incumbent_objective(),
-                            true,
-                            m_option.output.verbose >= option::verbose::Outer);
+                        this->m_global_state_ptr->try_online_bounding(
+                            this->m_option);
                     }
                 }
 
@@ -1235,8 +1264,9 @@ class TabuSearchController {
 
                 const std::string ITERATION_STRING =
                     std::to_string(state.iteration) + "/" +
-                    (this->m_option.general.iteration_max >= 0
-                         ? std::to_string(this->m_option.general.iteration_max)
+                    (this->m_option.tabu_search.outer_iteration_max >= 0
+                         ? std::to_string(
+                               this->m_option.tabu_search.outer_iteration_max)
                          : "-");
                 this->m_global_state_ptr->minimal_progress_tracker
                     .update_running_status(
