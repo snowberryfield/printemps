@@ -357,15 +357,13 @@ class Standalone {
                     std::to_string(RESULT.solution.total_violation()),
                 IS_ENABLED_SUMMARY);
 
-            if (m_model.neighborhood().is_cache_enabled() &&
-                m_option.output.verbose ==
-                    printemps::option::verbose::Minimal) {
+            if (m_model.neighborhood().is_cache_enabled()) {
                 const auto  &CACHE = m_model.neighborhood().evaluation_cache();
                 const double HIT_RATE = CACHE.cache_hit_rate() * 100.0;
                 printemps::utility::print_info(
                     " -- Evaluation cache hit rate: " +
                         printemps::utility::to_string(HIT_RATE, "%.2f%%"),
-                    true);
+                    IS_ENABLED_SUMMARY);
             }
         }
         RESULT.solution.write_json_by_name("incumbent.json");

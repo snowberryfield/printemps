@@ -22,7 +22,7 @@ struct OutputOption {
     bool is_enabled_print_violation_and_penalty_summary;
     bool is_enabled_print_tabu_search_parameter;
 
-    static constexpr verbose::Verbose DEFAULT_VERBOSE = verbose::Off;
+    static constexpr verbose::Verbose DEFAULT_VERBOSE = verbose::Minimal;
     static constexpr bool             DEFAULT_IS_ENABLED_WRITE_TREND  = false;
     static constexpr bool DEFAULT_IS_ENABLED_STORE_FEASIBLE_SOLUTIONS = false;
     static constexpr int  DEFAULT_FEASIBLE_SOLUTIONS_CAPACITY         = 1000;

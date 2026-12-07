@@ -136,17 +136,6 @@ class Solver {
          * Prepare the result object to return.
          */
         m_time_keeper.clock();
-        if (m_model_ptr->neighborhood().is_cache_enabled()) {
-            const auto&  CACHE = m_model_ptr->neighborhood().evaluation_cache();
-            const double HIT_RATE = CACHE.cache_hit_rate() * 100.0;
-            utility::print_info(
-                " -- Evaluation cache hit rate: " +
-                    utility::to_string(HIT_RATE, "%.2f%%") +
-                    " (Hits: " + std::to_string(CACHE.cache_hits()) +
-                    " / Accesses: " + std::to_string(CACHE.cache_accesses()) +
-                    ")",
-                m_option.output.verbose >= option::verbose::Outer);
-        }
         Status<T_Variable, T_Expression> status(this);
         named_solution.set_termination_status(
             TerminationStatusInverseMap.at(status.termination_status));
