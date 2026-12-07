@@ -14,7 +14,7 @@
 #include "utility/utility.h"
 #include "multi_array/multi_array.h"
 #include "helper/helper.h"
-#include "mps/mps.h"
+#include "mip/mip.h"
 #include "opb/opb.h"
 #include "wcnf/wcnf.h"
 #include "option/option.h"

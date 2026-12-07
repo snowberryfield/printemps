@@ -478,6 +478,30 @@ TEST(TestStandalone, argparser) {
 }
 
 /*****************************************************************************/
+TEST(TestStandalone, lp_file_loading) {
+    const std::string LP_FILE = "test_standalone_sample.lp";
+    {
+        std::ofstream ofs(LP_FILE);
+        ofs << "Maximize\n"
+            << " obj: 2 x1 + 3 x2\n"
+            << "Subject To\n"
+            << " c1: x1 + x2 <= 1\n"
+            << "Binaries\n"
+            << " x1 x2\n"
+            << "End\n";
+    }
+
+    const char            *argv[] = {"printemps", "-k",  "10",
+                                     "-v",        "Off", LP_FILE.c_str()};
+    standalone::Standalone standalone(6, argv);
+    EXPECT_TRUE(standalone.should_run());
+    EXPECT_EQ(0, standalone.exit_code());
+    EXPECT_EQ(LP_FILE, standalone.configuration().instance_file_name);
+
+    std::remove(LP_FILE.c_str());
+}
+
+/*****************************************************************************/
 TEST(TestStandalone, configuration) {
     /// This test is covered by initialize().
 }

@@ -3,16 +3,17 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_MPS_MPS_VARIABLE_TYPE_H__
-#define PRINTEMPS_MPS_MPS_VARIABLE_TYPE_H__
+#ifndef PRINTEMPS_MIP_MIP_CONSTRAINT_SENSE_H__
+#define PRINTEMPS_MIP_MIP_CONSTRAINT_SENSE_H__
 
-namespace printemps::mps {
+namespace printemps::mip {
 /*****************************************************************************/
-enum class MPSVariableType {
-    Integer,  //
-    Continuous
+enum class MIPConstraintSense {
+    Less,   //
+    Equal,  //
+    Greater
 };
-}  // namespace printemps::mps
+}  // namespace printemps::mip
 #endif
 /*****************************************************************************/
 // END

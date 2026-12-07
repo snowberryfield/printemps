@@ -18,7 +18,7 @@ inline void interrupt_handler([[maybe_unused]] int signum) {
 class Standalone {
    private:
     ArgParser           m_argparser;
-    mps::MPS            m_mps;
+    mip::MIP            m_mip;
     opb::OPB            m_opb;
     wcnf::WCNF          m_wcnf;
     model::IPModel      m_model;
@@ -42,7 +42,7 @@ class Standalone {
     /*************************************************************************/
     inline void initialize(void) {
         m_argparser.initialize();
-        m_mps.initialize();
+        m_mip.initialize();
         m_opb.initialize();
         m_wcnf.initialize();
         m_model.initialize();
@@ -99,10 +99,10 @@ class Standalone {
         const std::string EXTENSION = printemps::utility::extract_extension(
             CONFIGURATION.instance_file_name);
 
-        if (EXTENSION == "mps") {
-            m_mps.read_mps(CONFIGURATION.instance_file_name);
-            m_model.mps_handler().import(
-                m_mps, CONFIGURATION.accept_continuous_variables);
+        if (EXTENSION == "mps" || EXTENSION == "lp") {
+            m_mip.read(CONFIGURATION.instance_file_name);
+            m_model.mip_handler().import(
+                m_mip, CONFIGURATION.accept_continuous_variables);
         } else if (EXTENSION == "opb" || EXTENSION == "wbo" ||
                    EXTENSION == "pb") {
             m_opb.read_opb(CONFIGURATION.instance_file_name);

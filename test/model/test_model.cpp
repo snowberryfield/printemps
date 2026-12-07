@@ -300,8 +300,8 @@ TEST(TestModel, printer) {
 }
 
 /*****************************************************************************/
-TEST(TestModel, mps_handler) {
-    /// This test is skipped because it is just a getter.
+TEST(TestModel, mip_handler) {
+    /// This test is covered by test_mip_handler.cpp.
 }
 
 /*****************************************************************************/

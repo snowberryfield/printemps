@@ -96,11 +96,11 @@ class Model {
     model_handler::Reference<T_Variable, T_Expression> m_reference;
     model_handler::Builder<T_Variable, T_Expression>   m_builder;
     model_handler::ComponentCreator<T_Variable, T_Expression>
-                                                       m_component_creator;
-    model_handler::Evaluator<T_Variable, T_Expression> m_evaluator;
-    model_handler::Updater<T_Variable, T_Expression>   m_updater;
-    model_handler::Printer<T_Variable, T_Expression>   m_printer;
-    model_handler::ModelMPSHandler<T_Variable, T_Expression>  m_mps_handler;
+                                                        m_component_creator;
+    model_handler::Evaluator<T_Variable, T_Expression>  m_evaluator;
+    model_handler::Updater<T_Variable, T_Expression>    m_updater;
+    model_handler::Printer<T_Variable, T_Expression>    m_printer;
+    model_handler::MIPHandler<T_Variable, T_Expression> m_mip_handler;
     model_handler::ModelOPBHandler<T_Variable, T_Expression>  m_opb_handler;
     model_handler::ModelWCNFHandler<T_Variable, T_Expression> m_wcnf_handler;
     model_handler::ModelJSONHandler<T_Variable, T_Expression> m_json_handler;
@@ -146,9 +146,9 @@ class Model {
         m_expression_names.clear();
         m_constraint_names.clear();
 
-        m_is_defined_objective        = false;
-        m_is_minimization             = true;
-        m_is_solved                   = false;
+        m_is_defined_objective                  = false;
+        m_is_minimization                       = true;
+        m_is_solved                             = false;
         m_is_all_integer_coefficients           = false;
         m_is_all_binary_variables               = false;
         m_is_all_binary_or_pure_slack_variables = false;
@@ -188,7 +188,7 @@ class Model {
         m_evaluator.setup(this);
         m_updater.setup(this);
         m_printer.setup(this);
-        m_mps_handler.setup(this);
+        m_mip_handler.setup(this);
         m_opb_handler.setup(this);
         m_wcnf_handler.setup(this);
         m_json_handler.setup(this);
@@ -580,7 +580,6 @@ class Model {
         return m_current_violative_constraint_ptrs;
     }
 
-
     /*************************************************************************/
     inline int number_of_violative_constraints(void) const noexcept {
         return m_number_of_violative_constraints;
@@ -719,9 +718,9 @@ class Model {
     }
 
     /*************************************************************************/
-    inline model_handler::ModelMPSHandler<T_Variable, T_Expression> &
-    mps_handler(void) noexcept {
-        return m_mps_handler;
+    inline model_handler::MIPHandler<T_Variable, T_Expression> &mip_handler(
+        void) noexcept {
+        return m_mip_handler;
     }
 
     /*************************************************************************/

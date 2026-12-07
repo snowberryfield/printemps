@@ -3,15 +3,15 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_MPS_MPS_VARIABLE_H__
-#define PRINTEMPS_MPS_MPS_VARIABLE_H__
+#ifndef PRINTEMPS_MIP_MIP_VARIABLE_H__
+#define PRINTEMPS_MIP_MIP_VARIABLE_H__
 
-#include "mps_variable_type.h"
+#include "mip_variable_type.h"
 
-namespace printemps::mps {
+namespace printemps::mip {
 /*****************************************************************************/
-struct MPSVariable {
-    MPSVariableType type;
+struct MIPVariable {
+    MIPVariableType type;
     std::string     name;
     int             integer_lower_bound;
     int             integer_upper_bound;
@@ -24,13 +24,13 @@ struct MPSVariable {
     bool            is_fixed;
 
     /*************************************************************************/
-    MPSVariable(void) {
+    MIPVariable(void) {
         this->initialize();
     }
 
     /*************************************************************************/
     inline void initialize(void) {
-        this->type                   = MPSVariableType::Continuous;
+        this->type                   = MIPVariableType::Continuous;
         this->name                   = "";
         this->integer_lower_bound    = 0;
         this->integer_upper_bound    = constant::INT_HALF_MAX;
@@ -38,11 +38,12 @@ struct MPSVariable {
         this->continuous_lower_bound = 0.0;
         this->continuous_upper_bound = HUGE_VAL;
         this->continuous_fixed_value = 0.0;
+        this->is_bounded             = false;
         this->is_bound_defined       = false;
         this->is_fixed               = false;
     }
 };
-}  // namespace printemps::mps
+}  // namespace printemps::mip
 #endif
 /*****************************************************************************/
 // END

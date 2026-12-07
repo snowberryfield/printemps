@@ -326,8 +326,8 @@ class ArgParser {
         m_parser.add_positional("instance_file")
             .required(true)
             .help(
-                "Path to the target instance file (.mps, .opb, .wbo, .pb, or "
-                ".wcnf).")
+                "Path to the target instance file (.mps, .lp, .opb, .wbo, "
+                ".pb, or .wcnf).")
             .bind(m_configuration.instance_file_name);
 
         m_parser.add_help_note(

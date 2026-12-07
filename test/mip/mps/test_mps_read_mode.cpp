@@ -10,8 +10,19 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-TEST(TestMPSReadMode, MPSReadModeMap) {
-    using namespace printemps::mps;
+class TestMPSReadMode : public ::testing::Test {
+   protected:
+    virtual void SetUp(void) {
+        /// nothing to do
+    }
+    virtual void TearDown(void) {
+        /// nothing to do
+    }
+};
+
+/*****************************************************************************/
+TEST_F(TestMPSReadMode, MPSReadModeMap) {
+    using namespace printemps::mip::mps;
     EXPECT_EQ(MPSReadMode::Initial, MPSReadModeMap.at("INITIAL"));
     EXPECT_EQ(MPSReadMode::Name, MPSReadModeMap.at("NAME"));
     EXPECT_EQ(MPSReadMode::Objsense, MPSReadModeMap.at("OBJSENSE"));
@@ -25,8 +36,8 @@ TEST(TestMPSReadMode, MPSReadModeMap) {
 }
 
 /*****************************************************************************/
-TEST(TestMPSReadMode, MPSReadModeInverseMap) {
-    using namespace printemps::mps;
+TEST_F(TestMPSReadMode, MPSReadModeInverseMap) {
+    using namespace printemps::mip::mps;
     EXPECT_EQ("INITIAL", MPSReadModeInverseMap.at(MPSReadMode::Initial));
     EXPECT_EQ("NAME", MPSReadModeInverseMap.at(MPSReadMode::Name));
     EXPECT_EQ("OBJSENSE", MPSReadModeInverseMap.at(MPSReadMode::Objsense));
@@ -42,3 +53,4 @@ TEST(TestMPSReadMode, MPSReadModeInverseMap) {
 }  // namespace
 /*****************************************************************************/
 // END
+/*****************************************************************************/

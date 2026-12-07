@@ -3,10 +3,10 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_MPS_MPS_READ_MODE_H__
-#define PRINTEMPS_MPS_MPS_READ_MODE_H__
+#ifndef PRINTEMPS_MIP_MPS_MPS_READ_MODE_H__
+#define PRINTEMPS_MIP_MPS_MPS_READ_MODE_H__
 
-namespace printemps::mps {
+namespace printemps::mip::mps {
 /*****************************************************************************/
 enum class MPSReadMode {
     Initial,
@@ -47,7 +47,7 @@ inline const std::unordered_map<MPSReadMode, std::string>
         {MPSReadMode::Ranges, "RANGES"},      //
         {MPSReadMode::Bounds, "BOUNDS"},      //
         {MPSReadMode::Endata, "ENDATA"}};
-}  // namespace printemps::mps
+}  // namespace printemps::mip::mps
 #endif
 /*****************************************************************************/
 // END

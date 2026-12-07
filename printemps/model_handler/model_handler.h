@@ -20,7 +20,7 @@ class Model;
 #include "initial_solution_handler.h"
 #include "json_handler.h"
 #include "matrix_model_handler.h"
-#include "mps_handler.h"
+#include "mip_handler.h"
 #include "opb_handler.h"
 #include "wcnf_handler.h"
 #include "printer.h"

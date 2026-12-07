@@ -201,11 +201,11 @@ TEST_F(TestCDCLBehavior, solve_mps_instance) {
         GTEST_SKIP() << "No suitable MPS benchmark file found";
     }
 
-    mps::MPS mps_data;
-    mps_data.read_mps(mps_path);
+    mip::MIP mip_data;
+    mip_data.read_mps(mps_path);
 
     model::Model<int, double> model;
-    model.mps_handler().import(mps_data, false);
+    model.mip_handler().import(mip_data, false);
 
     option::Option option;
     option.preprocess.is_enabled_presolve = true;

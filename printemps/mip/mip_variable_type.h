@@ -3,21 +3,17 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#include <gtest/gtest.h>
-#include <printemps.h>
+#ifndef PRINTEMPS_MIP_MIP_VARIABLE_TYPE_H__
+#define PRINTEMPS_MIP_MIP_VARIABLE_TYPE_H__
 
-namespace {
-using namespace printemps;
-
+namespace printemps::mip {
 /*****************************************************************************/
-TEST(TestMPSObjective, initialize) {
-    mps::MPSObjective objective;
-    EXPECT_TRUE(objective.is_minimization);
-    EXPECT_EQ("", objective.name);
-    EXPECT_TRUE(objective.sensitivities.empty());
-}
-
-}  // namespace
+enum class MIPVariableType {
+    Integer,  //
+    Continuous
+};
+}  // namespace printemps::mip
+#endif
 /*****************************************************************************/
 // END
 /*****************************************************************************/

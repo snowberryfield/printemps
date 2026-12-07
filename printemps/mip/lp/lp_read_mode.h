@@ -3,17 +3,21 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_MPS_MPS_CONSTRAINT_SENSE_H__
-#define PRINTEMPS_MPS_MPS_CONSTRAINT_SENSE_H__
+#ifndef PRINTEMPS_MIP_LP_LP_READ_MODE_H__
+#define PRINTEMPS_MIP_LP_LP_READ_MODE_H__
 
-namespace printemps::mps {
+namespace printemps::mip::lp {
 /*****************************************************************************/
-enum class MPSConstraintSense {
-    Less,   //
-    Equal,  //
-    Greater
+enum class LPReadMode {
+    Initial,
+    Objective,
+    Constraints,
+    Bounds,
+    Generals,
+    Binaries,
+    End
 };
-}  // namespace printemps::mps
+}  // namespace printemps::mip::lp
 #endif
 /*****************************************************************************/
 // END

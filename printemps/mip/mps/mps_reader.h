@@ -3,188 +3,45 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_MPS_MPS_H__
-#define PRINTEMPS_MPS_MPS_H__
+#ifndef PRINTEMPS_MIP_MPS_MPS_READER_H__
+#define PRINTEMPS_MIP_MPS_MPS_READER_H__
 
-#include "mps_variable.h"
-#include "mps_constraint.h"
-#include "mps_objective.h"
-#include "mps_read_mode.h"
 #include "mps_bound_type.h"
+#include "mps_read_mode.h"
 
-namespace printemps::mps {
+namespace printemps::mip::mps {
 /*****************************************************************************/
-struct MPS {
-    std::string                name;
-    std::vector<MPSVariable>   variables;
-    std::vector<MPSConstraint> constraints;
-    MPSObjective               objective;
+class MPSReader {
+   private:
+    MIP *m_mip_ptr;
+    int  m_last_column_id;
 
-    std::vector<std::string>                         variable_names;
-    std::vector<std::string>                         constraint_names;
-    utility::FixedSizeHashMap<std::string_view, int> variable_name_to_index_map;
-    utility::FixedSizeHashMap<std::string_view, int>
-        constraint_name_to_index_map;
-    int indexed_variables_size;
-    int indexed_constraints_size;
-
-    std::string_view last_column_name;
-    int              last_column_id;
-    std::string      buffer;
-
+   public:
     /*************************************************************************/
-    MPS(void) {
+    MPSReader(void) {
         this->initialize();
     }
 
     /*************************************************************************/
-    MPS(const std::string &a_FILE_NAME) {
+    explicit MPSReader(MIP *a_mip_ptr) {
+        this->setup(a_mip_ptr);
+    }
+
+    /*************************************************************************/
+    inline void initialize(void) noexcept {
+        m_mip_ptr        = nullptr;
+        m_last_column_id = -1;
+    }
+
+    /*************************************************************************/
+    inline void setup(MIP *a_mip_ptr) noexcept {
         this->initialize();
-        this->read_mps(a_FILE_NAME);
+        m_mip_ptr = a_mip_ptr;
     }
 
     /*************************************************************************/
-    inline void initialize(void) {
-        this->name.clear();
-        this->variables.clear();
-        this->constraints.clear();
-        this->objective.initialize();
-        this->variable_names.clear();
-        this->constraint_names.clear();
-        this->variable_name_to_index_map.initialize();
-        this->constraint_name_to_index_map.initialize();
-        this->indexed_variables_size   = 0;
-        this->indexed_constraints_size = 0;
-        this->last_column_name         = "";
-        this->last_column_id           = -1;
-        this->buffer.clear();
-    }
-
-    /*************************************************************************/
-    inline void setup_variable_name_to_index_map(void) {
-        const int VARIABLES_SIZE = static_cast<int>(this->variables.size());
-        std::vector<std::pair<std::string_view, int>> key_value_pairs(
-            VARIABLES_SIZE);
-        for (int i = 0; i < VARIABLES_SIZE; i++) {
-            key_value_pairs[i] = {this->variables[i].name, i};
-        }
-        this->variable_name_to_index_map.setup(key_value_pairs, 1);
-        this->indexed_variables_size = VARIABLES_SIZE;
-    }
-
-    /*************************************************************************/
-    inline void ensure_variable_name_to_index_map(void) {
-        if (this->indexed_variables_size !=
-            static_cast<int>(this->variables.size())) {
-            this->setup_variable_name_to_index_map();
-        }
-    }
-
-    /*************************************************************************/
-    inline void setup_constraint_name_to_index_map(void) {
-        const int CONSTRAINTS_SIZE = static_cast<int>(this->constraints.size());
-        std::vector<std::pair<std::string_view, int>> key_value_pairs(
-            CONSTRAINTS_SIZE);
-        for (int i = 0; i < CONSTRAINTS_SIZE; i++) {
-            key_value_pairs[i] = {this->constraints[i].name, i};
-        }
-        this->constraint_name_to_index_map.setup(key_value_pairs, 1);
-        this->indexed_constraints_size = CONSTRAINTS_SIZE;
-    }
-
-    /*************************************************************************/
-    inline void ensure_constraint_name_to_index_map(void) {
-        if (this->indexed_constraints_size !=
-            static_cast<int>(this->constraints.size())) {
-            this->setup_constraint_name_to_index_map();
-        }
-    }
-
-    /*************************************************************************/
-    inline MPSVariable &variable(const std::string_view &a_NAME) {
-        this->ensure_variable_name_to_index_map();
-        const int INDEX = this->variable_name_to_index_map.at(a_NAME, -1);
-        if (INDEX < 0) {
-            throw std::out_of_range(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The specified variable name does not exist: " +
-                    std::string(a_NAME)));
-        }
-        return this->variables[INDEX];
-    }
-
-    /*************************************************************************/
-    inline const MPSVariable &variable(const std::string_view &a_NAME) const {
-        const int INDEX = this->variable_name_to_index_map.at(a_NAME, -1);
-        if (INDEX < 0) {
-            throw std::out_of_range(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The specified variable name does not exist: " +
-                    std::string(a_NAME)));
-        }
-        return this->variables[INDEX];
-    }
-
-    /*************************************************************************/
-    inline MPSConstraint &constraint(const std::string_view &a_NAME) {
-        this->ensure_constraint_name_to_index_map();
-        const int INDEX = this->constraint_name_to_index_map.at(a_NAME, -1);
-        if (INDEX < 0) {
-            throw std::out_of_range(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The specified constraint name does not exist: " +
-                    std::string(a_NAME)));
-        }
-        return this->constraints[INDEX];
-    }
-
-    /*************************************************************************/
-    inline const MPSConstraint &constraint(
-        const std::string_view &a_NAME) const {
-        const int INDEX = this->constraint_name_to_index_map.at(a_NAME, -1);
-        if (INDEX < 0) {
-            throw std::out_of_range(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The specified constraint name does not exist: " +
-                    std::string(a_NAME)));
-        }
-        return this->constraints[INDEX];
-    }
-
-    /*************************************************************************/
-    inline double parse_value(const std::string_view &a_VALUE_SV) {
-        switch (a_VALUE_SV.size()) {
-            case 1: {
-                if (a_VALUE_SV[0] == '1') {
-                    return 1.0;
-                } else if (a_VALUE_SV[0] == '0') {
-                    return 0.0;
-                }
-                break;
-            }
-            case 2: {
-                if (a_VALUE_SV[0] == '-' && a_VALUE_SV[1] == '1') {
-                    return -1.0;
-                }
-                break;
-            }
-            default: {
-                break;
-            }
-        }
-
-        char       *end   = nullptr;
-        const char *begin = a_VALUE_SV.data();
-
-        double value = std::strtod(begin, &end);
-
-        if (end == begin + a_VALUE_SV.size()) {
-            return value;
-        }
-
-        throw std::runtime_error(utility::format_error_location(
-            __FILE__, __LINE__, __func__,
-            "The MPS file has something wrong in a numeric value."));
+    inline double parse_value(const std::string_view &a_VALUE_SV) const {
+        return parse_double(a_VALUE_SV, "MPS");
     }
 
     /*************************************************************************/
@@ -199,11 +56,10 @@ struct MPS {
 
         if (ITEMS_SIZE == 1 &&
             utility::to_uppercase(a_ITEMS.front()) == "NAME") {
-            this->name = "";
+            m_mip_ptr->name = "";
         } else {
-            this->name = std::string(a_ITEMS.back());
+            m_mip_ptr->name = std::string(a_ITEMS.back());
         }
-        return;
     }
 
     /*************************************************************************/
@@ -218,22 +74,21 @@ struct MPS {
 
         if (ITEMS_SIZE == 1 &&
             utility::to_uppercase(a_ITEMS.front()) == "OBJSENSE") {
-            this->objective.is_minimization = true;
+            m_mip_ptr->objective.is_minimization = true;
         } else {
-            const auto &TOKEN = utility::to_uppercase(a_ITEMS.back());
+            const auto TOKEN = utility::to_uppercase(a_ITEMS.back());
             if (TOKEN == "MINIMIZATION" || TOKEN == "MINIMIZE" ||
                 TOKEN == "MIN") {
-                this->objective.is_minimization = true;
+                m_mip_ptr->objective.is_minimization = true;
             } else if (TOKEN == "MAXIMIZATION" || TOKEN == "MAXIMIZE" ||
                        TOKEN == "MAX") {
-                this->objective.is_minimization = false;
+                m_mip_ptr->objective.is_minimization = false;
             } else {
                 throw std::runtime_error(utility::format_error_location(
                     __FILE__, __LINE__, __func__,
                     "The MPS file has something wrong in OBJSENSE section."));
             }
         }
-        return;
     }
 
     /*************************************************************************/
@@ -248,11 +103,10 @@ struct MPS {
 
         if (ITEMS_SIZE == 1 &&
             utility::to_uppercase(a_ITEMS.front()) == "OBJNAME") {
-            this->objective.name = "";
+            m_mip_ptr->objective.name = "";
         } else {
-            this->objective.name = std::string(a_ITEMS.back());
+            m_mip_ptr->objective.name = std::string(a_ITEMS.back());
         }
-        return;
     }
 
     /*************************************************************************/
@@ -270,24 +124,24 @@ struct MPS {
 
         const std::string ROW_NAME(ROW_NAME_SV);
 
-        if (SENSE_SV[0] == 'N' && (this->objective.name.empty() ||
-                                   ROW_NAME == this->objective.name)) {
-            this->objective.name = ROW_NAME;
+        if (SENSE_SV[0] == 'N' && (m_mip_ptr->objective.name.empty() ||
+                                   ROW_NAME == m_mip_ptr->objective.name)) {
+            m_mip_ptr->objective.name = ROW_NAME;
             return;
         }
 
-        MPSConstraintSense sense;
+        MIPConstraintSense sense;
         switch (SENSE_SV[0]) {
             case 'L': {
-                sense = MPSConstraintSense::Less;
+                sense = MIPConstraintSense::Less;
                 break;
             }
             case 'E': {
-                sense = MPSConstraintSense::Equal;
+                sense = MIPConstraintSense::Equal;
                 break;
             }
             case 'G': {
-                sense = MPSConstraintSense::Greater;
+                sense = MIPConstraintSense::Greater;
                 break;
             }
             default: {
@@ -297,16 +151,16 @@ struct MPS {
             }
         }
 
-        this->constraints.emplace_back();
-        auto &constraint = this->constraints.back();
+        m_mip_ptr->constraints.emplace_back();
+        auto &constraint = m_mip_ptr->constraints.back();
         constraint.sense = sense;
         constraint.name  = ROW_NAME;
-        this->constraint_names.emplace_back(ROW_NAME);
+        m_mip_ptr->constraint_names.emplace_back(ROW_NAME);
     }
 
     /*************************************************************************/
     inline void parse_columns(const std::vector<std::string_view> &a_ITEMS,
-                              MPSVariableType *a_variable_type_ptr) {
+                              MIPVariableType *a_variable_type_ptr) {
         const std::size_t ITEMS_SIZE = a_ITEMS.size();
 
         if (ITEMS_SIZE < 3 || (ITEMS_SIZE & 1) == 0) {
@@ -317,30 +171,30 @@ struct MPS {
 
         if (a_ITEMS[2].size() > 0 && a_ITEMS[2].front() == '\'') {
             if (a_ITEMS[2] == "'INTORG'") {
-                *a_variable_type_ptr = MPSVariableType::Integer;
+                *a_variable_type_ptr = MIPVariableType::Integer;
                 return;
             } else if (a_ITEMS[2] == "'INTEND'") {
-                *a_variable_type_ptr = MPSVariableType::Continuous;
+                *a_variable_type_ptr = MIPVariableType::Continuous;
                 return;
             }
         }
 
-        this->ensure_constraint_name_to_index_map();
+        m_mip_ptr->ensure_constraint_name_to_index_map();
 
         const auto &COLUMN_NAME_SV = a_ITEMS[0];
         int         column_id      = -1;
 
-        if (this->last_column_name == COLUMN_NAME_SV) {
-            column_id = this->last_column_id;
+        if (m_last_column_id >= 0 &&
+            m_mip_ptr->variables[m_last_column_id].name == COLUMN_NAME_SV) {
+            column_id = m_last_column_id;
         } else {
-            column_id = static_cast<int>(this->variables.size());
-            this->variables.emplace_back();
-            auto &variable = this->variables.back();
+            column_id = static_cast<int>(m_mip_ptr->variables.size());
+            m_mip_ptr->variables.emplace_back();
+            auto &variable = m_mip_ptr->variables.back();
             variable.type  = *a_variable_type_ptr;
             variable.name  = std::string(COLUMN_NAME_SV);
-            this->variable_names.emplace_back(variable.name);
-            this->last_column_name = variable.name;
-            this->last_column_id   = column_id;
+            m_mip_ptr->variable_names.emplace_back(variable.name);
+            m_last_column_id = column_id;
         }
 
         const int WIDTH = static_cast<int>((ITEMS_SIZE - 1) / 2);
@@ -356,17 +210,17 @@ struct MPS {
                 continue;
             }
 
-            const auto &OBJ_NAME = this->objective.name;
+            const auto &OBJ_NAME = m_mip_ptr->objective.name;
             if (!OBJ_NAME.empty() && EXPRESSION_NAME_SV == OBJ_NAME) {
-                this->objective.sensitivities.emplace_back(column_id,
-                                                           SENSITIVITY);
+                m_mip_ptr->objective.sensitivities.emplace_back(column_id,
+                                                                SENSITIVITY);
             } else {
                 const int CONSTRAINT_ID =
-                    this->constraint_name_to_index_map.at(EXPRESSION_NAME_SV,
-                                                          -1);
+                    m_mip_ptr->constraint_name_to_index_map.at(
+                        EXPRESSION_NAME_SV, -1);
                 if (CONSTRAINT_ID >= 0) {
-                    this->constraints[CONSTRAINT_ID].sensitivities.emplace_back(
-                        column_id, SENSITIVITY);
+                    m_mip_ptr->constraints[CONSTRAINT_ID]
+                        .sensitivities.emplace_back(column_id, SENSITIVITY);
                 } else {
                     throw std::runtime_error(utility::format_error_location(
                         __FILE__, __LINE__, __func__,
@@ -388,7 +242,7 @@ struct MPS {
                 "The MPS file has something wrong in RHS section."));
         }
 
-        this->ensure_constraint_name_to_index_map();
+        m_mip_ptr->ensure_constraint_name_to_index_map();
 
         const int WIDTH = static_cast<int>((ITEMS_SIZE - 1) / 2);
         for (int i = 0; i < WIDTH; i++) {
@@ -398,10 +252,13 @@ struct MPS {
             const auto &RHS_SV      = a_ITEMS[K + 2];
 
             const int CONSTRAINT_ID =
-                this->constraint_name_to_index_map.at(ROW_NAME_SV, -1);
+                m_mip_ptr->constraint_name_to_index_map.at(ROW_NAME_SV, -1);
             if (CONSTRAINT_ID >= 0) {
-                this->constraints[CONSTRAINT_ID].rhs =
+                m_mip_ptr->constraints[CONSTRAINT_ID].rhs =
                     this->parse_value(RHS_SV);
+            } else if (!m_mip_ptr->objective.name.empty() &&
+                       ROW_NAME_SV == m_mip_ptr->objective.name) {
+                m_mip_ptr->objective.constant = -this->parse_value(RHS_SV);
             }
         }
     }
@@ -416,9 +273,9 @@ struct MPS {
                 "The MPS file has something wrong in RANGES section."));
         }
 
-        if (this->indexed_constraints_size == 0 &&
-            !this->constraints.empty()) {
-            this->setup_constraint_name_to_index_map();
+        if (m_mip_ptr->indexed_constraints_size == 0 &&
+            !m_mip_ptr->constraints.empty()) {
+            m_mip_ptr->setup_constraint_name_to_index_map();
         }
 
         std::string name;
@@ -437,42 +294,44 @@ struct MPS {
             range                = this->parse_value(RANGE_SV);
 
             const int CONSTRAINT_ID =
-                this->constraint_name_to_index_map.at(ROW_NAME_SV, -1);
+                m_mip_ptr->constraint_name_to_index_map.at(ROW_NAME_SV, -1);
             if (CONSTRAINT_ID < 0) {
                 continue;
             }
 
-            if (this->constraints.size() == this->constraints.capacity()) {
-                this->constraints.reserve(this->constraints.size() * 2 + 16);
-                this->setup_constraint_name_to_index_map();
+            if (m_mip_ptr->constraints.size() ==
+                m_mip_ptr->constraints.capacity()) {
+                m_mip_ptr->constraints.reserve(
+                    m_mip_ptr->constraints.size() * 2 + 16);
+                m_mip_ptr->setup_constraint_name_to_index_map();
             }
-            this->constraints.emplace_back();
-            auto &constraint     = this->constraints[CONSTRAINT_ID];
-            auto &constraint_new = this->constraints.back();
+            m_mip_ptr->constraints.emplace_back();
+            auto &constraint     = m_mip_ptr->constraints[CONSTRAINT_ID];
+            auto &constraint_new = m_mip_ptr->constraints.back();
 
             constraint_new.name          = name_new;
             constraint_new.sensitivities = constraint.sensitivities;
             const double FABS_RANGE      = std::fabs(range);
 
             switch (constraint.sense) {
-                case MPSConstraintSense::Less: {
-                    constraint_new.sense = MPSConstraintSense::Greater;
+                case MIPConstraintSense::Less: {
+                    constraint_new.sense = MIPConstraintSense::Greater;
                     constraint_new.rhs   = constraint.rhs - FABS_RANGE;
                     break;
                 }
-                case MPSConstraintSense::Greater: {
-                    constraint_new.sense = MPSConstraintSense::Less;
+                case MIPConstraintSense::Greater: {
+                    constraint_new.sense = MIPConstraintSense::Less;
                     constraint_new.rhs   = constraint.rhs + FABS_RANGE;
                     break;
                 }
-                case MPSConstraintSense::Equal: {
+                case MIPConstraintSense::Equal: {
                     if (range > 0) {
-                        constraint.sense     = MPSConstraintSense::Greater;
-                        constraint_new.sense = MPSConstraintSense::Less;
+                        constraint.sense     = MIPConstraintSense::Greater;
+                        constraint_new.sense = MIPConstraintSense::Less;
                         constraint_new.rhs   = constraint.rhs + FABS_RANGE;
                     } else {
-                        constraint.sense     = MPSConstraintSense::Less;
-                        constraint_new.sense = MPSConstraintSense::Greater;
+                        constraint.sense     = MIPConstraintSense::Less;
+                        constraint_new.sense = MIPConstraintSense::Greater;
                         constraint_new.rhs   = constraint.rhs - FABS_RANGE;
                     }
                     break;
@@ -484,7 +343,7 @@ struct MPS {
                 }
             }
 
-            this->constraint_names.emplace_back(name_new);
+            m_mip_ptr->constraint_names.emplace_back(name_new);
         }
     }
 
@@ -501,30 +360,32 @@ struct MPS {
         const auto &COLUMN_NAME_SV = a_ITEMS[2];
         const auto &BOUND_TYPE_SV  = a_ITEMS.front();
 
-        if (this->indexed_variables_size == 0 && !this->variables.empty()) {
-            this->setup_variable_name_to_index_map();
+        if (m_mip_ptr->indexed_variables_size == 0 &&
+            !m_mip_ptr->variables.empty()) {
+            m_mip_ptr->setup_variable_name_to_index_map();
         }
 
         int column_id = -1;
-        if (this->last_column_name == COLUMN_NAME_SV) {
-            column_id = this->last_column_id;
+        if (m_last_column_id >= 0 &&
+            m_mip_ptr->variables[m_last_column_id].name == COLUMN_NAME_SV) {
+            column_id = m_last_column_id;
         } else {
-            column_id = this->variable_name_to_index_map.at(COLUMN_NAME_SV, -1);
+            column_id =
+                m_mip_ptr->variable_name_to_index_map.at(COLUMN_NAME_SV, -1);
             if (column_id < 0) {
-                column_id = static_cast<int>(this->variables.size());
-                this->variables.emplace_back();
-                auto &variable = this->variables.back();
-                variable.type  = MPSVariableType::Continuous;
+                column_id = static_cast<int>(m_mip_ptr->variables.size());
+                m_mip_ptr->variables.emplace_back();
+                auto &variable = m_mip_ptr->variables.back();
+                variable.type  = MIPVariableType::Continuous;
                 variable.name  = std::string(COLUMN_NAME_SV);
-                this->variable_names.emplace_back(variable.name);
-                this->setup_variable_name_to_index_map();
+                m_mip_ptr->variable_names.emplace_back(variable.name);
+                m_mip_ptr->setup_variable_name_to_index_map();
             }
-            this->last_column_name = this->variables[column_id].name;
-            this->last_column_id   = column_id;
+            m_last_column_id = column_id;
         }
 
         const auto BOUND_TYPE = bound_type_map(BOUND_TYPE_SV);
-        auto      &variable   = this->variables[column_id];
+        auto      &variable   = m_mip_ptr->variables[column_id];
 
         if (a_ITEMS.size() == 3) {
             switch (BOUND_TYPE) {
@@ -537,12 +398,12 @@ struct MPS {
                     break;
 
                 case MPSBoundType::BV:
-                    variable.type                   = MPSVariableType::Integer;
+                    variable.type                   = MIPVariableType::Integer;
                     variable.is_bound_defined       = true;
                     variable.integer_lower_bound    = 0;
                     variable.integer_upper_bound    = 1;
                     variable.continuous_lower_bound = 0.0;
-                    variable.continuous_upper_bound = 1;
+                    variable.continuous_upper_bound = 1.0;
                     break;
 
                 case MPSBoundType::MI:
@@ -579,7 +440,7 @@ struct MPS {
                     break;
 
                 case MPSBoundType::LI:
-                    variable.type                   = MPSVariableType::Integer;
+                    variable.type                   = MIPVariableType::Integer;
                     variable.is_bound_defined       = true;
                     variable.integer_lower_bound    = INTEGER_VALUE;
                     variable.continuous_lower_bound = CONTINUOUS_VALUE;
@@ -592,7 +453,7 @@ struct MPS {
                     break;
 
                 case MPSBoundType::UI:
-                    variable.type                   = MPSVariableType::Integer;
+                    variable.type                   = MIPVariableType::Integer;
                     variable.is_bound_defined       = true;
                     variable.integer_upper_bound    = INTEGER_VALUE;
                     variable.continuous_upper_bound = CONTINUOUS_VALUE;
@@ -622,41 +483,20 @@ struct MPS {
     }
 
     /*************************************************************************/
-    inline void read_mps(const std::string &a_FILE_NAME) {
-        std::ifstream ifs(a_FILE_NAME, std::ios::binary | std::ios::in);
-        if (!ifs) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "Cannot open the specified MPS file: " + a_FILE_NAME));
-        }
+    inline void read_string(const std::string_view &a_CONTENT) {
+        m_mip_ptr->initialize();
+        m_last_column_id = -1;
 
-        ifs.seekg(0, std::ios::end);
-        std::streamsize file_size = ifs.tellg();
-        ifs.seekg(0, std::ios::beg);
-
-        this->buffer.resize(static_cast<size_t>(file_size));
-        if (!ifs.read(this->buffer.data(), file_size)) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "Failed to read the MPS file into buffer."));
-        }
-        ifs.close();
-
-        std::string_view content(this->buffer);
-
-        const std::size_t ESTIMATED_LINES = static_cast<size_t>(
-            std::count(content.begin(), content.end(), '\n') + 1);
+        const std::size_t ESTIMATED_LINES = static_cast<std::size_t>(
+            std::count(a_CONTENT.begin(), a_CONTENT.end(), '\n') + 1);
         const std::size_t RESERVE_SIZE = ESTIMATED_LINES / 10 + 16;
-        this->constraints.reserve(RESERVE_SIZE);
-        this->variables.reserve(RESERVE_SIZE);
-        this->variable_names.reserve(RESERVE_SIZE);
-        this->constraint_names.reserve(RESERVE_SIZE);
-
-        this->last_column_name = "";
-        this->last_column_id   = -1;
+        m_mip_ptr->constraints.reserve(RESERVE_SIZE);
+        m_mip_ptr->variables.reserve(RESERVE_SIZE);
+        m_mip_ptr->variable_names.reserve(RESERVE_SIZE);
+        m_mip_ptr->constraint_names.reserve(RESERVE_SIZE);
 
         MPSReadMode     read_mode     = MPSReadMode::Initial;
-        MPSVariableType variable_type = MPSVariableType::Continuous;
+        MIPVariableType variable_type = MIPVariableType::Continuous;
 
         bool is_valid         = false;
         bool is_read_name     = false;
@@ -664,24 +504,25 @@ struct MPS {
         bool is_read_objname  = false;
 
         std::size_t       position = 0;
-        const std::size_t SIZE     = content.size();
+        const std::size_t SIZE     = a_CONTENT.size();
 
         std::vector<std::string_view> items;
         items.reserve(8);
 
         while (position < SIZE) {
             std::size_t line_end = position;
-            while (line_end < SIZE && content[line_end] != '\n' &&
-                   content[line_end] != '\r') {
+            while (line_end < SIZE && a_CONTENT[line_end] != '\n' &&
+                   a_CONTENT[line_end] != '\r') {
                 line_end++;
             }
 
             const std::size_t LINE_LENGTH = line_end - position;
-            std::string_view  line_view = content.substr(position, LINE_LENGTH);
+            std::string_view  line_view =
+                a_CONTENT.substr(position, LINE_LENGTH);
 
             position = line_end;
-            while (position < SIZE &&
-                   (content[position] == '\n' || content[position] == '\r')) {
+            while (position < SIZE && (a_CONTENT[position] == '\n' ||
+                                       a_CONTENT[position] == '\r')) {
                 position++;
             }
 
@@ -801,21 +642,44 @@ struct MPS {
                 __FILE__, __LINE__, __func__, "The MPS file is not valid."));
         }
 
-        this->ensure_variable_name_to_index_map();
-        this->ensure_constraint_name_to_index_map();
+        m_mip_ptr->ensure_variable_name_to_index_map();
+        m_mip_ptr->ensure_constraint_name_to_index_map();
 
-        // default bounds for integer variables
-        for (auto &&variable : this->variables) {
+        /**
+         * Default bounds for integer variables without explicit BOUNDS entries.
+         */
+        for (auto &&variable : m_mip_ptr->variables) {
             if (!variable.is_bound_defined &&
-                variable.type == MPSVariableType::Integer) {
-                variable.is_bounded          = true;
-                variable.integer_lower_bound = 0;
-                variable.integer_upper_bound = 1;
+                variable.type == MIPVariableType::Integer) {
+                variable.is_bounded             = true;
+                variable.integer_lower_bound    = 0;
+                variable.integer_upper_bound    = 1;
+                variable.continuous_lower_bound = 0.0;
+                variable.continuous_upper_bound = 1.0;
             }
         }
     }
+
+    /*************************************************************************/
+    inline void read(const std::string &a_FILE_NAME) {
+        const std::string CONTENT = read_file_to_string(a_FILE_NAME, "MPS");
+        this->read_string(CONTENT);
+    }
+
+    /*************************************************************************/
+    static inline void read(const std::string &a_FILE_NAME, MIP *a_mip_ptr) {
+        MPSReader reader(a_mip_ptr);
+        reader.read(a_FILE_NAME);
+    }
+
+    /*************************************************************************/
+    static inline void read_string(const std::string_view &a_CONTENT,
+                                   MIP                    *a_mip_ptr) {
+        MPSReader reader(a_mip_ptr);
+        reader.read_string(a_CONTENT);
+    }
 };
-}  // namespace printemps::mps
+}  // namespace printemps::mip::mps
 #endif
 /*****************************************************************************/
 // END

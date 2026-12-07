@@ -3,33 +3,31 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_MPS_MPS_CONSTRAINT_H__
-#define PRINTEMPS_MPS_MPS_CONSTRAINT_H__
+#ifndef PRINTEMPS_MIP_MIP_OBJECTIVE_H__
+#define PRINTEMPS_MIP_MIP_OBJECTIVE_H__
 
-#include "mps_constraint_sense.h"
-
-namespace printemps::mps {
+namespace printemps::mip {
 /*****************************************************************************/
-struct MPSConstraint {
-    MPSConstraintSense                  sense;
+struct MIPObjective {
+    bool                                is_minimization;
     std::string                         name;
     std::vector<std::pair<int, double>> sensitivities;
-    double                              rhs;
+    double                              constant;
 
     /*************************************************************************/
-    MPSConstraint(void) {
+    MIPObjective(void) {
         this->initialize();
     }
 
     /*************************************************************************/
     inline void initialize(void) {
-        this->sense = MPSConstraintSense::Less;
-        this->name  = "";
+        this->is_minimization = true;
+        this->name            = "";
         this->sensitivities.clear();
-        this->rhs = 0.0;
+        this->constant = 0.0;
     }
 };
-}  // namespace printemps::mps
+}  // namespace printemps::mip
 #endif
 /*****************************************************************************/
 // END
