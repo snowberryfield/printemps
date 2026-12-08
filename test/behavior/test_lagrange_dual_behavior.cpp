@@ -16,15 +16,15 @@ class TestLagrangeDualBehavior : public ::testing::Test {
     option::Option m_option;
 
     void SetUp(void) override {
-        m_option.output.verbose                 = option::verbose::Off;
-        m_option.preprocess.is_enabled_presolve = false;
-        m_option.pdlp.is_enabled                = false;
-        m_option.cdcl.is_enabled                = false;
-        m_option.lagrange_dual.is_enabled       = true;
-        m_option.lagrange_dual.iteration_max    = 3000;
-        m_option.lagrange_dual.tolerance        = 1e-6;
-        m_option.local_search.is_enabled        = false;
-        m_option.tabu_search.inner_iteration_max      = 0;
+        m_option.output.verbose                  = option::verbose::Off;
+        m_option.preprocess.is_enabled_presolve  = false;
+        m_option.pdlp.is_enabled                 = false;
+        m_option.cdcl.is_enabled                 = false;
+        m_option.lagrange_dual.is_enabled        = true;
+        m_option.lagrange_dual.iteration_max     = 3000;
+        m_option.lagrange_dual.tolerance         = 1e-6;
+        m_option.local_search.is_enabled         = false;
+        m_option.tabu_search.inner_iteration_max = 0;
     }
 };
 
@@ -121,16 +121,16 @@ TEST_F(TestLagrangeDualBehavior, solve_with_dependent_binary_variables) {
     model.minimize(10 * x(0) + 3 * x(1) + 4 * x(2) + 5 * x(3));
 
     option::Option option;
-    option.output.verbose                 = option::verbose::Off;
-    option.preprocess.is_enabled_presolve = true;
-    option.neighborhood.selection_mode    = option::selection_mode::Off;
-    option.pdlp.is_enabled                = false;
-    option.cdcl.is_enabled                = false;
-    option.lagrange_dual.is_enabled       = true;
-    option.lagrange_dual.iteration_max    = 3000;
-    option.lagrange_dual.tolerance        = 1e-6;
-    option.local_search.is_enabled        = false;
-    option.tabu_search.inner_iteration_max      = 0;
+    option.output.verbose                  = option::verbose::Off;
+    option.preprocess.is_enabled_presolve  = true;
+    option.neighborhood.selection_mode     = option::selection_mode::Off;
+    option.pdlp.is_enabled                 = false;
+    option.cdcl.is_enabled                 = false;
+    option.lagrange_dual.is_enabled        = true;
+    option.lagrange_dual.iteration_max     = 3000;
+    option.lagrange_dual.tolerance         = 1e-6;
+    option.local_search.is_enabled         = false;
+    option.tabu_search.inner_iteration_max = 0;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -172,16 +172,16 @@ TEST_F(TestLagrangeDualBehavior, solve_with_selection_variables) {
                    3 * y(0) + 5 * y(1) + 8 * y(2));
 
     option::Option option;
-    option.output.verbose                 = option::verbose::Off;
-    option.preprocess.is_enabled_presolve = false;
-    option.neighborhood.selection_mode    = option::selection_mode::Defined;
-    option.pdlp.is_enabled                = false;
-    option.cdcl.is_enabled                = false;
-    option.lagrange_dual.is_enabled       = true;
-    option.lagrange_dual.iteration_max    = 3000;
-    option.lagrange_dual.tolerance        = 1e-6;
-    option.local_search.is_enabled        = false;
-    option.tabu_search.inner_iteration_max      = 0;
+    option.output.verbose                  = option::verbose::Off;
+    option.preprocess.is_enabled_presolve  = false;
+    option.neighborhood.selection_mode     = option::selection_mode::Defined;
+    option.pdlp.is_enabled                 = false;
+    option.cdcl.is_enabled                 = false;
+    option.lagrange_dual.is_enabled        = true;
+    option.lagrange_dual.iteration_max     = 3000;
+    option.lagrange_dual.tolerance         = 1e-6;
+    option.local_search.is_enabled         = false;
+    option.tabu_search.inner_iteration_max = 0;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -217,14 +217,14 @@ TEST_F(TestLagrangeDualBehavior,
     model.minimize(8 * x(0) + 3 * x(1) + 5 * x(2));
 
     option::Option option;
-    option.output.verbose                 = option::verbose::Off;
-    option.preprocess.is_enabled_presolve = false;
-    option.neighborhood.selection_mode    = option::selection_mode::Defined;
-    option.pdlp.is_enabled                = false;
-    option.cdcl.is_enabled                = false;
-    option.lagrange_dual.is_enabled       = true;
-    option.local_search.is_enabled        = false;
-    option.tabu_search.inner_iteration_max      = 0;
+    option.output.verbose                  = option::verbose::Off;
+    option.preprocess.is_enabled_presolve  = false;
+    option.neighborhood.selection_mode     = option::selection_mode::Defined;
+    option.pdlp.is_enabled                 = false;
+    option.cdcl.is_enabled                 = false;
+    option.lagrange_dual.is_enabled        = true;
+    option.local_search.is_enabled         = false;
+    option.tabu_search.inner_iteration_max = 0;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -245,11 +245,11 @@ TEST_F(TestLagrangeDualBehavior, skip_when_integer_variables_present) {
     model.minimize(2 * x(0) + 3 * x(1));
 
     option::Option option;
-    option.output.verbose                 = option::verbose::Off;
-    option.preprocess.is_enabled_presolve = false;
-    option.lagrange_dual.is_enabled       = true;
-    option.local_search.is_enabled        = false;
-    option.tabu_search.inner_iteration_max      = 0;
+    option.output.verbose                  = option::verbose::Off;
+    option.preprocess.is_enabled_presolve  = false;
+    option.lagrange_dual.is_enabled        = true;
+    option.local_search.is_enabled         = false;
+    option.tabu_search.inner_iteration_max = 0;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -296,16 +296,16 @@ TEST_F(TestLagrangeDualBehavior,
     model.minimize(objective + 10);
 
     option::Option option;
-    option.output.verbose                 = option::verbose::Off;
-    option.preprocess.is_enabled_presolve = false;
-    option.neighborhood.selection_mode    = option::selection_mode::Defined;
-    option.pdlp.is_enabled                = false;
-    option.cdcl.is_enabled                = false;
-    option.lagrange_dual.is_enabled       = true;
-    option.lagrange_dual.iteration_max    = 1500;
-    option.lagrange_dual.tolerance        = 0.0;
-    option.local_search.is_enabled        = false;
-    option.tabu_search.inner_iteration_max      = 0;
+    option.output.verbose                  = option::verbose::Off;
+    option.preprocess.is_enabled_presolve  = false;
+    option.neighborhood.selection_mode     = option::selection_mode::Defined;
+    option.pdlp.is_enabled                 = false;
+    option.cdcl.is_enabled                 = false;
+    option.lagrange_dual.is_enabled        = true;
+    option.lagrange_dual.iteration_max     = 1500;
+    option.lagrange_dual.tolerance         = 0.0;
+    option.local_search.is_enabled         = false;
+    option.tabu_search.inner_iteration_max = 0;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();

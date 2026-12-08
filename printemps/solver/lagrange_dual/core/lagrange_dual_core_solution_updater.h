@@ -8,12 +8,14 @@
 
 #include "matrix_model/matrix_model.h"
 #include "lagrange_dual_core_state.h"
+#include "lagrange_dual_core_matrix_kernel.h"
 
 namespace printemps::solver::lagrange_dual::core {
 /*****************************************************************************/
 class LagrangeDualCoreSolutionUpdater {
    private:
-    matrix_model::MatrixModel* m_instance_ptr;
+    matrix_model::MatrixModel*   m_instance_ptr;
+    LagrangeDualCoreMatrixKernel m_matrix_kernel;
 
     int m_binary_begin;
     int m_binary_end;
@@ -58,9 +60,9 @@ class LagrangeDualCoreSolutionUpdater {
 
         for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
             const double RESIDUAL = dual_objective_ptr[i] - dual_product_ptr[i];
-            dual_solution_ptr[i]  = std::max(
-                dual_solution_ptr[i] + STEP_SIZE * RESIDUAL,
-                dual_lower_bounds_ptr[i]);
+            dual_solution_ptr[i] =
+                std::max(dual_solution_ptr[i] + STEP_SIZE * RESIDUAL,
+                         dual_lower_bounds_ptr[i]);
         }
     }
 
@@ -68,43 +70,8 @@ class LagrangeDualCoreSolutionUpdater {
     /// Compute reduced_costs[j] = objective[j] - (A^T * dual)_j.
     inline void compute_reduced_costs(
         const utility::sparse::Vector& a_DUAL,
-        utility::sparse::Vector*       a_reduced_costs_ptr) const {
-        const auto& INSTANCE              = *m_instance_ptr;
-        const int   NUMBER_OF_VARIABLES   = INSTANCE.number_of_variables;
-        const int   NUMBER_OF_CONSTRAINTS = INSTANCE.number_of_constraints;
-        if (NUMBER_OF_VARIABLES == 0) {
-            return;
-        }
-
-        double* __restrict__ reduced_costs_ptr =
-            a_reduced_costs_ptr->values.data();
-        const double* __restrict__ primal_objective_ptr =
-            INSTANCE.objective_coefficients.values.data();
-
-        if (NUMBER_OF_CONSTRAINTS == 0) {
-            std::copy_n(primal_objective_ptr, NUMBER_OF_VARIABLES,
-                        reduced_costs_ptr);
-            return;
-        }
-
-        const int* __restrict__ transpose_row_ptrs =
-            INSTANCE.dual_constraint_coefficients.row_ptrs.data();
-        const int* __restrict__ transpose_column_indices_ptr =
-            INSTANCE.dual_constraint_coefficients.column_indices.data();
-        const double* __restrict__ transpose_values_ptr =
-            INSTANCE.dual_constraint_coefficients.values.data();
-        const double* __restrict__ dual_solution_ptr = a_DUAL.values.data();
-
-        for (int j = 0; j < NUMBER_OF_VARIABLES; j++) {
-            const int K_BEGIN = transpose_row_ptrs[j];
-            const int K_END   = transpose_row_ptrs[j + 1];
-            double    sum     = 0.0;
-            for (int k = K_BEGIN; k < K_END; k++) {
-                sum += transpose_values_ptr[k] *
-                       dual_solution_ptr[transpose_column_indices_ptr[k]];
-            }
-            reduced_costs_ptr[j] = primal_objective_ptr[j] - sum;
-        }
+        utility::sparse::Vector*       a_reduced_costs_ptr) {
+        m_matrix_kernel.compute_reduced_costs(a_DUAL, a_reduced_costs_ptr);
     }
 
     /*************************************************************************/
@@ -134,11 +101,10 @@ class LagrangeDualCoreSolutionUpdater {
         }
 
         for (int j = m_integer_begin; j < m_integer_end; j++) {
-            const int PRIMAL_NEW = static_cast<int>(
-                std::llround((reduced_costs_ptr[j] > 0.0)
-                                 ? primal_lower_bounds_ptr[j]
-                                 : primal_upper_bounds_ptr[j]));
-            primal_ptr[j] = PRIMAL_NEW;
+            const int PRIMAL_NEW = static_cast<int>(std::llround(
+                (reduced_costs_ptr[j] > 0.0) ? primal_lower_bounds_ptr[j]
+                                             : primal_upper_bounds_ptr[j]));
+            primal_ptr[j]        = PRIMAL_NEW;
             primal_objective_sum += primal_objective_ptr[j] * PRIMAL_NEW;
         }
 
@@ -178,34 +144,9 @@ class LagrangeDualCoreSolutionUpdater {
     /// Compute dual_product[i] = (A * primal)_i.
     inline void compute_constraint_product(
         LagrangeDualCoreState* a_state_ptr) const {
-        auto&       state                 = *a_state_ptr;
-        const auto& INSTANCE              = *m_instance_ptr;
-        const int   NUMBER_OF_CONSTRAINTS = INSTANCE.number_of_constraints;
-        if (NUMBER_OF_CONSTRAINTS == 0) {
-            return;
-        }
-
-        const double* __restrict__ matrix_values_ptr =
-            INSTANCE.constraint_coefficients.values.data();
-        const int* __restrict__ matrix_row_ptrs =
-            INSTANCE.constraint_coefficients.row_ptrs.data();
-        const int* __restrict__ matrix_column_indices_ptr =
-            INSTANCE.constraint_coefficients.column_indices.data();
-
-        const int* __restrict__ primal_ptr = state.primal.data();
-        double* __restrict__ dual_product_ptr =
-            state.dual_product.values.data();
-
-        for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
-            const int K_BEGIN = matrix_row_ptrs[i];
-            const int K_END   = matrix_row_ptrs[i + 1];
-            double    sum     = 0.0;
-            for (int k = K_BEGIN; k < K_END; k++) {
-                sum += matrix_values_ptr[k] *
-                       primal_ptr[matrix_column_indices_ptr[k]];
-            }
-            dual_product_ptr[i] = sum;
-        }
+        auto& state = *a_state_ptr;
+        m_matrix_kernel.compute_constraint_product(state.primal,
+                                                   &state.dual_product);
     }
 
     /*************************************************************************/
@@ -282,7 +223,8 @@ class LagrangeDualCoreSolutionUpdater {
 
     /*************************************************************************/
     inline void initialize(void) {
-        m_instance_ptr               = nullptr;
+        m_instance_ptr = nullptr;
+        m_matrix_kernel.initialize();
         m_binary_begin               = 0;
         m_binary_end                 = 0;
         m_integer_begin              = 0;
@@ -297,6 +239,7 @@ class LagrangeDualCoreSolutionUpdater {
                       LagrangeDualCoreState*     a_state_ptr) {
         this->initialize();
         m_instance_ptr = a_instance_ptr;
+        m_matrix_kernel.setup(m_instance_ptr);
 
         auto&     state                 = *a_state_ptr;
         const int NUMBER_OF_VARIABLES   = m_instance_ptr->number_of_variables;
@@ -354,7 +297,7 @@ class LagrangeDualCoreSolutionUpdater {
 
     /*************************************************************************/
     inline void update(LagrangeDualCoreState* a_state_ptr,
-                       double*                a_dual_term_ptr) const {
+                       double*                a_dual_term_ptr) {
         auto& state = *a_state_ptr;
 
         PROFILE("update_dual") {
@@ -381,7 +324,7 @@ class LagrangeDualCoreSolutionUpdater {
 
     /*************************************************************************/
     inline void materialize_lagrangian_incumbent(
-        LagrangeDualCoreState* a_state_ptr) const {
+        LagrangeDualCoreState* a_state_ptr) {
         auto& state = *a_state_ptr;
         if (!state.has_lagrangian_incumbent) {
             return;
