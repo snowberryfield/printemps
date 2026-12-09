@@ -9,10 +9,10 @@
 namespace printemps::option {
 /*****************************************************************************/
 struct GeneralOption {
-    double                                       time_max;
-    double                                       target_objective_value;
-    int                                          seed;
-    std::vector<algorithm_type::AlgorithmType>   algorithm_sequence;
+    double                                     time_max;
+    double                                     target_objective_value;
+    int                                        seed;
+    std::vector<algorithm_type::AlgorithmType> algorithm_sequence;
 
     static constexpr double DEFAULT_TIME_MAX               = 120.0;
     static constexpr double DEFAULT_TARGET_OBJECTIVE_VALUE = -1E100;
@@ -21,8 +21,8 @@ struct GeneralOption {
     inline static const std::vector<algorithm_type::AlgorithmType>
         DEFAULT_ALGORITHM_SEQUENCE = {
             algorithm_type::AlgorithmType::PDLP,          //
-            algorithm_type::AlgorithmType::CDCL,          //
             algorithm_type::AlgorithmType::LagrangeDual,  //
+            algorithm_type::AlgorithmType::CDCL,          //
             algorithm_type::AlgorithmType::LocalSearch,   //
             algorithm_type::AlgorithmType::TabuSearch     //
     };
@@ -118,8 +118,8 @@ struct GeneralOption {
             sequence_array.emplace_back(
                 algorithm_type::AlgorithmTypeInverseMap.at(algorithm));
         }
-        object.emplace_back(        //
-            "algorithm_sequence",   //
+        object.emplace_back(       //
+            "algorithm_sequence",  //
             sequence_array);
 
         return object;
