@@ -47,8 +47,20 @@ TEST(TestPrinter, print_size_summary) {
     printer.print_size_summary();
     const std::string OUTPUT = testing::internal::GetCapturedStdout();
 
+    EXPECT_NE(std::string::npos, OUTPUT.find("________"));
     EXPECT_NE(std::string::npos, OUTPUT.find("Number of variables:"));
     EXPECT_NE(std::string::npos, OUTPUT.find("Number of constraints:"));
+
+    testing::internal::CaptureStdout();
+    printer.print_size_summary(false);
+    const std::string OUTPUT_WITHOUT_TOP_LINE =
+        testing::internal::GetCapturedStdout();
+
+    EXPECT_EQ(std::string::npos, OUTPUT_WITHOUT_TOP_LINE.find("________"));
+    EXPECT_NE(std::string::npos,
+              OUTPUT_WITHOUT_TOP_LINE.find("Number of variables:"));
+    EXPECT_NE(std::string::npos,
+              OUTPUT_WITHOUT_TOP_LINE.find("Number of constraints:"));
 }
 
 /*****************************************************************************/

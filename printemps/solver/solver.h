@@ -535,10 +535,17 @@ class Solver {
 
         /**
          * Update running status for minimal mode.
+         * In Outer or higher modes, m_option.print() prints a leading
+         * separator line right after print_program_info(). In Minimal mode,
+         * m_option.print() is skipped, so print the separator line here before
+         * starting the Preprocess spinner and omit the leading line in
+         * print_size_summary() after build().
          */
-        m_global_state.minimal_progress_tracker.update_running_status(
-            "Preprocess", m_time_keeper,
-            m_option.output.verbose == option::verbose::Minimal);
+        if (m_option.output.verbose == option::verbose::Minimal) {
+            utility::print_single_line(true);
+            m_global_state.minimal_progress_tracker.update_running_status(
+                "Preprocess", m_time_keeper, true);
+        }
 
         /**
          * Build the model.
@@ -575,8 +582,14 @@ class Solver {
          */
         if (m_option.output.verbose == option::verbose::Minimal) {
             m_global_state.minimal_progress_tracker.clear_running_status(true);
-            m_model_ptr->printer().print_size_summary();
+            /**
+             * The leading separator line was already printed before build()
+             * so that the Preprocess spinner is displayed beneath it.
+             */
+            m_model_ptr->printer().print_size_summary(false);
             utility::print_single_line(true);
+            m_global_state.minimal_progress_tracker.update_running_status(
+                "Preprocess", m_time_keeper, true);
         } else if (m_option.output.verbose >= option::verbose::Outer) {
             m_model_ptr->printer().print_number_of_variables();
             m_model_ptr->printer().print_number_of_constraints();

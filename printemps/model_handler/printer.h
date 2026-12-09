@@ -37,8 +37,14 @@ class Printer {
     }
 
     /*************************************************************************/
-    inline void print_size_summary(void) const {
-        utility::print_single_line(true);
+    inline void print_size_summary(
+        const bool a_IS_ENABLED_TOP_LINE = true) const {
+        /**
+         * In Minimal verbose mode, Solver::preprocess() prints the separator
+         * line before build() so that the Preprocess running status appears
+         * below it, and passes false here to avoid printing a duplicate line.
+         */
+        utility::print_single_line(a_IS_ENABLED_TOP_LINE);
 
         const auto &MODEL     = *m_model_ptr;
         const auto &ORIGINAL  = MODEL.reference_original();
