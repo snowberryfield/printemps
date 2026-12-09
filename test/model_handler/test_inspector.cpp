@@ -18,6 +18,7 @@ TEST(TestInspector, setup) {
     model.builder().update_derived_components(true, false, 1);
     EXPECT_TRUE(inspector.compute_is_all_binary_variables());
     EXPECT_TRUE(inspector.compute_is_all_integer_coefficients());
+    EXPECT_TRUE(inspector.compute_is_all_integer_objective_coefficients());
     EXPECT_TRUE(inspector.compute_is_monotone());
 }
 
@@ -27,6 +28,7 @@ TEST(TestInspector, initialize) {
 
     EXPECT_FALSE(inspector.compute_is_all_binary_variables());
     EXPECT_FALSE(inspector.compute_is_all_integer_coefficients());
+    EXPECT_FALSE(inspector.compute_is_all_integer_objective_coefficients());
     EXPECT_FALSE(inspector.compute_is_monotone());
 }
 
@@ -93,6 +95,50 @@ TEST(TestInspector, compute_is_all_integer_coefficients) {
         g1(0).update_structure();
         g2(0).update_structure();
         EXPECT_TRUE(model.inspector().compute_is_all_integer_coefficients());
+    }
+}
+
+/*****************************************************************************/
+TEST(TestInspector, compute_is_all_integer_objective_coefficients) {
+    /// All integer objective coefficients
+    {
+        model::Model<int, double> model;
+        auto&                     x = model.create_variables("x", 2, 0, 1);
+        model.minimize(2 * x(0) - 3 * x(1) + 5);
+
+        EXPECT_TRUE(
+            model.inspector().compute_is_all_integer_objective_coefficients());
+    }
+
+    /// All integer objective coefficients with non-integer constant
+    {
+        model::Model<int, double> model;
+        auto&                     x = model.create_variables("x", 2, 0, 1);
+        model.minimize(2 * x(0) - 3 * x(1) + 0.5);
+
+        EXPECT_TRUE(
+            model.inspector().compute_is_all_integer_objective_coefficients());
+    }
+
+    /// Including non-integer objective coefficient
+    {
+        model::Model<int, double> model;
+        auto&                     x = model.create_variables("x", 2, 0, 1);
+        model.minimize(1.5 * x(0) + x(1));
+
+        EXPECT_FALSE(
+            model.inspector().compute_is_all_integer_objective_coefficients());
+    }
+
+    /// Non-integer coefficient on fixed variable is ignored
+    {
+        model::Model<int, double> model;
+        auto&                     x = model.create_variables("x", 2, 0, 1);
+        x(0).fix_by(1);
+        model.minimize(1.5 * x(0) + 2 * x(1));
+
+        EXPECT_TRUE(
+            model.inspector().compute_is_all_integer_objective_coefficients());
     }
 }
 

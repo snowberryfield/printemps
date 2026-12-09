@@ -165,6 +165,16 @@ TEST_F(TestObjective, expression) {
     /// This test is covered by create_instance_arg_expression().
 }
 
+/*****************************************************************************/
+TEST_F(TestObjective, constant_offset) {
+    model::IPModel model;
+    auto&          x = model.create_variables("x", 2, 0, 1);
+    x(0).fix_by(1);
+    model.minimize(1.5 * x(0) + 2 * x(1) + 0.25);
+
+    EXPECT_DOUBLE_EQ(1.75, model.objective().constant_offset());
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

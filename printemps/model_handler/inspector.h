@@ -104,6 +104,31 @@ class Inspector {
     }
 
     /*************************************************************************/
+    inline bool compute_is_all_integer_objective_coefficients(void) const {
+        if (this->m_model_ptr == nullptr) {
+            return false;
+        }
+
+        if constexpr (!std::is_integral<T_Variable>::value) {
+            return false;
+        }
+
+        const auto &MODEL = *this->m_model_ptr;
+        for (const auto &sensitivity :
+             MODEL.objective().expression().sensitivities()) {
+            const auto VARIABLE_PTR = sensitivity.first;
+            const auto COEFFICIENT  = sensitivity.second;
+            if (VARIABLE_PTR->is_fixed()) {
+                continue;
+            }
+            if (!utility::is_integer(COEFFICIENT)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /*************************************************************************/
     inline bool compute_is_all_one_constraint_coefficients(void) const {
         if (this->m_model_ptr == nullptr) {
             return false;

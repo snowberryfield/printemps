@@ -241,6 +241,11 @@ class Builder {
         this->setup_is_all_integer_coefficients();
 
         /**
+         * Set up the integrity of objective coefficients.
+         */
+        this->setup_is_all_integer_objective_coefficients();
+
+        /**
          * Set up the unit nature of constraint coefficients.
          */
         this->setup_is_all_one_constraint_coefficients();
@@ -388,6 +393,13 @@ class Builder {
         auto &model = *m_model_ptr;
         model.m_is_all_integer_coefficients =
             model.inspector().compute_is_all_integer_coefficients();
+    }
+
+    /*************************************************************************/
+    inline void setup_is_all_integer_objective_coefficients(void) {
+        auto &model = *m_model_ptr;
+        model.m_is_all_integer_objective_coefficients =
+            model.inspector().compute_is_all_integer_objective_coefficients();
     }
 
     /*************************************************************************/

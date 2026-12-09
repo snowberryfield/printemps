@@ -18,6 +18,18 @@ TEST(TestInteger, is_integer) {
 }
 
 /*****************************************************************************/
+TEST(TestInteger, ceil_with_offset) {
+    EXPECT_DOUBLE_EQ(3.0, utility::ceil_with_offset(2.2, 0.0, 1e-5));
+    EXPECT_DOUBLE_EQ(3.0, utility::ceil_with_offset(3.0 + 1e-8, 0.0, 1e-5));
+    EXPECT_DOUBLE_EQ(0.0, utility::ceil_with_offset(-0.5, 0.0, 1e-5));
+    EXPECT_DOUBLE_EQ(-4.0, utility::ceil_with_offset(-4.8, 0.0, 1e-5));
+    EXPECT_DOUBLE_EQ(1.5, utility::ceil_with_offset(1.2, 0.5, 1e-5));
+    EXPECT_DOUBLE_EQ(-4.5, utility::ceil_with_offset(-4.8, -0.5, 1e-5));
+    EXPECT_TRUE(std::isinf(utility::ceil_with_offset(
+        std::numeric_limits<double>::infinity(), 0.0, 1e-5)));
+}
+
+/*****************************************************************************/
 TEST(TestInteger, decimal_places) {
     EXPECT_EQ(0, utility::decimal_places(0.0));
     EXPECT_EQ(0, utility::decimal_places(2.0));

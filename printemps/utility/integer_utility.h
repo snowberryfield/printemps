@@ -18,6 +18,21 @@ inline bool is_integer(const T a_VALUE) {
 };
 
 /******************************************************************************/
+inline double ceil_with_offset(const double a_VALUE, const double a_OFFSET,
+                               const double a_EPSILON) {
+    if (!std::isfinite(a_VALUE)) {
+        return a_VALUE;
+    }
+    double rounded = is_integer(a_OFFSET)
+                         ? std::ceil(a_VALUE - a_EPSILON)
+                         : a_OFFSET + std::ceil(a_VALUE - a_OFFSET - a_EPSILON);
+    if (rounded == 0.0) {
+        rounded = 0.0;
+    }
+    return rounded;
+}
+
+/******************************************************************************/
 inline int decimal_places(const double a_VALUE,
                           const int    a_MAX_DECIMAL_PLACES = 6) {
     if (is_integer(a_VALUE)) {

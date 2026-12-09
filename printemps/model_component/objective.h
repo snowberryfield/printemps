@@ -156,6 +156,18 @@ class Objective {
     inline T_Expression value(void) const {
         return m_value;
     }
+
+    /*************************************************************************/
+    inline double constant_offset(void) const noexcept {
+        double offset = static_cast<double>(m_expression.constant_value());
+        for (const auto &sensitivity : m_expression.sensitivities()) {
+            if (sensitivity.first->is_fixed()) {
+                offset += static_cast<double>(sensitivity.first->value()) *
+                          static_cast<double>(sensitivity.second);
+            }
+        }
+        return offset;
+    }
 };
 using IPObjective = Objective<int, double>;
 }  // namespace printemps::model_component

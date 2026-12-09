@@ -39,6 +39,7 @@ TEST(TestModel, initialize) {
     EXPECT_TRUE(model.is_minimization());
     EXPECT_FALSE(model.is_solved());
     EXPECT_FALSE(model.is_all_integer_coefficients());
+    EXPECT_FALSE(model.is_all_integer_objective_coefficients());
     EXPECT_FALSE(model.is_all_binary_variables());
     EXPECT_FALSE(model.is_monotone());
     EXPECT_FALSE(model.is_feasible());
@@ -113,6 +114,11 @@ TEST(TestModel, is_solved) {
 
 /*****************************************************************************/
 TEST(TestModel, is_all_integer_coefficients) {
+    /// This test is covered by test_builder.cpp.
+}
+
+/*****************************************************************************/
+TEST(TestModel, is_all_integer_objective_coefficients) {
     /// This test is covered by test_builder.cpp.
 }
 

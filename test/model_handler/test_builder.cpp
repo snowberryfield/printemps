@@ -111,6 +111,11 @@ TEST(TestBuilder, setup_is_all_integer_coefficients) {
 }
 
 /*****************************************************************************/
+TEST(TestBuilder, setup_is_all_integer_objective_coefficients) {
+    /// This test is covered by test_inspector.cpp.
+}
+
+/*****************************************************************************/
 TEST(TestBuilder, setup_is_monotone) {
     /// This test is covered by test_inspector.cpp.
 }

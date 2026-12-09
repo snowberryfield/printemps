@@ -41,6 +41,7 @@ class Model {
     bool m_is_minimization;
     bool m_is_solved;
     bool m_is_all_integer_coefficients;
+    bool m_is_all_integer_objective_coefficients;
     bool m_is_all_binary_variables;
     bool m_is_all_binary_or_pure_slack_variables;
     bool m_is_all_one_constraint_coefficients;
@@ -150,6 +151,7 @@ class Model {
         m_is_minimization                       = true;
         m_is_solved                             = false;
         m_is_all_integer_coefficients           = false;
+        m_is_all_integer_objective_coefficients = false;
         m_is_all_binary_variables               = false;
         m_is_all_binary_or_pure_slack_variables = false;
         m_is_all_one_constraint_coefficients    = false;
@@ -488,6 +490,11 @@ class Model {
     /*************************************************************************/
     inline bool is_all_integer_coefficients(void) const noexcept {
         return m_is_all_integer_coefficients;
+    }
+
+    /*************************************************************************/
+    inline bool is_all_integer_objective_coefficients(void) const noexcept {
+        return m_is_all_integer_objective_coefficients;
     }
 
     /*************************************************************************/
