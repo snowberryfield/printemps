@@ -183,9 +183,8 @@ class LagrangeDualController {
     /*************************************************************************/
     inline bool satisfy_reach_target_skip_condition(
         const bool a_IS_ENABLED_PRINT) {
-        if (this->m_global_state_ptr->incumbent_holder
-                .feasible_incumbent_objective() <=
-            this->m_option.general.target_objective_value) {
+        if (this->m_global_state_ptr->incumbent_holder.is_reached_target(
+                this->m_option.general.target_objective_value)) {
             utility::print_message(
                 "Lagrange dual was skipped because of feasible objective "
                 "reaches the target limit.",
@@ -293,6 +292,9 @@ class LagrangeDualController {
                 .global_augmented_incumbent_objective(),
             m_global_state_ptr->incumbent_holder
                 .feasible_incumbent_objective());
+        lagrange_dual.set_objective_integrality(
+            m_model_ptr->is_all_integer_objective_coefficients(),
+            m_model_ptr->objective().constant_offset() * m_model_ptr->sign());
         PROFILE("core") {
             lagrange_dual.run(TOTAL_ELAPSED_TIME);
         }
@@ -385,19 +387,9 @@ class LagrangeDualController {
          */
         const auto DUAL_BOUND = m_result.core.lagrangian;
         if (DUAL_BOUND > -HUGE_VALF) {
-            if (this->m_model_ptr->is_minimization()) {
-                if (DUAL_BOUND >
-                    this->m_global_state_ptr->incumbent_holder.dual_bound()) {
-                    this->m_global_state_ptr->incumbent_holder
-                        .update_dual_bound(DUAL_BOUND);
-                }
-            } else {
-                if (-DUAL_BOUND <
-                    this->m_global_state_ptr->incumbent_holder.dual_bound()) {
-                    this->m_global_state_ptr->incumbent_holder
-                        .update_dual_bound(-DUAL_BOUND);
-                }
-            }
+            this->m_global_state_ptr->incumbent_holder.try_update_dual_bound(
+                this->m_model_ptr->is_minimization() ? DUAL_BOUND
+                                                     : -DUAL_BOUND);
         }
 
         /**
@@ -407,6 +399,10 @@ class LagrangeDualController {
             core::LagrangeDualCoreTerminationStatus::INTERRUPTION) {
             this->m_global_state_ptr->termination_status =
                 TerminationStatus::INTERRUPTION;
+        } else if (LAGRANGE_DUAL_RESULT.termination_status ==
+                   core::LagrangeDualCoreTerminationStatus::OPTIMAL) {
+            this->m_global_state_ptr->termination_status =
+                TerminationStatus::OPTIMAL;
         } else if (LAGRANGE_DUAL_RESULT.termination_status ==
                    core::LagrangeDualCoreTerminationStatus::REACH_TARGET) {
             this->m_global_state_ptr->termination_status =

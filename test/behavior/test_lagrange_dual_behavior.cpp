@@ -434,6 +434,125 @@ TEST_F(TestLagrangeDualBehavior, interruption_and_feasible_archive) {
     }
 }
 
+/*****************************************************************************/
+TEST_F(TestLagrangeDualBehavior, round_dual_bound_for_integer_objective) {
+    /**
+     * Triangle vertex cover (minimization):
+     *   Minimize 3 x0 + 3 x1 + 3 x2
+     *   s.t. x0 + x1 >= 1, x1 + x2 >= 1, x2 + x0 >= 1, x in {0, 1}^3
+     * Lagrangian dual optimum = 4.5, integer optimum = 6.0 -> ceiled to 5.0.
+     */
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 3, 0, 1);
+        model.create_constraint("c0", x(0) + x(1) >= 1);
+        model.create_constraint("c1", x(1) + x(2) >= 1);
+        model.create_constraint("c2", x(2) + x(0) >= 1);
+        model.minimize(3 * x(0) + 3 * x(1) + 3 * x(2));
+
+        solver::Solver<int, double> solver(&model, m_option);
+        solver.solve();
+
+        const double RAW_LAGRANGIAN =
+            solver.lagrange_dual_controller().result().core.lagrangian;
+        EXPECT_GT(RAW_LAGRANGIAN, 4.0);
+        EXPECT_LE(RAW_LAGRANGIAN, 4.5 + 1e-5);
+        EXPECT_DOUBLE_EQ(5.0,
+                         solver.global_state().incumbent_holder.dual_bound());
+    }
+
+    /**
+     * Triangle independent set (maximization):
+     *   Maximize 3 x0 + 3 x1 + 3 x2
+     *   s.t. x0 + x1 <= 1, x1 + x2 <= 1, x2 + x0 <= 1, x in {0, 1}^3
+     * Lagrangian dual optimum = 4.5, integer optimum = 3.0 -> floored to 4.0.
+     */
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 3, 0, 1);
+        model.create_constraint("c0", x(0) + x(1) <= 1);
+        model.create_constraint("c1", x(1) + x(2) <= 1);
+        model.create_constraint("c2", x(2) + x(0) <= 1);
+        model.maximize(3 * x(0) + 3 * x(1) + 3 * x(2));
+
+        solver::Solver<int, double> solver(&model, m_option);
+        solver.solve();
+
+        const double RAW_UPPER_BOUND =
+            -solver.lagrange_dual_controller().result().core.lagrangian;
+        EXPECT_LT(RAW_UPPER_BOUND, 5.0);
+        EXPECT_GE(RAW_UPPER_BOUND, 4.5 - 1e-5);
+        EXPECT_DOUBLE_EQ(4.0,
+                         solver.global_state().incumbent_holder.dual_bound());
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestLagrangeDualBehavior,
+       skip_local_and_tabu_search_when_optimal_proven) {
+    /// Minimization: CDCL + LagrangeDual prove optimality -> skip LS & TS
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 3, 0, 1);
+        model.create_constraint("c0", x(0) + x(1) >= 1);
+        model.create_constraint("c1", x(1) + x(2) >= 1);
+        model.minimize(4 * x(0) + 5 * x(1) + 6 * x(2) + 2);
+
+        option::Option option;
+        option.output.verbose                  = option::verbose::Off;
+        option.preprocess.is_enabled_presolve  = false;
+        option.pdlp.is_enabled                 = false;
+        option.cdcl.is_enabled                 = true;
+        option.lagrange_dual.is_enabled        = true;
+        option.lagrange_dual.iteration_max     = 3000;
+        option.lagrange_dual.tolerance         = 1e-6;
+        option.local_search.is_enabled         = true;
+        option.tabu_search.is_enabled          = true;
+        option.tabu_search.inner_iteration_max = 100;
+
+        solver::Solver<int, double> solver(&model, option);
+        auto                        result = solver.solve();
+
+        EXPECT_TRUE(result.solution.is_feasible());
+        EXPECT_DOUBLE_EQ(7.0, result.solution.objective());
+        EXPECT_EQ(solver::TerminationStatus::OPTIMAL,
+                  result.status.termination_status);
+        EXPECT_EQ(0, result.status.number_of_local_search_runs);
+        EXPECT_EQ(0, result.status.number_of_tabu_search_runs);
+    }
+
+    /// Maximization: CDCL + LagrangeDual prove optimality -> skip LS & TS
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 3, 0, 1);
+        model.create_constraint("c0", x(0) + x(1) <= 1);
+        model.create_constraint("c1", x(1) + x(2) <= 1);
+        model.maximize(4 * x(0) + 5 * x(1) + 6 * x(2) + 3);
+
+        option::Option option;
+        option.output.verbose                  = option::verbose::Off;
+        option.preprocess.is_enabled_presolve  = false;
+        option.pdlp.is_enabled                 = false;
+        option.cdcl.is_enabled                 = true;
+        option.lagrange_dual.is_enabled        = true;
+        option.lagrange_dual.iteration_max     = 3000;
+        option.lagrange_dual.tolerance         = 1e-6;
+        option.local_search.is_enabled         = true;
+        option.tabu_search.is_enabled          = true;
+        option.tabu_search.inner_iteration_max = 100;
+
+        solver::Solver<int, double> solver(&model, option);
+        auto                        result = solver.solve();
+
+        EXPECT_TRUE(result.solution.is_feasible());
+        EXPECT_DOUBLE_EQ(13.0, result.solution.objective());
+        EXPECT_EQ(solver::TerminationStatus::OPTIMAL,
+                  result.status.termination_status);
+        EXPECT_EQ(0, result.status.number_of_local_search_runs);
+        EXPECT_EQ(0, result.status.number_of_tabu_search_runs);
+    }
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

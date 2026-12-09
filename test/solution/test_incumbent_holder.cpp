@@ -385,6 +385,213 @@ TEST(TestIncumbentHolder, update_dual_bound) {
 }
 
 /*****************************************************************************/
+TEST(TestIncumbentHolder, setup) {
+    /// This test is covered by try_update_dual_bound().
+}
+
+/*****************************************************************************/
+TEST(TestIncumbentHolder, try_update_dual_bound) {
+    /// Null model pointer or non-finite bound
+    {
+        solution::IncumbentHolder<int, double> holder;
+        EXPECT_FALSE(holder.try_update_dual_bound(1.5));
+
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 2, 0, 1);
+        model.minimize(x(0) + x(1));
+        option::Option option;
+        option.output.verbose                 = option::verbose::Off;
+        option.preprocess.is_enabled_presolve = false;
+        model.builder().build(option, false);
+
+        holder.setup(&model);
+        holder.update_dual_bound(-10.0);
+
+        EXPECT_FALSE(holder.try_update_dual_bound(
+            std::numeric_limits<double>::infinity()));
+        EXPECT_FALSE(holder.try_update_dual_bound(
+            std::numeric_limits<double>::quiet_NaN()));
+        EXPECT_DOUBLE_EQ(-10.0, holder.dual_bound());
+    }
+
+    /// Minimization with integer objective coefficients -> ceiling
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 2, 0, 1);
+        model.minimize(2 * x(0) + 3 * x(1) + 1);
+        option::Option option;
+        option.output.verbose                 = option::verbose::Off;
+        option.preprocess.is_enabled_presolve = false;
+        model.builder().build(option, false);
+
+        solution::IncumbentHolder<int, double> holder;
+        holder.setup(&model);
+        holder.update_dual_bound(0.0);
+
+        EXPECT_TRUE(holder.try_update_dual_bound(2.2));
+        EXPECT_DOUBLE_EQ(3.0, holder.dual_bound());
+
+        /// Slight numerical overshoot above integer should not round up to 4.0
+        EXPECT_FALSE(holder.try_update_dual_bound(3.0 + 1e-8));
+        EXPECT_DOUBLE_EQ(3.0, holder.dual_bound());
+
+        /// Strictly worse bound does not overwrite
+        EXPECT_FALSE(holder.try_update_dual_bound(1.5));
+        EXPECT_DOUBLE_EQ(3.0, holder.dual_bound());
+    }
+
+    /// Maximization with integer objective coefficients -> floor
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 2, 0, 1);
+        model.maximize(2 * x(0) + 3 * x(1) + 1);
+        option::Option option;
+        option.output.verbose                 = option::verbose::Off;
+        option.preprocess.is_enabled_presolve = false;
+        model.builder().build(option, false);
+
+        solution::IncumbentHolder<int, double> holder;
+        holder.setup(&model);
+        holder.update_dual_bound(10.0);
+
+        EXPECT_TRUE(holder.try_update_dual_bound(4.8));
+        EXPECT_DOUBLE_EQ(4.0, holder.dual_bound());
+
+        /// Slight numerical undershoot below integer should not round down to 3
+        EXPECT_FALSE(holder.try_update_dual_bound(4.0 - 1e-8));
+        EXPECT_DOUBLE_EQ(4.0, holder.dual_bound());
+    }
+
+    /// Integer objective coefficients with non-integer constant offset
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 2, 0, 1);
+        model.minimize(2 * x(0) + 3 * x(1) + 0.5);
+        option::Option option;
+        option.output.verbose                 = option::verbose::Off;
+        option.preprocess.is_enabled_presolve = false;
+        model.builder().build(option, false);
+
+        solution::IncumbentHolder<int, double> holder;
+        holder.setup(&model);
+        holder.update_dual_bound(0.0);
+
+        EXPECT_TRUE(holder.try_update_dual_bound(1.2));
+        EXPECT_DOUBLE_EQ(1.5, holder.dual_bound());
+    }
+
+    /// Non-integer objective coefficients -> no rounding
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 2, 0, 1);
+        model.minimize(1.5 * x(0) + 2 * x(1));
+        option::Option option;
+        option.output.verbose                 = option::verbose::Off;
+        option.preprocess.is_enabled_presolve = false;
+        model.builder().build(option, false);
+
+        solution::IncumbentHolder<int, double> holder;
+        holder.setup(&model);
+        holder.update_dual_bound(0.0);
+
+        EXPECT_TRUE(holder.try_update_dual_bound(1.2));
+        EXPECT_DOUBLE_EQ(1.2, holder.dual_bound());
+    }
+}
+
+/*****************************************************************************/
+TEST(TestIncumbentHolder, is_proven_optimal) {
+    /// Minimization
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 2, 0, 1);
+        model.minimize(2 * x(0) + 3 * x(1));
+        option::Option option;
+        option.output.verbose                 = option::verbose::Off;
+        option.preprocess.is_enabled_presolve = false;
+        model.builder().build(option, false);
+        model.updater().update();
+
+        solution::IncumbentHolder<int, double> holder;
+        holder.setup(&model);
+        holder.update_dual_bound(5.0);
+        EXPECT_FALSE(holder.is_proven_optimal());
+
+        solution::SolutionScore score;
+        score.is_feasible                = true;
+        score.objective                  = 6.0;
+        score.local_augmented_objective  = 6.0;
+        score.global_augmented_objective = 6.0;
+        holder.try_update_incumbent(&model, score);
+        EXPECT_FALSE(holder.is_proven_optimal());
+
+        score.objective                  = 5.0;
+        score.local_augmented_objective  = 5.0;
+        score.global_augmented_objective = 5.0;
+        holder.try_update_incumbent(&model, score);
+        EXPECT_TRUE(holder.is_proven_optimal());
+    }
+
+    /// Maximization
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 2, 0, 1);
+        model.maximize(4 * x(0) + 5 * x(1));
+        option::Option option;
+        option.output.verbose                 = option::verbose::Off;
+        option.preprocess.is_enabled_presolve = false;
+        model.builder().build(option, false);
+        model.updater().update();
+
+        solution::IncumbentHolder<int, double> holder;
+        holder.setup(&model);
+        holder.update_dual_bound(9.0);
+        EXPECT_FALSE(holder.is_proven_optimal());
+
+        solution::SolutionScore score;
+        score.is_feasible                = true;
+        score.objective                  = -7.0;
+        score.local_augmented_objective  = -7.0;
+        score.global_augmented_objective = -7.0;
+        holder.try_update_incumbent(&model, score);
+        EXPECT_FALSE(holder.is_proven_optimal());
+
+        score.objective                  = -9.0;
+        score.local_augmented_objective  = -9.0;
+        score.global_augmented_objective = -9.0;
+        holder.try_update_incumbent(&model, score);
+        EXPECT_TRUE(holder.is_proven_optimal());
+    }
+}
+
+/*****************************************************************************/
+TEST(TestIncumbentHolder, is_reached_target) {
+    model::IPModel model;
+    auto&          x = model.create_variables("x", 2, 0, 1);
+    model.minimize(2 * x(0) + 3 * x(1));
+    option::Option option;
+    option.output.verbose                 = option::verbose::Off;
+    option.preprocess.is_enabled_presolve = false;
+    model.builder().build(option, false);
+    model.updater().update();
+
+    solution::IncumbentHolder<int, double> holder;
+    holder.setup(&model);
+    EXPECT_FALSE(holder.is_reached_target(10.0));
+
+    solution::SolutionScore score;
+    score.is_feasible                = true;
+    score.objective                  = 5.0;
+    score.local_augmented_objective  = 5.0;
+    score.global_augmented_objective = 5.0;
+    holder.try_update_incumbent(&model, score);
+
+    EXPECT_FALSE(holder.is_reached_target(4.0));
+    EXPECT_TRUE(holder.is_reached_target(5.0));
+    EXPECT_TRUE(holder.is_reached_target(6.0));
+}
+
+/*****************************************************************************/
 TEST(TestIncumbentHolder, dual_bound) {
     /// This test is covered by initialize().
 }

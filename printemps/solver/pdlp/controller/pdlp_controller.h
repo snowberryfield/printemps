@@ -231,20 +231,11 @@ class PDLPController {
          */
         if (m_result.core.dual.relative_violation_norm <
             m_option.pdlp.tolerance) {
-            const auto DUAL_BOUND = m_result.core.dual.objective;
-            if (m_model_ptr->is_minimization()) {
-                if (DUAL_BOUND >
-                    m_global_state_ptr->incumbent_holder.dual_bound()) {
-                    m_global_state_ptr->incumbent_holder.update_dual_bound(
-                        DUAL_BOUND);
-                }
-            } else {
-                if (-DUAL_BOUND <
-                    m_global_state_ptr->incumbent_holder.dual_bound()) {
-                    m_global_state_ptr->incumbent_holder.update_dual_bound(
-                        -DUAL_BOUND);
-                }
-            }
+            const auto DUAL_BOUND = m_model_ptr->is_minimization()
+                                        ? m_result.core.dual.objective
+                                        : -m_result.core.dual.objective;
+            m_global_state_ptr->incumbent_holder.try_update_dual_bound(
+                DUAL_BOUND);
         }
 
         /**

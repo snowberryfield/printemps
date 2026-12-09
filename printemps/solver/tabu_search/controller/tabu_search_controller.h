@@ -216,9 +216,8 @@ class TabuSearchController {
     inline bool satisfy_reach_target_terminate_condition(
         const bool a_IS_ENABLED_PRINT) {
         const auto& STATE = m_state_manager.state();
-        if (this->m_global_state_ptr->incumbent_holder
-                .feasible_incumbent_objective() <=
-            this->m_option.general.target_objective_value) {
+        if (this->m_global_state_ptr->incumbent_holder.is_reached_target(
+                this->m_option.general.target_objective_value)) {
             utility::print_message(  //
                 "Outer loop was terminated because of feasible objective "
                 "reaches the target limit (" +
@@ -233,9 +232,10 @@ class TabuSearchController {
     inline bool satisfy_optimal_terminate_condition(
         const bool a_IS_ENABLED_PRINT) {
         const auto& STATE = m_state_manager.state();
-        if (STATE.iteration > 0 &&
-            STATE.tabu_search_result.termination_status ==
-                tabu_search::core::TabuSearchCoreTerminationStatus::OPTIMAL) {
+        if (this->m_global_state_ptr->incumbent_holder.is_proven_optimal() ||
+            (STATE.iteration > 0 &&
+             STATE.tabu_search_result.termination_status ==
+                 tabu_search::core::TabuSearchCoreTerminationStatus::OPTIMAL)) {
             utility::print_message(  //
                 "Outer loop was terminated because an optimal solution was "
                 "found.",
@@ -424,13 +424,9 @@ class TabuSearchController {
             const auto& CACHE =
                 this->m_model_ptr->neighborhood().evaluation_cache();
             const double HIT_RATE = CACHE.cache_hit_rate() * 100.0;
-            utility::print_info(
-                " -- Evaluation cache hit rate: " +
-                    utility::to_string(HIT_RATE, "%.2f%%") +
-                    " (Hits: " + std::to_string(CACHE.cache_hits()) +
-                    " / Accesses: " + std::to_string(CACHE.cache_accesses()) +
-                    ")",
-                a_IS_ENABLED_PRINT);
+            utility::print_info(" -- Evaluation cache hit rate: " +
+                                    utility::to_string(HIT_RATE, "%.2f%%"),
+                                a_IS_ENABLED_PRINT);
         }
     }
 

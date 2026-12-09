@@ -13,6 +13,7 @@ enum class LagrangeDualCoreTerminationStatus {
     TIME_OVER,
     ITERATION_OVER,
     CONVERGE,
+    OPTIMAL,
     REACH_TARGET
 };
 
@@ -23,6 +24,7 @@ inline const std::unordered_map<std::string, LagrangeDualCoreTerminationStatus>
         {"TIME_OVER", LagrangeDualCoreTerminationStatus::TIME_OVER},
         {"ITERATION_OVER", LagrangeDualCoreTerminationStatus::ITERATION_OVER},
         {"CONVERGE", LagrangeDualCoreTerminationStatus::CONVERGE},
+        {"OPTIMAL", LagrangeDualCoreTerminationStatus::OPTIMAL},
         {"REACH_TARGET", LagrangeDualCoreTerminationStatus::REACH_TARGET}};
 
 /*****************************************************************************/
@@ -32,6 +34,7 @@ inline const std::unordered_map<LagrangeDualCoreTerminationStatus, std::string>
         {LagrangeDualCoreTerminationStatus::TIME_OVER, "TIME_OVER"},
         {LagrangeDualCoreTerminationStatus::ITERATION_OVER, "ITERATION_OVER"},
         {LagrangeDualCoreTerminationStatus::CONVERGE, "CONVERGE"},
+        {LagrangeDualCoreTerminationStatus::OPTIMAL, "OPTIMAL"},
         {LagrangeDualCoreTerminationStatus::REACH_TARGET, "REACH_TARGET"}};
 
 }  // namespace printemps::solver::lagrange_dual::core

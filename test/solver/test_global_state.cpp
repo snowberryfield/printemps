@@ -25,6 +25,15 @@ TEST(TestGlobalState, is_proven_infeasible) {
 }
 
 /*****************************************************************************/
+TEST(TestGlobalState, is_proven_optimal) {
+    GlobalState<int, double> state;
+    EXPECT_FALSE(state.is_proven_optimal());
+
+    state.termination_status = TerminationStatus::OPTIMAL;
+    EXPECT_TRUE(state.is_proven_optimal());
+}
+
+/*****************************************************************************/
 TEST(TestGlobalState, initialize) {
     GlobalState<int, double> state;
 

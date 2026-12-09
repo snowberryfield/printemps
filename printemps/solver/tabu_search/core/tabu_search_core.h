@@ -209,9 +209,8 @@ class TabuSearchCore {
 
     /*************************************************************************/
     inline bool satisfy_reach_target_terminate_condition(void) {
-        if (m_global_state_ptr->incumbent_holder
-                .feasible_incumbent_objective() <=
-            m_option.general.target_objective_value) {
+        if (m_global_state_ptr->incumbent_holder.is_reached_target(
+                m_option.general.target_objective_value)) {
             m_state_manager.set_termination_status(
                 TabuSearchCoreTerminationStatus::REACH_TARGET);
             return true;
@@ -237,17 +236,14 @@ class TabuSearchCore {
     inline bool satisfy_optimal_or_no_move_terminate_condition(void) {
         const auto& STATE = m_state_manager.state();
 
+        if (m_global_state_ptr->incumbent_holder.is_proven_optimal()) {
+            m_state_manager.set_termination_status(
+                TabuSearchCoreTerminationStatus::OPTIMAL);
+            return true;
+        }
+
         if (STATE.number_of_moves > 0) {
-            if (std::fabs(m_global_state_ptr->incumbent_holder
-                              .feasible_incumbent_objective() -
-                          m_global_state_ptr->incumbent_holder.dual_bound()) <
-                constant::EPSILON) {
-                m_state_manager.set_termination_status(
-                    TabuSearchCoreTerminationStatus::OPTIMAL);
-                return true;
-            } else {
-                return false;
-            }
+            return false;
         }
 
         if (m_model_ptr->is_feasible()) {

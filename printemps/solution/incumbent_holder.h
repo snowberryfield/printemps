@@ -176,6 +176,12 @@ class IncumbentHolder {
     }
 
     /*************************************************************************/
+    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        this->initialize();
+        m_model_ptr = a_model_ptr;
+    }
+
+    /*************************************************************************/
     void initialize(void) {
         m_is_found_feasible_solution =
             IncumbentHolderConstant::DEFAULT_IS_FOUND_FEASIBLE_SOLUTION;
@@ -545,8 +551,52 @@ class IncumbentHolder {
     }
 
     /*************************************************************************/
+    inline bool try_update_dual_bound(const double a_DUAL_BOUND) {
+        if (m_model_ptr == nullptr || !std::isfinite(a_DUAL_BOUND)) {
+            return false;
+        }
+
+        const auto  &MODEL = *m_model_ptr;
+        const double SIGN  = MODEL.sign();
+
+        double minimization_dual_bound = a_DUAL_BOUND * SIGN;
+        if (MODEL.is_all_integer_objective_coefficients()) {
+            const double OFFSET = MODEL.objective().constant_offset() * SIGN;
+            minimization_dual_bound = utility::ceil_with_offset(
+                minimization_dual_bound, OFFSET, constant::EPSILON);
+        }
+
+        double dual_bound = minimization_dual_bound * SIGN;
+        if (dual_bound == 0.0) {
+            dual_bound = 0.0;
+        }
+
+        if (minimization_dual_bound > m_dual_bound * SIGN) {
+            m_dual_bound = dual_bound;
+            return true;
+        }
+        return false;
+    }
+
+    /*************************************************************************/
     inline double dual_bound(void) const {
         return m_dual_bound;
+    }
+
+    /*************************************************************************/
+    inline bool is_proven_optimal(void) const noexcept {
+        if (m_model_ptr == nullptr || !m_is_found_feasible_solution) {
+            return false;
+        }
+        const double DUAL_BOUND = m_dual_bound * m_model_ptr->sign();
+        return m_feasible_incumbent_objective <= DUAL_BOUND + constant::EPSILON;
+    }
+
+    /*************************************************************************/
+    inline bool is_reached_target(
+        const double a_TARGET_OBJECTIVE) const noexcept {
+        return m_is_found_feasible_solution &&
+               m_feasible_incumbent_objective <= a_TARGET_OBJECTIVE;
     }
 
     /*************************************************************************/

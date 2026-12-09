@@ -133,9 +133,8 @@ class LocalSearchController {
     /*************************************************************************/
     inline bool satisfy_reach_target_skip_condition(
         const bool a_IS_ENABLED_PRINT) {
-        if (this->m_global_state_ptr->incumbent_holder
-                .feasible_incumbent_objective() <=
-            this->m_option.general.target_objective_value) {
+        if (this->m_global_state_ptr->incumbent_holder.is_reached_target(
+                this->m_option.general.target_objective_value)) {
             utility::print_message(
                 "Local search was skipped because of feasible objective "
                 "reaches the target limit.",

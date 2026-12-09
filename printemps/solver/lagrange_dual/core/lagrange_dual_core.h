@@ -29,6 +29,8 @@ class LagrangeDualCore {
     double                  m_local_augmented_incumbent_objective;
     double                  m_global_augmented_incumbent_objective;
     double                  m_feasible_incumbent_objective;
+    bool                    m_is_all_integer_objective_coefficients;
+    double                  m_objective_constant_offset;
 
     std::vector<std::vector<int>> m_feasible_primals;
 
@@ -141,6 +143,35 @@ class LagrangeDualCore {
                     LagrangeDualCoreTerminationStatus::CONVERGE);
                 return true;
             }
+        }
+        return false;
+    }
+
+    /*************************************************************************/
+    inline bool satisfy_optimal_terminate_condition(void) {
+        if (m_option.lagrange_dual.tolerance <= 0.0) {
+            return false;
+        }
+
+        const auto& STATE = m_state_manager.state();
+
+        if (!STATE.has_lagrangian_incumbent ||
+            STATE.feasible_incumbent_objective >=
+                solution::IncumbentHolderConstant::DEFAULT_OBJECTIVE) {
+            return false;
+        }
+
+        double dual_bound = STATE.lagrangian_incumbent;
+        if (m_is_all_integer_objective_coefficients) {
+            dual_bound = utility::ceil_with_offset(
+                dual_bound, m_objective_constant_offset, constant::EPSILON);
+        }
+
+        if (STATE.feasible_incumbent_objective <=
+            dual_bound + constant::EPSILON) {
+            m_state_manager.set_termination_status(
+                LagrangeDualCoreTerminationStatus::OPTIMAL);
+            return true;
         }
         return false;
     }
@@ -347,6 +378,8 @@ class LagrangeDualCore {
             solution::IncumbentHolderConstant::DEFAULT_OBJECTIVE;
         m_feasible_incumbent_objective =
             solution::IncumbentHolderConstant::DEFAULT_OBJECTIVE;
+        m_is_all_integer_objective_coefficients = false;
+        m_objective_constant_offset             = 0.0;
 
         m_feasible_primals.clear();
 
@@ -393,6 +426,15 @@ class LagrangeDualCore {
             a_GLOBAL_AUGMENTED_INCUMBENT_OBJECTIVE;
         m_feasible_incumbent_objective = a_FEASIBLE_INCUMBENT_OBJECTIVE;
         m_has_initial_incumbent_state  = true;
+    }
+
+    /*************************************************************************/
+    inline void set_objective_integrality(
+        const bool   a_IS_ALL_INTEGER_OBJECTIVE_COEFFICIENTS,
+        const double a_OBJECTIVE_CONSTANT_OFFSET) {
+        m_is_all_integer_objective_coefficients =
+            a_IS_ALL_INTEGER_OBJECTIVE_COEFFICIENTS;
+        m_objective_constant_offset = a_OBJECTIVE_CONSTANT_OFFSET;
     }
 
     /*************************************************************************/
@@ -458,6 +500,10 @@ class LagrangeDualCore {
                 }
 
                 if (this->satisfy_converge_terminate_condition()) {
+                    break;
+                }
+
+                if (this->satisfy_optimal_terminate_condition()) {
                     break;
                 }
 

@@ -247,6 +247,150 @@ TEST(TestPDLPBehavior, solver_pdlp_infeasible_skips_later_phases) {
     EXPECT_EQ(0, result.status.number_of_tabu_search_iterations);
 }
 
+/*****************************************************************************/
+TEST(TestPDLPBehavior, round_dual_bound_for_integer_objective) {
+    /**
+     * Triangle vertex cover (minimization):
+     *   Minimize x0 + x1 + x2
+     *   s.t. x0 + x1 >= 1, x1 + x2 >= 1, x2 + x0 >= 1, x in {0, 1}^3
+     * LP optimum = 1.5, integer optimum = 2.0 -> dual bound ceiled to 2.0.
+     */
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 3, 0, 1);
+        model.create_constraint("c0", x(0) + x(1) >= 1);
+        model.create_constraint("c1", x(1) + x(2) >= 1);
+        model.create_constraint("c2", x(2) + x(0) >= 1);
+        model.minimize(x(0) + x(1) + x(2));
+
+        option::Option option;
+        option.output.verbose                  = option::verbose::Off;
+        option.preprocess.is_enabled_presolve  = false;
+        option.pdlp.is_enabled                 = true;
+        option.pdlp.tolerance                  = 1e-6;
+        option.pdlp.iteration_max              = 10000;
+        option.cdcl.is_enabled                 = false;
+        option.lagrange_dual.is_enabled        = false;
+        option.local_search.is_enabled         = false;
+        option.tabu_search.inner_iteration_max = 0;
+
+        solver::Solver<int, double> solver(&model, option);
+        solver.solve();
+
+        EXPECT_EQ(PDLPCoreTerminationStatus::OPTIMAL,
+                  solver.pdlp_controller().result().core.termination_status);
+        EXPECT_DOUBLE_EQ(2.0,
+                         solver.global_state().incumbent_holder.dual_bound());
+    }
+
+    /**
+     * Triangle independent set (maximization):
+     *   Maximize x0 + x1 + x2
+     *   s.t. x0 + x1 <= 1, x1 + x2 <= 1, x2 + x0 <= 1, x in {0, 1}^3
+     * LP optimum = 1.5, integer optimum = 1.0 -> dual bound floored to 1.0.
+     */
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 3, 0, 1);
+        model.create_constraint("c0", x(0) + x(1) <= 1);
+        model.create_constraint("c1", x(1) + x(2) <= 1);
+        model.create_constraint("c2", x(2) + x(0) <= 1);
+        model.maximize(x(0) + x(1) + x(2));
+
+        option::Option option;
+        option.output.verbose                  = option::verbose::Off;
+        option.preprocess.is_enabled_presolve  = false;
+        option.pdlp.is_enabled                 = true;
+        option.pdlp.tolerance                  = 1e-6;
+        option.pdlp.iteration_max              = 10000;
+        option.cdcl.is_enabled                 = false;
+        option.lagrange_dual.is_enabled        = false;
+        option.local_search.is_enabled         = false;
+        option.tabu_search.inner_iteration_max = 0;
+
+        solver::Solver<int, double> solver(&model, option);
+        solver.solve();
+
+        EXPECT_EQ(PDLPCoreTerminationStatus::OPTIMAL,
+                  solver.pdlp_controller().result().core.termination_status);
+        EXPECT_DOUBLE_EQ(1.0,
+                         solver.global_state().incumbent_holder.dual_bound());
+    }
+
+    /**
+     * Non-integer objective coefficients -> dual bound is NOT rounded.
+     *   Minimize 1.5 x0 + 1.5 x1 + 1.5 x2
+     *   LP optimum = 2.25.
+     */
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 3, 0, 1);
+        model.create_constraint("c0", x(0) + x(1) >= 1);
+        model.create_constraint("c1", x(1) + x(2) >= 1);
+        model.create_constraint("c2", x(2) + x(0) >= 1);
+        model.minimize(1.5 * x(0) + 1.5 * x(1) + 1.5 * x(2));
+
+        option::Option option;
+        option.output.verbose                  = option::verbose::Off;
+        option.preprocess.is_enabled_presolve  = false;
+        option.pdlp.is_enabled                 = true;
+        option.pdlp.tolerance                  = 1e-6;
+        option.pdlp.iteration_max              = 10000;
+        option.cdcl.is_enabled                 = false;
+        option.lagrange_dual.is_enabled        = false;
+        option.local_search.is_enabled         = false;
+        option.tabu_search.inner_iteration_max = 0;
+
+        solver::Solver<int, double> solver(&model, option);
+        solver.solve();
+
+        EXPECT_EQ(PDLPCoreTerminationStatus::OPTIMAL,
+                  solver.pdlp_controller().result().core.termination_status);
+        EXPECT_NEAR(2.25, solver.global_state().incumbent_holder.dual_bound(),
+                    1e-2);
+    }
+}
+
+/*****************************************************************************/
+TEST(TestPDLPBehavior, skip_remaining_phases_when_ceiled_bound_matches_primal) {
+    /**
+     * Triangle vertex cover:
+     *   Minimize x0 + x1 + x2
+     *   s.t. x0 + x1 >= 1, x1 + x2 >= 1, x2 + x0 >= 1, x in {0, 1}^3
+     * PDLP dual bound = 1.5 -> ceiled to 2.0.
+     * LocalSearch / CDCL finds feasible solution with obj = 2.0 -> OPTIMAL,
+     * skipping TabuSearch.
+     */
+    model::IPModel model;
+    auto&          x = model.create_variables("x", 3, 0, 1);
+    model.create_constraint("c0", x(0) + x(1) >= 1);
+    model.create_constraint("c1", x(1) + x(2) >= 1);
+    model.create_constraint("c2", x(2) + x(0) >= 1);
+    model.minimize(x(0) + x(1) + x(2));
+
+    option::Option option;
+    option.output.verbose                  = option::verbose::Off;
+    option.preprocess.is_enabled_presolve  = false;
+    option.pdlp.is_enabled                 = true;
+    option.pdlp.tolerance                  = 1e-6;
+    option.pdlp.iteration_max              = 10000;
+    option.cdcl.is_enabled                 = true;
+    option.lagrange_dual.is_enabled        = false;
+    option.local_search.is_enabled         = true;
+    option.tabu_search.is_enabled          = true;
+    option.tabu_search.inner_iteration_max = 100;
+
+    solver::Solver<int, double> solver(&model, option);
+    auto                        result = solver.solve();
+
+    EXPECT_TRUE(result.solution.is_feasible());
+    EXPECT_DOUBLE_EQ(2.0, result.solution.objective());
+    EXPECT_DOUBLE_EQ(2.0, solver.global_state().incumbent_holder.dual_bound());
+    EXPECT_EQ(solver::TerminationStatus::OPTIMAL,
+              result.status.termination_status);
+    EXPECT_EQ(0, result.status.number_of_tabu_search_runs);
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

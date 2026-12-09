@@ -250,6 +250,19 @@ class Solver {
     }
 
     /*************************************************************************/
+    inline void update_termination_status(void) noexcept {
+        if (m_global_state.termination_status != TerminationStatus::UNKNOWN) {
+            return;
+        }
+        if (m_global_state.incumbent_holder.is_reached_target(
+                m_option.general.target_objective_value)) {
+            m_global_state.termination_status = TerminationStatus::REACH_TARGET;
+        } else if (m_global_state.incumbent_holder.is_proven_optimal()) {
+            m_global_state.termination_status = TerminationStatus::OPTIMAL;
+        }
+    }
+
+    /*************************************************************************/
     inline bool should_terminate_early(void) const noexcept {
         return m_global_state.is_proven_infeasible() ||
                m_global_state.termination_status != TerminationStatus::UNKNOWN;
@@ -427,6 +440,12 @@ class Solver {
         }
 
         /**
+         * Check if the incumbent solution reached the target objective or is
+         * proven optimal against the dual bound.
+         */
+        this->update_termination_status();
+
+        /**
          * Run online bounding if the feasible incumbent objective improved.
          */
         if (!this->should_terminate_early()) {
@@ -579,8 +598,10 @@ class Solver {
         }
 
         /**
-         * Compute the initial dual bound by naive method.
+         * Set up the incumbent holder and compute the initial dual bound by
+         * naive method.
          */
+        m_global_state.incumbent_holder.setup(m_model_ptr);
         m_global_state.incumbent_holder.update_dual_bound(
             m_model_ptr->evaluator().compute_naive_dual_bound());
 
@@ -672,13 +693,25 @@ class Solver {
         }
 
         /**
-         * If preprocessing proved the problem infeasible, skip optimization.
+         * If preprocessing proved the problem infeasible, or the initial
+         * solution already satisfies the target / optimality condition, skip
+         * optimization.
          */
-        if (m_global_state.is_proven_infeasible()) {
-            utility::print_message(
-                "Preprocessing proved infeasibility. Skipping remaining "
-                "phases.",
-                m_option.output.verbose >= option::verbose::Outer);
+        this->update_termination_status();
+        if (this->should_terminate_early()) {
+            if (m_global_state.is_proven_infeasible()) {
+                utility::print_message(
+                    "Preprocessing proved infeasibility. Skipping remaining "
+                    "phases.",
+                    m_option.output.verbose >= option::verbose::Outer);
+            } else {
+                utility::print_message(
+                    "Preprocessing terminated early (" +
+                        TerminationStatusInverseMap.at(
+                            m_global_state.termination_status) +
+                        "). Skipping remaining phases.",
+                    m_option.output.verbose >= option::verbose::Outer);
+            }
             return this->postprocess();
         }
 

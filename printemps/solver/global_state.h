@@ -50,6 +50,12 @@ struct GlobalState {
     }
 
     /*************************************************************************/
+    inline bool is_proven_optimal(void) const noexcept {
+        return this->termination_status == TerminationStatus::OPTIMAL ||
+               this->incumbent_holder.is_proven_optimal();
+    }
+
+    /*************************************************************************/
     GlobalState(void) {
         this->initialize();
     }
