@@ -636,10 +636,14 @@ class LocalSearchCore {
                         a_MOVE.bivariable.alterations[1].first != nullptr &&
                         a_MOVE.bivariable.alterations[1]
                                 .first->selection_ptr() != nullptr) {
+                        const auto* SELECTION_PTR =
+                            a_MOVE.bivariable.alterations[1]
+                                .first->selection_ptr();
+                        if (SELECTION_PTR->constraint_ptr != nullptr) {
+                            a_CALLBACK(SELECTION_PTR->constraint_ptr);
+                        }
                         for (auto* constraint_ptr :
-                             a_MOVE.bivariable.alterations[1]
-                                 .first->selection_ptr()
-                                 ->related_constraint_ptrs) {
+                             SELECTION_PTR->related_constraint_ptrs) {
                             a_CALLBACK(constraint_ptr);
                         }
                     } else {
@@ -727,7 +731,8 @@ class LocalSearchCore {
                     if (has_intersection) {
                         return;
                     }
-                    if (!a_CONSTRAINT_PTR->is_enabled()) {
+                    if (!a_CONSTRAINT_PTR->is_enabled() &&
+                        !a_CONSTRAINT_PTR->is_selection()) {
                         return;
                     }
                     const int INDEX =
@@ -764,7 +769,8 @@ class LocalSearchCore {
                 for_each_related_constraint(MOVE, [&](auto* a_CONSTRAINT_PTR) {
                     move.general.related_constraint_ptrs.push_back(
                         a_CONSTRAINT_PTR);
-                    if (!a_CONSTRAINT_PTR->is_enabled()) {
+                    if (!a_CONSTRAINT_PTR->is_enabled() &&
+                        !a_CONSTRAINT_PTR->is_selection()) {
                         return;
                     }
                     const int INDEX =
