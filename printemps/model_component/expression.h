@@ -71,13 +71,6 @@ class Expression {
     std::unordered_map<Variable<T_Variable, T_Expression> *, T_Expression>
         m_sensitivities;
 
-    std::unordered_map<Variable<T_Variable, T_Expression> *, T_Expression>
-        m_mutable_variable_sensitivities;
-    std::unordered_map<Variable<T_Variable, T_Expression> *, T_Expression>
-        m_positive_coefficient_mutable_variable_sensitivities;
-    std::unordered_map<Variable<T_Variable, T_Expression> *, T_Expression>
-        m_negative_coefficient_mutable_variable_sensitivities;
-
     std::vector<Variable<T_Variable, T_Expression> *>
         m_positive_coefficient_mutable_variable_ptrs;
     std::vector<Variable<T_Variable, T_Expression> *>
@@ -129,12 +122,6 @@ class Expression {
         m_value          = a_EXPRESSION.m_value;
         m_is_enabled     = a_EXPRESSION.m_is_enabled;
         m_sensitivities  = a_EXPRESSION.m_sensitivities;
-        m_mutable_variable_sensitivities =
-            a_EXPRESSION.m_mutable_variable_sensitivities;
-        m_positive_coefficient_mutable_variable_sensitivities =
-            a_EXPRESSION.m_positive_coefficient_mutable_variable_sensitivities;
-        m_negative_coefficient_mutable_variable_sensitivities =
-            a_EXPRESSION.m_negative_coefficient_mutable_variable_sensitivities;
         m_positive_coefficient_mutable_variable_ptrs =
             a_EXPRESSION.m_positive_coefficient_mutable_variable_ptrs;
         m_negative_coefficient_mutable_variable_ptrs =
@@ -161,12 +148,6 @@ class Expression {
         m_value          = a_expression.m_value;
         m_is_enabled     = a_expression.m_is_enabled;
         m_sensitivities  = std::move(a_expression.m_sensitivities);
-        m_mutable_variable_sensitivities =
-            std::move(a_expression.m_mutable_variable_sensitivities);
-        m_positive_coefficient_mutable_variable_sensitivities = std::move(
-            a_expression.m_positive_coefficient_mutable_variable_sensitivities);
-        m_negative_coefficient_mutable_variable_sensitivities = std::move(
-            a_expression.m_negative_coefficient_mutable_variable_sensitivities);
         m_positive_coefficient_mutable_variable_ptrs = std::move(
             a_expression.m_positive_coefficient_mutable_variable_ptrs);
         m_negative_coefficient_mutable_variable_ptrs = std::move(
@@ -210,9 +191,6 @@ class Expression {
         m_value          = 0;
         m_is_enabled     = true;
         m_sensitivities.clear();
-        m_mutable_variable_sensitivities.clear();
-        m_positive_coefficient_mutable_variable_sensitivities.clear();
-        m_negative_coefficient_mutable_variable_sensitivities.clear();
         m_positive_coefficient_mutable_variable_ptrs.clear();
         m_negative_coefficient_mutable_variable_ptrs.clear();
         m_fixed_sensitivities.initialize();
@@ -288,30 +266,6 @@ class Expression {
                                     T_Expression> &
     sensitivities(void) const {
         return m_sensitivities;
-    }
-
-    /*************************************************************************/
-    inline void setup_mutable_variable_sensitivities(void) {
-        m_mutable_variable_sensitivities.clear();
-        m_positive_coefficient_mutable_variable_sensitivities.clear();
-        m_negative_coefficient_mutable_variable_sensitivities.clear();
-
-        for (const auto &sensitivity : m_sensitivities) {
-            auto &variable_ptr = sensitivity.first;
-            auto &coefficient  = sensitivity.second;
-            if (variable_ptr->is_fixed()) {
-                continue;
-            }
-            if (sensitivity.second > 0) {
-                m_positive_coefficient_mutable_variable_sensitivities
-                    [variable_ptr] = coefficient;
-
-            } else {
-                m_negative_coefficient_mutable_variable_sensitivities
-                    [variable_ptr] = coefficient;
-            }
-            m_mutable_variable_sensitivities[variable_ptr] = coefficient;
-        }
     }
 
     /*************************************************************************/
@@ -599,27 +553,6 @@ class Expression {
             }
         }
         return fixed_term_value;
-    }
-
-    /*************************************************************************/
-    inline const std::unordered_map<
-        model_component::Variable<T_Variable, T_Expression> *, T_Expression> &
-    mutable_variable_sensitivities(void) const {
-        return m_mutable_variable_sensitivities;
-    }
-
-    /*************************************************************************/
-    inline const std::unordered_map<
-        model_component::Variable<T_Variable, T_Expression> *, T_Expression> &
-    positive_coefficient_mutable_variable_sensitivities(void) const {
-        return m_positive_coefficient_mutable_variable_sensitivities;
-    }
-
-    /*************************************************************************/
-    inline const std::unordered_map<
-        model_component::Variable<T_Variable, T_Expression> *, T_Expression> &
-    negative_coefficient_mutable_variable_sensitivities(void) const {
-        return m_negative_coefficient_mutable_variable_sensitivities;
     }
 
     /*************************************************************************/

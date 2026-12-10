@@ -74,49 +74,6 @@ TEST_F(TestExpression, set_sensitivities) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpression, setup_mutable_variable_sensitivities) {
-    auto expression =
-        model_component::Expression<int, double>::create_instance();
-
-    auto variable_0 = model_component::Variable<int, double>::create_instance();
-    auto variable_1 = model_component::Variable<int, double>::create_instance();
-    auto variable_2 = model_component::Variable<int, double>::create_instance();
-    auto variable_3 = model_component::Variable<int, double>::create_instance();
-    auto variable_4 = model_component::Variable<int, double>::create_instance();
-    auto variable_5 = model_component::Variable<int, double>::create_instance();
-
-    expression = variable_0 - variable_1 - variable_2 + variable_3 +
-                 variable_4 + variable_5;
-    variable_3.fix_by(1);
-    variable_4.fix_by(1);
-    variable_5.fix_by(1);
-
-    expression.setup_mutable_variable_sensitivities();
-
-    auto mutable_variable_sensitivities =
-        expression.mutable_variable_sensitivities();
-
-    auto positive_mutable_variable_sensitivities =
-        expression.positive_coefficient_mutable_variable_sensitivities();
-
-    auto negative_mutable_variable_sensitivities =
-        expression.negative_coefficient_mutable_variable_sensitivities();
-
-    EXPECT_EQ(3, static_cast<int>(mutable_variable_sensitivities.size()));
-    EXPECT_EQ(1,
-              static_cast<int>(positive_mutable_variable_sensitivities.size()));
-    EXPECT_NE(positive_mutable_variable_sensitivities.end(),
-              positive_mutable_variable_sensitivities.find(&variable_0));
-
-    EXPECT_EQ(2,
-              static_cast<int>(negative_mutable_variable_sensitivities.size()));
-    EXPECT_NE(negative_mutable_variable_sensitivities.end(),
-              negative_mutable_variable_sensitivities.find(&variable_1));
-    EXPECT_NE(negative_mutable_variable_sensitivities.end(),
-              negative_mutable_variable_sensitivities.find(&variable_2));
-}
-
-/*****************************************************************************/
 TEST_F(TestExpression,
        setup_positive_and_negative_coefficient_mutable_variable_ptrs) {
     auto expression =
@@ -815,16 +772,6 @@ TEST_F(TestExpression, self) {
               expression.self().sensitivities().at(&variable_0));
     EXPECT_EQ(expression.sensitivities().at(&variable_1),
               expression.self().sensitivities().at(&variable_1));
-}
-
-/*****************************************************************************/
-TEST_F(TestExpression, positive_coefficient_mutable_variable_sensitivities) {
-    /// This test is covered by setup_mutable_variable_sensitivities().
-}
-
-/*****************************************************************************/
-TEST_F(TestExpression, negative_coefficient_mutable_variable_sensitivities) {
-    /// This test is covered by setup_mutable_variable_sensitivities().
 }
 
 /*****************************************************************************/
