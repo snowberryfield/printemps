@@ -262,6 +262,12 @@ class Neighborhood {
     }
 
     /*************************************************************************/
+    inline void refresh_all_moves(void) noexcept {
+        m_integer.refresh_all_moves();
+        m_selection.refresh_all_moves();
+    }
+
+    /*************************************************************************/
     inline void notify_move_applied(
         const Move<T_Variable, T_Expression> &a_MOVE) noexcept {
         if (a_MOVE.is_univariable_move) {

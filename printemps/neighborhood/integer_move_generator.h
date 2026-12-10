@@ -172,7 +172,6 @@ class IntegerMoveGenerator
     /*************************************************************************/
     inline void collect_all_moves(
         std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs) override {
-        this->refresh_all_moves();
         const int MOVES_SIZE = static_cast<int>(this->m_moves.size());
         for (int i = 0; i < MOVES_SIZE; i++) {
             if (this->m_moves[i].is_available) {
@@ -204,7 +203,6 @@ class IntegerMoveGenerator
                                                const auto *a_VARIABLE_PTR) {
             const int VARIABLE_INDEX = this->move_index(a_VARIABLE_PTR);
             if (VARIABLE_INDEX >= 0) {
-                this->refresh_moves(a_VARIABLE_PTR, VARIABLE_INDEX);
                 const int BASE_INDEX = 4 * VARIABLE_INDEX;
                 for (int k = 0; k < 4; k++) {
                     if (this->m_moves[BASE_INDEX + k].is_available) {
@@ -236,7 +234,6 @@ class IntegerMoveGenerator
             const int VARIABLE_INDEX = this->move_index(a_VARIABLE_PTR);
             if (VARIABLE_INDEX >= 0 && !this->m_flags.get(VARIABLE_INDEX)) {
                 this->m_flags.set(VARIABLE_INDEX, true);
-                this->refresh_moves(a_VARIABLE_PTR, VARIABLE_INDEX);
                 const int BASE_INDEX = 4 * VARIABLE_INDEX;
                 for (int k = 0; k < 4; k++) {
                     if (this->m_moves[BASE_INDEX + k].is_available) {

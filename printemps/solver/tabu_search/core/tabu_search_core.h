@@ -527,6 +527,14 @@ class TabuSearchCore {
 
         const double CURRENT_GLOBAL_AUGMENTED_OBJECTIVE =
             a_CURRENT_SOLUTION_SCORE.global_augmented_objective;
+        const double GLOBAL_INCUMBENT_OBJECTIVE =
+            m_global_state_ptr->incumbent_holder
+                .global_augmented_incumbent_objective();
+        const double ASPIRATION_OBJECTIVE_LIMIT =
+            m_option.tabu_search.is_enabled_ignore_tabu_if_global_incumbent
+                ? (GLOBAL_INCUMBENT_OBJECTIVE -
+                   CURRENT_GLOBAL_AUGMENTED_OBJECTIVE)
+                : -constant::LARGE_VALUE_100;
 
         int64_t cache_hits      = 0;
         int64_t cache_misses    = 0;
@@ -574,8 +582,11 @@ class TabuSearchCore {
                 diff.diff_global_augmented_objective;
             const bool IS_IMPROVABLE = diff.is_improvable();
 
+            const double GLOBAL_THRESHOLD =
+                std::min(best_global.objective, ASPIRATION_OBJECTIVE_LIMIT);
+
             if (DIFF_LOCAL_AUGMENTED_OBJECTIVE >= best_total.score &&
-                DIFF_GLOBAL_AUGMENTED_OBJECTIVE >= best_global.objective) {
+                DIFF_GLOBAL_AUGMENTED_OBJECTIVE >= GLOBAL_THRESHOLD) {
                 continue;
             }
 
@@ -605,7 +616,7 @@ class TabuSearchCore {
                     best_total.index = i;
                 }
 
-                if (DIFF_GLOBAL_AUGMENTED_OBJECTIVE < best_global.objective) {
+                if (DIFF_GLOBAL_AUGMENTED_OBJECTIVE < GLOBAL_THRESHOLD) {
                     best_global.objective = DIFF_GLOBAL_AUGMENTED_OBJECTIVE;
                     best_global.index     = i;
                     best_global.is_permissible = MOVE_SCORE.is_permissible;
@@ -649,8 +660,7 @@ class TabuSearchCore {
             m_option.tabu_search.is_enabled_ignore_tabu_if_global_incumbent &&
             (CURRENT_GLOBAL_AUGMENTED_OBJECTIVE + best_global.objective +
                  constant::EPSILON <
-             m_global_state_ptr->incumbent_holder
-                 .global_augmented_incumbent_objective());
+             GLOBAL_INCUMBENT_OBJECTIVE);
 
         const int SELECTED_INDEX =
             IS_GLOBAL_ASPIRATED ? BEST_GLOBAL_INDEX : BEST_TOTAL_INDEX;

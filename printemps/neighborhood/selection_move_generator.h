@@ -145,7 +145,6 @@ class SelectionMoveGenerator
     /*************************************************************************/
     inline void collect_all_moves(
         std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs) override {
-        this->refresh_all_moves();
         const int MOVES_SIZE = static_cast<int>(this->m_moves.size());
         for (int i = 0; i < MOVES_SIZE; i++) {
             if (this->m_moves[i].is_available) {

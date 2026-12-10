@@ -78,6 +78,7 @@ class Updater {
         }
 
         this->update_violative_constraint_ptrs_and_feasibility();
+        model.neighborhood().refresh_all_moves();
     }
 
     /*************************************************************************/
