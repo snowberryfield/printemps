@@ -384,6 +384,9 @@ class CDCLController {
             return;
         }
 
+        utility::print_single_line(IS_ENABLED_PRINT);
+        utility::print_message("CDCL starts.", IS_ENABLED_PRINT);
+
         const bool RELAX_SLACKS =
             this->m_option.cdcl.is_enabled_pure_slack_variable_relaxation &&
             !this->m_model_ptr->pure_slack_variables().empty();
