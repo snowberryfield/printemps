@@ -15,15 +15,18 @@ endif()
 include(${TOP_DIR}/cmake/common.cmake)
 
 # ------------------------------------------------------------------------------
-# Override optimization level to -O1 for test targets to reduce compilation time
+# Override optimization level to -O1 for test targets in Release builds
+# to reduce compilation time
 # ------------------------------------------------------------------------------
-if(MSVC)
-    string(REGEX REPLACE "/O[0-9fasts]+" "" COMMON_COMPILE_OPTIONS "${COMMON_COMPILE_OPTIONS}")
-    list(APPEND COMMON_COMPILE_OPTIONS /O1)
-else()
-    list(FILTER COMMON_COMPILE_OPTIONS EXCLUDE REGEX "^-O[0-9fasts]+")
-    list(APPEND COMMON_COMPILE_OPTIONS -O1)
-    string(REGEX REPLACE "-O[0-9fasts]+" "-O1" CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE}")
+if(CMAKE_BUILD_TYPE STREQUAL "Release")
+    if(MSVC)
+        string(REGEX REPLACE "/O[0-9fasts]+" "" COMMON_COMPILE_OPTIONS "${COMMON_COMPILE_OPTIONS}")
+        list(APPEND COMMON_COMPILE_OPTIONS /O1)
+    else()
+        list(FILTER COMMON_COMPILE_OPTIONS EXCLUDE REGEX "^-O[0-9fasts]+")
+        list(APPEND COMMON_COMPILE_OPTIONS -O1)
+        string(REGEX REPLACE "-O[0-9fasts]+" "-O1" CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE}")
+    endif()
 endif()
 
 # ------------------------------------------------------------------------------

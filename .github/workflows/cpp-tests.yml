@@ -5,19 +5,21 @@ on:
     paths:
       - 'printemps/**'
       - 'application/**'
+      - 'example/**'
+      - 'extra/**'
       - 'cmake/**'
       - 'test/**'
       - 'Makefile'
-      - 'CMakeLists.txt'
       - '.github/workflows/cpp-tests.yml'
   pull_request:
     paths:
       - 'printemps/**'
       - 'application/**'
+      - 'example/**'
+      - 'extra/**'
       - 'cmake/**'
       - 'test/**'
       - 'Makefile'
-      - 'CMakeLists.txt'
       - '.github/workflows/cpp-tests.yml'
 
 jobs:
@@ -90,6 +92,9 @@ jobs:
         reporter: java-junit
         fail-on-error: true
 
+    - name: Build application, examples, and extra.
+      run: make application example extra CC=${{ matrix.cfg.cc }} CXX=${{ matrix.cfg.cxx }} CPU_ARCH=none
+
   build-msvc:
     runs-on: windows-2022
     steps:
@@ -125,3 +130,11 @@ jobs:
           cmake -S cmake/example -B build/example/Release -G "Visual Studio 17 2022" -A x64 `
                 -DTOP_DIR="$top" -DCMAKE_BUILD_TYPE=Release -DCPU_ARCH=none
           cmake --build build/example/Release --config Release -j
+
+      - name: Build extra (MSVC, smoke)
+        shell: pwsh
+        run: |
+          $top = "${{ github.workspace }}".Replace('\', '/')
+          cmake -S cmake/extra -B build/extra/Release -G "Visual Studio 17 2022" -A x64 `
+                -DTOP_DIR="$top" -DCMAKE_BUILD_TYPE=Release -DCPU_ARCH=none
+          cmake --build build/extra/Release --config Release -j
