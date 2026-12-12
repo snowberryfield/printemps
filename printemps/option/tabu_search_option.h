@@ -33,7 +33,6 @@ struct TabuSearchOption {
     int                 intensity_increase_count_threshold;
     int                 intensity_decrease_count_threshold;
     double              iteration_increase_rate;
-    double              iteration_decrease_rate;
     bool                is_enabled_ignore_tabu_if_global_incumbent;
     int                 number_of_initial_modification;
 
@@ -67,7 +66,6 @@ struct TabuSearchOption {
     static constexpr int    DEFAULT_INTENSITY_INCREASE_COUNT_THRESHOLD = 10;
     static constexpr int    DEFAULT_INTENSITY_DECREASE_COUNT_THRESHOLD = 10;
     static constexpr double DEFAULT_ITERATION_INCREASE_RATE            = 1.5;
-    static constexpr double DEFAULT_ITERATION_DECREASE_RATE            = 0.9;
     static constexpr bool   DEFAULT_IS_ENABLED_IGNORE_TABU_IF_GLOBAL_INCUMBENT =
         true;
     static constexpr int DEFAULT_NUMBER_OF_INITIAL_MODIFICATION = 0;
@@ -117,7 +115,6 @@ struct TabuSearchOption {
         this->intensity_decrease_count_threshold =
             DEFAULT_INTENSITY_DECREASE_COUNT_THRESHOLD;
         this->iteration_increase_rate = DEFAULT_ITERATION_INCREASE_RATE;
-        this->iteration_decrease_rate = DEFAULT_ITERATION_DECREASE_RATE;
         this->is_enabled_ignore_tabu_if_global_incumbent =
             DEFAULT_IS_ENABLED_IGNORE_TABU_IF_GLOBAL_INCUMBENT;
         this->number_of_initial_modification =
@@ -245,11 +242,6 @@ struct TabuSearchOption {
             utility::to_string(                            //
                 this->iteration_increase_rate, "%f"));
 
-        utility::print(                                    //
-            " -- tabu_search.iteration_decrease_rate: " +  //
-            utility::to_string(                            //
-                this->iteration_decrease_rate, "%f"));
-
         utility::print(  //
             " -- tabu_search.is_enabled_ignore_tabu_if_global_incumbent: " +  //
             utility::to_true_or_false(                                        //
@@ -361,10 +353,6 @@ struct TabuSearchOption {
             &this->iteration_increase_rate,  //
             "iteration_increase_rate", a_OBJECT);
 
-        read_json(                           //
-            &this->iteration_decrease_rate,  //
-            "iteration_decrease_rate", a_OBJECT);
-
         read_json(                                              //
             &this->is_enabled_ignore_tabu_if_global_incumbent,  //
             "is_enabled_ignore_tabu_if_global_incumbent", a_OBJECT);
@@ -473,10 +461,6 @@ struct TabuSearchOption {
         object.emplace_back(            //
             "iteration_increase_rate",  //
             this->iteration_increase_rate);
-
-        object.emplace_back(            //
-            "iteration_decrease_rate",  //
-            this->iteration_decrease_rate);
 
         object.emplace_back(                               //
             "is_enabled_ignore_tabu_if_global_incumbent",  //

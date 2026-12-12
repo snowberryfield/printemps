@@ -85,8 +85,6 @@ TEST(TestOption, setup) {
 
         EXPECT_FALSE(option.penalty.is_enabled_inner_stagnation_breaker);
 
-        EXPECT_FALSE(option.penalty.is_enabled_outer_stagnation_breaker);
-
         EXPECT_EQ(  //
             true,   //
             option.penalty.is_enabled_group_penalty_coefficient);
@@ -544,10 +542,6 @@ TEST(TestOption, setup) {
         EXPECT_DOUBLE_EQ(  //
             0.1,           //
             option.tabu_search.iteration_increase_rate);
-
-        EXPECT_DOUBLE_EQ(  //
-            0.1,           //
-            option.tabu_search.iteration_decrease_rate);
 
         EXPECT_FALSE(
             option.tabu_search.is_enabled_ignore_tabu_if_global_incumbent);
@@ -1137,10 +1131,6 @@ TEST(TestOption, to_json) {
     EXPECT_DOUBLE_EQ(  //
         0.1,           //
         to_double(tabu_search.at("iteration_increase_rate")));
-
-    EXPECT_DOUBLE_EQ(  //
-        0.1,           //
-        to_double(tabu_search.at("iteration_decrease_rate")));
 
     EXPECT_FALSE(
         to_bool(tabu_search.at("is_enabled_ignore_tabu_if_global_incumbent")));

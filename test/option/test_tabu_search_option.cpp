@@ -110,10 +110,6 @@ TEST(TestTabuSearchOption, initialize) {
         TabuSearchOption::DEFAULT_ITERATION_INCREASE_RATE,  //
         option.iteration_increase_rate);
 
-    EXPECT_DOUBLE_EQ(                                       //
-        TabuSearchOption::DEFAULT_ITERATION_DECREASE_RATE,  //
-        option.iteration_decrease_rate);
-
     EXPECT_EQ(  //
         TabuSearchOption::DEFAULT_IS_ENABLED_IGNORE_TABU_IF_GLOBAL_INCUMBENT,
         option.is_enabled_ignore_tabu_if_global_incumbent);

@@ -772,9 +772,6 @@ PYBIND11_MODULE(_printemps, m) {
             "is_enabled_inner_stagnation_breaker",
             &pp::option::PenaltyOption::is_enabled_inner_stagnation_breaker)
         .def_readwrite(
-            "is_enabled_outer_stagnation_breaker",
-            &pp::option::PenaltyOption::is_enabled_outer_stagnation_breaker)
-        .def_readwrite(
             "is_enabled_group_penalty_coefficient",
             &pp::option::PenaltyOption::is_enabled_group_penalty_coefficient)
         .def_readwrite(

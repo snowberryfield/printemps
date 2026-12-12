@@ -64,10 +64,6 @@ TEST(TestPenaltyOption, initialize) {
         PenaltyOption::DEFAULT_IS_ENABLED_INNER_STAGNATION_BREAKER,  //
         option.is_enabled_inner_stagnation_breaker);
 
-    EXPECT_EQ(                                                       //
-        PenaltyOption::DEFAULT_IS_ENABLED_OUTER_STAGNATION_BREAKER,  //
-        option.is_enabled_outer_stagnation_breaker);
-
     EXPECT_EQ(                                                        //
         PenaltyOption::DEFAULT_IS_ENABLED_GROUP_PENALTY_COEFFICIENT,  //
         option.is_enabled_group_penalty_coefficient);

@@ -7,7 +7,6 @@
 #define PRINTEMPS_MATRIX_MODEL_MATRIX_MODEL_H__
 
 #include "utility/sparse/sparse.h"
-#include "utility/bidirectional_map.h"
 #include "model_handler/reference.h"
 
 namespace printemps::matrix_model {
@@ -38,8 +37,6 @@ struct MatrixModel {
     utility::sparse::Vector       dual_upper_bounds;
     utility::sparse::Vector       dual_initial_solution;
     utility::sparse::SparseMatrix dual_constraint_coefficients;
-
-    // CDCL specific metadata
 
     // Ranges & Properties
     std::pair<int, int> binary_variable_index_range;

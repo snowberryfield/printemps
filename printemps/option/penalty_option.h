@@ -22,7 +22,6 @@ struct PenaltyOption {
     int    outer_stagnation_threshold;
 
     bool is_enabled_inner_stagnation_breaker;
-    bool is_enabled_outer_stagnation_breaker;
     bool is_enabled_group_penalty_coefficient;
     bool is_enabled_shrink_penalty_coefficient;
 
@@ -45,7 +44,6 @@ struct PenaltyOption {
     static constexpr int DEFAULT_OUTER_STAGNATION_THRESHOLD = 80;
 
     static constexpr bool DEFAULT_IS_ENABLED_INNER_STAGNATION_BREAKER   = true;
-    static constexpr bool DEFAULT_IS_ENABLED_OUTER_STAGNATION_BREAKER   = true;
     static constexpr bool DEFAULT_IS_ENABLED_GROUP_PENALTY_COEFFICIENT  = false;
     static constexpr bool DEFAULT_IS_ENABLED_SHRINK_PENALTY_COEFFICIENT = true;
 
@@ -96,9 +94,6 @@ struct PenaltyOption {
 
         this->is_enabled_inner_stagnation_breaker  //
             = DEFAULT_IS_ENABLED_INNER_STAGNATION_BREAKER;
-
-        this->is_enabled_outer_stagnation_breaker  //
-            = DEFAULT_IS_ENABLED_OUTER_STAGNATION_BREAKER;
 
         this->is_enabled_group_penalty_coefficient  //
             = DEFAULT_IS_ENABLED_GROUP_PENALTY_COEFFICIENT;
@@ -169,11 +164,6 @@ struct PenaltyOption {
             utility::to_true_or_false(                             //
                 this->is_enabled_inner_stagnation_breaker));
 
-        utility::print(                                            //
-            " -- penalty.is_enabled_outer_stagnation_breaker: " +  //
-            utility::to_true_or_false(                             //
-                this->is_enabled_outer_stagnation_breaker));
-
         utility::print(                                             //
             " -- penalty.is_enabled_group_penalty_coefficient: " +  //
             utility::to_true_or_false(                              //
@@ -237,10 +227,6 @@ struct PenaltyOption {
             &this->is_enabled_inner_stagnation_breaker,  //
             "is_enabled_inner_stagnation_breaker", a_OBJECT);
 
-        read_json(                                       //
-            &this->is_enabled_outer_stagnation_breaker,  //
-            "is_enabled_outer_stagnation_breaker", a_OBJECT);
-
         read_json(                                        //
             &this->is_enabled_group_penalty_coefficient,  //
             "is_enabled_group_penalty_coefficient", a_OBJECT);
@@ -300,10 +286,6 @@ struct PenaltyOption {
         object.emplace_back(                        //
             "is_enabled_inner_stagnation_breaker",  //
             this->is_enabled_inner_stagnation_breaker);
-
-        object.emplace_back(                        //
-            "is_enabled_outer_stagnation_breaker",  //
-            this->is_enabled_outer_stagnation_breaker);
 
         object.emplace_back(                         //
             "is_enabled_group_penalty_coefficient",  //
