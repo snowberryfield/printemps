@@ -169,6 +169,26 @@ TEST(TestArgParser, parse) {
 
     {
         standalone::ArgParser argparser;
+        const char           *argv[] = {"printemps", "-j", "-1", "test.mps"};
+        argparser.parse(4, argv);
+        ASSERT_TRUE(argparser.configuration().number_of_threads.has_value());
+        EXPECT_EQ(-1, *argparser.configuration().number_of_threads);
+    }
+
+    {
+        standalone::ArgParser argparser;
+        EXPECT_THROW(argparser.parse({"printemps", "-j", "0", "test.mps"}),
+                     std::runtime_error);
+        EXPECT_THROW(argparser.parse({"printemps", "-j", "-2", "test.mps"}),
+                     std::runtime_error);
+        EXPECT_THROW(argparser.parse({"printemps", "-c", "0", "test.mps"}),
+                     std::runtime_error);
+        EXPECT_THROW(argparser.parse({"printemps", "-t", "nan", "test.mps"}),
+                     std::runtime_error);
+    }
+
+    {
+        standalone::ArgParser argparser;
         const char           *argv[] = {"printemps", "-r", "12345", "test.mps"};
         argparser.parse(4, argv);
         ASSERT_TRUE(argparser.configuration().seed.has_value());

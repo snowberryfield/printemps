@@ -404,6 +404,118 @@ TEST(TestUtilityArgParser, parse) {
     }
 }
 
+/*****************************************************************************/
+TEST(TestUtilityArgParser, validators_and_negative_positionals) {
+    // Option range, min, max, greater_than, less_than, finite, forbid
+    {
+        utility::ArgParser parser;
+        int                threads = -1;
+        int                level   = 1;
+        double             timeout = 10.0;
+        std::string        mode;
+
+        parser.add_option("-j").bind(threads).min(-1).forbid(0);
+        parser.add_option("-l").bind(level).range(1, 5).forbid({2, 4});
+        parser.add_option("-t").bind(timeout).greater_than(0.0).less_than(
+            100.0);
+        parser.add_option("-m").bind(mode).forbid(std::string("legacy"));
+
+        EXPECT_EQ(utility::ArgParser::ParseStatus::Success,
+                  parser.parse({"mytool", "-j", "-1", "-l", "3", "-t", "5.5",
+                                "-m", "modern"}));
+        EXPECT_EQ(-1, threads);
+        EXPECT_EQ(3, level);
+        EXPECT_DOUBLE_EQ(5.5, timeout);
+        EXPECT_EQ("modern", mode);
+
+        EXPECT_EQ(utility::ArgParser::ParseStatus::Success,
+                  parser.parse({"mytool", "-j", "4"}));
+        EXPECT_EQ(4, threads);
+
+        // Forbidden value 0 for -j, and below min (-2)
+        EXPECT_THROW(parser.parse({"mytool", "-j", "0"}), std::runtime_error);
+        EXPECT_THROW(parser.parse({"mytool", "-j", "-2"}), std::runtime_error);
+
+        // Range and forbidden list for -l
+        EXPECT_THROW(parser.parse({"mytool", "-l", "0"}), std::runtime_error);
+        EXPECT_THROW(parser.parse({"mytool", "-l", "6"}), std::runtime_error);
+        EXPECT_THROW(parser.parse({"mytool", "-l", "2"}), std::runtime_error);
+        EXPECT_THROW(parser.parse({"mytool", "-l", "4"}), std::runtime_error);
+
+        // Strict bounds and NaN/Inf for -t
+        EXPECT_THROW(parser.parse({"mytool", "-t", "0.0"}), std::runtime_error);
+        EXPECT_THROW(parser.parse({"mytool", "-t", "-1.0"}),
+                     std::runtime_error);
+        EXPECT_THROW(parser.parse({"mytool", "-t", "100.0"}),
+                     std::runtime_error);
+        EXPECT_THROW(parser.parse({"mytool", "-t", "nan"}), std::runtime_error);
+        EXPECT_THROW(parser.parse({"mytool", "-t", "inf"}), std::runtime_error);
+
+        // Forbidden string
+        EXPECT_THROW(parser.parse({"mytool", "-m", "legacy"}),
+                     std::runtime_error);
+    }
+
+    // Negative number token on numeric positional argument
+    {
+        utility::ArgParser    parser;
+        std::string           file;
+        std::optional<double> timeout;
+
+        parser.add_positional("file").required(true).bind(file);
+        parser.add_positional("timeout")
+            .required(false)
+            .bind(timeout)
+            .greater_than(0.0);
+
+        EXPECT_EQ(utility::ArgParser::ParseStatus::Success,
+                  parser.parse({"mytool", "a.wcnf", "30.5"}));
+        EXPECT_EQ("a.wcnf", file);
+        ASSERT_TRUE(timeout.has_value());
+        EXPECT_DOUBLE_EQ(30.5, *timeout);
+
+        // Negative number hits range validator rather than Unknown option
+        try {
+            parser.parse({"mytool", "a.wcnf", "-5"});
+            FAIL() << "Expected std::runtime_error";
+        } catch (const std::runtime_error &exception) {
+            const std::string MESSAGE = exception.what();
+            EXPECT_NE(std::string::npos, MESSAGE.find("must be > 0"));
+            EXPECT_EQ(std::string::npos, MESSAGE.find("Unknown option"));
+        }
+
+        // Unknown non-numeric option still fails as Unknown option
+        try {
+            parser.parse({"mytool", "a.wcnf", "-x"});
+            FAIL() << "Expected std::runtime_error";
+        } catch (const std::runtime_error &exception) {
+            const std::string MESSAGE = exception.what();
+            EXPECT_NE(std::string::npos, MESSAGE.find("Unknown option"));
+        }
+
+        // Negative number on a string positional still fails as Unknown option
+        try {
+            parser.parse({"mytool", "-5"});
+            FAIL() << "Expected std::runtime_error";
+        } catch (const std::runtime_error &exception) {
+            const std::string MESSAGE = exception.what();
+            EXPECT_NE(std::string::npos, MESSAGE.find("Unknown option"));
+        }
+    }
+
+    // Negative number accepted when allowed by numeric positional
+    {
+        utility::ArgParser parser;
+        int                offset = 0;
+        parser.add_positional("offset").required(true).bind(offset).forbid(0);
+
+        EXPECT_EQ(utility::ArgParser::ParseStatus::Success,
+                  parser.parse({"mytool", "-3"}));
+        EXPECT_EQ(-3, offset);
+        EXPECT_THROW(parser.parse({"mytool", "0"}), std::runtime_error);
+    }
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

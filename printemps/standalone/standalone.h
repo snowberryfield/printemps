@@ -216,7 +216,9 @@ class Standalone {
             m_option.parallel.number_of_threads_preprocess =
                 *CONFIGURATION.number_of_threads;
 #ifdef _OPENMP
-            omp_set_num_threads(*CONFIGURATION.number_of_threads);
+            if (*CONFIGURATION.number_of_threads > 0) {
+                omp_set_num_threads(*CONFIGURATION.number_of_threads);
+            }
 #endif
         }
         if (CONFIGURATION.seed.has_value()) {

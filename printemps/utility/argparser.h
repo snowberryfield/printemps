@@ -32,6 +32,7 @@ class ArgParser {
         std::vector<std::string>                 excludes;
         std::function<void(const std::string &)> on_value;
         std::function<void(void)>                on_flag;
+        std::vector<std::function<void(const std::string &)>> validators;
     };
 
     struct PositionalSpecification {
@@ -39,7 +40,9 @@ class ArgParser {
         std::string                              help;
         bool                                     required     = false;
         bool                                     is_specified = false;
+        bool                                     is_numeric   = false;
         std::function<void(const std::string &)> on_value;
+        std::vector<std::function<void(const std::string &)>> validators;
     };
 
     struct HelpNoteSpecification {
@@ -151,6 +154,32 @@ class ArgParser {
             __FILE__, __LINE__, __func__,
             "Invalid boolean value for " + a_OPTION_NAME + ": '" + a_VALUE +
                 "'. Expected true or false."));
+    }
+
+    /*************************************************************************/
+    static inline bool is_negative_number_token(const std::string &a_TOKEN) {
+        if (a_TOKEN.size() < 2 || a_TOKEN[0] != '-') {
+            return false;
+        }
+        if (!(std::isdigit(static_cast<unsigned char>(a_TOKEN[1])) ||
+              (a_TOKEN[1] == '.' && a_TOKEN.size() >= 3 &&
+               std::isdigit(static_cast<unsigned char>(a_TOKEN[2]))))) {
+            return false;
+        }
+        try {
+            std::size_t position = 0;
+            (void)std::stod(a_TOKEN, &position);
+            return position == a_TOKEN.size();
+        } catch (const std::exception &) {
+            return false;
+        }
+    }
+
+    /*************************************************************************/
+    static inline std::string format_number(const double a_VALUE) {
+        std::ostringstream output_stream;
+        output_stream << a_VALUE;
+        return output_stream.str();
     }
 
    private:
@@ -406,6 +435,228 @@ class ArgParser {
                 };
             return *this;
         }
+
+        /*********************************************************************/
+        inline OptionBuilder &validate(
+            std::function<void(const std::string &)> a_validator) {
+            this->specification().validators.push_back(std::move(a_validator));
+            return *this;
+        }
+
+        /*********************************************************************/
+        inline OptionBuilder &min(const int a_MIN) {
+            const std::string NAME = this->specification().names.front();
+            return this->validate([NAME, a_MIN](const std::string &a_VALUE) {
+                const int VALUE = ArgParser::parse_integer(a_VALUE, NAME);
+                if (VALUE < a_MIN) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Value for " + NAME +
+                            " must be >= " + std::to_string(a_MIN) +
+                            " (got: '" + a_VALUE + "')."));
+                }
+            });
+        }
+
+        /*********************************************************************/
+        inline OptionBuilder &min(const double a_MIN) {
+            const std::string NAME = this->specification().names.front();
+            return this->validate([NAME, a_MIN](const std::string &a_VALUE) {
+                const double VALUE = ArgParser::parse_double(a_VALUE, NAME);
+                if (!std::isfinite(VALUE) || VALUE < a_MIN) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Value for " + NAME +
+                            " must be >= " + ArgParser::format_number(a_MIN) +
+                            " (got: '" + a_VALUE + "')."));
+                }
+            });
+        }
+
+        /*********************************************************************/
+        inline OptionBuilder &max(const int a_MAX) {
+            const std::string NAME = this->specification().names.front();
+            return this->validate([NAME, a_MAX](const std::string &a_VALUE) {
+                const int VALUE = ArgParser::parse_integer(a_VALUE, NAME);
+                if (VALUE > a_MAX) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Value for " + NAME +
+                            " must be <= " + std::to_string(a_MAX) +
+                            " (got: '" + a_VALUE + "')."));
+                }
+            });
+        }
+
+        /*********************************************************************/
+        inline OptionBuilder &max(const double a_MAX) {
+            const std::string NAME = this->specification().names.front();
+            return this->validate([NAME, a_MAX](const std::string &a_VALUE) {
+                const double VALUE = ArgParser::parse_double(a_VALUE, NAME);
+                if (!std::isfinite(VALUE) || VALUE > a_MAX) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Value for " + NAME +
+                            " must be <= " + ArgParser::format_number(a_MAX) +
+                            " (got: '" + a_VALUE + "')."));
+                }
+            });
+        }
+
+        /*********************************************************************/
+        inline OptionBuilder &greater_than(const int a_MIN) {
+            const std::string NAME = this->specification().names.front();
+            return this->validate([NAME, a_MIN](const std::string &a_VALUE) {
+                const int VALUE = ArgParser::parse_integer(a_VALUE, NAME);
+                if (VALUE <= a_MIN) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Value for " + NAME + " must be > " +
+                            std::to_string(a_MIN) + " (got: '" + a_VALUE +
+                            "')."));
+                }
+            });
+        }
+
+        /*********************************************************************/
+        inline OptionBuilder &greater_than(const double a_MIN) {
+            const std::string NAME = this->specification().names.front();
+            return this->validate([NAME, a_MIN](const std::string &a_VALUE) {
+                const double VALUE = ArgParser::parse_double(a_VALUE, NAME);
+                if (!std::isfinite(VALUE) || VALUE <= a_MIN) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Value for " + NAME + " must be > " +
+                            ArgParser::format_number(a_MIN) + " (got: '" +
+                            a_VALUE + "')."));
+                }
+            });
+        }
+
+        /*********************************************************************/
+        inline OptionBuilder &less_than(const int a_MAX) {
+            const std::string NAME = this->specification().names.front();
+            return this->validate([NAME, a_MAX](const std::string &a_VALUE) {
+                const int VALUE = ArgParser::parse_integer(a_VALUE, NAME);
+                if (VALUE >= a_MAX) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Value for " + NAME + " must be < " +
+                            std::to_string(a_MAX) + " (got: '" + a_VALUE +
+                            "')."));
+                }
+            });
+        }
+
+        /*********************************************************************/
+        inline OptionBuilder &less_than(const double a_MAX) {
+            const std::string NAME = this->specification().names.front();
+            return this->validate([NAME, a_MAX](const std::string &a_VALUE) {
+                const double VALUE = ArgParser::parse_double(a_VALUE, NAME);
+                if (!std::isfinite(VALUE) || VALUE >= a_MAX) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Value for " + NAME + " must be < " +
+                            ArgParser::format_number(a_MAX) + " (got: '" +
+                            a_VALUE + "')."));
+                }
+            });
+        }
+
+        /*********************************************************************/
+        inline OptionBuilder &range(const int a_MIN, const int a_MAX) {
+            return this->min(a_MIN).max(a_MAX);
+        }
+
+        /*********************************************************************/
+        inline OptionBuilder &range(const double a_MIN, const double a_MAX) {
+            return this->min(a_MIN).max(a_MAX);
+        }
+
+        /*********************************************************************/
+        inline OptionBuilder &finite(void) {
+            const std::string NAME = this->specification().names.front();
+            return this->validate([NAME](const std::string &a_VALUE) {
+                const double VALUE = ArgParser::parse_double(a_VALUE, NAME);
+                if (!std::isfinite(VALUE)) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Value for " + NAME + " must be finite (got: '" +
+                            a_VALUE + "')."));
+                }
+            });
+        }
+
+        /*********************************************************************/
+        inline OptionBuilder &forbid(const int a_FORBIDDEN) {
+            const std::string NAME = this->specification().names.front();
+            return this->validate(
+                [NAME, a_FORBIDDEN](const std::string &a_VALUE) {
+                    const int VALUE = ArgParser::parse_integer(a_VALUE, NAME);
+                    if (VALUE == a_FORBIDDEN) {
+                        throw std::runtime_error(utility::format_error_location(
+                            __FILE__, __LINE__, __func__,
+                            "Forbidden value for " + NAME + ": '" + a_VALUE +
+                                "'."));
+                    }
+                });
+        }
+
+        /*********************************************************************/
+        inline OptionBuilder &forbid(
+            const std::initializer_list<int> a_FORBIDDEN_VALUES) {
+            for (const int VALUE : a_FORBIDDEN_VALUES) {
+                this->forbid(VALUE);
+            }
+            return *this;
+        }
+
+        /*********************************************************************/
+        inline OptionBuilder &forbid(const double a_FORBIDDEN) {
+            const std::string NAME = this->specification().names.front();
+            return this->validate(
+                [NAME, a_FORBIDDEN](const std::string &a_VALUE) {
+                    const double VALUE = ArgParser::parse_double(a_VALUE, NAME);
+                    if (VALUE == a_FORBIDDEN) {
+                        throw std::runtime_error(utility::format_error_location(
+                            __FILE__, __LINE__, __func__,
+                            "Forbidden value for " + NAME + ": '" + a_VALUE +
+                                "'."));
+                    }
+                });
+        }
+
+        /*********************************************************************/
+        inline OptionBuilder &forbid(
+            const std::initializer_list<double> a_FORBIDDEN_VALUES) {
+            for (const double VALUE : a_FORBIDDEN_VALUES) {
+                this->forbid(VALUE);
+            }
+            return *this;
+        }
+
+        /*********************************************************************/
+        inline OptionBuilder &forbid(const std::string &a_FORBIDDEN) {
+            const std::string NAME = this->specification().names.front();
+            return this->validate(
+                [NAME, a_FORBIDDEN](const std::string &a_VALUE) {
+                    if (a_VALUE == a_FORBIDDEN) {
+                        throw std::runtime_error(utility::format_error_location(
+                            __FILE__, __LINE__, __func__,
+                            "Forbidden value for " + NAME + ": '" + a_VALUE +
+                                "'."));
+                    }
+                });
+        }
+
+        /*********************************************************************/
+        inline OptionBuilder &forbid(
+            const std::initializer_list<std::string> a_FORBIDDEN_VALUES) {
+            for (const auto &value : a_FORBIDDEN_VALUES) {
+                this->forbid(value);
+            }
+            return *this;
+        }
     };
 
     /*************************************************************************/
@@ -453,7 +704,19 @@ class ArgParser {
 
         /*********************************************************************/
         inline PositionalBuilder &bind(int &a_target) {
-            const std::string NAME = this->specification().name;
+            const std::string NAME           = this->specification().name;
+            this->specification().is_numeric = true;
+            this->specification().on_value =
+                [&a_target, NAME](const std::string &a_VALUE) {
+                    a_target = ArgParser::parse_integer(a_VALUE, NAME);
+                };
+            return *this;
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &bind(std::optional<int> &a_target) {
+            const std::string NAME           = this->specification().name;
+            this->specification().is_numeric = true;
             this->specification().on_value =
                 [&a_target, NAME](const std::string &a_VALUE) {
                     a_target = ArgParser::parse_integer(a_VALUE, NAME);
@@ -463,7 +726,19 @@ class ArgParser {
 
         /*********************************************************************/
         inline PositionalBuilder &bind(double &a_target) {
-            const std::string NAME = this->specification().name;
+            const std::string NAME           = this->specification().name;
+            this->specification().is_numeric = true;
+            this->specification().on_value =
+                [&a_target, NAME](const std::string &a_VALUE) {
+                    a_target = ArgParser::parse_double(a_VALUE, NAME);
+                };
+            return *this;
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &bind(std::optional<double> &a_target) {
+            const std::string NAME           = this->specification().name;
+            this->specification().is_numeric = true;
             this->specification().on_value =
                 [&a_target, NAME](const std::string &a_VALUE) {
                     a_target = ArgParser::parse_double(a_VALUE, NAME);
@@ -480,6 +755,240 @@ class ArgParser {
                     const std::string &a_VALUE) {
                     a_target = converter(a_VALUE);
                 };
+            return *this;
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &validate(
+            std::function<void(const std::string &)> a_validator) {
+            this->specification().validators.push_back(std::move(a_validator));
+            return *this;
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &min(const int a_MIN) {
+            const std::string NAME           = this->specification().name;
+            this->specification().is_numeric = true;
+            return this->validate([NAME, a_MIN](const std::string &a_VALUE) {
+                const int VALUE = ArgParser::parse_integer(a_VALUE, NAME);
+                if (VALUE < a_MIN) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Value for " + NAME +
+                            " must be >= " + std::to_string(a_MIN) +
+                            " (got: '" + a_VALUE + "')."));
+                }
+            });
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &min(const double a_MIN) {
+            const std::string NAME           = this->specification().name;
+            this->specification().is_numeric = true;
+            return this->validate([NAME, a_MIN](const std::string &a_VALUE) {
+                const double VALUE = ArgParser::parse_double(a_VALUE, NAME);
+                if (!std::isfinite(VALUE) || VALUE < a_MIN) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Value for " + NAME +
+                            " must be >= " + ArgParser::format_number(a_MIN) +
+                            " (got: '" + a_VALUE + "')."));
+                }
+            });
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &max(const int a_MAX) {
+            const std::string NAME           = this->specification().name;
+            this->specification().is_numeric = true;
+            return this->validate([NAME, a_MAX](const std::string &a_VALUE) {
+                const int VALUE = ArgParser::parse_integer(a_VALUE, NAME);
+                if (VALUE > a_MAX) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Value for " + NAME +
+                            " must be <= " + std::to_string(a_MAX) +
+                            " (got: '" + a_VALUE + "')."));
+                }
+            });
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &max(const double a_MAX) {
+            const std::string NAME           = this->specification().name;
+            this->specification().is_numeric = true;
+            return this->validate([NAME, a_MAX](const std::string &a_VALUE) {
+                const double VALUE = ArgParser::parse_double(a_VALUE, NAME);
+                if (!std::isfinite(VALUE) || VALUE > a_MAX) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Value for " + NAME +
+                            " must be <= " + ArgParser::format_number(a_MAX) +
+                            " (got: '" + a_VALUE + "')."));
+                }
+            });
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &greater_than(const int a_MIN) {
+            const std::string NAME           = this->specification().name;
+            this->specification().is_numeric = true;
+            return this->validate([NAME, a_MIN](const std::string &a_VALUE) {
+                const int VALUE = ArgParser::parse_integer(a_VALUE, NAME);
+                if (VALUE <= a_MIN) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Value for " + NAME + " must be > " +
+                            std::to_string(a_MIN) + " (got: '" + a_VALUE +
+                            "')."));
+                }
+            });
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &greater_than(const double a_MIN) {
+            const std::string NAME           = this->specification().name;
+            this->specification().is_numeric = true;
+            return this->validate([NAME, a_MIN](const std::string &a_VALUE) {
+                const double VALUE = ArgParser::parse_double(a_VALUE, NAME);
+                if (!std::isfinite(VALUE) || VALUE <= a_MIN) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Value for " + NAME + " must be > " +
+                            ArgParser::format_number(a_MIN) + " (got: '" +
+                            a_VALUE + "')."));
+                }
+            });
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &less_than(const int a_MAX) {
+            const std::string NAME           = this->specification().name;
+            this->specification().is_numeric = true;
+            return this->validate([NAME, a_MAX](const std::string &a_VALUE) {
+                const int VALUE = ArgParser::parse_integer(a_VALUE, NAME);
+                if (VALUE >= a_MAX) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Value for " + NAME + " must be < " +
+                            std::to_string(a_MAX) + " (got: '" + a_VALUE +
+                            "')."));
+                }
+            });
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &less_than(const double a_MAX) {
+            const std::string NAME           = this->specification().name;
+            this->specification().is_numeric = true;
+            return this->validate([NAME, a_MAX](const std::string &a_VALUE) {
+                const double VALUE = ArgParser::parse_double(a_VALUE, NAME);
+                if (!std::isfinite(VALUE) || VALUE >= a_MAX) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Value for " + NAME + " must be < " +
+                            ArgParser::format_number(a_MAX) + " (got: '" +
+                            a_VALUE + "')."));
+                }
+            });
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &range(const int a_MIN, const int a_MAX) {
+            return this->min(a_MIN).max(a_MAX);
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &range(const double a_MIN,
+                                        const double a_MAX) {
+            return this->min(a_MIN).max(a_MAX);
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &finite(void) {
+            const std::string NAME           = this->specification().name;
+            this->specification().is_numeric = true;
+            return this->validate([NAME](const std::string &a_VALUE) {
+                const double VALUE = ArgParser::parse_double(a_VALUE, NAME);
+                if (!std::isfinite(VALUE)) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Value for " + NAME + " must be finite (got: '" +
+                            a_VALUE + "')."));
+                }
+            });
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &forbid(const int a_FORBIDDEN) {
+            const std::string NAME           = this->specification().name;
+            this->specification().is_numeric = true;
+            return this->validate(
+                [NAME, a_FORBIDDEN](const std::string &a_VALUE) {
+                    const int VALUE = ArgParser::parse_integer(a_VALUE, NAME);
+                    if (VALUE == a_FORBIDDEN) {
+                        throw std::runtime_error(utility::format_error_location(
+                            __FILE__, __LINE__, __func__,
+                            "Forbidden value for " + NAME + ": '" + a_VALUE +
+                                "'."));
+                    }
+                });
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &forbid(
+            const std::initializer_list<int> a_FORBIDDEN_VALUES) {
+            for (const int VALUE : a_FORBIDDEN_VALUES) {
+                this->forbid(VALUE);
+            }
+            return *this;
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &forbid(const double a_FORBIDDEN) {
+            const std::string NAME           = this->specification().name;
+            this->specification().is_numeric = true;
+            return this->validate(
+                [NAME, a_FORBIDDEN](const std::string &a_VALUE) {
+                    const double VALUE = ArgParser::parse_double(a_VALUE, NAME);
+                    if (VALUE == a_FORBIDDEN) {
+                        throw std::runtime_error(utility::format_error_location(
+                            __FILE__, __LINE__, __func__,
+                            "Forbidden value for " + NAME + ": '" + a_VALUE +
+                                "'."));
+                    }
+                });
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &forbid(
+            const std::initializer_list<double> a_FORBIDDEN_VALUES) {
+            for (const double VALUE : a_FORBIDDEN_VALUES) {
+                this->forbid(VALUE);
+            }
+            return *this;
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &forbid(const std::string &a_FORBIDDEN) {
+            const std::string NAME = this->specification().name;
+            return this->validate(
+                [NAME, a_FORBIDDEN](const std::string &a_VALUE) {
+                    if (a_VALUE == a_FORBIDDEN) {
+                        throw std::runtime_error(utility::format_error_location(
+                            __FILE__, __LINE__, __func__,
+                            "Forbidden value for " + NAME + ": '" + a_VALUE +
+                                "'."));
+                    }
+                });
+        }
+
+        /*********************************************************************/
+        inline PositionalBuilder &forbid(
+            const std::initializer_list<std::string> a_FORBIDDEN_VALUES) {
+            for (const auto &value : a_FORBIDDEN_VALUES) {
+                this->forbid(value);
+            }
             return *this;
         }
     };
@@ -856,46 +1365,56 @@ class ArgParser {
                             continue;
                         }
                     }
-                    throw std::runtime_error(utility::format_error_location(
-                        __FILE__, __LINE__, __func__,
-                        "Unknown option: '" + option_name + "'."));
+                    if (!(positional_cursor < m_positionals.size() &&
+                          m_positionals[positional_cursor].is_numeric &&
+                          is_negative_number_token(TOKEN))) {
+                        throw std::runtime_error(utility::format_error_location(
+                            __FILE__, __LINE__, __func__,
+                            "Unknown option: '" + option_name + "'."));
+                    }
                 }
 
-                auto &option        = m_options[*OPTION_INDEX];
-                option.is_specified = true;
+                if (OPTION_INDEX.has_value()) {
+                    auto &option        = m_options[*OPTION_INDEX];
+                    option.is_specified = true;
 
-                if (option.takes_value) {
-                    std::string value;
-                    if (inline_value.has_value()) {
-                        value = *inline_value;
-                        i++;
+                    if (option.takes_value) {
+                        std::string value;
+                        if (inline_value.has_value()) {
+                            value = *inline_value;
+                            i++;
+                        } else {
+                            if (i + 1 >= a_ARGUMENTS.size()) {
+                                throw std::runtime_error(
+                                    utility::format_error_location(
+                                        __FILE__, __LINE__, __func__,
+                                        "Option '" + option_name +
+                                            "' requires a value."));
+                            }
+                            value = a_ARGUMENTS[i + 1];
+                            i += 2;
+                        }
+                        for (const auto &validator : option.validators) {
+                            validator(value);
+                        }
+                        if (option.on_value) {
+                            option.on_value(value);
+                        }
                     } else {
-                        if (i + 1 >= a_ARGUMENTS.size()) {
+                        if (inline_value.has_value()) {
                             throw std::runtime_error(
                                 utility::format_error_location(
                                     __FILE__, __LINE__, __func__,
-                                    "Option '" + option_name +
-                                        "' requires a value."));
+                                    "Flag '" + option_name +
+                                        "' does not accept a value."));
                         }
-                        value = a_ARGUMENTS[i + 1];
-                        i += 2;
+                        if (option.on_flag) {
+                            option.on_flag();
+                        }
+                        i++;
                     }
-                    if (option.on_value) {
-                        option.on_value(value);
-                    }
-                } else {
-                    if (inline_value.has_value()) {
-                        throw std::runtime_error(utility::format_error_location(
-                            __FILE__, __LINE__, __func__,
-                            "Flag '" + option_name +
-                                "' does not accept a value."));
-                    }
-                    if (option.on_flag) {
-                        option.on_flag();
-                    }
-                    i++;
+                    continue;
                 }
-                continue;
             }
 
             if (positional_cursor >= m_positionals.size()) {
@@ -906,6 +1425,9 @@ class ArgParser {
 
             auto &positional        = m_positionals[positional_cursor];
             positional.is_specified = true;
+            for (const auto &validator : positional.validators) {
+                validator(TOKEN);
+            }
             if (positional.on_value) {
                 positional.on_value(TOKEN);
             }

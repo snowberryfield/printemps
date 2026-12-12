@@ -267,7 +267,8 @@ class ArgParser {
                 "indicates no limit; if only -k is specified without -p or "
                 "--general.time_max, this is set to no limit.")
             .default_label(default_time_max_stream.str())
-            .bind(m_configuration.time_max);
+            .bind(m_configuration.time_max)
+            .finite();
 
         m_parser.add_option("-v")
             .group("Solver")
@@ -287,7 +288,9 @@ class ArgParser {
                 std::to_string(
                     StandaloneConfiguration::DEFAULT_NUMBER_OF_THREADS) +
                 ", maximum value available")
-            .bind(m_configuration.number_of_threads);
+            .bind(m_configuration.number_of_threads)
+            .min(-1)
+            .forbid(0);
 
         m_parser.add_option("-r")
             .group("Solver")
@@ -315,7 +318,8 @@ class ArgParser {
                 "variable pairs.")
             .default_label(std::to_string(
                 StandaloneConfiguration::DEFAULT_MINIMUM_COMMON_ELEMENT))
-            .bind(m_configuration.minimum_common_element);
+            .bind(m_configuration.minimum_common_element)
+            .min(1);
 
         m_parser.add_flag("--accept-continuous")
             .group("Model / Preprocessing")
