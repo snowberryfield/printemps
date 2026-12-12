@@ -300,18 +300,21 @@ utility::json::JsonObject create_json_array(
     /**
      * NOTE: This method creates a JSON object that contains the values in
      * a_VALUE_PROXY as arrays by following steps:
-     * (1) Create a JSON-like format string.
+     * (1) Create a JSON format string.
      * (2) Parse the string with utility::json::parse_json_object().
-     * In step (1), generated string is not
-     * valid JSON, where the separators comma and colon are omitted.
      */
-    std::string str = " { ";
+    std::string str           = "{ ";
+    bool        is_first_item = true;
     for (const auto &item : a_VALUE_PROXIES) {
+        if (!is_first_item) {
+            str += ", ";
+        }
+        is_first_item                  = false;
         auto     &proxy                = item.second;
         const int NUMBER_OF_ELEMENTS   = proxy.number_of_elements();
         const int NUMBER_OF_DIMENSIONS = proxy.number_of_dimensions();
         int       dimension            = 0;
-        str += "\"" + item.first + "\" ";
+        str += "\"" + item.first + "\": ";
         str += "[ ";
         for (int i = 0; i < NUMBER_OF_ELEMENTS; i++) {
             const auto INDEX = proxy.multi_dimensional_index(i);
@@ -333,6 +336,10 @@ utility::json::JsonObject create_json_array(
                 } else {
                     break;
                 }
+            }
+
+            if (i + 1 < NUMBER_OF_ELEMENTS) {
+                str += ", ";
             }
         }
         str += "] ";
