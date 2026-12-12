@@ -136,7 +136,7 @@ TEST_F(TestInfeasibilityBehavior, json_serialization) {
     const auto       RESULT = solver.solve();
 
     utility::json::JsonObject json_object;
-    RESULT.status.add_summary_json(&json_object);
+    RESULT.status.add_summary(&json_object);
 
     EXPECT_EQ(std::any_cast<std::string>(json_object.at("termination_status")),
               "INFEASIBLE");

@@ -225,7 +225,7 @@ struct Status {
     }
 
     /*************************************************************************/
-    inline void add_summary_json(utility::json::JsonObject *a_object) const {
+    inline void add_summary(utility::json::JsonObject *a_object) const {
         a_object->emplace_back(  //
             "version", constant::VERSION);
 
@@ -337,7 +337,7 @@ struct Status {
     }
 
     /*************************************************************************/
-    inline void add_option_json(utility::json::JsonObject *a_object) const {
+    inline void add_option(utility::json::JsonObject *a_object) const {
         a_object->emplace_back("option", this->option.to_json());
     }
 
@@ -718,15 +718,77 @@ struct Status {
     }
 
     /*************************************************************************/
+    inline void add_partial_feasible_enumeration(
+        utility::json::JsonObject *a_object) const {
+        utility::json::JsonArray groups;
+        if (this->model_ptr != nullptr) {
+            const auto &SMALL_CONSTRAINT_GROUPS =
+                this->model_ptr->partial_feasible_enumerator()
+                    .small_constraint_groups();
+
+            for (const auto &group : SMALL_CONSTRAINT_GROUPS) {
+                utility::json::JsonArray variables;
+                for (const auto *variable_ptr : group.variable_ptrs) {
+                    variables.emplace_back(variable_ptr->name());
+                }
+
+                utility::json::JsonArray constraints;
+                for (const auto *constraint_ptr : group.constraint_ptrs) {
+                    constraints.emplace_back(constraint_ptr->name());
+                }
+
+                utility::json::JsonArray solutions;
+                for (const auto &solution : group.solutions) {
+                    utility::json::JsonObject solution_object;
+                    for (const auto &entry : solution) {
+                        solution_object.emplace_back(entry.first->name(),
+                                                     entry.second);
+                    }
+                    solutions.emplace_back(solution_object);
+                }
+
+                utility::json::JsonArray equal_variable_pairs;
+                for (const auto &pair : group.equal_variable_pairs) {
+                    utility::json::JsonArray pair_array;
+                    pair_array.emplace_back(pair.first->name());
+                    pair_array.emplace_back(pair.second->name());
+                    equal_variable_pairs.emplace_back(pair_array);
+                }
+
+                utility::json::JsonArray not_equal_variable_pairs;
+                for (const auto &pair : group.not_equal_variable_pairs) {
+                    utility::json::JsonArray pair_array;
+                    pair_array.emplace_back(pair.first->name());
+                    pair_array.emplace_back(pair.second->name());
+                    not_equal_variable_pairs.emplace_back(pair_array);
+                }
+
+                utility::json::JsonObject group_object;
+                group_object.emplace_back("variables", variables);
+                group_object.emplace_back("constraints", constraints);
+                group_object.emplace_back("solutions", solutions);
+                group_object.emplace_back("equal_variable_pairs",
+                                          equal_variable_pairs);
+                group_object.emplace_back("not_equal_variable_pairs",
+                                          not_equal_variable_pairs);
+                groups.emplace_back(group_object);
+            }
+        }
+
+        a_object->emplace_back("partial_feasible_enumeration_groups", groups);
+    }
+
+    /*************************************************************************/
     void write_json_by_name(const std::string &a_FILE_NAME) const {
         utility::json::JsonObject object;
-        this->add_summary_json(&object);
+        this->add_summary(&object);
         this->add_variable_detail(&object);
         this->add_variable_type_detail(&object);
         this->add_constraint_detail(&object);
         this->add_constraint_type_detail(&object);
         this->add_nonzero_detail(&object);
-        this->add_option_json(&object);
+        this->add_partial_feasible_enumeration(&object);
+        this->add_option(&object);
 
         /// Penalty coefficients
         object.emplace_back(         //
@@ -749,13 +811,14 @@ struct Status {
     /*************************************************************************/
     void write_json_by_array(const std::string &a_FILE_NAME) const {
         utility::json::JsonObject object;
-        this->add_summary_json(&object);
+        this->add_summary(&object);
         this->add_variable_detail(&object);
         this->add_variable_type_detail(&object);
         this->add_constraint_detail(&object);
         this->add_constraint_type_detail(&object);
         this->add_nonzero_detail(&object);
-        this->add_option_json(&object);
+        this->add_partial_feasible_enumeration(&object);
+        this->add_option(&object);
 
         /// Penalty coefficients
         object.emplace_back(         //

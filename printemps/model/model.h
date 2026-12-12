@@ -645,6 +645,13 @@ class Model {
     }
 
     /*************************************************************************/
+    inline const preprocess::PartialFeasibleEnumerator<T_Variable,
+                                                       T_Expression> &
+    partial_feasible_enumerator(void) const noexcept {
+        return m_partial_feasible_enumerator;
+    }
+
+    /*************************************************************************/
     inline preprocess::DependentIntegerVariableExtractor<T_Variable,
                                                          T_Expression> &
     dependent_integer_variable_extractor(void) noexcept {
