@@ -18,7 +18,7 @@ struct LagrangeDualOption {
     int    queue_size;
     int    log_interval;
 
-    static constexpr bool   DEFAULT_IS_ENABLED            = false;
+    static constexpr bool   DEFAULT_IS_ENABLED            = true;
     static constexpr int    DEFAULT_ITERATION_MAX         = 10000;
     static constexpr double DEFAULT_TIME_MAX              = 120.0;
     static constexpr double DEFAULT_STEP_SIZE_EXTEND_RATE = 1.05;

@@ -270,18 +270,22 @@ TEST(TestArgParser, parse) {
     // Direct option overrides (--<section>.<key>)
     {
         standalone::ArgParser argparser;
-        const auto            STATUS = argparser.parse(
-            {"printemps", "--general.time_max", "45.5",
-                        "--tabu_search.outer_iteration_max=200",
-                        "--neighborhood.is_enabled_two_flip_move", "true",
-                        "--output.verbose=Minimal",
-                        "--evaluation_cache.max_edge_count=5000000000",
-                        "--general.algorithm_sequence=CDCL,TabuSearch",
-                        "test.mps"});
+        const auto            STATUS =
+            argparser.parse({"printemps", "--general.time_max", "45.5",
+                             "--tabu_search.outer_iteration_max=200",
+                             "--neighborhood.is_enabled_two_flip_move", "true",
+                             "--output.verbose=Minimal",
+                             "--evaluation_cache.max_edge_count=5000000000",
+                             "--general.algorithm_sequence=CDCL,TabuSearch",
+                             "--pdlp.target", "All", "test.mps"});
 
         EXPECT_EQ(standalone::ArgParser::ParseStatus::Success, STATUS);
         const auto &OVERRIDES = argparser.configuration().option_overrides;
-        ASSERT_EQ(6u, OVERRIDES.size());
+        ASSERT_EQ(7u, OVERRIDES.size());
+
+        EXPECT_EQ("pdlp", OVERRIDES[6].section);
+        EXPECT_EQ("target", OVERRIDES[6].key);
+        EXPECT_EQ("All", std::any_cast<std::string>(OVERRIDES[6].typed_value));
 
         EXPECT_EQ("general", OVERRIDES[0].section);
         EXPECT_EQ("time_max", OVERRIDES[0].key);

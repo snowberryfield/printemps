@@ -69,6 +69,7 @@ TEST_F(TestInfeasibilityBehavior, pdlp_infeasible) {
     auto option                           = m_option;
     option.preprocess.is_enabled_presolve = false;
     option.pdlp.is_enabled                = true;
+    option.pdlp.target                    = option::pdlp_target::All;
     option.cdcl.is_enabled                = false;
 
     expect_infeasible(&model, option);

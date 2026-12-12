@@ -107,9 +107,44 @@ class PDLPController {
     }
 
     /*************************************************************************/
+    inline bool has_mutable_integer_variable(void) const {
+        for (const auto* variable_ptr :
+             this->m_model_ptr->reference()
+                 .variable_type.integer_variable_ptrs) {
+            if (!variable_ptr->is_fixed()) {
+                return true;
+            }
+        }
+        for (const auto* variable_ptr :
+             this->m_model_ptr->reference()
+                 .variable_type.dependent_integer_variable_ptrs) {
+            if (!variable_ptr->is_fixed()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /*************************************************************************/
+    inline bool satisfy_target_skip_condition(const bool a_IS_ENABLED_PRINT) {
+        if (this->m_option.pdlp.target == option::pdlp_target::Binary &&
+            this->has_mutable_integer_variable()) {
+            utility::print_warning(
+                "PDLP was skipped because pdlp.target is Binary and the "
+                "problem includes integer variables.",
+                a_IS_ENABLED_PRINT);
+            return true;
+        }
+        return false;
+    }
+
+    /*************************************************************************/
     inline bool satisfy_not_applicable_skip_condition(
         const matrix_model::MatrixModel& a_LP_INSTANCE,
         const bool                       a_IS_ENABLED_PRINT) {
+        if (this->satisfy_target_skip_condition(a_IS_ENABLED_PRINT)) {
+            return true;
+        }
         if (a_LP_INSTANCE.number_of_variables <= 1 ||
             a_LP_INSTANCE.number_of_constraints <= 1) {
             utility::print_warning(
@@ -172,6 +207,15 @@ class PDLPController {
          */
         if (this->satisfy_time_over_skip_condition(
                 TOTAL_ELAPSED_TIME,
+                this->m_option.output.verbose >= option::verbose::Outer)) {
+            m_result.initialize();
+            return;
+        }
+
+        /**
+         * Skip PDLP if the problem does not match pdlp.target.
+         */
+        if (this->satisfy_target_skip_condition(
                 this->m_option.output.verbose >= option::verbose::Outer)) {
             m_result.initialize();
             return;

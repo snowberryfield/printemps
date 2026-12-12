@@ -14,6 +14,7 @@
 #include "tabu_mode.h"
 #include "cdcl_restart_mode.h"
 #include "algorithm_type.h"
+#include "pdlp_target.h"
 
 #endif
 /*****************************************************************************/

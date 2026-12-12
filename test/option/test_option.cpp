@@ -280,6 +280,10 @@ TEST(TestOption, setup) {
         /// pdlp
         EXPECT_FALSE(option.pdlp.is_enabled);
 
+        EXPECT_EQ(            //
+            pdlp_target::All,  //
+            option.pdlp.target);
+
         EXPECT_EQ(  //
             1,      //
             option.pdlp.iteration_max);
@@ -415,9 +419,7 @@ TEST(TestOption, setup) {
             option.cdcl.is_enabled_evaluate_full_solutions);
 
         /// lagrange_dual
-        EXPECT_EQ(  //
-            true,   //
-            option.lagrange_dual.is_enabled);
+        EXPECT_FALSE(option.lagrange_dual.is_enabled);
 
         EXPECT_EQ(  //
             1,      //
@@ -905,6 +907,15 @@ TEST(TestOption, to_json) {
         1,      //
         to_int(output.at("feasible_solutions_capacity")));
 
+    /// pdlp
+    auto pdlp = std::any_cast<utility::json::JsonObject>(object.at("pdlp"));
+
+    EXPECT_FALSE(to_bool(pdlp.at("is_enabled")));
+
+    EXPECT_EQ(  //
+        "All",  //
+        to_str(pdlp.at("target")));
+
     /// cdcl
     auto cdcl = std::any_cast<utility::json::JsonObject>(object.at("cdcl"));
 
@@ -995,9 +1006,7 @@ TEST(TestOption, to_json) {
     auto lagrange_dual =
         std::any_cast<utility::json::JsonObject>(object.at("lagrange_dual"));
 
-    EXPECT_EQ(  //
-        true,   //
-        to_bool(lagrange_dual.at("is_enabled")));
+    EXPECT_FALSE(to_bool(lagrange_dual.at("is_enabled")));
 
     EXPECT_EQ(  //
         1,      //

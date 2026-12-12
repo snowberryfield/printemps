@@ -878,6 +878,44 @@ TEST(TestReadJson, read_json_tabu_search_restart_mode) {
     }
 }
 
+/*****************************************************************************/
+TEST(TestReadJson, read_json_pdlp_target) {
+    using namespace printemps;
+    const std::string KEY       = "target";
+    const std::string WRONG_KEY = "wrong";
+
+    {
+        utility::json::JsonObject object;
+        object.emplace_back(KEY, 0);
+        option::pdlp_target::PDLPTarget parameter;
+        EXPECT_TRUE(option::read_json(&parameter, KEY, object));
+        EXPECT_EQ(option::pdlp_target::Binary, parameter);
+        EXPECT_FALSE(option::read_json(&parameter, WRONG_KEY, object));
+        EXPECT_EQ(option::pdlp_target::Binary, parameter);
+    }
+    {
+        utility::json::JsonObject object;
+        object.emplace_back(KEY, 1);
+        option::pdlp_target::PDLPTarget parameter;
+        EXPECT_TRUE(option::read_json(&parameter, KEY, object));
+        EXPECT_EQ(option::pdlp_target::All, parameter);
+    }
+    {
+        utility::json::JsonObject object;
+        object.emplace_back(KEY, std::string("Binary"));
+        option::pdlp_target::PDLPTarget parameter;
+        EXPECT_TRUE(option::read_json(&parameter, KEY, object));
+        EXPECT_EQ(option::pdlp_target::Binary, parameter);
+    }
+    {
+        utility::json::JsonObject object;
+        object.emplace_back(KEY, std::string("All"));
+        option::pdlp_target::PDLPTarget parameter;
+        EXPECT_TRUE(option::read_json(&parameter, KEY, object));
+        EXPECT_EQ(option::pdlp_target::All, parameter);
+    }
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

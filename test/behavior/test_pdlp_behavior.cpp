@@ -80,6 +80,7 @@ TEST(TestPDLPBehavior, solve_optimal_lp_with_equality_and_solver) {
     option.output.verbose                 = option::verbose::Off;
     option.preprocess.is_enabled_presolve = false;
     option.pdlp.is_enabled                = true;
+    option.pdlp.target                    = option::pdlp_target::All;
     option.pdlp.tolerance                 = 1e-6;
     option.pdlp.iteration_max             = 10000;
     option.cdcl.is_enabled                = false;
@@ -230,6 +231,7 @@ TEST(TestPDLPBehavior, solver_pdlp_infeasible_skips_later_phases) {
     option.output.verbose                 = option::verbose::Off;
     option.preprocess.is_enabled_presolve = false;
     option.pdlp.is_enabled                = true;
+    option.pdlp.target                    = option::pdlp_target::All;
     option.pdlp.tolerance                 = 1e-6;
     option.pdlp.iteration_max             = 20000;
     option.cdcl.is_enabled                = true;
@@ -389,6 +391,96 @@ TEST(TestPDLPBehavior, skip_remaining_phases_when_ceiled_bound_matches_primal) {
     EXPECT_EQ(solver::TerminationStatus::OPTIMAL,
               result.status.termination_status);
     EXPECT_EQ(0, result.status.number_of_tabu_search_runs);
+}
+
+/*****************************************************************************/
+TEST(TestPDLPBehavior, target_binary_vs_all) {
+    /// Non-binary integer model: skipped when target == Binary, runs when
+    /// target == All.
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 3, 0, 5);
+        auto&          c = model.create_constraints("c", 2);
+        c(0)             = (x(0) + x(1) + x(2) == 6);
+        c(1)             = (x(0) + 2 * x(1) <= 8);
+        model.maximize(5 * x(0) + 4 * x(1) + 3 * x(2));
+
+        option::Option option;
+        option.output.verbose                  = option::verbose::Off;
+        option.preprocess.is_enabled_presolve  = false;
+        option.pdlp.is_enabled                 = true;
+        option.pdlp.target                     = option::pdlp_target::Binary;
+        option.pdlp.tolerance                  = 1e-6;
+        option.pdlp.iteration_max              = 10000;
+        option.cdcl.is_enabled                 = false;
+        option.lagrange_dual.is_enabled        = false;
+        option.local_search.is_enabled         = false;
+        option.tabu_search.inner_iteration_max = 0;
+
+        solver::Solver<int, double> solver(&model, option);
+        solver.solve();
+
+        EXPECT_EQ(0, solver.pdlp_controller().result().core.number_of_iterations);
+    }
+
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 3, 0, 5);
+        auto&          c = model.create_constraints("c", 2);
+        c(0)             = (x(0) + x(1) + x(2) == 6);
+        c(1)             = (x(0) + 2 * x(1) <= 8);
+        model.maximize(5 * x(0) + 4 * x(1) + 3 * x(2));
+
+        option::Option option;
+        option.output.verbose                  = option::verbose::Off;
+        option.preprocess.is_enabled_presolve  = false;
+        option.pdlp.is_enabled                 = true;
+        option.pdlp.target                     = option::pdlp_target::All;
+        option.pdlp.tolerance                  = 1e-6;
+        option.pdlp.iteration_max              = 10000;
+        option.cdcl.is_enabled                 = false;
+        option.lagrange_dual.is_enabled        = false;
+        option.local_search.is_enabled         = false;
+        option.tabu_search.inner_iteration_max = 0;
+
+        solver::Solver<int, double> solver(&model, option);
+        solver.solve();
+
+        EXPECT_GT(solver.pdlp_controller().result().core.number_of_iterations,
+                  0);
+        EXPECT_EQ(PDLPCoreTerminationStatus::OPTIMAL,
+                  solver.pdlp_controller().result().core.termination_status);
+    }
+
+    /// Binary model: runs when target == Binary (default).
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 3, 0, 1);
+        model.create_constraint("c0", x(0) + x(1) >= 1);
+        model.create_constraint("c1", x(1) + x(2) >= 1);
+        model.create_constraint("c2", x(2) + x(0) >= 1);
+        model.minimize(x(0) + x(1) + x(2));
+
+        option::Option option;
+        option.output.verbose                  = option::verbose::Off;
+        option.preprocess.is_enabled_presolve  = false;
+        option.pdlp.is_enabled                 = true;
+        option.pdlp.tolerance                  = 1e-6;
+        option.pdlp.iteration_max              = 10000;
+        option.cdcl.is_enabled                 = false;
+        option.lagrange_dual.is_enabled        = false;
+        option.local_search.is_enabled         = false;
+        option.tabu_search.inner_iteration_max = 0;
+
+        EXPECT_EQ(option::pdlp_target::Binary, option.pdlp.target);
+        solver::Solver<int, double> solver(&model, option);
+        solver.solve();
+
+        EXPECT_GT(solver.pdlp_controller().result().core.number_of_iterations,
+                  0);
+        EXPECT_EQ(PDLPCoreTerminationStatus::OPTIMAL,
+                  solver.pdlp_controller().result().core.termination_status);
+    }
 }
 
 }  // namespace

@@ -16,6 +16,12 @@ TEST(TestPDLPOption, initialize) {
     EXPECT_EQ(                           //
         PDLPOption::DEFAULT_IS_ENABLED,  //
         option.is_enabled);
+    EXPECT_FALSE(option.is_enabled);
+
+    EXPECT_EQ(                       //
+        PDLPOption::DEFAULT_TARGET,  //
+        option.target);
+    EXPECT_EQ(pdlp_target::Binary, option.target);
 
     EXPECT_EQ(                              //
         PDLPOption::DEFAULT_ITERATION_MAX,  //

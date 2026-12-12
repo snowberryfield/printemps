@@ -9,22 +9,25 @@
 namespace printemps::option {
 /*****************************************************************************/
 struct PDLPOption {
-    bool   is_enabled;
-    int    iteration_max;
-    double time_max;
-    double tolerance;
-    double step_size_extend_exponent;
-    double step_size_reduce_exponent;
-    double restart_threshold_sufficient;
-    double restart_threshold_necessary;
-    double restart_threshold_artificial;
-    int    restart_check_interval;
-    int    convergence_check_interval;
-    int    number_of_ruiz_scaling;
-    bool   is_enabled_pock_chambolle_scaling;
-    int    log_interval;
+    bool                    is_enabled;
+    pdlp_target::PDLPTarget target;
+    int                     iteration_max;
+    double                  time_max;
+    double                  tolerance;
+    double                  step_size_extend_exponent;
+    double                  step_size_reduce_exponent;
+    double                  restart_threshold_sufficient;
+    double                  restart_threshold_necessary;
+    double                  restart_threshold_artificial;
+    int                     restart_check_interval;
+    int                     convergence_check_interval;
+    int                     number_of_ruiz_scaling;
+    bool                    is_enabled_pock_chambolle_scaling;
+    int                     log_interval;
 
-    static constexpr bool   DEFAULT_IS_ENABLED                        = false;
+    static constexpr bool                    DEFAULT_IS_ENABLED = false;
+    static constexpr pdlp_target::PDLPTarget DEFAULT_TARGET =
+        pdlp_target::Binary;
     static constexpr int    DEFAULT_ITERATION_MAX                     = 100000;
     static constexpr double DEFAULT_TIME_MAX                          = 120.0;
     static constexpr double DEFAULT_TOLERANCE                         = 1E-5;
@@ -52,6 +55,7 @@ struct PDLPOption {
     /*************************************************************************/
     void initialize(void) {
         this->is_enabled                = DEFAULT_IS_ENABLED;
+        this->target                    = DEFAULT_TARGET;
         this->iteration_max             = DEFAULT_ITERATION_MAX;
         this->time_max                  = DEFAULT_TIME_MAX;
         this->tolerance                 = DEFAULT_TOLERANCE;
@@ -76,6 +80,10 @@ struct PDLPOption {
             " -- pdlp.is_enabled: " +   //
             utility::to_true_or_false(  //
                 this->is_enabled));
+
+        utility::print(            //
+            " -- pdlp.target: " +  //
+            pdlp_target::PDLPTargetInverseMap.at(this->target));
 
         utility::print(                   //
             " -- pdlp.iteration_max: " +  //
@@ -151,6 +159,10 @@ struct PDLPOption {
             &this->is_enabled,  //
             "is_enabled", a_OBJECT);
 
+        read_json(          //
+            &this->target,  //
+            "target", a_OBJECT);
+
         read_json(                 //
             &this->iteration_max,  //
             "iteration_max", a_OBJECT);
@@ -210,6 +222,10 @@ struct PDLPOption {
         object.emplace_back(  //
             "is_enabled",     //
             this->is_enabled);
+
+        object.emplace_back(  //
+            "target",         //
+            pdlp_target::PDLPTargetInverseMap.at(this->target));
 
         object.emplace_back(  //
             "iteration_max",  //

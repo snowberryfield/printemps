@@ -82,6 +82,7 @@ TEST(TestEvaluationCacheBehavior, local_search_and_tabu_search_interaction) {
 
     option::Option option;
     option.preprocess.is_enabled_presolve           = false;
+    option.lagrange_dual.is_enabled                 = false;
     option.local_search.is_enabled                  = true;
     option.local_search.iteration_max               = 10;
     option.tabu_search.inner_iteration_max                = 10;

@@ -35,6 +35,9 @@ inline const auto &get_enum_map(void) {
     } else if constexpr (  //
         std::is_same_v<T, algorithm_type::AlgorithmType>) {
         return algorithm_type::AlgorithmTypeMap;
+    } else if constexpr (  //
+        std::is_same_v<T, pdlp_target::PDLPTarget>) {
+        return pdlp_target::PDLPTargetMap;
     }
 }
 
