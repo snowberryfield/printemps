@@ -559,6 +559,15 @@ class Solver {
             m_global_state.termination_status = TerminationStatus::INFEASIBLE;
             m_global_state.model_ptr          = m_model_ptr;
             m_global_state.solver_ptr         = this;
+            m_model_ptr->set_global_penalty_coefficient(
+                m_option.penalty.initial_penalty_coefficient);
+            for (auto&& proxy : m_model_ptr->constraint_proxies()) {
+                for (auto&& constraint : proxy.flat_indexed_constraints()) {
+                    constraint.global_penalty_coefficient() =
+                        m_model_ptr->global_penalty_coefficient();
+                    constraint.reset_local_penalty_coefficient();
+                }
+            }
             m_global_state.memory.setup(m_model_ptr);
             m_global_state.feasible_solution_archive.setup(
                 m_option.output.feasible_solutions_capacity,  //

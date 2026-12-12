@@ -37,7 +37,12 @@ template <class T>
 inline bool try_serialize_value(std::ostream& os, const std::any& a_ANY) {
     if (a_ANY.type() == typeid(T)) {
         if constexpr (std::is_floating_point_v<T>) {
-            os << std::scientific << std::any_cast<T>(a_ANY);
+            const T VALUE = std::any_cast<T>(a_ANY);
+            if (std::isfinite(VALUE)) {
+                os << std::scientific << VALUE;
+            } else {
+                os << "null";
+            }
         } else if constexpr (std::is_same_v<T, bool>) {
             os << (std::any_cast<bool>(a_ANY) ? "true" : "false");
         } else if constexpr (std::is_same_v<T, std::string>) {

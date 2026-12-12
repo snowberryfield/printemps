@@ -366,12 +366,12 @@ TEST_F(TestInfeasibilityBehavior, no_feasible_solution_found_iteration_over) {
     c1                = (x(0) + x(1) >= 2);
     c2                = (x(0) + x(1) <= 1);
 
-    auto option                           = m_option;
-    option.preprocess.is_enabled_presolve = false;
-    option.cdcl.is_enabled                = false;
-    option.lagrange_dual.is_enabled       = false;
-    option.local_search.is_enabled        = false;
-    option.tabu_search.outer_iteration_max          = 0;
+    auto option                            = m_option;
+    option.preprocess.is_enabled_presolve  = false;
+    option.cdcl.is_enabled                 = false;
+    option.lagrange_dual.is_enabled        = false;
+    option.local_search.is_enabled         = false;
+    option.tabu_search.outer_iteration_max = 0;
 
     solver::IPSolver solver(&model, option);
     const auto       RESULT = solver.solve();
@@ -381,6 +381,36 @@ TEST_F(TestInfeasibilityBehavior, no_feasible_solution_found_iteration_over) {
     EXPECT_FALSE(RESULT.status.is_found_feasible_solution);
     EXPECT_FALSE(RESULT.status.is_proven_infeasible());
     EXPECT_EQ(RESULT.solution.termination_status(), "ITERATION_OVER");
+}
+
+/*****************************************************************************/
+TEST_F(TestInfeasibilityBehavior,
+       preprocess_infeasible_initial_penalty_coefficient) {
+    model::IPModel model;
+    auto&          x = model.create_variables("x", 2, 0, 1);
+
+    model.create_constraint("c0", x(0) + x(1) >= 2);
+    model.create_constraint("c1", x(0) + x(1) <= 1);
+    model.minimize(x(0) + x(1));
+
+    auto option                                = m_option;
+    option.preprocess.is_enabled_presolve      = true;
+    option.penalty.initial_penalty_coefficient = 1234.5;
+
+    solver::IPSolver solver(&model, option);
+    const auto       RESULT = solver.solve();
+
+    EXPECT_EQ(RESULT.status.termination_status,
+              solver::TerminationStatus::INFEASIBLE);
+    EXPECT_TRUE(RESULT.status.is_proven_infeasible());
+    ASSERT_GT(RESULT.status.penalty_coefficients.count("c0"), 0U);
+    ASSERT_GT(RESULT.status.penalty_coefficients.count("c1"), 0U);
+    EXPECT_DOUBLE_EQ(
+        RESULT.status.penalty_coefficients.at("c0").flat_indexed_values(0),
+        1234.5);
+    EXPECT_DOUBLE_EQ(
+        RESULT.status.penalty_coefficients.at("c1").flat_indexed_values(0),
+        1234.5);
 }
 
 }  // namespace

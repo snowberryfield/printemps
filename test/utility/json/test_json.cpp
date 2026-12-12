@@ -207,6 +207,31 @@ TEST(TestJson, parse_edge_cases_and_errors) {
         EXPECT_EQ(2u, parsed.get<JsonArray>("list").body.size());
     }
 
+    /// Non-finite floating-point values serialize as null (RFC 8259)
+    {
+        JsonObject object;
+        object.emplace_back("positive_infinity",
+                            std::numeric_limits<double>::infinity());
+        object.emplace_back("negative_infinity",
+                            -std::numeric_limits<double>::infinity());
+        object.emplace_back("not_a_number",
+                            std::numeric_limits<double>::quiet_NaN());
+
+        std::ostringstream output_stream;
+        utility::json::serialize_json_object(output_stream, object, 0);
+        const std::string SERIALIZED = output_stream.str();
+        EXPECT_EQ(std::string::npos, SERIALIZED.find(": inf"));
+        EXPECT_EQ(std::string::npos, SERIALIZED.find(": -inf"));
+        EXPECT_EQ(std::string::npos, SERIALIZED.find(": nan"));
+
+        auto parsed = utility::json::parse_json_object(SERIALIZED);
+        EXPECT_TRUE(parsed.at("positive_infinity").type() ==
+                    typeid(std::nullptr_t));
+        EXPECT_TRUE(parsed.at("negative_infinity").type() ==
+                    typeid(std::nullptr_t));
+        EXPECT_TRUE(parsed.at("not_a_number").type() == typeid(std::nullptr_t));
+    }
+
     /// Malformed JSON throws std::runtime_error
     EXPECT_THROW(utility::json::parse_json_object(""), std::runtime_error);
     EXPECT_THROW(utility::json::parse_json_object("{\"a\": \"unterminated}"),

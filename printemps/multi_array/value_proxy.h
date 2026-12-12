@@ -327,7 +327,16 @@ utility::json::JsonObject create_json_array(
                 }
             }
 
-            str += std::to_string(proxy.flat_indexed_values(i)) + " ";
+            const T_Value VALUE = proxy.flat_indexed_values(i);
+            if constexpr (std::is_floating_point_v<T_Value>) {
+                if (std::isfinite(VALUE)) {
+                    str += std::to_string(VALUE) + " ";
+                } else {
+                    str += "null ";
+                }
+            } else {
+                str += std::to_string(VALUE) + " ";
+            }
 
             for (int j = dimension; j > 0; j--) {
                 if (INDEX[j] == proxy.shape()[j] - 1) {
