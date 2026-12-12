@@ -490,6 +490,64 @@ convert_to_trinomial_constraints(
     return results;
 }
 
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
+inline void setup_bivariable_binomial_moves(
+    const std::vector<
+        model_component::ConstraintMultinomial<T_Variable, T_Expression>>
+                                                &a_BINOMIALS,
+    const MoveType                               a_MOVE_TYPE,
+    std::vector<Move<T_Variable, T_Expression>> *a_moves_ptr,
+    utility::BitArray *a_flags_ptr, const int a_FIRST_VALUE_0 = 0,
+    const int a_FIRST_VALUE_1 = 0, const int a_SECOND_VALUE_0 = 0,
+    const int a_SECOND_VALUE_1 = 0) {
+    const int BINOMIALS_SIZE = static_cast<int>(a_BINOMIALS.size());
+    a_moves_ptr->clear();
+    a_flags_ptr->clear();
+    a_moves_ptr->resize(2 * BINOMIALS_SIZE);
+    a_flags_ptr->resize(2 * BINOMIALS_SIZE);
+
+    for (int i = 0; i < BINOMIALS_SIZE; i++) {
+        auto &move = (*a_moves_ptr)[2 * i];
+
+        move.as_bivariable();
+        move.type                             = a_MOVE_TYPE;
+        move.bivariable.alterations[0].first  = a_BINOMIALS[i].variable_ptrs[0];
+        move.bivariable.alterations[0].second = a_FIRST_VALUE_0;
+        move.bivariable.alterations[1].first  = a_BINOMIALS[i].variable_ptrs[1];
+        move.bivariable.alterations[1].second = a_FIRST_VALUE_1;
+        move.bivariable.associated_constraint_ptr =
+            a_BINOMIALS[i].constraint_ptr;
+        move.is_univariable_move          = false;
+        move.is_bivariable_move           = true;
+        move.is_selection_move            = false;
+        move.is_special_neighborhood_move = true;
+        move.is_available                 = true;
+        move.overlap_rate                 = 0.0;
+
+        (*a_moves_ptr)[2 * i + 1] = move;
+        (*a_moves_ptr)[2 * i + 1].bivariable.alterations[0].second =
+            a_SECOND_VALUE_0;
+        (*a_moves_ptr)[2 * i + 1].bivariable.alterations[1].second =
+            a_SECOND_VALUE_1;
+    }
+}
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
+inline void erase_fixed_binomials(
+    std::vector<
+        model_component::ConstraintMultinomial<T_Variable, T_Expression>>
+        *a_binomials_ptr) {
+    a_binomials_ptr->erase(
+        std::remove_if(a_binomials_ptr->begin(), a_binomials_ptr->end(),
+                       [](const auto &a_BINOMIAL) {
+                           return a_BINOMIAL.variable_ptrs[0]->is_fixed() ||
+                                  a_BINOMIAL.variable_ptrs[1]->is_fixed();
+                       }),
+        a_binomials_ptr->end());
+}
+
 }  // namespace printemps::neighborhood
 #endif
 /*****************************************************************************/

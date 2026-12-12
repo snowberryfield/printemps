@@ -136,13 +136,7 @@ class AggregationMoveGenerator
 
     /*************************************************************************/
     inline void remove_moves_on_fixed_variables(void) override {
-        m_binomials.erase(
-            std::remove_if(m_binomials.begin(), m_binomials.end(),
-                           [](const auto &a_BINOMIAL) {
-                               return a_BINOMIAL.variable_ptrs[0]->is_fixed() ||
-                                      a_BINOMIAL.variable_ptrs[1]->is_fixed();
-                           }),
-            m_binomials.end());
+        erase_fixed_binomials(&m_binomials);
         this->setup_moves();
     }
 

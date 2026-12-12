@@ -114,27 +114,12 @@ class ConstantRatioIntegersMoveGenerator
     /*************************************************************************/
     inline bool is_acceptable(
         const Move<T_Variable, T_Expression> &a_MOVE) const noexcept {
-        if (!a_MOVE.is_available) {
-            return false;
-        }
-        if (!a_MOVE.bivariable.associated_constraint_ptr->is_feasible()) {
-            return false;
-        }
-        if (a_MOVE.has_bound_violation()) {
-            return false;
-        }
-        return true;
+        return a_MOVE.is_acceptable_bivariable_move();
     }
 
     /*************************************************************************/
     inline void remove_moves_on_fixed_variables(void) override {
-        m_binomials.erase(
-            std::remove_if(m_binomials.begin(), m_binomials.end(),
-                           [](const auto &a_BINOMIAL) {
-                               return a_BINOMIAL.variable_ptrs[0]->is_fixed() ||
-                                      a_BINOMIAL.variable_ptrs[1]->is_fixed();
-                           }),
-            m_binomials.end());
+        erase_fixed_binomials(&m_binomials);
         m_coefficients.resize(m_binomials.size());
         this->setup_moves();
     }

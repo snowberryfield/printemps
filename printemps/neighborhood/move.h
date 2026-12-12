@@ -930,10 +930,116 @@ struct Move {
 
         return transition_move;
     }
+
+    /*************************************************************************/
+    inline bool is_acceptable_bivariable_move(void) const noexcept {
+        if (!this->is_available) {
+            return false;
+        }
+        if (!this->bivariable.associated_constraint_ptr->is_feasible()) {
+            return false;
+        }
+        if (this->has_bound_violation()) {
+            return false;
+        }
+        return true;
+    }
+
+    /*************************************************************************/
+    inline bool is_acceptable_binary_pair_move(void) const noexcept {
+        if (!this->is_available) {
+            return false;
+        }
+        if (!this->bivariable.associated_constraint_ptr->is_feasible()) {
+            return false;
+        }
+        if (this->bivariable.alterations[0].first->value() ==
+                this->bivariable.alterations[0].second ||
+            this->bivariable.alterations[1].first->value() ==
+                this->bivariable.alterations[1].second) {
+            return false;
+        }
+        return true;
+    }
 };
 
 static_assert(sizeof(Move<int, double>) == 64,
               "Move size must be exactly 64 bytes");
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
+inline std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+collect_bivariable_related_constraint_ptrs(
+    const Move<T_Variable, T_Expression> &a_MOVE) {
+    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+        constraint_ptrs;
+    if (!a_MOVE.is_bivariable_move) {
+        return constraint_ptrs;
+    }
+
+    auto *first_variable_ptr  = a_MOVE.bivariable.alterations[0].first;
+    auto *second_variable_ptr = a_MOVE.bivariable.alterations[1].first;
+    static const std::vector<
+        model_component::Constraint<T_Variable, T_Expression> *>
+                EMPTY_CONSTRAINTS;
+    const auto &FIRST_CONSTRAINTS =
+        first_variable_ptr != nullptr
+            ? first_variable_ptr->related_constraint_ptrs()
+            : EMPTY_CONSTRAINTS;
+    const auto &SECOND_CONSTRAINTS =
+        second_variable_ptr != nullptr
+            ? second_variable_ptr->related_constraint_ptrs()
+            : EMPTY_CONSTRAINTS;
+
+    constraint_ptrs.reserve(FIRST_CONSTRAINTS.size() +
+                            SECOND_CONSTRAINTS.size());
+    std::set_union(FIRST_CONSTRAINTS.begin(), FIRST_CONSTRAINTS.end(),
+                   SECOND_CONSTRAINTS.begin(), SECOND_CONSTRAINTS.end(),
+                   std::back_inserter(constraint_ptrs),
+                   [](const auto *a_FIRST, const auto *a_SECOND) {
+                       return a_FIRST->global_index() <
+                              a_SECOND->global_index();
+                   });
+    return constraint_ptrs;
+}
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
+inline void merge_related_constraint_ptrs(
+    const Move<T_Variable, T_Expression> &a_MOVE_FIRST,
+    const Move<T_Variable, T_Expression> &a_MOVE_SECOND,
+    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+        *a_result_constraint_ptrs) {
+    const auto BIVARIABLE_FIRST_CONSTRAINTS =
+        collect_bivariable_related_constraint_ptrs(a_MOVE_FIRST);
+    const auto BIVARIABLE_SECOND_CONSTRAINTS =
+        collect_bivariable_related_constraint_ptrs(a_MOVE_SECOND);
+
+    const auto &FIRST_CONSTRAINTS =
+        a_MOVE_FIRST.is_univariable_move
+            ? a_MOVE_FIRST.univariable.variable_ptr->related_constraint_ptrs()
+        : a_MOVE_FIRST.is_bivariable_move
+            ? BIVARIABLE_FIRST_CONSTRAINTS
+            : a_MOVE_FIRST.general.related_constraint_ptrs;
+
+    const auto &SECOND_CONSTRAINTS =
+        a_MOVE_SECOND.is_univariable_move
+            ? a_MOVE_SECOND.univariable.variable_ptr->related_constraint_ptrs()
+        : a_MOVE_SECOND.is_bivariable_move
+            ? BIVARIABLE_SECOND_CONSTRAINTS
+            : a_MOVE_SECOND.general.related_constraint_ptrs;
+
+    a_result_constraint_ptrs->clear();
+    a_result_constraint_ptrs->reserve(FIRST_CONSTRAINTS.size() +
+                                      SECOND_CONSTRAINTS.size());
+    std::set_union(FIRST_CONSTRAINTS.begin(), FIRST_CONSTRAINTS.end(),
+                   SECOND_CONSTRAINTS.begin(), SECOND_CONSTRAINTS.end(),
+                   std::back_inserter(*a_result_constraint_ptrs),
+                   [](const auto *a_FIRST, const auto *a_SECOND) {
+                       return a_FIRST->global_index() <
+                              a_SECOND->global_index();
+                   });
+}
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
@@ -978,78 +1084,8 @@ inline Move<T_Variable, T_Expression> operator+(
                                       second_alterations.begin(),
                                       second_alterations.end());
 
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
-        bivar_first_constraints;
-    if (a_MOVE_FIRST.is_bivariable_move) {
-        auto       *v0 = a_MOVE_FIRST.bivariable.alterations[0].first;
-        auto       *v1 = a_MOVE_FIRST.bivariable.alterations[1].first;
-        const auto &c0 =
-            v0 != nullptr
-                ? v0->related_constraint_ptrs()
-                : std::vector<model_component::Constraint<T_Variable,
-                                                          T_Expression> *>{};
-        const auto &c1 =
-            v1 != nullptr
-                ? v1->related_constraint_ptrs()
-                : std::vector<model_component::Constraint<T_Variable,
-                                                          T_Expression> *>{};
-        bivar_first_constraints.reserve(c0.size() + c1.size());
-        std::set_union(c0.begin(), c0.end(), c1.begin(), c1.end(),
-                       std::back_inserter(bivar_first_constraints),
-                       [](const auto *a_FIRST, const auto *a_SECOND) {
-                           return a_FIRST->global_index() <
-                                  a_SECOND->global_index();
-                       });
-    }
-
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
-        bivar_second_constraints;
-    if (a_MOVE_SECOND.is_bivariable_move) {
-        auto       *v0 = a_MOVE_SECOND.bivariable.alterations[0].first;
-        auto       *v1 = a_MOVE_SECOND.bivariable.alterations[1].first;
-        const auto &c0 =
-            v0 != nullptr
-                ? v0->related_constraint_ptrs()
-                : std::vector<model_component::Constraint<T_Variable,
-                                                          T_Expression> *>{};
-        const auto &c1 =
-            v1 != nullptr
-                ? v1->related_constraint_ptrs()
-                : std::vector<model_component::Constraint<T_Variable,
-                                                          T_Expression> *>{};
-        bivar_second_constraints.reserve(c0.size() + c1.size());
-        std::set_union(c0.begin(), c0.end(), c1.begin(), c1.end(),
-                       std::back_inserter(bivar_second_constraints),
-                       [](const auto *a_FIRST, const auto *a_SECOND) {
-                           return a_FIRST->global_index() <
-                                  a_SECOND->global_index();
-                       });
-    }
-
-    const auto &first_constraints =
-        a_MOVE_FIRST.is_univariable_move
-            ? a_MOVE_FIRST.univariable.variable_ptr->related_constraint_ptrs()
-        : a_MOVE_FIRST.is_bivariable_move
-            ? bivar_first_constraints
-            : a_MOVE_FIRST.general.related_constraint_ptrs;
-
-    const auto &second_constraints =
-        a_MOVE_SECOND.is_univariable_move
-            ? a_MOVE_SECOND.univariable.variable_ptr->related_constraint_ptrs()
-        : a_MOVE_SECOND.is_bivariable_move
-            ? bivar_second_constraints
-            : a_MOVE_SECOND.general.related_constraint_ptrs;
-
-    result.general.related_constraint_ptrs.clear();
-    result.general.related_constraint_ptrs.reserve(first_constraints.size() +
-                                                   second_constraints.size());
-    std::set_union(first_constraints.begin(), first_constraints.end(),
-                   second_constraints.begin(), second_constraints.end(),
-                   std::back_inserter(result.general.related_constraint_ptrs),
-                   [](const auto *a_FIRST, const auto *a_SECOND) {
-                       return a_FIRST->global_index() <
-                              a_SECOND->global_index();
-                   });
+    merge_related_constraint_ptrs(a_MOVE_FIRST, a_MOVE_SECOND,
+                                  &result.general.related_constraint_ptrs);
 
     result.general.associated_constraint_ptr = nullptr;
     result.type                              = MoveType::Chain;
@@ -1256,78 +1292,8 @@ inline std::optional<Move<T_Variable, T_Expression>> try_create_chain_move(
             a_MOVE_SECOND.general.alterations.end());
     }
 
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
-        bivar_first_constraints;
-    if (a_MOVE_FIRST.is_bivariable_move) {
-        auto       *v0 = a_MOVE_FIRST.bivariable.alterations[0].first;
-        auto       *v1 = a_MOVE_FIRST.bivariable.alterations[1].first;
-        const auto &c0 =
-            v0 != nullptr
-                ? v0->related_constraint_ptrs()
-                : std::vector<model_component::Constraint<T_Variable,
-                                                          T_Expression> *>{};
-        const auto &c1 =
-            v1 != nullptr
-                ? v1->related_constraint_ptrs()
-                : std::vector<model_component::Constraint<T_Variable,
-                                                          T_Expression> *>{};
-        bivar_first_constraints.reserve(c0.size() + c1.size());
-        std::set_union(c0.begin(), c0.end(), c1.begin(), c1.end(),
-                       std::back_inserter(bivar_first_constraints),
-                       [](const auto *a_FIRST, const auto *a_SECOND) {
-                           return a_FIRST->global_index() <
-                                  a_SECOND->global_index();
-                       });
-    }
-
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
-        bivar_second_constraints;
-    if (a_MOVE_SECOND.is_bivariable_move) {
-        auto       *v0 = a_MOVE_SECOND.bivariable.alterations[0].first;
-        auto       *v1 = a_MOVE_SECOND.bivariable.alterations[1].first;
-        const auto &c0 =
-            v0 != nullptr
-                ? v0->related_constraint_ptrs()
-                : std::vector<model_component::Constraint<T_Variable,
-                                                          T_Expression> *>{};
-        const auto &c1 =
-            v1 != nullptr
-                ? v1->related_constraint_ptrs()
-                : std::vector<model_component::Constraint<T_Variable,
-                                                          T_Expression> *>{};
-        bivar_second_constraints.reserve(c0.size() + c1.size());
-        std::set_union(c0.begin(), c0.end(), c1.begin(), c1.end(),
-                       std::back_inserter(bivar_second_constraints),
-                       [](const auto *a_FIRST, const auto *a_SECOND) {
-                           return a_FIRST->global_index() <
-                                  a_SECOND->global_index();
-                       });
-    }
-
-    const auto &first_constraints =
-        a_MOVE_FIRST.is_univariable_move
-            ? a_MOVE_FIRST.univariable.variable_ptr->related_constraint_ptrs()
-        : a_MOVE_FIRST.is_bivariable_move
-            ? bivar_first_constraints
-            : a_MOVE_FIRST.general.related_constraint_ptrs;
-
-    const auto &second_constraints =
-        a_MOVE_SECOND.is_univariable_move
-            ? a_MOVE_SECOND.univariable.variable_ptr->related_constraint_ptrs()
-        : a_MOVE_SECOND.is_bivariable_move
-            ? bivar_second_constraints
-            : a_MOVE_SECOND.general.related_constraint_ptrs;
-
-    result.general.related_constraint_ptrs.clear();
-    result.general.related_constraint_ptrs.reserve(first_constraints.size() +
-                                                   second_constraints.size());
-    std::set_union(first_constraints.begin(), first_constraints.end(),
-                   second_constraints.begin(), second_constraints.end(),
-                   std::back_inserter(result.general.related_constraint_ptrs),
-                   [](const auto *a_FIRST, const auto *a_SECOND) {
-                       return a_FIRST->global_index() <
-                              a_SECOND->global_index();
-                   });
+    merge_related_constraint_ptrs(a_MOVE_FIRST, a_MOVE_SECOND,
+                                  &result.general.related_constraint_ptrs);
 
     result.general.associated_constraint_ptr = nullptr;
     result.type                              = MoveType::Chain;

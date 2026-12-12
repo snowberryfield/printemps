@@ -814,6 +814,74 @@ TEST_F(TestMove, bivariable_move) {
     EXPECT_EQ(&variable_1, transition.general.alterations[1].first);
     EXPECT_EQ(7, transition.general.alterations[1].second);
 }
+
+/*****************************************************************************/
+TEST_F(TestMove, is_acceptable_bivariable_move) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 2, 0, 5);
+    auto&                     c = model.create_constraint("c", x(0) == x(1));
+    x(0)                        = 2;
+    x(1)                        = 2;
+    model.updater().update();
+
+    neighborhood::Move<int, double> move;
+    move.as_bivariable();
+    move.bivariable.alterations[0]            = {&x(0), 3};
+    move.bivariable.alterations[1]            = {&x(1), 3};
+    move.bivariable.associated_constraint_ptr = &c(0);
+    move.is_available                         = true;
+
+    EXPECT_TRUE(move.is_acceptable_bivariable_move());
+
+    /// Unavailable move
+    move.is_available = false;
+    EXPECT_FALSE(move.is_acceptable_bivariable_move());
+    move.is_available = true;
+
+    /// Bound violation
+    move.bivariable.alterations[0].second = 10;
+    EXPECT_FALSE(move.is_acceptable_bivariable_move());
+    move.bivariable.alterations[0].second = 3;
+
+    /// Associated constraint infeasible
+    x(1) = 4;
+    model.updater().update();
+    EXPECT_FALSE(move.is_acceptable_bivariable_move());
+}
+
+/*****************************************************************************/
+TEST_F(TestMove, is_acceptable_binary_pair_move) {
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 2, 0, 1);
+    auto& c = model.create_constraint("c", x(0) + x(1) == 1);
+    x(0)    = 1;
+    x(1)    = 0;
+    model.updater().update();
+
+    neighborhood::Move<int, double> move;
+    move.as_bivariable();
+    move.bivariable.alterations[0]            = {&x(0), 0};
+    move.bivariable.alterations[1]            = {&x(1), 1};
+    move.bivariable.associated_constraint_ptr = &c(0);
+    move.is_available                         = true;
+
+    EXPECT_TRUE(move.is_acceptable_binary_pair_move());
+
+    /// Matching current value on either variable is rejected
+    move.bivariable.alterations[0].second = 1;
+    EXPECT_FALSE(move.is_acceptable_binary_pair_move());
+    move.bivariable.alterations[0].second = 0;
+
+    /// Unavailable move
+    move.is_available = false;
+    EXPECT_FALSE(move.is_acceptable_binary_pair_move());
+    move.is_available = true;
+
+    /// Associated constraint infeasible
+    x(1) = 1;
+    model.updater().update();
+    EXPECT_FALSE(move.is_acceptable_binary_pair_move());
+}
 }  // namespace
 /*****************************************************************************/
 // END

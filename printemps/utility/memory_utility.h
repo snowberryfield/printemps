@@ -27,6 +27,38 @@
 #endif
 
 namespace printemps::utility {
+#if defined(_WIN32) || defined(_WIN64)
+/******************************************************************************/
+inline bool get_windows_process_memory_counters(
+    PROCESS_MEMORY_COUNTERS *a_counters_ptr) {
+    typedef BOOL(WINAPI * GetProcessMemoryInfoFunction)(
+        HANDLE, PPROCESS_MEMORY_COUNTERS, DWORD);
+    static GetProcessMemoryInfoFunction get_process_memory_info = nullptr;
+    static bool                         is_initialized          = false;
+    if (!is_initialized) {
+        HMODULE psapi_module = LoadLibraryA("psapi.dll");
+        if (psapi_module != nullptr) {
+            get_process_memory_info =
+                reinterpret_cast<GetProcessMemoryInfoFunction>(
+                    GetProcAddress(psapi_module, "GetProcessMemoryInfo"));
+        }
+        if (get_process_memory_info == nullptr) {
+            HMODULE kernel32_module = GetModuleHandleA("kernel32.dll");
+            if (kernel32_module != nullptr) {
+                get_process_memory_info =
+                    reinterpret_cast<GetProcessMemoryInfoFunction>(
+                        GetProcAddress(kernel32_module,
+                                       "K32GetProcessMemoryInfo"));
+            }
+        }
+        is_initialized = true;
+    }
+    return get_process_memory_info != nullptr &&
+           get_process_memory_info(GetCurrentProcess(), a_counters_ptr,
+                                   sizeof(*a_counters_ptr)) != 0;
+}
+#endif
+
 /******************************************************************************/
 inline std::size_t get_current_rss_bytes(void) {
 #if defined(__APPLE__) && defined(__MACH__)
@@ -61,31 +93,9 @@ inline std::size_t get_current_rss_bytes(void) {
     }
     return 0;
 #elif defined(_WIN32) || defined(_WIN64)
-    PROCESS_MEMORY_COUNTERS pmc;
-    typedef BOOL(WINAPI * PFN_GetProcessMemoryInfo)(
-        HANDLE, PPROCESS_MEMORY_COUNTERS, DWORD);
-    static PFN_GetProcessMemoryInfo pfnGetProcessMemoryInfo = nullptr;
-    static bool                     initialized             = false;
-    if (!initialized) {
-        HMODULE hPsapi = LoadLibraryA("psapi.dll");
-        if (hPsapi != nullptr) {
-            pfnGetProcessMemoryInfo =
-                reinterpret_cast<PFN_GetProcessMemoryInfo>(
-                    GetProcAddress(hPsapi, "GetProcessMemoryInfo"));
-        }
-        if (pfnGetProcessMemoryInfo == nullptr) {
-            HMODULE hKernel32 = GetModuleHandleA("kernel32.dll");
-            if (hKernel32 != nullptr) {
-                pfnGetProcessMemoryInfo =
-                    reinterpret_cast<PFN_GetProcessMemoryInfo>(
-                        GetProcAddress(hKernel32, "K32GetProcessMemoryInfo"));
-            }
-        }
-        initialized = true;
-    }
-    if (pfnGetProcessMemoryInfo != nullptr &&
-        pfnGetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc))) {
-        return static_cast<std::size_t>(pmc.WorkingSetSize);
+    PROCESS_MEMORY_COUNTERS counters;
+    if (get_windows_process_memory_counters(&counters)) {
+        return static_cast<std::size_t>(counters.WorkingSetSize);
     }
     return 0;
 #elif defined(RUSAGE_SELF)
@@ -116,31 +126,9 @@ inline std::size_t get_peak_rss_bytes(void) {
     }
     return 0;
 #elif defined(_WIN32) || defined(_WIN64)
-    PROCESS_MEMORY_COUNTERS pmc;
-    typedef BOOL(WINAPI * PFN_GetProcessMemoryInfo)(
-        HANDLE, PPROCESS_MEMORY_COUNTERS, DWORD);
-    static PFN_GetProcessMemoryInfo pfnGetProcessMemoryInfo = nullptr;
-    static bool                     initialized             = false;
-    if (!initialized) {
-        HMODULE hPsapi = LoadLibraryA("psapi.dll");
-        if (hPsapi != nullptr) {
-            pfnGetProcessMemoryInfo =
-                reinterpret_cast<PFN_GetProcessMemoryInfo>(
-                    GetProcAddress(hPsapi, "GetProcessMemoryInfo"));
-        }
-        if (pfnGetProcessMemoryInfo == nullptr) {
-            HMODULE hKernel32 = GetModuleHandleA("kernel32.dll");
-            if (hKernel32 != nullptr) {
-                pfnGetProcessMemoryInfo =
-                    reinterpret_cast<PFN_GetProcessMemoryInfo>(
-                        GetProcAddress(hKernel32, "K32GetProcessMemoryInfo"));
-            }
-        }
-        initialized = true;
-    }
-    if (pfnGetProcessMemoryInfo != nullptr &&
-        pfnGetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc))) {
-        return static_cast<std::size_t>(pmc.PeakWorkingSetSize);
+    PROCESS_MEMORY_COUNTERS counters;
+    if (get_windows_process_memory_counters(&counters)) {
+        return static_cast<std::size_t>(counters.PeakWorkingSetSize);
     }
     return 0;
 #elif defined(RUSAGE_SELF)

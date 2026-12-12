@@ -26,35 +26,8 @@ class BalancedIntegersMoveGenerator
 
     /*************************************************************************/
     void setup_moves(void) {
-        const int BINOMIALS_SIZE = m_binomials.size();
-        this->m_moves.clear();
-        this->m_flags.clear();
-
-        this->m_moves.resize(2 * BINOMIALS_SIZE);
-        this->m_flags.resize(2 * BINOMIALS_SIZE);
-
-        for (int i = 0; i < BINOMIALS_SIZE; i++) {
-            auto &move = this->m_moves[2 * i];
-
-            move.as_bivariable();
-            move.type = MoveType::BalancedIntegers;
-            move.bivariable.alterations[0].first =
-                m_binomials[i].variable_ptrs[0];
-            move.bivariable.alterations[0].second = 0;
-            move.bivariable.alterations[1].first =
-                m_binomials[i].variable_ptrs[1];
-            move.bivariable.alterations[1].second = 0;
-            move.bivariable.associated_constraint_ptr =
-                m_binomials[i].constraint_ptr;
-            move.is_univariable_move          = false;
-            move.is_bivariable_move           = true;
-            move.is_selection_move            = false;
-            move.is_special_neighborhood_move = true;
-            move.is_available                 = true;
-            move.overlap_rate                 = 0.0;
-
-            this->m_moves[2 * i + 1] = move;
-        }
+        setup_bivariable_binomial_moves(m_binomials, MoveType::BalancedIntegers,
+                                        &this->m_moves, &this->m_flags);
         this->setup_to_move_indices();
     }
     /*************************************************************************/
@@ -90,27 +63,12 @@ class BalancedIntegersMoveGenerator
     /*************************************************************************/
     inline bool is_acceptable(
         const Move<T_Variable, T_Expression> &a_MOVE) const noexcept {
-        if (!a_MOVE.is_available) {
-            return false;
-        }
-        if (!a_MOVE.bivariable.associated_constraint_ptr->is_feasible()) {
-            return false;
-        }
-        if (a_MOVE.has_bound_violation()) {
-            return false;
-        }
-        return true;
+        return a_MOVE.is_acceptable_bivariable_move();
     }
 
     /*************************************************************************/
     inline void remove_moves_on_fixed_variables(void) override {
-        m_binomials.erase(
-            std::remove_if(m_binomials.begin(), m_binomials.end(),
-                           [](const auto &a_BINOMIAL) {
-                               return a_BINOMIAL.variable_ptrs[0]->is_fixed() ||
-                                      a_BINOMIAL.variable_ptrs[1]->is_fixed();
-                           }),
-            m_binomials.end());
+        erase_fixed_binomials(&m_binomials);
         this->setup_moves();
     }
 

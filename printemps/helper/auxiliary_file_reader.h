@@ -8,44 +8,37 @@
 
 namespace printemps::helper {
 /*****************************************************************************/
-inline std::unordered_map<std::string, int> read_names_and_values(
+inline std::vector<std::vector<std::string>> read_tokenized_lines(
     const std::string &a_FILE_NAME) {
-    std::unordered_map<std::string, int> names_and_values;
-
-    std::vector<std::string> lines;
-    std::string              item;
-
-    /**
-     * Read and store entire part of the file.
-     */
-    {
-        std::ifstream ifs;
-        std::string   buffer;
-
-        ifs.open(a_FILE_NAME.c_str());
-        if (ifs.fail()) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "Cannot open the specified file: " + a_FILE_NAME));
-        }
-        while (std::getline(ifs, buffer)) {
-            lines.push_back(buffer);
-        }
-        ifs.close();
+    std::ifstream input_stream(a_FILE_NAME.c_str());
+    if (input_stream.fail()) {
+        throw std::runtime_error(utility::format_error_location(
+            __FILE__, __LINE__, __func__,
+            "Cannot open the specified file: " + a_FILE_NAME));
     }
 
-    /**
-     * Extract the names and their corresponding values.
-     */
-    for (const auto &line : lines) {
-        std::stringstream        stream(line);
+    std::vector<std::vector<std::string>> tokenized_lines;
+    std::string                           buffer;
+    std::string                           item;
+    while (std::getline(input_stream, buffer)) {
+        std::stringstream        stream(buffer);
         std::vector<std::string> items;
         while (stream >> item) {
             items.push_back(item);
         }
-        int ITEMS_SIZE = items.size();
+        tokenized_lines.push_back(std::move(items));
+    }
+    return tokenized_lines;
+}
 
-        if (ITEMS_SIZE < 2) {
+/*****************************************************************************/
+inline std::unordered_map<std::string, int> read_names_and_values(
+    const std::string &a_FILE_NAME) {
+    std::unordered_map<std::string, int> names_and_values;
+    const auto TOKENIZED_LINES = read_tokenized_lines(a_FILE_NAME);
+
+    for (const auto &items : TOKENIZED_LINES) {
+        if (items.size() < 2) {
             continue;
         }
         names_and_values[items[0]] =
@@ -59,40 +52,10 @@ inline std::unordered_map<std::string, int> read_names_and_values(
 inline std::unordered_set<std::string> read_names(
     const std::string &a_FILE_NAME) {
     std::unordered_set<std::string> names;
-    std::vector<std::string>        lines;
-    std::string                     item;
+    const auto TOKENIZED_LINES = read_tokenized_lines(a_FILE_NAME);
 
-    /**
-     * Read and store entire part of the file.
-     */
-    {
-        std::ifstream ifs;
-        std::string   buffer;
-
-        ifs.open(a_FILE_NAME.c_str());
-        if (ifs.fail()) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "Cannot open the specified file: " + a_FILE_NAME));
-        }
-        while (std::getline(ifs, buffer)) {
-            lines.push_back(buffer);
-        }
-        ifs.close();
-    }
-
-    /**
-     * Extract the names.
-     */
-    for (const auto &line : lines) {
-        std::stringstream        stream(line);
-        std::vector<std::string> items;
-        while (stream >> item) {
-            items.push_back(item);
-        }
-        int ITEMS_SIZE = items.size();
-
-        if (ITEMS_SIZE == 0) {
+    for (const auto &items : TOKENIZED_LINES) {
+        if (items.empty()) {
             continue;
         }
         names.insert(items[0]);
@@ -105,41 +68,10 @@ inline std::unordered_set<std::string> read_names(
 inline std::vector<std::pair<std::string, std::string>> read_name_pairs(
     const std::string &a_FILE_NAME) {
     std::vector<std::pair<std::string, std::string>> name_pairs;
+    const auto TOKENIZED_LINES = read_tokenized_lines(a_FILE_NAME);
 
-    std::vector<std::string> lines;
-    std::string              item;
-
-    /**
-     * Read and store entire part of file.
-     */
-    {
-        std::ifstream ifs;
-        std::string   buffer;
-
-        ifs.open(a_FILE_NAME.c_str());
-        if (ifs.fail()) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "Cannot open the specified file: " + a_FILE_NAME));
-        }
-        while (std::getline(ifs, buffer)) {
-            lines.push_back(buffer);
-        }
-        ifs.close();
-    }
-
-    /**
-     * Extract the name pairs.
-     */
-    for (const auto &line : lines) {
-        std::stringstream        stream(line);
-        std::vector<std::string> items;
-        while (stream >> item) {
-            items.push_back(item);
-        }
-        int ITEMS_SIZE = items.size();
-
-        if (ITEMS_SIZE < 2) {
+    for (const auto &items : TOKENIZED_LINES) {
+        if (items.size() < 2) {
             continue;
         }
         name_pairs.emplace_back(items[0], items[1]);

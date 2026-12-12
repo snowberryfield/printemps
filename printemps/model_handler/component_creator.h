@@ -25,6 +25,25 @@ class ComponentCreator {
    private:
     model::Model<T_Variable, T_Expression> *m_model_ptr;
 
+    /*************************************************************************/
+    inline void validate_component_creation(
+        const std::string &a_NAME, const int a_PROXY_INDEX,
+        const int a_MAX_PROXIES, const char *a_COMPONENT_LABEL) const {
+        if (utility::has_space(a_NAME)) {
+            throw std::runtime_error(utility::format_error_location(
+                __FILE__, __LINE__, __func__,
+                std::string("The name of ") + a_COMPONENT_LABEL +
+                    " must not contain spaces."));
+        }
+        if (a_PROXY_INDEX >= a_MAX_PROXIES) {
+            throw std::runtime_error(utility::format_error_location(
+                __FILE__, __LINE__, __func__,
+                std::string("The number of ") + a_COMPONENT_LABEL +
+                    " definitions must be equal to or less than " +
+                    std::to_string(a_MAX_PROXIES) + "."));
+        }
+    }
+
    public:
     /*************************************************************************/
     ComponentCreator(void) {
@@ -50,25 +69,12 @@ class ComponentCreator {
     /*************************************************************************/
     inline model_component::VariableProxy<T_Variable, T_Expression> &
     create_variable(const std::string &a_NAME) {
-        if (utility::has_space(a_NAME)) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The name of variable must not contain spaces."));
-        }
-
         auto     &model       = *m_model_ptr;
         const int PROXY_INDEX = model.m_variable_proxies.size();
-
-        if (PROXY_INDEX >=
-            ComponentCreatorConstant::MAX_NUMBER_OF_VARIABLE_PROXIES) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The number of variable definitions must be equal to or less "
-                "than " +
-                    std::to_string(ComponentCreatorConstant::
-                                       MAX_NUMBER_OF_VARIABLE_PROXIES) +
-                    "."));
-        }
+        this->validate_component_creation(
+            a_NAME, PROXY_INDEX,
+            ComponentCreatorConstant::MAX_NUMBER_OF_VARIABLE_PROXIES,
+            "variable");
 
         model.m_variable_proxies.emplace_back(
             model_component::VariableProxy<
@@ -94,25 +100,12 @@ class ComponentCreator {
     inline model_component::VariableProxy<T_Variable, T_Expression> &
     create_variables(const std::string &a_NAME,  //
                      const int          a_NUMBER_OF_ELEMENTS) {
-        if (utility::has_space(a_NAME)) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The name of variable must not contain spaces."));
-        }
-
         auto     &model       = *m_model_ptr;
         const int PROXY_INDEX = model.m_variable_proxies.size();
-
-        if (PROXY_INDEX >=
-            ComponentCreatorConstant::MAX_NUMBER_OF_VARIABLE_PROXIES) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The number of variable definitions must be equal to or less "
-                "than " +
-                    std::to_string(ComponentCreatorConstant::
-                                       MAX_NUMBER_OF_VARIABLE_PROXIES) +
-                    "."));
-        }
+        this->validate_component_creation(
+            a_NAME, PROXY_INDEX,
+            ComponentCreatorConstant::MAX_NUMBER_OF_VARIABLE_PROXIES,
+            "variable");
 
         model.m_variable_proxies.emplace_back(
             model_component::VariableProxy<T_Variable, T_Expression>::
@@ -140,25 +133,12 @@ class ComponentCreator {
     inline model_component::VariableProxy<T_Variable, T_Expression> &
     create_variables(const std::string      &a_NAME,  //
                      const std::vector<int> &a_SHAPE) {
-        if (utility::has_space(a_NAME)) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The name of variable must not contain spaces."));
-        }
-
         auto     &model       = *m_model_ptr;
         const int PROXY_INDEX = model.m_variable_proxies.size();
-
-        if (PROXY_INDEX >=
-            ComponentCreatorConstant::MAX_NUMBER_OF_VARIABLE_PROXIES) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The number of variable definitions must be equal to or less "
-                "than " +
-                    std::to_string(ComponentCreatorConstant::
-                                       MAX_NUMBER_OF_VARIABLE_PROXIES) +
-                    "."));
-        }
+        this->validate_component_creation(
+            a_NAME, PROXY_INDEX,
+            ComponentCreatorConstant::MAX_NUMBER_OF_VARIABLE_PROXIES,
+            "variable");
 
         model.m_variable_proxies.emplace_back(
             model_component::VariableProxy<
@@ -185,25 +165,12 @@ class ComponentCreator {
     /*************************************************************************/
     inline model_component::ExpressionProxy<T_Variable, T_Expression> &
     create_expression(const std::string &a_NAME) {
-        if (utility::has_space(a_NAME)) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The name of expression must not contain spaces."));
-        }
-
         auto     &model       = *m_model_ptr;
         const int PROXY_INDEX = model.m_expression_proxies.size();
-
-        if (PROXY_INDEX >=
-            ComponentCreatorConstant::MAX_NUMBER_OF_EXPRESSION_PROXIES) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The number of expression definitions must be equal to or "
-                "less than " +
-                    std::to_string(ComponentCreatorConstant::
-                                       MAX_NUMBER_OF_EXPRESSION_PROXIES) +
-                    "."));
-        }
+        this->validate_component_creation(
+            a_NAME, PROXY_INDEX,
+            ComponentCreatorConstant::MAX_NUMBER_OF_EXPRESSION_PROXIES,
+            "expression");
 
         model.m_expression_proxies.emplace_back(
             model_component::ExpressionProxy<
@@ -217,25 +184,12 @@ class ComponentCreator {
     inline model_component::ExpressionProxy<T_Variable, T_Expression> &
     create_expressions(const std::string &a_NAME,  //
                        int                a_NUMBER_OF_ELEMENTS) {
-        if (utility::has_space(a_NAME)) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The name of expression must not contain spaces."));
-        }
-
         auto     &model       = *m_model_ptr;
         const int PROXY_INDEX = model.m_expression_proxies.size();
-
-        if (PROXY_INDEX >=
-            ComponentCreatorConstant::MAX_NUMBER_OF_EXPRESSION_PROXIES) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The number of expression definitions must be equal to or "
-                "less than " +
-                    std::to_string(ComponentCreatorConstant::
-                                       MAX_NUMBER_OF_EXPRESSION_PROXIES) +
-                    "."));
-        }
+        this->validate_component_creation(
+            a_NAME, PROXY_INDEX,
+            ComponentCreatorConstant::MAX_NUMBER_OF_EXPRESSION_PROXIES,
+            "expression");
 
         model.m_expression_proxies.emplace_back(
             model_component::ExpressionProxy<T_Variable, T_Expression>::
@@ -249,25 +203,12 @@ class ComponentCreator {
     inline model_component::ExpressionProxy<T_Variable, T_Expression> &
     create_expressions(const std::string      &a_NAME,  //
                        const std::vector<int> &a_SHAPE) {
-        if (utility::has_space(a_NAME)) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The name of expression must not contain spaces."));
-        }
-
         auto     &model       = *m_model_ptr;
         const int PROXY_INDEX = model.m_expression_proxies.size();
-
-        if (PROXY_INDEX >=
-            ComponentCreatorConstant::MAX_NUMBER_OF_EXPRESSION_PROXIES) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The number of expression definitions must be equal to or "
-                "less than " +
-                    std::to_string(ComponentCreatorConstant::
-                                       MAX_NUMBER_OF_EXPRESSION_PROXIES) +
-                    "."));
-        }
+        this->validate_component_creation(
+            a_NAME, PROXY_INDEX,
+            ComponentCreatorConstant::MAX_NUMBER_OF_EXPRESSION_PROXIES,
+            "expression");
 
         model.m_expression_proxies.emplace_back(
             model_component::ExpressionProxy<
@@ -284,33 +225,9 @@ class ComponentCreator {
     create_expression(
         const std::string                                &a_NAME,  //
         const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE) {
-        if (utility::has_space(a_NAME)) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The name of expression must not contain spaces."));
-        }
-
-        auto     &model       = *m_model_ptr;
-        const int PROXY_INDEX = model.m_expression_proxies.size();
-
-        if (PROXY_INDEX >=
-            ComponentCreatorConstant::MAX_NUMBER_OF_EXPRESSION_PROXIES) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The number of expression definitions must be equal to or "
-                "less than " +
-                    std::to_string(ComponentCreatorConstant::
-                                       MAX_NUMBER_OF_EXPRESSION_PROXIES) +
-                    "."));
-        }
-
-        model.m_expression_proxies.emplace_back(
-            model_component::ExpressionProxy<
-                T_Variable, T_Expression>::create_instance(PROXY_INDEX));
-        model.m_expression_names.push_back(a_NAME);
-        model.m_expression_proxies.back() = a_EXPRESSION_LIKE.to_expression();
-
-        return model.m_expression_proxies.back();
+        auto &expression_proxy = this->create_expression(a_NAME);
+        expression_proxy       = a_EXPRESSION_LIKE.to_expression();
+        return expression_proxy;
     }
 
     /*************************************************************************/
@@ -319,57 +236,20 @@ class ComponentCreator {
         const std::string &a_NAME,  //
         const model_component::Expression<T_Variable, T_Expression>
             &a_EXPRESSION) {
-        if (utility::has_space(a_NAME)) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The name of expression must not contain spaces."));
-        }
-
-        auto     &model       = *m_model_ptr;
-        const int PROXY_INDEX = model.m_expression_proxies.size();
-
-        if (PROXY_INDEX >=
-            ComponentCreatorConstant::MAX_NUMBER_OF_EXPRESSION_PROXIES) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The number of expression definitions must be equal to or "
-                "less than " +
-                    std::to_string(ComponentCreatorConstant::
-                                       MAX_NUMBER_OF_EXPRESSION_PROXIES) +
-                    "."));
-        }
-
-        model.m_expression_proxies.emplace_back(
-            model_component::ExpressionProxy<
-                T_Variable, T_Expression>::create_instance(PROXY_INDEX));
-        model.m_expression_names.push_back(a_NAME);
-        model.m_expression_proxies.back() = a_EXPRESSION;
-
-        return model.m_expression_proxies.back();
+        auto &expression_proxy = this->create_expression(a_NAME);
+        expression_proxy       = a_EXPRESSION;
+        return expression_proxy;
     }
 
     /*************************************************************************/
     inline model_component::ConstraintProxy<T_Variable, T_Expression> &
     create_constraint(const std::string &a_NAME) {
-        if (utility::has_space(a_NAME)) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The name of constraint must not contain spaces."));
-        }
-
         auto     &model       = *m_model_ptr;
         const int PROXY_INDEX = model.m_constraint_proxies.size();
-
-        if (PROXY_INDEX >=
-            ComponentCreatorConstant::MAX_NUMBER_OF_CONSTRAINT_PROXIES) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The number of constraint definitions must be equal to or "
-                "less than " +
-                    std::to_string(ComponentCreatorConstant::
-                                       MAX_NUMBER_OF_CONSTRAINT_PROXIES) +
-                    "."));
-        }
+        this->validate_component_creation(
+            a_NAME, PROXY_INDEX,
+            ComponentCreatorConstant::MAX_NUMBER_OF_CONSTRAINT_PROXIES,
+            "constraint");
 
         model.m_constraint_proxies.emplace_back(
             model_component::ConstraintProxy<
@@ -383,25 +263,12 @@ class ComponentCreator {
     inline model_component::ConstraintProxy<T_Variable, T_Expression> &
     create_constraints(const std::string &a_NAME,  //
                        int                a_NUMBER_OF_ELEMENTS) {
-        if (utility::has_space(a_NAME)) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The name of constraint must not contain spaces."));
-        }
-
         auto     &model       = *m_model_ptr;
         const int PROXY_INDEX = model.m_constraint_proxies.size();
-
-        if (PROXY_INDEX >=
-            ComponentCreatorConstant::MAX_NUMBER_OF_CONSTRAINT_PROXIES) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The number of constraint definitions must be equal to or "
-                "less than " +
-                    std::to_string(ComponentCreatorConstant::
-                                       MAX_NUMBER_OF_CONSTRAINT_PROXIES) +
-                    "."));
-        }
+        this->validate_component_creation(
+            a_NAME, PROXY_INDEX,
+            ComponentCreatorConstant::MAX_NUMBER_OF_CONSTRAINT_PROXIES,
+            "constraint");
 
         model.m_constraint_proxies.emplace_back(
             model_component::ConstraintProxy<T_Variable, T_Expression>::
@@ -415,25 +282,12 @@ class ComponentCreator {
     inline model_component::ConstraintProxy<T_Variable, T_Expression> &
     create_constraints(const std::string      &a_NAME,  //
                        const std::vector<int> &a_SHAPE) {
-        if (utility::has_space(a_NAME)) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The name of constraint must not contain spaces."));
-        }
-
         auto     &model       = *m_model_ptr;
         const int PROXY_INDEX = model.m_constraint_proxies.size();
-
-        if (PROXY_INDEX >=
-            ComponentCreatorConstant::MAX_NUMBER_OF_CONSTRAINT_PROXIES) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The number of constraint definitions must be equal to or "
-                "less than " +
-                    std::to_string(ComponentCreatorConstant::
-                                       MAX_NUMBER_OF_CONSTRAINT_PROXIES) +
-                    "."));
-        }
+        this->validate_component_creation(
+            a_NAME, PROXY_INDEX,
+            ComponentCreatorConstant::MAX_NUMBER_OF_CONSTRAINT_PROXIES,
+            "constraint");
 
         model.m_constraint_proxies.emplace_back(
             model_component::ConstraintProxy<
@@ -450,33 +304,9 @@ class ComponentCreator {
         const std::string &a_NAME,  //
         const model_component::Constraint<T_Variable, T_Expression>
             &a_CONSTRAINT) {
-        if (utility::has_space(a_NAME)) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The name of constraint must not contain spaces."));
-        }
-
-        auto     &model       = *m_model_ptr;
-        const int PROXY_INDEX = model.m_constraint_proxies.size();
-
-        if (PROXY_INDEX >=
-            ComponentCreatorConstant::MAX_NUMBER_OF_CONSTRAINT_PROXIES) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The number of constraint definitions must be equal to or "
-                "less than " +
-                    std::to_string(ComponentCreatorConstant::
-                                       MAX_NUMBER_OF_CONSTRAINT_PROXIES) +
-                    "."));
-        }
-
-        model.m_constraint_proxies.emplace_back(
-            model_component::ConstraintProxy<
-                T_Variable, T_Expression>::create_instance(PROXY_INDEX));
-        model.m_constraint_names.push_back(a_NAME);
-        model.m_constraint_proxies.back() = a_CONSTRAINT;
-
-        return model.m_constraint_proxies.back();
+        auto &constraint_proxy = this->create_constraint(a_NAME);
+        constraint_proxy       = a_CONSTRAINT;
+        return constraint_proxy;
     }
 
     /*************************************************************************/
