@@ -26,7 +26,7 @@ np.random.seed(1)
 
 
 #######################################################################################################################
-def compute_distance(first: dict, second: dict) -> None:
+def compute_distance(first: dict, second: dict) -> float:
     # Compute the Manhattan distance between solutions first and second.
     first_set = set(first.keys())
     second_set = set(second.keys())
@@ -123,7 +123,14 @@ class Visualizer:
             % (self.name, self.number_of_variables, self.number_of_constraints)
         )
 
-        tsne = TSNE(n_components=2, random_state=0)
+        perplexity = min(30, max(1, self.number_of_solutions - 1))
+        tsne = TSNE(
+            n_components=2,
+            random_state=0,
+            metric="precomputed",
+            init="random",
+            perplexity=perplexity,
+        )
         coordinates = tsne.fit_transform(self.distance_matrix)
 
         objectives = [self.solutions[i]["objective"] for i in range(self.number_of_solutions)]
@@ -267,8 +274,10 @@ class Visualizer:
         min_objective = np.min(objectives)
         max_objective = np.max(objectives)
 
+        log_range = np.log(max_objective - min_objective + 1)
         for i in range(self.number_of_solutions):
-            color = cm.summer(np.log(objectives[i] - min_objective + 1) / np.log(max_objective - min_objective + 1))
+            normalized = 0.0 if log_range == 0.0 else np.log(objectives[i] - min_objective + 1) / log_range
+            color = cm.summer(normalized)
             red = int(np.floor(color[0] * 255))
             green = int(np.floor(color[1] * 255))
             blue = int(np.floor(color[2] * 255))
@@ -360,7 +369,7 @@ def main() -> None:
         visualizer.plot_contribution(is_enabled_write_title=args.title)
 
     if args.dot:
-        visualizer.write_minimum_spanning_tree_dot()
+        visualizer.write_minimum_spanning_tree_dot(is_enabled_write_title=args.title)
 
 
 #######################################################################################################################

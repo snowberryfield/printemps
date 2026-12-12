@@ -5,10 +5,18 @@
 # https://opensource.org/licenses/mit-license.php
 #######################################################################################################################
 
-import subprocess
-import json
 import argparse
+import csv
+import json
+import subprocess
 import numpy as np
+
+
+#######################################################################################################################
+def _to_float_or_nan(value) -> float:
+    if value is None or value == "N/A":
+        return np.nan
+    return float(value)
 
 
 #######################################################################################################################
@@ -24,7 +32,7 @@ def run_batch(executable: str, mps_list: list, option_file_name: str) -> list:
         if option_file_name:
             commands.append("-p")
             commands.append(option_file_name)
-        subprocess.run(commands)
+        subprocess.run(commands, check=True)
 
         with open("status.json", "r") as f:
             status = json.load(f)
@@ -39,10 +47,13 @@ def run_batch(executable: str, mps_list: list, option_file_name: str) -> list:
                 "number_of_constraints": status["number_of_constraints"],
             },
             "computed": {
+                "termination_status": status.get("termination_status", ""),
                 "is_found_feasible_solution": status["is_found_feasible_solution"],
                 "objective": incumbent["objective"],
                 "total_violation": incumbent["total_violation"],
                 "elapsed_time": status["elapsed_time"],
+                "number_of_pdlp_iterations": status.get("number_of_pdlp_iterations", 0),
+                "number_of_cdcl_iterations": status.get("number_of_cdcl_iterations", 0),
                 "number_of_lagrange_dual_iterations": status["number_of_lagrange_dual_iterations"],
                 "number_of_local_search_iterations": status["number_of_local_search_iterations"],
                 "number_of_tabu_search_iterations": status["number_of_tabu_search_iterations"],
@@ -50,53 +61,75 @@ def run_batch(executable: str, mps_list: list, option_file_name: str) -> list:
             },
         }
         results.append(result)
+        if result["computed"]["is_found_feasible_solution"] is None:
+            feasible_str = "N/A"
+        elif result["computed"]["termination_status"] == "OPTIMAL":
+            feasible_str = "Optimal"
+        elif result["computed"]["termination_status"] == "INFEASIBLE":
+            feasible_str = "Infeas."
+        elif result["computed"]["is_found_feasible_solution"]:
+            feasible_str = "Yes"
+        else:
+            feasible_str = "No"
+
         print(
             " {0:03d} | {1:11s} | {2:8s} | {3:11.4e} | {4:11.4e} | {5:9.3e} | {6:7.1f}".format(
                 index,
                 result["instance"]["name"][:11],
-                ("Yes" if result["computed"]["is_found_feasible_solution"] == 1 else "No"),
-                (np.nan if result["computed"]["objective"] == "N/A" else result["computed"]["objective"]),
+                feasible_str,
+                _to_float_or_nan(result["computed"]["objective"]),
                 np.nan,
-                (np.nan if result["computed"]["total_violation"] == "N/A" else result["computed"]["total_violation"]),
-                (np.nan if result["computed"]["elapsed_time"] == "N/A" else result["computed"]["elapsed_time"]),
+                _to_float_or_nan(result["computed"]["total_violation"]),
+                _to_float_or_nan(result["computed"]["elapsed_time"]),
             )
         )
         index += 1
+
+    print("-----+-------------+----------+-------------+-------------+-----------+--------")
 
     return results
 
 
 #######################################################################################################################
 def write_csv(results: list) -> None:
-    with open("batch_result.csv", "w") as f:
-
-        f.write(
-            "name,number_of_variables,"
-            + "number_of_constraints,"
-            + "is_found_feasible_solution,"
-            + "objective,"
-            + "elapsed_time,"
-            + "number_of_lagrange_dual_iterations,"
-            + "number_of_local_search_iterations,"
-            + "number_of_tabu_search_iterations,"
-            + "number_of_tabu_search_loops\n"
-        )
+    headers = [
+        "name",
+        "number_of_variables",
+        "number_of_constraints",
+        "termination_status",
+        "is_found_feasible_solution",
+        "objective",
+        "total_violation",
+        "elapsed_time",
+        "number_of_pdlp_iterations",
+        "number_of_cdcl_iterations",
+        "number_of_lagrange_dual_iterations",
+        "number_of_local_search_iterations",
+        "number_of_tabu_search_iterations",
+        "number_of_tabu_search_loops",
+    ]
+    with open("batch_result.csv", "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(headers)
 
         for result in results:
-            f.write(
-                "{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10}\n".format(
+            writer.writerow(
+                [
                     result["instance"]["name"],
                     result["instance"]["number_of_variables"],
                     result["instance"]["number_of_constraints"],
+                    result["computed"]["termination_status"],
                     result["computed"]["is_found_feasible_solution"],
                     result["computed"]["objective"],
                     result["computed"]["total_violation"],
                     result["computed"]["elapsed_time"],
+                    result["computed"]["number_of_pdlp_iterations"],
+                    result["computed"]["number_of_cdcl_iterations"],
                     result["computed"]["number_of_lagrange_dual_iterations"],
                     result["computed"]["number_of_local_search_iterations"],
                     result["computed"]["number_of_tabu_search_iterations"],
                     result["computed"]["number_of_tabu_search_loops"],
-                )
+                ]
             )
 
 

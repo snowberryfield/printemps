@@ -4,7 +4,6 @@
 # Released under the MIT license
 # https://opensource.org/licenses/mit-license.php
 #######################################################################################################################
-from venv import create
 import bokeh.plotting
 import bokeh.models
 import bokeh.layouts
@@ -23,10 +22,18 @@ TOOLTIPS = [
 
 
 #######################################################################################################################
+def _iteration_series(trend_data: pd.DataFrame) -> pd.Series:
+    if "cumulative_iteration" in trend_data.columns:
+        return trend_data["cumulative_iteration"]
+    return trend_data["#iteration"]
+
+
+#######################################################################################################################
 def create_elapsed_time_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
+    iterations = _iteration_series(trend_data)
     fig = bokeh.plotting.figure(
         tooltips=TOOLTIPS,
-        title="Elapse Time",
+        title="Elapsed Time",
         x_axis_label="Iteration",
         y_axis_label="Elapsed Time[s]",
         x_range=bokeh.models.DataRange1d(start=0),
@@ -36,7 +43,7 @@ def create_elapsed_time_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure
     )
 
     fig.line(
-        x=trend_data["#iteration"],
+        x=iterations,
         y=trend_data["elapsed_time"],
         legend_label="Elapsed Time",
         width=3,
@@ -49,8 +56,10 @@ def create_elapsed_time_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure
 
 #######################################################################################################################
 def create_intensity_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
-    iterations_update = trend_data["#iteration"][trend_data["update_status"] >= 3]
-    update_markers = trend_data["primal_intensity"][iterations_update]
+    iterations = _iteration_series(trend_data)
+    update_mask = trend_data["update_status"] >= 3
+    iterations_update = iterations[update_mask]
+    update_markers = trend_data["primal_intensity"][update_mask]
 
     fig = bokeh.plotting.figure(
         tooltips=TOOLTIPS,
@@ -64,7 +73,7 @@ def create_intensity_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
     )
 
     fig.line(
-        x=trend_data["#iteration"],
+        x=iterations,
         y=trend_data["primal_intensity"],
         legend_label="primal",
         width=3,
@@ -72,7 +81,7 @@ def create_intensity_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
     )
 
     fig.line(
-        x=trend_data["#iteration"],
+        x=iterations,
         y=trend_data["dual_intensity"],
         legend_label="dual",
         width=3,
@@ -87,6 +96,7 @@ def create_intensity_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
 
 #######################################################################################################################
 def create_averaged_inner_iteration_speed_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
+    iterations = _iteration_series(trend_data)
     fig = bokeh.plotting.figure(
         tooltips=TOOLTIPS,
         title="Averaged Inner Iteration Speed",
@@ -98,7 +108,7 @@ def create_averaged_inner_iteration_speed_chart(trend_data: pd.DataFrame) -> bok
     )
 
     fig.line(
-        x=trend_data["#iteration"],
+        x=iterations,
         y=trend_data["averaged_inner_iteration_speed"],
         legend_label="",
         width=3,
@@ -111,6 +121,7 @@ def create_averaged_inner_iteration_speed_chart(trend_data: pd.DataFrame) -> bok
 
 #######################################################################################################################
 def create_averaged_move_evaluation_speed_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
+    iterations = _iteration_series(trend_data)
     fig = bokeh.plotting.figure(
         tooltips=TOOLTIPS,
         title="Averaged Move Evaluation Speed",
@@ -122,7 +133,7 @@ def create_averaged_move_evaluation_speed_chart(trend_data: pd.DataFrame) -> bok
     )
 
     fig.line(
-        x=trend_data["#iteration"],
+        x=iterations,
         y=trend_data["averaged_move_evaluation_speed"],
         legend_label="",
         width=3,
@@ -135,6 +146,7 @@ def create_averaged_move_evaluation_speed_chart(trend_data: pd.DataFrame) -> bok
 
 #######################################################################################################################
 def create_objective_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
+    iterations = _iteration_series(trend_data)
     fig = bokeh.plotting.figure(
         tooltips=TOOLTIPS,
         title="Objective",
@@ -146,7 +158,7 @@ def create_objective_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
     )
 
     fig.scatter(
-        x=trend_data["#iteration"],
+        x=iterations,
         y=trend_data["local_objective"],
         legend_label="Local Incumbent",
         size=3,
@@ -155,7 +167,7 @@ def create_objective_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
     )
 
     fig.line(
-        x=trend_data["#iteration"],
+        x=iterations,
         y=trend_data["global_objective"],
         legend_label="Global Incumbent",
         width=3,
@@ -172,6 +184,7 @@ def create_objective_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
 
 #######################################################################################################################
 def create_violation_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
+    iterations = _iteration_series(trend_data)
     fig = bokeh.plotting.figure(
         tooltips=TOOLTIPS,
         title="Violation",
@@ -184,7 +197,7 @@ def create_violation_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
     )
 
     fig.scatter(
-        x=trend_data["#iteration"],
+        x=iterations,
         y=trend_data["local_violation"],
         legend_label="Local Incumbent",
         size=3,
@@ -193,7 +206,7 @@ def create_violation_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
     )
 
     fig.line(
-        x=trend_data["#iteration"],
+        x=iterations,
         y=trend_data["global_violation"],
         legend_label="Global Incumbent",
         width=3,
@@ -210,6 +223,8 @@ def create_violation_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
 
 #######################################################################################################################
 def create_penalty_coefficient_control_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
+    iterations = _iteration_series(trend_data)
+    denom = np.arange(1, len(trend_data) + 1)
     fig = bokeh.plotting.figure(
         tooltips=TOOLTIPS,
         title="Penalty Coefficient Control",
@@ -222,29 +237,29 @@ def create_penalty_coefficient_control_chart(trend_data: pd.DataFrame) -> bokeh.
     )
 
     fig.line(
-        x=trend_data["#iteration"],
-        y=np.cumsum(trend_data["is_enabled_penalty_coefficient_relaxing"]) / (trend_data["#iteration"] + 1),
+        x=iterations,
+        y=np.cumsum(trend_data["is_enabled_penalty_coefficient_relaxing"]) / denom,
         legend_label="Relaxing",
         width=3,
         color=colors[0],
     )
 
     fig.line(
-        x=trend_data["#iteration"],
-        y=np.cumsum(trend_data["is_enabled_penalty_coefficient_tightening"]) / (trend_data["#iteration"] + 1),
+        x=iterations,
+        y=np.cumsum(trend_data["is_enabled_penalty_coefficient_tightening"]) / denom,
         legend_label="Tightening",
         width=3,
         color=colors[1],
     )
 
     fig.line(
-        x=trend_data["#iteration"],
+        x=iterations,
         y=1.0
         - np.cumsum(
             trend_data["is_enabled_penalty_coefficient_relaxing"]
             + trend_data["is_enabled_penalty_coefficient_tightening"]
         )
-        / (trend_data["#iteration"] + 1),
+        / denom,
         legend_label="No Updating",
         width=3,
         color=colors[2],
@@ -260,13 +275,12 @@ def create_penalty_coefficient_control_chart(trend_data: pd.DataFrame) -> bokeh.
 
 #######################################################################################################################
 def create_penalty_coefficient_rate_control_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
-    iterations_update = trend_data["#iteration"][trend_data["update_status"] >= 3]
-    update_marker_relax = trend_data["penalty_coefficient_relaxing_rate"][
-        iterations_update[trend_data["is_enabled_penalty_coefficient_relaxing"] == 0]
-    ]
-    update_markers_tighten = trend_data["penalty_coefficient_tightening_rate"][
-        iterations_update[trend_data["is_enabled_penalty_coefficient_tightening"] == 0]
-    ]
+    iterations = _iteration_series(trend_data)
+    update_mask = trend_data["update_status"] >= 3
+    relax_mask = update_mask & (trend_data["is_enabled_penalty_coefficient_relaxing"] == 0)
+    tighten_mask = update_mask & (trend_data["is_enabled_penalty_coefficient_tightening"] == 0)
+    update_marker_relax = trend_data["penalty_coefficient_relaxing_rate"][relax_mask]
+    update_markers_tighten = trend_data["penalty_coefficient_tightening_rate"][tighten_mask]
 
     fig = bokeh.plotting.figure(
         tooltips=TOOLTIPS,
@@ -280,7 +294,7 @@ def create_penalty_coefficient_rate_control_chart(trend_data: pd.DataFrame) -> b
     )
 
     fig.line(
-        x=trend_data["#iteration"],
+        x=iterations,
         y=trend_data["penalty_coefficient_relaxing_rate"],
         legend_label="Relaxing",
         width=3,
@@ -288,7 +302,7 @@ def create_penalty_coefficient_rate_control_chart(trend_data: pd.DataFrame) -> b
     )
 
     fig.line(
-        x=trend_data["#iteration"],
+        x=iterations,
         y=trend_data["penalty_coefficient_tightening_rate"],
         legend_label="Tightening",
         width=3,
@@ -296,7 +310,7 @@ def create_penalty_coefficient_rate_control_chart(trend_data: pd.DataFrame) -> b
     )
 
     fig.scatter(
-        x=iterations_update[trend_data["is_enabled_penalty_coefficient_relaxing"] == 0],
+        x=iterations[relax_mask],
         y=update_marker_relax,
         size=3,
         color="red",
@@ -304,7 +318,7 @@ def create_penalty_coefficient_rate_control_chart(trend_data: pd.DataFrame) -> b
     )
 
     fig.scatter(
-        x=iterations_update[trend_data["is_enabled_penalty_coefficient_tightening"] == 0],
+        x=iterations[tighten_mask],
         y=update_markers_tighten,
         size=3,
         color="red",
@@ -321,6 +335,8 @@ def create_penalty_coefficient_rate_control_chart(trend_data: pd.DataFrame) -> b
 
 #######################################################################################################################
 def create_penalty_coefficient_reset_control_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
+    iterations = _iteration_series(trend_data)
+    denom = np.arange(1, len(trend_data) + 1)
     fig = bokeh.plotting.figure(
         tooltips=TOOLTIPS,
         title="Penalty Coefficient Reset Control",
@@ -333,8 +349,8 @@ def create_penalty_coefficient_reset_control_chart(trend_data: pd.DataFrame) -> 
     )
 
     fig.line(
-        x=trend_data["#iteration"],
-        y=np.cumsum(trend_data["penalty_coefficient_reset_flag"]) / (trend_data["#iteration"] + 1),
+        x=iterations,
+        y=np.cumsum(trend_data["penalty_coefficient_reset_flag"]) / denom,
         legend_label="",
         width=3,
         color=colors[0],
@@ -346,6 +362,8 @@ def create_penalty_coefficient_reset_control_chart(trend_data: pd.DataFrame) -> 
 
 #######################################################################################################################
 def create_initial_solution_control_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
+    iterations = _iteration_series(trend_data)
+    denom = np.arange(1, len(trend_data) + 1)
     fig = bokeh.plotting.figure(
         tooltips=TOOLTIPS,
         title="Initial Solution Control",
@@ -358,24 +376,24 @@ def create_initial_solution_control_chart(trend_data: pd.DataFrame) -> bokeh.plo
     )
 
     fig.line(
-        x=trend_data["#iteration"],
-        y=np.cumsum(trend_data["employing_local_solution_flag"]) / (trend_data["#iteration"] + 1),
+        x=iterations,
+        y=np.cumsum(trend_data["employing_local_solution_flag"]) / denom,
         legend_label="Local Incumbent",
         width=3,
         color=colors[1],
     )
 
     fig.line(
-        x=trend_data["#iteration"],
-        y=np.cumsum(trend_data["employing_global_solution_flag"]) / (trend_data["#iteration"] + 1),
+        x=iterations,
+        y=np.cumsum(trend_data["employing_global_solution_flag"]) / denom,
         legend_label="Global Incumbent",
         width=3,
         color=colors[0],
     )
 
     fig.line(
-        x=trend_data["#iteration"],
-        y=np.cumsum(trend_data["employing_previous_solution_flag"]) / (trend_data["#iteration"] + 1),
+        x=iterations,
+        y=np.cumsum(trend_data["employing_previous_solution_flag"]) / denom,
         legend_label="Same as Previous",
         width=3,
         color=colors[2],
@@ -391,6 +409,8 @@ def create_initial_solution_control_chart(trend_data: pd.DataFrame) -> bokeh.plo
 
 #######################################################################################################################
 def create_initial_modification_control_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
+    iterations = _iteration_series(trend_data)
+    denom = np.arange(1, len(trend_data) + 1)
     fig = bokeh.plotting.figure(
         tooltips=TOOLTIPS,
         title="Initial Modification Control",
@@ -403,8 +423,8 @@ def create_initial_modification_control_chart(trend_data: pd.DataFrame) -> bokeh
     )
 
     fig.line(
-        x=trend_data["#iteration"],
-        y=np.cumsum(trend_data["is_enabled_forcibly_initial_modification"]) / (trend_data["#iteration"] + 1),
+        x=iterations,
+        y=np.cumsum(trend_data["is_enabled_forcibly_initial_modification"]) / denom,
         legend_label="",
         width=3,
         color=colors[0],
@@ -416,8 +436,10 @@ def create_initial_modification_control_chart(trend_data: pd.DataFrame) -> bokeh
 
 #######################################################################################################################
 def create_initial_tabu_tenure_control_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
-    iterations_update = trend_data["#iteration"][trend_data["update_status"] >= 3]
-    update_markers = trend_data["initial_tabu_tenure"][iterations_update]
+    iterations = _iteration_series(trend_data)
+    update_mask = trend_data["update_status"] >= 3
+    iterations_update = iterations[update_mask]
+    update_markers = trend_data["initial_tabu_tenure"][update_mask]
 
     fig = bokeh.plotting.figure(
         tooltips=TOOLTIPS,
@@ -431,7 +453,7 @@ def create_initial_tabu_tenure_control_chart(trend_data: pd.DataFrame) -> bokeh.
     )
 
     fig.line(
-        x=trend_data["#iteration"],
+        x=iterations,
         y=trend_data["initial_tabu_tenure"],
         legend_label="",
         width=3,
@@ -447,8 +469,10 @@ def create_initial_tabu_tenure_control_chart(trend_data: pd.DataFrame) -> bokeh.
 
 #######################################################################################################################
 def create_performance_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
-    iterations_update = trend_data["#iteration"][trend_data["update_status"] >= 3]
-    update_markers = trend_data["performance"][iterations_update]
+    iterations = _iteration_series(trend_data)
+    update_mask = trend_data["update_status"] >= 3
+    iterations_update = iterations[update_mask]
+    update_markers = trend_data["performance"][update_mask]
 
     fig = bokeh.plotting.figure(
         tooltips=TOOLTIPS,
@@ -462,7 +486,7 @@ def create_performance_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
     )
 
     fig.line(
-        x=trend_data["#iteration"],
+        x=iterations,
         y=trend_data["performance"],
         legend_label="",
         width=3,
@@ -477,8 +501,10 @@ def create_performance_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
 
 #######################################################################################################################
 def create_distance_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
-    iterations_update = trend_data["#iteration"][trend_data["update_status"] >= 3]
-    update_markers = trend_data["distance_from_global_solution"][iterations_update]
+    iterations = _iteration_series(trend_data)
+    update_mask = trend_data["update_status"] >= 3
+    iterations_update = iterations[update_mask]
+    update_markers = trend_data["distance_from_global_solution"][update_mask]
 
     fig = bokeh.plotting.figure(
         tooltips=TOOLTIPS,
@@ -492,7 +518,7 @@ def create_distance_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
     )
 
     fig.line(
-        x=trend_data["#iteration"],
+        x=iterations,
         y=trend_data["distance_from_current_solution"],
         legend_label="From Previous Initial",
         width=3,
@@ -500,7 +526,7 @@ def create_distance_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
     )
 
     fig.line(
-        x=trend_data["#iteration"],
+        x=iterations,
         y=trend_data["distance_from_global_solution"],
         legend_label="From Global",
         width=3,
@@ -515,6 +541,7 @@ def create_distance_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
 
 #######################################################################################################################
 def create_parallelization_control_chart(trend_data: pd.DataFrame) -> bokeh.plotting.figure:
+    iterations = _iteration_series(trend_data)
     fig = bokeh.plotting.figure(
         tooltips=TOOLTIPS,
         title="Parallelization Control",
@@ -526,17 +553,8 @@ def create_parallelization_control_chart(trend_data: pd.DataFrame) -> bokeh.plot
         height=300,
     )
 
-    if "averaged_number_of_threads_move_update;" in trend_data:
-        fig.line(
-            x=trend_data["#iteration"],
-            y=trend_data["averaged_number_of_threads_move_update;"],
-            legend_label="Neighborhood Update",
-            width=3,
-            color=colors[0],
-        )
-
     fig.line(
-        x=trend_data["#iteration"],
+        x=iterations,
         y=trend_data["averaged_number_of_threads_move_evaluation"],
         legend_label="Evaluation",
         width=3,
@@ -636,7 +654,7 @@ def main() -> None:
     args = parser.parse_args()
 
     trend_file_name = args.input_file_name
-    trend_data = pd.read_table(trend_file_name, sep=" ", header=0, skiprows=(0, 1, 2))
+    trend_data = pd.read_table(trend_file_name, sep=r"\s+", header=0, skiprows=(0, 1, 2))
 
     with open(trend_file_name, "r") as f:
         instance_name = f.readline().split()[-1]

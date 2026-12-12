@@ -1,7 +1,7 @@
 {
     "general": {
-        "iteration_max": 100,
-        "time_max": 120.0
+        "time_max": 120.0,
+        "seed": 1
     },
     "penalty": {
         "penalty_coefficient_relaxing_rate": 0.9,
@@ -71,7 +71,7 @@
         "log_interval": 1000
     }, 
     "lagrange_dual": {
-        "is_enabled": false,
+        "is_enabled": true,
         "iteration_max": 10000,
         "time_max": 120.0,
         "tolerance": 1E-5,
@@ -81,16 +81,14 @@
         "is_enabled": true,
         "iteration_max": 10000,
         "time_max": 120.0,
-        "time_offset": 0.0,
-        "log_interval": 10,
-        "seed": 1
+        "log_interval": 10
     },
     "tabu_search": {
-        "iteration_max": 200,
-        "time_max": 120.0,
+        "is_enabled": true,
+        "outer_iteration_max": 200,
+        "outer_time_max": 120.0,
         "log_interval": 10,
         "initial_tabu_tenure": 10,
-        "tabu_mode": "All",
-        "seed": 1
+        "tabu_mode": "All"
     }
 }

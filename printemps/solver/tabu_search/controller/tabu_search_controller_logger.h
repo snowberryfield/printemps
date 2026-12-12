@@ -108,9 +108,9 @@ class TabuSearchControllerLogger {
             << "is_enabled_forcibly_initial_modification "    //
             << "number_of_initial_modification "              //
             << "initial_tabu_tenure "                         //
-            << "number_of_threads_move_evaluation "           //
-            << "averaged_number_of_threads_move_evaluation "  //
-            << '\n';                                          //
+            << "number_of_threads_move_evaluation "          //
+            << "averaged_number_of_threads_move_evaluation"  //
+            << '\n';                                         //
     }
 
     /*************************************************************************/
