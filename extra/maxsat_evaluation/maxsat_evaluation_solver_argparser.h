@@ -9,10 +9,43 @@
 namespace printemps::extra::maxsat_evaluation {
 /*****************************************************************************/
 struct MaxSATEvaluationSolverArgparser {
+    using ParseStatus = utility::ArgParser::ParseStatus;
+
     std::string wcnf_file_name;
     double      timeout_seconds;
     bool        is_specified_timeout;
 
+   private:
+    utility::ArgParser    m_parser;
+    std::optional<double> m_timeout_seconds_option;
+
+    /*************************************************************************/
+    inline void setup_parser(void) {
+        m_parser.initialize();
+        m_parser.set_program_name("maxsat_evaluation_solver");
+        m_parser.set_version(constant::VERSION);
+        m_parser.set_header("PRINTEMPS " + constant::VERSION + " (" +
+                            constant::PROJECT_URL + ")");
+        m_parser.enable_help_option(true);
+        m_parser.enable_version_option(true);
+
+        /**
+         * The MaxSAT Evaluation 2026 anytime track invokes the solver as
+         * `./solver <input.wcnf> <timeout_seconds>`, with no flags.
+         */
+        m_parser.add_positional("input.wcnf")
+            .required(true)
+            .help("Path to a WCNF instance (new format, post-2022).")
+            .bind(this->wcnf_file_name);
+
+        m_parser.add_positional("timeout_seconds")
+            .required(false)
+            .help("Wall-clock time limit in seconds.")
+            .bind(m_timeout_seconds_option)
+            .greater_than(0.0);
+    }
+
+   public:
     /*************************************************************************/
     MaxSATEvaluationSolverArgparser(void) {
         this->initialize();
@@ -23,58 +56,33 @@ struct MaxSATEvaluationSolverArgparser {
         this->wcnf_file_name.clear();
         this->timeout_seconds      = 0.0;
         this->is_specified_timeout = false;
+        m_timeout_seconds_option.reset();
+        this->setup_parser();
     }
 
     /*************************************************************************/
-    inline void print_usage(void) const {
-        std::cout << std::endl;
-        std::cout << "PRINTEMPS " + constant::VERSION + " (" +
-                         constant::PROJECT_URL + ")"
-                  << std::endl;
-        std::cout << std::endl;
-
-        std::cout << "Usage: ./maxsat_evaluation_solver "
-                     "<input.wcnf> <timeout_seconds>"
-                  << std::endl;
-        std::cout << std::endl;
-        std::cout << "  <input.wcnf>: Path to a WCNF instance (new format,"
-                     " post-2022)."
-                  << std::endl;
-        std::cout << "  <timeout_seconds>: Wall-clock time limit in seconds."
-                  << std::endl;
+    inline void print_usage(std::ostream &a_output_stream = std::cout) const {
+        m_parser.print_usage(a_output_stream);
     }
 
     /*************************************************************************/
-    inline void parse(const int argc, const char *argv[]) {
-        /**
-         * The MaxSAT Evaluation 2026 anytime track requires the solver to be
-         * invoked as `./solver <input> <timeout>`, with no flags. Anything
-         * else is treated as a usage error by the caller.
-         */
-        if (argc < 2) {
-            throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "Two positional arguments are required: "
-                "<input.wcnf> <timeout_seconds>."));
+    inline void print_version(std::ostream &a_output_stream = std::cout) const {
+        m_parser.print_version(a_output_stream);
+    }
+
+    /*************************************************************************/
+    inline ParseStatus parse(const int argc, const char *argv[]) {
+        this->initialize();
+        const auto STATUS = m_parser.parse(argc, argv);
+        if (STATUS != ParseStatus::Success) {
+            return STATUS;
         }
 
-        this->wcnf_file_name = argv[1];
-
-        if (argc >= 3) {
-            try {
-                this->timeout_seconds = std::stod(argv[2]);
-            } catch (const std::exception &) {
-                throw std::runtime_error(utility::format_error_location(
-                    __FILE__, __LINE__, __func__,
-                    std::string("Invalid timeout argument: ") + argv[2]));
-            }
-            if (this->timeout_seconds <= 0.0) {
-                throw std::runtime_error(utility::format_error_location(
-                    __FILE__, __LINE__, __func__,
-                    std::string("Timeout must be positive: ") + argv[2]));
-            }
+        if (m_timeout_seconds_option.has_value()) {
+            this->timeout_seconds      = *m_timeout_seconds_option;
             this->is_specified_timeout = true;
         }
+        return STATUS;
     }
 };
 }  // namespace printemps::extra::maxsat_evaluation

@@ -78,7 +78,17 @@ class MaxSATEvaluationSolver {
 
         m_time_keeper.set_start_time();
 
-        m_argparser.parse(argc, argv);
+        const auto PARSE_STATUS = m_argparser.parse(argc, argv);
+        if (PARSE_STATUS ==
+            MaxSATEvaluationSolverArgparser::ParseStatus::HelpRequested) {
+            m_argparser.print_usage();
+            std::exit(0);
+        }
+        if (PARSE_STATUS ==
+            MaxSATEvaluationSolverArgparser::ParseStatus::VersionRequested) {
+            m_argparser.print_version();
+            std::exit(0);
+        }
 
         /**
          * Force PRINTEMPS to be silent so that only c/o/v/s lines appear on
@@ -86,6 +96,8 @@ class MaxSATEvaluationSolver {
          */
         m_option.output.verbose = option::verbose::Off;
         m_option.parallel.number_of_threads_move_evaluation = 1;
+        m_option.parallel.number_of_threads_cdcl            = 1;
+        m_option.parallel.number_of_threads_preprocess      = 1;
 #ifdef _OPENMP
         omp_set_num_threads(1);
 #endif

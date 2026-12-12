@@ -9,11 +9,13 @@
 namespace printemps::extra::pb_competition {
 /*****************************************************************************/
 struct PBCompetitionSolverArgparser {
+    using ParseStatus = utility::ArgParser::ParseStatus;
+
     std::string pb_file_name;
     std::string initial_solution_file_name;
     std::string fixed_variable_file_name;
 
-    double iteration_max;
+    int    iteration_max;
     double time_max;
     int    number_of_threads;
     int    seed;
@@ -26,6 +28,91 @@ struct PBCompetitionSolverArgparser {
     static constexpr bool DEFAULT_INCLUDE_OPB_LOADING_TIME = false;
     static constexpr int  DEFAULT_NUMBER_OF_THREADS        = -1;
 
+   private:
+    utility::ArgParser    m_parser;
+    std::optional<int>    m_iteration_max_option;
+    std::optional<double> m_time_max_option;
+    std::optional<int>    m_number_of_threads_option;
+    std::optional<int>    m_seed_option;
+
+    /*************************************************************************/
+    static inline int parse_seed(const std::string &a_VALUE) {
+        try {
+            std::size_t position = 0;
+            const long  PARSED   = std::stol(a_VALUE, &position);
+            if (position != a_VALUE.size()) {
+                throw std::invalid_argument("trailing characters");
+            }
+            return static_cast<int32_t>(static_cast<uint32_t>(PARSED));
+        } catch (const std::exception &) {
+            throw std::runtime_error(utility::format_error_location(
+                __FILE__, __LINE__, __func__,
+                "Invalid random seed value for -r: '" + a_VALUE + "'."));
+        }
+    }
+
+    /*************************************************************************/
+    inline void setup_parser(void) {
+        m_parser.initialize();
+        m_parser.set_program_name("pb_competition_solver");
+        m_parser.set_version(constant::VERSION);
+        m_parser.set_header("PRINTEMPS " + constant::VERSION + " (" +
+                            constant::PROJECT_URL + ")");
+        m_parser.enable_help_option(true);
+        m_parser.enable_version_option(true);
+
+        m_parser.add_option("-k")
+            .value_name("ITERATION_MAX")
+            .help(
+                "Specify the allowed maximum number of outer loop iterations. "
+                "Negative value indicates no limit.")
+            .default_label(std::to_string(
+                option::TabuSearchOption::DEFAULT_OUTER_ITERATION_MAX))
+            .bind(m_iteration_max_option);
+
+        m_parser.add_option("-t")
+            .value_name("TIME_MAX")
+            .help(
+                "Specify the allowed maximum computational time for "
+                "optimization calculation in seconds. Negative value indicates "
+                "no limit.")
+            .default_label(utility::ArgParser::format_number(
+                option::GeneralOption::DEFAULT_TIME_MAX))
+            .bind(m_time_max_option)
+            .finite();
+
+        m_parser.add_option("-j")
+            .value_name("NUMBER_OF_THREADS")
+            .help("Specify the number of threads for parallelization.")
+            .default_label(std::to_string(DEFAULT_NUMBER_OF_THREADS) +
+                           ", maximum value available")
+            .bind(m_number_of_threads_option)
+            .min(-1)
+            .forbid(0);
+
+        m_parser.add_option("-r")
+            .value_name("SEED")
+            .help("Specify the random seed.")
+            .default_label(std::to_string(option::GeneralOption::DEFAULT_SEED))
+            .bind(m_seed_option, parse_seed);
+
+        m_parser.add_option("-i")
+            .value_name("INITIAL_SOLUTION_FILE")
+            .help("Specify the file name of an initial solution.")
+            .bind(this->initial_solution_file_name);
+
+        m_parser.add_option("-f")
+            .value_name("FIXED_VARIABLE_FILE")
+            .help("Specify the file name of fixed variables and their values.")
+            .bind(this->fixed_variable_file_name);
+
+        m_parser.add_positional("opb_file")
+            .required(true)
+            .help("Path to the target OPB/WBO instance file.")
+            .bind(this->pb_file_name);
+    }
+
+   public:
     /*************************************************************************/
     PBCompetitionSolverArgparser(void) {
         this->initialize();
@@ -37,7 +124,8 @@ struct PBCompetitionSolverArgparser {
         this->initial_solution_file_name.clear();
         this->fixed_variable_file_name.clear();
 
-        this->iteration_max     = option::GeneralOption::DEFAULT_ITERATION_MAX;
+        this->iteration_max =
+            option::TabuSearchOption::DEFAULT_OUTER_ITERATION_MAX;
         this->time_max          = option::GeneralOption::DEFAULT_TIME_MAX;
         this->number_of_threads = DEFAULT_NUMBER_OF_THREADS;
         this->seed              = option::GeneralOption::DEFAULT_SEED;
@@ -46,87 +134,50 @@ struct PBCompetitionSolverArgparser {
         this->is_specified_time_max          = false;
         this->is_specified_number_of_threads = false;
         this->is_specified_seed              = false;
+
+        m_iteration_max_option.reset();
+        m_time_max_option.reset();
+        m_number_of_threads_option.reset();
+        m_seed_option.reset();
+
+        this->setup_parser();
     }
 
     /*************************************************************************/
-    inline void print_usage(void) const {
-        std::cout << std::endl;
-        std::cout << "PRINTEMPS " + constant::VERSION + " (" +
-                         constant::PROJECT_URL + ")"
-                  << std::endl;
-        std::cout << std::endl;
-
-        std::cout << "Usage: ./pb_competition_solver "
-                  << "[-k ITERATION_MAX] "
-                  << "[-t TIME_MAX] "
-                  << "[-j NUMBER_OF_THREADS] "
-                  << "[-r SEED] "
-                  << "[-i INITIAL_SOLUTION_FILE] "
-                  << "[-f FIXED_VARIABLE_FILE] "
-                  << "opb_file" << std::endl;
-        std::cout << std::endl;
-        std::cout  //
-            << "  -k ITERATION_MAX: Specify the allowed maximum number of "
-               "outer loop iterations. (default: "
-            << option::GeneralOption::DEFAULT_ITERATION_MAX
-            << "; negative value indicates no limit)" << std::endl;
-        std::cout  //
-            << "  -t TIME_MAX: Specify the allowed maximum computational "
-               "time for optimization calculation (specified in seconds). "
-               "(default: "
-            << option::GeneralOption::DEFAULT_TIME_MAX
-            << "; negative value indicates no limit)" << std::endl;
-        std::cout  //
-            << "  -j NUMBER_OF_THREADS: Specify the number of threads for "
-               "parallelization. (default: "
-            << DEFAULT_NUMBER_OF_THREADS << ", maximum value avaiable)"
-            << std::endl;
-        std::cout  //
-            << "  -r SEED: Specify the random seed. (default: "
-            << option::GeneralOption::DEFAULT_SEED << ")" << std::endl;
-        std::cout  //
-            << "  -i INITIAL_SOLUTION_FILE: Specify the file name of an "
-               "initial solution."
-            << std::endl;
-        std::cout  //
-            << "  -f FIXED_VARIABLE_FILE: Specify the file name of fixed "
-               "variables and their values."
-            << std::endl;
+    inline void print_usage(std::ostream &a_output_stream = std::cout) const {
+        m_parser.print_usage(a_output_stream);
     }
 
     /*************************************************************************/
-    inline void parse(const int argc, const char *argv[]) {
-        std::vector<std::string> args(argv, argv + argc);
-        int                      i = 1;
-        while (i < static_cast<int>(args.size())) {
-            if (args[i] == "-k") {
-                this->iteration_max              = std::stoi(args[i + 1]);
-                this->is_specified_iteration_max = true;
-                i += 2;
-            } else if (args[i] == "-t") {
-                this->time_max              = std::stod(args[i + 1]);
-                this->is_specified_time_max = true;
-                i += 2;
-            } else if (args[i] == "-j") {
-                this->number_of_threads              = std::stoi(args[i + 1]);
-                this->is_specified_number_of_threads = true;
-                i += 2;
-            } else if (args[i] == "-r") {
-                this->seed = static_cast<int32_t>(
-                    static_cast<uint32_t>(std::stol(args[i + 1])));
-                this->is_specified_seed = true;
-                i += 2;
-            } else if (args[i] == "-i") {
-                this->initial_solution_file_name = args[i + 1];
-                i += 2;
-            } else if (args[i] == "-f") {
-                this->fixed_variable_file_name = args[i + 1];
-                i += 2;
-            } else {
-                this->pb_file_name = args[i];
-                i++;
-            }
+    inline void print_version(std::ostream &a_output_stream = std::cout) const {
+        m_parser.print_version(a_output_stream);
+    }
+
+    /*************************************************************************/
+    inline ParseStatus parse(const int argc, const char *argv[]) {
+        this->initialize();
+        const auto STATUS = m_parser.parse(argc, argv);
+        if (STATUS != ParseStatus::Success) {
+            return STATUS;
         }
+
+        if (m_iteration_max_option.has_value()) {
+            this->iteration_max              = *m_iteration_max_option;
+            this->is_specified_iteration_max = true;
+        }
+        if (m_time_max_option.has_value()) {
+            this->time_max              = *m_time_max_option;
+            this->is_specified_time_max = true;
+        }
+        if (m_number_of_threads_option.has_value()) {
+            this->number_of_threads              = *m_number_of_threads_option;
+            this->is_specified_number_of_threads = true;
+        }
+        if (m_seed_option.has_value()) {
+            this->seed              = *m_seed_option;
+            this->is_specified_seed = true;
+        }
+        return STATUS;
     }
 };
 }  // namespace printemps::extra::pb_competition

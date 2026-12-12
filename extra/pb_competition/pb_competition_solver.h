@@ -71,13 +71,13 @@ class PBCompetitionSolver {
             const auto &SOLUTION =
                 a_SOLVER.global_state()
                     .incumbent_holder.feasible_incumbent_solution();
-            const auto &VALUE_PRROXY = SOLUTION.variable_value_proxies.front();
-            const int   NUMBER_OF_VARIABLES = VALUE_PRROXY.number_of_elements();
+            const auto &VALUE_PROXY = SOLUTION.variable_value_proxies.front();
+            const int   NUMBER_OF_VARIABLES = VALUE_PROXY.number_of_elements();
             for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
-                if (VALUE_PRROXY.flat_indexed_values(i) == 1) {
-                    std::cout << VALUE_PRROXY.flat_indexed_names(i) << " ";
+                if (VALUE_PROXY.flat_indexed_values(i) == 1) {
+                    std::cout << VALUE_PROXY.flat_indexed_names(i) << " ";
                 } else {
-                    std::cout << "-" << VALUE_PRROXY.flat_indexed_names(i)
+                    std::cout << "-" << VALUE_PROXY.flat_indexed_names(i)
                               << " ";
                 }
             }
@@ -113,7 +113,7 @@ class PBCompetitionSolver {
 
     /*************************************************************************/
     inline void setup(const int argc, const char *argv[]) {
-        if (argv[1] == nullptr) {
+        if (argc < 2 || argv[1] == nullptr) {
             /**
              * If no argument is specified, the usage is displayed and the
              * program exits.
@@ -127,7 +127,17 @@ class PBCompetitionSolver {
         /**
          * Parse the command line arguments.
          */
-        m_argparser.parse(argc, argv);
+        const auto PARSE_STATUS = m_argparser.parse(argc, argv);
+        if (PARSE_STATUS ==
+            PBCompetitionSolverArgparser::ParseStatus::HelpRequested) {
+            m_argparser.print_usage();
+            exit(0);
+        }
+        if (PARSE_STATUS ==
+            PBCompetitionSolverArgparser::ParseStatus::VersionRequested) {
+            m_argparser.print_version();
+            exit(0);
+        }
 
         this->print_program_name();
 
@@ -197,8 +207,14 @@ class PBCompetitionSolver {
         if (m_argparser.is_specified_number_of_threads) {
             m_option.parallel.number_of_threads_move_evaluation =
                 m_argparser.number_of_threads;
+            m_option.parallel.number_of_threads_cdcl =
+                m_argparser.number_of_threads;
+            m_option.parallel.number_of_threads_preprocess =
+                m_argparser.number_of_threads;
 #ifdef _OPENMP
-            omp_set_num_threads(m_argparser.number_of_threads);
+            if (m_argparser.number_of_threads > 0) {
+                omp_set_num_threads(m_argparser.number_of_threads);
+            }
 #endif
         }
         if (m_argparser.is_specified_seed) {

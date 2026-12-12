@@ -256,6 +256,37 @@ TEST_F(TestMaxSATEvaluationSolver, solve_supported_wcnf_precision_overflow) {
     }
 }
 
+/*****************************************************************************/
+TEST_F(TestMaxSATEvaluationSolver, argparser_validation) {
+    {
+        mse::MaxSATEvaluationSolverArgparser argparser;
+        const char *argv[] = {"maxsat_evaluation_solver", "test.wcnf", "60"};
+        EXPECT_EQ(mse::MaxSATEvaluationSolverArgparser::ParseStatus::Success,
+                  argparser.parse(3, argv));
+        EXPECT_EQ("test.wcnf", argparser.wcnf_file_name);
+        EXPECT_TRUE(argparser.is_specified_timeout);
+        EXPECT_DOUBLE_EQ(60.0, argparser.timeout_seconds);
+    }
+
+    {
+        mse::MaxSATEvaluationSolverArgparser argparser;
+        const char *argv_negative[] = {"maxsat_evaluation_solver", "test.wcnf",
+                                       "-5"};
+        try {
+            argparser.parse(3, argv_negative);
+            FAIL() << "Expected std::runtime_error";
+        } catch (const std::runtime_error &exception) {
+            const std::string MESSAGE = exception.what();
+            EXPECT_NE(std::string::npos, MESSAGE.find("must be > 0"));
+            EXPECT_EQ(std::string::npos, MESSAGE.find("Unknown option"));
+        }
+
+        const char *argv_zero[] = {"maxsat_evaluation_solver", "test.wcnf",
+                                   "0"};
+        EXPECT_THROW(argparser.parse(3, argv_zero), std::runtime_error);
+    }
+}
+
 }  // namespace
 /*****************************************************************************/
 // END
