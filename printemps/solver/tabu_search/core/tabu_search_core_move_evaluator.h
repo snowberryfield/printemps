@@ -46,7 +46,19 @@ class TabuSearchCoreMoveEvaluator {
             a_option.tabu_search.lagrangian_penalty_coefficient;
         m_is_tabu_mode_all =
             (a_option.tabu_search.tabu_mode == option::tabu_mode::All);
-        m_is_enabled_lagrange_dual = a_option.lagrange_dual.is_enabled;
+
+        bool has_nonzero_lagrangian_coefficient = false;
+        if (a_model_ptr != nullptr && a_option.lagrange_dual.is_enabled &&
+            m_lagrangian_penalty_coefficient != 0.0) {
+            for (const auto *variable_ptr :
+                 a_model_ptr->reference().variable.variable_ptrs) {
+                if (variable_ptr->lagrangian_coefficient() != 0.0) {
+                    has_nonzero_lagrangian_coefficient = true;
+                    break;
+                }
+            }
+        }
+        m_is_enabled_lagrange_dual = has_nonzero_lagrangian_coefficient;
     }
 
     /*************************************************************************/

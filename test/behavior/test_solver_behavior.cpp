@@ -14,9 +14,9 @@ TEST(TestSolverBehavior, solve_empty_model_throws) {
     model::IPModel model;
 
     option::Option option;
-    option.output.verbose            = option::verbose::Off;
+    option.output.verbose                  = option::verbose::Off;
     option.tabu_search.inner_iteration_max = 100;
-    option.general.seed              = 0;
+    option.general.seed                    = 0;
 
     solver::Solver<int, double> solver(&model, option);
     EXPECT_THROW(solver.solve(), std::runtime_error);
@@ -29,9 +29,9 @@ TEST(TestSolverBehavior, solve_variables_without_constraints) {
     model.minimize(2 * x(0) - 3 * x(1) + 4 * x(2) + 10);
 
     option::Option option;
-    option.output.verbose            = option::verbose::Off;
+    option.output.verbose                  = option::verbose::Off;
     option.tabu_search.inner_iteration_max = 200;
-    option.general.seed              = 0;
+    option.general.seed                    = 0;
 
     auto result = solver::solve(&model, option);
 
@@ -52,9 +52,9 @@ TEST(TestSolverBehavior, solve_all_variables_fixed) {
         model.minimize(4 * x(0) + 5 * x(1));
 
         option::Option option;
-        option.output.verbose            = option::verbose::Off;
+        option.output.verbose                  = option::verbose::Off;
         option.tabu_search.inner_iteration_max = 100;
-        option.general.seed              = 0;
+        option.general.seed                    = 0;
 
         auto result = solver::solve(&model, option);
 
@@ -72,9 +72,9 @@ TEST(TestSolverBehavior, solve_all_variables_fixed) {
         model.minimize(x(0) + x(1));
 
         option::Option option;
-        option.output.verbose            = option::verbose::Off;
+        option.output.verbose                  = option::verbose::Off;
         option.tabu_search.inner_iteration_max = 100;
-        option.general.seed              = 0;
+        option.general.seed                    = 0;
 
         auto result = solver::solve(&model, option);
 
@@ -91,9 +91,9 @@ TEST(TestSolverBehavior, solve_undefined_and_constant_objective) {
         model.create_constraint("c", x(0) + x(1) + x(2) >= 2);
 
         option::Option option;
-        option.output.verbose            = option::verbose::Off;
+        option.output.verbose                  = option::verbose::Off;
         option.tabu_search.inner_iteration_max = 200;
-        option.general.seed              = 0;
+        option.general.seed                    = 0;
 
         auto result = solver::solve(&model, option);
 
@@ -109,9 +109,9 @@ TEST(TestSolverBehavior, solve_undefined_and_constant_objective) {
         model.minimize(0 * x(0) + 7);
 
         option::Option option;
-        option.output.verbose            = option::verbose::Off;
+        option.output.verbose                  = option::verbose::Off;
         option.tabu_search.inner_iteration_max = 200;
-        option.general.seed              = 0;
+        option.general.seed                    = 0;
 
         auto result = solver::solve(&model, option);
 
@@ -128,9 +128,9 @@ TEST(TestSolverBehavior, solve_twice_throws_runtime_error) {
     model.minimize(x(0) + x(1));
 
     option::Option option;
-    option.output.verbose            = option::verbose::Off;
+    option.output.verbose                  = option::verbose::Off;
     option.tabu_search.inner_iteration_max = 50;
-    option.general.seed              = 0;
+    option.general.seed                    = 0;
 
     solver::Solver<int, double> solver_first(&model, option);
     EXPECT_NO_THROW(solver_first.solve());
@@ -149,9 +149,9 @@ TEST(TestSolverBehavior, solve_minimization_and_maximization_with_offset) {
         model.minimize(-5 * x(0) - 3 * x(1) + 2 * x(2) + 10);
 
         option::Option option;
-        option.output.verbose            = option::verbose::Off;
+        option.output.verbose                  = option::verbose::Off;
         option.tabu_search.inner_iteration_max = 200;
-        option.general.seed              = 0;
+        option.general.seed                    = 0;
 
         solver::Solver<int, double> solver(&model, option);
         auto                        result = solver.solve();
@@ -174,9 +174,9 @@ TEST(TestSolverBehavior, solve_minimization_and_maximization_with_offset) {
         model.maximize(5 * x(0) + 3 * x(1) - 2 * x(2) + 4);
 
         option::Option option;
-        option.output.verbose            = option::verbose::Off;
+        option.output.verbose                  = option::verbose::Off;
         option.tabu_search.inner_iteration_max = 200;
-        option.general.seed              = 0;
+        option.general.seed                    = 0;
 
         auto result = solver::solve(&model, option);
 
@@ -194,14 +194,14 @@ TEST(TestSolverBehavior, check_interrupt_terminates_solver) {
     model.minimize(x.sum());
 
     option::Option option;
-    option.output.verbose                 = option::verbose::Off;
-    option.preprocess.is_enabled_presolve = false;
-    option.pdlp.is_enabled                = false;
-    option.cdcl.is_enabled                = false;
-    option.lagrange_dual.is_enabled       = false;
-    option.local_search.is_enabled        = false;
-    option.tabu_search.inner_iteration_max      = 100000;
-    option.general.seed                   = 0;
+    option.output.verbose                  = option::verbose::Off;
+    option.preprocess.is_enabled_presolve  = false;
+    option.pdlp.is_enabled                 = false;
+    option.cdcl.is_enabled                 = false;
+    option.lagrange_dual.is_enabled        = false;
+    option.local_search.is_enabled         = false;
+    option.tabu_search.inner_iteration_max = 100000;
+    option.general.seed                    = 0;
 
     solver::Solver<int, double> solver(&model, option);
     solver.set_check_interrupt([](void) { return true; });
@@ -224,14 +224,14 @@ TEST(TestSolverBehavior, callback_and_warm_start) {
     model.minimize(4 * x(0) + 3 * x(1) + 2 * x(2) + 1 * x(3));
 
     option::Option option;
-    option.output.verbose                 = option::verbose::Off;
-    option.preprocess.is_enabled_presolve = false;
-    option.pdlp.is_enabled                = false;
-    option.cdcl.is_enabled                = false;
-    option.lagrange_dual.is_enabled       = false;
-    option.local_search.is_enabled        = false;
-    option.tabu_search.inner_iteration_max      = 200;
-    option.general.seed                   = 0;
+    option.output.verbose                  = option::verbose::Off;
+    option.preprocess.is_enabled_presolve  = false;
+    option.pdlp.is_enabled                 = false;
+    option.cdcl.is_enabled                 = false;
+    option.lagrange_dual.is_enabled        = false;
+    option.local_search.is_enabled         = false;
+    option.tabu_search.inner_iteration_max = 200;
+    option.general.seed                    = 0;
 
     int                         callback_count = 0;
     solver::Solver<int, double> solver(&model, option);
@@ -271,9 +271,9 @@ TEST(TestSolverBehavior, deterministic_seed_reproducibility) {
         option.lagrange_dual.is_enabled       = false;
         option.local_search.is_enabled        = false;
         option.parallel.is_enabled_move_evaluation_parallelization = false;
-        option.tabu_search.outer_iteration_max                               = 5;
+        option.tabu_search.outer_iteration_max                     = 5;
         option.general.time_max                                    = 60.0;
-        option.tabu_search.inner_iteration_max                           = 50;
+        option.tabu_search.inner_iteration_max                     = 50;
         option.general.seed                                        = a_SEED;
 
         return solver::solve(&model, option);
@@ -327,7 +327,7 @@ TEST(TestSolverBehavior, full_pipeline_with_presolve_dependent_and_archive) {
     option.cdcl.is_enabled                            = true;
     option.lagrange_dual.is_enabled                   = true;
     option.local_search.is_enabled                    = true;
-    option.tabu_search.inner_iteration_max                  = 300;
+    option.tabu_search.inner_iteration_max            = 300;
     option.output.is_enabled_store_feasible_solutions = true;
     option.general.seed                               = 0;
 
@@ -358,7 +358,8 @@ TEST(TestSolverBehavior, full_pipeline_with_presolve_dependent_and_archive) {
 TEST(TestSolverBehavior, tabu_search_disabled) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 4, 0, 1);
-    model.create_constraint("c", 2 * x(0) + 3 * x(1) + 4 * x(2) + 5 * x(3) <= 6);
+    model.create_constraint("c",
+                            2 * x(0) + 3 * x(1) + 4 * x(2) + 5 * x(3) <= 6);
     model.maximize(3 * x(0) + 4 * x(1) + 5 * x(2) + 7 * x(3));
 
     option::Option option;
@@ -385,8 +386,8 @@ TEST(TestSolverBehavior, custom_algorithm_sequence_and_repeated_runs) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 6, 0, 1);
     model.create_constraint(
-        "c1", 3 * x(0) + 4 * x(1) + 5 * x(2) + 6 * x(3) + 7 * x(4) + 8 * x(5) <=
-                  15);
+        "c1",
+        3 * x(0) + 4 * x(1) + 5 * x(2) + 6 * x(3) + 7 * x(4) + 8 * x(5) <= 15);
     model.create_constraint("c2", x(0) + x(1) + x(2) + x(3) + x(4) + x(5) >= 1);
     model.maximize(4 * x(0) + 5 * x(1) + 6 * x(2) + 7 * x(3) + 8 * x(4) +
                    9 * x(5));
@@ -428,8 +429,8 @@ TEST(TestSolverBehavior, dynamic_scheduler) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 6, 0, 1);
     model.create_constraint(
-        "c1", 3 * x(0) + 4 * x(1) + 5 * x(2) + 6 * x(3) + 7 * x(4) + 8 * x(5) <=
-                  15);
+        "c1",
+        3 * x(0) + 4 * x(1) + 5 * x(2) + 6 * x(3) + 7 * x(4) + 8 * x(5) <= 15);
     model.create_constraint("c2", x(0) + x(1) + x(2) + x(3) + x(4) + x(5) >= 1);
     model.maximize(4 * x(0) + 5 * x(1) + 6 * x(2) + 7 * x(3) + 8 * x(4) +
                    9 * x(5));
@@ -447,8 +448,8 @@ TEST(TestSolverBehavior, dynamic_scheduler) {
 
     solver::IPSolver solver(&model, option);
     solver.set_scheduler(
-        [](const solver::IPGlobalState& a_STATE,
-           const option::Option&) -> std::optional<option::algorithm_type::AlgorithmType> {
+        [](const solver::IPGlobalState& a_STATE, const option::Option&)
+            -> std::optional<option::algorithm_type::AlgorithmType> {
             const auto& STATISTICS = a_STATE.execution_statistics;
             if (STATISTICS.number_of_local_search_runs == 0) {
                 return option::algorithm_type::AlgorithmType::LocalSearch;
@@ -474,8 +475,8 @@ TEST(TestSolverBehavior, trend_log_repeated_tabu_search) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 6, 0, 1);
     model.create_constraint(
-        "c1", 3 * x(0) + 4 * x(1) + 5 * x(2) + 6 * x(3) + 7 * x(4) + 8 * x(5) <=
-                  15);
+        "c1",
+        3 * x(0) + 4 * x(1) + 5 * x(2) + 6 * x(3) + 7 * x(4) + 8 * x(5) <= 15);
     model.create_constraint("c2", x(0) + x(1) + x(2) + x(3) + x(4) + x(5) >= 1);
     model.maximize(4 * x(0) + 5 * x(1) + 6 * x(2) + 7 * x(3) + 8 * x(4) +
                    9 * x(5));
@@ -500,7 +501,7 @@ TEST(TestSolverBehavior, trend_log_repeated_tabu_search) {
     solver::IPSolver solver(&model, option);
     solver.solve();
 
-    std::ifstream            input_stream("trend.txt");
+    std::ifstream input_stream("trend.txt");
     ASSERT_TRUE(input_stream.is_open());
 
     int                      header_count = 0;
@@ -513,8 +514,7 @@ TEST(TestSolverBehavior, trend_log_repeated_tabu_search) {
         if (line[0] == '#') {
             if (line.find("#iteration ") == 0) {
                 header_count++;
-                EXPECT_NE(std::string::npos,
-                          line.find("cumulative_iteration"));
+                EXPECT_NE(std::string::npos, line.find("cumulative_iteration"));
                 EXPECT_NE(std::string::npos,
                           line.find("tabu_search_run_count"));
                 EXPECT_NE(std::string::npos,
@@ -548,6 +548,126 @@ TEST(TestSolverBehavior, trend_log_repeated_tabu_search) {
         EXPECT_EQ(EXPECTED_RUN_COUNT[i], run_count);
         EXPECT_EQ(EXPECTED_HAS_OTHER_SOLVER[i], has_other_solver);
     }
+}
+
+/*****************************************************************************/
+TEST(TestSolverBehavior, dual_bound_optimality_early_termination_minimization) {
+    model::IPModel model;
+    auto&          x = model.create_variables("x", 4, 0, 1);
+
+    model.create_constraint("c0", x(0) + x(1) >= 1);
+    model.create_constraint("c1", x(2) + x(3) >= 1);
+    model.minimize(2 * x(0) + 3 * x(1) + 4 * x(2) + 5 * x(3));
+
+    option::Option option;
+    option.output.verbose                 = option::verbose::Off;
+    option.preprocess.is_enabled_presolve = false;
+    option.pdlp.is_enabled                = true;
+    option.pdlp.target                    = option::pdlp_target::All;
+    option.lagrange_dual.is_enabled       = true;
+    option.cdcl.is_enabled                = true;
+    option.local_search.is_enabled        = true;
+    option.tabu_search.is_enabled         = true;
+
+    auto result = solver::solve(&model, option);
+    EXPECT_EQ(result.status.termination_status,
+              solver::TerminationStatus::OPTIMAL);
+    EXPECT_TRUE(result.status.is_found_feasible_solution);
+    EXPECT_DOUBLE_EQ(result.solution.objective(), 6.0);
+    EXPECT_EQ(result.status.number_of_tabu_search_runs, 0);
+}
+
+/*****************************************************************************/
+TEST(TestSolverBehavior, dual_bound_optimality_early_termination_maximization) {
+    model::IPModel model;
+    auto&          x = model.create_variables("x", 4, 0, 1);
+
+    model.create_constraint("c0", x(0) + x(1) <= 1);
+    model.create_constraint("c1", x(2) + x(3) <= 1);
+    model.maximize(2 * x(0) + 5 * x(1) + 3 * x(2) + 7 * x(3));
+
+    option::Option option;
+    option.output.verbose                 = option::verbose::Off;
+    option.preprocess.is_enabled_presolve = false;
+    option.pdlp.is_enabled                = true;
+    option.pdlp.target                    = option::pdlp_target::All;
+    option.lagrange_dual.is_enabled       = true;
+    option.cdcl.is_enabled                = true;
+    option.local_search.is_enabled        = true;
+    option.tabu_search.is_enabled         = true;
+
+    auto result = solver::solve(&model, option);
+    EXPECT_EQ(result.status.termination_status,
+              solver::TerminationStatus::OPTIMAL);
+    EXPECT_TRUE(result.status.is_found_feasible_solution);
+    EXPECT_DOUBLE_EQ(result.solution.objective(), 12.0);
+    EXPECT_EQ(result.status.number_of_tabu_search_runs, 0);
+}
+
+/*****************************************************************************/
+TEST(TestSolverBehavior,
+     dual_bound_optimality_pdlp_then_cdcl_early_termination) {
+    // Unique feasible solution (1, 1, 0, 1) with non-integer objective
+    // coefficients. PDLP determines the dual bound (4.0) and CDCL finds the
+    // unique feasible solution (4.0), proving optimality immediately after CDCL
+    // and skipping LocalSearch/TabuSearch.
+    model::IPModel model;
+    auto&          x = model.create_variables("x", 4, 0, 1);
+
+    model.create_constraint("c0", x(0) + x(1) >= 2);
+    model.create_constraint("c1", x(2) + x(3) == 1);
+    model.create_constraint("c2", x(0) - x(2) >= 1);
+    model.minimize(1.5 * x(0) + 1.5 * x(1) + 2.5 * x(2) + 1.0 * x(3));
+
+    option::Option option;
+    option.output.verbose                 = option::verbose::Off;
+    option.preprocess.is_enabled_presolve = false;
+    option.pdlp.is_enabled                = true;
+    option.pdlp.target                    = option::pdlp_target::Binary;
+    option.lagrange_dual.is_enabled       = false;
+    option.cdcl.is_enabled                = true;
+    option.local_search.is_enabled        = true;
+    option.tabu_search.is_enabled         = true;
+    option.general.algorithm_sequence     = {
+        option::algorithm_type::AlgorithmType::PDLP,
+        option::algorithm_type::AlgorithmType::CDCL,
+        option::algorithm_type::AlgorithmType::LocalSearch,
+        option::algorithm_type::AlgorithmType::TabuSearch};
+
+    auto result = solver::solve(&model, option);
+    EXPECT_EQ(result.status.termination_status,
+              solver::TerminationStatus::OPTIMAL);
+    EXPECT_TRUE(result.status.is_found_feasible_solution);
+    EXPECT_DOUBLE_EQ(result.solution.objective(), 4.0);
+    EXPECT_EQ(result.status.number_of_pdlp_runs, 1);
+    EXPECT_EQ(result.status.number_of_cdcl_runs, 1);
+    EXPECT_EQ(result.status.number_of_local_search_runs, 0);
+    EXPECT_EQ(result.status.number_of_tabu_search_runs, 0);
+}
+
+/*****************************************************************************/
+TEST(TestSolverBehavior, lagrange_dual_skipped_on_integer_model_tabu_search) {
+    // Default option has lagrange_dual.is_enabled = true. On a general integer
+    // model, LagrangeDual is skipped and TabuSearch must run cleanly without
+    // uninitialized reduced costs.
+    model::IPModel model;
+    auto&          x = model.create_variables("x", 3, 0, 5);
+
+    model.create_constraint("c0", x(0) + x(1) + x(2) >= 4);
+    model.create_constraint("c1", x(0) + 2 * x(1) <= 6);
+    model.minimize(3 * x(0) + 2 * x(1) + 4 * x(2));
+
+    option::Option option;
+    option.output.verbose                  = option::verbose::Off;
+    option.preprocess.is_enabled_presolve  = false;
+    option.lagrange_dual.is_enabled        = true;
+    option.tabu_search.is_enabled          = true;
+    option.tabu_search.outer_iteration_max = 10;
+
+    auto result = solver::solve(&model, option);
+    EXPECT_TRUE(result.status.is_found_feasible_solution);
+    EXPECT_DOUBLE_EQ(result.solution.total_violation(), 0.0);
+    EXPECT_EQ(result.status.number_of_lagrange_dual_iterations, 0);
 }
 
 }  // namespace
