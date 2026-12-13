@@ -278,7 +278,7 @@ TEST(TestOption, setup) {
         /// pdlp
         EXPECT_FALSE(option.pdlp.is_enabled);
 
-        EXPECT_EQ(            //
+        EXPECT_EQ(             //
             pdlp_target::All,  //
             option.pdlp.target);
 
@@ -417,7 +417,7 @@ TEST(TestOption, setup) {
             option.cdcl.is_enabled_evaluate_full_solutions);
 
         /// lagrange_dual
-        EXPECT_FALSE(option.lagrange_dual.is_enabled);
+        EXPECT_TRUE(option.lagrange_dual.is_enabled);
 
         EXPECT_EQ(  //
             1,      //
@@ -1000,7 +1000,7 @@ TEST(TestOption, to_json) {
     auto lagrange_dual =
         std::any_cast<utility::json::JsonObject>(object.at("lagrange_dual"));
 
-    EXPECT_FALSE(to_bool(lagrange_dual.at("is_enabled")));
+    EXPECT_TRUE(to_bool(lagrange_dual.at("is_enabled")));
 
     EXPECT_EQ(  //
         1,      //

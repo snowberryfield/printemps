@@ -647,7 +647,7 @@ TEST(TestSolverBehavior,
 
 /*****************************************************************************/
 TEST(TestSolverBehavior, lagrange_dual_skipped_on_integer_model_tabu_search) {
-    // Default option has lagrange_dual.is_enabled = true. On a general integer
+    // When lagrange_dual.is_enabled = true on a general integer
     // model, LagrangeDual is skipped and TabuSearch must run cleanly without
     // uninitialized reduced costs.
     model::IPModel model;

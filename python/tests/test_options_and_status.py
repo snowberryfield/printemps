@@ -79,7 +79,7 @@ def test_option_defaults_and_mutations():
     assert opt.pdlp.number_of_ruiz_scaling >= 0
     assert isinstance(opt.pdlp.is_enabled_pock_chambolle_scaling, bool)
 
-    assert opt.lagrange_dual.is_enabled is True
+    assert opt.lagrange_dual.is_enabled is False
     assert opt.lagrange_dual.queue_size > 0
     assert opt.lagrange_dual.tolerance > 0.0
 

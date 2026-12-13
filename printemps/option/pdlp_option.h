@@ -76,79 +76,109 @@ struct PDLPOption {
 
     /*************************************************************************/
     void print(void) const {
-        utility::print(                 //
-            " -- pdlp.is_enabled: " +   //
-            utility::to_true_or_false(  //
-                this->is_enabled));
+        utility::print_with_label(  //
+            " -- ",
+            "pdlp.is_enabled: " +           //
+                utility::to_true_or_false(  //
+                    this->is_enabled),
+            true);
 
-        utility::print(            //
-            " -- pdlp.target: " +  //
-            pdlp_target::PDLPTargetInverseMap.at(this->target));
+        utility::print_with_label(  //
+            " -- ",
+            "pdlp.target: " +  //
+                pdlp_target::PDLPTargetInverseMap.at(this->target),
+            true);
 
-        utility::print(                   //
-            " -- pdlp.iteration_max: " +  //
-            utility::to_string(           //
-                this->iteration_max, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "pdlp.iteration_max: " +  //
+                utility::to_string(   //
+                    this->iteration_max, "%d"),
+            true);
 
-        utility::print(              //
-            " -- pdlp.time_max: " +  //
-            utility::to_string(      //
-                this->time_max, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "pdlp.time_max: " +      //
+                utility::to_string(  //
+                    this->time_max, "%f"),
+            true);
 
-        utility::print(               //
-            " -- pdlp.tolerance: " +  //
-            utility::to_string(       //
-                this->tolerance, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "pdlp.tolerance: " +     //
+                utility::to_string(  //
+                    this->tolerance, "%f"),
+            true);
 
-        utility::print(                               //
-            " -- pdlp.step_size_extend_exponent: " +  //
-            utility::to_string(                       //
-                this->step_size_extend_exponent, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "pdlp.step_size_extend_exponent: " +  //
+                utility::to_string(               //
+                    this->step_size_extend_exponent, "%f"),
+            true);
 
-        utility::print(                               //
-            " -- pdlp.step_size_reduce_exponent: " +  //
-            utility::to_string(                       //
-                this->step_size_reduce_exponent, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "pdlp.step_size_reduce_exponent: " +  //
+                utility::to_string(               //
+                    this->step_size_reduce_exponent, "%f"),
+            true);
 
-        utility::print(                                  //
-            " -- pdlp.restart_threshold_sufficient: " +  //
-            utility::to_string(                          //
-                this->restart_threshold_sufficient, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "pdlp.restart_threshold_sufficient: " +  //
+                utility::to_string(                  //
+                    this->restart_threshold_sufficient, "%f"),
+            true);
 
-        utility::print(                                 //
-            " -- pdlp.restart_threshold_necessary: " +  //
-            utility::to_string(                         //
-                this->restart_threshold_necessary, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "pdlp.restart_threshold_necessary: " +  //
+                utility::to_string(                 //
+                    this->restart_threshold_necessary, "%f"),
+            true);
 
-        utility::print(                                  //
-            " -- pdlp.restart_threshold_artificial: " +  //
-            utility::to_string(                          //
-                this->restart_threshold_artificial, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "pdlp.restart_threshold_artificial: " +  //
+                utility::to_string(                  //
+                    this->restart_threshold_artificial, "%f"),
+            true);
 
-        utility::print(                            //
-            " -- pdlp.restart_check_interval: " +  //
-            utility::to_string(                    //
-                this->restart_check_interval, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "pdlp.restart_check_interval: " +  //
+                utility::to_string(            //
+                    this->restart_check_interval, "%d"),
+            true);
 
-        utility::print(                                //
-            " -- pdlp.convergence_check_interval: " +  //
-            utility::to_string(                        //
-                this->convergence_check_interval, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "pdlp.convergence_check_interval: " +  //
+                utility::to_string(                //
+                    this->convergence_check_interval, "%d"),
+            true);
 
-        utility::print(                            //
-            " -- pdlp.number_of_ruiz_scaling: " +  //
-            utility::to_string(                    //
-                this->number_of_ruiz_scaling, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "pdlp.number_of_ruiz_scaling: " +  //
+                utility::to_string(            //
+                    this->number_of_ruiz_scaling, "%d"),
+            true);
 
-        utility::print(                                       //
-            " -- pdlp.is_enabled_pock_chambolle_scaling: " +  //
-            utility::to_true_or_false(                        //
-                this->is_enabled_pock_chambolle_scaling));
+        utility::print_with_label(  //
+            " -- ",
+            "pdlp.is_enabled_pock_chambolle_scaling: " +  //
+                utility::to_true_or_false(                //
+                    this->is_enabled_pock_chambolle_scaling),
+            true);
 
-        utility::print(                  //
-            " -- pdlp.log_interval: " +  //
-            utility::to_string(          //
-                this->log_interval, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "pdlp.log_interval: " +  //
+                utility::to_string(  //
+                    this->log_interval, "%d"),
+            true);
     }
 
     /**************************************************************************/

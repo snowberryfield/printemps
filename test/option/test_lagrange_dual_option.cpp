@@ -16,7 +16,7 @@ TEST(TestLagrangeDualOption, initialize) {
     EXPECT_EQ(                                   //
         LagrangeDualOption::DEFAULT_IS_ENABLED,  //
         option.is_enabled);
-    EXPECT_TRUE(option.is_enabled);
+    EXPECT_FALSE(option.is_enabled);
 
     EXPECT_EQ(                                      //
         LagrangeDualOption::DEFAULT_ITERATION_MAX,  //

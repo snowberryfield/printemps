@@ -43,30 +43,40 @@ struct EvaluationCacheOption {
 
     /*************************************************************************/
     void print(void) const {
-        utility::print(                            //
-            " -- evaluation_cache.is_enabled: " +  //
-            utility::to_true_or_false(             //
-                this->is_enabled));
+        utility::print_with_label(  //
+            " -- ",
+            "evaluation_cache.is_enabled: " +  //
+                utility::to_true_or_false(     //
+                    this->is_enabled),
+            true);
 
-        utility::print(                                //
-            " -- evaluation_cache.max_edge_count: " +  //
-            utility::to_string(                        //
-                this->max_edge_count, "%lld"));
+        utility::print_with_label(  //
+            " -- ",
+            "evaluation_cache.max_edge_count: " +  //
+                utility::to_string(                //
+                    this->max_edge_count, "%lld"),
+            true);
 
-        utility::print(                                         //
-            " -- evaluation_cache.survival_rate_threshold: " +  //
-            utility::to_string(                                 //
-                this->survival_rate_threshold, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "evaluation_cache.survival_rate_threshold: " +  //
+                utility::to_string(                         //
+                    this->survival_rate_threshold, "%f"),
+            true);
 
-        utility::print(                                          //
-            " -- evaluation_cache.screening_rate_threshold: " +  //
-            utility::to_string(                                  //
-                this->screening_rate_threshold, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "evaluation_cache.screening_rate_threshold: " +  //
+                utility::to_string(                          //
+                    this->screening_rate_threshold, "%f"),
+            true);
 
-        utility::print(                                               //
-            " -- evaluation_cache.dense_variable_rate_threshold: " +  //
-            utility::to_string(                                       //
-                this->dense_variable_rate_threshold, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "evaluation_cache.dense_variable_rate_threshold: " +  //
+                utility::to_string(                               //
+                    this->dense_variable_rate_threshold, "%f"),
+            true);
     }
 
     /**************************************************************************/

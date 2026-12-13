@@ -95,59 +95,81 @@ struct OutputOption {
 
     /*************************************************************************/
     void print(void) const {
-        utility::print(               //
-            " -- output.verbose: " +  //
-            verbose::VerboseInverseMap.at(this->verbose));
+        utility::print_with_label(  //
+            " -- ",
+            "output.verbose: " +  //
+                verbose::VerboseInverseMap.at(this->verbose),
+            true);
 
-        utility::print(                              //
-            " -- output.is_enabled_write_trend: " +  //
-            utility::to_true_or_false(               //
-                this->is_enabled_write_trend));
+        utility::print_with_label(  //
+            " -- ",
+            "output.is_enabled_write_trend: " +  //
+                utility::to_true_or_false(       //
+                    this->is_enabled_write_trend),
+            true);
 
-        utility::print(                                           //
-            " -- output.is_enabled_store_feasible_solutions: " +  //
-            utility::to_true_or_false(                            //
-                this->is_enabled_store_feasible_solutions));
+        utility::print_with_label(  //
+            " -- ",
+            "output.is_enabled_store_feasible_solutions: " +  //
+                utility::to_true_or_false(                    //
+                    this->is_enabled_store_feasible_solutions),
+            true);
 
-        utility::print(                                   //
-            " -- output.feasible_solutions_capacity: " +  //
-            utility::to_string(                           //
-                this->feasible_solutions_capacity, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "output.feasible_solutions_capacity: " +  //
+                utility::to_string(                   //
+                    this->feasible_solutions_capacity, "%d"),
+            true);
 
-        utility::print(                                                //
-            " -- output.is_enabled_print_search_behavior_summary: " +  //
-            utility::to_true_or_false(                                 //
-                this->is_enabled_print_search_behavior_summary));
+        utility::print_with_label(  //
+            " -- ",
+            "output.is_enabled_print_search_behavior_summary: " +  //
+                utility::to_true_or_false(                         //
+                    this->is_enabled_print_search_behavior_summary),
+            true);
 
-        utility::print(                                     //
-            " -- output.is_enabled_print_tree_summary: " +  //
-            utility::to_true_or_false(                      //
-                this->is_enabled_print_tree_summary));
+        utility::print_with_label(  //
+            " -- ",
+            "output.is_enabled_print_tree_summary: " +  //
+                utility::to_true_or_false(              //
+                    this->is_enabled_print_tree_summary),
+            true);
 
-        utility::print(                                                       //
-            " -- output.is_enabled_print_thread_count_optimizer_summary: " +  //
-            utility::to_true_or_false(                                        //
-                this->is_enabled_print_thread_count_optimizer_summary));
+        utility::print_with_label(  //
+            " -- ",
+            "output.is_enabled_print_thread_count_optimizer_summary: " +  //
+                utility::to_true_or_false(                                //
+                    this->is_enabled_print_thread_count_optimizer_summary),
+            true);
 
-        utility::print(                                                //
-            " -- output.is_enabled_print_variable_update_summary: " +  //
-            utility::to_true_or_false(                                 //
-                this->is_enabled_print_variable_update_summary));
+        utility::print_with_label(  //
+            " -- ",
+            "output.is_enabled_print_variable_update_summary: " +  //
+                utility::to_true_or_false(                         //
+                    this->is_enabled_print_variable_update_summary),
+            true);
 
-        utility::print(                                                     //
-            " -- output.is_enabled_print_constraint_violation_summary: " +  //
-            utility::to_true_or_false(                                      //
-                this->is_enabled_print_constraint_violation_summary));
+        utility::print_with_label(  //
+            " -- ",
+            "output.is_enabled_print_constraint_violation_summary: " +  //
+                utility::to_true_or_false(                              //
+                    this->is_enabled_print_constraint_violation_summary),
+            true);
 
-        utility::print(                                                      //
-            " -- output.is_enabled_print_violation_and_penalty_summary: " +  //
-            utility::to_true_or_false(                                       //
-                this->is_enabled_print_violation_and_penalty_summary));
+        utility::print_with_label(  //
+            " -- ",
+            "output.is_enabled_print_violation_and_penalty_summary: " +  //
+                utility::to_true_or_false(                               //
+                    this->is_enabled_print_violation_and_penalty_summary),
+            true);
 
-        utility::print(                                              //
-            " -- output.is_enabled_print_tabu_search_parameter: " +  //
-            utility::to_true_or_false(                               //
-                this->is_enabled_print_tabu_search_parameter));
+        utility::print_with_label(  //
+            " -- ",
+            "output.is_enabled_print_tabu_search_parameter: " +  //
+                utility::to_true_or_false(                       //
+                    this->is_enabled_print_tabu_search_parameter),
+            true);
     }
 
     /**************************************************************************/

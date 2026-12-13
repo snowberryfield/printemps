@@ -136,132 +136,182 @@ struct CDCLOption {
 
     /*************************************************************************/
     void print(void) const {
-        utility::print(                 //
-            " -- cdcl.is_enabled: " +   //
-            utility::to_true_or_false(  //
-                this->is_enabled));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.is_enabled: " +           //
+                utility::to_true_or_false(  //
+                    this->is_enabled),
+            true);
 
-        utility::print(                   //
-            " -- cdcl.iteration_max: " +  //
-            utility::to_string(           //
-                this->iteration_max, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.iteration_max: " +  //
+                utility::to_string(   //
+                    this->iteration_max, "%d"),
+            true);
 
-        utility::print(              //
-            " -- cdcl.time_max: " +  //
-            utility::to_string(      //
-                this->time_max, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.time_max: " +      //
+                utility::to_string(  //
+                    this->time_max, "%f"),
+            true);
 
-        utility::print(                  //
-            " -- cdcl.log_interval: " +  //
-            utility::to_string(          //
-                this->log_interval, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.log_interval: " +  //
+                utility::to_string(  //
+                    this->log_interval, "%d"),
+            true);
 
-        utility::print(                  //
-            " -- cdcl.conflict_max: " +  //
-            utility::to_string(          //
-                this->conflict_max, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.conflict_max: " +  //
+                utility::to_string(  //
+                    this->conflict_max, "%d"),
+            true);
 
-        utility::print(                        //
-            " -- cdcl.is_enabled_restart: " +  //
-            utility::to_true_or_false(         //
-                this->is_enabled_restart));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.is_enabled_restart: " +   //
+                utility::to_true_or_false(  //
+                    this->is_enabled_restart),
+            true);
 
-        utility::print(                  //
-            " -- cdcl.restart_mode: " +  //
-            cdcl_restart_mode::CDCLRestartModeInverseMap.at(
-                this->restart_mode));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.restart_mode: " +  //
+                cdcl_restart_mode::CDCLRestartModeInverseMap.at(
+                    this->restart_mode),
+            true);
 
-        utility::print(                            //
-            " -- cdcl.initial_conflict_limit: " +  //
-            utility::to_string(                    //
-                this->initial_conflict_limit, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.initial_conflict_limit: " +  //
+                utility::to_string(            //
+                    this->initial_conflict_limit, "%d"),
+            true);
 
-        utility::print(                                       //
-            " -- cdcl.restart_exponential_increase_rate: " +  //
-            utility::to_string(                               //
-                this->restart_exponential_increase_rate, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.restart_exponential_increase_rate: " +  //
+                utility::to_string(                       //
+                    this->restart_exponential_increase_rate, "%f"),
+            true);
 
-        utility::print(                             //
-            " -- cdcl.restart_adaptive_window: " +  //
-            utility::to_string(                     //
-                this->restart_adaptive_window, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.restart_adaptive_window: " +  //
+                utility::to_string(             //
+                    this->restart_adaptive_window, "%d"),
+            true);
 
-        utility::print(  //
-            " -- cdcl.restart_adaptive_literal_block_distance_ratio_threshold: "
-            "" +                 //
-            utility::to_string(  //
-                this->restart_adaptive_literal_block_distance_ratio_threshold,
-                "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.restart_adaptive_literal_block_distance_ratio_threshold: "
+            "" +                     //
+                utility::to_string(  //
+                    this->restart_adaptive_literal_block_distance_ratio_threshold,
+                    "%f"),
+            true);
 
-        utility::print(                                             //
-            " -- cdcl.is_enabled_learned_constraint_reduction: " +  //
-            utility::to_true_or_false(                              //
-                this->is_enabled_learned_constraint_reduction));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.is_enabled_learned_constraint_reduction: " +  //
+                utility::to_true_or_false(                      //
+                    this->is_enabled_learned_constraint_reduction),
+            true);
 
-        utility::print(                                 //
-            " -- cdcl.learned_constraint_capacity: " +  //
-            utility::to_string(                         //
-                this->learned_constraint_capacity, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.learned_constraint_capacity: " +  //
+                utility::to_string(                 //
+                    this->learned_constraint_capacity, "%d"),
+            true);
 
-        utility::print(                                       //
-            " -- cdcl.learned_constraint_reduction_rate: " +  //
-            utility::to_string(                               //
-                this->learned_constraint_reduction_rate, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.learned_constraint_reduction_rate: " +  //
+                utility::to_string(                       //
+                    this->learned_constraint_reduction_rate, "%f"),
+            true);
 
-        utility::print(                                                 //
-            " -- cdcl.literal_block_distance_protection_threshold: " +  //
-            utility::to_string(                                         //
-                this->literal_block_distance_protection_threshold, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.literal_block_distance_protection_threshold: " +  //
+                utility::to_string(                                 //
+                    this->literal_block_distance_protection_threshold, "%d"),
+            true);
 
-        utility::print(                                  //
-            " -- cdcl.variable_activity_decay_rate: " +  //
-            utility::to_string(                          //
-                this->variable_activity_decay_rate, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.variable_activity_decay_rate: " +  //
+                utility::to_string(                  //
+                    this->variable_activity_decay_rate, "%f"),
+            true);
 
-        utility::print(                                     //
-            " -- cdcl.variable_activity_feedback_rate: " +  //
-            utility::to_string(                             //
-                this->variable_activity_feedback_rate, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.variable_activity_feedback_rate: " +  //
+                utility::to_string(                     //
+                    this->variable_activity_feedback_rate, "%f"),
+            true);
 
-        utility::print(                             //
-            " -- cdcl.is_enabled_phase_saving: " +  //
-            utility::to_true_or_false(              //
-                this->is_enabled_phase_saving));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.is_enabled_phase_saving: " +  //
+                utility::to_true_or_false(      //
+                    this->is_enabled_phase_saving),
+            true);
 
-        utility::print(                                    //
-            " -- cdcl.is_enabled_clause_minimization: " +  //
-            utility::to_true_or_false(                     //
-                this->is_enabled_clause_minimization));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.is_enabled_clause_minimization: " +  //
+                utility::to_true_or_false(             //
+                    this->is_enabled_clause_minimization),
+            true);
 
-        utility::print(                                    //
-            " -- cdcl.random_variable_selection_rate: " +  //
-            utility::to_string(                            //
-                this->random_variable_selection_rate, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.random_variable_selection_rate: " +  //
+                utility::to_string(                    //
+                    this->random_variable_selection_rate, "%f"),
+            true);
 
-        utility::print(                                  //
-            " -- cdcl.initial_activity_noise_ratio: " +  //
-            utility::to_string(                          //
-                this->initial_activity_noise_ratio, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.initial_activity_noise_ratio: " +  //
+                utility::to_string(                  //
+                    this->initial_activity_noise_ratio, "%f"),
+            true);
 
-        utility::print(                                     //
-            " -- cdcl.initial_phase_perturbation_rate: " +  //
-            utility::to_string(                             //
-                this->initial_phase_perturbation_rate, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.initial_phase_perturbation_rate: " +  //
+                utility::to_string(                     //
+                    this->initial_phase_perturbation_rate, "%f"),
+            true);
 
-        utility::print(                                        //
-            " -- cdcl.is_enabled_evaluate_full_solutions: " +  //
-            utility::to_true_or_false(                         //
-                this->is_enabled_evaluate_full_solutions));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.is_enabled_evaluate_full_solutions: " +  //
+                utility::to_true_or_false(                 //
+                    this->is_enabled_evaluate_full_solutions),
+            true);
 
-        utility::print(                                               //
-            " -- cdcl.is_enabled_pure_slack_variable_relaxation: " +  //
-            utility::to_true_or_false(                                //
-                this->is_enabled_pure_slack_variable_relaxation));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.is_enabled_pure_slack_variable_relaxation: " +  //
+                utility::to_true_or_false(                        //
+                    this->is_enabled_pure_slack_variable_relaxation),
+            true);
 
-        utility::print(                                      //
-            " -- cdcl.is_enabled_dual_bound_constraint: " +  //
-            utility::to_true_or_false(                       //
-                this->is_enabled_dual_bound_constraint));
+        utility::print_with_label(  //
+            " -- ",
+            "cdcl.is_enabled_dual_bound_constraint: " +  //
+                utility::to_true_or_false(               //
+                    this->is_enabled_dual_bound_constraint),
+            true);
     }
 
     /**************************************************************************/

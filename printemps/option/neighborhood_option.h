@@ -58,7 +58,7 @@ struct NeighborhoodOption {
     static constexpr bool DEFAULT_IS_ENABLED_TWO_FLIP_MOVE       = false;
     static constexpr bool DEFAULT_IS_ENABLED_PARTIAL_FEASIBLE_ENUMERATION_MOVE =
         true;
-    static constexpr int  DEFAULT_CHAIN_MOVE_CAPACITY          = 100000;
+    static constexpr int DEFAULT_CHAIN_MOVE_CAPACITY = 100000;
     static constexpr chain_move_reduce_mode::ChainMoveReduceMode
         DEFAULT_CHAIN_MOVE_REDUCE_MODE = chain_move_reduce_mode::OverlapRate;
 
@@ -125,121 +125,169 @@ struct NeighborhoodOption {
 
     /*************************************************************************/
     void print(void) const {
-        utility::print(                                    //
-            " -- neighborhood.is_enabled_binary_move: " +  //
-            utility::to_true_or_false(                     //
-                this->is_enabled_binary_move));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.is_enabled_binary_move: " +  //
+                utility::to_true_or_false(             //
+                    this->is_enabled_binary_move),
+            true);
 
-        utility::print(                                     //
-            " -- neighborhood.is_enabled_integer_move: " +  //
-            utility::to_true_or_false(                      //
-                this->is_enabled_integer_move));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.is_enabled_integer_move: " +  //
+                utility::to_true_or_false(              //
+                    this->is_enabled_integer_move),
+            true);
 
-        utility::print(                                          //
-            " -- neighborhood.is_enabled_exclusive_or_move: " +  //
-            utility::to_true_or_false(                           //
-                this->is_enabled_exclusive_or_move));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.is_enabled_exclusive_or_move: " +  //
+                utility::to_true_or_false(                   //
+                    this->is_enabled_exclusive_or_move),
+            true);
 
-        utility::print(                                           //
-            " -- neighborhood.is_enabled_exclusive_nor_move: " +  //
-            utility::to_true_or_false(                            //
-                this->is_enabled_exclusive_nor_move));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.is_enabled_exclusive_nor_move: " +  //
+                utility::to_true_or_false(                    //
+                    this->is_enabled_exclusive_nor_move),
+            true);
 
-        utility::print(                                               //
-            " -- neighborhood.is_enabled_inverted_integers_move: " +  //
-            utility::to_true_or_false(                                //
-                this->is_enabled_inverted_integers_move));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.is_enabled_inverted_integers_move: " +  //
+                utility::to_true_or_false(                        //
+                    this->is_enabled_inverted_integers_move),
+            true);
 
-        utility::print(                                               //
-            " -- neighborhood.is_enabled_balanced_integers_move: " +  //
-            utility::to_true_or_false(                                //
-                this->is_enabled_balanced_integers_move));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.is_enabled_balanced_integers_move: " +  //
+                utility::to_true_or_false(                        //
+                    this->is_enabled_balanced_integers_move),
+            true);
 
-        utility::print(                                                   //
-            " -- neighborhood.is_enabled_constant_sum_integers_move: " +  //
-            utility::to_true_or_false(                                    //
-                this->is_enabled_constant_sum_integers_move));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.is_enabled_constant_sum_integers_move: " +  //
+                utility::to_true_or_false(                            //
+                    this->is_enabled_constant_sum_integers_move),
+            true);
 
-        utility::print(                                                  //
-            " -- neighborhood."                                          //
-            "is_enabled_constant_difference_integers_move: " +           //
-            utility::to_true_or_false(                                   //
-                this->is_enabled_constant_difference_integers_move));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood."                                     //
+            "is_enabled_constant_difference_integers_move: " +  //
+                utility::to_true_or_false(                      //
+                    this->is_enabled_constant_difference_integers_move),
+            true);
 
-        utility::print(                                                     //
-            " -- neighborhood.is_enabled_constant_ratio_integers_move: " +  //
-            utility::to_true_or_false(                                      //
-                this->is_enabled_constant_ratio_integers_move));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.is_enabled_constant_ratio_integers_move: " +  //
+                utility::to_true_or_false(                              //
+                    this->is_enabled_constant_ratio_integers_move),
+            true);
 
-        utility::print(                                         //
-            " -- neighborhood.is_enabled_aggregation_move: " +  //
-            utility::to_true_or_false(                          //
-                this->is_enabled_aggregation_move));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.is_enabled_aggregation_move: " +  //
+                utility::to_true_or_false(                  //
+                    this->is_enabled_aggregation_move),
+            true);
 
-        utility::print(                                        //
-            " -- neighborhood.is_enabled_precedence_move: " +  //
-            utility::to_true_or_false(                         //
-                this->is_enabled_precedence_move));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.is_enabled_precedence_move: " +  //
+                utility::to_true_or_false(                 //
+                    this->is_enabled_precedence_move),
+            true);
 
-        utility::print(                                            //
-            " -- neighborhood.is_enabled_variable_bound_move: " +  //
-            utility::to_true_or_false(                             //
-                this->is_enabled_variable_bound_move));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.is_enabled_variable_bound_move: " +  //
+                utility::to_true_or_false(                     //
+                    this->is_enabled_variable_bound_move),
+            true);
 
-        utility::print(                                                     //
-            " -- neighborhood.is_enabled_trinomial_exclusive_nor_move: " +  //
-            utility::to_true_or_false(                                      //
-                this->is_enabled_trinomial_exclusive_nor_move));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.is_enabled_trinomial_exclusive_nor_move: " +  //
+                utility::to_true_or_false(                              //
+                    this->is_enabled_trinomial_exclusive_nor_move),
+            true);
 
-        utility::print(                                            //
-            " -- neighborhood.is_enabled_soft_selection_move: " +  //
-            utility::to_true_or_false(                             //
-                this->is_enabled_soft_selection_move));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.is_enabled_soft_selection_move: " +  //
+                utility::to_true_or_false(                     //
+                    this->is_enabled_soft_selection_move),
+            true);
 
-        utility::print(                                   //
-            " -- neighborhood.is_enabled_chain_move: " +  //
-            utility::to_true_or_false(                    //
-                this->is_enabled_chain_move));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.is_enabled_chain_move: " +  //
+                utility::to_true_or_false(            //
+                    this->is_enabled_chain_move),
+            true);
 
-        utility::print(                                      //
-            " -- neighborhood.is_enabled_two_flip_move: " +  //
-            utility::to_true_or_false(                       //
-                this->is_enabled_two_flip_move));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.is_enabled_two_flip_move: " +  //
+                utility::to_true_or_false(               //
+                    this->is_enabled_two_flip_move),
+            true);
 
-        utility::print(                                                  //
-            " -- neighborhood."                                          //
-            "is_enabled_partial_feasible_enumeration_move: " +           //
-            utility::to_true_or_false(                                   //
-                this->is_enabled_partial_feasible_enumeration_move));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood."                                     //
+            "is_enabled_partial_feasible_enumeration_move: " +  //
+                utility::to_true_or_false(                      //
+                    this->is_enabled_partial_feasible_enumeration_move),
+            true);
 
-        utility::print(                                 //
-            " -- neighborhood.chain_move_capacity: " +  //
-            utility::to_string(                         //
-                this->chain_move_capacity, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.chain_move_capacity: " +  //
+                utility::to_string(                 //
+                    this->chain_move_capacity, "%d"),
+            true);
 
-        utility::print(                                    //
-            " -- neighborhood.chain_move_reduce_mode: " +  //
-            chain_move_reduce_mode::ChainMoveReduceModeInverseMap.at(
-                this->chain_move_reduce_mode));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.chain_move_reduce_mode: " +  //
+                chain_move_reduce_mode::ChainMoveReduceModeInverseMap.at(
+                    this->chain_move_reduce_mode),
+            true);
 
-        utility::print(                                               //
-            " -- neighborhood.chain_move_overlap_rate_threshold: " +  //
-            utility::to_string(                                       //
-                this->chain_move_overlap_rate_threshold, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.chain_move_overlap_rate_threshold: " +  //
+                utility::to_string(                               //
+                    this->chain_move_overlap_rate_threshold, "%f"),
+            true);
 
-        utility::print(                            //
-            " -- neighborhood.selection_mode: " +  //
-            selection_mode::SelectionModeInverseMap.at(this->selection_mode));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.selection_mode: " +  //
+                selection_mode::SelectionModeInverseMap.at(
+                    this->selection_mode),
+            true);
 
-        utility::print(                                          //
-            " -- neighborhood.improvability_screening_mode: " +  //
-            improvability_screening_mode::ImprovabilityScreeningModeInverseMap
-                .at(this->improvability_screening_mode));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.improvability_screening_mode: " +  //
+                improvability_screening_mode::
+                    ImprovabilityScreeningModeInverseMap.at(
+                        this->improvability_screening_mode),
+            true);
 
-        utility::print(                                                   //
-            " -- neighborhood.is_enabled_integer_step_size_adjuster: " +  //
-            utility::to_true_or_false(                                    //
-                this->is_enabled_integer_step_size_adjuster));
+        utility::print_with_label(  //
+            " -- ",
+            "neighborhood.is_enabled_integer_step_size_adjuster: " +  //
+                utility::to_true_or_false(                            //
+                    this->is_enabled_integer_step_size_adjuster),
+            true);
     }
 
     /**************************************************************************/

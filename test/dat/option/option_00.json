@@ -132,7 +132,7 @@
         "is_enabled_evaluate_full_solutions": true
     }, 
     "lagrange_dual": {
-        "is_enabled": false,
+        "is_enabled": true,
         "iteration_max": 1,
         "time_max": 0.1,
         "step_size_extend_rate": 0.1,

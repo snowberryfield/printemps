@@ -21,20 +21,20 @@ struct TabuSearchOption {
     double              initial_modification_randomize_rate;
     tabu_mode::TabuMode tabu_mode;
     tabu_search_restart_mode::TabuSearchRestartMode restart_mode;
-    double              move_preserve_rate;
-    double              frequency_penalty_coefficient;
-    double              lagrangian_penalty_coefficient;
-    double              pruning_rate_threshold;
-    bool                is_enabled_shuffle;
-    bool                is_enabled_move_curtail;
-    bool                is_enabled_automatic_tabu_tenure_adjustment;
-    bool                is_enabled_automatic_iteration_adjustment;
-    bool                is_enabled_initial_modification;
-    int                 intensity_increase_count_threshold;
-    int                 intensity_decrease_count_threshold;
-    double              iteration_increase_rate;
-    bool                is_enabled_ignore_tabu_if_global_incumbent;
-    int                 number_of_initial_modification;
+    double                                          move_preserve_rate;
+    double frequency_penalty_coefficient;
+    double lagrangian_penalty_coefficient;
+    double pruning_rate_threshold;
+    bool   is_enabled_shuffle;
+    bool   is_enabled_move_curtail;
+    bool   is_enabled_automatic_tabu_tenure_adjustment;
+    bool   is_enabled_automatic_iteration_adjustment;
+    bool   is_enabled_initial_modification;
+    int    intensity_increase_count_threshold;
+    int    intensity_decrease_count_threshold;
+    double iteration_increase_rate;
+    bool   is_enabled_ignore_tabu_if_global_incumbent;
+    int    number_of_initial_modification;
 
     static constexpr bool   DEFAULT_IS_ENABLED                          = true;
     static constexpr int    DEFAULT_OUTER_ITERATION_MAX                 = 100;
@@ -50,10 +50,10 @@ struct TabuSearchOption {
     static constexpr tabu_search_restart_mode::TabuSearchRestartMode
         DEFAULT_RESTART_MODE =
             tabu_search_restart_mode::TabuSearchRestartMode::Smart;
-    static constexpr double DEFAULT_MOVE_PRESERVE_RATE              = 1.0;
-    static constexpr double DEFAULT_FREQUENCY_PENALTY_COEFFICIENT   = 1E-4;
-    static constexpr double DEFAULT_LAGRANGIAN_PENALTY_COEFFICIENT  = 1.0;
-    static constexpr double DEFAULT_PRUNING_RATE_THRESHOLD          = 1.0;
+    static constexpr double DEFAULT_MOVE_PRESERVE_RATE             = 1.0;
+    static constexpr double DEFAULT_FREQUENCY_PENALTY_COEFFICIENT  = 1E-4;
+    static constexpr double DEFAULT_LAGRANGIAN_PENALTY_COEFFICIENT = 1.0;
+    static constexpr double DEFAULT_PRUNING_RATE_THRESHOLD         = 1.0;
 
     static constexpr bool DEFAULT_IS_ENABLED_SHUFFLE      = true;
     static constexpr bool DEFAULT_IS_ENABLED_MOVE_CURTAIL = false;
@@ -123,134 +123,186 @@ struct TabuSearchOption {
 
     /*************************************************************************/
     void print(void) const {
-        utility::print(                       //
-            " -- tabu_search.is_enabled: " +  //
-            utility::to_true_or_false(        //
-                this->is_enabled));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.is_enabled: " +    //
+                utility::to_true_or_false(  //
+                    this->is_enabled),
+            true);
 
-        utility::print(                                //
-            " -- tabu_search.outer_iteration_max: " +  //
-            utility::to_string(                        //
-                this->outer_iteration_max, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.outer_iteration_max: " +  //
+                utility::to_string(                //
+                    this->outer_iteration_max, "%d"),
+            true);
 
-        utility::print(                                //
-            " -- tabu_search.inner_iteration_max: " +  //
-            utility::to_string(                        //
-                this->inner_iteration_max, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.inner_iteration_max: " +  //
+                utility::to_string(                //
+                    this->inner_iteration_max, "%d"),
+            true);
 
-        utility::print(                           //
-            " -- tabu_search.outer_time_max: " +  //
-            utility::to_string(                   //
-                this->outer_time_max, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.outer_time_max: " +  //
+                utility::to_string(           //
+                    this->outer_time_max, "%f"),
+            true);
 
-        utility::print(                           //
-            " -- tabu_search.inner_time_max: " +  //
-            utility::to_string(                   //
-                this->inner_time_max, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.inner_time_max: " +  //
+                utility::to_string(           //
+                    this->inner_time_max, "%f"),
+            true);
 
-        utility::print(                         //
-            " -- tabu_search.log_interval: " +  //
-            utility::to_string(                 //
-                this->log_interval, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.log_interval: " +  //
+                utility::to_string(         //
+                    this->log_interval, "%d"),
+            true);
 
-        utility::print(                                //
-            " -- tabu_search.initial_tabu_tenure: " +  //
-            utility::to_string(                        //
-                this->initial_tabu_tenure, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.initial_tabu_tenure: " +  //
+                utility::to_string(                //
+                    this->initial_tabu_tenure, "%d"),
+            true);
 
-        utility::print(                                       //
-            " -- tabu_search.tabu_tenure_randomize_rate: " +  //
-            utility::to_string(                               //
-                this->tabu_tenure_randomize_rate, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.tabu_tenure_randomize_rate: " +  //
+                utility::to_string(                       //
+                    this->tabu_tenure_randomize_rate, "%f"),
+            true);
 
-        utility::print(                                            //
-            " -- tabu_search.initial_modification_fixed_rate: " +  //
-            utility::to_string(                                    //
-                this->initial_modification_fixed_rate, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.initial_modification_fixed_rate: " +  //
+                utility::to_string(                            //
+                    this->initial_modification_fixed_rate, "%f"),
+            true);
 
-        utility::print(                                                //
-            " -- tabu_search.initial_modification_randomize_rate: " +  //
-            utility::to_string(                                        //
-                this->initial_modification_randomize_rate, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.initial_modification_randomize_rate: " +  //
+                utility::to_string(                                //
+                    this->initial_modification_randomize_rate, "%f"),
+            true);
 
-        utility::print(                      //
-            " -- tabu_search.tabu_mode: " +  //
-            tabu_mode::TabuModeInverseMap.at(this->tabu_mode));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.tabu_mode: " +  //
+                tabu_mode::TabuModeInverseMap.at(this->tabu_mode),
+            true);
 
-        utility::print(                         //
-            " -- tabu_search.restart_mode: " +  //
-            tabu_search_restart_mode::TabuSearchRestartModeInverseMap.at(
-                this->restart_mode));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.restart_mode: " +  //
+                tabu_search_restart_mode::TabuSearchRestartModeInverseMap.at(
+                    this->restart_mode),
+            true);
 
-        utility::print(                               //
-            " -- tabu_search.move_preserve_rate: " +  //
-            utility::to_string(                       //
-                this->move_preserve_rate, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.move_preserve_rate: " +  //
+                utility::to_string(               //
+                    this->move_preserve_rate, "%f"),
+            true);
 
-        utility::print(                                          //
-            " -- tabu_search.frequency_penalty_coefficient: " +  //
-            utility::to_string(                                  //
-                this->frequency_penalty_coefficient, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.frequency_penalty_coefficient: " +  //
+                utility::to_string(                          //
+                    this->frequency_penalty_coefficient, "%f"),
+            true);
 
-        utility::print(                                           //
-            " -- tabu_search.lagrangian_penalty_coefficient: " +  //
-            utility::to_string(                                   //
-                this->lagrangian_penalty_coefficient, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.lagrangian_penalty_coefficient: " +  //
+                utility::to_string(                           //
+                    this->lagrangian_penalty_coefficient, "%f"),
+            true);
 
-        utility::print(                                   //
-            " -- tabu_search.pruning_rate_threshold: " +  //
-            utility::to_string(                           //
-                this->pruning_rate_threshold, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.pruning_rate_threshold: " +  //
+                utility::to_string(                   //
+                    this->pruning_rate_threshold, "%f"),
+            true);
 
-        utility::print(                               //
-            " -- tabu_search.is_enabled_shuffle: " +  //
-            utility::to_true_or_false(                //
-                this->is_enabled_shuffle));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.is_enabled_shuffle: " +  //
+                utility::to_true_or_false(        //
+                    this->is_enabled_shuffle),
+            true);
 
-        utility::print(                                    //
-            " -- tabu_search.is_enabled_move_curtail: " +  //
-            utility::to_true_or_false(                     //
-                this->is_enabled_move_curtail));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.is_enabled_move_curtail: " +  //
+                utility::to_true_or_false(             //
+                    this->is_enabled_move_curtail),
+            true);
 
-        utility::print(  //
-            " -- tabu_search.is_enabled_automatic_tabu_tenure_adjustment: " +  //
-            utility::to_true_or_false(  //
-                this->is_enabled_automatic_tabu_tenure_adjustment));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.is_enabled_automatic_tabu_tenure_adjustment: " +  //
+                utility::to_true_or_false(                                 //
+                    this->is_enabled_automatic_tabu_tenure_adjustment),
+            true);
 
-        utility::print(                                                      //
-            " -- tabu_search.is_enabled_automatic_iteration_adjustment: " +  //
-            utility::to_true_or_false(                                       //
-                this->is_enabled_automatic_iteration_adjustment));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.is_enabled_automatic_iteration_adjustment: " +  //
+                utility::to_true_or_false(                               //
+                    this->is_enabled_automatic_iteration_adjustment),
+            true);
 
-        utility::print(                                            //
-            " -- tabu_search.is_enabled_initial_modification: " +  //
-            utility::to_true_or_false(                             //
-                this->is_enabled_initial_modification));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.is_enabled_initial_modification: " +  //
+                utility::to_true_or_false(                     //
+                    this->is_enabled_initial_modification),
+            true);
 
-        utility::print(                                               //
-            " -- tabu_search.intensity_increase_count_threshold: " +  //
-            utility::to_string(                                       //
-                this->intensity_increase_count_threshold, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.intensity_increase_count_threshold: " +  //
+                utility::to_string(                               //
+                    this->intensity_increase_count_threshold, "%d"),
+            true);
 
-        utility::print(                                               //
-            " -- tabu_search.intensity_decrease_count_threshold: " +  //
-            utility::to_string(                                       //
-                this->intensity_decrease_count_threshold, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.intensity_decrease_count_threshold: " +  //
+                utility::to_string(                               //
+                    this->intensity_decrease_count_threshold, "%d"),
+            true);
 
-        utility::print(                                    //
-            " -- tabu_search.iteration_increase_rate: " +  //
-            utility::to_string(                            //
-                this->iteration_increase_rate, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.iteration_increase_rate: " +  //
+                utility::to_string(                    //
+                    this->iteration_increase_rate, "%f"),
+            true);
 
-        utility::print(  //
-            " -- tabu_search.is_enabled_ignore_tabu_if_global_incumbent: " +  //
-            utility::to_true_or_false(                                        //
-                this->is_enabled_ignore_tabu_if_global_incumbent));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.is_enabled_ignore_tabu_if_global_incumbent: " +  //
+                utility::to_true_or_false(                                //
+                    this->is_enabled_ignore_tabu_if_global_incumbent),
+            true);
 
-        utility::print(                                           //
-            " -- tabu_search.number_of_initial_modification: " +  //
-            utility::to_string(                                   //
-                this->number_of_initial_modification, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "tabu_search.number_of_initial_modification: " +  //
+                utility::to_string(                           //
+                    this->number_of_initial_modification, "%d"),
+            true);
     }
 
     /**************************************************************************/

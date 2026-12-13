@@ -104,75 +104,105 @@ struct PenaltyOption {
 
     /*************************************************************************/
     void print(void) const {
-        utility::print(                                          //
-            " -- penalty.penalty_coefficient_relaxing_rate: " +  //
-            utility::to_string(                                  //
-                this->penalty_coefficient_relaxing_rate, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "penalty.penalty_coefficient_relaxing_rate: " +  //
+                utility::to_string(                          //
+                    this->penalty_coefficient_relaxing_rate, "%f"),
+            true);
 
-        utility::print(                                            //
-            " -- penalty.penalty_coefficient_tightening_rate: " +  //
-            utility::to_string(                                    //
-                this->penalty_coefficient_tightening_rate, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "penalty.penalty_coefficient_tightening_rate: " +  //
+                utility::to_string(                            //
+                    this->penalty_coefficient_tightening_rate, "%f"),
+            true);
 
-        utility::print(                                          //
-            " -- penalty.penalty_coefficient_pullback_rate: " +  //
-            utility::to_string(                                  //
-                this->penalty_coefficient_pullback_rate, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "penalty.penalty_coefficient_pullback_rate: " +  //
+                utility::to_string(                          //
+                    this->penalty_coefficient_pullback_rate, "%f"),
+            true);
 
-        utility::print(                                             //
-            " -- penalty.penalty_coefficient_updating_balance: " +  //
-            utility::to_string(                                     //
-                this->penalty_coefficient_updating_balance, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "penalty.penalty_coefficient_updating_balance: " +  //
+                utility::to_string(                             //
+                    this->penalty_coefficient_updating_balance, "%f"),
+            true);
 
-        utility::print(                                    //
-            " -- penalty.initial_penalty_coefficient: " +  //
-            utility::to_string(                            //
-                this->initial_penalty_coefficient, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "penalty.initial_penalty_coefficient: " +  //
+                utility::to_string(                    //
+                    this->initial_penalty_coefficient, "%f"),
+            true);
 
-        utility::print(                                              //
-            " -- penalty.penalty_coefficient_relaxing_rate_min: " +  //
-            utility::to_string(                                      //
-                this->penalty_coefficient_relaxing_rate_min, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "penalty.penalty_coefficient_relaxing_rate_min: " +  //
+                utility::to_string(                              //
+                    this->penalty_coefficient_relaxing_rate_min, "%f"),
+            true);
 
-        utility::print(                                              //
-            " -- penalty.penalty_coefficient_relaxing_rate_max: " +  //
-            utility::to_string(                                      //
-                this->penalty_coefficient_relaxing_rate_max, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "penalty.penalty_coefficient_relaxing_rate_max: " +  //
+                utility::to_string(                              //
+                    this->penalty_coefficient_relaxing_rate_max, "%f"),
+            true);
 
-        utility::print(  //
-            " -- penalty.penalty_coefficient_relaxing_rate_increase_rate: " +  //
-            utility::to_string(  //
-                this->penalty_coefficient_relaxing_rate_increase_rate, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "penalty.penalty_coefficient_relaxing_rate_increase_rate: " +  //
+                utility::to_string(                                        //
+                    this->penalty_coefficient_relaxing_rate_increase_rate,
+                    "%f"),
+            true);
 
-        utility::print(  //
-            " -- penalty.penalty_coefficient_relaxing_rate_decrease_rate: " +  //
-            utility::to_string(  //
-                this->penalty_coefficient_relaxing_rate_decrease_rate, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "penalty.penalty_coefficient_relaxing_rate_decrease_rate: " +  //
+                utility::to_string(                                        //
+                    this->penalty_coefficient_relaxing_rate_decrease_rate,
+                    "%f"),
+            true);
 
-        utility::print(                                   //
-            " -- penalty.inner_stagnation_threshold: " +  //
-            utility::to_string(                           //
-                this->inner_stagnation_threshold, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "penalty.inner_stagnation_threshold: " +  //
+                utility::to_string(                   //
+                    this->inner_stagnation_threshold, "%d"),
+            true);
 
-        utility::print(                                   //
-            " -- penalty.outer_stagnation_threshold: " +  //
-            utility::to_string(                           //
-                this->outer_stagnation_threshold, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "penalty.outer_stagnation_threshold: " +  //
+                utility::to_string(                   //
+                    this->outer_stagnation_threshold, "%d"),
+            true);
 
-        utility::print(                                            //
-            " -- penalty.is_enabled_inner_stagnation_breaker: " +  //
-            utility::to_true_or_false(                             //
-                this->is_enabled_inner_stagnation_breaker));
+        utility::print_with_label(  //
+            " -- ",
+            "penalty.is_enabled_inner_stagnation_breaker: " +  //
+                utility::to_true_or_false(                     //
+                    this->is_enabled_inner_stagnation_breaker),
+            true);
 
-        utility::print(                                             //
-            " -- penalty.is_enabled_group_penalty_coefficient: " +  //
-            utility::to_true_or_false(                              //
-                this->is_enabled_group_penalty_coefficient));
+        utility::print_with_label(  //
+            " -- ",
+            "penalty.is_enabled_group_penalty_coefficient: " +  //
+                utility::to_true_or_false(                      //
+                    this->is_enabled_group_penalty_coefficient),
+            true);
 
-        utility::print(                                              //
-            " -- penalty.is_enabled_shrink_penalty_coefficient: " +  //
-            utility::to_true_or_false(                               //
-                this->is_enabled_shrink_penalty_coefficient));
+        utility::print_with_label(  //
+            " -- ",
+            "penalty.is_enabled_shrink_penalty_coefficient: " +  //
+                utility::to_true_or_false(                       //
+                    this->is_enabled_shrink_penalty_coefficient),
+            true);
     }
 
     /**************************************************************************/

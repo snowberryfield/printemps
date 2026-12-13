@@ -78,46 +78,62 @@ struct ParallelOption {
 
     /*************************************************************************/
     void print(void) const {
-        utility::print(                                                    //
-            " -- parallel.is_enabled_move_evaluation_parallelization: " +  //
-            utility::to_true_or_false(                                     //
-                this->is_enabled_move_evaluation_parallelization));
+        utility::print_with_label(  //
+            " -- ",
+            "parallel.is_enabled_move_evaluation_parallelization: " +  //
+                utility::to_true_or_false(                             //
+                    this->is_enabled_move_evaluation_parallelization),
+            true);
 
-        utility::print(                                         //
-            " -- parallel.is_enabled_cdcl_parallelization: " +  //
-            utility::to_true_or_false(                          //
-                this->is_enabled_cdcl_parallelization));
+        utility::print_with_label(  //
+            " -- ",
+            "parallel.is_enabled_cdcl_parallelization: " +  //
+                utility::to_true_or_false(                  //
+                    this->is_enabled_cdcl_parallelization),
+            true);
 
-        utility::print(                                               //
-            " -- parallel.is_enabled_preprocess_parallelization: " +  //
-            utility::to_true_or_false(                                //
-                this->is_enabled_preprocess_parallelization));
+        utility::print_with_label(  //
+            " -- ",
+            "parallel.is_enabled_preprocess_parallelization: " +  //
+                utility::to_true_or_false(                        //
+                    this->is_enabled_preprocess_parallelization),
+            true);
 
-        utility::print(                                           //
-            " -- parallel.number_of_threads_move_evaluation: " +  //
-            utility::to_string(                                   //
-                this->number_of_threads_move_evaluation, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "parallel.number_of_threads_move_evaluation: " +  //
+                utility::to_string(                           //
+                    this->number_of_threads_move_evaluation, "%d"),
+            true);
 
-        utility::print(                                //
-            " -- parallel.number_of_threads_cdcl: " +  //
-            utility::to_string(                        //
-                this->number_of_threads_cdcl, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "parallel.number_of_threads_cdcl: " +  //
+                utility::to_string(                //
+                    this->number_of_threads_cdcl, "%d"),
+            true);
 
-        utility::print(                                      //
-            " -- parallel.number_of_threads_preprocess: " +  //
-            utility::to_string(                              //
-                this->number_of_threads_preprocess, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "parallel.number_of_threads_preprocess: " +  //
+                utility::to_string(                      //
+                    this->number_of_threads_preprocess, "%d"),
+            true);
 
-        utility::print(  //
-            " -- parallel.is_enabled_thread_count_optimization:"
-            " " +                       //
-            utility::to_true_or_false(  //
-                this->is_enabled_thread_count_optimization));
+        utility::print_with_label(  //
+            " -- ",
+            "parallel.is_enabled_thread_count_optimization:"
+            " " +                           //
+                utility::to_true_or_false(  //
+                    this->is_enabled_thread_count_optimization),
+            true);
 
-        utility::print(                                                //
-            " -- parallel.thread_count_optimization_decay_factor: " +  //
-            utility::to_string(                                        //
-                this->thread_count_optimization_decay_factor, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "parallel.thread_count_optimization_decay_factor: " +  //
+                utility::to_string(                                //
+                    this->thread_count_optimization_decay_factor, "%f"),
+            true);
     }
 
     /**************************************************************************/

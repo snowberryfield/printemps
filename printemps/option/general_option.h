@@ -47,20 +47,26 @@ struct GeneralOption {
 
     /*************************************************************************/
     void print(void) const {
-        utility::print(                 //
-            " -- general.time_max: " +  //
-            utility::to_string(         //
-                this->time_max, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "general.time_max: " +   //
+                utility::to_string(  //
+                    this->time_max, "%f"),
+            true);
 
-        utility::print(                               //
-            " -- general.target_objective_value: " +  //
-            utility::to_string(                       //
-                this->target_objective_value, "%.3e"));
+        utility::print_with_label(  //
+            " -- ",
+            "general.target_objective_value: " +  //
+                utility::to_string(               //
+                    this->target_objective_value, "%.3e"),
+            true);
 
-        utility::print(             //
-            " -- general.seed: " +  //
-            utility::to_string(     //
-                this->seed, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "general.seed: " +       //
+                utility::to_string(  //
+                    this->seed, "%d"),
+            true);
 
         std::string sequence_string = "[";
         for (std::size_t i = 0; i < this->algorithm_sequence.size(); i++) {
@@ -72,9 +78,11 @@ struct GeneralOption {
         }
         sequence_string += "]";
 
-        utility::print(                           //
-            " -- general.algorithm_sequence: " +  //
-            sequence_string);
+        utility::print_with_label(  //
+            " -- ",
+            "general.algorithm_sequence: " +  //
+                sequence_string,
+            true);
     }
 
     /**************************************************************************/

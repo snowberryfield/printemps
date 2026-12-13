@@ -18,7 +18,7 @@ struct LagrangeDualOption {
     int    queue_size;
     int    log_interval;
 
-    static constexpr bool   DEFAULT_IS_ENABLED            = true;
+    static constexpr bool   DEFAULT_IS_ENABLED            = false;
     static constexpr int    DEFAULT_ITERATION_MAX         = 10000;
     static constexpr double DEFAULT_TIME_MAX              = 120.0;
     static constexpr double DEFAULT_STEP_SIZE_EXTEND_RATE = 1.05;
@@ -51,45 +51,61 @@ struct LagrangeDualOption {
 
     /*************************************************************************/
     void print(void) const {
-        utility::print(                         //
-            " -- lagrange_dual.is_enabled: " +  //
-            utility::to_true_or_false(          //
-                this->is_enabled));
+        utility::print_with_label(  //
+            " -- ",
+            "lagrange_dual.is_enabled: " +  //
+                utility::to_true_or_false(  //
+                    this->is_enabled),
+            true);
 
-        utility::print(                            //
-            " -- lagrange_dual.iteration_max: " +  //
-            utility::to_string(                    //
-                this->iteration_max, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "lagrange_dual.iteration_max: " +  //
+                utility::to_string(            //
+                    this->iteration_max, "%d"),
+            true);
 
-        utility::print(                       //
-            " -- lagrange_dual.time_max: " +  //
-            utility::to_string(               //
-                this->time_max, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "lagrange_dual.time_max: " +  //
+                utility::to_string(       //
+                    this->time_max, "%f"),
+            true);
 
-        utility::print(                                    //
-            " -- lagrange_dual.step_size_extend_rate: " +  //
-            utility::to_string(                            //
-                this->step_size_extend_rate, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "lagrange_dual.step_size_extend_rate: " +  //
+                utility::to_string(                    //
+                    this->step_size_extend_rate, "%f"),
+            true);
 
-        utility::print(                                    //
-            " -- lagrange_dual.step_size_reduce_rate: " +  //
-            utility::to_string(                            //
-                this->step_size_reduce_rate, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "lagrange_dual.step_size_reduce_rate: " +  //
+                utility::to_string(                    //
+                    this->step_size_reduce_rate, "%f"),
+            true);
 
-        utility::print(                        //
-            " -- lagrange_dual.tolerance: " +  //
-            utility::to_string(                //
-                this->tolerance, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "lagrange_dual.tolerance: " +  //
+                utility::to_string(        //
+                    this->tolerance, "%f"),
+            true);
 
-        utility::print(                         //
-            " -- lagrange_dual.queue_size: " +  //
-            utility::to_string(                 //
-                this->queue_size, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "lagrange_dual.queue_size: " +  //
+                utility::to_string(         //
+                    this->queue_size, "%d"),
+            true);
 
-        utility::print(                           //
-            " -- lagrange_dual.log_interval: " +  //
-            utility::to_string(                   //
-                this->log_interval, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "lagrange_dual.log_interval: " +  //
+                utility::to_string(           //
+                    this->log_interval, "%d"),
+            true);
     }
 
     /**************************************************************************/

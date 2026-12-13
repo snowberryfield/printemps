@@ -163,119 +163,159 @@ struct PreprocessOption {
 
     /*************************************************************************/
     void print(void) const {
-        utility::print(                               //
-            " -- preprocess.is_enabled_presolve: " +  //
-            utility::to_true_or_false(                //
-                this->is_enabled_presolve));
+        utility::print_with_label(  //
+            " -- ",
+            "preprocess.is_enabled_presolve: " +  //
+                utility::to_true_or_false(        //
+                    this->is_enabled_presolve),
+            true);
 
-        utility::print(                                                    //
-            " -- preprocess.is_enabled_remove_duplicated_constraints: " +  //
-            utility::to_true_or_false(                                     //
-                this->is_enabled_remove_duplicated_constraints));
+        utility::print_with_label(  //
+            " -- ",
+            "preprocess.is_enabled_remove_duplicated_constraints: " +  //
+                utility::to_true_or_false(                             //
+                    this->is_enabled_remove_duplicated_constraints),
+            true);
 
-        utility::print(                                                      //
-            " -- preprocess.is_enabled_remove_implicit_fixed_variables: " +  //
-            utility::to_true_or_false(                                       //
-                this->is_enabled_remove_implicit_fixed_variables));
+        utility::print_with_label(  //
+            " -- ",
+            "preprocess.is_enabled_remove_implicit_fixed_variables: " +  //
+                utility::to_true_or_false(                               //
+                    this->is_enabled_remove_implicit_fixed_variables),
+            true);
 
-        utility::print(                                                     //
-            " -- preprocess.is_enabled_remove_redundant_set_variables: " +  //
-            utility::to_true_or_false(                                      //
-                this->is_enabled_remove_redundant_set_variables));
+        utility::print_with_label(  //
+            " -- ",
+            "preprocess.is_enabled_remove_redundant_set_variables: " +  //
+                utility::to_true_or_false(                              //
+                    this->is_enabled_remove_redundant_set_variables),
+            true);
 
-        utility::print(                                                       //
-            " -- preprocess.is_enabled_remove_redundant_set_constraints: " +  //
-            utility::to_true_or_false(                                        //
-                this->is_enabled_remove_redundant_set_constraints));
+        utility::print_with_label(  //
+            " -- ",
+            "preprocess.is_enabled_remove_redundant_set_constraints: " +  //
+                utility::to_true_or_false(                                //
+                    this->is_enabled_remove_redundant_set_constraints),
+            true);
 
-        utility::print(
-            " -- "
+        utility::print_with_label(
+            " -- ",
+            ""
             "preprocess.is_enabled_extract_implicit_equality_constraints:"
-            " " +                       //
-            utility::to_true_or_false(  //
-                this->is_enabled_extract_implicit_equality_constraints));
+            " " +                           //
+                utility::to_true_or_false(  //
+                    this->is_enabled_extract_implicit_equality_constraints),
+            true);
 
-        utility::print(                                      //
-            " -- preprocess.is_enabled_online_bounding: " +  //
-            utility::to_true_or_false(                       //
-                this->is_enabled_online_bounding));
+        utility::print_with_label(  //
+            " -- ",
+            "preprocess.is_enabled_online_bounding: " +  //
+                utility::to_true_or_false(               //
+                    this->is_enabled_online_bounding),
+            true);
 
-        utility::print(                                               //
-            " -- preprocess.is_enabled_initial_value_correction: " +  //
-            utility::to_true_or_false(                                //
-                this->is_enabled_initial_value_correction));
+        utility::print_with_label(  //
+            " -- ",
+            "preprocess.is_enabled_initial_value_correction: " +  //
+                utility::to_true_or_false(                        //
+                    this->is_enabled_initial_value_correction),
+            true);
 
-        utility::print(                                                   //
-            " -- preprocess.is_enabled_partial_feasible_enumeration: " +  //
-            utility::to_true_or_false(                                    //
-                this->is_enabled_partial_feasible_enumeration));
+        utility::print_with_label(  //
+            " -- ",
+            "preprocess.is_enabled_partial_feasible_enumeration: " +  //
+                utility::to_true_or_false(                            //
+                    this->is_enabled_partial_feasible_enumeration),
+            true);
 
-        utility::print(                                                     //
-            " -- preprocess.is_enabled_extract_dependent_exclusive_or: " +  //
-            utility::to_true_or_false(                                      //
-                this->is_enabled_extract_dependent_exclusive_or));
+        utility::print_with_label(  //
+            " -- ",
+            "preprocess.is_enabled_extract_dependent_exclusive_or: " +  //
+                utility::to_true_or_false(                              //
+                    this->is_enabled_extract_dependent_exclusive_or),
+            true);
 
-        utility::print(                                                      //
-            " -- preprocess.is_enabled_extract_dependent_exclusive_nor: " +  //
-            utility::to_true_or_false(                                       //
-                this->is_enabled_extract_dependent_exclusive_nor));
+        utility::print_with_label(  //
+            " -- ",
+            "preprocess.is_enabled_extract_dependent_exclusive_nor: " +  //
+                utility::to_true_or_false(                               //
+                    this->is_enabled_extract_dependent_exclusive_nor),
+            true);
 
-        utility::print(  //
-            " -- preprocess.is_enabled_extract_dependent_inverted_integers: " +  //
-            utility::to_true_or_false(  //
-                this->is_enabled_extract_dependent_inverted_integers));
+        utility::print_with_label(  //
+            " -- ",
+            "preprocess.is_enabled_extract_dependent_inverted_integers: " +  //
+                utility::to_true_or_false(                                   //
+                    this->is_enabled_extract_dependent_inverted_integers),
+            true);
 
-        utility::print(  //
-            " -- preprocess.is_enabled_extract_dependent_balanced_integers: " +  //
-            utility::to_true_or_false(  //
-                this->is_enabled_extract_dependent_balanced_integers));
+        utility::print_with_label(  //
+            " -- ",
+            "preprocess.is_enabled_extract_dependent_balanced_integers: " +  //
+                utility::to_true_or_false(                                   //
+                    this->is_enabled_extract_dependent_balanced_integers),
+            true);
 
-        utility::print(  //
-            " -- "
+        utility::print_with_label(  //
+            " -- ",
+            ""
             "preprocess.is_enabled_extract_dependent_constant_sum_integers: "
-            " " +                       //
-            utility::to_true_or_false(  //
-                this->is_enabled_extract_dependent_constant_sum_integers));
+            " " +                           //
+                utility::to_true_or_false(  //
+                    this->is_enabled_extract_dependent_constant_sum_integers),
+            true);
 
-        utility::print(  //
-            " -- "
+        utility::print_with_label(  //
+            " -- ",
+            ""
             "preprocess.is_enabled_extract_dependent_constant_difference_"
-            "integers: " +              //
-            utility::to_true_or_false(  //
-                this->is_enabled_extract_dependent_constant_difference_integers));
+            "integers: " +                  //
+                utility::to_true_or_false(  //
+                    this->is_enabled_extract_dependent_constant_difference_integers),
+            true);
 
-        utility::print(  //
-            " -- "
+        utility::print_with_label(  //
+            " -- ",
+            ""
             "preprocess.is_enabled_extract_dependent_constant_ratio_integers:"
-            " " +                       //
-            utility::to_true_or_false(  //
-                this->is_enabled_extract_dependent_constant_ratio_integers));
+            " " +                           //
+                utility::to_true_or_false(  //
+                    this->is_enabled_extract_dependent_constant_ratio_integers),
+            true);
 
-        utility::print(  //
-            " -- "
+        utility::print_with_label(  //
+            " -- ",
+            ""
             "preprocess.is_enabled_extract_dependent_trinomial_exclusive_nor:"
-            " " +                       //
-            utility::to_true_or_false(  //
-                this->is_enabled_extract_dependent_trinomial_exclusive_nor));
+            " " +                           //
+                utility::to_true_or_false(  //
+                    this->is_enabled_extract_dependent_trinomial_exclusive_nor),
+            true);
 
-        utility::print(  //
-            " -- "
+        utility::print_with_label(  //
+            " -- ",
+            ""
             "preprocess.is_enabled_extract_dependent_all_or_nothing:"
-            " " +                       //
-            utility::to_true_or_false(  //
-                this->is_enabled_extract_dependent_all_or_nothing));
+            " " +                           //
+                utility::to_true_or_false(  //
+                    this->is_enabled_extract_dependent_all_or_nothing),
+            true);
 
-        utility::print(                                                     //
-            " -- preprocess.is_enabled_extract_dependent_intermediate: " +  //
-            utility::to_true_or_false(                                      //
-                this->is_enabled_extract_dependent_intermediate));
+        utility::print_with_label(  //
+            " -- ",
+            "preprocess.is_enabled_extract_dependent_intermediate: " +  //
+                utility::to_true_or_false(                              //
+                    this->is_enabled_extract_dependent_intermediate),
+            true);
 
-        utility::print(  //
-            " -- "
+        utility::print_with_label(  //
+            " -- ",
+            ""
             "preprocess.is_enabled_extract_dependent_using_partial_feasible_"
-            "enumeration: " +           //
-            utility::to_true_or_false(  //
-                this->is_enabled_extract_dependent_using_partial_feasible_enumeration));
+            "enumeration: " +               //
+                utility::to_true_or_false(  //
+                    this->is_enabled_extract_dependent_using_partial_feasible_enumeration),
+            true);
     }
 
     /**************************************************************************/

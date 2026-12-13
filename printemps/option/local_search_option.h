@@ -39,25 +39,33 @@ struct LocalSearchOption {
 
     /*************************************************************************/
     void print(void) const {
-        utility::print(                        //
-            " -- local_search.is_enabled: " +  //
-            utility::to_true_or_false(         //
-                this->is_enabled));
+        utility::print_with_label(  //
+            " -- ",
+            "local_search.is_enabled: " +   //
+                utility::to_true_or_false(  //
+                    this->is_enabled),
+            true);
 
-        utility::print(                           //
-            " -- local_search.iteration_max: " +  //
-            utility::to_string(                   //
-                this->iteration_max, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "local_search.iteration_max: " +  //
+                utility::to_string(           //
+                    this->iteration_max, "%d"),
+            true);
 
-        utility::print(                      //
-            " -- local_search.time_max: " +  //
-            utility::to_string(              //
-                this->time_max, "%f"));
+        utility::print_with_label(  //
+            " -- ",
+            "local_search.time_max: " +  //
+                utility::to_string(      //
+                    this->time_max, "%f"),
+            true);
 
-        utility::print(                          //
-            " -- local_search.log_interval: " +  //
-            utility::to_string(                  //
-                this->log_interval, "%d"));
+        utility::print_with_label(  //
+            " -- ",
+            "local_search.log_interval: " +  //
+                utility::to_string(          //
+                    this->log_interval, "%d"),
+            true);
     }
 
     /**************************************************************************/
