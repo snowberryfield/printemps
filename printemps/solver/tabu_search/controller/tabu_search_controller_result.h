@@ -22,8 +22,7 @@ struct TabuSearchControllerResult {
     /*************************************************************************/
     TabuSearchControllerResult(
         const TabuSearchControllerState<T_Variable, T_Expression> &a_STATE)
-        : update_status(a_STATE.total_update_status),
-          state(a_STATE) {
+        : update_status(a_STATE.total_update_status), state(a_STATE) {
         /// nothing to do
     }
 

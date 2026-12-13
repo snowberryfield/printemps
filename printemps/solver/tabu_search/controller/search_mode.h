@@ -17,9 +17,10 @@ inline const std::unordered_map<std::string, SearchMode> SearchModeMap = {
 };
 
 /*****************************************************************************/
-inline const std::unordered_map<SearchMode, std::string> SearchModeInverseMap = {
-    {SearchMode::Intensify, "Intensify"},  //
-    {SearchMode::Diversify, "Diversify"}   //
+inline const std::unordered_map<SearchMode, std::string> SearchModeInverseMap =
+    {
+        {SearchMode::Intensify, "Intensify"},  //
+        {SearchMode::Diversify, "Diversify"}   //
 };
 }  // namespace printemps::solver::tabu_search::controller
 

@@ -114,7 +114,6 @@ class SelectionExtractor {
     }
 
    public:
-
     /*************************************************************************/
     inline std::vector<model_component::Selection<T_Variable, T_Expression>>
     extract_by_defined_order(void) {
@@ -265,9 +264,8 @@ class SelectionExtractor {
     }
 
     /*************************************************************************/
-    inline void print(
-        const SelectionExtractorResult<T_Variable, T_Expression>
-            &a_RESULT) const {
+    inline void print(const SelectionExtractorResult<T_Variable, T_Expression>
+                          &a_RESULT) const {
         for (const auto &selection : a_RESULT.selections) {
             const auto MESSAGE = this->format_message(selection);
             if (!MESSAGE.empty()) {

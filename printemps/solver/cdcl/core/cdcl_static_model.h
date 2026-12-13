@@ -43,12 +43,11 @@ class CDCLStaticModel {
     std::vector<std::pair<int, int>> m_initial_binary_clauses;
 
     /*************************************************************************/
-    inline void build_constraint(
-        const std::vector<int>&    a_VARIABLE_INDICES,
-        const std::vector<double>& a_COEFFICIENTS,
-        const double               a_RHS,
-        const model_component::Constraint<int, double>*
-            a_ORIGINAL_CONSTRAINT_PTR = nullptr) {
+    inline void build_constraint(const std::vector<int>&    a_VARIABLE_INDICES,
+                                 const std::vector<double>& a_COEFFICIENTS,
+                                 const double               a_RHS,
+                                 const model_component::Constraint<int, double>*
+                                     a_ORIGINAL_CONSTRAINT_PTR = nullptr) {
         const int NUMBER_OF_NON_ZERO_ELEMENTS =
             static_cast<int>(a_VARIABLE_INDICES.size());
 

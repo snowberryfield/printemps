@@ -21,9 +21,9 @@ struct CDCLCoreConstant {
     static constexpr int NO_VALUE               = -1;
     static constexpr int MINIMIZATION_SEEN_ID   = -1;
 
-    static constexpr int CLAUSE_MINIMIZATION_MAX_STEPS             = 50;
-    static constexpr int RANDOM_VARIABLE_SELECTION_MAX_ATTEMPTS    = 10;
-    static constexpr int TIME_CHECK_ITERATION_MASK                 = 1023;
+    static constexpr int    CLAUSE_MINIMIZATION_MAX_STEPS          = 50;
+    static constexpr int    RANDOM_VARIABLE_SELECTION_MAX_ATTEMPTS = 10;
+    static constexpr int    TIME_CHECK_ITERATION_MASK              = 1023;
     static constexpr double ACTIVITY_RESCALE_THRESHOLD             = 1e20;
     static constexpr double ACTIVITY_RESCALE_FACTOR                = 1e-20;
     static constexpr double INITIAL_ACTIVITY_NOISE_EPSILON         = 1e-6;

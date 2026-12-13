@@ -9,10 +9,10 @@
 namespace printemps::solver::cdcl::core {
 /*****************************************************************************/
 struct CardinalityConstraint {
-    int index;
+    int                                             index;
     const model_component::Constraint<int, double>* original_constraint_ptr;
-    int rhs;
-    int literal_block_distance;
+    int                                             rhs;
+    int                                             literal_block_distance;
 
     std::vector<int> positive_variable_indices;
     std::vector<int> negative_variable_indices;

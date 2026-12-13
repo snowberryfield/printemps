@@ -215,8 +215,8 @@ class PDLPController {
         /**
          * Skip PDLP if the problem does not match pdlp.target.
          */
-        if (this->satisfy_target_skip_condition(
-                this->m_option.output.verbose >= option::verbose::Outer)) {
+        if (this->satisfy_target_skip_condition(this->m_option.output.verbose >=
+                                                option::verbose::Outer)) {
             m_result.initialize();
             return;
         }

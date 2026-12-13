@@ -35,19 +35,19 @@ struct Status {
     std::string name;
     int         number_of_variables;
     int         number_of_constraints;
-    double elapsed_time;
-    int    number_of_pdlp_runs;
-    int    number_of_cdcl_runs;
-    int    number_of_lagrange_dual_runs;
-    int    number_of_local_search_runs;
-    int    number_of_tabu_search_runs;
-    long   number_of_pdlp_iterations;
-    long   number_of_cdcl_iterations;
-    long   number_of_lagrange_dual_iterations;
-    long   number_of_local_search_iterations;
-    long   number_of_tabu_search_iterations;
-    long   number_of_tabu_search_loops;
-    long   number_of_evaluated_moves;
+    double      elapsed_time;
+    int         number_of_pdlp_runs;
+    int         number_of_cdcl_runs;
+    int         number_of_lagrange_dual_runs;
+    int         number_of_local_search_runs;
+    int         number_of_tabu_search_runs;
+    long        number_of_pdlp_iterations;
+    long        number_of_cdcl_iterations;
+    long        number_of_lagrange_dual_iterations;
+    long        number_of_local_search_iterations;
+    long        number_of_tabu_search_iterations;
+    long        number_of_tabu_search_loops;
+    long        number_of_evaluated_moves;
 
     double averaged_inner_iteration_speed;
     double averaged_move_evaluation_speed;
@@ -161,11 +161,14 @@ struct Status {
             this->model_ptr->reference().number_of_constraints();
         this->elapsed_time = a_solver_ptr->time_keeper().elapsed_time();
 
-        this->number_of_pdlp_runs          = STATISTICS.number_of_pdlp_runs;
-        this->number_of_cdcl_runs          = STATISTICS.number_of_cdcl_runs;
-        this->number_of_lagrange_dual_runs = STATISTICS.number_of_lagrange_dual_runs;
-        this->number_of_local_search_runs  = STATISTICS.number_of_local_search_runs;
-        this->number_of_tabu_search_runs   = STATISTICS.number_of_tabu_search_runs;
+        this->number_of_pdlp_runs = STATISTICS.number_of_pdlp_runs;
+        this->number_of_cdcl_runs = STATISTICS.number_of_cdcl_runs;
+        this->number_of_lagrange_dual_runs =
+            STATISTICS.number_of_lagrange_dual_runs;
+        this->number_of_local_search_runs =
+            STATISTICS.number_of_local_search_runs;
+        this->number_of_tabu_search_runs =
+            STATISTICS.number_of_tabu_search_runs;
 
         this->number_of_pdlp_iterations = STATISTICS.number_of_pdlp_iterations;
         this->number_of_cdcl_iterations = STATISTICS.number_of_cdcl_iterations;

@@ -630,8 +630,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
                 "The number of dimensions does not match."));
         }
 
-        auto flat_index =
-            this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
+        auto flat_index = this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
         return m_expressions[flat_index];
     }
 
@@ -646,8 +645,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
                 "The number of dimensions does not match."));
         }
 
-        auto flat_index =
-            this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
+        auto flat_index = this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
 
         return m_expressions[flat_index];
     }

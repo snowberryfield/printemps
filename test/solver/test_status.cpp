@@ -189,8 +189,7 @@ TEST(TestStatus, add_partial_feasible_enumeration) {
         const auto VARIABLES = GROUP.get<utility::json::JsonArray>("variables");
         const auto CONSTRAINTS =
             GROUP.get<utility::json::JsonArray>("constraints");
-        const auto NUMBER_OF_SOLUTIONS =
-            GROUP.get<int>("number_of_solutions");
+        const auto NUMBER_OF_SOLUTIONS = GROUP.get<int>("number_of_solutions");
         const auto SOLUTIONS = GROUP.get<utility::json::JsonArray>("solutions");
         const auto FIXED_VARIABLES =
             GROUP.get<utility::json::JsonObject>("fixed_variables");

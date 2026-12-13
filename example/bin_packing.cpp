@@ -14,20 +14,19 @@ int main(void) {
      * the number of bin to pack all given items. The problem is formulated as a
      * binary linear optimization problem as follows:
      *
-     * (P):  maximize   y
+     * (P):  minimize   sum_{m=1}^{M} y_{m}
      *         x, y
-     *      subject to sum_{m=1}^{M} x_{n, m} = 1        (n=1,...,N),
-     *                 sum_{n=1}^{N} v_{n} x_{n, m} <= C (m=1,...,M),
-     *                 x_{n, m} \in {0, 1}               (n=1,...,N,
-     * m=1,...,M}), y_{m} \in {0, 1}                  (m=1,...,M}),
+     *      subject to sum_{m=1}^{M} x_{n, m} = 1              (n=1,...,N),
+     *                 sum_{n=1}^{N} v_{n} x_{n, m} <= C y_{m} (m=1,...,M),
+     *                 x_{n, m} \in {0, 1}                     (n=1,...,N,
+     * m=1,...,M), y_{m} \in {0, 1}                        (m=1,...,M),
      *
      * where N and M denote the number of items and bins, respectively. The
-     * symbol x_{n, m} (n=1,...,N, m=1,...,M) and y_{m} (m=1,...,M) denotes a
-     * binary variable of which value takes 1 if and only if the item n is
-     * included in bin m. The symbol y_{m} (m=1,...,M) also detnotes a binary
-     * variable of which value takes 1 if the bin m is used. The symbol v_{n}
-     * (n=1,...,N) denotes the volume of the item n, and the symbol C denotes
-     * the capacity of a bin.
+     * symbol x_{n, m} (n=1,...,N, m=1,...,M) denotes a binary variable of
+     * which value takes 1 if and only if the item n is included in bin m. The
+     * symbol y_{m} (m=1,...,M) denotes a binary variable of which value takes
+     * 1 if the bin m is used. The symbol v_{n} (n=1,...,N) denotes the volume
+     * of the item n, and the symbol C denotes the capacity of a bin.
      */
     int number_of_items = 100;
     int number_of_bins  = 30;

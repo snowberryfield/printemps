@@ -151,8 +151,8 @@ class LocalSearchController {
         /**
          * Skip local search if already solved.
          */
-        if (this->satisfy_solved_skip_condition(
-                this->m_option.output.verbose >= option::verbose::Outer)) {
+        if (this->satisfy_solved_skip_condition(this->m_option.output.verbose >=
+                                                option::verbose::Outer)) {
             m_result.initialize();
             return;
         }
@@ -222,8 +222,7 @@ class LocalSearchController {
         /**
          * Store the result.
          */
-        m_result = LocalSearchControllerResult(
-            local_search_result);
+        m_result = LocalSearchControllerResult(local_search_result);
 
         /**
          * Propagate termination status to GlobalState.
@@ -280,8 +279,7 @@ class LocalSearchController {
     }
 
     /*************************************************************************/
-    inline const LocalSearchControllerResult& result(
-        void) const {
+    inline const LocalSearchControllerResult& result(void) const {
         return m_result;
     }
 };

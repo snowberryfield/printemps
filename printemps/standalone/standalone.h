@@ -197,8 +197,7 @@ class Standalone {
             is_specified_iteration_max_in_file ||
             CONFIGURATION.iteration_max.has_value();
         const bool IS_SPECIFIED_TIME_MAX =
-            is_specified_time_max_in_file ||
-            CONFIGURATION.time_max.has_value();
+            is_specified_time_max_in_file || CONFIGURATION.time_max.has_value();
 
         if (IS_SPECIFIED_ITERATION_MAX && !IS_SPECIFIED_TIME_MAX) {
             m_option.general.time_max = -1.0;

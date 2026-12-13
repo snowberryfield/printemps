@@ -121,7 +121,8 @@ class FastJsonParser {
 
         if (!is_float) {
             long long val = 0;
-            auto [p, ec]  = std::from_chars(start_position, current_position, val);
+            auto [p, ec] =
+                std::from_chars(start_position, current_position, val);
             if (ec == std::errc()) {
                 if (val >= std::numeric_limits<int>::min() &&
                     val <= std::numeric_limits<int>::max()) {
@@ -140,8 +141,7 @@ class FastJsonParser {
    public:
     /*************************************************************************/
     FastJsonParser(const char* a_start_position, const char* a_end_position)
-        : m_current_position(a_start_position),
-          m_end_position(a_end_position) {
+        : m_current_position(a_start_position), m_end_position(a_end_position) {
     }
 
     /*************************************************************************/

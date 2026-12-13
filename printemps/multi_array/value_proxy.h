@@ -268,8 +268,8 @@ inline void print_values(
         int   number_of_elements = proxy.number_of_elements();
         for (int i = 0; i < number_of_elements; i++) {
             utility::print(a_CATEGORY + "." + proxy.flat_indexed_names(i) +
-                            " = " +
-                            std::to_string(proxy.flat_indexed_values(i)));
+                           " = " +
+                           std::to_string(proxy.flat_indexed_values(i)));
         }
     }
 }

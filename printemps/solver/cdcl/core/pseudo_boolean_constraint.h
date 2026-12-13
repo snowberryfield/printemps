@@ -9,10 +9,10 @@
 namespace printemps::solver::cdcl::core {
 /*****************************************************************************/
 struct PseudoBooleanConstraint {
-    int     index;
+    int                                             index;
     const model_component::Constraint<int, double>* original_constraint_ptr;
-    int64_t rhs;
-    int64_t unassigned_max_contribution;
+    int64_t                                         rhs;
+    int64_t                                         unassigned_max_contribution;
 
     std::vector<std::pair<int, int64_t>> positive_terms;
     std::vector<std::pair<int, int64_t>> negative_terms;

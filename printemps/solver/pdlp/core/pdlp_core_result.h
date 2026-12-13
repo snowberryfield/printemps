@@ -25,7 +25,7 @@ struct PDLPCoreResult {
     }
 
     /*************************************************************************/
-    PDLPCoreResult(const PDLPCoreState &a_STATE,
+    PDLPCoreResult(const PDLPCoreState  &a_STATE,
                    const option::Option &a_OPTION) {
         this->setup(a_STATE, a_OPTION);
     }
@@ -41,7 +41,7 @@ struct PDLPCoreResult {
     }
 
     /*************************************************************************/
-    inline void setup(const PDLPCoreState &a_STATE,
+    inline void setup(const PDLPCoreState  &a_STATE,
                       const option::Option &a_OPTION) {
         this->number_of_iterations = a_STATE.total_iteration;
         this->elapsed_time         = a_STATE.elapsed_time;

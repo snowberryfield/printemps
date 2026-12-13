@@ -121,8 +121,7 @@ class FixedSizeHashMap {
 
     /*************************************************************************/
     /// Copy constructor
-    FixedSizeHashMap(
-        const FixedSizeHashMap<T_Key, T_Value, T_Hash> &a_OTHER) {
+    FixedSizeHashMap(const FixedSizeHashMap<T_Key, T_Value, T_Hash> &a_OTHER) {
         this->initialize();
         if (a_OTHER.m_is_memory_allocated) {
             m_shift_size          = a_OTHER.m_shift_size;
@@ -250,7 +249,7 @@ class FixedSizeHashMap {
 
     /*************************************************************************/
     inline void setup(const std::unordered_map<T_Key, T_Value> &a_UNORDERED_MAP,
-                      const std::uint_fast32_t                  a_KEY_SIZE = 1) {
+                      const std::uint_fast32_t a_KEY_SIZE = 1) {
         this->allocate_buckets(a_UNORDERED_MAP.size(), a_KEY_SIZE);
 
         for (const auto &item : a_UNORDERED_MAP) {
@@ -270,9 +269,8 @@ class FixedSizeHashMap {
     }
 
     /*************************************************************************/
-    inline T_Value at(
-        const T_Key   a_KEY,
-        const T_Value a_DEFAULT_VALUE = T_Value{}) const noexcept {
+    inline T_Value at(const T_Key a_KEY, const T_Value a_DEFAULT_VALUE =
+                                             T_Value{}) const noexcept {
         std::uint_fast32_t index =
             this->compute_index(this->compute_hash(a_KEY));
 

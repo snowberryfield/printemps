@@ -18,12 +18,9 @@ struct AdjacentNode {
     }
 
     /*************************************************************************/
-    AdjacentNode(const int    a_NODE_INDEX,
-                 const double a_WEIGHT     = 0.0,
-                 const int    a_EDGE_INDEX = 0)
-        : node_index(a_NODE_INDEX),
-          weight(a_WEIGHT),
-          edge_index(a_EDGE_INDEX) {
+    AdjacentNode(const int a_NODE_INDEX, const double a_WEIGHT = 0.0,
+                 const int a_EDGE_INDEX = 0)
+        : node_index(a_NODE_INDEX), weight(a_WEIGHT), edge_index(a_EDGE_INDEX) {
     }
 };
 }  // namespace printemps::utility::graph

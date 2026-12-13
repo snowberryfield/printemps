@@ -51,7 +51,7 @@ class UniformRandom {
     }
 
     /*************************************************************************/
-    inline T_Value generate_random() {
+    inline T_Value generate_random(void) {
         return m_distribution(m_engine);
     }
 };

@@ -56,7 +56,7 @@ struct Reference {
     }
 
     /*************************************************************************/
-    inline void update_variable_reference() {
+    inline void update_variable_reference(void) {
         VariableReference<T_Variable, T_Expression>     variable_reference;
         VariableTypeReference<T_Variable, T_Expression> variable_type_reference;
 

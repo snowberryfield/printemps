@@ -369,9 +369,8 @@ class Solver {
     }
 
     /*************************************************************************/
-    inline bool is_algorithm_enabled(
-        const option::algorithm_type::AlgorithmType a_ALGORITHM)
-        const noexcept {
+    inline bool is_algorithm_enabled(const option::algorithm_type::AlgorithmType
+                                         a_ALGORITHM) const noexcept {
         switch (a_ALGORITHM) {
             case option::algorithm_type::AlgorithmType::PDLP:
                 return m_option.pdlp.is_enabled;

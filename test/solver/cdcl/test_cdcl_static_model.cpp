@@ -280,14 +280,12 @@ TEST(TestCDCLStaticModel, add_dual_bound_constraint_minimization) {
     const auto& PB = static_model.pseudo_boolean_constraints().back();
     EXPECT_EQ(2, PB.rhs);
     EXPECT_EQ(nullptr, PB.original_constraint_ptr);
-    EXPECT_EQ(
-        1u,
-        static_model.variable_to_pseudo_boolean_positive_constraints()[0]
-            .size());
-    EXPECT_EQ(
-        1u,
-        static_model.variable_to_pseudo_boolean_negative_constraints()[1]
-            .size());
+    EXPECT_EQ(1u,
+              static_model.variable_to_pseudo_boolean_positive_constraints()[0]
+                  .size());
+    EXPECT_EQ(1u,
+              static_model.variable_to_pseudo_boolean_negative_constraints()[1]
+                  .size());
 }
 
 /*****************************************************************************/

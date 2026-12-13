@@ -16,10 +16,10 @@ TEST(TestResult, constructor) {
     Status<int, double>                    status;
     solution::SolutionArchive<int, double> archive;
 
-    status.termination_status = TerminationStatus::OPTIMAL;
-    const auto& CONST_SOLUTION = solution;
-    const auto& CONST_STATUS   = status;
-    const auto& CONST_ARCHIVE  = archive;
+    status.termination_status          = TerminationStatus::OPTIMAL;
+    const auto&         CONST_SOLUTION = solution;
+    const auto&         CONST_STATUS   = status;
+    const auto&         CONST_ARCHIVE  = archive;
     Result<int, double> result(CONST_SOLUTION, CONST_STATUS, CONST_ARCHIVE);
 
     EXPECT_EQ(result.status.termination_status, TerminationStatus::OPTIMAL);

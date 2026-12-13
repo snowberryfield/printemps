@@ -35,7 +35,7 @@ class TabuSearchControllerLogger {
         const std::string                                   &a_FILE_NAME,
         TabuSearchController<T_Variable, T_Expression>      *a_controller_ptr,
         TabuSearchControllerState<T_Variable, T_Expression> *a_state_ptr,
-        const bool                                           a_IS_APPEND = false) {
+        const bool a_IS_APPEND = false) {
         this->setup(a_FILE_NAME, a_controller_ptr, a_state_ptr, a_IS_APPEND);
     }
 
@@ -50,11 +50,10 @@ class TabuSearchControllerLogger {
     }
 
     /*************************************************************************/
-    void setup(
-        const std::string                                   &a_FILE_NAME,
-        TabuSearchController<T_Variable, T_Expression>      *a_controller_ptr,
-        TabuSearchControllerState<T_Variable, T_Expression> *a_state_ptr,
-        const bool                                           a_IS_APPEND = false) {
+    void setup(const std::string                              &a_FILE_NAME,
+               TabuSearchController<T_Variable, T_Expression> *a_controller_ptr,
+               TabuSearchControllerState<T_Variable, T_Expression> *a_state_ptr,
+               const bool a_IS_APPEND = false) {
         this->initialize();
         m_file_name = a_FILE_NAME;
         if (a_IS_APPEND) {
@@ -79,35 +78,35 @@ class TabuSearchControllerLogger {
 
     /*************************************************************************/
     void write_header(void) {
-        m_ofstream                                            //
-            << "#iteration "                                  //
-            << "cumulative_iteration "                        //
-            << "tabu_search_run_count "                       //
-            << "has_other_solver_since_last_tabu_search "     //
-            << "elapsed_time "                                //
-            << "averaged_inner_iteration_speed "              //
-            << "averaged_move_evaluation_speed "              //
-            << "local_objective "                             //
-            << "local_violation "                             //
-            << "global_objective "                            //
-            << "global_violation "                            //
-            << "primal_intensity "                            //
-            << "dual_intensity "                              //
-            << "performance "                                 //
-            << "update_status "                               //
-            << "distance_from_current_solution "              //
-            << "distance_from_global_solution "               //
-            << "employing_local_solution_flag "               //
-            << "employing_global_solution_flag "              //
-            << "employing_previous_solution_flag "            //
-            << "is_enabled_penalty_coefficient_relaxing "     //
-            << "is_enabled_penalty_coefficient_tightening "   //
-            << "penalty_coefficient_reset_flag "              //
-            << "penalty_coefficient_relaxing_rate "           //
-            << "penalty_coefficient_tightening_rate "         //
-            << "is_enabled_forcibly_initial_modification "    //
-            << "number_of_initial_modification "              //
-            << "initial_tabu_tenure "                         //
+        m_ofstream                                           //
+            << "#iteration "                                 //
+            << "cumulative_iteration "                       //
+            << "tabu_search_run_count "                      //
+            << "has_other_solver_since_last_tabu_search "    //
+            << "elapsed_time "                               //
+            << "averaged_inner_iteration_speed "             //
+            << "averaged_move_evaluation_speed "             //
+            << "local_objective "                            //
+            << "local_violation "                            //
+            << "global_objective "                           //
+            << "global_violation "                           //
+            << "primal_intensity "                           //
+            << "dual_intensity "                             //
+            << "performance "                                //
+            << "update_status "                              //
+            << "distance_from_current_solution "             //
+            << "distance_from_global_solution "              //
+            << "employing_local_solution_flag "              //
+            << "employing_global_solution_flag "             //
+            << "employing_previous_solution_flag "           //
+            << "is_enabled_penalty_coefficient_relaxing "    //
+            << "is_enabled_penalty_coefficient_tightening "  //
+            << "penalty_coefficient_reset_flag "             //
+            << "penalty_coefficient_relaxing_rate "          //
+            << "penalty_coefficient_tightening_rate "        //
+            << "is_enabled_forcibly_initial_modification "   //
+            << "number_of_initial_modification "             //
+            << "initial_tabu_tenure "                        //
             << "number_of_threads_move_evaluation "          //
             << "averaged_number_of_threads_move_evaluation"  //
             << '\n';                                         //

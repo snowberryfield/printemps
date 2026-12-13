@@ -164,8 +164,7 @@ class AggregationMoveGenerator
             a_objective_improvable_variable_ptrs,
             a_feasibility_improvable_variable_ptrs, a_move_ptrs,
             a_IS_GLOBAL_SEARCH,
-            [this](const int                   a_MOVE_INDEX,
-                   auto                       &a_MOVE,
+            [this](const int a_MOVE_INDEX, auto &a_MOVE,
                    [[maybe_unused]] const auto *a_VARIABLE_PTR) noexcept {
                 this->refresh_move(a_MOVE_INDEX);
                 return this->is_acceptable(a_MOVE);

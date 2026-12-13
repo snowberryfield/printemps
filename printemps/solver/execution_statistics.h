@@ -33,8 +33,9 @@ struct ExecutionStatistics {
     double weighted_move_evaluation_speed_sum;
     double weighted_number_of_threads_move_evaluation_sum;
 
-    std::vector<option::algorithm_type::AlgorithmType>   executed_algorithms;
-    std::optional<option::algorithm_type::AlgorithmType> last_executed_algorithm;
+    std::vector<option::algorithm_type::AlgorithmType> executed_algorithms;
+    std::optional<option::algorithm_type::AlgorithmType>
+         last_executed_algorithm;
     bool has_other_solver_since_last_tabu_search;
 
     /*************************************************************************/
@@ -64,9 +65,9 @@ struct ExecutionStatistics {
         this->total_local_search_elapsed_time  = 0.0;
         this->total_tabu_search_elapsed_time   = 0.0;
 
-        this->weighted_inner_iteration_speed_sum               = 0.0;
-        this->weighted_move_evaluation_speed_sum               = 0.0;
-        this->weighted_number_of_threads_move_evaluation_sum   = 0.0;
+        this->weighted_inner_iteration_speed_sum             = 0.0;
+        this->weighted_move_evaluation_speed_sum             = 0.0;
+        this->weighted_number_of_threads_move_evaluation_sum = 0.0;
 
         this->executed_algorithms.clear();
         this->last_executed_algorithm.reset();
@@ -132,10 +133,8 @@ struct ExecutionStatistics {
 
     /*************************************************************************/
     inline void record_tabu_search_run_finish(
-        const long   a_OUTER_ITERATIONS,
-        const long   a_INNER_ITERATIONS,
-        const long   a_EVALUATED_MOVES,
-        const double a_ELAPSED_TIME,
+        const long a_OUTER_ITERATIONS, const long a_INNER_ITERATIONS,
+        const long a_EVALUATED_MOVES, const double a_ELAPSED_TIME,
         const double a_AVERAGED_INNER_ITERATION_SPEED,
         const double a_AVERAGED_MOVE_EVALUATION_SPEED,
         const double a_AVERAGED_NUMBER_OF_THREADS_MOVE_EVALUATION) {
@@ -193,9 +192,8 @@ struct ExecutionStatistics {
     }
 
     /*************************************************************************/
-    inline int number_of_runs(
-        const option::algorithm_type::AlgorithmType a_ALGORITHM)
-        const noexcept {
+    inline int number_of_runs(const option::algorithm_type::AlgorithmType
+                                  a_ALGORITHM) const noexcept {
         switch (a_ALGORITHM) {
             case option::algorithm_type::AlgorithmType::PDLP:
                 return this->number_of_pdlp_runs;

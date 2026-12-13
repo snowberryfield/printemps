@@ -28,8 +28,8 @@ TEST(TestEvaluationCacheBehavior, consistency_between_cached_and_uncached) {
         option.local_search.is_enabled = false;
         option.neighborhood.improvability_screening_mode =
             option::improvability_screening_mode::Off;
-        option.tabu_search.inner_iteration_max                = 50;
-        option.tabu_search.inner_time_max                     = 5.0;
+        option.tabu_search.inner_iteration_max          = 50;
+        option.tabu_search.inner_time_max               = 5.0;
         option.general.seed                             = 0;
         option.evaluation_cache.is_enabled              = a_CACHE_ENABLED;
         option.evaluation_cache.survival_rate_threshold = 0.50;
@@ -85,8 +85,8 @@ TEST(TestEvaluationCacheBehavior, local_search_and_tabu_search_interaction) {
     option.lagrange_dual.is_enabled                 = false;
     option.local_search.is_enabled                  = true;
     option.local_search.iteration_max               = 10;
-    option.tabu_search.inner_iteration_max                = 10;
-    option.tabu_search.inner_time_max                     = 5.0;
+    option.tabu_search.inner_iteration_max          = 10;
+    option.tabu_search.inner_time_max               = 5.0;
     option.general.seed                             = 0;
     option.evaluation_cache.is_enabled              = true;
     option.evaluation_cache.survival_rate_threshold = 0.50;
@@ -117,8 +117,8 @@ TEST(TestEvaluationCacheBehavior, dense_variable_screening_and_fallback) {
     option.evaluation_cache.is_enabled    = true;
     // Default survival threshold is 0.85; clique of 20 has survival 0.05
     option.evaluation_cache.survival_rate_threshold = 0.85;
-    option.tabu_search.inner_iteration_max                = 5;
-    option.tabu_search.inner_time_max                     = 5.0;
+    option.tabu_search.inner_iteration_max          = 5;
+    option.tabu_search.inner_time_max               = 5.0;
     option.general.seed                             = 0;
     option.output.verbose                           = option::verbose::Off;
 
@@ -158,8 +158,8 @@ TEST(TestEvaluationCacheBehavior, selection_constraint_consistency) {
         option.local_search.is_enabled = false;
         option.neighborhood.improvability_screening_mode =
             option::improvability_screening_mode::Off;
-        option.tabu_search.inner_iteration_max                = 30;
-        option.tabu_search.inner_time_max                     = 5.0;
+        option.tabu_search.inner_iteration_max          = 30;
+        option.tabu_search.inner_time_max               = 5.0;
         option.general.seed                             = 0;
         option.evaluation_cache.is_enabled              = a_CACHE_ENABLED;
         option.evaluation_cache.survival_rate_threshold = 0.50;

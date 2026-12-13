@@ -134,8 +134,7 @@ class TrinomialExclusiveNORMoveGenerator
             a_objective_improvable_variable_ptrs,
             a_feasibility_improvable_variable_ptrs, a_move_ptrs,
             a_IS_GLOBAL_SEARCH,
-            [this]([[maybe_unused]] const int a_MOVE_INDEX,
-                   const auto                &a_MOVE,
+            [this]([[maybe_unused]] const int a_MOVE_INDEX, const auto &a_MOVE,
                    [[maybe_unused]] const auto *a_VARIABLE_PTR) noexcept {
                 return this->is_acceptable(a_MOVE);
             });

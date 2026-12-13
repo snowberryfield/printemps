@@ -210,9 +210,8 @@ class ImplicitEqualityConstraintExtractor {
 
     /*************************************************************************/
     inline ImplicitEqualityConstraintExtractorResult<T_Variable, T_Expression>
-    apply(const std::vector<
-          ImplicitEqualityConstraintAction<T_Variable, T_Expression>>
-              &a_ACTIONS) {
+    apply(const std::vector<ImplicitEqualityConstraintAction<
+              T_Variable, T_Expression>> &a_ACTIONS) {
         ImplicitEqualityConstraintExtractorResult<T_Variable, T_Expression>
             result;
         result.actions = a_ACTIONS;
@@ -253,10 +252,8 @@ class ImplicitEqualityConstraintExtractor {
     }
 
     /*************************************************************************/
-    inline void print(
-        const ImplicitEqualityConstraintExtractorResult<T_Variable,
-                                                        T_Expression>
-            &a_RESULT) const {
+    inline void print(const ImplicitEqualityConstraintExtractorResult<
+                      T_Variable, T_Expression> &a_RESULT) const {
         for (const auto &action : a_RESULT.actions) {
             const auto MESSAGE = problem_reduction_message::constraints_removed(
                 action.first_constraint_ptr->name(),

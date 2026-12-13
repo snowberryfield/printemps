@@ -1073,20 +1073,19 @@ class CDCLCore {
     }
 
     /*************************************************************************/
-    CDCLCore(
-        const CDCLStaticModel*                      a_static_model_ptr,
-        const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,
-        const option::Option&                       a_OPTION,
-        std::atomic<int>* a_historical_max_number_of_assigned_variables_ptr =
-            nullptr) {
+    CDCLCore(const CDCLStaticModel*                      a_static_model_ptr,
+             const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,
+             const option::Option&                       a_OPTION,
+             std::atomic<int>*
+                 a_historical_max_number_of_assigned_variables_ptr = nullptr) {
         this->setup(a_static_model_ptr, a_CHECK_INTERRUPT, a_OPTION,
                     a_historical_max_number_of_assigned_variables_ptr);
     }
 
     /*************************************************************************/
     inline void initialize(void) {
-        m_static_model_ptr                                 = nullptr;
-        m_check_interrupt                                  = std::nullopt;
+        m_static_model_ptr                                = nullptr;
+        m_check_interrupt                                 = std::nullopt;
         m_historical_max_number_of_assigned_variables_ptr = nullptr;
         m_historical_max_number_of_assigned_variables     = 0;
         m_option.initialize();

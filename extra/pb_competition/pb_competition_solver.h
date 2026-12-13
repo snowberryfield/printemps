@@ -51,8 +51,7 @@ class PBCompetitionSolver {
     /*************************************************************************/
     inline void print_option(void) const {
         std::cout << "c iteration_max: "
-                  << m_option.tabu_search.outer_iteration_max
-                  << std::endl;
+                  << m_option.tabu_search.outer_iteration_max << std::endl;
         std::cout << "c time_max: " << m_option.general.time_max << std::endl;
         std::cout << "c number_of_threads(move evaluation): "
                   << m_option.parallel.number_of_threads_move_evaluation

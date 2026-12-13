@@ -15,10 +15,10 @@ enum CDCLRestartMode : int {  //
 };
 
 /*****************************************************************************/
-inline const std::unordered_map<std::string, CDCLRestartMode> CDCLRestartModeMap = {
-    {"Geometric", CDCLRestartMode::Geometric},  //
-    {"Luby", CDCLRestartMode::Luby},            //
-    {"Adaptive", CDCLRestartMode::Adaptive}};
+inline const std::unordered_map<std::string, CDCLRestartMode>
+    CDCLRestartModeMap = {{"Geometric", CDCLRestartMode::Geometric},  //
+                          {"Luby", CDCLRestartMode::Luby},            //
+                          {"Adaptive", CDCLRestartMode::Adaptive}};
 
 /*****************************************************************************/
 inline const std::unordered_map<CDCLRestartMode, std::string>

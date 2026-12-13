@@ -43,12 +43,13 @@ class IntegerStepSizeAdjuster {
     inline void adjust(
         neighborhood::Move<T_Variable, T_Expression> *a_move_ptr,
         const solution::SolutionScore &a_REFERENCE_SOLUTION_SCORE) const {
-        auto     &variable_ptr   = a_move_ptr->general.alterations.back().first;
-        const int ORIGINAL       = variable_ptr->value();
-        const int INITIAL_TARGET = a_move_ptr->general.alterations.back().second;
-        const int DIRECTION      = INITIAL_TARGET - ORIGINAL > 0 ? 1 : -1;
-        auto      move_trial     = *a_move_ptr;
-        int       step_size      = 2;
+        auto     &variable_ptr = a_move_ptr->general.alterations.back().first;
+        const int ORIGINAL     = variable_ptr->value();
+        const int INITIAL_TARGET =
+            a_move_ptr->general.alterations.back().second;
+        const int DIRECTION  = INITIAL_TARGET - ORIGINAL > 0 ? 1 : -1;
+        auto      move_trial = *a_move_ptr;
+        int       step_size  = 2;
 
         if (DIRECTION > 0 && INITIAL_TARGET == variable_ptr->upper_bound()) {
             return;
@@ -71,7 +72,7 @@ class IntegerStepSizeAdjuster {
 
         while (true) {
             move_trial.general.alterations.back().second = target;
-            solution_score_trial                         = EVALUATOR.evaluate_multi(
+            solution_score_trial = EVALUATOR.evaluate_multi(
                 move_trial, a_REFERENCE_SOLUTION_SCORE);
 
             if (solution_score_trial.global_augmented_objective < score_min) {
@@ -106,7 +107,7 @@ class IntegerStepSizeAdjuster {
         while (upper_bound - lower_bound > 1) {
             target = (lower_bound + upper_bound) / 2;
             move_trial.general.alterations.back().second = target;
-            solution_score_trial                         = EVALUATOR.evaluate_multi(
+            solution_score_trial = EVALUATOR.evaluate_multi(
                 move_trial, a_REFERENCE_SOLUTION_SCORE);
 
             if (solution_score_trial.global_augmented_objective < score_min) {

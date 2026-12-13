@@ -31,12 +31,12 @@ struct AbstractProblemSizeReducerResult {
     }
 
     /*************************************************************************/
-    AbstractProblemSizeReducerResult(
-        const AbstractProblemSizeReducerResult &) = default;
+    AbstractProblemSizeReducerResult(const AbstractProblemSizeReducerResult &) =
+        default;
 
     /*************************************************************************/
-    AbstractProblemSizeReducerResult(
-        AbstractProblemSizeReducerResult &&) = default;
+    AbstractProblemSizeReducerResult(AbstractProblemSizeReducerResult &&) =
+        default;
 
     /*************************************************************************/
     AbstractProblemSizeReducerResult &operator=(

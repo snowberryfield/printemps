@@ -15,14 +15,14 @@ class TestLocalSearchBehavior : public ::testing::Test {
     option::Option m_option;
 
     void SetUp(void) override {
-        m_option.output.verbose                 = option::verbose::Off;
-        m_option.preprocess.is_enabled_presolve = false;
-        m_option.pdlp.is_enabled                = false;
-        m_option.cdcl.is_enabled                = false;
-        m_option.lagrange_dual.is_enabled       = false;
-        m_option.local_search.is_enabled        = true;
-        m_option.local_search.iteration_max     = 100;
-        m_option.tabu_search.inner_iteration_max      = 0;
+        m_option.output.verbose                  = option::verbose::Off;
+        m_option.preprocess.is_enabled_presolve  = false;
+        m_option.pdlp.is_enabled                 = false;
+        m_option.cdcl.is_enabled                 = false;
+        m_option.lagrange_dual.is_enabled        = false;
+        m_option.local_search.is_enabled         = true;
+        m_option.local_search.iteration_max      = 100;
+        m_option.tabu_search.inner_iteration_max = 0;
     }
 
     solver::Result<int, double> solve(model::IPModel* a_model_ptr) const {

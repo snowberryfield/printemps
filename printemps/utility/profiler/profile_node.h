@@ -20,8 +20,7 @@ struct ProfileNode {
     double                    start_time;
     long long                 count;
 
-    ProfileNode(const std::string& a_name = "",
-                ProfileNode*       a_parent = nullptr)
+    ProfileNode(const std::string& a_name = "", ProfileNode* a_parent = nullptr)
         : name(a_name),
           parent(a_parent),
           children(),

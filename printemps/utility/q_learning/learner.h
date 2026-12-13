@@ -101,8 +101,8 @@ class Learner {
     inline Action<T_StateBody, T_ActionBody> &epsilon_greedy_selected_action(
         const double a_RATIO) {
         m_current_action_ptr =
-            m_current_state_ptr->epsilon_greedy_selected_action_ptr(
-                a_RATIO, &m_mt19937);
+            m_current_state_ptr->epsilon_greedy_selected_action_ptr(a_RATIO,
+                                                                    &m_mt19937);
         return *m_current_action_ptr;
     }
 };

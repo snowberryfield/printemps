@@ -160,7 +160,7 @@ class TabuSearchControllerStateManager {
     }
 
     /*************************************************************************/
-    inline option::Option create_option() const {
+    inline option::Option create_option(void) const {
         option::Option option = m_option;
 
         option.parallel.is_enabled_move_evaluation_parallelization =
@@ -171,7 +171,7 @@ class TabuSearchControllerStateManager {
         option.neighborhood.improvability_screening_mode =
             m_state.improvability_screening_mode;
         option.tabu_search.inner_iteration_max = m_state.iteration_max;
-        option.general.seed              = m_option.general.seed + m_state.iteration;
+        option.general.seed = m_option.general.seed + m_state.iteration;
         option.tabu_search.number_of_initial_modification =
             m_state.number_of_initial_modification;
         option.tabu_search.initial_tabu_tenure = m_state.initial_tabu_tenure;
@@ -429,8 +429,7 @@ class TabuSearchControllerStateManager {
 
     /*************************************************************************/
     inline void update_last_tabu_search_result(
-        const tabu_search::core::TabuSearchCoreResult&
-            a_RESULT) {
+        const tabu_search::core::TabuSearchCoreResult& a_RESULT) {
         /**
          * Update the incumbent update flags.
          */

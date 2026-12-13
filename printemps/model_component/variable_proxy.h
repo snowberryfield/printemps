@@ -328,8 +328,7 @@ class VariableProxy : public multi_array::MultiArrayShape {
     /*************************************************************************/
     inline multi_array::ValueProxy<T_Variable> export_values_and_names(
         void) const {
-        multi_array::ValueProxy<T_Variable> proxy(this->index(),
-                                                  this->shape());
+        multi_array::ValueProxy<T_Variable> proxy(this->index(), this->shape());
 
         const int NUMBER_OF_ELEMENTS = this->number_of_elements();
         for (int i = 0; i < NUMBER_OF_ELEMENTS; i++) {
@@ -577,8 +576,7 @@ class VariableProxy : public multi_array::MultiArrayShape {
                 "The number of dimensions does not match."));
         }
 
-        auto flat_index =
-            this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
+        auto flat_index = this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
 
         return m_variables[flat_index];
     }
@@ -592,8 +590,7 @@ class VariableProxy : public multi_array::MultiArrayShape {
                 "The number of dimensions does not match."));
         }
 
-        auto flat_index =
-            this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
+        auto flat_index = this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
 
         return m_variables[flat_index];
     }

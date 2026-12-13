@@ -110,7 +110,7 @@ class CDCLModel {
         const auto& CARD_CONSTRAINTS =
             m_static_model_ptr->cardinality_constraints();
         for (int i = 0; i < CARD_COUNT; i++) {
-            m_cardinality_states[i].current_lhs_sum = 0;
+            m_cardinality_states[i].current_lhs_sum  = 0;
             m_cardinality_states[i].unassigned_count = static_cast<int>(
                 CARD_CONSTRAINTS[i].positive_variable_indices.size() +
                 CARD_CONSTRAINTS[i].negative_variable_indices.size());
@@ -551,7 +551,7 @@ class CDCLModel {
         static const std::vector<int> EMPTY_TRAIL;
         int                           dummy_propagation_queue_head = 0;
         return this->propagate(EMPTY_TRAIL, dummy_propagation_queue_head,
-                                a_ASSIGN_CALLBACK);
+                               a_ASSIGN_CALLBACK);
     }
 
     /*************************************************************************/
@@ -982,7 +982,7 @@ class CDCLModel {
         const auto& MATRIX       = instance_ptr->constraint_coefficients;
         const auto& LOWER_BOUNDS = instance_ptr->constraint_lower_bounds.values;
         const auto& UPPER_BOUNDS = instance_ptr->constraint_upper_bounds.values;
-        const int NUMBER_OF_CONSTRAINTS = instance_ptr->number_of_constraints;
+        const int   NUMBER_OF_CONSTRAINTS = instance_ptr->number_of_constraints;
 
         double total_violation = 0.0;
         for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {

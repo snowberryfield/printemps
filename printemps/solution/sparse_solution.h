@@ -39,8 +39,7 @@ struct SparseSolution {
     inline int distance(
         const SparseSolution<T_Variable, T_Expression> &a_SOLUTION) const {
         if (!this->dense_variables.empty() &&
-            this->dense_variables.size() ==
-                a_SOLUTION.dense_variables.size()) {
+            this->dense_variables.size() == a_SOLUTION.dense_variables.size()) {
             int       distance            = 0;
             const int NUMBER_OF_VARIABLES = this->dense_variables.size();
             for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {

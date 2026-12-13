@@ -77,16 +77,16 @@ TEST(TestPDLPBehavior, solve_optimal_lp_with_equality_and_solver) {
     model.maximize(5 * x(0) + 4 * x(1) + 3 * x(2));
 
     option::Option option;
-    option.output.verbose                 = option::verbose::Off;
-    option.preprocess.is_enabled_presolve = false;
-    option.pdlp.is_enabled                = true;
-    option.pdlp.target                    = option::pdlp_target::All;
-    option.pdlp.tolerance                 = 1e-6;
-    option.pdlp.iteration_max             = 10000;
-    option.cdcl.is_enabled                = false;
-    option.lagrange_dual.is_enabled       = false;
-    option.local_search.is_enabled        = false;
-    option.tabu_search.inner_iteration_max      = 0;
+    option.output.verbose                  = option::verbose::Off;
+    option.preprocess.is_enabled_presolve  = false;
+    option.pdlp.is_enabled                 = true;
+    option.pdlp.target                     = option::pdlp_target::All;
+    option.pdlp.tolerance                  = 1e-6;
+    option.pdlp.iteration_max              = 10000;
+    option.cdcl.is_enabled                 = false;
+    option.lagrange_dual.is_enabled        = false;
+    option.local_search.is_enabled         = false;
+    option.tabu_search.inner_iteration_max = 0;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -228,16 +228,16 @@ TEST(TestPDLPBehavior, solver_pdlp_infeasible_skips_later_phases) {
     model.minimize(x(0) + x(1));
 
     option::Option option;
-    option.output.verbose                 = option::verbose::Off;
-    option.preprocess.is_enabled_presolve = false;
-    option.pdlp.is_enabled                = true;
-    option.pdlp.target                    = option::pdlp_target::All;
-    option.pdlp.tolerance                 = 1e-6;
-    option.pdlp.iteration_max             = 20000;
-    option.cdcl.is_enabled                = true;
-    option.lagrange_dual.is_enabled       = true;
-    option.local_search.is_enabled        = true;
-    option.tabu_search.inner_iteration_max      = 100;
+    option.output.verbose                  = option::verbose::Off;
+    option.preprocess.is_enabled_presolve  = false;
+    option.pdlp.is_enabled                 = true;
+    option.pdlp.target                     = option::pdlp_target::All;
+    option.pdlp.tolerance                  = 1e-6;
+    option.pdlp.iteration_max              = 20000;
+    option.cdcl.is_enabled                 = true;
+    option.lagrange_dual.is_enabled        = true;
+    option.local_search.is_enabled         = true;
+    option.tabu_search.inner_iteration_max = 100;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -420,7 +420,8 @@ TEST(TestPDLPBehavior, target_binary_vs_all) {
         solver::Solver<int, double> solver(&model, option);
         solver.solve();
 
-        EXPECT_EQ(0, solver.pdlp_controller().result().core.number_of_iterations);
+        EXPECT_EQ(0,
+                  solver.pdlp_controller().result().core.number_of_iterations);
     }
 
     {

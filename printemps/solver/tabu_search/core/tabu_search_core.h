@@ -160,8 +160,7 @@ class TabuSearchCore {
         /**
          * Prepare the result.
          */
-        m_result = TabuSearchCoreResult(
-            m_state_manager.state(), m_option);
+        m_result = TabuSearchCoreResult(m_state_manager.state(), m_option);
     }
 
     /*************************************************************************/
@@ -1423,8 +1422,7 @@ class TabuSearchCore {
     }
 
     /*************************************************************************/
-    inline const TabuSearchCoreResult& result(
-        void) const {
+    inline const TabuSearchCoreResult& result(void) const {
         return m_result;
     }
 };

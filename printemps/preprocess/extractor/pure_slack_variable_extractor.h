@@ -128,7 +128,6 @@ class PureSlackVariableExtractor {
     }
 
    public:
-
     /*************************************************************************/
     inline model_component::PureSlackType classify_pure_slack(
         model_component::Variable<T_Variable, T_Expression> *a_variable_ptr) {
@@ -322,19 +321,22 @@ class PureSlackVariableExtractor {
                         std::min(min_required_value, REQUIRED_VALUE);
                 }
             }
-            const double MODEL_SIGN =
-                (this->m_model_ptr != nullptr) ? this->m_model_ptr->sign() : 1.0;
+            const double MODEL_SIGN = (this->m_model_ptr != nullptr)
+                                          ? this->m_model_ptr->sign()
+                                          : 1.0;
             const double SIGNED_OBJECTIVE_SENSITIVITY =
                 static_cast<double>(a_variable_ptr->objective_sensitivity()) *
                 MODEL_SIGN;
 
             double target_value = LOWER_BOUND;
             if (SIGNED_OBJECTIVE_SENSITIVITY < -constant::EPSILON_10) {
-                // Larger values improve the objective; take the maximum allowable value.
+                // Larger values improve the objective; take the maximum
+                // allowable value.
                 target_value = min_required_value;
             } else {
-                // Smaller values improve or maintain the objective and relax constraints;
-                // prefer the lower bound if finite, otherwise bounded by min_required_value.
+                // Smaller values improve or maintain the objective and relax
+                // constraints; prefer the lower bound if finite, otherwise
+                // bounded by min_required_value.
                 if (LOWER_BOUND > static_cast<double>(constant::INT_HALF_MIN)) {
                     target_value = LOWER_BOUND;
                 } else {

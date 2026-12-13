@@ -59,8 +59,8 @@ TEST(TestIncumbentHolder, try_update_incumbent_arg_model_ptr) {
     solution::IncumbentHolder<int, double> incumbent_holder;
     model::Model<int, double>              model;
 
-    auto &x = model.create_variables("x", 2, 0, 1);
-    auto &g = model.create_constraints("g", 2);
+    auto& x = model.create_variables("x", 2, 0, 1);
+    auto& g = model.create_constraints("g", 2);
 
     g(0) = x(0) + x(1) <= 1;
     g(1) = x(0) - x(1) == 1;
@@ -263,7 +263,7 @@ TEST(TestIncumbentHolder,
     solution::IncumbentHolder<int, double> incumbent_holder;
     model::Model<int, double>              model;
 
-    auto &x = model.create_variables("x", 3, 0, 5);
+    auto& x = model.create_variables("x", 3, 0, 5);
     model.minimize(x(0) + x(1) + x(2));
     model.builder().setup_unique_names();
     model.builder().update_derived_components(true, false, 1);
@@ -313,7 +313,7 @@ TEST(TestIncumbentHolder,
     // dirty; global and feasible incumbents must be materialized before base
     // clear.
     incumbent_holder.reset_local_augmented_incumbent();
-    const auto &FEASIBLE_VARIABLES =
+    const auto& FEASIBLE_VARIABLES =
         incumbent_holder.feasible_incumbent_variables();
     ASSERT_EQ(3u, FEASIBLE_VARIABLES.size());
     EXPECT_EQ(1, FEASIBLE_VARIABLES[0]);
@@ -351,7 +351,7 @@ TEST(TestIncumbentHolder, restore_local_augmented_incumbent_to_model) {
     solution::IncumbentHolder<int, double> incumbent_holder;
     model::Model<int, double>              model;
 
-    auto &x = model.create_variables("x", 2, 0, 1);
+    auto& x = model.create_variables("x", 2, 0, 1);
     model.minimize(x(0) + x(1));
     model.builder().update_derived_components(true, false, 1);
 
@@ -674,7 +674,7 @@ TEST(TestIncumbentHolder, incumbent_sparse_solution_and_variables) {
     solution::IncumbentHolder<int, double> incumbent_holder;
     model::Model<int, double>              model;
 
-    auto &x = model.create_variables("x", 2, 0, 1);
+    auto& x = model.create_variables("x", 2, 0, 1);
     model.create_constraint("g", x(0) + x(1) <= 1);
     model.minimize(x(0) + x(1));
     model.builder().update_derived_components(true, false, 1);

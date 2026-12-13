@@ -26,14 +26,14 @@ TEST(TestTabuSearchBehavior, solve_knapsack_maximization) {
     model.maximize(10 * x(0) + 7 * x(1) + 8 * x(2) + 4 * x(3));
 
     option::Option option;
-    option.output.verbose                 = option::verbose::Off;
-    option.preprocess.is_enabled_presolve = false;
-    option.pdlp.is_enabled                = false;
-    option.cdcl.is_enabled                = false;
-    option.lagrange_dual.is_enabled       = false;
-    option.local_search.is_enabled        = false;
-    option.tabu_search.inner_iteration_max      = 500;
-    option.general.seed                   = 0;
+    option.output.verbose                  = option::verbose::Off;
+    option.preprocess.is_enabled_presolve  = false;
+    option.pdlp.is_enabled                 = false;
+    option.cdcl.is_enabled                 = false;
+    option.lagrange_dual.is_enabled        = false;
+    option.local_search.is_enabled         = false;
+    option.tabu_search.inner_iteration_max = 500;
+    option.general.seed                    = 0;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -63,14 +63,14 @@ TEST(TestTabuSearchBehavior, recover_feasibility_for_integer_minimization) {
     model.minimize(2 * x(0) + 3 * x(1) + 4 * x(2));
 
     option::Option option;
-    option.output.verbose                 = option::verbose::Off;
-    option.preprocess.is_enabled_presolve = false;
-    option.pdlp.is_enabled                = false;
-    option.cdcl.is_enabled                = false;
-    option.lagrange_dual.is_enabled       = false;
-    option.local_search.is_enabled        = false;
-    option.tabu_search.inner_iteration_max      = 1000;
-    option.general.seed                   = 0;
+    option.output.verbose                  = option::verbose::Off;
+    option.preprocess.is_enabled_presolve  = false;
+    option.pdlp.is_enabled                 = false;
+    option.cdcl.is_enabled                 = false;
+    option.lagrange_dual.is_enabled        = false;
+    option.local_search.is_enabled         = false;
+    option.tabu_search.inner_iteration_max = 1000;
+    option.general.seed                    = 0;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -101,16 +101,16 @@ TEST(TestTabuSearchBehavior, solve_selection_with_target_objective) {
                    3 * y(0) + 5 * y(1) + 8 * y(2));
 
     option::Option option;
-    option.output.verbose                 = option::verbose::Off;
-    option.preprocess.is_enabled_presolve = false;
-    option.neighborhood.selection_mode    = option::selection_mode::Defined;
-    option.pdlp.is_enabled                = false;
-    option.cdcl.is_enabled                = false;
-    option.lagrange_dual.is_enabled       = false;
-    option.local_search.is_enabled        = false;
-    option.tabu_search.inner_iteration_max      = 1000;
-    option.general.target_objective_value = 7.0;
-    option.general.seed                   = 0;
+    option.output.verbose                  = option::verbose::Off;
+    option.preprocess.is_enabled_presolve  = false;
+    option.neighborhood.selection_mode     = option::selection_mode::Defined;
+    option.pdlp.is_enabled                 = false;
+    option.cdcl.is_enabled                 = false;
+    option.lagrange_dual.is_enabled        = false;
+    option.local_search.is_enabled         = false;
+    option.tabu_search.inner_iteration_max = 1000;
+    option.general.target_objective_value  = 7.0;
+    option.general.seed                    = 0;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -148,7 +148,7 @@ TEST(TestTabuSearchBehavior, improvability_screening_modes) {
         option.lagrange_dual.is_enabled                  = false;
         option.local_search.is_enabled                   = false;
         option.neighborhood.improvability_screening_mode = mode;
-        option.tabu_search.inner_iteration_max                 = 500;
+        option.tabu_search.inner_iteration_max           = 500;
         option.general.seed                              = 0;
 
         auto result = solver::solve(&model, option);
@@ -181,15 +181,15 @@ TEST(TestTabuSearchBehavior, tabu_modes_and_restart_modes) {
                            4 * x(4));
 
             option::Option option;
-            option.output.verbose                 = option::verbose::Off;
-            option.preprocess.is_enabled_presolve = false;
-            option.pdlp.is_enabled                = false;
-            option.cdcl.is_enabled                = false;
-            option.lagrange_dual.is_enabled       = false;
-            option.local_search.is_enabled        = false;
-            option.tabu_search.tabu_mode          = tabu_mode;
-            option.tabu_search.restart_mode       = restart_mode;
-            option.tabu_search.inner_iteration_max      = 300;
+            option.output.verbose                  = option::verbose::Off;
+            option.preprocess.is_enabled_presolve  = false;
+            option.pdlp.is_enabled                 = false;
+            option.cdcl.is_enabled                 = false;
+            option.lagrange_dual.is_enabled        = false;
+            option.local_search.is_enabled         = false;
+            option.tabu_search.tabu_mode           = tabu_mode;
+            option.tabu_search.restart_mode        = restart_mode;
+            option.tabu_search.inner_iteration_max = 300;
             option.tabu_search.number_of_initial_modification = 2;
             option.general.seed                               = 0;
 
@@ -224,7 +224,7 @@ TEST(TestTabuSearchBehavior, special_neighborhood_moves_and_parallel) {
     option.neighborhood.is_enabled_chain_move        = true;
     option.parallel.is_enabled_move_evaluation_parallelization = true;
     option.parallel.number_of_threads_move_evaluation          = 2;
-    option.tabu_search.inner_iteration_max                           = 300;
+    option.tabu_search.inner_iteration_max                     = 300;
     option.general.seed                                        = 0;
 
     auto result = solver::solve(&model, option);
@@ -241,15 +241,15 @@ TEST(TestTabuSearchBehavior, iteration_limit_termination) {
     model.minimize(x.sum());
 
     option::Option option;
-    option.output.verbose                 = option::verbose::Off;
-    option.preprocess.is_enabled_presolve = false;
-    option.pdlp.is_enabled                = false;
-    option.cdcl.is_enabled                = false;
-    option.lagrange_dual.is_enabled       = false;
-    option.local_search.is_enabled        = false;
-    option.tabu_search.outer_iteration_max          = 2;
-    option.tabu_search.inner_iteration_max      = 5;
-    option.general.seed                   = 0;
+    option.output.verbose                  = option::verbose::Off;
+    option.preprocess.is_enabled_presolve  = false;
+    option.pdlp.is_enabled                 = false;
+    option.cdcl.is_enabled                 = false;
+    option.lagrange_dual.is_enabled        = false;
+    option.local_search.is_enabled         = false;
+    option.tabu_search.outer_iteration_max = 2;
+    option.tabu_search.inner_iteration_max = 5;
+    option.general.seed                    = 0;
 
     auto result = solver::solve(&model, option);
     EXPECT_EQ(solver::TerminationStatus::ITERATION_OVER,

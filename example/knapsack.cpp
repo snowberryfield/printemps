@@ -21,7 +21,7 @@ int main(void) {
      *                 sum_{n=1}^{N} v_{n} x_{n} <= C_{v},
      *                 x_{n} \in {0, 1} (n=1,...,N),
      *
-     * where N denotes the number of items. The symvol x_{n} (n=1,...,N) denotes
+     * where N denotes the number of items. The symbol x_{n} (n=1,...,N) denotes
      * the binary decision variable which takes 1 if and only if the item n is
      * included in the knapsack. The symbols p_{n}, w_{n}, and v_{n} (n=1,...,N)
      * respectively denote the price, the weight, and the volume of the item n.

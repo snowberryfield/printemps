@@ -29,7 +29,7 @@ class ConstraintProxy : public multi_array::MultiArrayShape {
     /*************************************************************************/
     /// Default constructor
     ConstraintProxy(void) {
-        // nothing to do 
+        // nothing to do
     }
 
     /*************************************************************************/
@@ -271,8 +271,7 @@ class ConstraintProxy : public multi_array::MultiArrayShape {
                 "The number of dimensions does not match."));
         }
 
-        auto flat_index =
-            this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
+        auto flat_index = this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
 
         return m_constraints[flat_index];
     }
@@ -286,8 +285,7 @@ class ConstraintProxy : public multi_array::MultiArrayShape {
                 "The number of dimensions does not match."));
         }
 
-        auto flat_index =
-            this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
+        auto flat_index = this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
 
         return m_constraints[flat_index];
     }

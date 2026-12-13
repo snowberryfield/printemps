@@ -59,9 +59,9 @@ TEST_F(TestTabuSearchControllerLogger, setup) {
     solver::GlobalState<int, double> global_state;
     global_state.model_ptr = &model;
     global_state.memory.setup(&model);
-    solution::SparseSolution<int, double>  initial_solution;
-    utility::TimeKeeper                    time_keeper;
-    TabuSearchController<int, double>      controller(
+    solution::SparseSolution<int, double> initial_solution;
+    utility::TimeKeeper                   time_keeper;
+    TabuSearchController<int, double>     controller(
         &model, &global_state, initial_solution, time_keeper, std::nullopt,
         [](solver::GlobalState<int, double>*) {}, option);
     TabuSearchControllerState<int, double> state;

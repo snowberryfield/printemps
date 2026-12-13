@@ -376,12 +376,12 @@ TEST(TestModel, solve) {
 
         int            callback_count = 0;
         option::Option option;
-        option.output.verbose           = option::verbose::Off;
-        option.pdlp.is_enabled          = false;
-        option.lagrange_dual.is_enabled = false;
-        option.cdcl.is_enabled          = false;
-        option.local_search.is_enabled  = false;
-        option.tabu_search.is_enabled   = true;
+        option.output.verbose                  = option::verbose::Off;
+        option.pdlp.is_enabled                 = false;
+        option.lagrange_dual.is_enabled        = false;
+        option.cdcl.is_enabled                 = false;
+        option.local_search.is_enabled         = false;
+        option.tabu_search.is_enabled          = true;
         option.tabu_search.outer_iteration_max = 1;
 
         auto result =

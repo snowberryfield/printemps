@@ -64,9 +64,8 @@ class InitialSolutionHandler {
         const bool a_IS_ENABLED_VERIFY) {
         auto &model = *m_model_ptr;
 
-        const auto &VARIABLE_PTRS =
-            model.reference().variable.variable_ptrs;
-        const int NUMBER_OF_VARIABLES = VARIABLE_PTRS.size();
+        const auto &VARIABLE_PTRS = model.reference().variable.variable_ptrs;
+        const int   NUMBER_OF_VARIABLES = VARIABLE_PTRS.size();
 
         if (!a_SOLUTION.dense_variables.empty() &&
             static_cast<int>(a_SOLUTION.dense_variables.size()) ==

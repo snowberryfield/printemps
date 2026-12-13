@@ -198,9 +198,8 @@ class ProblemSizeReducer {
          * 3. Remove redundant set partitioning/covering/packing constraints.
          */
         if (a_OPTION.preprocess.is_enabled_remove_redundant_set_constraints) {
-            const auto RESULT =
-                this->m_redundant_set_constraint_remover.run(
-                    a_IS_ENABLED_PRINT);
+            const auto RESULT = this->m_redundant_set_constraint_remover.run(
+                a_IS_ENABLED_PRINT);
             if (RESULT.is_reduced()) {
                 this->m_model_ptr->builder().update_derived_components(
                     false, a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
@@ -238,9 +237,8 @@ class ProblemSizeReducer {
          * 6. Remove implicitly fixed variables from precedence constraints.
          */
         if (a_OPTION.preprocess.is_enabled_remove_implicit_fixed_variables) {
-            const auto RESULT =
-                this->m_precedence_fixed_variable_remover.run(
-                    a_IS_ENABLED_PRINT);
+            const auto RESULT = this->m_precedence_fixed_variable_remover.run(
+                a_IS_ENABLED_PRINT);
             if (RESULT.is_reduced()) {
                 this->m_model_ptr->builder().update_derived_components(
                     false, a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
@@ -260,11 +258,10 @@ class ProblemSizeReducer {
                     a_NUMBER_OF_THREADS);
             }
 
-            const auto RESULT =
-                this->m_small_group_fixed_variable_remover.run(
-                    this->m_model_ptr->partial_feasible_enumerator()
-                        .small_constraint_groups(),
-                    a_IS_ENABLED_PRINT);
+            const auto RESULT = this->m_small_group_fixed_variable_remover.run(
+                this->m_model_ptr->partial_feasible_enumerator()
+                    .small_constraint_groups(),
+                a_IS_ENABLED_PRINT);
             if (RESULT.is_reduced()) {
                 this->m_model_ptr->builder().update_derived_components(
                     false, a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);

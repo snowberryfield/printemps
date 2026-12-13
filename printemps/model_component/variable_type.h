@@ -27,12 +27,13 @@ inline const std::unordered_map<std::string, VariableType> VariableTypeMap = {
 };
 
 /*****************************************************************************/
-inline const std::unordered_map<VariableType, std::string> VariableTypeInverseMap = {
-    {VariableType::Binary, "Binary"},
-    {VariableType::Integer, "Integer"},
-    {VariableType::Selection, "Selection"},
-    {VariableType::DependentBinary, "Dependent Binary"},
-    {VariableType::DependentInteger, "Dependent Integer"},
+inline const std::unordered_map<VariableType, std::string>
+    VariableTypeInverseMap = {
+        {VariableType::Binary, "Binary"},
+        {VariableType::Integer, "Integer"},
+        {VariableType::Selection, "Selection"},
+        {VariableType::DependentBinary, "Dependent Binary"},
+        {VariableType::DependentInteger, "Dependent Integer"},
 };
 
 /*****************************************************************************/

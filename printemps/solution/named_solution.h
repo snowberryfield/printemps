@@ -25,12 +25,12 @@ class NamedSolution {
     std::unordered_map<std::string, multi_array::ValueProxy<T_Expression>>
         m_violation_value_proxies;
 
-    std::string  m_name;
-    int          m_number_of_variables;
-    int          m_number_of_constraints;
-    T_Expression m_objective;
-    T_Expression m_total_violation;
-    double       m_global_augmented_objective;
+    std::string               m_name;
+    int                       m_number_of_variables;
+    int                       m_number_of_constraints;
+    T_Expression              m_objective;
+    T_Expression              m_total_violation;
+    double                    m_global_augmented_objective;
     bool                      m_is_feasible;
     solver::TerminationStatus m_termination_status;
     bool                      m_is_proven_infeasible;

@@ -103,8 +103,8 @@ class CDCLCoreStateManager {
             m_option.cdcl.restart_adaptive_window);
 
         m_state.seen_marker.assign(NUMBER_OF_VARIABLES, 0);
-        m_state.trail_indices.assign(
-            NUMBER_OF_VARIABLES, CDCLCoreConstant::UNASSIGNED_TRAIL_INDEX);
+        m_state.trail_indices.assign(NUMBER_OF_VARIABLES,
+                                     CDCLCoreConstant::UNASSIGNED_TRAIL_INDEX);
         m_state.seen_conflict_id = 0;
         m_state.seen_level_marker.assign(NUMBER_OF_VARIABLES + 1, 0);
         m_state.seen_level_id = 0;
@@ -294,9 +294,9 @@ class CDCLCoreStateManager {
     template <class T_Engine>
     inline int pop_random_unassigned_variable(T_Engine& a_engine) {
         int attempts = 0;
-        while (
-            !m_heap.empty() &&
-            attempts < CDCLCoreConstant::RANDOM_VARIABLE_SELECTION_MAX_ATTEMPTS) {
+        while (!m_heap.empty() &&
+               attempts <
+                   CDCLCoreConstant::RANDOM_VARIABLE_SELECTION_MAX_ATTEMPTS) {
             std::uniform_int_distribution<int> distribution(0,
                                                             m_heap.size() - 1);
             const int POSITION       = distribution(a_engine);

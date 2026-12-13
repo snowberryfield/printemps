@@ -21,13 +21,11 @@ struct CorrectionAction {
     T_Variable  old_value;
     T_Variable  new_value;
 
-    CorrectionAction(void)
-        : variable_name(""), old_value(0), new_value(0) {
+    CorrectionAction(void) : variable_name(""), old_value(0), new_value(0) {
     }
 
     CorrectionAction(const std::string &a_VARIABLE_NAME,
-                     const T_Variable   a_OLD_VALUE,
-                     const T_Variable   a_NEW_VALUE)
+                     const T_Variable a_OLD_VALUE, const T_Variable a_NEW_VALUE)
         : variable_name(a_VARIABLE_NAME),
           old_value(a_OLD_VALUE),
           new_value(a_NEW_VALUE) {
@@ -96,8 +94,8 @@ class Verifier {
     /*************************************************************************/
     inline std::string format_correction_message(
         const CorrectionAction<T_Variable> &a_ACTION) const {
-        return "Correct initial value: " + a_ACTION.variable_name +
-               " from " + std::to_string(a_ACTION.old_value) + " to " +
+        return "Correct initial value: " + a_ACTION.variable_name + " from " +
+               std::to_string(a_ACTION.old_value) + " to " +
                std::to_string(a_ACTION.new_value);
     }
 
@@ -111,7 +109,7 @@ class Verifier {
 
     /*************************************************************************/
     inline void verify_and_correct_selection_variables_initial_values(
-        const bool                                a_IS_ENABLED_CORRECTION,
+        const bool                                 a_IS_ENABLED_CORRECTION,
         std::vector<CorrectionAction<T_Variable>> *a_actions) {
         if (!a_IS_ENABLED_CORRECTION) {
             for (auto &&selection : m_model_ptr->selections()) {
@@ -298,7 +296,7 @@ class Verifier {
                 for (auto &&variable_ptr : selected_variable_ptrs) {
                     int violation = 0;
                     for (auto &&sensitivity :
-                          variable_ptr->constraint_sensitivities()) {
+                         variable_ptr->constraint_sensitivities()) {
                         const auto CONSTRAINT_VALUE =
                             related_constraint_ptr_values[sensitivity.first] +
                             sensitivity.second +
@@ -455,7 +453,7 @@ class Verifier {
 
     /*************************************************************************/
     inline void verify_and_correct_binary_variables_initial_values(
-        const bool                                a_IS_ENABLED_CORRECTION,
+        const bool                                 a_IS_ENABLED_CORRECTION,
         std::vector<CorrectionAction<T_Variable>> *a_actions) {
         for (auto &&variable_ptr :
              m_model_ptr->reference().variable_type.binary_variable_ptrs) {
@@ -510,7 +508,7 @@ class Verifier {
 
     /*************************************************************************/
     inline void verify_and_correct_integer_variables_initial_values(
-        const bool                                a_IS_ENABLED_CORRECTION,
+        const bool                                 a_IS_ENABLED_CORRECTION,
         std::vector<CorrectionAction<T_Variable>> *a_actions) {
         for (auto &&variable_ptr :
              m_model_ptr->reference().variable_type.integer_variable_ptrs) {

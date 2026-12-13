@@ -84,7 +84,8 @@ class ModelJSONHandler {
                 if (variable.type() == model_component::VariableType::Binary ||
                     variable.type() ==
                         model_component::VariableType::Selection) {
-                    variable_object.emplace_back("sense", std::string("Binary"));
+                    variable_object.emplace_back("sense",
+                                                 std::string("Binary"));
                 } else {
                     variable_object.emplace_back("sense",
                                                  std::string("Integer"));

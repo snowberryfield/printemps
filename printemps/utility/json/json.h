@@ -14,7 +14,8 @@ namespace printemps::utility::json {
 /*****************************************************************************/
 inline void write_indent(std::ostream& os, const int a_INDENT_LEVEL) {
     static constexpr const char INDENT_SPACES[] =
-        "                                                                ";  // 64 spaces
+        "                                                             "
+        "   ";  // 64 spaces
     int spaces = a_INDENT_LEVEL * 4;
     while (spaces > 64) {
         os.write(INDENT_SPACES, 64);
@@ -67,10 +68,10 @@ inline void serialize_value(std::ostream& os, const std::any& a_ANY,
     if (a_ANY.type() == typeid(void) ||
         a_ANY.type() == typeid(std::nullptr_t)) {
         os << "null";
-    } else if (try_serialize_any<short, unsigned short, int, unsigned int,
-                                 long, unsigned long, long long,
-                                 unsigned long long, float, double,
-                                 long double, bool, std::string>(os, a_ANY)) {
+    } else if (try_serialize_any<short, unsigned short, int, unsigned int, long,
+                                 unsigned long, long long, unsigned long long,
+                                 float, double, long double, bool, std::string>(
+                   os, a_ANY)) {
         // successfully serialized
     } else if (a_ANY.type() == typeid(JsonObject)) {
         const auto& object = std::any_cast<const JsonObject&>(a_ANY);

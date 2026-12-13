@@ -408,17 +408,18 @@ TEST(TestStandalone, direct_option_overrides) {
     // Direct overrides across multiple sections (double, int, int64_t, bool,
     // enum)
     {
-        const char            *argv[] = {"printemps",
-                                         "--accept-continuous",
-                                         "--general.time_max",
-                                         "42.5",
-                                         "--tabu_search.inner_iteration_max=300",
-                                         "--neighborhood.is_enabled_two_flip_move",
-                                         "true",
-                                         "--output.verbose=Minimal",
-                                         "--evaluation_cache.max_edge_count=2000000",
-                                         "--general.algorithm_sequence=CDCL,LocalSearch,TabuSearch",
-                                         MPS_FILE.c_str()};
+        const char *argv[] = {
+            "printemps",
+            "--accept-continuous",
+            "--general.time_max",
+            "42.5",
+            "--tabu_search.inner_iteration_max=300",
+            "--neighborhood.is_enabled_two_flip_move",
+            "true",
+            "--output.verbose=Minimal",
+            "--evaluation_cache.max_edge_count=2000000",
+            "--general.algorithm_sequence=CDCL,LocalSearch,TabuSearch",
+            MPS_FILE.c_str()};
         standalone::Standalone standalone(11, argv);
         EXPECT_DOUBLE_EQ(42.5, standalone.option().general.time_max);
         EXPECT_EQ(-1, standalone.option().tabu_search.outer_iteration_max);

@@ -98,8 +98,7 @@ class LocalSearchCore {
         /**
          * Prepare the result.
          */
-        m_result = LocalSearchCoreResult(
-            m_state_manager.state(), m_option);
+        m_result = LocalSearchCoreResult(m_state_manager.state(), m_option);
     }
 
     /*************************************************************************/
@@ -207,7 +206,7 @@ class LocalSearchCore {
     }
 
     /*************************************************************************/
-    inline void update_moves() {
+    inline void update_moves(void) {
         const auto& STATE = m_state_manager.state();
 
         bool accept_all                    = true;
@@ -902,8 +901,7 @@ class LocalSearchCore {
     }
 
     /*************************************************************************/
-    inline const LocalSearchCoreResult& result(
-        void) const {
+    inline const LocalSearchCoreResult& result(void) const {
         return m_result;
     }
 };

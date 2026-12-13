@@ -15,9 +15,8 @@ enum TabuSearchRestartMode : int {  //
 
 /*****************************************************************************/
 inline const std::unordered_map<std::string, TabuSearchRestartMode>
-    TabuSearchRestartModeMap = {
-        {"Simple", TabuSearchRestartMode::Simple},  //
-        {"Smart", TabuSearchRestartMode::Smart}};
+    TabuSearchRestartModeMap = {{"Simple", TabuSearchRestartMode::Simple},  //
+                                {"Smart", TabuSearchRestartMode::Smart}};
 
 /*****************************************************************************/
 inline const std::unordered_map<TabuSearchRestartMode, std::string>

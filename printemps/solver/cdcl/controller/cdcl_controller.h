@@ -765,8 +765,7 @@ class CDCLController {
     }
 
     /*************************************************************************/
-    inline const CDCLControllerResult& result(
-        void) const {
+    inline const CDCLControllerResult& result(void) const {
         return m_result;
     }
 };
