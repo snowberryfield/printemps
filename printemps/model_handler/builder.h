@@ -51,7 +51,10 @@ class Builder {
             if (a_OPTION.preprocess.is_enabled_extract_dependent()) {
                 while (true) {
                     if (a_OPTION.preprocess
-                            .is_enabled_partial_feasible_enumeration) {
+                            .is_enabled_partial_feasible_enumeration &&
+                        a_OPTION.preprocess
+                            .is_enabled_extract_dependent_using_partial_feasible_enumeration &&
+                        !model.partial_feasible_enumerator().is_up_to_date()) {
                         model.partial_feasible_enumerator().run(
                             a_IS_ENABLED_PRINT, IS_ENABLED_PARALLEL,
                             NUMBER_OF_THREADS);
@@ -172,12 +175,14 @@ class Builder {
         if (a_OPTION.neighborhood.selection_mode !=
             option::selection_mode::Off) {
             preprocess::SelectionExtractor<T_Variable, T_Expression>
-                selection_extractor(m_model_ptr);
-            selection_extractor.run(a_OPTION.neighborhood.selection_mode,
-                                    a_IS_ENABLED_PRINT, IS_ENABLED_PARALLEL,
-                                    NUMBER_OF_THREADS);
-            this->update_derived_components(false, IS_ENABLED_PARALLEL,
-                                            NUMBER_OF_THREADS);
+                       selection_extractor(m_model_ptr);
+            const auto RESULT = selection_extractor.run(
+                a_OPTION.neighborhood.selection_mode, a_IS_ENABLED_PRINT,
+                IS_ENABLED_PARALLEL, NUMBER_OF_THREADS);
+            if (!RESULT.selections.empty()) {
+                this->update_derived_components(false, IS_ENABLED_PARALLEL,
+                                                NUMBER_OF_THREADS);
+            }
         }
 
         /**
@@ -201,7 +206,8 @@ class Builder {
         /**
          * Run final partial feasible enumerator.
          */
-        if (a_OPTION.preprocess.is_enabled_partial_feasible_enumeration) {
+        if (a_OPTION.preprocess.is_enabled_partial_feasible_enumeration &&
+            !model.partial_feasible_enumerator().is_up_to_date()) {
             model.partial_feasible_enumerator().run(
                 a_IS_ENABLED_PRINT, IS_ENABLED_PARALLEL, NUMBER_OF_THREADS);
         }
@@ -315,6 +321,7 @@ class Builder {
         this->setup_variable_related_constraint_ptrs();
         this->setup_variable_constraint_sensitivities_compact();
         this->setup_enabled_expressions();
+        model.partial_feasible_enumerator().invalidate();
     }
 
     /*************************************************************************/

@@ -23,7 +23,8 @@ class PartialFeasibleEnumerator {
    private:
     model::Model<T_Variable, T_Expression>* m_model_ptr;
     std::vector<model_component::ConstraintGroup<T_Variable, T_Expression>>
-        m_small_constraint_groups;
+         m_small_constraint_groups;
+    bool m_is_up_to_date;
 
    public:
     /*************************************************************************/
@@ -41,12 +42,23 @@ class PartialFeasibleEnumerator {
     inline void initialize(void) {
         m_model_ptr = nullptr;
         m_small_constraint_groups.clear();
+        m_is_up_to_date = false;
     }
 
     /*************************************************************************/
     inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         m_model_ptr = a_model_ptr;
+    }
+
+    /*************************************************************************/
+    inline void invalidate(void) noexcept {
+        m_is_up_to_date = false;
+    }
+
+    /*************************************************************************/
+    inline bool is_up_to_date(void) const noexcept {
+        return m_is_up_to_date;
     }
 
     /*************************************************************************/
@@ -75,12 +87,22 @@ class PartialFeasibleEnumerator {
                 constraint_ptr->expression().sensitivities();
 
             std::vector<model_component::Variable<T_Variable, T_Expression>*>
-                variable_ptrs;
+                 variable_ptrs;
+            bool has_selection_variable = false;
 
             for (const auto& sensitivity : SENSITIVITIES) {
                 if (!sensitivity.first->is_fixed()) {
+                    if (sensitivity.first->type() ==
+                        model_component::VariableType::Selection) {
+                        has_selection_variable = true;
+                        break;
+                    }
                     variable_ptrs.push_back(sensitivity.first);
                 }
+            }
+
+            if (has_selection_variable) {
+                continue;
             }
 
             const int NUMBER_OF_MUTABLE_VARIABLES =
@@ -224,6 +246,17 @@ class PartialFeasibleEnumerator {
 
     /*************************************************************************/
     inline void filter_target_small_constraint_groups(void) {
+        for (const auto& constraint_group : m_small_constraint_groups) {
+            if (constraint_group.solutions.empty()) {
+                throw error_handler::InfeasibleError(
+                    utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Infeasibility was detected while enumerating "
+                        "partial feasible solutions for small constraint "
+                        "groups."));
+            }
+        }
+
         std::vector<model_component::ConstraintGroup<T_Variable, T_Expression>>
             new_small_constraint_groups;
         new_small_constraint_groups.reserve(m_small_constraint_groups.size());
@@ -354,6 +387,7 @@ class PartialFeasibleEnumerator {
         this->filter_target_small_constraint_groups();
         this->extract_variable_relationships(a_IS_ENABLED_PARALLEL,
                                              a_NUMBER_OF_THREADS);
+        m_is_up_to_date = true;
 
         const PartialFeasibleEnumeratorResult<T_Variable, T_Expression> RESULT{
             m_small_constraint_groups};

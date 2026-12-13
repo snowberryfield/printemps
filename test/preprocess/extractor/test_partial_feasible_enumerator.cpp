@@ -166,6 +166,80 @@ TEST(TestPartialFeasibleEnumerator, run) {
                                           .small_constraint_groups()
                                           .size()));
     }
+
+    /// case 07: selection variables excluded
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variables("x", 4, 0, 1);
+        auto& y = model.create_variables("y", 2, 0, 1);
+        auto& s = model.create_constraint("s", x(0) + y(0) + y(1) == 1);
+        (void)s;
+        auto& f = model.create_constraints("f", 2);
+        f(0)    = x(0) + x(1) - x(2) - x(3) == 1;
+        f(1)    = x(0) + x(1) + x(2) + x(3) == 3;
+        model.builder().setup_unique_names();
+        model.builder().update_derived_components(true, false, 1);
+
+        preprocess::SelectionExtractor<int, double> selection_extractor(&model);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
+        model.builder().update_derived_components(false, false, 1);
+        ASSERT_EQ(model_component::VariableType::Selection, x(0).type());
+
+        const auto RESULT =
+            model.partial_feasible_enumerator().run(false, false, 1);
+
+        EXPECT_EQ(0, static_cast<int>(RESULT.small_constraint_groups.size()));
+        EXPECT_EQ(0, static_cast<int>(model.partial_feasible_enumerator()
+                                          .small_constraint_groups()
+                                          .size()));
+    }
+
+    /// case 08: infeasible small constraint group
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variables("x", 3, 0, 1);
+        auto& f = model.create_constraints("f", 2);
+        f(0)    = 2 * x(0) + 2 * x(1) + 2 * x(2) == 3;
+        f(1)    = x(0) + x(1) + x(2) <= 2;
+        model.builder().setup_unique_names();
+        model.builder().update_derived_components(true, false, 1);
+
+        EXPECT_THROW(model.partial_feasible_enumerator().run(false, false, 1),
+                     error_handler::InfeasibleError);
+    }
+}
+
+/*****************************************************************************/
+TEST(TestPartialFeasibleEnumerator, invalidate) {
+    model::Model<int, double> model;
+
+    auto& x = model.create_variables("x", 4, 0, 1);
+    auto& f = model.create_constraints("f", 2);
+    f(0)    = x(0) + x(1) - x(2) - x(3) == 1;
+    f(1)    = x(0) + x(1) + x(2) + x(3) == 3;
+    model.builder().setup_unique_names();
+    model.builder().update_derived_components(true, false, 1);
+
+    EXPECT_FALSE(model.partial_feasible_enumerator().is_up_to_date());
+    model.partial_feasible_enumerator().run(false, false, 1);
+    EXPECT_TRUE(model.partial_feasible_enumerator().is_up_to_date());
+
+    model.partial_feasible_enumerator().invalidate();
+    EXPECT_FALSE(model.partial_feasible_enumerator().is_up_to_date());
+
+    model.partial_feasible_enumerator().run(false, false, 1);
+    EXPECT_TRUE(model.partial_feasible_enumerator().is_up_to_date());
+
+    model.builder().update_derived_components(false, false, 1);
+    EXPECT_FALSE(model.partial_feasible_enumerator().is_up_to_date());
+}
+
+/*****************************************************************************/
+TEST(TestPartialFeasibleEnumerator, is_up_to_date) {
+    /// This test is covered by invalidate().
 }
 
 /*****************************************************************************/

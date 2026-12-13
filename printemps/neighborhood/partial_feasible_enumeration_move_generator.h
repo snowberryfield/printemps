@@ -62,7 +62,21 @@ class PartialFeasibleEnumerationMoveGenerator
     void setup(const std::vector<model_component::ConstraintGroup<
                    T_Variable, T_Expression>> &a_SMALL_CONSTRAINT_GROUPS) {
         this->initialize();
-        m_constraint_groups = a_SMALL_CONSTRAINT_GROUPS;
+        m_constraint_groups.clear();
+        m_constraint_groups.reserve(a_SMALL_CONSTRAINT_GROUPS.size());
+        for (const auto &constraint_group : a_SMALL_CONSTRAINT_GROUPS) {
+            bool has_selection_variable = false;
+            for (const auto *variable_ptr : constraint_group.variable_ptrs) {
+                if (variable_ptr->type() ==
+                    model_component::VariableType::Selection) {
+                    has_selection_variable = true;
+                    break;
+                }
+            }
+            if (!has_selection_variable) {
+                m_constraint_groups.push_back(constraint_group);
+            }
+        }
         this->setup_moves();
     }
 

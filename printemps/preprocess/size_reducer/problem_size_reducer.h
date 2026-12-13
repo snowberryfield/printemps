@@ -253,14 +253,17 @@ class ProblemSizeReducer {
          */
         if (a_OPTION.preprocess.is_enabled_partial_feasible_enumeration &&
             a_OPTION.preprocess.is_enabled_remove_implicit_fixed_variables) {
-            const auto ENUMERATOR_RESULT =
+            if (!this->m_model_ptr->partial_feasible_enumerator()
+                     .is_up_to_date()) {
                 this->m_model_ptr->partial_feasible_enumerator().run(
                     a_IS_ENABLED_PRINT, a_IS_ENABLED_PARALLEL,
                     a_NUMBER_OF_THREADS);
+            }
 
             const auto RESULT =
                 this->m_small_group_fixed_variable_remover.run(
-                    ENUMERATOR_RESULT.small_constraint_groups,
+                    this->m_model_ptr->partial_feasible_enumerator()
+                        .small_constraint_groups(),
                     a_IS_ENABLED_PRINT);
             if (RESULT.is_reduced()) {
                 this->m_model_ptr->builder().update_derived_components(
