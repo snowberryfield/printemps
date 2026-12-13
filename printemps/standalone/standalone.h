@@ -189,20 +189,21 @@ class Standalone {
         }
 
         /**
-         * If only one of iteration_max or time_max is specified from command
-         * line, make the other unlimited (-1) if it is not specified in the
-         * option file.
+         * If only one of iteration_max or time_max is specified (via option
+         * file, CLI option override, or shortcut flag -k/-t), make the other
+         * unlimited (-1).
          */
-        if (CONFIGURATION.iteration_max.has_value() &&
-            !CONFIGURATION.time_max.has_value()) {
-            if (!is_specified_time_max_in_file) {
-                m_option.general.time_max = -1.0;
-            }
-        } else if (!CONFIGURATION.iteration_max.has_value() &&
-                   CONFIGURATION.time_max.has_value()) {
-            if (!is_specified_iteration_max_in_file) {
-                m_option.tabu_search.outer_iteration_max = -1;
-            }
+        const bool IS_SPECIFIED_ITERATION_MAX =
+            is_specified_iteration_max_in_file ||
+            CONFIGURATION.iteration_max.has_value();
+        const bool IS_SPECIFIED_TIME_MAX =
+            is_specified_time_max_in_file ||
+            CONFIGURATION.time_max.has_value();
+
+        if (IS_SPECIFIED_ITERATION_MAX && !IS_SPECIFIED_TIME_MAX) {
+            m_option.general.time_max = -1.0;
+        } else if (!IS_SPECIFIED_ITERATION_MAX && IS_SPECIFIED_TIME_MAX) {
+            m_option.tabu_search.outer_iteration_max = -1;
         }
         if (CONFIGURATION.verbose.has_value()) {
             m_option.output.verbose = *CONFIGURATION.verbose;
