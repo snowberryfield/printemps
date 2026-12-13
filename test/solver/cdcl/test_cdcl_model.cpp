@@ -58,6 +58,57 @@ TEST(TestCDCLModel, setup) {
     EXPECT_EQ(static_cast<int>(model.variables().size()), 2);
     EXPECT_EQ(model.variable(0).index, 0);
     EXPECT_EQ(model.variable(1).index, 1);
+
+    /// Verify initial binary clauses are registered with LBD = 2 and propagate
+    {
+        model::IPModel ip_model;
+        auto&          x = ip_model.create_variables("x", 3, 0, 1);
+        auto& c = ip_model.create_constraint("c", x(0) + x(1) + x(2) <= 2);
+        (void)c;
+        ip_model.minimize(x(0) + x(1) + x(2));
+
+        option::Option option;
+        option.output.verbose                 = option::verbose::Off;
+        option.preprocess.is_enabled_presolve = false;
+        option.neighborhood.selection_mode    = option::selection_mode::Off;
+        ip_model.builder().build(option, false);
+        ip_model.updater().update();
+
+        auto instance =
+            ip_model.matrix_model_handler().export_matrix_model(false, false);
+
+        CDCLStaticModel static_model_with_clauses(&instance);
+        model_component::ConstraintGroup<int, double> group;
+        // ~x(0) v x(1)  (x(0) = 1 implies x(1) = 1)
+        group.implied_binary_clauses.push_back({&x(0), true, &x(1), false});
+        static_model_with_clauses.add_initial_binary_clauses({group});
+        ASSERT_EQ(1u,
+                  static_model_with_clauses.initial_binary_clauses().size());
+
+        CDCLModel cdcl_model(&static_model_with_clauses);
+        EXPECT_EQ(1, cdcl_model.number_of_learned_constraints());
+        EXPECT_EQ(2, cdcl_model.clause(0).literal_block_distance);
+
+        const int FIRST_INDEX  = instance.variable_index_map.forward_at(&x(0));
+        const int SECOND_INDEX = instance.variable_index_map.forward_at(&x(1));
+        const int THIRD_INDEX  = instance.variable_index_map.forward_at(&x(2));
+        cdcl_model.assign(FIRST_INDEX, 1, 1, CDCLConstraintReference());
+
+        std::vector<int> trail                  = {FIRST_INDEX};
+        int              propagation_queue_head = 0;
+        const auto       CONFLICT               = cdcl_model.propagate(
+            trail, propagation_queue_head,
+            [&](const int a_VARIABLE_INDEX, const int a_VALUE,
+                const CDCLConstraintReference& a_REASON) {
+                cdcl_model.assign(a_VARIABLE_INDEX, a_VALUE, 1, a_REASON);
+                trail.push_back(a_VARIABLE_INDEX);
+            });
+        EXPECT_EQ(CDCLConstraintType::NONE, CONFLICT.type);
+        EXPECT_TRUE(cdcl_model.variable(SECOND_INDEX).is_assigned());
+        EXPECT_EQ(1, cdcl_model.variable(SECOND_INDEX).value);
+        EXPECT_TRUE(cdcl_model.variable(THIRD_INDEX).is_assigned());
+        EXPECT_EQ(0, cdcl_model.variable(THIRD_INDEX).value);
+    }
 }
 
 /*****************************************************************************/

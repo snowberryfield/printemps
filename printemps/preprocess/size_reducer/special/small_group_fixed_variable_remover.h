@@ -59,7 +59,24 @@ class SmallGroupFixedVariableRemover {
         std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
 
         for (auto &constraint_group : a_SMALL_CONSTRAINT_GROUPS) {
-            if (constraint_group.solutions.empty()) {
+            if (!constraint_group.fixed_variables.empty()) {
+                for (const auto &fixed_variable_pair :
+                     constraint_group.fixed_variables) {
+                    auto     *variable_ptr = fixed_variable_pair.first;
+                    const int VALUE        = fixed_variable_pair.second;
+                    if (variable_ptr != nullptr && !variable_ptr->is_fixed()) {
+                        actions.push_back(
+                            ProblemReductionAction<T_Variable, T_Expression>::
+                                fix_variable(variable_ptr, VALUE,
+                                             ProblemReductionReason::
+                                                 SmallGroupFixedVariable));
+                    }
+                }
+                continue;
+            }
+
+            if (constraint_group.number_of_solutions > 0 ||
+                constraint_group.solutions.empty()) {
                 continue;
             }
 

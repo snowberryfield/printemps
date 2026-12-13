@@ -12,6 +12,7 @@
 #include "cdcl_constraint_type.h"
 #include "cardinality_constraint.h"
 #include "pseudo_boolean_constraint.h"
+#include "cdcl_clause.h"
 
 namespace printemps::solver::cdcl::core {
 
@@ -36,9 +37,10 @@ class CDCLStaticModel {
     std::vector<std::vector<int>>
         m_variable_to_cardinality_negative_constraints;
 
-    std::vector<std::vector<int>> m_selection_variable_indices;
-    std::vector<double>           m_initial_activities;
-    std::vector<int8_t>           m_initial_phases;
+    std::vector<std::vector<int>>    m_selection_variable_indices;
+    std::vector<double>              m_initial_activities;
+    std::vector<int8_t>              m_initial_phases;
+    std::vector<std::pair<int, int>> m_initial_binary_clauses;
 
     /*************************************************************************/
     inline void build_constraint(
@@ -262,6 +264,7 @@ class CDCLStaticModel {
         m_selection_variable_indices.clear();
         m_initial_activities.clear();
         m_initial_phases.clear();
+        m_initial_binary_clauses.clear();
     }
 
     /*************************************************************************/
@@ -649,6 +652,127 @@ class CDCLStaticModel {
     /*************************************************************************/
     inline const std::vector<int8_t>& initial_phases(void) const noexcept {
         return m_initial_phases;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<std::pair<int, int>>& initial_binary_clauses(
+        void) const noexcept {
+        return m_initial_binary_clauses;
+    }
+
+    /*************************************************************************/
+    inline void add_initial_binary_clauses(
+        const std::vector<model_component::ConstraintGroup<int, double>>&
+            a_CONSTRAINT_GROUPS) {
+        if (m_instance_ptr == nullptr ||
+            m_instance_ptr->variable_index_map.empty() ||
+            a_CONSTRAINT_GROUPS.empty()) {
+            return;
+        }
+
+        auto make_key = [](const int a_FIRST_LITERAL,
+                           const int a_SECOND_LITERAL) -> uint64_t {
+            const uint32_t LOWER_LITERAL = static_cast<uint32_t>(
+                std::min(a_FIRST_LITERAL, a_SECOND_LITERAL));
+            const uint32_t HIGHER_LITERAL = static_cast<uint32_t>(
+                std::max(a_FIRST_LITERAL, a_SECOND_LITERAL));
+            return (static_cast<uint64_t>(HIGHER_LITERAL) << 32) |
+                   LOWER_LITERAL;
+        };
+
+        std::unordered_set<uint64_t> existing_clauses;
+        existing_clauses.reserve(m_cardinality_constraints.size() +
+                                 m_initial_binary_clauses.size());
+
+        // Collect existing 2-literal clauses already present as cardinality
+        // constraints (rhs == 1, total 2 variables).
+        for (const auto& cardinality_constraint : m_cardinality_constraints) {
+            if (cardinality_constraint.rhs != 1) {
+                continue;
+            }
+            const size_t POSITIVE_SIZE =
+                cardinality_constraint.positive_variable_indices.size();
+            const size_t NEGATIVE_SIZE =
+                cardinality_constraint.negative_variable_indices.size();
+            if (POSITIVE_SIZE + NEGATIVE_SIZE != 2) {
+                continue;
+            }
+            std::array<int, 2> literals;
+            int                literal_index = 0;
+            for (const int VARIABLE_INDEX :
+                 cardinality_constraint.positive_variable_indices) {
+                literals[literal_index++] = make_literal(VARIABLE_INDEX, 0);
+            }
+            for (const int VARIABLE_INDEX :
+                 cardinality_constraint.negative_variable_indices) {
+                literals[literal_index++] = make_literal(VARIABLE_INDEX, 1);
+            }
+            existing_clauses.insert(make_key(literals[0], literals[1]));
+        }
+
+        for (const auto& [first_literal, second_literal] :
+             m_initial_binary_clauses) {
+            existing_clauses.insert(make_key(first_literal, second_literal));
+        }
+
+        const auto& VARIABLE_INDEX_MAP = m_instance_ptr->variable_index_map;
+        auto        try_add_clause =
+            [&](model_component::Variable<int, double>* a_first_variable_ptr,
+                const bool                              a_IS_FIRST_NEGATED,
+                model_component::Variable<int, double>* a_second_variable_ptr,
+                const bool                              a_IS_SECOND_NEGATED) {
+                if (a_first_variable_ptr == nullptr ||
+                    a_second_variable_ptr == nullptr) {
+                    return;
+                }
+                if (!VARIABLE_INDEX_MAP.contains_first(a_first_variable_ptr) ||
+                    !VARIABLE_INDEX_MAP.contains_first(a_second_variable_ptr)) {
+                    return;
+                }
+                const int FIRST_VARIABLE_INDEX =
+                    VARIABLE_INDEX_MAP.forward_at(a_first_variable_ptr);
+                const int SECOND_VARIABLE_INDEX =
+                    VARIABLE_INDEX_MAP.forward_at(a_second_variable_ptr);
+                if (FIRST_VARIABLE_INDEX == SECOND_VARIABLE_INDEX ||
+                    FIRST_VARIABLE_INDEX < 0 || SECOND_VARIABLE_INDEX < 0 ||
+                    FIRST_VARIABLE_INDEX >= m_number_of_variables ||
+                    SECOND_VARIABLE_INDEX >= m_number_of_variables) {
+                    return;
+                }
+                const int FIRST_LITERAL = make_literal(
+                    FIRST_VARIABLE_INDEX, a_IS_FIRST_NEGATED ? 1 : 0);
+                const int SECOND_LITERAL = make_literal(
+                    SECOND_VARIABLE_INDEX, a_IS_SECOND_NEGATED ? 1 : 0);
+                const uint64_t KEY = make_key(FIRST_LITERAL, SECOND_LITERAL);
+                if (existing_clauses.insert(KEY).second) {
+                    m_initial_binary_clauses.emplace_back(FIRST_LITERAL,
+                                                          SECOND_LITERAL);
+                }
+            };
+
+        for (const auto& constraint_group : a_CONSTRAINT_GROUPS) {
+            for (const auto& clause : constraint_group.implied_binary_clauses) {
+                try_add_clause(
+                    clause.first_variable_ptr, clause.first_is_negated,
+                    clause.second_variable_ptr, clause.second_is_negated);
+            }
+            for (const auto& equal_variable_pair :
+                 constraint_group.equal_variable_pairs) {
+                // x0 == x1  <=>  (~x0 v x1) and (x0 v ~x1)
+                try_add_clause(equal_variable_pair.first, true,
+                               equal_variable_pair.second, false);
+                try_add_clause(equal_variable_pair.first, false,
+                               equal_variable_pair.second, true);
+            }
+            for (const auto& not_equal_variable_pair :
+                 constraint_group.not_equal_variable_pairs) {
+                // x0 != x1  <=>  (x0 v x1) and (~x0 v ~x1)
+                try_add_clause(not_equal_variable_pair.first, false,
+                               not_equal_variable_pair.second, false);
+                try_add_clause(not_equal_variable_pair.first, true,
+                               not_equal_variable_pair.second, true);
+            }
+        }
     }
 
     /*************************************************************************/

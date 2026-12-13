@@ -220,7 +220,7 @@ class Neighborhood {
                 .is_enabled_partial_feasible_enumeration_move) {
             m_partial_feasible_enumeration.setup(
                 a_model_ptr->partial_feasible_enumerator()
-                    .small_constraint_groups());
+                    .neighborhood_constraint_groups());
         }
 
         int total_max_moves = 0;

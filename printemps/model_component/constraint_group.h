@@ -9,6 +9,15 @@
 namespace printemps::model_component {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
+struct ImpliedBinaryClause {
+    model_component::Variable<T_Variable, T_Expression>* first_variable_ptr;
+    bool                                                 first_is_negated;
+    model_component::Variable<T_Variable, T_Expression>* second_variable_ptr;
+    bool                                                 second_is_negated;
+};
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
 struct ConstraintGroup {
     std::vector<model_component::Variable<T_Variable, T_Expression>*>
         variable_ptrs;
@@ -18,6 +27,12 @@ struct ConstraintGroup {
         std::pair<model_component::Variable<T_Variable, T_Expression>*, int>>>
         solutions;
 
+    int number_of_solutions = 0;
+
+    std::vector<
+        std::pair<model_component::Variable<T_Variable, T_Expression>*, int>>
+        fixed_variables;
+
     std::vector<std::pair<model_component::Variable<T_Variable, T_Expression>*,
                           model_component::Variable<T_Variable, T_Expression>*>>
         equal_variable_pairs;
@@ -25,6 +40,9 @@ struct ConstraintGroup {
     std::vector<std::pair<model_component::Variable<T_Variable, T_Expression>*,
                           model_component::Variable<T_Variable, T_Expression>*>>
         not_equal_variable_pairs;
+
+    std::vector<ImpliedBinaryClause<T_Variable, T_Expression>>
+        implied_binary_clauses;
 };
 }  // namespace printemps::model_component
 #endif

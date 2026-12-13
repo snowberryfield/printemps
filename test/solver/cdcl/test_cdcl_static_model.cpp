@@ -31,6 +31,7 @@ TEST(TestCDCLStaticModel, initialize) {
     EXPECT_TRUE(static_model.selection_variable_indices().empty());
     EXPECT_TRUE(static_model.initial_activities().empty());
     EXPECT_TRUE(static_model.initial_phases().empty());
+    EXPECT_TRUE(static_model.initial_binary_clauses().empty());
     EXPECT_EQ(static_model.instance_ptr(), nullptr);
 }
 
@@ -188,6 +189,58 @@ TEST(TestCDCLStaticModel, original_constraint_ptr) {
     EXPECT_EQ(nullptr,
               static_model.original_constraint_ptr(
                   CDCLConstraintReference(CDCLConstraintType::LEARNED, 0)));
+}
+
+/*****************************************************************************/
+TEST(TestCDCLStaticModel, initial_binary_clauses) {
+    /// This test is covered by initialize() and add_initial_binary_clauses().
+}
+
+/*****************************************************************************/
+TEST(TestCDCLStaticModel, add_initial_binary_clauses) {
+    model::IPModel model;
+    auto&          x = model.create_variables("x", 4, 0, 1);
+    auto&          c = model.create_constraints("c", 2);
+    // Existing 2-literal clause: x(0) + x(1) >= 1  (x0 v x1)
+    c(0) = (x(0) + x(1) >= 1);
+    c(1) = (x(0) + x(1) + x(2) + x(3) <= 3);
+    model.minimize(x(0) + x(1) + x(2) + x(3));
+
+    option::Option option;
+    option.output.verbose                 = option::verbose::Off;
+    option.preprocess.is_enabled_presolve = false;
+    option.neighborhood.selection_mode    = option::selection_mode::Off;
+    model.builder().build(option, false);
+    model.updater().update();
+
+    auto instance =
+        model.matrix_model_handler().export_matrix_model(false, false);
+
+    CDCLStaticModel static_model(&instance);
+    EXPECT_TRUE(static_model.initial_binary_clauses().empty());
+
+    model_component::ConstraintGroup<int, double> group;
+    // Duplicate of existing c(0): x(0) v x(1) -> must be skipped
+    group.implied_binary_clauses.push_back({&x(0), false, &x(1), false});
+    // New implied binary clause: ~x(0) v x(2) -> added
+    group.implied_binary_clauses.push_back({&x(0), true, &x(2), false});
+    // Reversed duplicate of ~x(0) v x(2) -> must be skipped
+    group.implied_binary_clauses.push_back({&x(2), false, &x(0), true});
+    // Self-pair and nullptr -> must be skipped
+    group.implied_binary_clauses.push_back({&x(0), false, &x(0), true});
+    group.implied_binary_clauses.push_back({nullptr, false, &x(1), false});
+    // Equal pair: x(1) == x(2) -> adds (~x1 v x2) and (x1 v ~x2) (2 clauses)
+    group.equal_variable_pairs.emplace_back(&x(1), &x(2));
+    // Not-equal pair: x(2) != x(3) -> adds (x2 v x3) and (~x2 v ~x3) (2
+    // clauses)
+    group.not_equal_variable_pairs.emplace_back(&x(2), &x(3));
+
+    static_model.add_initial_binary_clauses({group});
+    EXPECT_EQ(5u, static_model.initial_binary_clauses().size());
+
+    // Calling again with identical groups must not add duplicates.
+    static_model.add_initial_binary_clauses({group});
+    EXPECT_EQ(5u, static_model.initial_binary_clauses().size());
 }
 
 }  // namespace

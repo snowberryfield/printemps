@@ -167,9 +167,10 @@ TEST(TestStatus, add_partial_feasible_enumeration) {
         model::IPModel model;
         model.set_name("pfe_status_test_model");
         auto& x = model.create_variables("x", 4, 0, 1);
-        auto& f = model.create_constraints("f", 2);
-        f(0)    = (x(0) + x(1) - x(2) - x(3) == 1);
-        f(1)    = (x(0) + x(1) + x(2) + x(3) == 3);
+        auto& f = model.create_constraints("f", 3);
+        f(0)    = (x(0) - x(1) + x(2) + x(3) == 1);
+        f(1)    = (x(0) - x(1) - x(2) - x(3) == -1);
+        f(2)    = (x(0) + x(1) + 2 * x(2) <= 3);
         model.minimize(x(0) + 2 * x(1) + 3 * x(2) + 4 * x(3));
 
         model.builder().setup_unique_names();
@@ -198,8 +199,8 @@ TEST(TestStatus, add_partial_feasible_enumeration) {
             GROUP.get<utility::json::JsonArray>("not_equal_variable_pairs");
 
         EXPECT_EQ(4U, VARIABLES.body.size());
-        EXPECT_EQ(2U, CONSTRAINTS.body.size());
-        EXPECT_EQ(2U, SOLUTIONS.body.size());
+        EXPECT_EQ(3U, CONSTRAINTS.body.size());
+        ASSERT_EQ(3U, SOLUTIONS.body.size());
         ASSERT_EQ(1U, EQUAL_PAIRS.body.size());
         ASSERT_EQ(1U, NOT_EQUAL_PAIRS.body.size());
 

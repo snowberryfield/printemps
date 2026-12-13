@@ -401,7 +401,22 @@ class CDCLController {
             this->m_model_ptr->matrix_model_handler().export_matrix_model(
                 RELAX_SLACKS, false);
         core::CDCLStaticModel static_model(&matrix_model);
-        option::Option        base_option = this->m_option;
+        if (this->m_option.preprocess.is_enabled_partial_feasible_enumeration) {
+            const auto& PARTIAL_FEASIBLE_ENUMERATOR =
+                this->m_model_ptr->partial_feasible_enumerator();
+            static_model.add_initial_binary_clauses(
+                PARTIAL_FEASIBLE_ENUMERATOR.small_constraint_groups());
+            if (!static_model.initial_binary_clauses().empty()) {
+                utility::print_message(
+                    "Added " +
+                        std::to_string(
+                            static_model.initial_binary_clauses().size()) +
+                        " initial binary clauses from partial feasible "
+                        "enumeration.",
+                    IS_ENABLED_PRINT);
+            }
+        }
+        option::Option base_option = this->m_option;
 
         const int NUMBER_OF_THREADS = [&]() -> int {
 #ifdef _OPENMP

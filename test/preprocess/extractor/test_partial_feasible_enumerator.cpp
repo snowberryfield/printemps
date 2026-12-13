@@ -15,6 +15,8 @@ TEST(TestPartialFeasibleEnumerator, initialize) {
     preprocess::PartialFeasibleEnumerator<int, double> enumerator(&model);
     enumerator.initialize();
     EXPECT_EQ(0, static_cast<int>(enumerator.small_constraint_groups().size()));
+    EXPECT_EQ(0, static_cast<int>(
+                     enumerator.neighborhood_constraint_groups().size()));
 }
 
 /*****************************************************************************/
@@ -23,6 +25,8 @@ TEST(TestPartialFeasibleEnumerator, setup) {
     preprocess::PartialFeasibleEnumerator<int, double> enumerator;
     enumerator.setup(&model);
     EXPECT_EQ(0, static_cast<int>(enumerator.small_constraint_groups().size()));
+    EXPECT_EQ(0, static_cast<int>(
+                     enumerator.neighborhood_constraint_groups().size()));
 }
 
 /*****************************************************************************/
@@ -42,23 +46,29 @@ TEST(TestPartialFeasibleEnumerator, run) {
 
         const auto& SMALL_CONSTRAINT_GROUPS =
             model.partial_feasible_enumerator().small_constraint_groups();
+        const auto& NEIGHBORHOOD_GROUPS = model.partial_feasible_enumerator()
+                                              .neighborhood_constraint_groups();
 
         EXPECT_EQ(1, static_cast<int>(RESULT.small_constraint_groups.size()));
         EXPECT_EQ(1, static_cast<int>(SMALL_CONSTRAINT_GROUPS.size()));
+        EXPECT_EQ(1, static_cast<int>(NEIGHBORHOOD_GROUPS.size()));
         EXPECT_EQ(2, static_cast<int>(
                          SMALL_CONSTRAINT_GROUPS[0].constraint_ptrs.size()));
         EXPECT_EQ(4, static_cast<int>(
                          SMALL_CONSTRAINT_GROUPS[0].variable_ptrs.size()));
+        EXPECT_EQ(2, SMALL_CONSTRAINT_GROUPS[0].number_of_solutions);
         EXPECT_EQ(
             2, static_cast<int>(SMALL_CONSTRAINT_GROUPS[0].solutions.size()));
+        EXPECT_EQ(2, static_cast<int>(
+                         SMALL_CONSTRAINT_GROUPS[0].fixed_variables.size()));
+        EXPECT_EQ(
+            1, static_cast<int>(
+                   SMALL_CONSTRAINT_GROUPS[0].not_equal_variable_pairs.size()));
     }
 
-    /// case 02: too many solutions
+    /// case 02: many solutions (kept in small_constraint_groups for analysis,
+    /// filtered out of neighborhood_constraint_groups)
     {
-        /**
-         * No small constraint groups because there are 4 feasible solutions,
-         * which is more than the number of variables.
-         */
         model::Model<int, double> model;
 
         auto& x = model.create_variables("x", 4, 0, 1);
@@ -70,10 +80,12 @@ TEST(TestPartialFeasibleEnumerator, run) {
         const auto RESULT =
             model.partial_feasible_enumerator().run(false, false, 1);
 
-        EXPECT_EQ(0, static_cast<int>(RESULT.small_constraint_groups.size()));
-        EXPECT_EQ(0, static_cast<int>(model.partial_feasible_enumerator()
-                                          .small_constraint_groups()
-                                          .size()));
+        EXPECT_EQ(1, static_cast<int>(RESULT.small_constraint_groups.size()));
+        EXPECT_EQ(4, RESULT.small_constraint_groups[0].number_of_solutions);
+        EXPECT_EQ(
+            0, static_cast<int>(RESULT.neighborhood_constraint_groups.size()));
+        EXPECT_EQ(2, static_cast<int>(RESULT.small_constraint_groups[0]
+                                          .not_equal_variable_pairs.size()));
     }
 
     /// case 03: integer variables
@@ -122,15 +134,15 @@ TEST(TestPartialFeasibleEnumerator, run) {
                                           .size()));
     }
 
-    /// case 05: too many variables
+    /// case 05: too many variables (> MAX_NUMBER_OF_VARIABLES = 10)
     {
         /**
          * No small constraint groups because the number of variables is
-         * greater than upper limit (8).
+         * greater than upper limit (10).
          */
         model::Model<int, double> model;
 
-        auto& x = model.create_variables("x", 9, 0, 1);
+        auto& x = model.create_variables("x", 11, 0, 1);
         auto& f = model.create_constraints("f", 2);
         f(0)    = x.sum() + 9 * (x(0) + x(1)) == 20;
         f(1)    = x.sum() >= 2;
@@ -210,6 +222,127 @@ TEST(TestPartialFeasibleEnumerator, run) {
         EXPECT_THROW(model.partial_feasible_enumerator().run(false, false, 1),
                      error_handler::InfeasibleError);
     }
+
+    /// case 09: subset grouping (4-var parent absorbs 3-var and 2-var subsets)
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variables("x", 4, 0, 1);
+        auto& f = model.create_constraints("f", 3);
+        f(0)    = x(0) + x(1) + x(2) + x(3) == 2;
+        f(1)    = x(0) + x(1) + x(2) <= 1;
+        f(2)    = x(0) + x(1) >= 1;
+        model.builder().setup_unique_names();
+        model.builder().update_derived_components(true, false, 1);
+        const auto RESULT =
+            model.partial_feasible_enumerator().run(false, false, 1);
+
+        ASSERT_EQ(1, static_cast<int>(RESULT.small_constraint_groups.size()));
+        const auto& GROUP = RESULT.small_constraint_groups[0];
+        EXPECT_EQ(4, static_cast<int>(GROUP.variable_ptrs.size()));
+        EXPECT_EQ(3, static_cast<int>(GROUP.constraint_ptrs.size()));
+        // Only feasible solutions: (1,0,0,1) and (0,1,0,1) -> x(2)=0, x(3)=1.
+        EXPECT_EQ(2, GROUP.number_of_solutions);
+        EXPECT_EQ(2, static_cast<int>(GROUP.fixed_variables.size()));
+        EXPECT_EQ(1, static_cast<int>(GROUP.not_equal_variable_pairs.size()));
+    }
+
+    /// case 10: 10 variables supported
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variables("x", 10, 0, 1);
+        auto& f = model.create_constraints("f", 2);
+        f(0)    = x.sum() == 10;
+        f(1)    = x(0) + x(1) >= 1;
+        model.builder().setup_unique_names();
+        model.builder().update_derived_components(true, false, 1);
+        const auto RESULT =
+            model.partial_feasible_enumerator().run(false, false, 1);
+
+        ASSERT_EQ(1, static_cast<int>(RESULT.small_constraint_groups.size()));
+        EXPECT_EQ(1, RESULT.small_constraint_groups[0].number_of_solutions);
+        EXPECT_EQ(
+            10, static_cast<int>(
+                    RESULT.small_constraint_groups[0].fixed_variables.size()));
+    }
+
+    /// case 11: implied binary clauses extraction
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variables("x", 4, 0, 1);
+        auto& f = model.create_constraints("f", 2);
+        f(0)    = x(0) + x(1) + x(2) - 2 * x(3) == 1;
+        f(1)    = x(0) + x(1) + x(2) + x(3) >= 1;
+        model.builder().setup_unique_names();
+        model.builder().update_derived_components(true, false, 1);
+        const auto RESULT =
+            model.partial_feasible_enumerator().run(false, false, 1);
+
+        ASSERT_EQ(1, static_cast<int>(RESULT.small_constraint_groups.size()));
+        const auto& GROUP = RESULT.small_constraint_groups[0];
+        // Solutions: (1,0,0,0), (0,1,0,0), (0,0,1,0), (1,1,1,1) -> 4 solutions
+        EXPECT_EQ(4, GROUP.number_of_solutions);
+        // Implied binary clauses: x(3) <= x(0), x(3) <= x(1), x(3) <= x(2)
+        EXPECT_EQ(3, static_cast<int>(GROUP.implied_binary_clauses.size()));
+    }
+
+    /// case 12: equal variable pair and remaining implied binary clause types
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variables("x", 4, 0, 1);
+        auto& f = model.create_constraints("f", 3);
+        f(0)    = x(0) + x(1) + x(2) + x(3) <= 2;
+        f(1)    = x(0) - x(1) == 0;
+        f(2)    = x(2) + x(3) >= 1;
+        model.builder().setup_unique_names();
+        model.builder().update_derived_components(true, false, 1);
+        const auto RESULT =
+            model.partial_feasible_enumerator().run(false, false, 1);
+
+        ASSERT_EQ(1, static_cast<int>(RESULT.small_constraint_groups.size()));
+        const auto& GROUP = RESULT.small_constraint_groups[0];
+        // Solutions: (0,0,1,0), (0,0,0,1), (0,0,1,1) -> x(0)=0, x(1)=0 fixed;
+        // (x(2), x(3)) in {(1,0), (0,1), (1,1)} => x(2) v x(3)
+        EXPECT_EQ(3, GROUP.number_of_solutions);
+        EXPECT_EQ(2, static_cast<int>(GROUP.fixed_variables.size()));
+        ASSERT_EQ(1, static_cast<int>(GROUP.implied_binary_clauses.size()));
+        EXPECT_EQ(&x(2), GROUP.implied_binary_clauses[0].first_variable_ptr);
+        EXPECT_FALSE(GROUP.implied_binary_clauses[0].first_is_negated);
+        EXPECT_EQ(&x(3), GROUP.implied_binary_clauses[0].second_variable_ptr);
+        EXPECT_FALSE(GROUP.implied_binary_clauses[0].second_is_negated);
+    }
+
+    /// case 13: equal variable pair extraction and ~x_i v ~x_j clause
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variables("x", 4, 0, 1);
+        auto& f = model.create_constraints("f", 2);
+        f(0)    = x(0) - x(1) + x(2) + x(3) <= 1;
+        f(1)    = x(0) - x(1) == 0;
+        model.builder().setup_unique_names();
+        model.builder().update_derived_components(true, false, 1);
+        const auto RESULT =
+            model.partial_feasible_enumerator().run(false, false, 1);
+
+        ASSERT_EQ(1, static_cast<int>(RESULT.small_constraint_groups.size()));
+        const auto& GROUP = RESULT.small_constraint_groups[0];
+        // x(0) == x(1) and x(2) + x(3) <= 1 -> 6 solutions
+        EXPECT_EQ(6, GROUP.number_of_solutions);
+        EXPECT_EQ(
+            0, static_cast<int>(RESULT.neighborhood_constraint_groups.size()));
+        ASSERT_EQ(1, static_cast<int>(GROUP.equal_variable_pairs.size()));
+        EXPECT_EQ(&x(0), GROUP.equal_variable_pairs[0].first);
+        EXPECT_EQ(&x(1), GROUP.equal_variable_pairs[0].second);
+        ASSERT_EQ(1, static_cast<int>(GROUP.implied_binary_clauses.size()));
+        EXPECT_EQ(&x(2), GROUP.implied_binary_clauses[0].first_variable_ptr);
+        EXPECT_TRUE(GROUP.implied_binary_clauses[0].first_is_negated);
+        EXPECT_EQ(&x(3), GROUP.implied_binary_clauses[0].second_variable_ptr);
+        EXPECT_TRUE(GROUP.implied_binary_clauses[0].second_is_negated);
+    }
 }
 
 /*****************************************************************************/
@@ -253,6 +386,14 @@ TEST(TestPartialFeasibleEnumerator, small_constraint_groups) {
     model::Model<int, double>                          model;
     preprocess::PartialFeasibleEnumerator<int, double> enumerator(&model);
     EXPECT_EQ(0, static_cast<int>(enumerator.small_constraint_groups().size()));
+}
+
+/*****************************************************************************/
+TEST(TestPartialFeasibleEnumerator, neighborhood_constraint_groups) {
+    model::Model<int, double>                          model;
+    preprocess::PartialFeasibleEnumerator<int, double> enumerator(&model);
+    EXPECT_EQ(0, static_cast<int>(
+                     enumerator.neighborhood_constraint_groups().size()));
 }
 
 }  // namespace

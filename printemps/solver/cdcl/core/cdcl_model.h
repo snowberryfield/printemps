@@ -128,6 +128,36 @@ class CDCLModel {
         }
 
         this->setup_initial_propagation_queue();
+
+        /**
+         * Register initial implied 2-literal clauses derived from preprocess
+         * (e.g., PartialFeasibleEnumerator) with LBD = 2 so they are protected
+         * from learned clause deletion.
+         */
+        for (const auto& [first_literal, second_literal] :
+             m_static_model_ptr->initial_binary_clauses()) {
+            std::vector<int> positive_variable_indices;
+            std::vector<int> negative_variable_indices;
+            if (literal_sign(first_literal) == 0) {
+                positive_variable_indices.push_back(
+                    literal_variable(first_literal));
+            } else {
+                negative_variable_indices.push_back(
+                    literal_variable(first_literal));
+            }
+            if (literal_sign(second_literal) == 0) {
+                positive_variable_indices.push_back(
+                    literal_variable(second_literal));
+            } else {
+                negative_variable_indices.push_back(
+                    literal_variable(second_literal));
+            }
+            CardinalityConstraint clause(static_cast<int>(m_clauses.size()), 1,
+                                         positive_variable_indices,
+                                         negative_variable_indices, nullptr);
+            clause.literal_block_distance = 2;
+            this->add_learned_constraint(std::move(clause));
+        }
     }
 
     /*************************************************************************/
