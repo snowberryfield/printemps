@@ -234,13 +234,13 @@ TEST_F(TestCDCLBehavior, controller) {
     model.create_constraint("c2", x(0) + x(2) == 1);
 
     option::Option option;
-    option.preprocess.is_enabled_presolve = false;
-    option.pdlp.is_enabled                = false;
-    option.lagrange_dual.is_enabled       = false;
-    option.local_search.is_enabled        = false;
-    option.tabu_search.inner_iteration_max      = 0;
-    option.cdcl.is_enabled                = true;
-    option.output.verbose                 = option::verbose::Off;
+    option.preprocess.is_enabled_presolve  = false;
+    option.pdlp.is_enabled                 = false;
+    option.lagrange_dual.is_enabled        = false;
+    option.local_search.is_enabled         = false;
+    option.tabu_search.inner_iteration_max = 0;
+    option.cdcl.is_enabled                 = true;
+    option.output.verbose                  = option::verbose::Off;
 
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
@@ -263,7 +263,7 @@ TEST_F(TestCDCLBehavior, controller_parallel_portfolio) {
     option.pdlp.is_enabled                          = false;
     option.lagrange_dual.is_enabled                 = false;
     option.local_search.is_enabled                  = false;
-    option.tabu_search.inner_iteration_max                = 0;
+    option.tabu_search.inner_iteration_max          = 0;
     option.cdcl.is_enabled                          = true;
     option.parallel.is_enabled_cdcl_parallelization = true;
     option.parallel.number_of_threads_cdcl          = 4;
@@ -292,7 +292,7 @@ TEST_F(TestCDCLBehavior, best_intermediate_solution) {
     option.pdlp.is_enabled                         = false;
     option.lagrange_dual.is_enabled                = false;
     option.local_search.is_enabled                 = false;
-    option.tabu_search.inner_iteration_max               = 0;
+    option.tabu_search.inner_iteration_max         = 0;
     option.cdcl.is_enabled                         = true;
     option.cdcl.is_enabled_evaluate_full_solutions = true;
     option.output.verbose                          = option::verbose::Off;
@@ -331,12 +331,12 @@ TEST_F(TestCDCLBehavior, full_solution_evaluation_disabled_by_default) {
     model.create_constraint("c2", 0.5 * x(0) + 0.5 * x(1) >= 0.8);
 
     option::Option option;
-    option.preprocess.is_enabled_presolve = false;
-    option.pdlp.is_enabled                = false;
-    option.lagrange_dual.is_enabled       = false;
-    option.local_search.is_enabled        = false;
-    option.tabu_search.inner_iteration_max      = 0;
-    option.cdcl.is_enabled                = true;
+    option.preprocess.is_enabled_presolve  = false;
+    option.pdlp.is_enabled                 = false;
+    option.lagrange_dual.is_enabled        = false;
+    option.local_search.is_enabled         = false;
+    option.tabu_search.inner_iteration_max = 0;
+    option.cdcl.is_enabled                 = true;
     // cdcl.is_enabled_evaluate_full_solutions is false by default
     option.output.verbose = option::verbose::Off;
 
@@ -379,7 +379,7 @@ TEST_F(TestCDCLBehavior, selection_constraint_satisfaction) {
     option.pdlp.is_enabled                         = false;
     option.lagrange_dual.is_enabled                = false;
     option.local_search.is_enabled                 = false;
-    option.tabu_search.inner_iteration_max               = 0;
+    option.tabu_search.inner_iteration_max         = 0;
     option.cdcl.is_enabled                         = true;
     option.cdcl.is_enabled_evaluate_full_solutions = true;
     option.output.verbose                          = option::verbose::Off;
@@ -570,7 +570,7 @@ TEST_F(TestCDCLBehavior, uip_pseudo_boolean_reason_and_level_zero_restart) {
     option.pdlp.is_enabled                     = false;
     option.lagrange_dual.is_enabled            = false;
     option.local_search.is_enabled             = false;
-    option.tabu_search.inner_iteration_max           = 0;
+    option.tabu_search.inner_iteration_max     = 0;
     option.cdcl.is_enabled                     = true;
     option.cdcl.is_enabled_restart             = true;
     option.cdcl.initial_conflict_limit         = 1;
@@ -601,7 +601,7 @@ TEST_F(TestCDCLBehavior, pure_slack_variable_relaxation_and_tightening) {
     option.pdlp.is_enabled                                = false;
     option.lagrange_dual.is_enabled                       = false;
     option.local_search.is_enabled                        = false;
-    option.tabu_search.inner_iteration_max                      = 0;
+    option.tabu_search.inner_iteration_max                = 0;
     option.cdcl.is_enabled                                = true;
     option.cdcl.is_enabled_pure_slack_variable_relaxation = true;
     option.output.verbose = option::verbose::Off;
@@ -636,7 +636,7 @@ TEST_F(TestCDCLBehavior,
     option.pdlp.is_enabled                                = false;
     option.lagrange_dual.is_enabled                       = false;
     option.local_search.is_enabled                        = false;
-    option.tabu_search.inner_iteration_max                      = 0;
+    option.tabu_search.inner_iteration_max                = 0;
     option.cdcl.is_enabled                                = true;
     option.cdcl.is_enabled_pure_slack_variable_relaxation = true;
     option.output.verbose = option::verbose::Off;
@@ -679,16 +679,16 @@ TEST_F(TestCDCLBehavior, restart_modes_and_interruption) {
         build_pigeonhole_model(&model);
 
         option::Option option;
-        option.output.verbose                 = option::verbose::Off;
-        option.preprocess.is_enabled_presolve = false;
-        option.pdlp.is_enabled                = false;
-        option.cdcl.is_enabled                = true;
-        option.cdcl.restart_mode              = mode;
-        option.cdcl.iteration_max             = 10000;
-        option.lagrange_dual.is_enabled       = false;
-        option.local_search.is_enabled        = false;
-        option.tabu_search.inner_iteration_max      = 0;
-        option.general.seed                   = 0;
+        option.output.verbose                  = option::verbose::Off;
+        option.preprocess.is_enabled_presolve  = false;
+        option.pdlp.is_enabled                 = false;
+        option.cdcl.is_enabled                 = true;
+        option.cdcl.restart_mode               = mode;
+        option.cdcl.iteration_max              = 10000;
+        option.lagrange_dual.is_enabled        = false;
+        option.local_search.is_enabled         = false;
+        option.tabu_search.inner_iteration_max = 0;
+        option.general.seed                    = 0;
 
         solver::Solver<int, double> solver(&model, option);
         auto                        result = solver.solve();
@@ -712,7 +712,7 @@ TEST_F(TestCDCLBehavior, restart_modes_and_interruption) {
         option.parallel.number_of_threads_cdcl          = 2;
         option.lagrange_dual.is_enabled                 = false;
         option.local_search.is_enabled                  = false;
-        option.tabu_search.inner_iteration_max                = 0;
+        option.tabu_search.inner_iteration_max          = 0;
         option.general.seed                             = 0;
 
         solver::Solver<int, double> solver(&model, option);
@@ -736,6 +736,46 @@ TEST_F(TestCDCLBehavior, restart_modes_and_interruption) {
         EXPECT_EQ(CDCLCoreTerminationStatus::INTERRUPTION,
                   core.result().termination_status);
     }
+}
+
+/*****************************************************************************/
+TEST_F(TestCDCLBehavior, learned_constraint_reduction_without_restart) {
+    model::IPModel model;
+    constexpr int  NUMBER_OF_PIGEONS = 5;
+    constexpr int  NUMBER_OF_HOLES   = 4;
+    auto&          x =
+        model.create_variables("x", {NUMBER_OF_PIGEONS, NUMBER_OF_HOLES}, 0, 1);
+
+    for (int i = 0; i < NUMBER_OF_PIGEONS; i++) {
+        model.create_constraint("pigeon_" + std::to_string(i),
+                                x(i, 0) + x(i, 1) + x(i, 2) + x(i, 3) >= 1);
+    }
+    for (int j = 0; j < NUMBER_OF_HOLES; j++) {
+        model.create_constraint(
+            "hole_" + std::to_string(j),
+            x(0, j) + x(1, j) + x(2, j) + x(3, j) + x(4, j) <= 1);
+    }
+
+    option::Option option;
+    option.output.verbose                               = option::verbose::Off;
+    option.preprocess.is_enabled_presolve               = false;
+    option.pdlp.is_enabled                              = false;
+    option.lagrange_dual.is_enabled                     = false;
+    option.local_search.is_enabled                      = false;
+    option.tabu_search.is_enabled                       = false;
+    option.cdcl.is_enabled                              = true;
+    option.cdcl.is_enabled_restart                      = false;
+    option.cdcl.is_enabled_learned_constraint_reduction = true;
+    option.cdcl.learned_constraint_capacity             = 4;
+    option.cdcl.learned_constraint_reduction_rate       = 0.5;
+    option.cdcl.literal_block_distance_protection_threshold = 1;
+    option.parallel.is_enabled_cdcl_parallelization         = false;
+
+    auto result = solver::solve(&model, option);
+    EXPECT_EQ(solver::TerminationStatus::INFEASIBLE,
+              result.status.termination_status);
+    EXPECT_FALSE(result.status.is_found_feasible_solution);
+    EXPECT_GT(result.status.number_of_cdcl_iterations, 0);
 }
 
 }  // namespace

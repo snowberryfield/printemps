@@ -229,12 +229,6 @@ class CDCLController {
                                               : option::verbose::Off;
             portfolio[i].general.seed   = a_BASE_OPTION.general.seed + i;
 
-            // Disable random perturbations (differentiate portfolio purely by
-            // feedback rate)
-            portfolio[i].cdcl.random_variable_selection_rate  = 0.0;
-            portfolio[i].cdcl.initial_activity_noise_ratio    = 0.0;
-            portfolio[i].cdcl.initial_phase_perturbation_rate = 0.0;
-
             if (a_NUMBER_OF_THREADS == 1) {
                 // Use baseline value for single-thread execution
                 portfolio[i].cdcl.variable_activity_feedback_rate =
@@ -439,8 +433,8 @@ class CDCLController {
             cdcl_result       = cdcl_core.result();
             thread_results    = {cdcl_result};
             winning_thread_id = 0;
-        } else {
 #ifdef _OPENMP
+        } else {
             utility::print_message("Running CDCL with OpenMP portfolio (" +
                                        std::to_string(NUMBER_OF_THREADS) +
                                        " threads).",
@@ -542,13 +536,6 @@ class CDCLController {
                     }
                 }
             }
-#else
-            core::CDCLCore cdcl_core(&static_model, this->m_check_interrupt,
-                                     base_option);
-            cdcl_core.run();
-            cdcl_result       = cdcl_core.result();
-            thread_results    = {cdcl_result};
-            winning_thread_id = 0;
 #endif
         }
 

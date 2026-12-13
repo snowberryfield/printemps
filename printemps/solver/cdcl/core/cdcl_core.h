@@ -745,6 +745,14 @@ class CDCLCore {
             return {true, CDCLIterationEventType::Restart};
         }
 
+        if (!m_option.cdcl.is_enabled_restart &&
+            this->should_reduce_learned_constraints()) {
+            [[maybe_unused]] const int PURGED_COUNT =
+                m_state_manager.mutable_model().reduce_learned_constraints(
+                    m_option.cdcl.learned_constraint_reduction_rate,
+                    m_option.cdcl.literal_block_distance_protection_threshold);
+        }
+
         return {true, CDCLIterationEventType::Backjump};
     }
 
