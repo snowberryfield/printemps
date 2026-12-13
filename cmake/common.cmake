@@ -6,14 +6,14 @@ cmake_minimum_required(VERSION 3.15)
 project(printemps LANGUAGES C CXX)
 
 # ##############################################################################
-# Compiler launcher (ccache)
+# Profile-Guided Optimization (PGO) mode
 # ##############################################################################
-find_program(CCACHE_PROGRAM ccache)
-if(CCACHE_PROGRAM)
-    message(STATUS "ccache found: ${CCACHE_PROGRAM}")
-    set(CMAKE_C_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
-    set(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
-endif()
+# PGO_MODE:
+#   "OFF"      (default) — normal build
+#   "GENERATE"           — instrumented build to collect profile data
+#   "USE"                — optimized build using collected profile data
+set(PGO_MODE "OFF" CACHE STRING "PGO build mode: OFF, GENERATE, or USE")
+set(PGO_PROFILE_DIR "" CACHE PATH "Directory for PGO profile data")
 
 # ##############################################################################
 # C++ language standard
@@ -100,6 +100,59 @@ function(configure_printemps_target target)
 
     # Apply common compiler options
     target_compile_options(${target} PRIVATE ${COMMON_COMPILE_OPTIONS})
+
+    # Apply Profile-Guided Optimization (PGO) flags
+    if(NOT PGO_MODE STREQUAL "OFF")
+        if(NOT PGO_PROFILE_DIR)
+            message(FATAL_ERROR "PGO_PROFILE_DIR must be set when PGO_MODE is ${PGO_MODE}")
+        endif()
+
+        if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+            if(PGO_MODE STREQUAL "GENERATE")
+                target_compile_options(${target} PRIVATE
+                    -fprofile-generate=${PGO_PROFILE_DIR}
+                    -fprofile-update=atomic
+                )
+                target_link_options(${target} PRIVATE
+                    -fprofile-generate=${PGO_PROFILE_DIR}
+                )
+            elseif(PGO_MODE STREQUAL "USE")
+                target_compile_options(${target} PRIVATE
+                    -fprofile-use=${PGO_PROFILE_DIR}
+                    -fprofile-correction
+                    -Wno-missing-profile
+                )
+                target_link_options(${target} PRIVATE
+                    -fprofile-use=${PGO_PROFILE_DIR}
+                )
+            else()
+                message(FATAL_ERROR "Invalid PGO_MODE: ${PGO_MODE} (expected OFF, GENERATE, or USE)")
+            endif()
+        elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+            if(PGO_MODE STREQUAL "GENERATE")
+                target_compile_options(${target} PRIVATE
+                    -fprofile-generate=${PGO_PROFILE_DIR}
+                )
+                target_link_options(${target} PRIVATE
+                    -fprofile-generate=${PGO_PROFILE_DIR}
+                )
+            elseif(PGO_MODE STREQUAL "USE")
+                set(_PGO_MERGED_PROFDATA "${PGO_PROFILE_DIR}/merged.profdata")
+                target_compile_options(${target} PRIVATE
+                    -fprofile-use=${_PGO_MERGED_PROFDATA}
+                    -Wno-profile-instr-unprofiled
+                    -Wno-profile-instr-out-of-date
+                )
+                target_link_options(${target} PRIVATE
+                    -fprofile-use=${_PGO_MERGED_PROFDATA}
+                )
+            else()
+                message(FATAL_ERROR "Invalid PGO_MODE: ${PGO_MODE} (expected OFF, GENERATE, or USE)")
+            endif()
+        else()
+            message(FATAL_ERROR "PGO is currently supported only for GCC and Clang (detected: ${CMAKE_CXX_COMPILER_ID})")
+        endif()
+    endif()
 
     if(OpenMP_FOUND)
         target_link_libraries(${target} PRIVATE OpenMP::OpenMP_CXX)

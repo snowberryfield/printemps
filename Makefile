@@ -5,6 +5,10 @@ CONFIG ?= Release
 STATIC ?= OFF
 CPU_ARCH ?= native
 JOBS ?= 4
+PGO ?= OFF
+PGO_TIME_LIMIT ?= 30
+PGO_INSTANCE_DIR ?=
+PYTHON ?= python3
 
 # Test target filter (e.g. TEST_TARGET=neighborhood or TEST_TARGET="neighborhood option")
 TEST_TARGET ?=
@@ -36,6 +40,35 @@ all: $(TARGETS)
 # Generic build rule for each target
 # ==============================================================================
 $(TARGETS):
+ifeq ($(PGO),ON)
+	@if [ "$@" = "application" ]; then \
+		echo "=== Building target: $@ (PGO=ON) ==="; \
+		$(PYTHON) $(TOP_DIR)/script/build_pgo.py \
+			--top-dir "$(TOP_DIR)" \
+			--config "$(CONFIG)" \
+			--cc "$(CC)" \
+			--cxx "$(CXX)" \
+			--cpu-arch "$(CPU_ARCH)" \
+			--static "$(STATIC)" \
+			--jobs "$(JOBS)" \
+			--time-limit "$(PGO_TIME_LIMIT)" \
+			$(if $(PGO_INSTANCE_DIR),--instance-dir "$(PGO_INSTANCE_DIR)",); \
+	else \
+		echo "=== Building target: $@ (PGO is only applied to application) ==="; \
+		mkdir -p "$(TOP_DIR)/build/$@/$(CONFIG)"; \
+		cd "$(TOP_DIR)/build/$@/$(CONFIG)" && \
+		cmake \
+			-DCMAKE_BUILD_TYPE=$(CONFIG) \
+			-DCMAKE_CXX_COMPILER=$(CXX) \
+			-DCMAKE_C_COMPILER=$(CC) \
+			-DCPU_ARCH=$(CPU_ARCH) \
+			-DTOP_DIR=$(TOP_DIR) \
+			-DLINK_STATIC=$(STATIC) \
+			-DPGO_MODE=OFF \
+			$(TOP_DIR)/cmake/$@; \
+		cmake --build "$(TOP_DIR)/build/$@/$(CONFIG)" $(if $(and $(filter test,$@),$(TEST_TARGET)),$(foreach t,$(TEST_TARGET),--target $(if $(filter test_%,$(t)),$(t),test_$(t))),) --parallel $(JOBS); \
+	fi
+else
 	@echo "=== Building target: $@ ==="
 	$(eval BUILD_DIR := $(TOP_DIR)/build/$@/$(CONFIG))
 	mkdir -p $(BUILD_DIR)
@@ -48,10 +81,12 @@ $(TARGETS):
 	    -DCPU_ARCH=$(CPU_ARCH) \
 	    -DTOP_DIR=$(TOP_DIR) \
 	    -DLINK_STATIC=$(STATIC) \
+	    -DPGO_MODE=OFF \
 	    $(TOP_DIR)/cmake/$@
 	@echo "Building..."
 	$(eval BUILD_TARGET_FLAGS := $(if $(and $(filter test,$@),$(TEST_TARGET)),$(foreach t,$(TEST_TARGET),--target $(if $(filter test_%,$(t)),$(t),test_$(t))),))
 	cmake --build $(BUILD_DIR) $(BUILD_TARGET_FLAGS) --parallel $(JOBS)
+endif
 
 # ==============================================================================
 # Run test executables via CTest (all or filtered by TEST_TARGET)
