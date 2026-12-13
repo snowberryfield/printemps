@@ -747,6 +747,12 @@ struct Status {
                     solutions.emplace_back(solution_object);
                 }
 
+                utility::json::JsonObject fixed_variables;
+                for (const auto &entry : group.fixed_variables) {
+                    fixed_variables.emplace_back(entry.first->name(),
+                                                 entry.second);
+                }
+
                 utility::json::JsonArray equal_variable_pairs;
                 for (const auto &pair : group.equal_variable_pairs) {
                     utility::json::JsonArray pair_array;
@@ -763,14 +769,33 @@ struct Status {
                     not_equal_variable_pairs.emplace_back(pair_array);
                 }
 
+                utility::json::JsonArray implied_binary_clauses;
+                for (const auto &clause : group.implied_binary_clauses) {
+                    utility::json::JsonObject clause_object;
+                    clause_object.emplace_back(
+                        "first_variable", clause.first_variable_ptr->name());
+                    clause_object.emplace_back("first_is_negated",
+                                               clause.first_is_negated);
+                    clause_object.emplace_back(
+                        "second_variable", clause.second_variable_ptr->name());
+                    clause_object.emplace_back("second_is_negated",
+                                               clause.second_is_negated);
+                    implied_binary_clauses.emplace_back(clause_object);
+                }
+
                 utility::json::JsonObject group_object;
                 group_object.emplace_back("variables", variables);
                 group_object.emplace_back("constraints", constraints);
+                group_object.emplace_back("number_of_solutions",
+                                          group.number_of_solutions);
                 group_object.emplace_back("solutions", solutions);
+                group_object.emplace_back("fixed_variables", fixed_variables);
                 group_object.emplace_back("equal_variable_pairs",
                                           equal_variable_pairs);
                 group_object.emplace_back("not_equal_variable_pairs",
                                           not_equal_variable_pairs);
+                group_object.emplace_back("implied_binary_clauses",
+                                          implied_binary_clauses);
                 groups.emplace_back(group_object);
             }
         }

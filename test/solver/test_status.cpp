@@ -192,17 +192,33 @@ TEST(TestStatus, add_partial_feasible_enumeration) {
         const auto VARIABLES = GROUP.get<utility::json::JsonArray>("variables");
         const auto CONSTRAINTS =
             GROUP.get<utility::json::JsonArray>("constraints");
+        const auto NUMBER_OF_SOLUTIONS =
+            GROUP.get<int>("number_of_solutions");
         const auto SOLUTIONS = GROUP.get<utility::json::JsonArray>("solutions");
+        const auto FIXED_VARIABLES =
+            GROUP.get<utility::json::JsonObject>("fixed_variables");
         const auto EQUAL_PAIRS =
             GROUP.get<utility::json::JsonArray>("equal_variable_pairs");
         const auto NOT_EQUAL_PAIRS =
             GROUP.get<utility::json::JsonArray>("not_equal_variable_pairs");
+        const auto IMPLIED_CLAUSES =
+            GROUP.get<utility::json::JsonArray>("implied_binary_clauses");
 
         EXPECT_EQ(4U, VARIABLES.body.size());
         EXPECT_EQ(3U, CONSTRAINTS.body.size());
+        EXPECT_EQ(3, NUMBER_OF_SOLUTIONS);
         ASSERT_EQ(3U, SOLUTIONS.body.size());
+        EXPECT_TRUE(FIXED_VARIABLES.body.empty());
         ASSERT_EQ(1U, EQUAL_PAIRS.body.size());
         ASSERT_EQ(1U, NOT_EQUAL_PAIRS.body.size());
+        ASSERT_GE(IMPLIED_CLAUSES.body.size(), 1U);
+
+        const auto FIRST_CLAUSE =
+            IMPLIED_CLAUSES.get<utility::json::JsonObject>(0);
+        EXPECT_TRUE(FIRST_CLAUSE.find("first_variable"));
+        EXPECT_TRUE(FIRST_CLAUSE.find("first_is_negated"));
+        EXPECT_TRUE(FIRST_CLAUSE.find("second_variable"));
+        EXPECT_TRUE(FIRST_CLAUSE.find("second_is_negated"));
 
         const auto EQUAL_PAIR = EQUAL_PAIRS.get<utility::json::JsonArray>(0);
         ASSERT_EQ(2U, EQUAL_PAIR.body.size());
@@ -217,6 +233,39 @@ TEST(TestStatus, add_partial_feasible_enumeration) {
 
         const auto FIRST_SOLUTION = SOLUTIONS.get<utility::json::JsonObject>(0);
         EXPECT_EQ(4U, FIRST_SOLUTION.body.size());
+    }
+
+    /// Case 2b: Model with fixed_variables and implied_binary_clauses in a
+    /// small constraint group.
+    {
+        model::IPModel model;
+        model.set_name("pfe_fixed_and_clause_test_model");
+        auto& x = model.create_variables("x", 3, 0, 1);
+        auto& f = model.create_constraints("f", 2);
+        // x0 + x1 + x2 == 2 and x0 + x1 == 1 => x2 == 1 (fixed) and x0 != x1.
+        f(0) = (x(0) + x(1) + x(2) == 2);
+        f(1) = (x(0) + x(1) == 1);
+        model.minimize(x(0) + x(1) + x(2));
+
+        model.builder().setup_unique_names();
+        model.builder().update_derived_components(true, false, 1);
+        model.partial_feasible_enumerator().run(false, false, 1);
+
+        Status<int, double> status;
+        status.model_ptr = &model;
+
+        utility::json::JsonObject json_object;
+        status.add_partial_feasible_enumeration(&json_object);
+        const auto GROUPS = json_object.get<utility::json::JsonArray>(
+            "partial_feasible_enumeration_groups");
+        ASSERT_EQ(1U, GROUPS.body.size());
+
+        const auto GROUP = GROUPS.get<utility::json::JsonObject>(0);
+        EXPECT_EQ(2, GROUP.get<int>("number_of_solutions"));
+        const auto FIXED_VARIABLES =
+            GROUP.get<utility::json::JsonObject>("fixed_variables");
+        ASSERT_EQ(1U, FIXED_VARIABLES.body.size());
+        EXPECT_EQ(1, FIXED_VARIABLES.get<int>("x[2]"));
     }
 
     /// Case 3: Live model with 0 small constraint groups outputs empty array.
