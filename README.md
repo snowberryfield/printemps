@@ -1,14 +1,40 @@
 # PRINTEMPS
-![GitHub Actions](https://github.com/snowberryfield/printemps/workflows/GitHub%20Actions/badge.svg) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![C++ Tests](https://github.com/snowberryfield/printemps/actions/workflows/cpp-tests.yml/badge.svg)](https://github.com/snowberryfield/printemps/actions/workflows/cpp-tests.yml)
+[![Python Tests](https://github.com/snowberryfield/printemps/actions/workflows/python-tests.yml/badge.svg)](https://github.com/snowberryfield/printemps/actions/workflows/python-tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-__PRINTEMPS__(PoRtable INTEger Mathematical Programming Solver) is a C++ metaheuristics modeler/solver library for general integer linear optimization problems. PRINTEMPS emphasizes the following aspects:
-- __Portability.__ It is implemented as a header-only library which does not depend on any other proprietary or open-source libraries. Users can integrate it into their own codes by just copying the necessary files. 
+__PRINTEMPS__ (PoRtable INTEger Mathematical Programming Solver) is a C++ heuristic modeler/solver library for general integer linear optimization problems. PRINTEMPS emphasizes the following aspects:
+- __Portability.__ It is implemented as a header-only library which does not depend on any other proprietary or open-source libraries. Users can integrate it into their own codes by just copying the necessary files.
 
-- __Intuitiveness in modeling.__ It provides an intuitive modeling environment to define an optimization model as a program code. Users can define constraint and objective functions using arithmetic operations on decision variables.
+- __Intuitiveness in modeling.__ It provides an intuitive modeling environment to define an optimization model as program code. Users can define constraint and objective functions using arithmetic operations on decision variables.
 
-- __Flexibility to define neighborhood.__ It automatically detects the neighborhood structure of the problem. In addition to this, PRINTEMPS also accepts user-defined neighborhoods.
+- __Automatic neighborhood detection.__ It automatically detects special structures in constraints and selects appropriate neighborhood move generators.
+
+- __Multi-phase solver pipeline.__ It combines presolve, dual-bound relaxation (PDLP / Lagrange dual), CDCL conflict-driven search, local search, and tabu search, with configurable algorithm execution order.
 
 Please refer to the [project page](https://snowberryfield.github.io/printemps/) for details.
+
+## Quick Start
+
+### C++ Header-Only Library
+Include `printemps/printemps.h` with C++17 (and optionally OpenMP):
+```bash
+g++ -std=c++17 -O3 -fopenmp -I./printemps example/knapsack.cpp -o knapsack
+```
+
+### Standalone Solver
+Build the standalone CLI solver with `make`:
+```bash
+make application
+./build/application/Release/printemps path/to/instance.mps
+```
+Supported input formats: **MPS** (`.mps`), **LP** (`.lp`), **OPB / WBO / PB** (`.opb`, `.wbo`, `.pb`), and **WCNF** (`.wcnf`).
+
+### Python Bindings
+Python bindings (built with `pybind11`) are available under [`python/`](python/README.md):
+```bash
+pip install ./python
+```
 
 #### Citation
 ```

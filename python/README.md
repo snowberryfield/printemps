@@ -38,7 +38,7 @@ g[0] = 66 * x(0) + 14 * x(1) >= 1430
 g[1] = -82 * x(0) + 28 * x(1) >= 1306
 model.minimize(x(0) + 10 * x(1))
 
-result = printemps.solve(model)
+result = model.solve()
 print("objective =", result.solution.objective())
 print("x(0) =", result.solution.variables("x")(0))
 print("x(1) =", result.solution.variables("x")(1))
