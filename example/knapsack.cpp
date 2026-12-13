@@ -91,7 +91,7 @@ int main(void) {
     printemps::option::Option option;
     option.output.verbose = printemps::option::verbose::Full;
 
-    auto result = printemps::solver::solve(&model, option);
+    auto result = model.solve(option);
 
     /*************************************************************************/
     /// Print result

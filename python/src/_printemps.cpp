@@ -607,6 +607,30 @@ PYBIND11_MODULE(_printemps, m) {
         .def(py::init<const std::string &>(), py::arg("name"))
         .def("name", &Model::name)
         .def("set_name", &Model::set_name, py::arg("name"))
+        .def("is_solved", &Model::is_solved)
+        .def("is_minimization", &Model::is_minimization)
+        .def("is_defined_objective", &Model::is_defined_objective)
+        .def("read_mps", &Model::read_mps, py::arg("path"),
+             py::arg("accept_continuous") = false)
+        .def("read_lp", &Model::read_lp, py::arg("path"),
+             py::arg("accept_continuous") = false)
+        .def("read_opb", &Model::read_opb, py::arg("path"))
+        .def("read_wcnf", &Model::read_wcnf, py::arg("path"))
+        .def("read_file", &Model::read_file, py::arg("path"),
+             py::arg("accept_continuous") = false)
+        .def(
+            "solve",
+            [](Model &self, const pp::option::Option *option) {
+                py::gil_scoped_release release;
+                if (option == nullptr) {
+                    return self.solve();
+                }
+                return self.solve(*option);
+            },
+            py::arg("option") = nullptr,
+            "Solve this model. Raises RuntimeError if called more than once "
+            "on the same model. Returns a Result containing the named "
+            "solution and solver status.")
         // create_variable(name) — scalar variable. Lambdas are used
         // throughout the create_* family to avoid py::overload_cast picking
         // up Model's templated overloads, whose instantiations would

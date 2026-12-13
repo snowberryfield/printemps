@@ -38,7 +38,6 @@ TEST(TestStatus, is_proven_infeasible) {
 TEST(TestStatus, initialize) {
     Status<int, double> status;
 
-    EXPECT_EQ(status.solver_ptr, nullptr);
     EXPECT_EQ(status.model_ptr, nullptr);
     EXPECT_DOUBLE_EQ(status.objective, 0.0);
     EXPECT_DOUBLE_EQ(status.total_violation, 0.0);
@@ -73,7 +72,6 @@ TEST(TestStatus, setup) {
     auto                        result = solver.solve();
 
     Status<int, double> status(&solver);
-    EXPECT_EQ(&solver, status.solver_ptr);
     EXPECT_EQ(&model, status.model_ptr);
     EXPECT_EQ(result.status.termination_status, status.termination_status);
 

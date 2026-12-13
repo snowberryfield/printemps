@@ -25,7 +25,7 @@ int main(void) {
     g(1) = -82 * x(0) + 28 * x(1) >= 1306;
     model.minimize(x(0) + 10 * x(1));
 
-    auto result = printemps::solver::solve(&model);
+    auto result = model.solve();
 
     std::cout << "objective = " << result.solution.objective() << std::endl;
     std::cout << "x(0) = " << result.solution.variables("x").values(0)

@@ -16,9 +16,8 @@ class Solver;
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 struct Status {
-    solver::Solver<T_Variable, T_Expression> *solver_ptr;
-    model::Model<T_Variable, T_Expression>   *model_ptr;
-    option::Option                            option;
+    model::Model<T_Variable, T_Expression> *model_ptr;
+    option::Option                          option;
 
     T_Expression      objective;
     T_Expression      total_violation;
@@ -79,8 +78,7 @@ struct Status {
 
     /*************************************************************************/
     void initialize(void) {
-        this->solver_ptr = nullptr;
-        this->model_ptr  = nullptr;
+        this->model_ptr = nullptr;
         this->option.initialize();
 
         this->objective                  = 0;
@@ -121,11 +119,10 @@ struct Status {
 
     /*************************************************************************/
     void setup(Solver<T_Variable, T_Expression> *a_solver_ptr) {
-        this->solver_ptr = a_solver_ptr;
         const auto &TABU_SEARCH_RESULT =
             a_solver_ptr->tabu_search_controller().result();
 
-        const auto &GLOBAL_STATE = this->solver_ptr->global_state();
+        const auto &GLOBAL_STATE = a_solver_ptr->global_state();
         const auto &STATISTICS   = GLOBAL_STATE.execution_statistics;
         const auto &INCUMBENT_SOLUTION =
             GLOBAL_STATE.incumbent_holder.global_augmented_incumbent_solution();

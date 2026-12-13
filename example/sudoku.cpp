@@ -144,7 +144,7 @@ int main(void) {
     option.tabu_search.initial_tabu_tenure = 5;
     option.tabu_search.outer_iteration_max = 1000;
 
-    auto result = printemps::solver::solve(&model, option);
+    auto result = model.solve(option);
 
     /*************************************************************************/
     /// Print result

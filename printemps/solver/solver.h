@@ -144,8 +144,7 @@ class Solver {
          */
         m_time_keeper.clock();
         Status<T_Variable, T_Expression> status(this);
-        named_solution.set_termination_status(
-            TerminationStatusInverseMap.at(status.termination_status));
+        named_solution.set_termination_status(status.termination_status);
         named_solution.set_is_proven_infeasible(status.is_proven_infeasible());
         Result<T_Variable, T_Expression> result(  //
             named_solution, status, m_global_state.feasible_solution_archive);
@@ -331,36 +330,42 @@ class Solver {
     }
 
     /*************************************************************************/
-    inline void set_check_interrupt(
+    inline Solver& set_check_interrupt(
         const std::optional<std::function<bool(void)>>& a_CHECK_INTERRUPT) {
         m_check_interrupt = a_CHECK_INTERRUPT;
+        return *this;
     }
 
     /*************************************************************************/
-    inline void clear_check_interrupt(void) {
+    inline Solver& clear_check_interrupt(void) {
         m_check_interrupt.reset();
+        return *this;
     }
 
     /*************************************************************************/
-    inline void set_callback(
+    inline Solver& set_callback(
         const std::function<
             void(solver::GlobalState<T_Variable, T_Expression>*)>& a_CALLBACK) {
         m_callback = a_CALLBACK;
+        return *this;
     }
 
     /*************************************************************************/
-    inline void clear_callback(void) {
+    inline Solver& clear_callback(void) {
         m_callback = [](auto) {};
+        return *this;
     }
 
     /*************************************************************************/
-    inline void set_scheduler(const Scheduler& a_SCHEDULER) {
+    inline Solver& set_scheduler(const Scheduler& a_SCHEDULER) {
         m_scheduler = a_SCHEDULER;
+        return *this;
     }
 
     /*************************************************************************/
-    inline void clear_scheduler(void) {
+    inline Solver& clear_scheduler(void) {
         m_scheduler.reset();
+        return *this;
     }
 
     /*************************************************************************/
@@ -896,6 +901,37 @@ inline Result<T_Variable, T_Expression> solve(
 }
 using IPSolver = Solver<int, double>;
 }  // namespace printemps::solver
+
+namespace printemps::model {
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
+inline solver::Result<T_Variable, T_Expression>
+Model<T_Variable, T_Expression>::solve(const option::Option& a_OPTION) {
+    return solver::solve(this, a_OPTION);
+}
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
+inline solver::Result<T_Variable, T_Expression>
+Model<T_Variable, T_Expression>::solve(void) {
+    return solver::solve(this);
+}
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
+inline solver::Solver<T_Variable, T_Expression>
+Model<T_Variable, T_Expression>::solver(const option::Option& a_OPTION) {
+    return solver::Solver<T_Variable, T_Expression>(this, a_OPTION);
+}
+
+/*****************************************************************************/
+template <class T_Variable, class T_Expression>
+inline solver::Solver<T_Variable, T_Expression>
+Model<T_Variable, T_Expression>::solver(void) {
+    option::Option option;
+    return solver::Solver<T_Variable, T_Expression>(this, option);
+}
+}  // namespace printemps::model
 
 #endif
 /*****************************************************************************/

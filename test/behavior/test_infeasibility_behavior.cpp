@@ -117,7 +117,8 @@ TEST_F(TestInfeasibilityBehavior, feasible_solution_status) {
               solver::TerminationStatus::REACH_TARGET);
     EXPECT_FALSE(RESULT.status.is_proven_infeasible());
     EXPECT_TRUE(RESULT.status.is_found_feasible_solution);
-    EXPECT_EQ(RESULT.solution.termination_status(), "REACH_TARGET");
+    EXPECT_EQ(RESULT.solution.termination_status(),
+              solver::TerminationStatus::REACH_TARGET);
 }
 
 /*****************************************************************************/
@@ -144,7 +145,8 @@ TEST_F(TestInfeasibilityBehavior, json_serialization) {
               "INFEASIBLE");
 
     EXPECT_TRUE(RESULT.solution.is_proven_infeasible());
-    EXPECT_EQ(RESULT.solution.termination_status(), "INFEASIBLE");
+    EXPECT_EQ(RESULT.solution.termination_status(),
+              solver::TerminationStatus::INFEASIBLE);
 
     test_utility::ScopedWorkingDirectory working_directory;
     const std::string                    JSON_FILE =
@@ -348,7 +350,8 @@ TEST_F(TestInfeasibilityBehavior, reach_target_termination_status) {
     EXPECT_EQ(RESULT.status.termination_status,
               solver::TerminationStatus::REACH_TARGET);
     EXPECT_TRUE(RESULT.status.is_found_feasible_solution);
-    EXPECT_EQ(RESULT.solution.termination_status(), "REACH_TARGET");
+    EXPECT_EQ(RESULT.solution.termination_status(),
+              solver::TerminationStatus::REACH_TARGET);
 }
 
 /*****************************************************************************/
@@ -374,7 +377,8 @@ TEST_F(TestInfeasibilityBehavior, no_feasible_solution_found_iteration_over) {
               solver::TerminationStatus::ITERATION_OVER);
     EXPECT_FALSE(RESULT.status.is_found_feasible_solution);
     EXPECT_FALSE(RESULT.status.is_proven_infeasible());
-    EXPECT_EQ(RESULT.solution.termination_status(), "ITERATION_OVER");
+    EXPECT_EQ(RESULT.solution.termination_status(),
+              solver::TerminationStatus::ITERATION_OVER);
 }
 
 /*****************************************************************************/

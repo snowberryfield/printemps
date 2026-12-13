@@ -347,12 +347,16 @@ class Standalone {
         } else {
             if (RESULT.solution.is_feasible()) {
                 printemps::utility::print_info(
-                    " -- Status: " + RESULT.solution.termination_status() +
+                    " -- Status: " +
+                        solver::TerminationStatusInverseMap.at(
+                            RESULT.solution.termination_status()) +
                         " (Feasible solution found)",
                     IS_ENABLED_SUMMARY);
             } else {
                 printemps::utility::print_info(
-                    " -- Status: " + RESULT.solution.termination_status() +
+                    " -- Status: " +
+                        solver::TerminationStatusInverseMap.at(
+                            RESULT.solution.termination_status()) +
                         " (No feasible solution found)",
                     IS_ENABLED_SUMMARY);
             }

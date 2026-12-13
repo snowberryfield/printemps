@@ -20,7 +20,8 @@ TEST(TestNamedSolution, constructor) {
     EXPECT_DOUBLE_EQ(0.0, solution.objective());
     EXPECT_DOUBLE_EQ(0.0, solution.total_violation());
     EXPECT_FALSE(solution.is_feasible());
-    EXPECT_EQ("UNKNOWN", solution.termination_status());
+    EXPECT_EQ(solver::TerminationStatus::UNKNOWN,
+              solution.termination_status());
     EXPECT_FALSE(solution.is_proven_infeasible());
 }
 
@@ -69,7 +70,8 @@ TEST(TestNamedSolution, initialize) {
     EXPECT_DOUBLE_EQ(0.0, solution.objective());
     EXPECT_DOUBLE_EQ(0.0, solution.total_violation());
     EXPECT_FALSE(solution.is_feasible());
-    EXPECT_EQ("UNKNOWN", solution.termination_status());
+    EXPECT_EQ(solver::TerminationStatus::UNKNOWN,
+              solution.termination_status());
     EXPECT_FALSE(solution.is_proven_infeasible());
 }
 
@@ -173,9 +175,11 @@ TEST(TestNamedSolution, is_feasible) {
 /*****************************************************************************/
 TEST(TestNamedSolution, termination_status) {
     solution::NamedSolution<int, double> solution;
-    EXPECT_EQ("UNKNOWN", solution.termination_status());
-    solution.set_termination_status("OPTIMAL");
-    EXPECT_EQ("OPTIMAL", solution.termination_status());
+    EXPECT_EQ(solver::TerminationStatus::UNKNOWN,
+              solution.termination_status());
+    solution.set_termination_status(solver::TerminationStatus::OPTIMAL);
+    EXPECT_EQ(solver::TerminationStatus::OPTIMAL,
+              solution.termination_status());
 }
 
 /*****************************************************************************/

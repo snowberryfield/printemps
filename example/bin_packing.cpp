@@ -139,7 +139,7 @@ int main(void) {
     option.tabu_search.tabu_mode = printemps::option::tabu_mode::Any;
     option.output.verbose        = printemps::option::verbose::Full;
 
-    auto result = printemps::solver::solve(&model, option);
+    auto result = model.solve(option);
 
     /*************************************************************************/
     /// Print result

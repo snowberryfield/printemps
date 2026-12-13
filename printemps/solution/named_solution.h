@@ -6,6 +6,8 @@
 #ifndef PRINTEMPS_SOLUTION_NAMED_SOLUTION_H__
 #define PRINTEMPS_SOLUTION_NAMED_SOLUTION_H__
 
+#include "../solver/termination_status.h"
+
 namespace printemps::solution {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
@@ -29,9 +31,9 @@ class NamedSolution {
     T_Expression m_objective;
     T_Expression m_total_violation;
     double       m_global_augmented_objective;
-    bool         m_is_feasible;
-    std::string  m_termination_status;
-    bool         m_is_proven_infeasible;
+    bool                      m_is_feasible;
+    solver::TerminationStatus m_termination_status;
+    bool                      m_is_proven_infeasible;
 
    public:
     /*************************************************************************/
@@ -53,7 +55,7 @@ class NamedSolution {
         m_total_violation            = 0;
         m_global_augmented_objective = 0.0;
         m_is_feasible                = false;
-        m_termination_status         = "UNKNOWN";
+        m_termination_status         = solver::TerminationStatus::UNKNOWN;
         m_is_proven_infeasible       = false;
     }
 
@@ -87,7 +89,9 @@ class NamedSolution {
         object.emplace_back("number_of_variables", m_number_of_variables);
         object.emplace_back("number_of_constraints", m_number_of_constraints);
         object.emplace_back("is_found_feasible_solution", m_is_feasible);
-        object.emplace_back("termination_status", m_termination_status);
+        object.emplace_back(
+            "termination_status",
+            solver::TerminationStatusInverseMap.at(m_termination_status));
 
         if (m_is_proven_infeasible) {
             object.emplace_back("objective", std::any());
@@ -134,7 +138,9 @@ class NamedSolution {
         object.emplace_back("number_of_variables", m_number_of_variables);
         object.emplace_back("number_of_constraints", m_number_of_constraints);
         object.emplace_back("is_found_feasible_solution", m_is_feasible);
-        object.emplace_back("termination_status", m_termination_status);
+        object.emplace_back(
+            "termination_status",
+            solver::TerminationStatusInverseMap.at(m_termination_status));
 
         if (m_is_proven_infeasible) {
             object.emplace_back("objective", std::any());
@@ -281,13 +287,13 @@ class NamedSolution {
     }
 
     /*************************************************************************/
-    inline const std::string& termination_status(void) const {
+    inline solver::TerminationStatus termination_status(void) const noexcept {
         return m_termination_status;
     }
 
     /*************************************************************************/
     inline void set_termination_status(
-        const std::string& a_TERMINATION_STATUS) {
+        const solver::TerminationStatus a_TERMINATION_STATUS) noexcept {
         m_termination_status = a_TERMINATION_STATUS;
     }
 

@@ -17,7 +17,10 @@ TEST(TestResult, constructor) {
     solution::SolutionArchive<int, double> archive;
 
     status.termination_status = TerminationStatus::OPTIMAL;
-    Result<int, double> result(solution, status, archive);
+    const auto& CONST_SOLUTION = solution;
+    const auto& CONST_STATUS   = status;
+    const auto& CONST_ARCHIVE  = archive;
+    Result<int, double> result(CONST_SOLUTION, CONST_STATUS, CONST_ARCHIVE);
 
     EXPECT_EQ(result.status.termination_status, TerminationStatus::OPTIMAL);
     EXPECT_TRUE(result.feasible_solution_archive.solutions().empty());

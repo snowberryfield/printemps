@@ -32,7 +32,7 @@ int main(void) {
 
     model.minimize(f.sum());
 
-    auto result = printemps::solver::solve(&model);
+    auto result = model.solve();
 
     result.solution.print_variable_values();
     result.solution.print_expression_values();

@@ -6,6 +6,14 @@
 #ifndef PRINTEMPS_MODEL_MODEL_H__
 #define PRINTEMPS_MODEL_MODEL_H__
 
+namespace printemps::solver {
+template <class T_Variable, class T_Expression>
+struct Result;
+
+template <class T_Variable, class T_Expression>
+class Solver;
+}  // namespace printemps::solver
+
 namespace printemps::model {
 
 /*****************************************************************************/
@@ -204,6 +212,80 @@ class Model {
     inline void build(const option::Option &a_OPTION,
                       const bool            a_IS_ENABLED_PRINT) {
         m_builder.build(a_OPTION, a_IS_ENABLED_PRINT);
+    }
+
+    /*************************************************************************/
+    inline solver::Result<T_Variable, T_Expression> solve(void);
+
+    /*************************************************************************/
+    inline solver::Result<T_Variable, T_Expression> solve(
+        const option::Option &a_OPTION);
+
+    /*************************************************************************/
+    inline solver::Solver<T_Variable, T_Expression> solver(void);
+
+    /*************************************************************************/
+    inline solver::Solver<T_Variable, T_Expression> solver(
+        const option::Option &a_OPTION);
+
+    /*************************************************************************/
+    inline void read_mps(const std::string &a_FILE_NAME,
+                         const bool         a_ACCEPT_CONTINUOUS = false) {
+        mip::MIP mip;
+        mip.read_mps(a_FILE_NAME);
+        this->initialize();
+        m_mip_handler.import(mip, a_ACCEPT_CONTINUOUS);
+        this->set_name(utility::base_name(a_FILE_NAME));
+    }
+
+    /*************************************************************************/
+    inline void read_lp(const std::string &a_FILE_NAME,
+                        const bool         a_ACCEPT_CONTINUOUS = false) {
+        mip::MIP mip;
+        mip.read_lp(a_FILE_NAME);
+        this->initialize();
+        m_mip_handler.import(mip, a_ACCEPT_CONTINUOUS);
+        this->set_name(utility::base_name(a_FILE_NAME));
+    }
+
+    /*************************************************************************/
+    inline void read_opb(const std::string &a_FILE_NAME) {
+        opb::OPB opb;
+        opb.read_opb(a_FILE_NAME);
+        this->initialize();
+        m_opb_handler.import(opb);
+        this->set_name(utility::base_name(a_FILE_NAME));
+    }
+
+    /*************************************************************************/
+    inline void read_wcnf(const std::string &a_FILE_NAME) {
+        wcnf::WCNF wcnf;
+        wcnf.read_wcnf(a_FILE_NAME);
+        this->initialize();
+        m_wcnf_handler.import(wcnf);
+        this->set_name(utility::base_name(a_FILE_NAME));
+    }
+
+    /*************************************************************************/
+    inline void read_file(const std::string &a_FILE_NAME,
+                          const bool         a_ACCEPT_CONTINUOUS = false) {
+        const std::string EXTENSION =
+            utility::to_lowercase(utility::extract_extension(a_FILE_NAME));
+        if (EXTENSION == "mps") {
+            this->read_mps(a_FILE_NAME, a_ACCEPT_CONTINUOUS);
+        } else if (EXTENSION == "lp") {
+            this->read_lp(a_FILE_NAME, a_ACCEPT_CONTINUOUS);
+        } else if (EXTENSION == "opb" || EXTENSION == "wbo" ||
+                   EXTENSION == "pb") {
+            this->read_opb(a_FILE_NAME);
+        } else if (EXTENSION == "wcnf") {
+            this->read_wcnf(a_FILE_NAME);
+        } else {
+            throw std::runtime_error(utility::format_error_location(
+                __FILE__, __LINE__, __func__,
+                "The specified instance file format is not supported: " +
+                    EXTENSION));
+        }
     }
 
     /*************************************************************************/

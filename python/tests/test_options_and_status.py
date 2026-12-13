@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 import printemps
 
 
@@ -190,3 +192,84 @@ def test_status_and_feasible_solution_archive(tmp_path: Path):
     archive_path = tmp_path / "feasible.json"
     archive.write_solutions_json(str(archive_path))
     assert json.loads(archive_path.read_text())["name"] == "knapsack_small"
+
+
+def test_model_solve_and_resolve_forbidden():
+    model = printemps.IPModel("model_solve_test")
+    x = model.create_variables("x", 2, 0, 1)
+    model.create_constraint("c", x(0) + x(1) >= 1)
+    model.minimize(2 * x(0) + 3 * x(1))
+
+    assert model.is_solved() is False
+    assert model.is_minimization() is True
+    assert model.is_defined_objective() is True
+
+    opt = printemps.Option()
+    opt.output.verbose = printemps.Verbose.Off
+
+    result = model.solve(opt)
+    assert model.is_solved() is True
+    assert result.solution.is_feasible() is True
+    assert result.solution.objective() == 2.0
+    assert (
+        result.solution.termination_status()
+        == result.status.termination_status
+    )
+    assert isinstance(
+        result.solution.termination_status(), printemps.TerminationStatus
+    )
+
+    with pytest.raises(RuntimeError):
+        model.solve(opt)
+    with pytest.raises(RuntimeError):
+        model.solve()
+    with pytest.raises(RuntimeError):
+        printemps.solve(model, opt)
+
+
+def test_model_read_files(tmp_path: Path):
+    opt = printemps.Option()
+    opt.output.verbose = printemps.Verbose.Off
+
+    lp_path = tmp_path / "sample.lp"
+    lp_path.write_text(
+        "Minimize\n"
+        " obj: 2 x0 + 3 x1\n"
+        "Subject To\n"
+        " c0: x0 + x1 >= 1\n"
+        "Binary\n"
+        " x0 x1\n"
+        "End\n"
+    )
+    m_lp = printemps.IPModel()
+    m_lp.read_lp(str(lp_path))
+    assert m_lp.name() == "sample"
+    res_lp = m_lp.solve(opt)
+    assert res_lp.solution.is_feasible() is True
+    assert res_lp.solution.objective() == 2.0
+
+    m_auto = printemps.IPModel()
+    m_auto.read_file(str(lp_path))
+    res_auto = m_auto.solve(opt)
+    assert res_auto.solution.objective() == 2.0
+
+    opb_path = tmp_path / "sample.opb"
+    opb_path.write_text(
+        "* #variable= 2 #constraint= 1\n"
+        "min: +2 x1 +3 x2 ;\n"
+        "+1 x1 +1 x2 >= 1 ;\n"
+    )
+    m_opb = printemps.IPModel()
+    m_opb.read_opb(str(opb_path))
+    res_opb = m_opb.solve(opt)
+    assert res_opb.solution.objective() == 2.0
+
+    wcnf_path = tmp_path / "sample.wcnf"
+    wcnf_path.write_text("h 1 2 0\n2 -1 0\n3 -2 0\n")
+    m_wcnf = printemps.IPModel()
+    m_wcnf.read_wcnf(str(wcnf_path))
+    res_wcnf = m_wcnf.solve(opt)
+    assert res_wcnf.solution.objective() == 2.0
+
+    with pytest.raises(RuntimeError):
+        printemps.IPModel().read_file(str(tmp_path / "unsupported.txt"))
