@@ -21,7 +21,10 @@ classifiers = [
     "Operating System :: MacOS",
     "Topic :: Scientific/Engineering :: Mathematics",
 ]
-dependencies = [
+dependencies = []
+
+[project.optional-dependencies]
+test = [
     "pytest>=8.4.2",
 ]
 
@@ -45,7 +48,6 @@ sdist.include = ["_vendor/printemps/**"]
 
 [tool.scikit-build.cmake.define]
 CMAKE_POSITION_INDEPENDENT_CODE = "ON"
-CPU_ARCH = "none"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

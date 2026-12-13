@@ -46,7 +46,7 @@ def main() -> int:
         shutil.rmtree(DST)
 
     DST.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(SRC, DST)
+    shutil.copytree(SRC, DST, ignore=shutil.ignore_patterns(".DS_Store"))
     n_files = sum(1 for _ in DST.rglob("*") if _.is_file())
     print(f"Vendored {n_files} files: {SRC} -> {DST}")
     return 0

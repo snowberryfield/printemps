@@ -2,67 +2,103 @@
 
 from __future__ import annotations
 
-import sys
+from importlib.metadata import PackageNotFoundError, version as _pkg_version
 
 from . import _printemps
 from ._printemps import (
+    AlgorithmType,
+    CDCLOption,
+    CDCLRestartMode,
+    ChainMoveReduceMode,
     Constraint,
     ConstraintProxy,
     DoubleValueProxy,
+    EvaluationCacheOption,
     Expression,
     ExpressionProxy,
     GeneralOption,
+    ImprovabilityScreeningMode,
     IntValueProxy,
     IPModel,
+    LagrangeDualOption,
+    LocalSearchOption,
     NamedSolution,
     NeighborhoodOption,
     Option,
     OutputOption,
+    ParallelOption,
+    PDLPOption,
+    PDLPTarget,
+    PenaltyOption,
+    PreprocessOption,
     Range,
     Result,
     SelectionMode,
+    SolutionArchive,
+    SortMode,
+    SparseSolution,
     Standalone,
     Status,
     TabuMode,
     TabuSearchOption,
+    TabuSearchRestartMode,
+    TerminationStatus,
     Variable,
     VariableProxy,
     Verbose,
     solve,
 )
 
+try:
+    __version__ = _pkg_version("printemps")
+except PackageNotFoundError:  # pragma: no cover
+    __version__ = _printemps.__version__
+
 # Convenience alias mirroring printemps::model_component::Range::All.
 ALL = Range.All
 
 __all__ = [
     "ALL",
+    "__version__",
+    "AlgorithmType",
+    "CDCLOption",
+    "CDCLRestartMode",
+    "ChainMoveReduceMode",
     "Constraint",
     "ConstraintProxy",
     "DoubleValueProxy",
+    "EvaluationCacheOption",
     "Expression",
     "ExpressionProxy",
     "GeneralOption",
+    "ImprovabilityScreeningMode",
     "IntValueProxy",
     "IPModel",
+    "LagrangeDualOption",
+    "LocalSearchOption",
     "NamedSolution",
     "NeighborhoodOption",
     "Option",
     "OutputOption",
+    "ParallelOption",
+    "PDLPOption",
+    "PDLPTarget",
+    "PenaltyOption",
+    "PreprocessOption",
     "Range",
     "Result",
     "SelectionMode",
+    "SolutionArchive",
+    "SortMode",
+    "SparseSolution",
     "Standalone",
     "Status",
     "TabuMode",
     "TabuSearchOption",
+    "TabuSearchRestartMode",
+    "TerminationStatus",
     "Variable",
     "VariableProxy",
     "Verbose",
     "solve",
 ]
-
-
-def _main_for_console_script() -> int:
-    """Entry point installed as the `printemps` console script."""
-    Standalone(sys.argv).run()
-    return 0

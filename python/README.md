@@ -62,7 +62,7 @@ wraps `printemps::standalone::Standalone(argc, argv).run()` — the same
 binary entry point as the C++ executable in `application/standalone/`.
 
 ```bash
-printemps path/to/instance.mps -t 60 -v 2
+printemps path/to/instance.mps -t 60 -v Minimal
 ```
 
 See `application/standalone/main.cpp` and `printemps/standalone/argparser.h`
