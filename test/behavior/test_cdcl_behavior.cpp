@@ -778,6 +778,50 @@ TEST_F(TestCDCLBehavior, learned_constraint_reduction_without_restart) {
     EXPECT_GT(result.status.number_of_cdcl_iterations, 0);
 }
 
+/*****************************************************************************/
+TEST_F(TestCDCLBehavior, dual_bound_constraint_prunes_below_bound) {
+    model::IPModel model;
+    auto&          x = model.create_variables("x", 3, 0, 1);
+    model.create_constraint("c0", x(0) + x(1) + x(2) >= 1);
+    model.create_constraint("c1", x(0) + x(1) + x(2) <= 2);
+    model.minimize(x(0) + 2 * x(1) + 3 * x(2));
+
+    option::Option option;
+    option.output.verbose                 = option::verbose::Off;
+    option.preprocess.is_enabled_presolve = false;
+    option.neighborhood.selection_mode    = option::selection_mode::Off;
+    model.builder().build(option, false);
+    model.updater().update();
+
+    auto matrix_model =
+        model.matrix_model_handler().export_matrix_model(false, false);
+
+    // Adding dual bound 5 forces x(1) = 1, x(2) = 1 (objective = 5).
+    {
+        CDCLStaticModel static_model(&matrix_model);
+        ASSERT_TRUE(static_model.add_dual_bound_constraint(5.0));
+
+        CDCLCore core(&static_model, std::nullopt, option);
+        core.run();
+        EXPECT_EQ(CDCLCoreTerminationStatus::FEASIBLE,
+                  core.result().termination_status);
+        const auto& SOL = core.result().solution;
+        ASSERT_EQ(3u, SOL.size());
+        EXPECT_GE(SOL[0] + 2 * SOL[1] + 3 * SOL[2], 5);
+    }
+
+    // Adding dual bound 6 makes the problem infeasible (max possible is 5).
+    {
+        CDCLStaticModel static_model(&matrix_model);
+        ASSERT_TRUE(static_model.add_dual_bound_constraint(6.0));
+
+        CDCLCore core(&static_model, std::nullopt, option);
+        core.run();
+        EXPECT_EQ(CDCLCoreTerminationStatus::INFEASIBLE,
+                  core.result().termination_status);
+    }
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

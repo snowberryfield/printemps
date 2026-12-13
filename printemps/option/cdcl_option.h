@@ -38,6 +38,7 @@ struct CDCLOption {
 
     bool is_enabled_evaluate_full_solutions;
     bool is_enabled_pure_slack_variable_relaxation;
+    bool is_enabled_dual_bound_constraint;
 
     static constexpr bool   DEFAULT_IS_ENABLED    = true;
     static constexpr int    DEFAULT_ITERATION_MAX = 100000000;
@@ -73,6 +74,7 @@ struct CDCLOption {
     static constexpr bool DEFAULT_IS_ENABLED_EVALUATE_FULL_SOLUTIONS = false;
     static constexpr bool DEFAULT_IS_ENABLED_PURE_SLACK_VARIABLE_RELAXATION =
         true;
+    static constexpr bool DEFAULT_IS_ENABLED_DUAL_BOUND_CONSTRAINT = false;
 
     /*************************************************************************/
     CDCLOption(void) {
@@ -128,6 +130,8 @@ struct CDCLOption {
             DEFAULT_IS_ENABLED_EVALUATE_FULL_SOLUTIONS;
         this->is_enabled_pure_slack_variable_relaxation =
             DEFAULT_IS_ENABLED_PURE_SLACK_VARIABLE_RELAXATION;
+        this->is_enabled_dual_bound_constraint =
+            DEFAULT_IS_ENABLED_DUAL_BOUND_CONSTRAINT;
     }
 
     /*************************************************************************/
@@ -253,6 +257,11 @@ struct CDCLOption {
             " -- cdcl.is_enabled_pure_slack_variable_relaxation: " +  //
             utility::to_true_or_false(                                //
                 this->is_enabled_pure_slack_variable_relaxation));
+
+        utility::print(                                      //
+            " -- cdcl.is_enabled_dual_bound_constraint: " +  //
+            utility::to_true_or_false(                       //
+                this->is_enabled_dual_bound_constraint));
     }
 
     /**************************************************************************/
@@ -307,6 +316,8 @@ struct CDCLOption {
                   "is_enabled_evaluate_full_solutions", a_OBJECT);
         read_json(&this->is_enabled_pure_slack_variable_relaxation,
                   "is_enabled_pure_slack_variable_relaxation", a_OBJECT);
+        read_json(&this->is_enabled_dual_bound_constraint,
+                  "is_enabled_dual_bound_constraint", a_OBJECT);
     }
 
     /**************************************************************************/
@@ -361,6 +372,8 @@ struct CDCLOption {
                             this->is_enabled_evaluate_full_solutions);
         object.emplace_back("is_enabled_pure_slack_variable_relaxation",
                             this->is_enabled_pure_slack_variable_relaxation);
+        object.emplace_back("is_enabled_dual_bound_constraint",
+                            this->is_enabled_dual_bound_constraint);
 
         return object;
     }

@@ -776,6 +776,134 @@ class CDCLStaticModel {
     }
 
     /*************************************************************************/
+    inline bool add_dual_bound_constraint(const double a_DUAL_BOUND) {
+        if (m_instance_ptr == nullptr || !std::isfinite(a_DUAL_BOUND)) {
+            return false;
+        }
+        if (m_instance_ptr->objective_coefficients.size() !=
+            static_cast<std::size_t>(m_number_of_variables)) {
+            return false;
+        }
+
+        constexpr double MAX_SAFE_INTEGER = 1e15;
+        const double     OBJECTIVE_SIGN =
+            m_instance_ptr->is_minimization ? 1.0 : -1.0;
+        const double MINIMIZATION_DUAL_BOUND = a_DUAL_BOUND * OBJECTIVE_SIGN;
+        const double OBJECTIVE_OFFSET        = m_instance_ptr->objective_offset;
+
+        if (!std::isfinite(MINIMIZATION_DUAL_BOUND) ||
+            !utility::is_integer(MINIMIZATION_DUAL_BOUND) ||
+            std::abs(MINIMIZATION_DUAL_BOUND) > MAX_SAFE_INTEGER) {
+            return false;
+        }
+
+        if (!std::isfinite(OBJECTIVE_OFFSET) ||
+            !utility::is_integer(OBJECTIVE_OFFSET) ||
+            std::abs(OBJECTIVE_OFFSET) > MAX_SAFE_INTEGER) {
+            return false;
+        }
+
+        const double RHS = MINIMIZATION_DUAL_BOUND - OBJECTIVE_OFFSET;
+        if (!std::isfinite(RHS) || !utility::is_integer(RHS) ||
+            std::abs(RHS) > MAX_SAFE_INTEGER) {
+            return false;
+        }
+
+        const double MAX_INT_COEFFICIENT =
+            static_cast<double>(std::numeric_limits<int>::max());
+        constexpr int64_t MAX_TOTAL_ABS_COEFFICIENT =
+            std::numeric_limits<int64_t>::max() / 2;
+
+        std::vector<int>    variable_indices;
+        std::vector<double> coefficients;
+        variable_indices.reserve(m_number_of_variables);
+        coefficients.reserve(m_number_of_variables);
+
+        int64_t total_abs_coefficient = 0;
+        for (int i = 0; i < m_number_of_variables; i++) {
+            const double COEFFICIENT =
+                m_instance_ptr->objective_coefficients.values[i];
+            if (!std::isfinite(COEFFICIENT) ||
+                !utility::is_integer(COEFFICIENT) ||
+                std::abs(COEFFICIENT) > MAX_INT_COEFFICIENT) {
+                return false;
+            }
+            const int64_t INTEGER_COEFFICIENT = std::llround(COEFFICIENT);
+            if (INTEGER_COEFFICIENT == 0) {
+                continue;
+            }
+            const int64_t ABS_COEFFICIENT = std::abs(INTEGER_COEFFICIENT);
+            if (total_abs_coefficient >
+                MAX_TOTAL_ABS_COEFFICIENT - ABS_COEFFICIENT) {
+                return false;
+            }
+            total_abs_coefficient += ABS_COEFFICIENT;
+            variable_indices.push_back(i);
+            coefficients.push_back(static_cast<double>(INTEGER_COEFFICIENT));
+        }
+
+        const int BEFORE_CARDINALITY_SIZE =
+            static_cast<int>(m_cardinality_constraints.size());
+        const int BEFORE_PSEUDO_BOOLEAN_SIZE =
+            static_cast<int>(m_pseudo_boolean_constraints.size());
+
+        this->build_constraint(variable_indices, coefficients, RHS, nullptr);
+
+        const int AFTER_CARDINALITY_SIZE =
+            static_cast<int>(m_cardinality_constraints.size());
+        const int AFTER_PSEUDO_BOOLEAN_SIZE =
+            static_cast<int>(m_pseudo_boolean_constraints.size());
+
+        if (AFTER_CARDINALITY_SIZE > BEFORE_CARDINALITY_SIZE) {
+            for (int constraint_index = BEFORE_CARDINALITY_SIZE;
+                 constraint_index < AFTER_CARDINALITY_SIZE;
+                 constraint_index++) {
+                const auto& CARDINALITY_CONSTRAINT =
+                    m_cardinality_constraints[constraint_index];
+                for (int variable_index :
+                     CARDINALITY_CONSTRAINT.positive_variable_indices) {
+                    m_variable_to_cardinality_positive_constraints
+                        [variable_index]
+                            .push_back(constraint_index);
+                }
+                for (int variable_index :
+                     CARDINALITY_CONSTRAINT.negative_variable_indices) {
+                    m_variable_to_cardinality_negative_constraints
+                        [variable_index]
+                            .push_back(constraint_index);
+                }
+            }
+            return true;
+        }
+
+        if (AFTER_PSEUDO_BOOLEAN_SIZE > BEFORE_PSEUDO_BOOLEAN_SIZE) {
+            for (int constraint_index = BEFORE_PSEUDO_BOOLEAN_SIZE;
+                 constraint_index < AFTER_PSEUDO_BOOLEAN_SIZE;
+                 constraint_index++) {
+                const auto& PSEUDO_BOOLEAN_CONSTRAINT =
+                    m_pseudo_boolean_constraints[constraint_index];
+                for (const auto& [variable_index, coefficient] :
+                     PSEUDO_BOOLEAN_CONSTRAINT.positive_terms) {
+                    m_variable_to_pseudo_boolean_positive_constraints
+                        [variable_index]
+                            .emplace_back(constraint_index,
+                                          static_cast<int>(coefficient));
+                }
+                for (const auto& [variable_index, coefficient] :
+                     PSEUDO_BOOLEAN_CONSTRAINT.negative_terms) {
+                    m_variable_to_pseudo_boolean_negative_constraints
+                        [variable_index]
+                            .emplace_back(constraint_index,
+                                          static_cast<int>(coefficient));
+                }
+            }
+            return true;
+        }
+
+        return false;
+    }
+
+    /*************************************************************************/
     inline matrix_model::MatrixModel* instance_ptr(void) const noexcept {
         return m_instance_ptr;
     }

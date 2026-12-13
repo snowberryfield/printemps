@@ -401,6 +401,16 @@ class CDCLController {
             this->m_model_ptr->matrix_model_handler().export_matrix_model(
                 RELAX_SLACKS, false);
         core::CDCLStaticModel static_model(&matrix_model);
+        if (this->m_option.cdcl.is_enabled_dual_bound_constraint) {
+            const double DUAL_BOUND =
+                this->m_global_state_ptr->incumbent_holder.dual_bound();
+            if (static_model.add_dual_bound_constraint(DUAL_BOUND)) {
+                utility::print_message(
+                    "Added dual bound constraint to CDCL (" +
+                        utility::to_string(DUAL_BOUND, "%.0f") + ").",
+                    IS_ENABLED_PRINT);
+            }
+        }
         if (this->m_option.preprocess.is_enabled_partial_feasible_enumeration) {
             const auto& PARTIAL_FEASIBLE_ENUMERATOR =
                 this->m_model_ptr->partial_feasible_enumerator();

@@ -243,6 +243,159 @@ TEST(TestCDCLStaticModel, add_initial_binary_clauses) {
     EXPECT_EQ(5u, static_model.initial_binary_clauses().size());
 }
 
+/*****************************************************************************/
+TEST(TestCDCLStaticModel, add_dual_bound_constraint_minimization) {
+    model::IPModel model;
+    auto&          x = model.create_variables("x", 2, 0, 1);
+    model.create_constraint("c0", x(0) + x(1) >= 1);
+    model.minimize(2 * x(0) - 3 * x(1) + 5);
+
+    option::Option option;
+    option.output.verbose                 = option::verbose::Off;
+    option.preprocess.is_enabled_presolve = false;
+    option.neighborhood.selection_mode    = option::selection_mode::Off;
+    model.builder().build(option, false);
+    model.updater().update();
+
+    auto instance =
+        model.matrix_model_handler().export_matrix_model(false, false);
+
+    CDCLStaticModel static_model(&instance);
+    const int       INITIAL_CONSTRAINTS = static_model.number_of_constraints();
+    const int INITIAL_PB = static_model.number_of_pseudo_boolean_constraints();
+
+    // Non-integer dual bound must be skipped.
+    EXPECT_FALSE(static_model.add_dual_bound_constraint(3.5));
+    EXPECT_EQ(INITIAL_CONSTRAINTS, static_model.number_of_constraints());
+
+    // Redundant dual bound (<= naive lower bound 5 - 3 = 2) must be skipped.
+    EXPECT_FALSE(static_model.add_dual_bound_constraint(2.0));
+    EXPECT_EQ(INITIAL_CONSTRAINTS, static_model.number_of_constraints());
+
+    // Non-trivial integer dual bound (4) must add 1 PB constraint:
+    // 2 * x0 - 3 * x1 + 5 >= 4  <=>  2 * x0 + 3 * (1 - x1) >= 2
+    EXPECT_TRUE(static_model.add_dual_bound_constraint(4.0));
+    EXPECT_EQ(INITIAL_PB + 1,
+              static_model.number_of_pseudo_boolean_constraints());
+    const auto& PB = static_model.pseudo_boolean_constraints().back();
+    EXPECT_EQ(2, PB.rhs);
+    EXPECT_EQ(nullptr, PB.original_constraint_ptr);
+    EXPECT_EQ(
+        1u,
+        static_model.variable_to_pseudo_boolean_positive_constraints()[0]
+            .size());
+    EXPECT_EQ(
+        1u,
+        static_model.variable_to_pseudo_boolean_negative_constraints()[1]
+            .size());
+}
+
+/*****************************************************************************/
+TEST(TestCDCLStaticModel, add_dual_bound_constraint_maximization) {
+    model::IPModel model;
+    auto&          x = model.create_variables("x", 2, 0, 1);
+    model.create_constraint("c0", x(0) + x(1) >= 1);
+    model.maximize(-2 * x(0) + 3 * x(1) - 5);
+
+    option::Option option;
+    option.output.verbose                 = option::verbose::Off;
+    option.preprocess.is_enabled_presolve = false;
+    option.neighborhood.selection_mode    = option::selection_mode::Off;
+    model.builder().build(option, false);
+    model.updater().update();
+
+    auto instance =
+        model.matrix_model_handler().export_matrix_model(false, false);
+
+    CDCLStaticModel static_model(&instance);
+    const int INITIAL_PB = static_model.number_of_pseudo_boolean_constraints();
+
+    // Dual bound -4 in maximization means -2 * x0 + 3 * x1 - 5 <= -4
+    // <=> 2 * x0 - 3 * x1 >= -1 <=> 2 * x0 + 3 * (1 - x1) >= 2.
+    EXPECT_TRUE(static_model.add_dual_bound_constraint(-4.0));
+    EXPECT_EQ(INITIAL_PB + 1,
+              static_model.number_of_pseudo_boolean_constraints());
+    EXPECT_EQ(2, static_model.pseudo_boolean_constraints().back().rhs);
+}
+
+/*****************************************************************************/
+TEST(TestCDCLStaticModel, add_dual_bound_constraint_cardinality) {
+    model::IPModel model;
+    auto&          x = model.create_variables("x", 3, 0, 1);
+    model.create_constraint("c0", x(0) + x(1) + x(2) <= 2);
+    model.minimize(x(0) + x(1) + x(2));
+
+    option::Option option;
+    option.output.verbose                 = option::verbose::Off;
+    option.preprocess.is_enabled_presolve = false;
+    option.neighborhood.selection_mode    = option::selection_mode::Off;
+    model.builder().build(option, false);
+    model.updater().update();
+
+    auto instance =
+        model.matrix_model_handler().export_matrix_model(false, false);
+
+    CDCLStaticModel static_model(&instance);
+    const int INITIAL_CARD = static_model.number_of_cardinality_constraints();
+
+    EXPECT_TRUE(static_model.add_dual_bound_constraint(2.0));
+    EXPECT_EQ(INITIAL_CARD + 1,
+              static_model.number_of_cardinality_constraints());
+    const auto& CARD = static_model.cardinality_constraints().back();
+    EXPECT_EQ(2, CARD.rhs);
+    EXPECT_EQ(3u, CARD.positive_variable_indices.size());
+    for (int i = 0; i < 3; i++) {
+        EXPECT_FALSE(
+            static_model.variable_to_cardinality_positive_constraints()[i]
+                .empty());
+    }
+}
+
+/*****************************************************************************/
+TEST(TestCDCLStaticModel, add_dual_bound_constraint_skips_non_integer) {
+    // Non-integer objective coefficient
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 2, 0, 1);
+        model.create_constraint("c0", x(0) + x(1) >= 1);
+        model.minimize(1.5 * x(0) + x(1));
+
+        option::Option option;
+        option.output.verbose                 = option::verbose::Off;
+        option.preprocess.is_enabled_presolve = false;
+        option.neighborhood.selection_mode    = option::selection_mode::Off;
+        model.builder().build(option, false);
+        model.updater().update();
+
+        auto instance =
+            model.matrix_model_handler().export_matrix_model(false, false);
+
+        CDCLStaticModel static_model(&instance);
+        EXPECT_FALSE(static_model.add_dual_bound_constraint(2.0));
+    }
+
+    // Non-integer objective constant
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 2, 0, 1);
+        model.create_constraint("c0", x(0) + x(1) >= 1);
+        model.minimize(x(0) + x(1) + 0.5);
+
+        option::Option option;
+        option.output.verbose                 = option::verbose::Off;
+        option.preprocess.is_enabled_presolve = false;
+        option.neighborhood.selection_mode    = option::selection_mode::Off;
+        model.builder().build(option, false);
+        model.updater().update();
+
+        auto instance =
+            model.matrix_model_handler().export_matrix_model(false, false);
+
+        CDCLStaticModel static_model(&instance);
+        EXPECT_FALSE(static_model.add_dual_bound_constraint(2.0));
+    }
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

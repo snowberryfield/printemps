@@ -110,6 +110,10 @@ TEST(TestCDCLOption, initialize) {
     EXPECT_EQ(  //
         CDCLOption::DEFAULT_IS_ENABLED_PURE_SLACK_VARIABLE_RELAXATION,
         option.is_enabled_pure_slack_variable_relaxation);
+
+    EXPECT_EQ(  //
+        CDCLOption::DEFAULT_IS_ENABLED_DUAL_BOUND_CONSTRAINT,
+        option.is_enabled_dual_bound_constraint);
 }
 }  // namespace
 /*****************************************************************************/
