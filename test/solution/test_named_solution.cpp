@@ -5,6 +5,7 @@
 /*****************************************************************************/
 #include <gtest/gtest.h>
 #include <printemps.h>
+#include "common/scoped_working_directory.h"
 
 namespace {
 using namespace printemps;
@@ -84,15 +85,16 @@ TEST(TestNamedSolution, write_solution) {
     model.updater().update();
     auto solution = model.state_exporter().export_named_solution();
 
-    const std::string file_name = "test_solution_output.sol";
-    solution.write_solution(file_name);
+    test_utility::ScopedWorkingDirectory working_directory;
+    const std::string                    FILE_NAME =
+        working_directory.path("test_solution_output.sol");
+    solution.write_solution(FILE_NAME);
 
-    std::ifstream ifs(file_name);
+    std::ifstream ifs(FILE_NAME);
     ASSERT_TRUE(ifs.is_open());
     std::string content((std::istreambuf_iterator<char>(ifs)),
                         std::istreambuf_iterator<char>());
     ifs.close();
-    std::remove(file_name.c_str());
 
     EXPECT_NE(content.find("x[0] 1\n"), std::string::npos);
     EXPECT_NE(content.find("x[1] 0\n"), std::string::npos);

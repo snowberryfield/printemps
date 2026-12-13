@@ -51,6 +51,7 @@ CMAKE_POSITION_INDEPENDENT_CODE = "ON"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "--basetemp=build/pytest_work"
 
 [tool.cibuildwheel]
 archs = ["auto64"]

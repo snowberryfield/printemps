@@ -5,6 +5,7 @@
 /*****************************************************************************/
 #include <gtest/gtest.h>
 #include <printemps.h>
+#include "common/scoped_working_directory.h"
 
 namespace {
 using namespace printemps;
@@ -145,7 +146,9 @@ TEST_F(TestInfeasibilityBehavior, json_serialization) {
     EXPECT_TRUE(RESULT.solution.is_proven_infeasible());
     EXPECT_EQ(RESULT.solution.termination_status(), "INFEASIBLE");
 
-    const std::string JSON_FILE = "test_named_solution.json";
+    test_utility::ScopedWorkingDirectory working_directory;
+    const std::string                    JSON_FILE =
+        working_directory.path("test_named_solution.json");
     RESULT.solution.write_json_by_name(JSON_FILE);
     auto solution_json = utility::json::read_json_object(JSON_FILE);
     EXPECT_EQ(solution_json.get<std::string>("termination_status"),
@@ -158,9 +161,9 @@ TEST_F(TestInfeasibilityBehavior, json_serialization) {
     EXPECT_EQ(solution_json.at("expressions").type(), typeid(std::nullptr_t));
     EXPECT_EQ(solution_json.at("constraints").type(), typeid(std::nullptr_t));
     EXPECT_EQ(solution_json.at("violations").type(), typeid(std::nullptr_t));
-    std::remove(JSON_FILE.c_str());
 
-    const std::string SOL_FILE = "test_named_solution.sol";
+    const std::string SOL_FILE =
+        working_directory.path("test_named_solution.sol");
     RESULT.solution.write_solution(SOL_FILE);
     std::ifstream solution_ifs(SOL_FILE);
     std::string   first_line;
@@ -169,7 +172,6 @@ TEST_F(TestInfeasibilityBehavior, json_serialization) {
     std::string second_line;
     EXPECT_FALSE(std::getline(solution_ifs, second_line));
     solution_ifs.close();
-    std::remove(SOL_FILE.c_str());
 }
 
 /*****************************************************************************/
@@ -257,6 +259,7 @@ TEST_F(TestInfeasibilityBehavior, preprocess_trivial_equality_infeasible) {
 
 /*****************************************************************************/
 TEST_F(TestInfeasibilityBehavior, standalone_infeasible_solution_output) {
+    test_utility::ScopedWorkingDirectory working_directory;
     const std::string OPB_FILE = "test_infeasible_standalone.opb";
     std::ofstream     ofs(OPB_FILE);
     ofs << "* #variable= 1 #constraint= 2\n";
@@ -292,15 +295,11 @@ TEST_F(TestInfeasibilityBehavior, standalone_infeasible_solution_output) {
     EXPECT_EQ(json.at("expressions").type(), typeid(std::nullptr_t));
     EXPECT_EQ(json.at("constraints").type(), typeid(std::nullptr_t));
     EXPECT_EQ(json.at("violations").type(), typeid(std::nullptr_t));
-
-    std::remove(OPB_FILE.c_str());
-    std::remove("status.json");
-    std::remove("incumbent.json");
-    std::remove("incumbent.sol");
 }
 
 /*****************************************************************************/
 TEST_F(TestInfeasibilityBehavior, standalone_feasible_solution_output) {
+    test_utility::ScopedWorkingDirectory working_directory;
     const std::string OPB_FILE = "test_feasible_standalone.opb";
     std::ofstream     ofs(OPB_FILE);
     ofs << "* #variable= 1 #constraint= 1\n";
@@ -330,11 +329,6 @@ TEST_F(TestInfeasibilityBehavior, standalone_feasible_solution_output) {
     EXPECT_NE(json.at("objective").type(), typeid(std::nullptr_t));
     EXPECT_NE(json.at("total_violation").type(), typeid(std::nullptr_t));
     EXPECT_NE(json.at("variables").type(), typeid(std::nullptr_t));
-
-    std::remove(OPB_FILE.c_str());
-    std::remove("status.json");
-    std::remove("incumbent.json");
-    std::remove("incumbent.sol");
 }
 
 /*****************************************************************************/

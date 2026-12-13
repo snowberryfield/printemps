@@ -5,8 +5,8 @@
 /*****************************************************************************/
 #include <gtest/gtest.h>
 #include <printemps.h>
-#include <cstdio>
 #include <fstream>
+#include "common/scoped_working_directory.h"
 
 namespace {
 using namespace printemps;
@@ -87,15 +87,14 @@ TEST(TestStatus, setup) {
     status.add_constraint_type_detail(&json_object);
     EXPECT_TRUE(json_object.at("termination_status").has_value());
 
-    const std::string NAME_JSON = "/tmp/printemps_test_status_name.json";
-    std::remove(NAME_JSON.c_str());
+    test_utility::ScopedWorkingDirectory working_directory;
+    const std::string NAME_JSON = working_directory.path("status_name.json");
 
     status.write_json_by_name(NAME_JSON);
 
     std::ifstream ifs_name(NAME_JSON);
     EXPECT_TRUE(ifs_name.is_open());
-
-    std::remove(NAME_JSON.c_str());
+    ifs_name.close();
 }
 
 /*****************************************************************************/
@@ -289,9 +288,9 @@ TEST(TestStatus, add_partial_feasible_enumeration) {
         solver::Solver<int, double> solver(&model, option);
         auto                        result = solver.solve();
 
-        const std::string EMPTY_JSON =
-            "/tmp/printemps_test_status_empty_groups.json";
-        std::remove(EMPTY_JSON.c_str());
+        test_utility::ScopedWorkingDirectory working_directory;
+        const std::string                    EMPTY_JSON =
+            working_directory.path("status_empty_groups.json");
 
         result.status.write_json_by_name(EMPTY_JSON);
         const auto PARSED = utility::json::read_json_object(EMPTY_JSON);
@@ -299,8 +298,6 @@ TEST(TestStatus, add_partial_feasible_enumeration) {
         const auto GROUPS = PARSED.get<utility::json::JsonArray>(
             "partial_feasible_enumeration_groups");
         EXPECT_TRUE(GROUPS.body.empty());
-
-        std::remove(EMPTY_JSON.c_str());
     }
 
     /// Case 4: Full solve and write_json_by_name / write_json_by_array.
@@ -325,12 +322,11 @@ TEST(TestStatus, add_partial_feasible_enumeration) {
         solver::Solver<int, double> solver(&model, option);
         auto                        result = solver.solve();
 
-        const std::string NAME_JSON =
-            "/tmp/printemps_test_status_pfe_name.json";
+        test_utility::ScopedWorkingDirectory working_directory;
+        const std::string                    NAME_JSON =
+            working_directory.path("status_pfe_name.json");
         const std::string ARRAY_JSON =
-            "/tmp/printemps_test_status_pfe_array.json";
-        std::remove(NAME_JSON.c_str());
-        std::remove(ARRAY_JSON.c_str());
+            working_directory.path("status_pfe_array.json");
 
         result.status.write_json_by_name(NAME_JSON);
         result.status.write_json_by_array(ARRAY_JSON);
@@ -339,9 +335,6 @@ TEST(TestStatus, add_partial_feasible_enumeration) {
         const auto PARSED_ARRAY = utility::json::read_json_object(ARRAY_JSON);
         EXPECT_TRUE(PARSED_NAME.find("partial_feasible_enumeration_groups"));
         EXPECT_TRUE(PARSED_ARRAY.find("partial_feasible_enumeration_groups"));
-
-        std::remove(NAME_JSON.c_str());
-        std::remove(ARRAY_JSON.c_str());
     }
 }
 

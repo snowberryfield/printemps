@@ -5,6 +5,7 @@
 /*****************************************************************************/
 #include <gtest/gtest.h>
 #include <printemps.h>
+#include "common/scoped_working_directory.h"
 
 namespace {
 using namespace printemps;
@@ -470,7 +471,7 @@ TEST(TestSolverBehavior, dynamic_scheduler) {
 
 /*****************************************************************************/
 TEST(TestSolverBehavior, trend_log_repeated_tabu_search) {
-    std::remove("trend.txt");
+    test_utility::ScopedWorkingDirectory working_directory;
 
     model::IPModel model;
     auto&          x = model.create_variables("x", 6, 0, 1);
@@ -525,7 +526,6 @@ TEST(TestSolverBehavior, trend_log_repeated_tabu_search) {
         data_lines.push_back(line);
     }
     input_stream.close();
-    std::remove("trend.txt");
 
     EXPECT_EQ(1, header_count);
     ASSERT_EQ(6u, data_lines.size());

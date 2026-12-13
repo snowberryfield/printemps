@@ -5,6 +5,7 @@
 /*****************************************************************************/
 #include <gtest/gtest.h>
 #include <printemps.h>
+#include "common/scoped_working_directory.h"
 
 namespace {
 using namespace printemps;
@@ -141,8 +142,10 @@ End
 
 /*****************************************************************************/
 TEST_F(TestLPWriter, write) {
-    mip::MIP          original("./dat/mps/test_00.mps");
-    const std::string OUTPUT_FILE = "test_lp_writer_output.lp";
+    mip::MIP                             original("./dat/mps/test_00.mps");
+    test_utility::ScopedWorkingDirectory working_directory;
+    const std::string                    OUTPUT_FILE =
+        working_directory.path("test_lp_writer_output.lp");
 
     mip::lp::LPWriter::write(OUTPUT_FILE, original);
 
@@ -150,8 +153,6 @@ TEST_F(TestLPWriter, write) {
     mip::lp::LPReader::read(OUTPUT_FILE, &restored);
     EXPECT_EQ(original.variables.size(), restored.variables.size());
     EXPECT_EQ(original.constraints.size(), restored.constraints.size());
-
-    std::remove(OUTPUT_FILE.c_str());
 }
 
 }  // namespace

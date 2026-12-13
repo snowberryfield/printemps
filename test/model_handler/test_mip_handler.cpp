@@ -5,6 +5,7 @@
 /*****************************************************************************/
 #include <gtest/gtest.h>
 #include <printemps.h>
+#include "common/scoped_working_directory.h"
 
 namespace {
 using namespace printemps;
@@ -249,8 +250,11 @@ TEST_F(TestMIPHandler, write) {
     model.create_constraint("c1", x(0) + x(1) <= 1);
     model.minimize(x(0) + 2 * x(1));
 
-    const std::string LP_FILE  = "test_mip_handler_output.lp";
-    const std::string MPS_FILE = "test_mip_handler_output.mps";
+    test_utility::ScopedWorkingDirectory working_directory;
+    const std::string                    LP_FILE =
+        working_directory.path("test_mip_handler_output.lp");
+    const std::string MPS_FILE =
+        working_directory.path("test_mip_handler_output.mps");
 
     model.mip_handler().write(LP_FILE);
     model.mip_handler().write(MPS_FILE);
@@ -262,9 +266,6 @@ TEST_F(TestMIPHandler, write) {
     mip::MIP from_mps(MPS_FILE);
     EXPECT_EQ(2u, from_mps.variables.size());
     EXPECT_EQ(1u, from_mps.constraints.size());
-
-    std::remove(LP_FILE.c_str());
-    std::remove(MPS_FILE.c_str());
 }
 
 }  // namespace

@@ -6,6 +6,7 @@
 #include <gtest/gtest.h>
 #include <fstream>
 #include <printemps.h>
+#include "common/scoped_working_directory.h"
 
 namespace {
 using namespace printemps;
@@ -259,23 +260,22 @@ TEST(TestStandalone,
 /*****************************************************************************/
 TEST(TestStandalone,
      option_iteration_and_time_limits_with_partial_general_limits) {
-    struct ScopedTempFile {
-        std::string path;
-        ScopedTempFile(const std::string &a_PATH, const std::string &a_CONTENT)
-            : path(a_PATH) {
-            std::ofstream output_file_stream(path);
-            output_file_stream << a_CONTENT << std::endl;
-        }
-        ~ScopedTempFile(void) {
-            std::remove(path.c_str());
-        }
+    const std::string MPS_FILE =
+        std::filesystem::absolute(find_test_file("dat/mps/test_00.mps"))
+            .string();
+    test_utility::ScopedWorkingDirectory working_directory;
+    const auto WRITE_FILE = [&working_directory](const std::string &a_NAME,
+                                                 const std::string &a_CONTENT) {
+        const std::string PATH = working_directory.path(a_NAME);
+        std::ofstream     output_file_stream(PATH);
+        output_file_stream << a_CONTENT << std::endl;
+        return PATH;
     };
 
-    const std::string    MPS_FILE = find_test_file("dat/mps/test_00.mps");
-    const ScopedTempFile OPTION_ITERATION_FILE(
-        "test_option_iteration_only.json",
-        "{\"tabu_search\": {\"outer_iteration_max\": 20}}");
-    const ScopedTempFile OPTION_TIME_FILE(
+    const std::string OPTION_ITERATION_FILE =
+        WRITE_FILE("test_option_iteration_only.json",
+                   "{\"tabu_search\": {\"outer_iteration_max\": 20}}");
+    const std::string OPTION_TIME_FILE = WRITE_FILE(
         "test_option_time_only.json", "{\"general\": {\"time_max\": 15.0}}");
 
     /**
@@ -286,7 +286,7 @@ TEST(TestStandalone,
         const char            *argv[] = {"printemps",
                                          "--accept-continuous",
                                          "-p",
-                                         OPTION_ITERATION_FILE.path.c_str(),
+                                         OPTION_ITERATION_FILE.c_str(),
                                          "-t",
                                          "30.0",
                                          MPS_FILE.c_str()};
@@ -304,7 +304,7 @@ TEST(TestStandalone,
         const char            *argv[] = {"printemps",
                                          "--accept-continuous",
                                          "-p",
-                                         OPTION_ITERATION_FILE.path.c_str(),
+                                         OPTION_ITERATION_FILE.c_str(),
                                          "-k",
                                          "50",
                                          MPS_FILE.c_str()};
@@ -321,7 +321,7 @@ TEST(TestStandalone,
         const char            *argv[] = {"printemps",
                                          "--accept-continuous",
                                          "-p",
-                                         OPTION_TIME_FILE.path.c_str(),
+                                         OPTION_TIME_FILE.c_str(),
                                          "-k",
                                          "50",
                                          MPS_FILE.c_str()};
@@ -339,7 +339,7 @@ TEST(TestStandalone,
         const char            *argv[] = {"printemps",
                                          "--accept-continuous",
                                          "-p",
-                                         OPTION_TIME_FILE.path.c_str(),
+                                         OPTION_TIME_FILE.c_str(),
                                          "-t",
                                          "30.0",
                                          MPS_FILE.c_str()};
@@ -354,11 +354,8 @@ TEST(TestStandalone,
      * becomes unlimited (-1).
      */
     {
-        const char            *argv[] = {"printemps",
-                                         "--accept-continuous",
-                                         "-p",
-                                         OPTION_TIME_FILE.path.c_str(),
-                                         MPS_FILE.c_str()};
+        const char *argv[] = {"printemps", "--accept-continuous", "-p",
+                              OPTION_TIME_FILE.c_str(), MPS_FILE.c_str()};
         standalone::Standalone standalone(5, argv);
         EXPECT_EQ(-1, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(15.0, standalone.option().general.time_max);
@@ -370,11 +367,8 @@ TEST(TestStandalone,
      * becomes unlimited (-1).
      */
     {
-        const char            *argv[] = {"printemps",
-                                         "--accept-continuous",
-                                         "-p",
-                                         OPTION_ITERATION_FILE.path.c_str(),
-                                         MPS_FILE.c_str()};
+        const char *argv[] = {"printemps", "--accept-continuous", "-p",
+                              OPTION_ITERATION_FILE.c_str(), MPS_FILE.c_str()};
         standalone::Standalone standalone(5, argv);
         EXPECT_EQ(20, standalone.option().tabu_search.outer_iteration_max);
         EXPECT_DOUBLE_EQ(-1.0, standalone.option().general.time_max);
@@ -520,7 +514,9 @@ TEST(TestStandalone, argparser) {
 
 /*****************************************************************************/
 TEST(TestStandalone, lp_file_loading) {
-    const std::string LP_FILE = "test_standalone_sample.lp";
+    test_utility::ScopedWorkingDirectory working_directory;
+    const std::string                    LP_FILE =
+        working_directory.path("test_standalone_sample.lp");
     {
         std::ofstream ofs(LP_FILE);
         ofs << "Maximize\n"
@@ -538,8 +534,6 @@ TEST(TestStandalone, lp_file_loading) {
     EXPECT_TRUE(standalone.should_run());
     EXPECT_EQ(0, standalone.exit_code());
     EXPECT_EQ(LP_FILE, standalone.configuration().instance_file_name);
-
-    std::remove(LP_FILE.c_str());
 }
 
 /*****************************************************************************/

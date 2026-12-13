@@ -5,6 +5,7 @@
 /*****************************************************************************/
 #include <gtest/gtest.h>
 #include <printemps.h>
+#include "common/scoped_working_directory.h"
 
 namespace {
 using namespace printemps;
@@ -226,7 +227,9 @@ End
 
 /*****************************************************************************/
 TEST_F(TestLPReader, read) {
-    const std::string LP_FILE = "test_lp_reader_input.lp";
+    test_utility::ScopedWorkingDirectory working_directory;
+    const std::string                    LP_FILE =
+        working_directory.path("test_lp_reader_input.lp");
     {
         std::ofstream ofs(LP_FILE);
         ofs << "Minimize\n"
@@ -244,9 +247,8 @@ TEST_F(TestLPReader, read) {
     EXPECT_EQ(2u, mip_data.variables.size());
     EXPECT_EQ(1u, mip_data.constraints.size());
 
-    std::remove(LP_FILE.c_str());
-
-    EXPECT_THROW(mip::lp::LPReader::read("nonexistent.lp", &mip_data),
+    EXPECT_THROW(mip::lp::LPReader::read(
+                     working_directory.path("nonexistent.lp"), &mip_data),
                  std::runtime_error);
 }
 

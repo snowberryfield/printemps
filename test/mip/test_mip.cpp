@@ -5,6 +5,7 @@
 /*****************************************************************************/
 #include <gtest/gtest.h>
 #include <printemps.h>
+#include "common/scoped_working_directory.h"
 
 namespace {
 using namespace printemps;
@@ -126,10 +127,12 @@ TEST_F(TestMIP, to_lp_string) {
 
 /*****************************************************************************/
 TEST_F(TestMIP, write) {
-    mip::MIP original("./dat/mps/test_00.mps");
+    mip::MIP                             original("./dat/mps/test_00.mps");
+    test_utility::ScopedWorkingDirectory working_directory;
 
-    const std::string LP_FILE  = "test_mip_dispatch.lp";
-    const std::string MPS_FILE = "test_mip_dispatch.mps";
+    const std::string LP_FILE = working_directory.path("test_mip_dispatch.lp");
+    const std::string MPS_FILE =
+        working_directory.path("test_mip_dispatch.mps");
 
     original.write(LP_FILE);
     original.write(MPS_FILE);
@@ -144,10 +147,8 @@ TEST_F(TestMIP, write) {
     EXPECT_EQ(original.variables.size(), from_mps.variables.size());
     EXPECT_EQ(original.constraints.size(), from_mps.constraints.size());
 
-    EXPECT_THROW(original.write("unsupported.xyz"), std::runtime_error);
-
-    std::remove(LP_FILE.c_str());
-    std::remove(MPS_FILE.c_str());
+    EXPECT_THROW(original.write(working_directory.path("unsupported.xyz")),
+                 std::runtime_error);
 }
 
 /*****************************************************************************/

@@ -5,6 +5,7 @@
 /*****************************************************************************/
 #include <gtest/gtest.h>
 #include <printemps.h>
+#include "common/scoped_working_directory.h"
 
 namespace {
 using namespace printemps;
@@ -102,8 +103,10 @@ End
 
 /*****************************************************************************/
 TEST_F(TestMPSWriter, write) {
-    mip::MIP          original("./dat/mps/test_00.mps");
-    const std::string OUTPUT_FILE = "test_mps_writer_output.mps";
+    mip::MIP                             original("./dat/mps/test_00.mps");
+    test_utility::ScopedWorkingDirectory working_directory;
+    const std::string                    OUTPUT_FILE =
+        working_directory.path("test_mps_writer_output.mps");
 
     mip::mps::MPSWriter::write(OUTPUT_FILE, original);
 
@@ -111,8 +114,6 @@ TEST_F(TestMPSWriter, write) {
     mip::mps::MPSReader::read(OUTPUT_FILE, &restored);
     EXPECT_EQ(original.variables.size(), restored.variables.size());
     EXPECT_EQ(original.constraints.size(), restored.constraints.size());
-
-    std::remove(OUTPUT_FILE.c_str());
 }
 
 }  // namespace

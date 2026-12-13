@@ -5,8 +5,9 @@
 /*****************************************************************************/
 #include <gtest/gtest.h>
 #include <printemps.h>
-#include <cstdio>
 #include <fstream>
+#include <memory>
+#include "common/scoped_working_directory.h"
 
 namespace {
 using namespace printemps;
@@ -15,14 +16,16 @@ using namespace printemps::solver::tabu_search::controller;
 /*****************************************************************************/
 class TestTabuSearchControllerLogger : public ::testing::Test {
    protected:
-    std::string m_log_file_path;
+    std::unique_ptr<test_utility::ScopedWorkingDirectory> m_working_directory;
+    std::string                                           m_log_file_path;
 
     virtual void SetUp(void) {
-        m_log_file_path = "/tmp/printemps_test_tabu_search_logger.log";
-        std::remove(m_log_file_path.c_str());
+        m_working_directory =
+            std::make_unique<test_utility::ScopedWorkingDirectory>();
+        m_log_file_path = m_working_directory->path("tabu_search_logger.log");
     }
     virtual void TearDown(void) {
-        std::remove(m_log_file_path.c_str());
+        m_working_directory.reset();
     }
 };
 

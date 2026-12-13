@@ -38,10 +38,13 @@ enable_testing()
 find_package(Threads REQUIRED)
 
 # ------------------------------------------------------------------------------
-# Directory for GoogleTest XML results
+# Directory for GoogleTest XML results and temporary test work files
 # ------------------------------------------------------------------------------
 set(RESULT_DIR ${CMAKE_BINARY_DIR}/result)
 file(MAKE_DIRECTORY ${RESULT_DIR})
+
+set(WORK_DIR ${CMAKE_BINARY_DIR}/work)
+file(MAKE_DIRECTORY ${WORK_DIR})
 
 # ------------------------------------------------------------------------------
 # Fetch GoogleTest
@@ -91,6 +94,11 @@ foreach(group ${TEST_GROUP_DIRS})
 
     # Apply common Printemps configuration (include dirs, compile options, OpenMP, static linking)
     configure_printemps_target(${test_target})
+
+    target_include_directories(${test_target} PRIVATE ${TOP_DIR}/test)
+    target_compile_definitions(${test_target} PRIVATE
+        PRINTEMPS_TEST_WORK_DIRECTORY="${WORK_DIR}"
+    )
 
     if(test_target STREQUAL "test_extra")
         target_include_directories(${test_target} PRIVATE ${TOP_DIR})

@@ -5,6 +5,7 @@
 /*****************************************************************************/
 #include <gtest/gtest.h>
 #include <printemps.h>
+#include "common/scoped_working_directory.h"
 
 namespace {
 using namespace printemps;
@@ -70,7 +71,8 @@ TEST(TestFlippableVariablePairExtractor, write_pairs) {
     preprocess::FlippableVariablePairExtractor<int, double> extractor(&model);
     const auto RESULT = extractor.run(2, false, false, 1);
 
-    const std::string FILE_NAME = "tmp_pairs.txt";
+    test_utility::ScopedWorkingDirectory working_directory;
+    const std::string FILE_NAME = working_directory.path("pairs.txt");
     extractor.write_pairs(FILE_NAME, RESULT);
 
     std::ifstream ifs(FILE_NAME);
@@ -79,7 +81,6 @@ TEST(TestFlippableVariablePairExtractor, write_pairs) {
     std::getline(ifs, line);
     EXPECT_FALSE(line.empty());
     ifs.close();
-    std::remove(FILE_NAME.c_str());
 }
 
 /*****************************************************************************/
