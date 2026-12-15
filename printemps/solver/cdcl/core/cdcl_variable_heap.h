@@ -52,9 +52,11 @@ class CDCLVariableHeap {
             m_positions[i]  = i;
         }
 
-        // Heapify (build heap in O(N) via sift-down from last parent).
-        for (int i = a_NUMBER_OF_VARIABLES / 2 - 1; i >= 0; i--) {
-            this->sift_down(i, a_ACTIVITY);
+        // Heapify (build 4-ary heap in O(N) via sift-down from last parent).
+        if (a_NUMBER_OF_VARIABLES > 1) {
+            for (int i = (a_NUMBER_OF_VARIABLES - 2) >> 2; i >= 0; i--) {
+                this->sift_down(i, a_ACTIVITY);
+            }
         }
     }
 
@@ -99,13 +101,16 @@ class CDCLVariableHeap {
     /*************************************************************************/
     inline void sift_up(const int                  a_POSITION,
                         const std::vector<double>& a_ACTIVITY) noexcept {
-        int       position        = a_POSITION;
-        const int TARGET_VARIABLE = m_heap_array[position];
+        int          position        = a_POSITION;
+        const int    TARGET_VARIABLE = m_heap_array[position];
+        const double TARGET_ACTIVITY = a_ACTIVITY[TARGET_VARIABLE];
         while (position > 0) {
-            const int PARENT          = (position - 1) / 2;
-            const int PARENT_VARIABLE = m_heap_array[PARENT];
-            if (this->greater_than(TARGET_VARIABLE, PARENT_VARIABLE,
-                                   a_ACTIVITY)) {
+            const int    PARENT          = (position - 1) >> 2;
+            const int    PARENT_VARIABLE = m_heap_array[PARENT];
+            const double PARENT_ACTIVITY = a_ACTIVITY[PARENT_VARIABLE];
+            if (TARGET_ACTIVITY > PARENT_ACTIVITY ||
+                (TARGET_ACTIVITY == PARENT_ACTIVITY &&
+                 TARGET_VARIABLE < PARENT_VARIABLE)) {
                 m_heap_array[position]       = PARENT_VARIABLE;
                 m_positions[PARENT_VARIABLE] = position;
                 position                     = PARENT;
@@ -120,32 +125,38 @@ class CDCLVariableHeap {
     /*************************************************************************/
     inline void sift_down(const int                  a_POSITION,
                           const std::vector<double>& a_ACTIVITY) noexcept {
-        int       position            = a_POSITION;
-        const int NUMBER_OF_VARIABLES = static_cast<int>(m_heap_array.size());
-        const int TARGET_VARIABLE     = m_heap_array[position];
+        int          position            = a_POSITION;
+        const int    NUMBER_OF_VARIABLES = static_cast<int>(m_heap_array.size());
+        const int    TARGET_VARIABLE     = m_heap_array[position];
+        const double TARGET_ACTIVITY     = a_ACTIVITY[TARGET_VARIABLE];
         while (true) {
-            int       largest          = position;
-            int       largest_variable = TARGET_VARIABLE;
-            const int LEFT             = 2 * position + 1;
-            const int RIGHT            = 2 * position + 2;
-            if (LEFT < NUMBER_OF_VARIABLES &&
-                this->greater_than(m_heap_array[LEFT], largest_variable,
-                                   a_ACTIVITY)) {
-                largest          = LEFT;
-                largest_variable = m_heap_array[LEFT];
-            }
-            if (RIGHT < NUMBER_OF_VARIABLES &&
-                this->greater_than(m_heap_array[RIGHT], largest_variable,
-                                   a_ACTIVITY)) {
-                largest          = RIGHT;
-                largest_variable = m_heap_array[RIGHT];
-            }
-            if (largest == position) {
+            const int FIRST_CHILD = (position << 2) + 1;
+            if (FIRST_CHILD >= NUMBER_OF_VARIABLES) {
                 break;
             }
-            m_heap_array[position]        = largest_variable;
-            m_positions[largest_variable] = position;
-            position                      = largest;
+            const int LAST_CHILD =
+                std::min(FIRST_CHILD + 4, NUMBER_OF_VARIABLES);
+            int    best_pos = FIRST_CHILD;
+            int    best_var = m_heap_array[FIRST_CHILD];
+            double best_act = a_ACTIVITY[best_var];
+            for (int c = FIRST_CHILD + 1; c < LAST_CHILD; c++) {
+                const int    CHILD_VAR = m_heap_array[c];
+                const double CHILD_ACT = a_ACTIVITY[CHILD_VAR];
+                if (CHILD_ACT > best_act ||
+                    (CHILD_ACT == best_act && CHILD_VAR < best_var)) {
+                    best_pos = c;
+                    best_var = CHILD_VAR;
+                    best_act = CHILD_ACT;
+                }
+            }
+            if (best_act > TARGET_ACTIVITY ||
+                (best_act == TARGET_ACTIVITY && best_var < TARGET_VARIABLE)) {
+                m_heap_array[position] = best_var;
+                m_positions[best_var]  = position;
+                position               = best_pos;
+            } else {
+                break;
+            }
         }
         m_heap_array[position]       = TARGET_VARIABLE;
         m_positions[TARGET_VARIABLE] = position;

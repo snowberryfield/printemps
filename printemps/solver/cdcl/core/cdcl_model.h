@@ -17,14 +17,24 @@ namespace printemps::solver::cdcl::core {
 class CDCLModel {
    public:
     struct CardinalityState {
-        int current_lhs_sum  = 0;
-        int unassigned_count = 0;
+        int slack = 0;
     };
 
     struct PseudoBooleanState {
-        int64_t current_lhs_sum             = 0;
-        int64_t unassigned_max_contribution = 0;
+        int64_t slack           = 0;
+        int64_t max_coefficient = 0;
     };
+
+    struct ClauseHeader {
+        int      offset                 = 0;
+        int      size                   = 0;
+        int      search_pos             = 2;
+        uint16_t literal_block_distance = 0;
+        uint8_t  is_deleted             = 0;
+        uint8_t  is_learned             = 1;
+    };
+    static_assert(sizeof(ClauseHeader) == 16,
+                  "ClauseHeader must be exactly 16 bytes");
 
    private:
     const CDCLStaticModel* m_static_model_ptr;
@@ -35,7 +45,13 @@ class CDCLModel {
     std::vector<CardinalityState>   m_cardinality_states;
     std::vector<PseudoBooleanState> m_pseudo_boolean_states;
 
-    std::vector<CDCLClause>               m_clauses;
+    std::vector<ClauseHeader>             m_clause_headers;
+    std::vector<int>                      m_clause_arena;
+    int                                   m_number_of_original_clauses = 0;
+    int                                   m_original_clause_arena_size = 0;
+    int                                   m_number_of_learned_clauses  = 0;
+    int                                   m_learned_binary_count       = 0;
+    std::vector<std::vector<CDCLWatcher>> m_binary_watches;
     std::vector<std::vector<CDCLWatcher>> m_watches;
 
     std::vector<int>     m_pseudo_boolean_propagation_queue;
@@ -75,7 +91,13 @@ class CDCLModel {
         m_cardinality_states.clear();
         m_pseudo_boolean_states.clear();
 
-        m_clauses.clear();
+        m_clause_headers.clear();
+        m_clause_arena.clear();
+        m_number_of_original_clauses = 0;
+        m_original_clause_arena_size = 0;
+        m_number_of_learned_clauses  = 0;
+        m_learned_binary_count       = 0;
+        m_binary_watches.clear();
         m_watches.clear();
 
         m_pseudo_boolean_propagation_queue.clear();
@@ -102,6 +124,7 @@ class CDCLModel {
                 m_variables[i].phase = INITIAL_PHASES[i];
             }
         }
+        m_binary_watches.assign(2 * N, {});
         m_watches.assign(2 * N, {});
 
         const int CARD_COUNT =
@@ -110,10 +133,11 @@ class CDCLModel {
         const auto& CARD_CONSTRAINTS =
             m_static_model_ptr->cardinality_constraints();
         for (int i = 0; i < CARD_COUNT; i++) {
-            m_cardinality_states[i].current_lhs_sum  = 0;
-            m_cardinality_states[i].unassigned_count = static_cast<int>(
-                CARD_CONSTRAINTS[i].positive_variable_indices.size() +
-                CARD_CONSTRAINTS[i].negative_variable_indices.size());
+            m_cardinality_states[i].slack =
+                static_cast<int>(
+                    CARD_CONSTRAINTS[i].positive_variable_indices.size() +
+                    CARD_CONSTRAINTS[i].negative_variable_indices.size()) -
+                CARD_CONSTRAINTS[i].rhs;
         }
 
         const int PB_COUNT =
@@ -122,42 +146,33 @@ class CDCLModel {
         const auto& PB_CONSTRAINTS =
             m_static_model_ptr->pseudo_boolean_constraints();
         for (int i = 0; i < PB_COUNT; i++) {
-            m_pseudo_boolean_states[i].current_lhs_sum = 0;
-            m_pseudo_boolean_states[i].unassigned_max_contribution =
-                PB_CONSTRAINTS[i].unassigned_max_contribution;
+            m_pseudo_boolean_states[i].slack =
+                PB_CONSTRAINTS[i].unassigned_max_contribution -
+                PB_CONSTRAINTS[i].rhs;
+            m_pseudo_boolean_states[i].max_coefficient =
+                PB_CONSTRAINTS[i].max_coefficient;
         }
 
         this->setup_initial_propagation_queue();
 
         /**
-         * Register initial implied 2-literal clauses derived from preprocess
-         * (e.g., PartialFeasibleEnumerator) with LBD = 2 so they are protected
-         * from learned clause deletion.
+         * Register original and implied 2-literal clauses (inline binary
+         * watches) and original >=3-literal clauses (2WL) as non-deletable
+         * clauses (is_learned = false).
          */
         for (const auto& [first_literal, second_literal] :
              m_static_model_ptr->initial_binary_clauses()) {
-            std::vector<int> positive_variable_indices;
-            std::vector<int> negative_variable_indices;
-            if (literal_sign(first_literal) == 0) {
-                positive_variable_indices.push_back(
-                    literal_variable(first_literal));
-            } else {
-                negative_variable_indices.push_back(
-                    literal_variable(first_literal));
-            }
-            if (literal_sign(second_literal) == 0) {
-                positive_variable_indices.push_back(
-                    literal_variable(second_literal));
-            } else {
-                negative_variable_indices.push_back(
-                    literal_variable(second_literal));
-            }
-            CardinalityConstraint clause(static_cast<int>(m_clauses.size()), 1,
-                                         positive_variable_indices,
-                                         negative_variable_indices, nullptr);
-            clause.literal_block_distance = 2;
-            this->add_learned_constraint(std::move(clause));
+            const int LITS[2] = {first_literal, second_literal};
+            this->add_clause(LITS, 2, 0, false, true);
         }
+        for (const auto& clause_lits : m_static_model_ptr->initial_clauses()) {
+            this->add_clause(clause_lits.data(),
+                             static_cast<int>(clause_lits.size()), 0, false,
+                             true);
+        }
+        m_number_of_original_clauses =
+            static_cast<int>(m_clause_headers.size());
+        m_original_clause_arena_size = static_cast<int>(m_clause_arena.size());
     }
 
     /*************************************************************************/
@@ -168,34 +183,20 @@ class CDCLModel {
         const int PB_COUNT   = this->number_of_pseudo_boolean_constraints();
         const int CARD_COUNT = this->number_of_cardinality_constraints();
 
-        const auto& PB_CONSTRAINTS =
-            m_static_model_ptr->pseudo_boolean_constraints();
         m_in_pseudo_boolean_propagation_queue.assign(PB_COUNT, 0);
         m_pseudo_boolean_propagation_queue.clear();
         for (int i = 0; i < PB_COUNT; i++) {
-            const auto&   PB_CONSTRAINT = PB_CONSTRAINTS[i];
-            const int64_t SLACK =
-                m_pseudo_boolean_states[i].current_lhs_sum +
-                m_pseudo_boolean_states[i].unassigned_max_contribution -
-                PB_CONSTRAINT.rhs;
-            if (m_pseudo_boolean_states[i].current_lhs_sum <
-                    PB_CONSTRAINT.rhs &&
-                (SLACK < 0 || SLACK < PB_CONSTRAINT.max_coefficient)) {
+            const auto& STATE = m_pseudo_boolean_states[i];
+            if (STATE.slack < 0 || STATE.slack < STATE.max_coefficient) {
                 m_pseudo_boolean_propagation_queue.push_back(i);
                 m_in_pseudo_boolean_propagation_queue[i] = 1;
             }
         }
 
-        const auto& CARD_CONSTRAINTS =
-            m_static_model_ptr->cardinality_constraints();
         m_in_cardinality_propagation_queue.assign(CARD_COUNT, 0);
         m_cardinality_propagation_queue.clear();
         for (int i = 0; i < CARD_COUNT; i++) {
-            const int RHS = CARD_CONSTRAINTS[i].rhs;
-            if (m_cardinality_states[i].current_lhs_sum < RHS &&
-                m_cardinality_states[i].current_lhs_sum +
-                        m_cardinality_states[i].unassigned_count <=
-                    RHS) {
+            if (m_cardinality_states[i].slack <= 0) {
                 m_cardinality_propagation_queue.push_back(i);
                 m_in_cardinality_propagation_queue[i] = 1;
             }
@@ -210,116 +211,71 @@ class CDCLModel {
         variable.assign(a_VALUE, a_DECISION_LEVEL, a_REASON);
         m_values[a_VARIABLE_INDEX] = static_cast<int8_t>(a_VALUE);
 
-        const auto& card_constraints =
-            m_static_model_ptr->cardinality_constraints();
-        const auto& pb_constraints =
-            m_static_model_ptr->pseudo_boolean_constraints();
-
         if (a_VALUE == 1) {
-            for (const auto& [constraint_index, coefficient] :
-                 m_static_model_ptr
-                     ->variable_to_pseudo_boolean_positive_constraints()
-                         [a_VARIABLE_INDEX]) {
-                auto& state = m_pseudo_boolean_states[constraint_index];
-                state.unassigned_max_contribution -= coefficient;
-                state.current_lhs_sum += coefficient;
-            }
-            for (const auto& [constraint_index, coefficient] :
-                 m_static_model_ptr
-                     ->variable_to_pseudo_boolean_negative_constraints()
-                         [a_VARIABLE_INDEX]) {
-                auto& state = m_pseudo_boolean_states[constraint_index];
-                state.unassigned_max_contribution -= coefficient;
-                const auto& PB_CONSTRAINT = pb_constraints[constraint_index];
-                if (state.current_lhs_sum < PB_CONSTRAINT.rhs &&
-                    !m_in_pseudo_boolean_propagation_queue[constraint_index]) {
-                    const int64_t SLACK = state.current_lhs_sum +
-                                          state.unassigned_max_contribution -
-                                          PB_CONSTRAINT.rhs;
-                    if (SLACK < PB_CONSTRAINT.max_coefficient) {
-                        m_pseudo_boolean_propagation_queue.push_back(
-                            constraint_index);
-                        m_in_pseudo_boolean_propagation_queue
-                            [constraint_index] = 1;
-                    }
+            const auto& PB_OFFSETS = m_static_model_ptr->pb_neg_offsets();
+            const auto* PB_ENTRIES = m_static_model_ptr->pb_neg_entries().data();
+            const int   PB_BEGIN   = PB_OFFSETS[a_VARIABLE_INDEX];
+            const int   PB_END     = PB_OFFSETS[a_VARIABLE_INDEX + 1];
+            for (int idx = PB_BEGIN; idx < PB_END; idx++) {
+                const int     CONSTRAINT_INDEX = PB_ENTRIES[idx].constraint_index;
+                const int64_t COEFFICIENT      = PB_ENTRIES[idx].coefficient;
+                auto&         state = m_pseudo_boolean_states[CONSTRAINT_INDEX];
+                state.slack -= COEFFICIENT;
+                if (state.slack < state.max_coefficient &&
+                    !m_in_pseudo_boolean_propagation_queue[CONSTRAINT_INDEX]) {
+                    m_pseudo_boolean_propagation_queue.push_back(
+                        CONSTRAINT_INDEX);
+                    m_in_pseudo_boolean_propagation_queue[CONSTRAINT_INDEX] = 1;
                 }
             }
 
-            for (int constraint_index :
-                 m_static_model_ptr
-                     ->variable_to_cardinality_positive_constraints()
-                         [a_VARIABLE_INDEX]) {
-                auto& state = m_cardinality_states[constraint_index];
-                state.unassigned_count--;
-                state.current_lhs_sum++;
-            }
-
-            for (int constraint_index :
-                 m_static_model_ptr
-                     ->variable_to_cardinality_negative_constraints()
-                         [a_VARIABLE_INDEX]) {
-                auto& state = m_cardinality_states[constraint_index];
-                state.unassigned_count--;
-                const int RHS = card_constraints[constraint_index].rhs;
-                if (state.current_lhs_sum < RHS &&
-                    state.current_lhs_sum + state.unassigned_count <= RHS &&
-                    !m_in_cardinality_propagation_queue[constraint_index]) {
-                    m_cardinality_propagation_queue.push_back(constraint_index);
-                    m_in_cardinality_propagation_queue[constraint_index] = 1;
+            const auto& CARD_OFFSETS = m_static_model_ptr->card_neg_offsets();
+            const int*  CARD_ENTRIES =
+                m_static_model_ptr->card_neg_entries().data();
+            const int CARD_BEGIN = CARD_OFFSETS[a_VARIABLE_INDEX];
+            const int CARD_END   = CARD_OFFSETS[a_VARIABLE_INDEX + 1];
+            for (int idx = CARD_BEGIN; idx < CARD_END; idx++) {
+                const int CONSTRAINT_INDEX = CARD_ENTRIES[idx];
+                auto&     state = m_cardinality_states[CONSTRAINT_INDEX];
+                state.slack--;
+                if (state.slack <= 0 &&
+                    !m_in_cardinality_propagation_queue[CONSTRAINT_INDEX]) {
+                    m_cardinality_propagation_queue.push_back(CONSTRAINT_INDEX);
+                    m_in_cardinality_propagation_queue[CONSTRAINT_INDEX] = 1;
                 }
             }
         } else {
-            for (const auto& [constraint_index, coefficient] :
-                 m_static_model_ptr
-                     ->variable_to_pseudo_boolean_positive_constraints()
-                         [a_VARIABLE_INDEX]) {
-                auto& state = m_pseudo_boolean_states[constraint_index];
-                state.unassigned_max_contribution -= coefficient;
-                const auto& PB_CONSTRAINT = pb_constraints[constraint_index];
-                if (state.current_lhs_sum < PB_CONSTRAINT.rhs &&
-                    !m_in_pseudo_boolean_propagation_queue[constraint_index]) {
-                    const int64_t SLACK = state.current_lhs_sum +
-                                          state.unassigned_max_contribution -
-                                          PB_CONSTRAINT.rhs;
-                    if (SLACK < PB_CONSTRAINT.max_coefficient) {
-                        m_pseudo_boolean_propagation_queue.push_back(
-                            constraint_index);
-                        m_in_pseudo_boolean_propagation_queue
-                            [constraint_index] = 1;
-                    }
-                }
-            }
-            for (const auto& [constraint_index, coefficient] :
-                 m_static_model_ptr
-                     ->variable_to_pseudo_boolean_negative_constraints()
-                         [a_VARIABLE_INDEX]) {
-                auto& state = m_pseudo_boolean_states[constraint_index];
-                state.unassigned_max_contribution -= coefficient;
-                state.current_lhs_sum += coefficient;
-            }
-
-            for (int constraint_index :
-                 m_static_model_ptr
-                     ->variable_to_cardinality_positive_constraints()
-                         [a_VARIABLE_INDEX]) {
-                auto& state = m_cardinality_states[constraint_index];
-                state.unassigned_count--;
-                const int RHS = card_constraints[constraint_index].rhs;
-                if (state.current_lhs_sum < RHS &&
-                    state.current_lhs_sum + state.unassigned_count <= RHS &&
-                    !m_in_cardinality_propagation_queue[constraint_index]) {
-                    m_cardinality_propagation_queue.push_back(constraint_index);
-                    m_in_cardinality_propagation_queue[constraint_index] = 1;
+            const auto& PB_OFFSETS = m_static_model_ptr->pb_pos_offsets();
+            const auto* PB_ENTRIES = m_static_model_ptr->pb_pos_entries().data();
+            const int   PB_BEGIN   = PB_OFFSETS[a_VARIABLE_INDEX];
+            const int   PB_END     = PB_OFFSETS[a_VARIABLE_INDEX + 1];
+            for (int idx = PB_BEGIN; idx < PB_END; idx++) {
+                const int     CONSTRAINT_INDEX = PB_ENTRIES[idx].constraint_index;
+                const int64_t COEFFICIENT      = PB_ENTRIES[idx].coefficient;
+                auto&         state = m_pseudo_boolean_states[CONSTRAINT_INDEX];
+                state.slack -= COEFFICIENT;
+                if (state.slack < state.max_coefficient &&
+                    !m_in_pseudo_boolean_propagation_queue[CONSTRAINT_INDEX]) {
+                    m_pseudo_boolean_propagation_queue.push_back(
+                        CONSTRAINT_INDEX);
+                    m_in_pseudo_boolean_propagation_queue[CONSTRAINT_INDEX] = 1;
                 }
             }
 
-            for (int constraint_index :
-                 m_static_model_ptr
-                     ->variable_to_cardinality_negative_constraints()
-                         [a_VARIABLE_INDEX]) {
-                auto& state = m_cardinality_states[constraint_index];
-                state.unassigned_count--;
-                state.current_lhs_sum++;
+            const auto& CARD_OFFSETS = m_static_model_ptr->card_pos_offsets();
+            const int*  CARD_ENTRIES =
+                m_static_model_ptr->card_pos_entries().data();
+            const int CARD_BEGIN = CARD_OFFSETS[a_VARIABLE_INDEX];
+            const int CARD_END   = CARD_OFFSETS[a_VARIABLE_INDEX + 1];
+            for (int idx = CARD_BEGIN; idx < CARD_END; idx++) {
+                const int CONSTRAINT_INDEX = CARD_ENTRIES[idx];
+                auto&     state = m_cardinality_states[CONSTRAINT_INDEX];
+                state.slack--;
+                if (state.slack <= 0 &&
+                    !m_in_cardinality_propagation_queue[CONSTRAINT_INDEX]) {
+                    m_cardinality_propagation_queue.push_back(CONSTRAINT_INDEX);
+                    m_in_cardinality_propagation_queue[CONSTRAINT_INDEX] = 1;
+                }
             }
         }
     }
@@ -330,72 +286,40 @@ class CDCLModel {
         const int VALUE    = m_values[a_VARIABLE_INDEX];
 
         if (VALUE == 1) {
-            for (const auto& [constraint_index, coefficient] :
-                 m_static_model_ptr
-                     ->variable_to_pseudo_boolean_positive_constraints()
-                         [a_VARIABLE_INDEX]) {
-                auto& state = m_pseudo_boolean_states[constraint_index];
-                state.unassigned_max_contribution += coefficient;
-                state.current_lhs_sum -= coefficient;
+            const auto& PB_OFFSETS = m_static_model_ptr->pb_neg_offsets();
+            const auto* PB_ENTRIES = m_static_model_ptr->pb_neg_entries().data();
+            const int   PB_BEGIN   = PB_OFFSETS[a_VARIABLE_INDEX];
+            const int   PB_END     = PB_OFFSETS[a_VARIABLE_INDEX + 1];
+            for (int idx = PB_BEGIN; idx < PB_END; idx++) {
+                m_pseudo_boolean_states[PB_ENTRIES[idx].constraint_index]
+                    .slack += PB_ENTRIES[idx].coefficient;
             }
 
-            for (const auto& [constraint_index, coefficient] :
-                 m_static_model_ptr
-                     ->variable_to_pseudo_boolean_negative_constraints()
-                         [a_VARIABLE_INDEX]) {
-                auto& state = m_pseudo_boolean_states[constraint_index];
-                state.unassigned_max_contribution += coefficient;
-            }
-
-            for (int constraint_index :
-                 m_static_model_ptr
-                     ->variable_to_cardinality_positive_constraints()
-                         [a_VARIABLE_INDEX]) {
-                auto& state = m_cardinality_states[constraint_index];
-                state.unassigned_count++;
-                state.current_lhs_sum--;
-            }
-
-            for (int constraint_index :
-                 m_static_model_ptr
-                     ->variable_to_cardinality_negative_constraints()
-                         [a_VARIABLE_INDEX]) {
-                auto& state = m_cardinality_states[constraint_index];
-                state.unassigned_count++;
+            const auto& CARD_OFFSETS = m_static_model_ptr->card_neg_offsets();
+            const int*  CARD_ENTRIES =
+                m_static_model_ptr->card_neg_entries().data();
+            const int CARD_BEGIN = CARD_OFFSETS[a_VARIABLE_INDEX];
+            const int CARD_END   = CARD_OFFSETS[a_VARIABLE_INDEX + 1];
+            for (int idx = CARD_BEGIN; idx < CARD_END; idx++) {
+                m_cardinality_states[CARD_ENTRIES[idx]].slack++;
             }
         } else {
-            for (const auto& [constraint_index, coefficient] :
-                 m_static_model_ptr
-                     ->variable_to_pseudo_boolean_positive_constraints()
-                         [a_VARIABLE_INDEX]) {
-                auto& state = m_pseudo_boolean_states[constraint_index];
-                state.unassigned_max_contribution += coefficient;
+            const auto& PB_OFFSETS = m_static_model_ptr->pb_pos_offsets();
+            const auto* PB_ENTRIES = m_static_model_ptr->pb_pos_entries().data();
+            const int   PB_BEGIN   = PB_OFFSETS[a_VARIABLE_INDEX];
+            const int   PB_END     = PB_OFFSETS[a_VARIABLE_INDEX + 1];
+            for (int idx = PB_BEGIN; idx < PB_END; idx++) {
+                m_pseudo_boolean_states[PB_ENTRIES[idx].constraint_index]
+                    .slack += PB_ENTRIES[idx].coefficient;
             }
 
-            for (const auto& [constraint_index, coefficient] :
-                 m_static_model_ptr
-                     ->variable_to_pseudo_boolean_negative_constraints()
-                         [a_VARIABLE_INDEX]) {
-                auto& state = m_pseudo_boolean_states[constraint_index];
-                state.unassigned_max_contribution += coefficient;
-                state.current_lhs_sum -= coefficient;
-            }
-
-            for (int constraint_index :
-                 m_static_model_ptr
-                     ->variable_to_cardinality_positive_constraints()
-                         [a_VARIABLE_INDEX]) {
-                auto& state = m_cardinality_states[constraint_index];
-                state.unassigned_count++;
-            }
-
-            for (int constraint_index :
-                 m_static_model_ptr
-                     ->variable_to_cardinality_negative_constraints()
-                         [a_VARIABLE_INDEX]) {
-                auto& state = m_cardinality_states[constraint_index];
-                state.unassigned_count++;
-                state.current_lhs_sum--;
+            const auto& CARD_OFFSETS = m_static_model_ptr->card_pos_offsets();
+            const int*  CARD_ENTRIES =
+                m_static_model_ptr->card_pos_entries().data();
+            const int CARD_BEGIN = CARD_OFFSETS[a_VARIABLE_INDEX];
+            const int CARD_END   = CARD_OFFSETS[a_VARIABLE_INDEX + 1];
+            for (int idx = CARD_BEGIN; idx < CARD_END; idx++) {
+                m_cardinality_states[CARD_ENTRIES[idx]].slack++;
             }
         }
 
@@ -417,9 +341,39 @@ class CDCLModel {
         const auto& pb_constraints =
             m_static_model_ptr->pseudo_boolean_constraints();
 
-        while (a_propagation_queue_head < static_cast<int>(a_TRAIL.size()) ||
-               !m_cardinality_propagation_queue.empty() ||
-               !m_pseudo_boolean_propagation_queue.empty()) {
+        int binary_head = a_propagation_queue_head;
+
+        while (true) {
+            // Tier 1: Exhaust inline binary clause propagations (zero clause
+            // header/arena dereference).
+            if (binary_head < static_cast<int>(a_TRAIL.size())) {
+                const int VARIABLE_INDEX = a_TRAIL[binary_head++];
+                const int VARIABLE_VALUE = m_values[VARIABLE_INDEX];
+                const int FALSIFIED_LITERAL =
+                    make_literal(VARIABLE_INDEX, VARIABLE_VALUE);
+                const auto& BIN_WATCHES = m_binary_watches[FALSIFIED_LITERAL];
+                for (const auto& WATCHER : BIN_WATCHES) {
+                    const int    OTHER_LITERAL = WATCHER.blocker_literal;
+                    const int    OTHER_VAR     = literal_variable(OTHER_LITERAL);
+                    const int    OTHER_SIGN    = literal_sign(OTHER_LITERAL);
+                    const int8_t OTHER_VAL     = m_values[OTHER_VAR];
+                    if (OTHER_VAL == (OTHER_SIGN ^ 1)) {
+                        continue;
+                    }
+                    if (OTHER_VAL == OTHER_SIGN) {
+                        return CDCLConstraintReference{
+                            CDCLConstraintType::LEARNED,
+                            WATCHER.constraint_index};
+                    }
+                    a_ASSIGN_CALLBACK(
+                        OTHER_VAR, OTHER_SIGN ^ 1,
+                        CDCLConstraintReference{CDCLConstraintType::LEARNED,
+                                                WATCHER.constraint_index});
+                }
+                continue;
+            }
+
+            // Tier 2: Exhaust 2WL clause propagations (size >= 3).
             if (a_propagation_queue_head < static_cast<int>(a_TRAIL.size())) {
                 const int VARIABLE_INDEX = a_TRAIL[a_propagation_queue_head++];
                 const int VARIABLE_VALUE = m_values[VARIABLE_INDEX];
@@ -433,26 +387,24 @@ class CDCLModel {
                 const size_t WATCH_SIZE = watch_list.size();
 
                 while (i < WATCH_SIZE) {
-                    const auto WATCHER          = watch_list[i];
-                    const int  CONSTRAINT_INDEX = WATCHER.constraint_index;
-                    auto&      clause           = m_clauses[CONSTRAINT_INDEX];
-                    if (clause.is_deleted) {
-                        i++;
-                        continue;
-                    }
-
-                    const int BLOCKER = WATCHER.blocker_literal;
+                    const auto WATCHER = watch_list[i];
+                    const int  BLOCKER = WATCHER.blocker_literal;
                     if (this->is_literal_satisfied(BLOCKER)) {
                         watch_list[j++] = WATCHER;
                         i++;
                         continue;
                     }
 
-                    if (clause.literals[0] == FALSIFIED_LITERAL) {
-                        std::swap(clause.literals[0], clause.literals[1]);
+                    const int   CONSTRAINT_INDEX = WATCHER.constraint_index;
+                    auto&       header      = m_clause_headers[CONSTRAINT_INDEX];
+                    int*        lits        = m_clause_arena.data() + header.offset;
+                    const int   CLAUSE_SIZE = header.size;
+
+                    if (lits[0] == FALSIFIED_LITERAL) {
+                        std::swap(lits[0], lits[1]);
                     }
-                    const int LITERAL_0 = clause.literals[0];
-                    const int LITERAL_1 = clause.literals[1];
+                    const int LITERAL_0 = lits[0];
+                    const int LITERAL_1 = lits[1];
 
                     if (this->is_literal_satisfied(LITERAL_0)) {
                         watch_list[j++] =
@@ -461,22 +413,34 @@ class CDCLModel {
                         continue;
                     }
 
-                    bool      found_new_watch = false;
-                    const int CLAUSE_SIZE =
-                        static_cast<int>(clause.literals.size());
-                    for (int k = 2; k < CLAUSE_SIZE; k++) {
-                        const int CANDIDATE_LITERAL = clause.literals[k];
-                        if (!this->is_literal_falsified(CANDIDATE_LITERAL)) {
-                            clause.literals[1] = CANDIDATE_LITERAL;
-                            clause.literals[k] = LITERAL_1;
-                            m_watches[CANDIDATE_LITERAL].push_back(
-                                CDCLWatcher{CONSTRAINT_INDEX, LITERAL_0});
-                            found_new_watch = true;
+                    const int START_POS =
+                        (header.search_pos >= 2 &&
+                         header.search_pos < CLAUSE_SIZE)
+                            ? header.search_pos
+                            : 2;
+                    int found_k = -1;
+                    for (int k = START_POS; k < CLAUSE_SIZE; k++) {
+                        if (!this->is_literal_falsified(lits[k])) {
+                            found_k = k;
                             break;
                         }
                     }
+                    if (found_k < 0) {
+                        for (int k = 2; k < START_POS; k++) {
+                            if (!this->is_literal_falsified(lits[k])) {
+                                found_k = k;
+                                break;
+                            }
+                        }
+                    }
 
-                    if (found_new_watch) {
+                    if (found_k >= 0) {
+                        const int CANDIDATE_LITERAL = lits[found_k];
+                        lits[1]                     = CANDIDATE_LITERAL;
+                        lits[found_k]               = LITERAL_1;
+                        header.search_pos           = found_k + 1;
+                        m_watches[CANDIDATE_LITERAL].push_back(
+                            CDCLWatcher{CONSTRAINT_INDEX, LITERAL_0});
                         i++;
                         continue;
                     }
@@ -501,36 +465,37 @@ class CDCLModel {
                     }
                 }
                 watch_list.resize(j);
+                continue;
             }
 
+            // Tier 3: Cardinality constraints (rhs >= 2).
             if (!m_cardinality_propagation_queue.empty()) {
                 const int CONSTRAINT_INDEX =
                     m_cardinality_propagation_queue.back();
                 m_cardinality_propagation_queue.pop_back();
                 m_in_cardinality_propagation_queue[CONSTRAINT_INDEX] = 0;
 
-                const auto& CARDINALITY_CONSTRAINT =
-                    card_constraints[CONSTRAINT_INDEX];
-                const auto& state = m_cardinality_states[CONSTRAINT_INDEX];
+                const int SLACK = m_cardinality_states[CONSTRAINT_INDEX].slack;
                 CDCLConstraintReference reference{
                     CDCLConstraintType::CARDINALITY, CONSTRAINT_INDEX};
 
-                const int MAX_SUM =
-                    state.current_lhs_sum + state.unassigned_count;
-                if (MAX_SUM < CARDINALITY_CONSTRAINT.rhs) {
+                if (SLACK < 0) {
                     return reference;
                 }
-                if (MAX_SUM == CARDINALITY_CONSTRAINT.rhs &&
-                    state.current_lhs_sum < CARDINALITY_CONSTRAINT.rhs) {
+                if (SLACK == 0) {
+                    const auto& CARDINALITY_CONSTRAINT =
+                        card_constraints[CONSTRAINT_INDEX];
                     for (int variable_index :
                          CARDINALITY_CONSTRAINT.positive_variable_indices) {
-                        if (!m_variables[variable_index].is_assigned()) {
+                        if (m_values[variable_index] ==
+                            CDCLCoreConstant::UNASSIGNED) {
                             a_ASSIGN_CALLBACK(variable_index, 1, reference);
                         }
                     }
                     for (int variable_index :
                          CARDINALITY_CONSTRAINT.negative_variable_indices) {
-                        if (!m_variables[variable_index].is_assigned()) {
+                        if (m_values[variable_index] ==
+                            CDCLCoreConstant::UNASSIGNED) {
                             a_ASSIGN_CALLBACK(variable_index, 0, reference);
                         }
                     }
@@ -538,38 +503,41 @@ class CDCLModel {
                 continue;
             }
 
+            // Tier 4: Pseudo-Boolean constraints.
             if (!m_pseudo_boolean_propagation_queue.empty()) {
                 const int CONSTRAINT_INDEX =
                     m_pseudo_boolean_propagation_queue.back();
                 m_pseudo_boolean_propagation_queue.pop_back();
                 m_in_pseudo_boolean_propagation_queue[CONSTRAINT_INDEX] = 0;
 
-                const auto& PSEUDO_BOOLEAN_CONSTRAINT =
-                    pb_constraints[CONSTRAINT_INDEX];
-                const auto& state = m_pseudo_boolean_states[CONSTRAINT_INDEX];
+                const int64_t SLACK =
+                    m_pseudo_boolean_states[CONSTRAINT_INDEX].slack;
                 CDCLConstraintReference reference{
                     CDCLConstraintType::PSEUDO_BOOLEAN, CONSTRAINT_INDEX};
 
-                const int64_t MAX_SUM =
-                    state.current_lhs_sum + state.unassigned_max_contribution;
-                if (MAX_SUM < PSEUDO_BOOLEAN_CONSTRAINT.rhs) {
+                if (SLACK < 0) {
                     return reference;
                 }
-                const int64_t SLACK = MAX_SUM - PSEUDO_BOOLEAN_CONSTRAINT.rhs;
+                const auto& PSEUDO_BOOLEAN_CONSTRAINT =
+                    pb_constraints[CONSTRAINT_INDEX];
 
                 for (const auto& TERM : PSEUDO_BOOLEAN_CONSTRAINT.terms) {
                     if (SLACK >= TERM.coefficient) {
                         break;
                     }
                     const int VARIABLE_INDEX = literal_variable(TERM.literal);
-                    if (!m_variables[VARIABLE_INDEX].is_assigned()) {
+                    if (m_values[VARIABLE_INDEX] ==
+                        CDCLCoreConstant::UNASSIGNED) {
                         const int FORCED_VALUE =
                             (literal_sign(TERM.literal) == 0 ? 1 : 0);
                         a_ASSIGN_CALLBACK(VARIABLE_INDEX, FORCED_VALUE,
                                           reference);
                     }
                 }
+                continue;
             }
+
+            break;
         }
 
         return null_reference;
@@ -586,14 +554,82 @@ class CDCLModel {
     }
 
     /*************************************************************************/
+    inline CDCLConstraintReference add_clause(
+        const int* a_LITERALS, const int a_SIZE,
+        const int  a_LITERAL_BLOCK_DISTANCE, const bool a_IS_LEARNED,
+        const bool a_WATCHES_ORDERED = false) {
+        const int CLAUSE_INDEX = static_cast<int>(m_clause_headers.size());
+        const int OFFSET       = static_cast<int>(m_clause_arena.size());
+
+        m_clause_arena.insert(m_clause_arena.end(), a_LITERALS,
+                              a_LITERALS + a_SIZE);
+        int* lits = m_clause_arena.data() + OFFSET;
+
+        if (a_SIZE == 2) {
+            m_binary_watches[lits[0]].push_back(
+                CDCLWatcher{CLAUSE_INDEX, lits[1]});
+            m_binary_watches[lits[1]].push_back(
+                CDCLWatcher{CLAUSE_INDEX, lits[0]});
+        } else if (a_SIZE >= 3) {
+            if (!a_WATCHES_ORDERED) {
+                int max_index_0 = 0;
+                int max_level_0 = CDCLCoreConstant::UNASSIGNED_LEVEL;
+                for (int k = 0; k < a_SIZE; k++) {
+                    const auto& variable =
+                        m_variables[literal_variable(lits[k])];
+                    const int LEVEL = variable.is_assigned()
+                                          ? variable.decision_level
+                                          : std::numeric_limits<int>::max();
+                    if (LEVEL > max_level_0) {
+                        max_level_0 = LEVEL;
+                        max_index_0 = k;
+                    }
+                }
+                std::swap(lits[0], lits[max_index_0]);
+
+                int max_index_1 = 1;
+                int max_level_1 = CDCLCoreConstant::UNASSIGNED_LEVEL;
+                for (int k = 1; k < a_SIZE; k++) {
+                    const auto& variable =
+                        m_variables[literal_variable(lits[k])];
+                    const int LEVEL = variable.is_assigned()
+                                          ? variable.decision_level
+                                          : std::numeric_limits<int>::max();
+                    if (LEVEL > max_level_1) {
+                        max_level_1 = LEVEL;
+                        max_index_1 = k;
+                    }
+                }
+                std::swap(lits[1], lits[max_index_1]);
+            }
+
+            m_watches[lits[0]].push_back(CDCLWatcher{CLAUSE_INDEX, lits[1]});
+            m_watches[lits[1]].push_back(CDCLWatcher{CLAUSE_INDEX, lits[0]});
+        }
+
+        const uint16_t CLAMPED_LBD = static_cast<uint16_t>(std::min<int>(
+            std::max<int>(a_LITERAL_BLOCK_DISTANCE, 0),
+            std::numeric_limits<uint16_t>::max()));
+        m_clause_headers.push_back(ClauseHeader{
+            OFFSET, a_SIZE, 2, CLAMPED_LBD, 0,
+            static_cast<uint8_t>(a_IS_LEARNED ? 1 : 0)});
+        if (a_IS_LEARNED) {
+            m_number_of_learned_clauses++;
+            if (a_SIZE == 2) {
+                m_learned_binary_count++;
+            }
+        }
+
+        return CDCLConstraintReference{CDCLConstraintType::LEARNED,
+                                       CLAUSE_INDEX};
+    }
+
+    /*************************************************************************/
     inline CDCLConstraintReference add_learned_constraint(
         CardinalityConstraint&& a_CONSTRAINT) {
-        const int LEARNED_CONSTRAINT_INDEX = static_cast<int>(m_clauses.size());
-
         std::vector<int> literals;
         literals.reserve(a_CONSTRAINT.positive_variable_indices.size() +
                          a_CONSTRAINT.negative_variable_indices.size());
-
         for (const int VARIABLE_INDEX :
              a_CONSTRAINT.positive_variable_indices) {
             literals.push_back(make_literal(VARIABLE_INDEX, 0));
@@ -602,155 +638,185 @@ class CDCLModel {
              a_CONSTRAINT.negative_variable_indices) {
             literals.push_back(make_literal(VARIABLE_INDEX, 1));
         }
-
-        const int CLAUSE_LENGTH = static_cast<int>(literals.size());
-        if (CLAUSE_LENGTH >= 2) {
-            int max_index_0 = 0;
-            int max_level_0 = CDCLCoreConstant::UNASSIGNED_LEVEL;
-            for (int k = 0; k < CLAUSE_LENGTH; k++) {
-                const auto& variable =
-                    m_variables[literal_variable(literals[k])];
-                const int LEVEL = variable.is_assigned()
-                                      ? variable.decision_level
-                                      : std::numeric_limits<int>::max();
-                if (LEVEL > max_level_0) {
-                    max_level_0 = LEVEL;
-                    max_index_0 = k;
-                }
-            }
-            std::swap(literals[0], literals[max_index_0]);
-
-            int max_index_1 = 1;
-            int max_level_1 = CDCLCoreConstant::UNASSIGNED_LEVEL;
-            for (int k = 1; k < CLAUSE_LENGTH; k++) {
-                const auto& variable =
-                    m_variables[literal_variable(literals[k])];
-                const int LEVEL = variable.is_assigned()
-                                      ? variable.decision_level
-                                      : std::numeric_limits<int>::max();
-                if (LEVEL > max_level_1) {
-                    max_level_1 = LEVEL;
-                    max_index_1 = k;
-                }
-            }
-            std::swap(literals[1], literals[max_index_1]);
-
-            m_watches[literals[0]].push_back(
-                CDCLWatcher{LEARNED_CONSTRAINT_INDEX, literals[1]});
-            m_watches[literals[1]].push_back(
-                CDCLWatcher{LEARNED_CONSTRAINT_INDEX, literals[0]});
-        }
-
-        m_clauses.emplace_back(
-            LEARNED_CONSTRAINT_INDEX, a_CONSTRAINT.literal_block_distance, true,
-            std::move(literals),
-            std::move(a_CONSTRAINT.positive_variable_indices),
-            std::move(a_CONSTRAINT.negative_variable_indices));
-
-        return CDCLConstraintReference{CDCLConstraintType::LEARNED,
-                                       LEARNED_CONSTRAINT_INDEX};
+        return this->add_clause(literals.data(),
+                                static_cast<int>(literals.size()),
+                                a_CONSTRAINT.literal_block_distance, true,
+                                false);
     }
 
     /*************************************************************************/
     inline int reduce_learned_constraints(
         const double a_REDUCTION_RATE                              = 0.5,
-        const int    a_LITERAL_BLOCK_DISTANCE_PROTECTION_THRESHOLD = 2) {
-        const int NUMBER_OF_LEARNED_CONSTRAINTS =
-            static_cast<int>(m_clauses.size());
-        if (NUMBER_OF_LEARNED_CONSTRAINTS == 0) {
+        const int    a_LITERAL_BLOCK_DISTANCE_PROTECTION_THRESHOLD = 2,
+        const std::vector<int>* a_trail_ptr                        = nullptr) {
+        const int TOTAL_CLAUSES  = static_cast<int>(m_clause_headers.size());
+        const int ORIG_COUNT     = m_number_of_original_clauses;
+        const int LEARNED_SLOTS  = TOTAL_CLAUSES - ORIG_COUNT;
+        if (LEARNED_SLOTS <= 0) {
             return 0;
         }
 
-        const int TOTAL_CLAUSES = NUMBER_OF_LEARNED_CONSTRAINTS;
+        std::vector<uint8_t> is_locked(LEARNED_SLOTS, 0);
 
-        std::vector<uint8_t> is_locked(TOTAL_CLAUSES, 0);
-
-        for (const auto& variable : m_variables) {
-            if (variable.is_assigned() && variable.reason_constraint.type ==
-                                              CDCLConstraintType::LEARNED) {
-                const int INDEX = variable.reason_constraint.index;
-                if (INDEX >= 0 && INDEX < TOTAL_CLAUSES) {
-                    is_locked[INDEX] = 1;
+        if (a_trail_ptr != nullptr) {
+            for (const int VAR_INDEX : *a_trail_ptr) {
+                const auto& REASON = m_variables[VAR_INDEX].reason_constraint;
+                if (REASON.type == CDCLConstraintType::LEARNED &&
+                    REASON.index >= ORIG_COUNT &&
+                    REASON.index < TOTAL_CLAUSES) {
+                    is_locked[REASON.index - ORIG_COUNT] = 1;
+                }
+            }
+        } else {
+            for (const auto& variable : m_variables) {
+                if (variable.is_assigned() &&
+                    variable.reason_constraint.type ==
+                        CDCLConstraintType::LEARNED) {
+                    const int INDEX = variable.reason_constraint.index;
+                    if (INDEX >= ORIG_COUNT && INDEX < TOTAL_CLAUSES) {
+                        is_locked[INDEX - ORIG_COUNT] = 1;
+                    }
                 }
             }
         }
 
         std::vector<std::pair<int, int>> candidates;
-        for (int i = 0; i < TOTAL_CLAUSES; i++) {
-            if (!is_locked[i] && !m_clauses[i].is_deleted &&
-                m_clauses[i].literal_block_distance >
+        candidates.reserve(LEARNED_SLOTS);
+        for (int i = ORIG_COUNT; i < TOTAL_CLAUSES; i++) {
+            const auto& HEADER = m_clause_headers[i];
+            if (!is_locked[i - ORIG_COUNT] && HEADER.is_learned &&
+                !HEADER.is_deleted &&
+                HEADER.literal_block_distance >
                     a_LITERAL_BLOCK_DISTANCE_PROTECTION_THRESHOLD) {
-                candidates.push_back({m_clauses[i].literal_block_distance, i});
+                candidates.emplace_back(HEADER.literal_block_distance, i);
             }
         }
-        std::sort(candidates.rbegin(), candidates.rend());
+
         const int NUMBER_OF_CONSTRAINTS_TO_REMOVE =
             static_cast<int>(candidates.size() * a_REDUCTION_RATE);
+        if (NUMBER_OF_CONSTRAINTS_TO_REMOVE <= 0) {
+            return 0;
+        }
+
+        // O(K) selection of top-K largest LBD clauses via nth_element.
+        std::nth_element(
+            candidates.begin(),
+            candidates.begin() + NUMBER_OF_CONSTRAINTS_TO_REMOVE,
+            candidates.end(),
+            [](const std::pair<int, int>& a_LHS,
+               const std::pair<int, int>& a_RHS) {
+                if (a_LHS.first != a_RHS.first) {
+                    return a_LHS.first > a_RHS.first;
+                }
+                return a_LHS.second > a_RHS.second;
+            });
 
         for (int i = 0; i < NUMBER_OF_CONSTRAINTS_TO_REMOVE; i++) {
-            m_clauses[candidates[i].second].is_deleted = true;
+            m_clause_headers[candidates[i].second].is_deleted = 1;
         }
 
-        std::vector<CDCLClause> new_clauses;
-        std::vector<int>        old_to_new(TOTAL_CLAUSES,
-                                           CDCLCoreConstant::NO_CONSTRAINT);
-        new_clauses.reserve(TOTAL_CLAUSES - NUMBER_OF_CONSTRAINTS_TO_REMOVE);
+        // Compact only the learned suffix [ORIG_COUNT .. TOTAL_CLAUSES - 1]
+        // in-place, leaving original clauses and their arena prefix untouched.
+        std::vector<int> old_to_new(LEARNED_SLOTS,
+                                    CDCLCoreConstant::NO_CONSTRAINT);
+        int write_header_idx     = ORIG_COUNT;
+        int write_arena_idx      = m_original_clause_arena_size;
+        int new_learned_count    = 0;
+        int new_learned_bin_cnt  = 0;
+        const bool HAD_LEARNED_BINARY = (m_learned_binary_count > 0);
 
-        for (int i = 0; i < TOTAL_CLAUSES; i++) {
-            if (!m_clauses[i].is_deleted) {
-                old_to_new[i] = static_cast<int>(new_clauses.size());
-                new_clauses.push_back(std::move(m_clauses[i]));
-                new_clauses.back().index = old_to_new[i];
+        for (int i = ORIG_COUNT; i < TOTAL_CLAUSES; i++) {
+            const ClauseHeader HEADER = m_clause_headers[i];
+            if (!HEADER.is_deleted) {
+                old_to_new[i - ORIG_COUNT] = write_header_idx;
+                if (write_arena_idx != HEADER.offset) {
+                    std::memmove(m_clause_arena.data() + write_arena_idx,
+                                 m_clause_arena.data() + HEADER.offset,
+                                 static_cast<size_t>(HEADER.size) *
+                                     sizeof(int));
+                }
+                ClauseHeader new_header = HEADER;
+                new_header.offset       = write_arena_idx;
+                m_clause_headers[write_header_idx++] = new_header;
+                write_arena_idx += HEADER.size;
+                if (HEADER.is_learned) {
+                    new_learned_count++;
+                    if (HEADER.size == 2) {
+                        new_learned_bin_cnt++;
+                    }
+                }
             }
         }
-        m_clauses = std::move(new_clauses);
+        m_clause_headers.resize(write_header_idx);
+        m_clause_arena.resize(write_arena_idx);
+        m_number_of_learned_clauses = new_learned_count;
+        m_learned_binary_count      = new_learned_bin_cnt;
 
-        for (auto& variable : m_variables) {
-            if (variable.reason_constraint.type ==
-                CDCLConstraintType::LEARNED) {
-                const int OLD_INDEX = variable.reason_constraint.index;
-                if (OLD_INDEX >= 0 && OLD_INDEX < TOTAL_CLAUSES) {
-                    const int NEW_INDEX = old_to_new[OLD_INDEX];
+        auto remap_reason = [&](CDCLVariable& a_var) {
+            if (a_var.reason_constraint.type == CDCLConstraintType::LEARNED) {
+                const int OLD_INDEX = a_var.reason_constraint.index;
+                if (OLD_INDEX >= ORIG_COUNT && OLD_INDEX < TOTAL_CLAUSES) {
+                    const int NEW_INDEX = old_to_new[OLD_INDEX - ORIG_COUNT];
                     if (NEW_INDEX >= 0) {
-                        variable.reason_constraint.index = NEW_INDEX;
+                        a_var.reason_constraint.index = NEW_INDEX;
                     } else {
-                        variable.reason_constraint.type =
-                            CDCLConstraintType::NONE;
-                        variable.reason_constraint.index =
+                        a_var.reason_constraint.type = CDCLConstraintType::NONE;
+                        a_var.reason_constraint.index =
                             CDCLCoreConstant::NO_CONSTRAINT;
                     }
                 }
             }
+        };
+
+        if (a_trail_ptr != nullptr) {
+            for (const int VAR_INDEX : *a_trail_ptr) {
+                remap_reason(m_variables[VAR_INDEX]);
+            }
+        } else {
+            for (auto& variable : m_variables) {
+                remap_reason(variable);
+            }
         }
 
+        // In-place filter & remap watch lists (preserves existing valid
+        // watches without scanning clause literals or touching original prefix).
         for (auto& watch_list : m_watches) {
-            watch_list.clear();
+            size_t       write_idx = 0;
+            const size_t SZ        = watch_list.size();
+            for (size_t k = 0; k < SZ; k++) {
+                CDCLWatcher w = watch_list[k];
+                if (w.constraint_index < ORIG_COUNT) {
+                    watch_list[write_idx++] = w;
+                } else {
+                    const int NEW_IDX =
+                        old_to_new[w.constraint_index - ORIG_COUNT];
+                    if (NEW_IDX != CDCLCoreConstant::NO_CONSTRAINT) {
+                        w.constraint_index      = NEW_IDX;
+                        watch_list[write_idx++] = w;
+                    }
+                }
+            }
+            watch_list.resize(write_idx);
         }
-        const int NEW_COUNT = static_cast<int>(m_clauses.size());
-        for (int i = 0; i < NEW_COUNT; i++) {
-            auto&     c           = m_clauses[i];
-            const int CLAUSE_SIZE = static_cast<int>(c.literals.size());
-            if (CLAUSE_SIZE >= 2) {
-                if (this->is_literal_falsified(c.literals[0])) {
-                    for (int k = 1; k < CLAUSE_SIZE; k++) {
-                        if (!this->is_literal_falsified(c.literals[k])) {
-                            std::swap(c.literals[0], c.literals[k]);
-                            break;
+
+        if (HAD_LEARNED_BINARY) {
+            for (auto& watch_list : m_binary_watches) {
+                size_t       write_idx = 0;
+                const size_t SZ        = watch_list.size();
+                for (size_t k = 0; k < SZ; k++) {
+                    CDCLWatcher w = watch_list[k];
+                    if (w.constraint_index < ORIG_COUNT) {
+                        watch_list[write_idx++] = w;
+                    } else {
+                        const int NEW_IDX =
+                            old_to_new[w.constraint_index - ORIG_COUNT];
+                        if (NEW_IDX != CDCLCoreConstant::NO_CONSTRAINT) {
+                            w.constraint_index      = NEW_IDX;
+                            watch_list[write_idx++] = w;
                         }
                     }
                 }
-                if (this->is_literal_falsified(c.literals[1])) {
-                    for (int k = 2; k < CLAUSE_SIZE; k++) {
-                        if (!this->is_literal_falsified(c.literals[k])) {
-                            std::swap(c.literals[1], c.literals[k]);
-                            break;
-                        }
-                    }
-                }
-                m_watches[c.literals[0]].push_back(
-                    CDCLWatcher{i, c.literals[1]});
-                m_watches[c.literals[1]].push_back(
-                    CDCLWatcher{i, c.literals[0]});
+                watch_list.resize(write_idx);
             }
         }
 
@@ -758,13 +824,30 @@ class CDCLModel {
     }
 
     /*************************************************************************/
-    inline void clear_propagation_queue(void) {
+    inline void clear_propagation_queue(void) noexcept {
+        for (const int CONSTRAINT_INDEX : m_pseudo_boolean_propagation_queue) {
+            m_in_pseudo_boolean_propagation_queue[CONSTRAINT_INDEX] = 0;
+        }
         m_pseudo_boolean_propagation_queue.clear();
-        m_in_pseudo_boolean_propagation_queue.assign(
-            this->number_of_pseudo_boolean_constraints(), false);
+        for (const int CONSTRAINT_INDEX : m_cardinality_propagation_queue) {
+            m_in_cardinality_propagation_queue[CONSTRAINT_INDEX] = 0;
+        }
         m_cardinality_propagation_queue.clear();
-        m_in_cardinality_propagation_queue.assign(
-            this->number_of_cardinality_constraints(), false);
+    }
+
+    /*************************************************************************/
+    inline const int* clause_literals_data(const int a_INDEX) const noexcept {
+        return m_clause_arena.data() + m_clause_headers[a_INDEX].offset;
+    }
+
+    /*************************************************************************/
+    inline int clause_size(const int a_INDEX) const noexcept {
+        return m_clause_headers[a_INDEX].size;
+    }
+
+    /*************************************************************************/
+    inline const ClauseHeader& clause_header(const int a_INDEX) const noexcept {
+        return m_clause_headers[a_INDEX];
     }
 
     /*************************************************************************/
@@ -778,8 +861,6 @@ class CDCLModel {
             return m_static_model_ptr
                 ->cardinality_constraints()[a_REFERENCE.index]
                 .positive_variable_indices;
-        } else if (a_REFERENCE.type == CDCLConstraintType::LEARNED) {
-            return m_clauses[a_REFERENCE.index].positive_variable_indices;
         }
         static const std::vector<int> EMPTY_INDICES;
         return EMPTY_INDICES;
@@ -796,16 +877,9 @@ class CDCLModel {
             return m_static_model_ptr
                 ->cardinality_constraints()[a_REFERENCE.index]
                 .negative_variable_indices;
-        } else if (a_REFERENCE.type == CDCLConstraintType::LEARNED) {
-            return m_clauses[a_REFERENCE.index].negative_variable_indices;
         }
         static const std::vector<int> EMPTY_INDICES;
         return EMPTY_INDICES;
-    }
-
-    /*************************************************************************/
-    inline const CDCLClause& clause(const int a_INDEX) const noexcept {
-        return m_clauses[a_INDEX];
     }
 
     /*************************************************************************/
@@ -816,6 +890,11 @@ class CDCLModel {
     /*************************************************************************/
     inline const CDCLVariable& variable(const int a_INDEX) const noexcept {
         return m_variables[a_INDEX];
+    }
+
+    /*************************************************************************/
+    inline int8_t value(const int a_INDEX) const noexcept {
+        return m_values[a_INDEX];
     }
 
     /*************************************************************************/
@@ -855,7 +934,12 @@ class CDCLModel {
 
     /*************************************************************************/
     inline int number_of_learned_constraints(void) const noexcept {
-        return static_cast<int>(m_clauses.size());
+        return m_number_of_learned_clauses;
+    }
+
+    /*************************************************************************/
+    inline int number_of_clauses(void) const noexcept {
+        return static_cast<int>(m_clause_headers.size());
     }
 
     /*************************************************************************/

@@ -19,18 +19,11 @@ namespace printemps::solver::cdcl::core {
 class CDCLCore {
    private:
     /*************************************************************************/
-    struct FirstUIPAnalysisResult {
-        int              unique_implication_point_variable_index;
-        std::vector<int> learned_positive_variable_indices;
-        std::vector<int> learned_negative_variable_indices;
-    };
-
-    /*************************************************************************/
     struct ConflictAnalysisResult {
-        int                   backjump_level;
-        int                   unique_implication_point_variable_index;
-        int                   unique_implication_point_forced_value;
-        CardinalityConstraint learned_constraint;
+        int backjump_level;
+        int unique_implication_point_variable_index;
+        int unique_implication_point_forced_value;
+        int literal_block_distance;
     };
 
     /*************************************************************************/
@@ -49,20 +42,165 @@ class CDCLCore {
     CDCLCoreStateManager m_state_manager;
     CDCLCoreResult       m_result;
 
-    std::vector<int> m_analyze_stack;
-    std::vector<int> m_analyze_to_clear;
+    struct PBCandidate {
+        int     variable_index;
+        int8_t  is_positive;
+        int64_t coefficient;
+    };
 
-    struct ConstraintReferenceHash {
-        inline size_t operator()(
-            const CDCLConstraintReference& a_REFERENCE) const noexcept {
-            return (static_cast<size_t>(a_REFERENCE.type) << 32) ^
-                   static_cast<size_t>(
-                       static_cast<uint32_t>(a_REFERENCE.index));
+    std::vector<int>         m_analyze_stack;
+    std::vector<int>         m_analyze_to_clear;
+    std::vector<int>         m_learned_literals;
+    std::vector<PBCandidate> m_pb_reason_candidates;
+    std::vector<int>         m_card_reason_candidates;
+    std::vector<std::pair<int, int64_t>> m_min_pb_candidates;
+    std::vector<int>                     m_min_card_candidates;
+
+    struct DecisionIntensityTracker {
+        std::vector<int64_t> counts;
+        int64_t              total_count_value = 0;
+        double               sum_of_squares    = 0.0;
+
+        inline void reset(const int a_SIZE = 0) {
+            counts.assign(a_SIZE, 0);
+            total_count_value = 0;
+            sum_of_squares    = 0.0;
+        }
+
+        inline void increment(const int a_VARIABLE_INDEX) noexcept {
+            const int64_t PREV = counts[a_VARIABLE_INDEX]++;
+            total_count_value++;
+            sum_of_squares += 2.0 * static_cast<double>(PREV) + 1.0;
+        }
+
+        inline int64_t total_count(void) const noexcept {
+            return total_count_value;
+        }
+
+        inline double value(void) const noexcept {
+            if (total_count_value <= 0) {
+                return 0.0;
+            }
+            const double TOTAL = static_cast<double>(total_count_value);
+            return sum_of_squares / (TOTAL * TOTAL);
         }
     };
-    utility::Intensity<CDCLConstraintReference, ConstraintReferenceHash>
-                            m_conflict_intensity;
-    utility::Intensity<int> m_decision_intensity;
+
+    struct ConflictIntensityTracker {
+        std::vector<int64_t> card_counts;
+        std::vector<int64_t> pb_counts;
+        std::vector<int64_t> learned_counts;
+        int64_t              total_count_value = 0;
+        int                  unique_count      = 0;
+        double               sum_of_squares    = 0.0;
+
+        inline void reset(const int a_CARD_SIZE = 0, const int a_PB_SIZE = 0) {
+            card_counts.assign(a_CARD_SIZE, 0);
+            pb_counts.assign(a_PB_SIZE, 0);
+            learned_counts.clear();
+            total_count_value = 0;
+            unique_count      = 0;
+            sum_of_squares    = 0.0;
+        }
+
+        inline void increment(
+            const CDCLConstraintReference& a_REFERENCE) {
+            int64_t prev = 0;
+            if (a_REFERENCE.type == CDCLConstraintType::CARDINALITY) {
+                prev = card_counts[a_REFERENCE.index]++;
+            } else if (a_REFERENCE.type ==
+                       CDCLConstraintType::PSEUDO_BOOLEAN) {
+                prev = pb_counts[a_REFERENCE.index]++;
+            } else if (a_REFERENCE.type == CDCLConstraintType::LEARNED) {
+                if (a_REFERENCE.index >=
+                    static_cast<int>(learned_counts.size())) {
+                    learned_counts.resize(
+                        static_cast<size_t>(a_REFERENCE.index) + 1, 0);
+                }
+                prev = learned_counts[a_REFERENCE.index]++;
+            } else {
+                return;
+            }
+            if (prev == 0) {
+                unique_count++;
+            }
+            total_count_value++;
+            sum_of_squares += 2.0 * static_cast<double>(prev) + 1.0;
+        }
+
+        inline int64_t count(
+            const CDCLConstraintReference& a_REFERENCE) const noexcept {
+            if (a_REFERENCE.type == CDCLConstraintType::CARDINALITY) {
+                return (a_REFERENCE.index >= 0 &&
+                        a_REFERENCE.index <
+                            static_cast<int>(card_counts.size()))
+                           ? card_counts[a_REFERENCE.index]
+                           : 0;
+            } else if (a_REFERENCE.type ==
+                       CDCLConstraintType::PSEUDO_BOOLEAN) {
+                return (a_REFERENCE.index >= 0 &&
+                        a_REFERENCE.index < static_cast<int>(pb_counts.size()))
+                           ? pb_counts[a_REFERENCE.index]
+                           : 0;
+            } else if (a_REFERENCE.type == CDCLConstraintType::LEARNED) {
+                return (a_REFERENCE.index >= 0 &&
+                        a_REFERENCE.index <
+                            static_cast<int>(learned_counts.size()))
+                           ? learned_counts[a_REFERENCE.index]
+                           : 0;
+            }
+            return 0;
+        }
+
+        inline int64_t total_count(void) const noexcept {
+            return total_count_value;
+        }
+
+        inline int unique_size(void) const noexcept {
+            return unique_count;
+        }
+
+        inline double value(void) const noexcept {
+            if (total_count_value <= 0) {
+                return 0.0;
+            }
+            const double TOTAL = static_cast<double>(total_count_value);
+            return sum_of_squares / (TOTAL * TOTAL);
+        }
+
+        inline std::vector<std::pair<CDCLConstraintReference, int64_t>>
+        collect_nonzero(void) const {
+            std::vector<std::pair<CDCLConstraintReference, int64_t>> result;
+            result.reserve(unique_count);
+            for (int i = 0; i < static_cast<int>(card_counts.size()); i++) {
+                if (card_counts[i] > 0) {
+                    result.emplace_back(
+                        CDCLConstraintReference{
+                            CDCLConstraintType::CARDINALITY, i},
+                        card_counts[i]);
+                }
+            }
+            for (int i = 0; i < static_cast<int>(pb_counts.size()); i++) {
+                if (pb_counts[i] > 0) {
+                    result.emplace_back(
+                        CDCLConstraintReference{
+                            CDCLConstraintType::PSEUDO_BOOLEAN, i},
+                        pb_counts[i]);
+                }
+            }
+            for (int i = 0; i < static_cast<int>(learned_counts.size()); i++) {
+                if (learned_counts[i] > 0) {
+                    result.emplace_back(
+                        CDCLConstraintReference{CDCLConstraintType::LEARNED, i},
+                        learned_counts[i]);
+                }
+            }
+            return result;
+        }
+    };
+
+    ConflictIntensityTracker m_conflict_intensity;
+    DecisionIntensityTracker m_decision_intensity;
 
     /*************************************************************************/
     inline void update_historical_max_number_of_assigned_variables(void) {
@@ -83,8 +221,11 @@ class CDCLCore {
     /*************************************************************************/
     inline void preprocess(void) {
         m_state_manager.reset_iteration();
-        m_conflict_intensity.reset();
-        m_decision_intensity.reset();
+        m_conflict_intensity.reset(
+            m_state_manager.model().number_of_cardinality_constraints(),
+            m_state_manager.model().number_of_pseudo_boolean_constraints());
+        m_decision_intensity.reset(
+            m_state_manager.model().number_of_variables());
         if (m_option.cdcl.is_enabled_evaluate_full_solutions) {
             m_state_manager.check_and_update_best_solution();
         }
@@ -151,17 +292,19 @@ class CDCLCore {
     }
 
     /*************************************************************************/
-    inline FirstUIPAnalysisResult find_first_unique_implication_point(void) {
-        std::vector<int> learned_positive_variable_indices;
-        std::vector<int> learned_negative_variable_indices;
+    inline int find_first_unique_implication_point(void) {
+        m_learned_literals.clear();
+        m_learned_literals.push_back(0);  // Reserve slot 0 for 1-UIP literal
 
         const auto& TRAIL = m_state_manager.trail();
         const auto& MODEL = m_state_manager.model();
         const int   CURRENT_DECISION_LEVEL =
             m_state_manager.current_decision_level();
 
-        int       path_count  = 0;
-        const int CONFLICT_ID = m_state_manager.next_seen_conflict_id();
+        int       path_count   = 0;
+        const int CONFLICT_ID  = m_state_manager.next_seen_conflict_id(3);
+        const int POISON_ID    = CONFLICT_ID + 1;
+        const int REMOVABLE_ID = CONFLICT_ID + 2;
 
         CDCLConstraintReference current_constraint =
             m_state_manager.conflict_constraint_index();
@@ -180,13 +323,8 @@ class CDCLCore {
                 if (VARIABLE.decision_level == CURRENT_DECISION_LEVEL) {
                     path_count++;
                 } else if (VARIABLE.decision_level > 0) {
-                    if (a_IS_POSITIVE) {
-                        learned_positive_variable_indices.push_back(
-                            a_VARIABLE_INDEX);
-                    } else {
-                        learned_negative_variable_indices.push_back(
-                            a_VARIABLE_INDEX);
-                    }
+                    m_learned_literals.push_back(make_literal(
+                        a_VARIABLE_INDEX, a_IS_POSITIVE ? 0 : 1));
                 }
             }
             m_state_manager.bump_activity(a_VARIABLE_INDEX);
@@ -203,8 +341,7 @@ class CDCLCore {
                 bool found_forced =
                     (forced_variable_index == CDCLCoreConstant::NO_VARIABLE);
 
-                // Pass 1: subtract forced literal coefficient and free
-                // falsified literals (level-0 or already seen).
+                m_pb_reason_candidates.clear();
                 for (const auto& TERM : PB_CONSTRAINT.terms) {
                     const int VARIABLE_INDEX = literal_variable(TERM.literal);
                     if (VARIABLE_INDEX == forced_variable_index) {
@@ -231,32 +368,23 @@ class CDCLCore {
                             if (slack < 0 && found_forced) {
                                 break;
                             }
+                        } else {
+                            m_pb_reason_candidates.push_back(PBCandidate{
+                                VARIABLE_INDEX,
+                                static_cast<int8_t>(
+                                    literal_sign(TERM.literal) == 0 ? 1 : 0),
+                                TERM.coefficient});
                         }
                     }
                 }
 
-                // Pass 2: greedily pick remaining falsified literals in
-                // descending coefficient order until slack < 0.
                 if (slack >= 0) {
-                    for (const auto& TERM : PB_CONSTRAINT.terms) {
-                        const int VARIABLE_INDEX =
-                            literal_variable(TERM.literal);
-                        if (VARIABLE_INDEX == forced_variable_index) {
-                            continue;
-                        }
-                        const auto& VARIABLE = MODEL.variable(VARIABLE_INDEX);
-                        if (VARIABLE.decision_level > 0 &&
-                            VARIABLE.value == literal_sign(TERM.literal) &&
-                            m_state_manager.trail_index_of(VARIABLE_INDEX) <
-                                current_pivot_trail_index &&
-                            !m_state_manager.is_seen(VARIABLE_INDEX,
-                                                     CONFLICT_ID)) {
-                            add_reason_literal(VARIABLE_INDEX,
-                                               literal_sign(TERM.literal) == 0);
-                            slack -= TERM.coefficient;
-                            if (slack < 0) {
-                                break;
-                            }
+                    for (const auto& CAND : m_pb_reason_candidates) {
+                        add_reason_literal(CAND.variable_index,
+                                           CAND.is_positive != 0);
+                        slack -= CAND.coefficient;
+                        if (slack < 0) {
+                            break;
                         }
                     }
                 }
@@ -274,7 +402,7 @@ class CDCLCore {
                     slack--;
                 }
 
-                // Pass 1: free falsified literals (level-0 or already seen).
+                m_card_reason_candidates.clear();
                 if (slack >= 0) {
                     for (const int VARIABLE_INDEX :
                          CARD_CONSTRAINT.positive_variable_indices) {
@@ -297,6 +425,9 @@ class CDCLCore {
                                 if (slack < 0) {
                                     break;
                                 }
+                            } else {
+                                m_card_reason_candidates.push_back(
+                                    make_literal(VARIABLE_INDEX, 0));
                             }
                         }
                     }
@@ -323,77 +454,41 @@ class CDCLCore {
                                 if (slack < 0) {
                                     break;
                                 }
+                            } else {
+                                m_card_reason_candidates.push_back(
+                                    make_literal(VARIABLE_INDEX, 1));
                             }
                         }
                     }
                 }
 
-                // Pass 2: pick remaining falsified literals until slack < 0.
                 if (slack >= 0) {
-                    for (const int VARIABLE_INDEX :
-                         CARD_CONSTRAINT.positive_variable_indices) {
-                        if (VARIABLE_INDEX == forced_variable_index) {
-                            continue;
-                        }
-                        const auto& VARIABLE = MODEL.variable(VARIABLE_INDEX);
-                        if (VARIABLE.decision_level > 0 &&
-                            VARIABLE.value == 0 &&
-                            m_state_manager.trail_index_of(VARIABLE_INDEX) <
-                                current_pivot_trail_index &&
-                            !m_state_manager.is_seen(VARIABLE_INDEX,
-                                                     CONFLICT_ID)) {
-                            add_reason_literal(VARIABLE_INDEX, true);
-                            slack--;
-                            if (slack < 0) {
-                                break;
-                            }
-                        }
-                    }
-                }
-                if (slack >= 0) {
-                    for (const int VARIABLE_INDEX :
-                         CARD_CONSTRAINT.negative_variable_indices) {
-                        if (VARIABLE_INDEX == forced_variable_index) {
-                            continue;
-                        }
-                        const auto& VARIABLE = MODEL.variable(VARIABLE_INDEX);
-                        if (VARIABLE.decision_level > 0 &&
-                            VARIABLE.value == 1 &&
-                            m_state_manager.trail_index_of(VARIABLE_INDEX) <
-                                current_pivot_trail_index &&
-                            !m_state_manager.is_seen(VARIABLE_INDEX,
-                                                     CONFLICT_ID)) {
-                            add_reason_literal(VARIABLE_INDEX, false);
-                            slack--;
-                            if (slack < 0) {
-                                break;
-                            }
+                    for (const int LIT : m_card_reason_candidates) {
+                        add_reason_literal(literal_variable(LIT),
+                                           literal_sign(LIT) == 0);
+                        slack--;
+                        if (slack < 0) {
+                            break;
                         }
                     }
                 }
             } else {
-                const auto& POSITIVE_VARIABLE_INDICES =
-                    MODEL.positive_variable_indices(current_constraint);
-                const auto& NEGATIVE_VARIABLE_INDICES =
-                    MODEL.negative_variable_indices(current_constraint);
-
-                for (int variable_index : POSITIVE_VARIABLE_INDICES) {
-                    const auto& VARIABLE = MODEL.variable(variable_index);
-                    if (variable_index != forced_variable_index &&
-                        m_state_manager.trail_index_of(variable_index) <
-                            current_pivot_trail_index &&
-                        VARIABLE.value == 0) {
-                        add_reason_literal(variable_index, true);
+                const int* LITS =
+                    MODEL.clause_literals_data(current_constraint.index);
+                const int CLAUSE_SIZE =
+                    MODEL.clause_size(current_constraint.index);
+                for (int k = 0; k < CLAUSE_SIZE; k++) {
+                    const int LIT            = LITS[k];
+                    const int VARIABLE_INDEX = literal_variable(LIT);
+                    if (VARIABLE_INDEX == forced_variable_index) {
+                        continue;
                     }
-                }
-
-                for (int variable_index : NEGATIVE_VARIABLE_INDICES) {
-                    const auto& VARIABLE = MODEL.variable(variable_index);
-                    if (variable_index != forced_variable_index &&
-                        m_state_manager.trail_index_of(variable_index) <
-                            current_pivot_trail_index &&
-                        VARIABLE.value == 1) {
-                        add_reason_literal(variable_index, false);
+                    const auto& VARIABLE = MODEL.variable(VARIABLE_INDEX);
+                    if (VARIABLE.value == literal_sign(LIT) &&
+                        m_state_manager.trail_index_of(VARIABLE_INDEX) <
+                            current_pivot_trail_index) {
+                        add_reason_literal(VARIABLE_INDEX,
+                                           literal_sign(LIT) == 0);
                     }
                 }
             }
@@ -445,517 +540,440 @@ class CDCLCore {
                 unique_implication_point_variable_index = TRAIL.back();
             } else {
                 // Trail is empty — no variable to use as UIP; return early.
-                return {CDCLCoreConstant::NO_VARIABLE, {}, {}};
+                m_learned_literals.clear();
+                return CDCLCoreConstant::NO_VARIABLE;
             }
         }
 
-        // Recursive clause minimization (MiniSat-style)
-        if (m_option.cdcl.is_enabled_clause_minimization) {
-            auto is_redundant = [&](const int a_VARIABLE_INDEX) -> bool {
-                m_analyze_stack.clear();
-                m_analyze_to_clear.clear();
-                m_analyze_stack.push_back(a_VARIABLE_INDEX);
+        // Recursive clause minimization (MiniSat-style with abstract decision
+        // level bitmask + per-conflict poison/removable memoization)
+        if (m_option.cdcl.is_enabled_clause_minimization &&
+            m_learned_literals.size() > 1) {
+            uint64_t abstract_levels = 0;
+            for (size_t k = 1; k < m_learned_literals.size(); k++) {
+                const int LEVEL =
+                    MODEL.variable(literal_variable(m_learned_literals[k]))
+                        .decision_level;
+                abstract_levels |= (uint64_t{1} << (LEVEL & 63));
+            }
 
-                int steps = 0;
+            m_min_pb_candidates.clear();
+            m_min_card_candidates.clear();
 
-                while (!m_analyze_stack.empty()) {
-                    steps++;
-                    if (steps >
-                        CDCLCoreConstant::CLAUSE_MINIMIZATION_MAX_STEPS) {
-                        for (const int CLEARED_VARIABLE : m_analyze_to_clear) {
-                            m_state_manager.mark_seen(CLEARED_VARIABLE, 0);
+            int  steps     = 0;
+            bool hit_limit = false;
+
+            auto lit_redundant = [&](auto&& self,
+                                     const int a_VARIABLE_INDEX) -> bool {
+                steps++;
+                if (steps > CDCLCoreConstant::CLAUSE_MINIMIZATION_MAX_STEPS) {
+                    hit_limit = true;
+                    return false;
+                }
+
+                const auto REASON =
+                    MODEL.variable(a_VARIABLE_INDEX).reason_constraint;
+                if (REASON.type == CDCLConstraintType::NONE) {
+                    m_state_manager.mark_seen(a_VARIABLE_INDEX, POISON_ID);
+                    return false;
+                }
+
+                const int CURRENT_TRAIL_INDEX =
+                    m_state_manager.trail_index_of(a_VARIABLE_INDEX);
+
+                if (REASON.type == CDCLConstraintType::LEARNED) {
+                    const int* LITS = MODEL.clause_literals_data(REASON.index);
+                    const int  CLAUSE_SIZE = MODEL.clause_size(REASON.index);
+                    // Fast fail check: reject immediately on decision, poison,
+                    // or abstract-level miss before recursing.
+                    for (int k = 0; k < CLAUSE_SIZE; k++) {
+                        const int LIT                 = LITS[k];
+                        const int ANTECEDENT_VARIABLE = literal_variable(LIT);
+                        if (ANTECEDENT_VARIABLE == a_VARIABLE_INDEX) {
+                            continue;
                         }
-                        return false;
-                    }
-
-                    const int CURRENT_VARIABLE = m_analyze_stack.back();
-                    m_analyze_stack.pop_back();
-
-                    const auto REASON =
-                        MODEL.variable(CURRENT_VARIABLE).reason_constraint;
-                    if (REASON.type == CDCLConstraintType::NONE) {
-                        for (const int CLEARED_VARIABLE : m_analyze_to_clear) {
-                            m_state_manager.mark_seen(CLEARED_VARIABLE, 0);
+                        const auto& ANT_VAR =
+                            MODEL.variable(ANTECEDENT_VARIABLE);
+                        if (ANT_VAR.value != literal_sign(LIT) ||
+                            ANT_VAR.decision_level == 0 ||
+                            m_state_manager.trail_index_of(
+                                ANTECEDENT_VARIABLE) >= CURRENT_TRAIL_INDEX) {
+                            continue;
                         }
-                        return false;
+                        const int MARK =
+                            m_state_manager.seen_marker_of(ANTECEDENT_VARIABLE);
+                        if (MARK == CONFLICT_ID || MARK == REMOVABLE_ID) {
+                            continue;
+                        }
+                        if (MARK == POISON_ID ||
+                            ANT_VAR.reason_constraint.type ==
+                                CDCLConstraintType::NONE ||
+                            ((abstract_levels >>
+                              (ANT_VAR.decision_level & 63)) &
+                             uint64_t{1}) == 0) {
+                            m_state_manager.mark_seen(ANTECEDENT_VARIABLE,
+                                                      POISON_ID);
+                            m_state_manager.mark_seen(a_VARIABLE_INDEX,
+                                                      POISON_ID);
+                            return false;
+                        }
                     }
+                    // Recurse on remaining antecedents.
+                    for (int k = 0; k < CLAUSE_SIZE; k++) {
+                        const int LIT                 = LITS[k];
+                        const int ANTECEDENT_VARIABLE = literal_variable(LIT);
+                        if (ANTECEDENT_VARIABLE == a_VARIABLE_INDEX) {
+                            continue;
+                        }
+                        const auto& ANT_VAR =
+                            MODEL.variable(ANTECEDENT_VARIABLE);
+                        if (ANT_VAR.value != literal_sign(LIT) ||
+                            ANT_VAR.decision_level == 0 ||
+                            m_state_manager.trail_index_of(
+                                ANTECEDENT_VARIABLE) >= CURRENT_TRAIL_INDEX) {
+                            continue;
+                        }
+                        const int MARK =
+                            m_state_manager.seen_marker_of(ANTECEDENT_VARIABLE);
+                        if (MARK == CONFLICT_ID || MARK == REMOVABLE_ID) {
+                            continue;
+                        }
+                        if (MARK == POISON_ID ||
+                            !self(self, ANTECEDENT_VARIABLE)) {
+                            if (!hit_limit) {
+                                m_state_manager.mark_seen(a_VARIABLE_INDEX,
+                                                          POISON_ID);
+                            }
+                            return false;
+                        }
+                    }
+                    m_state_manager.mark_seen(a_VARIABLE_INDEX, REMOVABLE_ID);
+                    return true;
+                }
 
-                    const int CURRENT_TRAIL_INDEX =
-                        m_state_manager.trail_index_of(CURRENT_VARIABLE);
+                if (REASON.type == CDCLConstraintType::PSEUDO_BOOLEAN) {
+                    const auto& PB_CONSTRAINT =
+                        MODEL.static_model()
+                            ->pseudo_boolean_constraints()[REASON.index];
+                    int64_t slack = PB_CONSTRAINT.unassigned_max_contribution -
+                                    PB_CONSTRAINT.rhs;
+                    bool         found_current = false;
+                    int64_t      eligible_sum  = 0;
+                    const size_t CAND_BASE     = m_min_pb_candidates.size();
 
-                    if (REASON.type == CDCLConstraintType::PSEUDO_BOOLEAN) {
-                        const auto& PB_CONSTRAINT =
-                            MODEL.static_model()
-                                ->pseudo_boolean_constraints()[REASON.index];
-                        int64_t slack =
-                            PB_CONSTRAINT.unassigned_max_contribution -
-                            PB_CONSTRAINT.rhs;
-                        bool found_current = false;
-
-                        // Pass 1: subtract current literal and already-covered
-                        // falsified literals (level 0 or seen).
-                        for (const auto& TERM : PB_CONSTRAINT.terms) {
-                            const int ANTECEDENT_VARIABLE =
-                                literal_variable(TERM.literal);
-                            if (ANTECEDENT_VARIABLE == CURRENT_VARIABLE) {
+                    for (const auto& TERM : PB_CONSTRAINT.terms) {
+                        const int ANTECEDENT_VARIABLE =
+                            literal_variable(TERM.literal);
+                        if (ANTECEDENT_VARIABLE == a_VARIABLE_INDEX) {
+                            slack -= TERM.coefficient;
+                            found_current = true;
+                            if (slack < 0) {
+                                break;
+                            }
+                            continue;
+                        }
+                        const auto& ANT_VAR =
+                            MODEL.variable(ANTECEDENT_VARIABLE);
+                        if (ANT_VAR.value == literal_sign(TERM.literal) &&
+                            m_state_manager.trail_index_of(
+                                ANTECEDENT_VARIABLE) < CURRENT_TRAIL_INDEX) {
+                            if (ANT_VAR.decision_level == 0) {
                                 slack -= TERM.coefficient;
-                                found_current = true;
-                                if (slack < 0) {
+                                if (slack < 0 && found_current) {
                                     break;
                                 }
                                 continue;
                             }
-                            const auto& ANTECEDENT_VARIABLE_REF =
+                            const int MARK = m_state_manager.seen_marker_of(
+                                ANTECEDENT_VARIABLE);
+                            if (MARK == CONFLICT_ID || MARK == REMOVABLE_ID) {
+                                slack -= TERM.coefficient;
+                                if (slack < 0 && found_current) {
+                                    break;
+                                }
+                            } else if (MARK != POISON_ID &&
+                                       ANT_VAR.reason_constraint.type !=
+                                           CDCLConstraintType::NONE &&
+                                       ((abstract_levels >>
+                                         (ANT_VAR.decision_level & 63)) &
+                                        uint64_t{1}) != 0) {
+                                m_min_pb_candidates.emplace_back(
+                                    ANTECEDENT_VARIABLE, TERM.coefficient);
+                                eligible_sum += TERM.coefficient;
+                            }
+                        }
+                    }
+
+                    if (slack < 0) {
+                        m_min_pb_candidates.resize(CAND_BASE);
+                        m_state_manager.mark_seen(a_VARIABLE_INDEX,
+                                                  REMOVABLE_ID);
+                        return true;
+                    }
+                    if (slack - eligible_sum >= 0) {
+                        m_min_pb_candidates.resize(CAND_BASE);
+                        m_state_manager.mark_seen(a_VARIABLE_INDEX, POISON_ID);
+                        return false;
+                    }
+
+                    const size_t CAND_END = m_min_pb_candidates.size();
+                    for (size_t idx = CAND_BASE; idx < CAND_END; idx++) {
+                        const int     ANT_VAR_IDX = m_min_pb_candidates[idx].first;
+                        const int64_t COEFF       = m_min_pb_candidates[idx].second;
+                        const int     MARK =
+                            m_state_manager.seen_marker_of(ANT_VAR_IDX);
+                        if (MARK == CONFLICT_ID || MARK == REMOVABLE_ID ||
+                            (MARK != POISON_ID && self(self, ANT_VAR_IDX))) {
+                            slack -= COEFF;
+                            if (slack < 0) {
+                                m_min_pb_candidates.resize(CAND_BASE);
+                                m_state_manager.mark_seen(a_VARIABLE_INDEX,
+                                                          REMOVABLE_ID);
+                                return true;
+                            }
+                        } else {
+                            if (hit_limit) {
+                                m_min_pb_candidates.resize(CAND_BASE);
+                                return false;
+                            }
+                            eligible_sum -= COEFF;
+                            if (slack - eligible_sum >= 0) {
+                                m_min_pb_candidates.resize(CAND_BASE);
+                                m_state_manager.mark_seen(a_VARIABLE_INDEX,
+                                                          POISON_ID);
+                                return false;
+                            }
+                        }
+                    }
+
+                    m_min_pb_candidates.resize(CAND_BASE);
+                    if (!hit_limit) {
+                        m_state_manager.mark_seen(a_VARIABLE_INDEX, POISON_ID);
+                    }
+                    return false;
+                }
+
+                if (REASON.type == CDCLConstraintType::CARDINALITY) {
+                    const auto& CARD_CONSTRAINT =
+                        MODEL.static_model()
+                            ->cardinality_constraints()[REASON.index];
+                    int slack =
+                        static_cast<int>(
+                            CARD_CONSTRAINT.positive_variable_indices.size() +
+                            CARD_CONSTRAINT.negative_variable_indices.size()) -
+                        CARD_CONSTRAINT.rhs - 1;
+                    const size_t CAND_BASE = m_min_card_candidates.size();
+
+                    if (slack >= 0) {
+                        for (const int ANTECEDENT_VARIABLE :
+                             CARD_CONSTRAINT.positive_variable_indices) {
+                            if (ANTECEDENT_VARIABLE == a_VARIABLE_INDEX) {
+                                continue;
+                            }
+                            const auto& ANT_VAR =
                                 MODEL.variable(ANTECEDENT_VARIABLE);
-                            if (ANTECEDENT_VARIABLE_REF.value ==
-                                    literal_sign(TERM.literal) &&
+                            if (ANT_VAR.value == 0 &&
                                 m_state_manager.trail_index_of(
                                     ANTECEDENT_VARIABLE) <
                                     CURRENT_TRAIL_INDEX) {
-                                if (ANTECEDENT_VARIABLE_REF.decision_level ==
-                                        0 ||
-                                    m_state_manager.is_seen(ANTECEDENT_VARIABLE,
-                                                            CONFLICT_ID) ||
-                                    m_state_manager.is_seen(
-                                        ANTECEDENT_VARIABLE,
-                                        CDCLCoreConstant::
-                                            MINIMIZATION_SEEN_ID)) {
-                                    slack -= TERM.coefficient;
-                                    if (slack < 0 && found_current) {
+                                if (ANT_VAR.decision_level == 0) {
+                                    slack--;
+                                    if (slack < 0) {
                                         break;
                                     }
+                                    continue;
+                                }
+                                const int MARK = m_state_manager.seen_marker_of(
+                                    ANTECEDENT_VARIABLE);
+                                if (MARK == CONFLICT_ID ||
+                                    MARK == REMOVABLE_ID) {
+                                    slack--;
+                                    if (slack < 0) {
+                                        break;
+                                    }
+                                } else if (MARK != POISON_ID &&
+                                           ANT_VAR.reason_constraint.type !=
+                                               CDCLConstraintType::NONE &&
+                                           ((abstract_levels >>
+                                             (ANT_VAR.decision_level & 63)) &
+                                            uint64_t{1}) != 0) {
+                                    m_min_card_candidates.push_back(
+                                        ANTECEDENT_VARIABLE);
                                 }
                             }
                         }
-
-                        if (slack < 0) {
-                            continue;
-                        }
-
-                        // Pass 2: use propagated falsified literals in
-                        // descending coefficient order until slack < 0.
-                        for (const auto& TERM : PB_CONSTRAINT.terms) {
-                            const int ANTECEDENT_VARIABLE =
-                                literal_variable(TERM.literal);
-                            if (ANTECEDENT_VARIABLE == CURRENT_VARIABLE) {
+                    }
+                    if (slack >= 0) {
+                        for (const int ANTECEDENT_VARIABLE :
+                             CARD_CONSTRAINT.negative_variable_indices) {
+                            if (ANTECEDENT_VARIABLE == a_VARIABLE_INDEX) {
                                 continue;
                             }
-                            const auto& ANTECEDENT_VARIABLE_REF =
+                            const auto& ANT_VAR =
                                 MODEL.variable(ANTECEDENT_VARIABLE);
-                            if (ANTECEDENT_VARIABLE_REF.value !=
-                                    literal_sign(TERM.literal) ||
-                                ANTECEDENT_VARIABLE_REF.decision_level == 0 ||
+                            if (ANT_VAR.value == 1 &&
                                 m_state_manager.trail_index_of(
-                                    ANTECEDENT_VARIABLE) >=
+                                    ANTECEDENT_VARIABLE) <
                                     CURRENT_TRAIL_INDEX) {
-                                continue;
-                            }
-                            if (m_state_manager.is_seen(ANTECEDENT_VARIABLE,
-                                                        CONFLICT_ID) ||
-                                m_state_manager.is_seen(
-                                    ANTECEDENT_VARIABLE,
-                                    CDCLCoreConstant::MINIMIZATION_SEEN_ID)) {
-                                continue;
-                            }
-                            if (ANTECEDENT_VARIABLE_REF.reason_constraint
-                                    .type == CDCLConstraintType::NONE) {
-                                continue;
-                            }
-
-                            m_state_manager.mark_seen(
-                                ANTECEDENT_VARIABLE,
-                                CDCLCoreConstant::MINIMIZATION_SEEN_ID);
-                            m_analyze_to_clear.push_back(ANTECEDENT_VARIABLE);
-                            m_analyze_stack.push_back(ANTECEDENT_VARIABLE);
-                            slack -= TERM.coefficient;
-                            if (slack < 0) {
-                                break;
+                                if (ANT_VAR.decision_level == 0) {
+                                    slack--;
+                                    if (slack < 0) {
+                                        break;
+                                    }
+                                    continue;
+                                }
+                                const int MARK = m_state_manager.seen_marker_of(
+                                    ANTECEDENT_VARIABLE);
+                                if (MARK == CONFLICT_ID ||
+                                    MARK == REMOVABLE_ID) {
+                                    slack--;
+                                    if (slack < 0) {
+                                        break;
+                                    }
+                                } else if (MARK != POISON_ID &&
+                                           ANT_VAR.reason_constraint.type !=
+                                               CDCLConstraintType::NONE &&
+                                           ((abstract_levels >>
+                                             (ANT_VAR.decision_level & 63)) &
+                                            uint64_t{1}) != 0) {
+                                    m_min_card_candidates.push_back(
+                                        ANTECEDENT_VARIABLE);
+                                }
                             }
                         }
-
-                        if (slack >= 0) {
-                            for (const int CLEARED_VARIABLE :
-                                 m_analyze_to_clear) {
-                                m_state_manager.mark_seen(CLEARED_VARIABLE, 0);
-                            }
-                            return false;
-                        }
-                        continue;
                     }
 
-                    if (REASON.type == CDCLConstraintType::CARDINALITY) {
-                        const auto& CARD_CONSTRAINT =
-                            MODEL.static_model()
-                                ->cardinality_constraints()[REASON.index];
-                        int slack =
-                            static_cast<int>(
-                                CARD_CONSTRAINT.positive_variable_indices
-                                    .size() +
-                                CARD_CONSTRAINT.negative_variable_indices
-                                    .size()) -
-                            CARD_CONSTRAINT.rhs - 1;
+                    if (slack < 0) {
+                        m_min_card_candidates.resize(CAND_BASE);
+                        m_state_manager.mark_seen(a_VARIABLE_INDEX,
+                                                  REMOVABLE_ID);
+                        return true;
+                    }
 
-                        // Pass 1: already-covered falsified literals.
-                        if (slack >= 0) {
-                            for (const int ANTECEDENT_VARIABLE :
-                                 CARD_CONSTRAINT.positive_variable_indices) {
-                                if (ANTECEDENT_VARIABLE == CURRENT_VARIABLE) {
-                                    continue;
-                                }
-                                const auto& ANTECEDENT_VARIABLE_REF =
-                                    MODEL.variable(ANTECEDENT_VARIABLE);
-                                if (ANTECEDENT_VARIABLE_REF.value == 0 &&
-                                    m_state_manager.trail_index_of(
-                                        ANTECEDENT_VARIABLE) <
-                                        CURRENT_TRAIL_INDEX &&
-                                    (ANTECEDENT_VARIABLE_REF.decision_level ==
-                                         0 ||
-                                     m_state_manager.is_seen(
-                                         ANTECEDENT_VARIABLE, CONFLICT_ID) ||
-                                     m_state_manager.is_seen(
-                                         ANTECEDENT_VARIABLE,
-                                         CDCLCoreConstant::
-                                             MINIMIZATION_SEEN_ID))) {
-                                    slack--;
-                                    if (slack < 0) {
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-                        if (slack >= 0) {
-                            for (const int ANTECEDENT_VARIABLE :
-                                 CARD_CONSTRAINT.negative_variable_indices) {
-                                if (ANTECEDENT_VARIABLE == CURRENT_VARIABLE) {
-                                    continue;
-                                }
-                                const auto& ANTECEDENT_VARIABLE_REF =
-                                    MODEL.variable(ANTECEDENT_VARIABLE);
-                                if (ANTECEDENT_VARIABLE_REF.value == 1 &&
-                                    m_state_manager.trail_index_of(
-                                        ANTECEDENT_VARIABLE) <
-                                        CURRENT_TRAIL_INDEX &&
-                                    (ANTECEDENT_VARIABLE_REF.decision_level ==
-                                         0 ||
-                                     m_state_manager.is_seen(
-                                         ANTECEDENT_VARIABLE, CONFLICT_ID) ||
-                                     m_state_manager.is_seen(
-                                         ANTECEDENT_VARIABLE,
-                                         CDCLCoreConstant::
-                                             MINIMIZATION_SEEN_ID))) {
-                                    slack--;
-                                    if (slack < 0) {
-                                        break;
-                                    }
-                                }
-                            }
-                        }
+                    const size_t CAND_END = m_min_card_candidates.size();
+                    int          remaining =
+                        static_cast<int>(CAND_END - CAND_BASE);
+                    if (slack - remaining >= 0) {
+                        m_min_card_candidates.resize(CAND_BASE);
+                        m_state_manager.mark_seen(a_VARIABLE_INDEX, POISON_ID);
+                        return false;
+                    }
 
-                        if (slack < 0) {
-                            continue;
-                        }
-
-                        // Pass 2: propagated falsified literals until
-                        // slack < 0.
-                        for (const int ANTECEDENT_VARIABLE :
-                             CARD_CONSTRAINT.positive_variable_indices) {
-                            if (ANTECEDENT_VARIABLE == CURRENT_VARIABLE) {
-                                continue;
-                            }
-                            const auto& ANTECEDENT_VARIABLE_REF =
-                                MODEL.variable(ANTECEDENT_VARIABLE);
-                            if (ANTECEDENT_VARIABLE_REF.value != 0 ||
-                                ANTECEDENT_VARIABLE_REF.decision_level == 0 ||
-                                m_state_manager.trail_index_of(
-                                    ANTECEDENT_VARIABLE) >=
-                                    CURRENT_TRAIL_INDEX) {
-                                continue;
-                            }
-                            if (m_state_manager.is_seen(ANTECEDENT_VARIABLE,
-                                                        CONFLICT_ID) ||
-                                m_state_manager.is_seen(
-                                    ANTECEDENT_VARIABLE,
-                                    CDCLCoreConstant::MINIMIZATION_SEEN_ID)) {
-                                continue;
-                            }
-                            if (ANTECEDENT_VARIABLE_REF.reason_constraint
-                                    .type == CDCLConstraintType::NONE) {
-                                continue;
-                            }
-
-                            m_state_manager.mark_seen(
-                                ANTECEDENT_VARIABLE,
-                                CDCLCoreConstant::MINIMIZATION_SEEN_ID);
-                            m_analyze_to_clear.push_back(ANTECEDENT_VARIABLE);
-                            m_analyze_stack.push_back(ANTECEDENT_VARIABLE);
+                    for (size_t idx = CAND_BASE; idx < CAND_END; idx++) {
+                        const int ANT_VAR_IDX = m_min_card_candidates[idx];
+                        const int MARK =
+                            m_state_manager.seen_marker_of(ANT_VAR_IDX);
+                        if (MARK == CONFLICT_ID || MARK == REMOVABLE_ID ||
+                            (MARK != POISON_ID && self(self, ANT_VAR_IDX))) {
                             slack--;
                             if (slack < 0) {
-                                break;
+                                m_min_card_candidates.resize(CAND_BASE);
+                                m_state_manager.mark_seen(a_VARIABLE_INDEX,
+                                                          REMOVABLE_ID);
+                                return true;
+                            }
+                        } else {
+                            if (hit_limit) {
+                                m_min_card_candidates.resize(CAND_BASE);
+                                return false;
+                            }
+                            remaining--;
+                            if (slack - remaining >= 0) {
+                                m_min_card_candidates.resize(CAND_BASE);
+                                m_state_manager.mark_seen(a_VARIABLE_INDEX,
+                                                          POISON_ID);
+                                return false;
                             }
                         }
-
-                        if (slack >= 0) {
-                            for (const int ANTECEDENT_VARIABLE :
-                                 CARD_CONSTRAINT.negative_variable_indices) {
-                                if (ANTECEDENT_VARIABLE == CURRENT_VARIABLE) {
-                                    continue;
-                                }
-                                const auto& ANTECEDENT_VARIABLE_REF =
-                                    MODEL.variable(ANTECEDENT_VARIABLE);
-                                if (ANTECEDENT_VARIABLE_REF.value != 1 ||
-                                    ANTECEDENT_VARIABLE_REF.decision_level ==
-                                        0 ||
-                                    m_state_manager.trail_index_of(
-                                        ANTECEDENT_VARIABLE) >=
-                                        CURRENT_TRAIL_INDEX) {
-                                    continue;
-                                }
-                                if (m_state_manager.is_seen(ANTECEDENT_VARIABLE,
-                                                            CONFLICT_ID) ||
-                                    m_state_manager.is_seen(
-                                        ANTECEDENT_VARIABLE,
-                                        CDCLCoreConstant::
-                                            MINIMIZATION_SEEN_ID)) {
-                                    continue;
-                                }
-                                if (ANTECEDENT_VARIABLE_REF.reason_constraint
-                                        .type == CDCLConstraintType::NONE) {
-                                    continue;
-                                }
-
-                                m_state_manager.mark_seen(
-                                    ANTECEDENT_VARIABLE,
-                                    CDCLCoreConstant::MINIMIZATION_SEEN_ID);
-                                m_analyze_to_clear.push_back(
-                                    ANTECEDENT_VARIABLE);
-                                m_analyze_stack.push_back(ANTECEDENT_VARIABLE);
-                                slack--;
-                                if (slack < 0) {
-                                    break;
-                                }
-                            }
-                        }
-
-                        if (slack >= 0) {
-                            for (const int CLEARED_VARIABLE :
-                                 m_analyze_to_clear) {
-                                m_state_manager.mark_seen(CLEARED_VARIABLE, 0);
-                            }
-                            return false;
-                        }
-                        continue;
                     }
 
-                    const auto& POSITIVE_VARIABLE_INDICES =
-                        MODEL.positive_variable_indices(REASON);
-                    for (const int ANTECEDENT_VARIABLE :
-                         POSITIVE_VARIABLE_INDICES) {
-                        if (ANTECEDENT_VARIABLE == CURRENT_VARIABLE) {
-                            continue;
-                        }
-                        const auto& ANTECEDENT_VARIABLE_REF =
-                            MODEL.variable(ANTECEDENT_VARIABLE);
-                        if (ANTECEDENT_VARIABLE_REF.value != 0 ||
-                            ANTECEDENT_VARIABLE_REF.decision_level == 0 ||
-                            m_state_manager.trail_index_of(
-                                ANTECEDENT_VARIABLE) >=
-                                m_state_manager.trail_index_of(
-                                    CURRENT_VARIABLE)) {
-                            continue;
-                        }
-                        if (m_state_manager.is_seen(ANTECEDENT_VARIABLE,
-                                                    CONFLICT_ID) ||
-                            m_state_manager.is_seen(
-                                ANTECEDENT_VARIABLE,
-                                CDCLCoreConstant::MINIMIZATION_SEEN_ID)) {
-                            continue;
-                        }
-                        if (ANTECEDENT_VARIABLE_REF.reason_constraint.type ==
-                            CDCLConstraintType::NONE) {
-                            for (const int CLEARED_VARIABLE :
-                                 m_analyze_to_clear) {
-                                m_state_manager.mark_seen(CLEARED_VARIABLE, 0);
-                            }
-                            return false;
-                        }
-
-                        m_state_manager.mark_seen(
-                            ANTECEDENT_VARIABLE,
-                            CDCLCoreConstant::MINIMIZATION_SEEN_ID);
-                        m_analyze_to_clear.push_back(ANTECEDENT_VARIABLE);
-                        m_analyze_stack.push_back(ANTECEDENT_VARIABLE);
+                    m_min_card_candidates.resize(CAND_BASE);
+                    if (!hit_limit) {
+                        m_state_manager.mark_seen(a_VARIABLE_INDEX, POISON_ID);
                     }
-
-                    const auto& NEGATIVE_VARIABLE_INDICES =
-                        MODEL.negative_variable_indices(REASON);
-                    for (const int ANTECEDENT_VARIABLE :
-                         NEGATIVE_VARIABLE_INDICES) {
-                        if (ANTECEDENT_VARIABLE == CURRENT_VARIABLE) {
-                            continue;
-                        }
-                        const auto& ANTECEDENT_VARIABLE_REF =
-                            MODEL.variable(ANTECEDENT_VARIABLE);
-                        if (ANTECEDENT_VARIABLE_REF.value != 1 ||
-                            ANTECEDENT_VARIABLE_REF.decision_level == 0 ||
-                            m_state_manager.trail_index_of(
-                                ANTECEDENT_VARIABLE) >=
-                                m_state_manager.trail_index_of(
-                                    CURRENT_VARIABLE)) {
-                            continue;
-                        }
-                        if (m_state_manager.is_seen(ANTECEDENT_VARIABLE,
-                                                    CONFLICT_ID) ||
-                            m_state_manager.is_seen(
-                                ANTECEDENT_VARIABLE,
-                                CDCLCoreConstant::MINIMIZATION_SEEN_ID)) {
-                            continue;
-                        }
-                        if (ANTECEDENT_VARIABLE_REF.reason_constraint.type ==
-                            CDCLConstraintType::NONE) {
-                            for (const int CLEARED_VARIABLE :
-                                 m_analyze_to_clear) {
-                                m_state_manager.mark_seen(CLEARED_VARIABLE, 0);
-                            }
-                            return false;
-                        }
-
-                        m_state_manager.mark_seen(
-                            ANTECEDENT_VARIABLE,
-                            CDCLCoreConstant::MINIMIZATION_SEEN_ID);
-                        m_analyze_to_clear.push_back(ANTECEDENT_VARIABLE);
-                        m_analyze_stack.push_back(ANTECEDENT_VARIABLE);
-                    }
+                    return false;
                 }
 
-                for (const int CLEARED_VARIABLE : m_analyze_to_clear) {
-                    m_state_manager.mark_seen(CLEARED_VARIABLE, 0);
-                }
-                return true;
+                return false;
             };
 
-            auto filter_redundant = [&](std::vector<int>& a_variables) {
-                size_t write_index = 0;
-                for (size_t read_index = 0; read_index < a_variables.size();
-                     read_index++) {
-                    const int VARIABLE_INDEX = a_variables[read_index];
-                    if (MODEL.variable(VARIABLE_INDEX).reason_constraint.type ==
-                        CDCLConstraintType::NONE) {
-                        a_variables[write_index++] = VARIABLE_INDEX;
-                        continue;
-                    }
-                    m_state_manager.mark_seen(VARIABLE_INDEX, 0);
-                    if (is_redundant(VARIABLE_INDEX)) {
-                        // Redundant: leave marked as 0
-                    } else {
-                        m_state_manager.mark_seen(VARIABLE_INDEX, CONFLICT_ID);
-                        a_variables[write_index++] = VARIABLE_INDEX;
-                    }
+            size_t write_index = 1;
+            for (size_t read_index = 1; read_index < m_learned_literals.size();
+                 read_index++) {
+                const int LIT            = m_learned_literals[read_index];
+                const int VARIABLE_INDEX = literal_variable(LIT);
+                if (MODEL.variable(VARIABLE_INDEX).reason_constraint.type ==
+                    CDCLConstraintType::NONE) {
+                    m_learned_literals[write_index++] = LIT;
+                    continue;
                 }
-                a_variables.resize(write_index);
-            };
-
-            filter_redundant(learned_positive_variable_indices);
-            filter_redundant(learned_negative_variable_indices);
+                m_state_manager.mark_seen(VARIABLE_INDEX, 0);
+                steps     = 0;
+                hit_limit = false;
+                if (!lit_redundant(lit_redundant, VARIABLE_INDEX)) {
+                    m_state_manager.mark_seen(VARIABLE_INDEX, CONFLICT_ID);
+                    m_learned_literals[write_index++] = LIT;
+                }
+            }
+            m_learned_literals.resize(write_index);
         }
 
         const int UNIQUE_IMPLICATION_POINT_CURRENT_VALUE =
             MODEL.variable(unique_implication_point_variable_index).value;
-        if (UNIQUE_IMPLICATION_POINT_CURRENT_VALUE == 0) {
-            learned_positive_variable_indices.push_back(
-                unique_implication_point_variable_index);
-        } else {
-            learned_negative_variable_indices.push_back(
-                unique_implication_point_variable_index);
-        }
+        m_learned_literals[0] = make_literal(
+            unique_implication_point_variable_index,
+            UNIQUE_IMPLICATION_POINT_CURRENT_VALUE == 0 ? 0 : 1);
 
-        return {unique_implication_point_variable_index,
-                std::move(learned_positive_variable_indices),
-                std::move(learned_negative_variable_indices)};
+        return unique_implication_point_variable_index;
     }
 
     /*************************************************************************/
-    inline int compute_backjump_level(
-        const std::vector<int>& a_LEARNED_POSITIVE_VARIABLE_INDICES,
-        const std::vector<int>& a_LEARNED_NEGATIVE_VARIABLE_INDICES,
-        const int a_UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX) const {
+    inline ConflictAnalysisResult analyze_conflict(void) {
+        const int UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX =
+            this->find_first_unique_implication_point();
+
+        if (UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX ==
+            CDCLCoreConstant::NO_VARIABLE) {
+            return {CDCLCoreConstant::NO_VARIABLE,
+                    CDCLCoreConstant::NO_VARIABLE, CDCLCoreConstant::NO_VALUE,
+                    0};
+        }
+
         const auto& MODEL = m_state_manager.model();
-
-        int backjump_level = 0;
-
-        for (const int VARIABLE_INDEX : a_LEARNED_POSITIVE_VARIABLE_INDICES) {
-            if (VARIABLE_INDEX != a_UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX) {
-                backjump_level =
-                    std::max(backjump_level,
-                             MODEL.variable(VARIABLE_INDEX).decision_level);
-            }
-        }
-        for (const int VARIABLE_INDEX : a_LEARNED_NEGATIVE_VARIABLE_INDICES) {
-            if (VARIABLE_INDEX != a_UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX) {
-                backjump_level =
-                    std::max(backjump_level,
-                             MODEL.variable(VARIABLE_INDEX).decision_level);
-            }
-        }
-
-        return backjump_level;
-    }
-
-    /*************************************************************************/
-    inline int compute_literal_block_distance(
-        const std::vector<int>& a_LEARNED_POSITIVE_VARIABLE_INDICES,
-        const std::vector<int>& a_LEARNED_NEGATIVE_VARIABLE_INDICES) {
-        const auto& MODEL    = m_state_manager.model();
-        const int   LEVEL_ID = m_state_manager.next_seen_level_id();
-
-        int literal_block_distance = 0;
-
-        for (const int VARIABLE_INDEX : a_LEARNED_POSITIVE_VARIABLE_INDICES) {
-            const int LEVEL = MODEL.variable(VARIABLE_INDEX).decision_level;
-            if (!m_state_manager.is_level_seen(LEVEL, LEVEL_ID)) {
-                m_state_manager.mark_level_seen(LEVEL, LEVEL_ID);
-                literal_block_distance++;
-            }
-        }
-        for (const int VARIABLE_INDEX : a_LEARNED_NEGATIVE_VARIABLE_INDICES) {
-            const int LEVEL = MODEL.variable(VARIABLE_INDEX).decision_level;
-            if (!m_state_manager.is_level_seen(LEVEL, LEVEL_ID)) {
-                m_state_manager.mark_level_seen(LEVEL, LEVEL_ID);
-                literal_block_distance++;
-            }
-        }
-
-        return literal_block_distance;
-    }
-
-    /*************************************************************************/
-    inline void bump_decision_variables_with_discount(
-        const std::vector<int>& a_LEARNED_POSITIVE_VARIABLE_INDICES,
-        const std::vector<int>& a_LEARNED_NEGATIVE_VARIABLE_INDICES) {
-        const int CURRENT_DECISION_LEVEL =
+        const int   CURRENT_DECISION_LEVEL =
             m_state_manager.current_decision_level();
-        if (CURRENT_DECISION_LEVEL <= 1) {
-            return;
-        }
-
+        const int    LEVEL_ID = m_state_manager.next_seen_level_id();
         const double FEEDBACK_RATE =
             m_option.cdcl.variable_activity_feedback_rate;
-        if (FEEDBACK_RATE <= 0.0) {
-            return;
-        }
-
-        const auto&  MODEL    = m_state_manager.model();
-        const auto&  TRAIL    = m_state_manager.trail();
-        const int    LEVEL_ID = m_state_manager.next_seen_level_id();
+        const bool DO_FEEDBACK =
+            (CURRENT_DECISION_LEVEL > 1 && FEEDBACK_RATE > 0.0);
+        const auto&  TRAIL = m_state_manager.trail();
         const double BASE_INCREMENT =
             m_state_manager.variable_activity_increment();
 
-        auto process_literal = [&](const int a_VARIABLE_INDEX) {
-            const int LEVEL = MODEL.variable(a_VARIABLE_INDEX).decision_level;
-            if (LEVEL > 0 && LEVEL < CURRENT_DECISION_LEVEL &&
-                !m_state_manager.is_level_seen(LEVEL, LEVEL_ID)) {
-                m_state_manager.mark_level_seen(LEVEL, LEVEL_ID);
+        const int UIP_LEVEL =
+            MODEL.variable(UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX)
+                .decision_level;
+        m_state_manager.mark_level_seen(UIP_LEVEL, LEVEL_ID);
+        int literal_block_distance = 1;
 
-                if (LEVEL - 1 < m_state_manager.trail_level_offsets_size()) {
+        int       backjump_level     = 0;
+        int       second_watch_index = 1;
+        const int CLAUSE_SIZE        = static_cast<int>(m_learned_literals.size());
+
+        for (int k = 1; k < CLAUSE_SIZE; k++) {
+            const int VARIABLE_INDEX = literal_variable(m_learned_literals[k]);
+            const int LEVEL          = MODEL.variable(VARIABLE_INDEX).decision_level;
+            if (LEVEL > backjump_level) {
+                backjump_level     = LEVEL;
+                second_watch_index = k;
+            }
+            if (!m_state_manager.is_level_seen(LEVEL, LEVEL_ID)) {
+                m_state_manager.mark_level_seen(LEVEL, LEVEL_ID);
+                literal_block_distance++;
+                if (DO_FEEDBACK && LEVEL > 0 &&
+                    LEVEL < CURRENT_DECISION_LEVEL &&
+                    LEVEL - 1 < m_state_manager.trail_level_offsets_size()) {
                     const int LEVEL_OFFSET =
                         m_state_manager.trail_level_offset_at(LEVEL - 1);
                     if (LEVEL_OFFSET >= 0 &&
@@ -969,65 +987,20 @@ class CDCLCore {
                     }
                 }
             }
-        };
-
-        for (const int VARIABLE_INDEX : a_LEARNED_POSITIVE_VARIABLE_INDICES) {
-            process_literal(VARIABLE_INDEX);
-        }
-        for (const int VARIABLE_INDEX : a_LEARNED_NEGATIVE_VARIABLE_INDICES) {
-            process_literal(VARIABLE_INDEX);
-        }
-    }
-
-    /*************************************************************************/
-    inline ConflictAnalysisResult analyze_conflict(void) {
-        const auto [UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX,
-                    LEARNED_POSITIVE_VARIABLE_INDICES,
-                    LEARNED_NEGATIVE_VARIABLE_INDICES] =
-            this->find_first_unique_implication_point();
-
-        /**
-         * If the trail was empty when find_first_UIP ran, it returns
-         * NO_VARIABLE.  This is a degenerate state that signals a level-0
-         * conflict (the problem is infeasible). Return a sentinel result with
-         * backjump_level = -1 so that handle_conflict can detect it.
-         */
-        if (UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX ==
-            CDCLCoreConstant::NO_VARIABLE) {
-            return {CDCLCoreConstant::NO_VARIABLE,
-                    CDCLCoreConstant::NO_VARIABLE, CDCLCoreConstant::NO_VALUE,
-                    CardinalityConstraint{}};
         }
 
-        this->bump_decision_variables_with_discount(
-            LEARNED_POSITIVE_VARIABLE_INDICES,
-            LEARNED_NEGATIVE_VARIABLE_INDICES);
-
-        const int BACKJUMP_LEVEL = this->compute_backjump_level(
-            LEARNED_POSITIVE_VARIABLE_INDICES,
-            LEARNED_NEGATIVE_VARIABLE_INDICES,
-            UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX);
-
-        const int LITERAL_BLOCK_DISTANCE = this->compute_literal_block_distance(
-            LEARNED_POSITIVE_VARIABLE_INDICES,
-            LEARNED_NEGATIVE_VARIABLE_INDICES);
+        if (CLAUSE_SIZE >= 2 && second_watch_index != 1) {
+            std::swap(m_learned_literals[1],
+                      m_learned_literals[second_watch_index]);
+        }
 
         const int UNIQUE_IMPLICATION_POINT_CURRENT_VALUE =
-            m_state_manager.model()
-                .variable(UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX)
-                .value;
+            MODEL.variable(UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX).value;
         const int UNIQUE_IMPLICATION_POINT_FORCED_VALUE =
             (UNIQUE_IMPLICATION_POINT_CURRENT_VALUE == 0) ? 1 : 0;
 
-        CardinalityConstraint learned_constraint(
-            CDCLCoreConstant::NO_CONSTRAINT, 1,
-            std::move(LEARNED_POSITIVE_VARIABLE_INDICES),
-            std::move(LEARNED_NEGATIVE_VARIABLE_INDICES));
-        learned_constraint.literal_block_distance = LITERAL_BLOCK_DISTANCE;
-
-        return {BACKJUMP_LEVEL, UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX,
-                UNIQUE_IMPLICATION_POINT_FORCED_VALUE,
-                std::move(learned_constraint)};
+        return {backjump_level, UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX,
+                UNIQUE_IMPLICATION_POINT_FORCED_VALUE, literal_block_distance};
     }
 
     /*************************************************************************/
@@ -1145,9 +1118,9 @@ class CDCLCore {
             m_state_manager.increment_repeated_conflict_constraints_count();
         }
 
-        auto [BACKJUMP_LEVEL, UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX,
-              UNIQUE_IMPLICATION_POINT_FORCED_VALUE, LEARNED_CONSTRAINT] =
-            this->analyze_conflict();
+        const auto [BACKJUMP_LEVEL, UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX,
+                    UNIQUE_IMPLICATION_POINT_FORCED_VALUE,
+                    LITERAL_BLOCK_DISTANCE] = this->analyze_conflict();
 
         /**
          * analyze_conflict returns BACKJUMP_LEVEL = NO_VARIABLE (= -1) when
@@ -1160,7 +1133,9 @@ class CDCLCore {
             return {false, CDCLIterationEventType::None};
         }
 
-        m_state_manager.on_learned_constraint_added(LEARNED_CONSTRAINT);
+        m_state_manager.on_learned_constraint_added(
+            LITERAL_BLOCK_DISTANCE,
+            static_cast<int>(m_learned_literals.size()));
 
         m_state_manager.decay_activity_increment();
         m_state_manager.increment_number_of_conflicts();
@@ -1168,8 +1143,10 @@ class CDCLCore {
         this->backjump(BACKJUMP_LEVEL);
 
         CDCLConstraintReference new_constraint_reference =
-            m_state_manager.mutable_model().add_learned_constraint(
-                std::move(LEARNED_CONSTRAINT));
+            m_state_manager.mutable_model().add_clause(
+                m_learned_literals.data(),
+                static_cast<int>(m_learned_literals.size()),
+                LITERAL_BLOCK_DISTANCE, true, true);
 
         if (UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX !=
                 CDCLCoreConstant::NO_VARIABLE &&
@@ -1188,7 +1165,8 @@ class CDCLCore {
                     m_state_manager.mutable_model().reduce_learned_constraints(
                         m_option.cdcl.learned_constraint_reduction_rate,
                         m_option.cdcl
-                            .literal_block_distance_protection_threshold);
+                            .literal_block_distance_protection_threshold,
+                        &m_state_manager.trail());
             }
             return {true, CDCLIterationEventType::Restart};
         }
@@ -1198,7 +1176,8 @@ class CDCLCore {
             [[maybe_unused]] const int PURGED_COUNT =
                 m_state_manager.mutable_model().reduce_learned_constraints(
                     m_option.cdcl.learned_constraint_reduction_rate,
-                    m_option.cdcl.literal_block_distance_protection_threshold);
+                    m_option.cdcl.literal_block_distance_protection_threshold,
+                    &m_state_manager.trail());
         }
 
         return {true, CDCLIterationEventType::Backjump};
@@ -1457,9 +1436,7 @@ class CDCLCore {
             return;
         }
 
-        std::vector<std::pair<CDCLConstraintReference, int64_t>> sorted_counts(
-            m_conflict_intensity.counts().begin(),
-            m_conflict_intensity.counts().end());
+        auto sorted_counts = m_conflict_intensity.collect_nonzero();
         std::sort(
             sorted_counts.begin(), sorted_counts.end(),
             [](const auto& a, const auto& b) { return a.second > b.second; });
@@ -1487,7 +1464,7 @@ class CDCLCore {
 
         utility::print_info(
             " -- CDCL conflict constraints: Unique=" +
-                std::to_string(m_conflict_intensity.counts().size()) +
+                std::to_string(m_conflict_intensity.unique_size()) +
                 ", Repeated=" +
                 std::to_string(
                     m_state_manager.repeated_conflict_constraints_count()) +
@@ -1505,7 +1482,7 @@ class CDCLCore {
         }
         m_result = CDCLCoreResult(m_state_manager.state(), m_option);
         m_result.unique_conflict_constraints_count =
-            static_cast<int>(m_conflict_intensity.counts().size());
+            m_conflict_intensity.unique_size();
         m_result.repeated_conflict_constraints_count =
             m_state_manager.repeated_conflict_constraints_count();
         m_result.decision_intensity = m_decision_intensity.value();

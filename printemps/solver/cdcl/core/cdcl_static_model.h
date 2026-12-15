@@ -18,6 +18,12 @@ namespace printemps::solver::cdcl::core {
 
 /*****************************************************************************/
 class CDCLStaticModel {
+   public:
+    struct PBAdjacencyEntry {
+        int     constraint_index;
+        int64_t coefficient;
+    };
+
    private:
     matrix_model::MatrixModel* m_instance_ptr;
 
@@ -27,20 +33,22 @@ class CDCLStaticModel {
     std::vector<PseudoBooleanConstraint> m_pseudo_boolean_constraints;
     std::vector<CardinalityConstraint>   m_cardinality_constraints;
 
-    std::vector<std::vector<std::pair<int, int>>>
-        m_variable_to_pseudo_boolean_positive_constraints;
-    std::vector<std::vector<std::pair<int, int>>>
-        m_variable_to_pseudo_boolean_negative_constraints;
+    // CSR flat adjacency lists for O(1) contiguous access in assign/rollback.
+    std::vector<int>              m_pb_pos_offsets;
+    std::vector<PBAdjacencyEntry> m_pb_pos_entries;
+    std::vector<int>              m_pb_neg_offsets;
+    std::vector<PBAdjacencyEntry> m_pb_neg_entries;
 
-    std::vector<std::vector<int>>
-        m_variable_to_cardinality_positive_constraints;
-    std::vector<std::vector<int>>
-        m_variable_to_cardinality_negative_constraints;
+    std::vector<int> m_card_pos_offsets;
+    std::vector<int> m_card_pos_entries;
+    std::vector<int> m_card_neg_offsets;
+    std::vector<int> m_card_neg_entries;
 
     std::vector<std::vector<int>>    m_selection_variable_indices;
     std::vector<double>              m_initial_activities;
     std::vector<int8_t>              m_initial_phases;
     std::vector<std::pair<int, int>> m_initial_binary_clauses;
+    std::vector<std::vector<int>>    m_initial_clauses;
 
     /*************************************************************************/
     inline void build_constraint(const std::vector<int>&    a_VARIABLE_INDICES,
@@ -93,6 +101,34 @@ class CDCLStaticModel {
             }
             const int CLAMPED_RHS = static_cast<int>(
                 std::min<int64_t>(rhs, std::numeric_limits<int>::max()));
+            const int TOTAL_LITS =
+                static_cast<int>(positive_variable_indices.size() +
+                                 negative_variable_indices.size());
+
+            if (CLAMPED_RHS == 1 && TOTAL_LITS == 2) {
+                int lits[2];
+                int idx = 0;
+                for (const int V : positive_variable_indices) {
+                    lits[idx++] = make_literal(V, 0);
+                }
+                for (const int V : negative_variable_indices) {
+                    lits[idx++] = make_literal(V, 1);
+                }
+                m_initial_binary_clauses.emplace_back(lits[0], lits[1]);
+                return;
+            }
+            if (CLAMPED_RHS == 1 && TOTAL_LITS >= 3) {
+                std::vector<int> lits;
+                lits.reserve(TOTAL_LITS);
+                for (const int V : positive_variable_indices) {
+                    lits.push_back(make_literal(V, 0));
+                }
+                for (const int V : negative_variable_indices) {
+                    lits.push_back(make_literal(V, 1));
+                }
+                m_initial_clauses.push_back(std::move(lits));
+                return;
+            }
 
             const int INDEX =
                 static_cast<int>(m_cardinality_constraints.size());
@@ -189,13 +225,38 @@ class CDCLStaticModel {
             }
             const int CLAMPED_RHS = static_cast<int>(
                 std::min<int64_t>(rhs, std::numeric_limits<int>::max()));
+            const int TOTAL_LITS =
+                static_cast<int>(positive_variable_indices.size() +
+                                 negative_variable_indices.size());
 
-            const int INDEX =
-                static_cast<int>(m_cardinality_constraints.size());
-            m_cardinality_constraints.emplace_back(
-                INDEX, CLAMPED_RHS, std::move(positive_variable_indices),
-                std::move(negative_variable_indices),
-                a_ORIGINAL_CONSTRAINT_PTR);
+            if (CLAMPED_RHS == 1 && TOTAL_LITS == 2) {
+                int lits[2];
+                int idx = 0;
+                for (const int V : positive_variable_indices) {
+                    lits[idx++] = make_literal(V, 0);
+                }
+                for (const int V : negative_variable_indices) {
+                    lits[idx++] = make_literal(V, 1);
+                }
+                m_initial_binary_clauses.emplace_back(lits[0], lits[1]);
+            } else if (CLAMPED_RHS == 1 && TOTAL_LITS >= 3) {
+                std::vector<int> lits;
+                lits.reserve(TOTAL_LITS);
+                for (const int V : positive_variable_indices) {
+                    lits.push_back(make_literal(V, 0));
+                }
+                for (const int V : negative_variable_indices) {
+                    lits.push_back(make_literal(V, 1));
+                }
+                m_initial_clauses.push_back(std::move(lits));
+            } else {
+                const int INDEX =
+                    static_cast<int>(m_cardinality_constraints.size());
+                m_cardinality_constraints.emplace_back(
+                    INDEX, CLAMPED_RHS, std::move(positive_variable_indices),
+                    std::move(negative_variable_indices),
+                    a_ORIGINAL_CONSTRAINT_PTR);
+            }
         } else {
             std::vector<std::pair<int, int64_t>> positive_terms;
             std::vector<std::pair<int, int64_t>> negative_terms;
@@ -254,16 +315,21 @@ class CDCLStaticModel {
         m_pseudo_boolean_constraints.clear();
         m_cardinality_constraints.clear();
 
-        m_variable_to_pseudo_boolean_positive_constraints.clear();
-        m_variable_to_pseudo_boolean_negative_constraints.clear();
+        m_pb_pos_offsets.clear();
+        m_pb_pos_entries.clear();
+        m_pb_neg_offsets.clear();
+        m_pb_neg_entries.clear();
 
-        m_variable_to_cardinality_positive_constraints.clear();
-        m_variable_to_cardinality_negative_constraints.clear();
+        m_card_pos_offsets.clear();
+        m_card_pos_entries.clear();
+        m_card_neg_offsets.clear();
+        m_card_neg_entries.clear();
 
         m_selection_variable_indices.clear();
         m_initial_activities.clear();
         m_initial_phases.clear();
         m_initial_binary_clauses.clear();
+        m_initial_clauses.clear();
     }
 
     /*************************************************************************/
@@ -287,10 +353,93 @@ class CDCLStaticModel {
     /*************************************************************************/
     inline void setup_variables(void) {
         const int N = m_number_of_variables;
-        m_variable_to_pseudo_boolean_positive_constraints.assign(N, {});
-        m_variable_to_pseudo_boolean_negative_constraints.assign(N, {});
-        m_variable_to_cardinality_positive_constraints.assign(N, {});
-        m_variable_to_cardinality_negative_constraints.assign(N, {});
+        m_pb_pos_offsets.assign(N + 1, 0);
+        m_pb_pos_entries.clear();
+        m_pb_neg_offsets.assign(N + 1, 0);
+        m_pb_neg_entries.clear();
+        m_card_pos_offsets.assign(N + 1, 0);
+        m_card_pos_entries.clear();
+        m_card_neg_offsets.assign(N + 1, 0);
+        m_card_neg_entries.clear();
+    }
+
+    /*************************************************************************/
+    inline void build_csr_adjacency(void) {
+        const int N = m_number_of_variables;
+        const int PB_SIZE =
+            static_cast<int>(m_pseudo_boolean_constraints.size());
+        const int CARD_SIZE =
+            static_cast<int>(m_cardinality_constraints.size());
+
+        // 1. PB positive & negative CSR
+        m_pb_pos_offsets.assign(N + 1, 0);
+        m_pb_neg_offsets.assign(N + 1, 0);
+        for (int ci = 0; ci < PB_SIZE; ci++) {
+            const auto& PB = m_pseudo_boolean_constraints[ci];
+            for (const auto& [v, coeff] : PB.positive_terms) {
+                m_pb_pos_offsets[v + 1]++;
+            }
+            for (const auto& [v, coeff] : PB.negative_terms) {
+                m_pb_neg_offsets[v + 1]++;
+            }
+        }
+        for (int v = 0; v < N; v++) {
+            m_pb_pos_offsets[v + 1] += m_pb_pos_offsets[v];
+            m_pb_neg_offsets[v + 1] += m_pb_neg_offsets[v];
+        }
+        m_pb_pos_entries.resize(m_pb_pos_offsets[N]);
+        m_pb_neg_entries.resize(m_pb_neg_offsets[N]);
+        {
+            std::vector<int> pos_cursor(m_pb_pos_offsets.begin(),
+                                        m_pb_pos_offsets.begin() + N);
+            std::vector<int> neg_cursor(m_pb_neg_offsets.begin(),
+                                        m_pb_neg_offsets.begin() + N);
+            for (int ci = 0; ci < PB_SIZE; ci++) {
+                const auto& PB = m_pseudo_boolean_constraints[ci];
+                for (const auto& [v, coeff] : PB.positive_terms) {
+                    m_pb_pos_entries[pos_cursor[v]++] =
+                        PBAdjacencyEntry{ci, coeff};
+                }
+                for (const auto& [v, coeff] : PB.negative_terms) {
+                    m_pb_neg_entries[neg_cursor[v]++] =
+                        PBAdjacencyEntry{ci, coeff};
+                }
+            }
+        }
+
+        // 2. Cardinality positive & negative CSR
+        m_card_pos_offsets.assign(N + 1, 0);
+        m_card_neg_offsets.assign(N + 1, 0);
+        for (int ci = 0; ci < CARD_SIZE; ci++) {
+            const auto& CARD = m_cardinality_constraints[ci];
+            for (const int v : CARD.positive_variable_indices) {
+                m_card_pos_offsets[v + 1]++;
+            }
+            for (const int v : CARD.negative_variable_indices) {
+                m_card_neg_offsets[v + 1]++;
+            }
+        }
+        for (int v = 0; v < N; v++) {
+            m_card_pos_offsets[v + 1] += m_card_pos_offsets[v];
+            m_card_neg_offsets[v + 1] += m_card_neg_offsets[v];
+        }
+        m_card_pos_entries.resize(m_card_pos_offsets[N]);
+        m_card_neg_entries.resize(m_card_neg_offsets[N]);
+        {
+            std::vector<int> pos_cursor(m_card_pos_offsets.begin(),
+                                        m_card_pos_offsets.begin() + N);
+            std::vector<int> neg_cursor(m_card_neg_offsets.begin(),
+                                        m_card_neg_offsets.begin() + N);
+            for (int ci = 0; ci < CARD_SIZE; ci++) {
+                const auto& CARD = m_cardinality_constraints[ci];
+                for (const int v : CARD.positive_variable_indices) {
+                    m_card_pos_entries[pos_cursor[v]++] = ci;
+                }
+                for (const int v : CARD.negative_variable_indices) {
+                    m_card_neg_entries[neg_cursor[v]++] = ci;
+                }
+            }
+        }
     }
 
     /*************************************************************************/
@@ -325,13 +474,17 @@ class CDCLStaticModel {
         const int NUMBER_OF_CONSTRAINTS = m_instance_ptr->number_of_constraints;
         const auto& MATRIX = m_instance_ptr->constraint_coefficients;
 
+        std::vector<double> raw_coefficients;
+        std::vector<double> negative_coefficients;
+        std::vector<int>    variable_indices;
+
         for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
             const int PTR_BEGIN                   = MATRIX.row_ptrs[i];
             const int PTR_END                     = MATRIX.row_ptrs[i + 1];
             const int NUMBER_OF_NON_ZERO_ELEMENTS = PTR_END - PTR_BEGIN;
 
-            std::vector<double> raw_coefficients(NUMBER_OF_NON_ZERO_ELEMENTS);
-            std::vector<int>    variable_indices(NUMBER_OF_NON_ZERO_ELEMENTS);
+            raw_coefficients.resize(NUMBER_OF_NON_ZERO_ELEMENTS);
+            variable_indices.resize(NUMBER_OF_NON_ZERO_ELEMENTS);
             for (int j = 0; j < NUMBER_OF_NON_ZERO_ELEMENTS; j++) {
                 raw_coefficients[j] = MATRIX.values[PTR_BEGIN + j];
                 variable_indices[j] = MATRIX.column_indices[PTR_BEGIN + j];
@@ -361,8 +514,7 @@ class CDCLStaticModel {
             }
 
             if (HAS_UPPER_BOUND) {
-                std::vector<double> negative_coefficients(
-                    NUMBER_OF_NON_ZERO_ELEMENTS);
+                negative_coefficients.resize(NUMBER_OF_NON_ZERO_ELEMENTS);
                 for (int j = 0; j < NUMBER_OF_NON_ZERO_ELEMENTS; j++) {
                     negative_coefficients[j] = -raw_coefficients[j];
                 }
@@ -371,45 +523,7 @@ class CDCLStaticModel {
             }
         }
 
-        const int PSEUDO_BOOLEAN_CONSTRAINTS_SIZE =
-            static_cast<int>(m_pseudo_boolean_constraints.size());
-        const int CARDINALITY_CONSTRAINTS_SIZE =
-            static_cast<int>(m_cardinality_constraints.size());
-        for (int constraint_index = 0;
-             constraint_index < PSEUDO_BOOLEAN_CONSTRAINTS_SIZE;
-             constraint_index++) {
-            const auto& PSEUDO_BOOLEAN_CONSTRAINT =
-                m_pseudo_boolean_constraints[constraint_index];
-            for (const auto& [variable_index, coefficient] :
-                 PSEUDO_BOOLEAN_CONSTRAINT.positive_terms) {
-                m_variable_to_pseudo_boolean_positive_constraints
-                    [variable_index]
-                        .emplace_back(constraint_index, coefficient);
-            }
-            for (const auto& [variable_index, coefficient] :
-                 PSEUDO_BOOLEAN_CONSTRAINT.negative_terms) {
-                m_variable_to_pseudo_boolean_negative_constraints
-                    [variable_index]
-                        .emplace_back(constraint_index, coefficient);
-            }
-        }
-
-        for (int constraint_index = 0;
-             constraint_index < CARDINALITY_CONSTRAINTS_SIZE;
-             constraint_index++) {
-            const auto& CARDINALITY_CONSTRAINT =
-                m_cardinality_constraints[constraint_index];
-            for (int variable_index :
-                 CARDINALITY_CONSTRAINT.positive_variable_indices) {
-                m_variable_to_cardinality_positive_constraints[variable_index]
-                    .push_back(constraint_index);
-            }
-            for (int variable_index :
-                 CARDINALITY_CONSTRAINT.negative_variable_indices) {
-                m_variable_to_cardinality_negative_constraints[variable_index]
-                    .push_back(constraint_index);
-            }
-        }
+        this->build_csr_adjacency();
     }
 
     /*************************************************************************/
@@ -512,11 +626,19 @@ class CDCLStaticModel {
 
         m_initial_phases.assign(NUMBER_OF_VARIABLES, 0);
 
+        const bool HAS_OBJECTIVE =
+            m_instance_ptr->objective_coefficients.size() ==
+            static_cast<std::size_t>(NUMBER_OF_VARIABLES);
+
         for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
             const bool ANY_MUST_COVER = (must_cover_count[i] > 0);
             const bool ANY_PACKING    = (packing_count[i] > 0);
 
             if (ANY_MUST_COVER && !ANY_PACKING) {
+                m_initial_phases[i] = 1;
+            } else if (!ANY_MUST_COVER && !ANY_PACKING && HAS_OBJECTIVE &&
+                       m_instance_ptr->objective_coefficients.values[i] <
+                           -constant::EPSILON_10) {
                 m_initial_phases[i] = 1;
             } else {
                 m_initial_phases[i] = 0;
@@ -562,12 +684,29 @@ class CDCLStaticModel {
                 }
             }
             // 3. If still not found, pick variable with highest activity
+            //    (breaking ties by smallest minimization objective coefficient)
             if (selected_index == CDCLCoreConstant::NO_VARIABLE) {
                 selected_index = selection_variable_indices.front();
                 for (int variable_index : selection_variable_indices) {
-                    if (!m_initial_activities.empty() &&
-                        m_initial_activities[variable_index] >
-                            m_initial_activities[selected_index]) {
+                    const double CURRENT_ACTIVITY =
+                        !m_initial_activities.empty()
+                            ? m_initial_activities[variable_index]
+                            : 0.0;
+                    const double SELECTED_ACTIVITY =
+                        !m_initial_activities.empty()
+                            ? m_initial_activities[selected_index]
+                            : 0.0;
+                    if (CURRENT_ACTIVITY >
+                        SELECTED_ACTIVITY + constant::EPSILON_10) {
+                        selected_index = variable_index;
+                    } else if (HAS_OBJECTIVE &&
+                               std::abs(CURRENT_ACTIVITY - SELECTED_ACTIVITY) <=
+                                   constant::EPSILON_10 &&
+                               m_instance_ptr->objective_coefficients
+                                       .values[variable_index] <
+                                   m_instance_ptr->objective_coefficients
+                                       .values[selected_index] -
+                                       constant::EPSILON_10) {
                         selected_index = variable_index;
                     }
                 }
@@ -588,7 +727,9 @@ class CDCLStaticModel {
     /*************************************************************************/
     inline int number_of_constraints(void) const noexcept {
         return static_cast<int>(m_cardinality_constraints.size() +
-                                m_pseudo_boolean_constraints.size());
+                                m_pseudo_boolean_constraints.size() +
+                                m_initial_binary_clauses.size() +
+                                m_initial_clauses.size());
     }
 
     /*************************************************************************/
@@ -614,27 +755,45 @@ class CDCLStaticModel {
     }
 
     /*************************************************************************/
-    inline const std::vector<std::vector<std::pair<int, int>>>&
-    variable_to_pseudo_boolean_positive_constraints(void) const noexcept {
-        return m_variable_to_pseudo_boolean_positive_constraints;
+    inline const std::vector<int>& pb_pos_offsets(void) const noexcept {
+        return m_pb_pos_offsets;
     }
 
     /*************************************************************************/
-    inline const std::vector<std::vector<std::pair<int, int>>>&
-    variable_to_pseudo_boolean_negative_constraints(void) const noexcept {
-        return m_variable_to_pseudo_boolean_negative_constraints;
+    inline const std::vector<PBAdjacencyEntry>& pb_pos_entries(
+        void) const noexcept {
+        return m_pb_pos_entries;
     }
 
     /*************************************************************************/
-    inline const std::vector<std::vector<int>>&
-    variable_to_cardinality_positive_constraints(void) const noexcept {
-        return m_variable_to_cardinality_positive_constraints;
+    inline const std::vector<int>& pb_neg_offsets(void) const noexcept {
+        return m_pb_neg_offsets;
     }
 
     /*************************************************************************/
-    inline const std::vector<std::vector<int>>&
-    variable_to_cardinality_negative_constraints(void) const noexcept {
-        return m_variable_to_cardinality_negative_constraints;
+    inline const std::vector<PBAdjacencyEntry>& pb_neg_entries(
+        void) const noexcept {
+        return m_pb_neg_entries;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<int>& card_pos_offsets(void) const noexcept {
+        return m_card_pos_offsets;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<int>& card_pos_entries(void) const noexcept {
+        return m_card_pos_entries;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<int>& card_neg_offsets(void) const noexcept {
+        return m_card_neg_offsets;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<int>& card_neg_entries(void) const noexcept {
+        return m_card_neg_entries;
     }
 
     /*************************************************************************/
@@ -657,6 +816,12 @@ class CDCLStaticModel {
     inline const std::vector<std::pair<int, int>>& initial_binary_clauses(
         void) const noexcept {
         return m_initial_binary_clauses;
+    }
+
+    /*************************************************************************/
+    inline const std::vector<std::vector<int>>& initial_clauses(
+        void) const noexcept {
+        return m_initial_clauses;
     }
 
     /*************************************************************************/
@@ -845,57 +1010,28 @@ class CDCLStaticModel {
             static_cast<int>(m_cardinality_constraints.size());
         const int BEFORE_PSEUDO_BOOLEAN_SIZE =
             static_cast<int>(m_pseudo_boolean_constraints.size());
+        const int BEFORE_BINARY_CLAUSE_SIZE =
+            static_cast<int>(m_initial_binary_clauses.size());
+        const int BEFORE_INITIAL_CLAUSE_SIZE =
+            static_cast<int>(m_initial_clauses.size());
 
         this->build_constraint(variable_indices, coefficients, RHS, nullptr);
+
+        if (static_cast<int>(m_initial_binary_clauses.size()) >
+                BEFORE_BINARY_CLAUSE_SIZE ||
+            static_cast<int>(m_initial_clauses.size()) >
+                BEFORE_INITIAL_CLAUSE_SIZE) {
+            return true;
+        }
 
         const int AFTER_CARDINALITY_SIZE =
             static_cast<int>(m_cardinality_constraints.size());
         const int AFTER_PSEUDO_BOOLEAN_SIZE =
             static_cast<int>(m_pseudo_boolean_constraints.size());
 
-        if (AFTER_CARDINALITY_SIZE > BEFORE_CARDINALITY_SIZE) {
-            for (int constraint_index = BEFORE_CARDINALITY_SIZE;
-                 constraint_index < AFTER_CARDINALITY_SIZE;
-                 constraint_index++) {
-                const auto& CARDINALITY_CONSTRAINT =
-                    m_cardinality_constraints[constraint_index];
-                for (int variable_index :
-                     CARDINALITY_CONSTRAINT.positive_variable_indices) {
-                    m_variable_to_cardinality_positive_constraints
-                        [variable_index]
-                            .push_back(constraint_index);
-                }
-                for (int variable_index :
-                     CARDINALITY_CONSTRAINT.negative_variable_indices) {
-                    m_variable_to_cardinality_negative_constraints
-                        [variable_index]
-                            .push_back(constraint_index);
-                }
-            }
-            return true;
-        }
-
-        if (AFTER_PSEUDO_BOOLEAN_SIZE > BEFORE_PSEUDO_BOOLEAN_SIZE) {
-            for (int constraint_index = BEFORE_PSEUDO_BOOLEAN_SIZE;
-                 constraint_index < AFTER_PSEUDO_BOOLEAN_SIZE;
-                 constraint_index++) {
-                const auto& PSEUDO_BOOLEAN_CONSTRAINT =
-                    m_pseudo_boolean_constraints[constraint_index];
-                for (const auto& [variable_index, coefficient] :
-                     PSEUDO_BOOLEAN_CONSTRAINT.positive_terms) {
-                    m_variable_to_pseudo_boolean_positive_constraints
-                        [variable_index]
-                            .emplace_back(constraint_index,
-                                          static_cast<int>(coefficient));
-                }
-                for (const auto& [variable_index, coefficient] :
-                     PSEUDO_BOOLEAN_CONSTRAINT.negative_terms) {
-                    m_variable_to_pseudo_boolean_negative_constraints
-                        [variable_index]
-                            .emplace_back(constraint_index,
-                                          static_cast<int>(coefficient));
-                }
-            }
+        if (AFTER_CARDINALITY_SIZE > BEFORE_CARDINALITY_SIZE ||
+            AFTER_PSEUDO_BOOLEAN_SIZE > BEFORE_PSEUDO_BOOLEAN_SIZE) {
+            this->build_csr_adjacency();
             return true;
         }
 

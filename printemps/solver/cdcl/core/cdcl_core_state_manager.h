@@ -283,7 +283,7 @@ class CDCLCoreStateManager {
     inline int pop_max_unassigned_variable(void) {
         while (!m_heap.empty()) {
             const int VARIABLE_INDEX = m_heap.pop(m_state.activities);
-            if (!m_model.variable(VARIABLE_INDEX).is_assigned()) {
+            if (m_model.value(VARIABLE_INDEX) == CDCLCoreConstant::UNASSIGNED) {
                 return VARIABLE_INDEX;
             }
         }
@@ -324,7 +324,7 @@ class CDCLCoreStateManager {
 
     /*************************************************************************/
     inline void on_variable_unassigned(const int a_VARIABLE_INDEX) noexcept {
-        const int VALUE = m_model.variable(a_VARIABLE_INDEX).value;
+        const int VALUE = m_model.value(a_VARIABLE_INDEX);
         if (VALUE == 1) {
             m_state.number_of_assigned_ones--;
         } else if (VALUE == 0) {
@@ -337,13 +337,10 @@ class CDCLCoreStateManager {
     }
 
     /*************************************************************************/
-    inline void on_learned_constraint_added(
-        const CardinalityConstraint& a_CONSTRAINT) noexcept {
-        m_state.last_literal_block_distance =
-            a_CONSTRAINT.literal_block_distance;
-        m_state.last_learned_length =
-            static_cast<int>(a_CONSTRAINT.positive_variable_indices.size() +
-                             a_CONSTRAINT.negative_variable_indices.size());
+    inline void on_learned_constraint_added(const int a_LITERAL_BLOCK_DISTANCE,
+                                            const int a_LENGTH) noexcept {
+        m_state.last_literal_block_distance = a_LITERAL_BLOCK_DISTANCE;
+        m_state.last_learned_length         = a_LENGTH;
         m_state.total_learned_literal_block_distance +=
             m_state.last_literal_block_distance;
         m_state.total_learned_length += m_state.last_learned_length;
@@ -352,8 +349,17 @@ class CDCLCoreStateManager {
         if (m_option.cdcl.restart_mode ==
             option::cdcl_restart_mode::CDCLRestartMode::Adaptive) {
             m_state.literal_block_distance_queue.push(
-                a_CONSTRAINT.literal_block_distance);
+                a_LITERAL_BLOCK_DISTANCE);
         }
+    }
+
+    /*************************************************************************/
+    inline void on_learned_constraint_added(
+        const CardinalityConstraint& a_CONSTRAINT) noexcept {
+        this->on_learned_constraint_added(
+            a_CONSTRAINT.literal_block_distance,
+            static_cast<int>(a_CONSTRAINT.positive_variable_indices.size() +
+                             a_CONSTRAINT.negative_variable_indices.size()));
     }
 
     /*************************************************************************/
@@ -387,13 +393,20 @@ class CDCLCoreStateManager {
     }
 
     /*************************************************************************/
-    inline int next_seen_conflict_id(void) {
-        m_state.seen_conflict_id++;
-        if (m_state.seen_conflict_id <= 0) {
+    inline int next_seen_conflict_id(const int a_RESERVE_COUNT = 1) {
+        if (m_state.seen_conflict_id >
+            std::numeric_limits<int>::max() - a_RESERVE_COUNT) {
             m_state.seen_marker.assign(m_model.number_of_variables(), 0);
-            m_state.seen_conflict_id = 1;
+            m_state.seen_conflict_id = 0;
         }
-        return m_state.seen_conflict_id;
+        const int BASE_ID = m_state.seen_conflict_id + 1;
+        m_state.seen_conflict_id += a_RESERVE_COUNT;
+        return BASE_ID;
+    }
+
+    /*************************************************************************/
+    inline int seen_marker_of(const int a_VARIABLE_INDEX) const noexcept {
+        return m_state.seen_marker[a_VARIABLE_INDEX];
     }
 
     /*************************************************************************/
