@@ -17,10 +17,11 @@ Please refer to the [project page](https://snowberryfield.github.io/printemps/) 
 ## Quick Start
 
 ### C++ Header-Only Library
-Include `printemps/printemps.h` with C++17 (and optionally OpenMP):
+Include `printemps.h` with C++17 (and optionally OpenMP):
 ```bash
-g++ -std=c++17 -O3 -fopenmp -I./printemps example/knapsack.cpp -o knapsack
+g++ -std=c++17 -O3 -I./printemps [-fopenmp] example/knapsack.cpp -o knapsack
 ```
+*(Omit `-fopenmp` when compiling with Apple Clang on macOS, or use Homebrew GCC for OpenMP support.)*
 
 ### Standalone Solver
 Build the standalone CLI solver with `make`:
