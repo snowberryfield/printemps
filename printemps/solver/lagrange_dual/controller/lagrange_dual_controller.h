@@ -195,7 +195,7 @@ class LagrangeDualController {
     }
 
     /*************************************************************************/
-    inline void run(void) {
+    inline bool run(void) {
         const double TOTAL_ELAPSED_TIME = this->m_time_keeper.clock();
         const bool   IS_ENABLED_PRINT =
             this->m_option.output.verbose >= option::verbose::Outer;
@@ -205,7 +205,7 @@ class LagrangeDualController {
          */
         if (this->satisfy_solved_skip_condition(IS_ENABLED_PRINT)) {
             m_result.initialize();
-            return;
+            return false;
         }
 
         /**
@@ -213,7 +213,7 @@ class LagrangeDualController {
          */
         if (this->satisfy_not_applicable_skip_condition(IS_ENABLED_PRINT)) {
             m_result.initialize();
-            return;
+            return false;
         }
 
         /**
@@ -221,7 +221,7 @@ class LagrangeDualController {
          */
         if (this->satisfy_interrupted_skip_condition(IS_ENABLED_PRINT)) {
             m_result.initialize();
-            return;
+            return false;
         }
 
         /**
@@ -230,7 +230,7 @@ class LagrangeDualController {
         if (this->satisfy_time_over_skip_condition(TOTAL_ELAPSED_TIME,
                                                    IS_ENABLED_PRINT)) {
             m_result.initialize();
-            return;
+            return false;
         }
 
         /**
@@ -239,7 +239,7 @@ class LagrangeDualController {
          */
         if (this->satisfy_reach_target_skip_condition(IS_ENABLED_PRINT)) {
             m_result.initialize();
-            return;
+            return false;
         }
 
         /**
@@ -440,6 +440,7 @@ class LagrangeDualController {
          * Run the call-back function if specified.
          */
         this->m_callback(this->m_global_state_ptr);
+        return true;
     }
 
     /*************************************************************************/

@@ -149,11 +149,66 @@ class Solver {
         Result<T_Variable, T_Expression> result(  //
             named_solution, status, m_global_state.feasible_solution_archive);
 
+        const bool IS_ENABLED_SUMMARY =
+            m_option.output.verbose >= option::verbose::Minimal;
+        if (IS_ENABLED_SUMMARY) {
+            utility::print_single_line(true);
+
+            if (status.is_proven_infeasible()) {
+                utility::print_info(
+                    " -- Status: INFEASIBLE (No feasible solution exists)",
+                    true);
+            } else {
+                const std::string FEASIBILITY_SUFFIX =
+                    named_solution.is_feasible()
+                        ? " (Feasible solution found)"
+                        : " (No feasible solution found)";
+                utility::print_info(
+                    " -- Status: " +
+                        TerminationStatusInverseMap.at(
+                            named_solution.termination_status()) +
+                        FEASIBILITY_SUFFIX,
+                    true);
+
+                const double OBJECTIVE = named_solution.objective() == 0.0
+                                             ? 0.0
+                                             : named_solution.objective();
+                const double VIOLATION = named_solution.total_violation() == 0.0
+                                             ? 0.0
+                                             : named_solution.total_violation();
+
+                utility::print_info(
+                    " -- Objective: " + std::to_string(OBJECTIVE), true);
+                utility::print_info(
+                    " -- Total violation: " + std::to_string(VIOLATION), true);
+            }
+
+            utility::print_info(
+                " -- Elapsed time: " +
+                    utility::to_string(status.elapsed_time, "%.3fsec"),
+                true);
+            utility::print_info(
+                " -- Tabu search loops: " +
+                    std::to_string(status.number_of_tabu_search_loops),
+                true);
+
+            if (!status.is_proven_infeasible() &&
+                m_model_ptr->neighborhood().is_cache_enabled()) {
+                const auto& CACHE =
+                    m_model_ptr->neighborhood().evaluation_cache();
+                const double HIT_RATE = CACHE.cache_hit_rate() * 100.0;
+                utility::print_info(
+                    " -- Evaluation cache hit rate: " +
+                        utility::to_string(HIT_RATE, "%.2f%%"),
+                    true);
+            }
+        }
+
         return result;
     }
 
     /*************************************************************************/
-    inline void run_pdlp(void) {
+    inline bool run_pdlp(void) {
         const double START_TIME = m_time_keeper.clock();
         m_pdlp_controller.setup(m_model_ptr,         //
                                 &m_global_state,     //
@@ -162,14 +217,17 @@ class Solver {
                                 m_check_interrupt,   //
                                 m_callback,          //
                                 m_option);
-        m_pdlp_controller.run();
+        if (!m_pdlp_controller.run()) {
+            return false;
+        }
         const double ELAPSED_TIME = m_time_keeper.clock() - START_TIME;
         m_global_state.execution_statistics.record_pdlp_run(
             m_pdlp_controller.result().core.number_of_iterations, ELAPSED_TIME);
+        return true;
     }
 
     /*************************************************************************/
-    inline void run_cdcl(void) {
+    inline bool run_cdcl(void) {
         const double START_TIME = m_time_keeper.clock();
         m_cdcl_controller.setup(m_model_ptr,         //
                                 &m_global_state,     //
@@ -178,16 +236,19 @@ class Solver {
                                 m_check_interrupt,   //
                                 m_callback,          //
                                 m_option);
-        m_cdcl_controller.run();
+        if (!m_cdcl_controller.run()) {
+            return false;
+        }
         const double ELAPSED_TIME = m_time_keeper.clock() - START_TIME;
         m_current_solution        = m_global_state.incumbent_holder
                                  .global_augmented_incumbent_sparse_solution();
         m_global_state.execution_statistics.record_cdcl_run(
             m_cdcl_controller.result().core.number_of_iterations, ELAPSED_TIME);
+        return true;
     }
 
     /*************************************************************************/
-    inline void run_lagrange_dual(void) {
+    inline bool run_lagrange_dual(void) {
         const double START_TIME = m_time_keeper.clock();
         m_lagrange_dual_controller.setup(m_model_ptr,         //
                                          &m_global_state,     //
@@ -196,17 +257,20 @@ class Solver {
                                          m_check_interrupt,   //
                                          m_callback,          //
                                          m_option);
-        m_lagrange_dual_controller.run();
+        if (!m_lagrange_dual_controller.run()) {
+            return false;
+        }
         const double ELAPSED_TIME = m_time_keeper.clock() - START_TIME;
         m_current_solution        = m_global_state.incumbent_holder
                                  .global_augmented_incumbent_sparse_solution();
         m_global_state.execution_statistics.record_lagrange_dual_run(
             m_lagrange_dual_controller.result().core.number_of_iterations,
             ELAPSED_TIME);
+        return true;
     }
 
     /*************************************************************************/
-    inline void run_local_search(void) {
+    inline bool run_local_search(void) {
         const double START_TIME = m_time_keeper.clock();
         m_local_search_controller.setup(m_model_ptr,         //
                                         &m_global_state,     //
@@ -215,13 +279,16 @@ class Solver {
                                         m_check_interrupt,   //
                                         m_callback,          //
                                         m_option);
-        m_local_search_controller.run();
+        if (!m_local_search_controller.run()) {
+            return false;
+        }
         const double ELAPSED_TIME = m_time_keeper.clock() - START_TIME;
         m_current_solution        = m_global_state.incumbent_holder
                                  .global_augmented_incumbent_sparse_solution();
         m_global_state.execution_statistics.record_local_search_run(
             m_local_search_controller.result().core.number_of_iterations,
             ELAPSED_TIME);
+        return true;
     }
 
     /*************************************************************************/
@@ -401,40 +468,48 @@ class Solver {
             ALGORITHM_NAME, m_time_keeper,
             m_option.output.verbose == option::verbose::Minimal);
 
+        bool executed = false;
         switch (a_ALGORITHM) {
             case option::algorithm_type::AlgorithmType::PDLP: {
                 PROFILE("pdlp") {
-                    this->run_pdlp();
+                    executed = this->run_pdlp();
                 }
                 break;
             }
             case option::algorithm_type::AlgorithmType::CDCL: {
                 PROFILE("cdcl") {
-                    this->run_cdcl();
+                    executed = this->run_cdcl();
                 }
                 break;
             }
             case option::algorithm_type::AlgorithmType::LagrangeDual: {
                 PROFILE("lagrange_dual") {
-                    this->run_lagrange_dual();
+                    executed = this->run_lagrange_dual();
                 }
                 break;
             }
             case option::algorithm_type::AlgorithmType::LocalSearch: {
                 PROFILE("local_search") {
-                    this->run_local_search();
+                    executed = this->run_local_search();
                 }
                 break;
             }
             case option::algorithm_type::AlgorithmType::TabuSearch: {
                 PROFILE("tabu_search") {
                     this->run_tabu_search();
+                    executed = true;
                 }
                 break;
             }
             default: {
                 return false;
             }
+        }
+
+        if (!executed) {
+            m_global_state.minimal_progress_tracker.clear_running_status(
+                m_option.output.verbose == option::verbose::Minimal);
+            return false;
         }
 
         if (a_ALGORITHM != option::algorithm_type::AlgorithmType::TabuSearch) {
@@ -775,15 +850,21 @@ class Solver {
                 }
             }
         } else {
-            for (const auto& algorithm : m_option.general.algorithm_sequence) {
+            const auto& SEQUENCE = m_option.general.algorithm_sequence;
+            for (std::size_t i = 0; i < SEQUENCE.size(); i++) {
+                const auto algorithm = SEQUENCE[i];
                 this->run_algorithm(algorithm);
                 if (this->should_terminate_early()) {
                     const std::string ALGORITHM_NAME =
                         option::algorithm_type::AlgorithmTypeInverseMap.at(
                             algorithm);
+                    const bool HAS_REMAINING = (i + 1 < SEQUENCE.size());
                     utility::print_message(
                         ALGORITHM_NAME +
-                            " terminated early. Skipping remaining phases.",
+                            (HAS_REMAINING
+                                 ? " terminated early. Skipping remaining "
+                                   "phases."
+                                 : " terminated early."),
                         m_option.output.verbose >= option::verbose::Outer);
                     return this->postprocess();
                 }

@@ -182,7 +182,7 @@ class PDLPController {
     }
 
     /*************************************************************************/
-    inline void run(void) {
+    inline bool run(void) {
         const double TOTAL_ELAPSED_TIME = this->m_time_keeper.clock();
         /**
          * Skip PDLP if the problem has already been solved.
@@ -190,7 +190,7 @@ class PDLPController {
         if (this->satisfy_solved_skip_condition(  //
                 this->m_option.output.verbose >= option::verbose::Outer)) {
             m_result.initialize();
-            return;
+            return false;
         }
 
         /**
@@ -199,7 +199,7 @@ class PDLPController {
         if (this->satisfy_interrupted_skip_condition(
                 this->m_option.output.verbose >= option::verbose::Outer)) {
             m_result.initialize();
-            return;
+            return false;
         }
 
         /**
@@ -209,7 +209,7 @@ class PDLPController {
                 TOTAL_ELAPSED_TIME,
                 this->m_option.output.verbose >= option::verbose::Outer)) {
             m_result.initialize();
-            return;
+            return false;
         }
 
         /**
@@ -218,7 +218,7 @@ class PDLPController {
         if (this->satisfy_target_skip_condition(this->m_option.output.verbose >=
                                                 option::verbose::Outer)) {
             m_result.initialize();
-            return;
+            return false;
         }
 
         /**
@@ -242,7 +242,7 @@ class PDLPController {
                 instance,
                 this->m_option.output.verbose >= option::verbose::Outer)) {
             m_result.initialize();
-            return;
+            return false;
         }
 
         instance.scaling(m_option.pdlp.number_of_ruiz_scaling,
@@ -307,6 +307,7 @@ class PDLPController {
          * Run the call-back function if specified.
          */
         this->m_callback(this->m_global_state_ptr);
+        return true;
     }
 
     /*************************************************************************/

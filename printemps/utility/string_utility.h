@@ -170,11 +170,10 @@ inline std::string base_name(const std::string &a_ORIGINAL) {
 
 /*****************************************************************************/
 inline std::string bold(const std::string &a_ORIGINAL) {
-#ifdef _PRINTEMPS_STYLING
-    return "\e[1m" + a_ORIGINAL + "\e[0m";
-#else
+    if (is_styling_enabled()) {
+        return "\e[1m" + a_ORIGINAL + "\e[0m";
+    }
     return a_ORIGINAL;
-#endif
 }
 
 /*****************************************************************************/

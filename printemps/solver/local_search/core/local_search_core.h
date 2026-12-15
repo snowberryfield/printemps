@@ -300,17 +300,17 @@ class LocalSearchCore {
         std::string color_incumbent_feasible_begin = "";
         std::string color_incumbent_feasible_end   = "";
 
-#ifdef _PRINTEMPS_STYLING
-        if (CURRENT_SOLUTION_SCORE.is_feasible) {
-            color_current_feasible_begin = constant::CYAN;
-            color_current_feasible_end   = constant::NO_COLOR;
-        }
+        if (utility::is_styling_enabled()) {
+            if (CURRENT_SOLUTION_SCORE.is_feasible) {
+                color_current_feasible_begin = constant::CYAN;
+                color_current_feasible_end   = constant::NO_COLOR;
+            }
 
-        if (INCUMBENT_SOLUTION_SCORE.is_feasible) {
-            color_incumbent_feasible_begin = constant::CYAN;
-            color_incumbent_feasible_end   = constant::NO_COLOR;
+            if (INCUMBENT_SOLUTION_SCORE.is_feasible) {
+                color_incumbent_feasible_begin = constant::CYAN;
+                color_incumbent_feasible_end   = constant::NO_COLOR;
+            }
         }
-#endif
 
         std::printf(
             " INITIAL |          -           - | %9.2e %s(%8.2e)%s | %9.2e "
@@ -363,30 +363,30 @@ class LocalSearchCore {
         std::string color_incumbent_update_begin   = "";
         std::string color_incumbent_update_end     = "";
 
-#ifdef _PRINTEMPS_STYLING
-        if (CURRENT_SOLUTION_SCORE.is_feasible) {
-            color_current_feasible_begin = constant::CYAN;
-            color_current_feasible_end   = constant::NO_COLOR;
+        if (utility::is_styling_enabled()) {
+            if (CURRENT_SOLUTION_SCORE.is_feasible) {
+                color_current_feasible_begin = constant::CYAN;
+                color_current_feasible_end   = constant::NO_COLOR;
+            }
+
+            if (INCUMBENT_SOLUTION_SCORE.is_feasible) {
+                color_incumbent_feasible_begin = constant::CYAN;
+                color_incumbent_feasible_end   = constant::NO_COLOR;
+            }
+
+            if (STATE.update_status &  //
+                solution::IncumbentHolderConstant::
+                    STATUS_GLOBAL_AUGMENTED_INCUMBENT_UPDATE) {
+                color_current_feasible_begin = constant::YELLOW;
+                color_current_feasible_end   = constant::NO_COLOR;
+
+                color_incumbent_feasible_begin = constant::YELLOW;
+                color_incumbent_feasible_end   = constant::NO_COLOR;
+
+                color_incumbent_update_begin = constant::YELLOW;
+                color_incumbent_update_end   = constant::NO_COLOR;
+            }
         }
-
-        if (INCUMBENT_SOLUTION_SCORE.is_feasible) {
-            color_incumbent_feasible_begin = constant::CYAN;
-            color_incumbent_feasible_end   = constant::NO_COLOR;
-        }
-
-        if (STATE.update_status &  //
-            solution::IncumbentHolderConstant::
-                STATUS_GLOBAL_AUGMENTED_INCUMBENT_UPDATE) {
-            color_current_feasible_begin = constant::YELLOW;
-            color_current_feasible_end   = constant::NO_COLOR;
-
-            color_incumbent_feasible_begin = constant::YELLOW;
-            color_incumbent_feasible_end   = constant::NO_COLOR;
-
-            color_incumbent_update_begin = constant::YELLOW;
-            color_incumbent_update_end   = constant::NO_COLOR;
-        }
-#endif
 
         std::printf(  //
             "%s | %10d  %10d |%s%c%9.2e%s %s(%8.2e)%s |%s%c%9.2e%s "

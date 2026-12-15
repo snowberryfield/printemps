@@ -136,12 +136,12 @@ class CDCLCoreLogger {
         std::string color_feasible_begin = "";
         std::string color_feasible_end   = "";
 
-#ifdef _PRINTEMPS_STYLING
-        if (TOTAL_VARIABLES > 0 && ASSIGNED_VARIABLES == TOTAL_VARIABLES) {
-            color_feasible_begin = constant::CYAN;
-            color_feasible_end   = constant::NO_COLOR;
+        if (utility::is_styling_enabled()) {
+            if (TOTAL_VARIABLES > 0 && ASSIGNED_VARIABLES == TOTAL_VARIABLES) {
+                color_feasible_begin = constant::CYAN;
+                color_feasible_end   = constant::NO_COLOR;
+            }
         }
-#endif
 
         const auto LAST_CONFLICT =
             m_state_manager_ptr->last_conflict_constraint();

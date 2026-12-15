@@ -113,7 +113,10 @@ class Standalone {
         } else {
             throw std::runtime_error(printemps::utility::format_error_location(
                 __FILE__, __LINE__, __func__,
-                "The specified instance file format is not supported."));
+                "The specified instance file format is not supported: '" +
+                    CONFIGURATION.instance_file_name +
+                    "'. Supported extensions are .mps, .lp, .opb, .wbo, .pb, "
+                    "and .wcnf."));
         }
 
         m_model.set_name(
@@ -334,50 +337,6 @@ class Standalone {
             }
         }
 
-        const bool IS_ENABLED_SUMMARY =
-            m_option.output.verbose >= printemps::option::verbose::Minimal;
-
-        utility::print_single_line(IS_ENABLED_SUMMARY);
-
-        if (RESULT.status.is_proven_infeasible()) {
-            printemps::utility::print_info(
-                " -- Status: INFEASIBLE (No feasible solution exists)",
-                IS_ENABLED_SUMMARY);
-        } else {
-            if (RESULT.solution.is_feasible()) {
-                printemps::utility::print_info(
-                    " -- Status: " +
-                        solver::TerminationStatusInverseMap.at(
-                            RESULT.solution.termination_status()) +
-                        " (Feasible solution found)",
-                    IS_ENABLED_SUMMARY);
-            } else {
-                printemps::utility::print_info(
-                    " -- Status: " +
-                        solver::TerminationStatusInverseMap.at(
-                            RESULT.solution.termination_status()) +
-                        " (No feasible solution found)",
-                    IS_ENABLED_SUMMARY);
-            }
-
-            printemps::utility::print_info(
-                " -- Objective: " + std::to_string(RESULT.solution.objective()),
-                IS_ENABLED_SUMMARY);
-
-            printemps::utility::print_info(
-                " -- Total violation: " +
-                    std::to_string(RESULT.solution.total_violation()),
-                IS_ENABLED_SUMMARY);
-
-            if (m_model.neighborhood().is_cache_enabled()) {
-                const auto  &CACHE = m_model.neighborhood().evaluation_cache();
-                const double HIT_RATE = CACHE.cache_hit_rate() * 100.0;
-                printemps::utility::print_info(
-                    " -- Evaluation cache hit rate: " +
-                        printemps::utility::to_string(HIT_RATE, "%.2f%%"),
-                    IS_ENABLED_SUMMARY);
-            }
-        }
         RESULT.solution.write_json_by_name("incumbent.json");
         RESULT.solution.write_solution("incumbent.sol");
         RESULT.status.write_json_by_name("status.json");

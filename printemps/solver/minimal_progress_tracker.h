@@ -287,13 +287,13 @@ class MinimalProgressTracker {
 
         std::string violation_string;
         if (HAS_FEASIBLE || current_violation <= constant::EPSILON) {
-#ifdef _PRINTEMPS_STYLING
-            violation_string = constant::CYAN +
-                               utility::to_string(0.0, "%9.3e") +
-                               constant::NO_COLOR;
-#else
-            violation_string = utility::to_string(0.0, "%9.3e");
-#endif
+            if (utility::is_styling_enabled()) {
+                violation_string = constant::CYAN +
+                                   utility::to_string(0.0, "%9.3e") +
+                                   constant::NO_COLOR;
+            } else {
+                violation_string = utility::to_string(0.0, "%9.3e");
+            }
         } else {
             violation_string = utility::to_string(current_violation, "%9.3e");
         }

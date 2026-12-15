@@ -23,6 +23,15 @@ inline bool is_terminal(void) {
 }
 
 /******************************************************************************/
+inline bool is_styling_enabled(void) {
+#ifdef _PRINTEMPS_STYLING
+    return is_terminal();
+#else
+    return false;
+#endif
+}
+
+/******************************************************************************/
 inline void print_single_line(const bool a_IS_ENABLED) {
     if (!a_IS_ENABLED) {
         return;
