@@ -651,51 +651,85 @@ class PartialFeasibleEnumerator {
     inline void print(
         const PartialFeasibleEnumeratorResult<T_Variable, T_Expression>&
             a_RESULT) const {
-        const int SMALL_CONSTRAINT_GROUPS_SIZE =
-            static_cast<int>(a_RESULT.small_constraint_groups.size());
-        if (SMALL_CONSTRAINT_GROUPS_SIZE > 0) {
-            int number_of_fixed_variables    = 0;
-            int number_of_equal_pairs        = 0;
-            int number_of_not_equal_pairs    = 0;
-            int number_of_binary_clauses     = 0;
-            int number_of_neighborhood_moves = 0;
-            for (const auto& constraint_group :
-                 a_RESULT.small_constraint_groups) {
-                number_of_fixed_variables +=
-                    static_cast<int>(constraint_group.fixed_variables.size());
-                number_of_equal_pairs += static_cast<int>(
-                    constraint_group.equal_variable_pairs.size());
-                number_of_not_equal_pairs += static_cast<int>(
-                    constraint_group.not_equal_variable_pairs.size());
-                number_of_binary_clauses += static_cast<int>(
-                    constraint_group.implied_binary_clauses.size());
-            }
-            for (const auto& constraint_group :
-                 a_RESULT.neighborhood_constraint_groups) {
-                number_of_neighborhood_moves +=
-                    static_cast<int>(constraint_group.solutions.size());
-            }
+        if (a_RESULT.small_constraint_groups.empty()) {
+            return;
+        }
 
-            utility::print_info(
-                " -- Constraint groups: #All = " +
-                    utility::to_string(SMALL_CONSTRAINT_GROUPS_SIZE, "%d") +
-                    ", #Neighborhood = " +
-                    utility::to_string(
-                        a_RESULT.neighborhood_constraint_groups.size(), "%d") +
-                    ", #Neighborhood moves = " +
-                    utility::to_string(number_of_neighborhood_moves, "%d"),
-                true);
-            utility::print_info(
-                " -- Extracted relations: #Fixed = " +
-                    utility::to_string(number_of_fixed_variables, "%d") +
-                    ", #Equal = " +
-                    utility::to_string(number_of_equal_pairs, "%d") +
-                    ", #Not equal = " +
-                    utility::to_string(number_of_not_equal_pairs, "%d") +
-                    ", #Binary clauses = " +
-                    utility::to_string(number_of_binary_clauses, "%d"),
+        struct RowStatistics {
+            int number_of_variables       = 0;
+            int number_of_constraints     = 0;
+            int number_of_solutions       = 0;
+            int number_of_fixed_variables = 0;
+            int number_of_equal_pairs     = 0;
+            int number_of_not_equal_pairs = 0;
+            int number_of_binary_clauses  = 0;
+        };
+
+        const std::string BORDER_OUTER =
+            "------+-----------------------------+-----------------------------"
+            "--------------";
+        const std::string HEADER_1 =
+            "      |      Constraint Group       |            Extracted "
+            "Relations            ";
+        const std::string BORDER_INNER =
+            "------+---------+---------+---------+---------+---------+---------"
+            "+-------------";
+        const std::string HEADER_2 =
+            "  No. |    Vars | Constrs |    Sols |   Fixed |   Equal | "
+            "Not Eq. | Bin.Clauses ";
+
+        auto format_row = [](const std::string&   a_LABEL,
+                             const RowStatistics& a_STATISTICS) -> std::string {
+            return a_LABEL + "| " +
+                   utility::int_format(a_STATISTICS.number_of_variables, 7) +
+                   " | " +
+                   utility::int_format(a_STATISTICS.number_of_constraints, 7) +
+                   " | " +
+                   utility::int_format(a_STATISTICS.number_of_solutions, 7) +
+                   " | " +
+                   utility::int_format(a_STATISTICS.number_of_fixed_variables,
+                                       7) +
+                   " | " +
+                   utility::int_format(a_STATISTICS.number_of_equal_pairs, 7) +
+                   " | " +
+                   utility::int_format(a_STATISTICS.number_of_not_equal_pairs,
+                                       7) +
+                   " | " +
+                   utility::int_format(a_STATISTICS.number_of_binary_clauses,
+                                       11) +
+                   " ";
+        };
+
+        utility::print(BORDER_OUTER, true);
+        utility::print(HEADER_1, true);
+        utility::print(BORDER_INNER, true);
+        utility::print(HEADER_2, true);
+        utility::print(BORDER_INNER, true);
+
+        int group_number = 0;
+        for (const auto& constraint_group : a_RESULT.small_constraint_groups) {
+            group_number++;
+            RowStatistics row;
+            row.number_of_variables =
+                static_cast<int>(constraint_group.variable_ptrs.size());
+            row.number_of_constraints =
+                static_cast<int>(constraint_group.constraint_ptrs.size());
+            row.number_of_solutions = constraint_group.number_of_solutions;
+            row.number_of_fixed_variables =
+                static_cast<int>(constraint_group.fixed_variables.size());
+            row.number_of_equal_pairs =
+                static_cast<int>(constraint_group.equal_variable_pairs.size());
+            row.number_of_not_equal_pairs = static_cast<int>(
+                constraint_group.not_equal_variable_pairs.size());
+            row.number_of_binary_clauses = static_cast<int>(
+                constraint_group.implied_binary_clauses.size());
+
+            utility::print(
+                format_row(utility::int_format(group_number, 5) + " ", row),
                 true);
         }
+
+        utility::print(BORDER_INNER, true);
     }
 
     /*************************************************************************/

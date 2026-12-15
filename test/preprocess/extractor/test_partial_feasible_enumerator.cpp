@@ -396,6 +396,58 @@ TEST(TestPartialFeasibleEnumerator, neighborhood_constraint_groups) {
                      enumerator.neighborhood_constraint_groups().size()));
 }
 
+/*****************************************************************************/
+TEST(TestPartialFeasibleEnumerator, print) {
+    /// case 01: empty result prints nothing
+    {
+        model::Model<int, double>                          model;
+        preprocess::PartialFeasibleEnumerator<int, double> enumerator(&model);
+        preprocess::PartialFeasibleEnumeratorResult<int, double> result;
+
+        testing::internal::CaptureStdout();
+        enumerator.print(result);
+        const std::string OUTPUT = testing::internal::GetCapturedStdout();
+        EXPECT_TRUE(OUTPUT.empty());
+    }
+
+    /// case 02: non-empty result prints an 80-column summary table
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variables("x", 4, 0, 1);
+        auto& y = model.create_variables("y", 3, 0, 1);
+        auto& f = model.create_constraints("f", 4);
+        f(0)    = x(0) + x(1) - x(2) - x(3) == 1;
+        f(1)    = x(0) + x(1) + x(2) + x(3) == 3;
+        f(2)    = y(0) + y(1) + y(2) == 1;
+        f(3)    = y(0) + y(1) <= 1;
+        model.builder().setup_unique_names();
+        model.builder().update_derived_components(true, false, 1);
+
+        const auto RESULT =
+            model.partial_feasible_enumerator().run(false, false, 1);
+
+        testing::internal::CaptureStdout();
+        model.partial_feasible_enumerator().print(RESULT);
+        const std::string OUTPUT = testing::internal::GetCapturedStdout();
+
+        std::istringstream input_stream(OUTPUT);
+        std::string        line;
+        int                line_count = 0;
+        while (std::getline(input_stream, line)) {
+            EXPECT_EQ(80u, line.size()) << line;
+            line_count++;
+        }
+        EXPECT_EQ(8, line_count);
+        EXPECT_NE(std::string::npos, OUTPUT.find("Constraint Group"));
+        EXPECT_NE(std::string::npos, OUTPUT.find("Extracted Relations"));
+        EXPECT_NE(std::string::npos,
+                  OUTPUT.find("  No. |    Vars | Constrs |    Sols |   Fixed "
+                              "|   Equal | Not Eq. | Bin.Clauses "));
+        EXPECT_EQ(std::string::npos, OUTPUT.find("Total "));
+    }
+}
+
 }  // namespace
 /*****************************************************************************/
 // END
