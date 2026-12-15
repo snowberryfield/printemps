@@ -101,29 +101,69 @@ TEST(TestCDCLStaticModel, setup_initial_activities) {
 
 /*****************************************************************************/
 TEST(TestCDCLStaticModel, setup_initial_phases) {
-    // Neutral variables (no covering/packing constraint type):
+    // 1. Neutral variables (zero constraint polarity score):
     // negative minimization objective coefficient -> phase 1, otherwise 0.
-    matrix_model::MatrixModel matrix_model;
-    matrix_model.number_of_variables   = 3;
-    matrix_model.number_of_constraints = 1;
+    {
+        matrix_model::MatrixModel matrix_model;
+        matrix_model.number_of_variables              = 3;
+        matrix_model.number_of_constraints            = 0;
+        matrix_model.constraint_coefficients.row_ptrs = {0};
+        matrix_model.objective_coefficients.values    = {-5.0, 0.0, 3.0};
+        for (int i = 0; i < 3; i++) {
+            matrix_model.variable_lower_bounds.values.push_back(0.0);
+            matrix_model.variable_upper_bounds.values.push_back(1.0);
+        }
 
-    matrix_model.constraint_coefficients.row_ptrs       = {0, 3};
-    matrix_model.constraint_coefficients.column_indices = {0, 1, 2};
-    matrix_model.constraint_coefficients.values         = {2.0, 3.0, 4.0};
-    matrix_model.constraint_lower_bounds.values.push_back(2.0);
-    matrix_model.constraint_upper_bounds.values.push_back(10.0);
-
-    matrix_model.objective_coefficients.values = {-5.0, 0.0, 3.0};
-    for (int i = 0; i < 3; i++) {
-        matrix_model.variable_lower_bounds.values.push_back(0.0);
-        matrix_model.variable_upper_bounds.values.push_back(1.0);
+        auto static_model = CDCLStaticModelBuilder::build(&matrix_model);
+        ASSERT_EQ(static_model.initial_phases().size(), 3u);
+        EXPECT_EQ(static_model.initial_phases()[0], 1);
+        EXPECT_EQ(static_model.initial_phases()[1], 0);
+        EXPECT_EQ(static_model.initial_phases()[2], 0);
     }
 
-    auto static_model = CDCLStaticModelBuilder::build(&matrix_model);
-    ASSERT_EQ(static_model.initial_phases().size(), 3u);
-    EXPECT_EQ(static_model.initial_phases()[0], 1);
-    EXPECT_EQ(static_model.initial_phases()[1], 0);
-    EXPECT_EQ(static_model.initial_phases()[2], 0);
+    // 2. General PB lower-bound constraint (positive literals only -> phase 1)
+    {
+        matrix_model::MatrixModel matrix_model;
+        matrix_model.number_of_variables                    = 3;
+        matrix_model.number_of_constraints                  = 1;
+        matrix_model.constraint_coefficients.row_ptrs       = {0, 3};
+        matrix_model.constraint_coefficients.column_indices = {0, 1, 2};
+        matrix_model.constraint_coefficients.values         = {2.0, 3.0, 4.0};
+        matrix_model.constraint_lower_bounds.values.push_back(2.0);
+        matrix_model.constraint_upper_bounds.values.push_back(10.0);
+        for (int i = 0; i < 3; i++) {
+            matrix_model.variable_lower_bounds.values.push_back(0.0);
+            matrix_model.variable_upper_bounds.values.push_back(1.0);
+        }
+
+        auto static_model = CDCLStaticModelBuilder::build(&matrix_model);
+        ASSERT_EQ(static_model.initial_phases().size(), 3u);
+        EXPECT_EQ(static_model.initial_phases()[0], 1);
+        EXPECT_EQ(static_model.initial_phases()[1], 1);
+        EXPECT_EQ(static_model.initial_phases()[2], 1);
+    }
+
+    // 3. General PB upper-bound constraint (negative literals only -> phase 0)
+    {
+        matrix_model::MatrixModel matrix_model;
+        matrix_model.number_of_variables                    = 3;
+        matrix_model.number_of_constraints                  = 1;
+        matrix_model.constraint_coefficients.row_ptrs       = {0, 3};
+        matrix_model.constraint_coefficients.column_indices = {0, 1, 2};
+        matrix_model.constraint_coefficients.values         = {2.0, 3.0, 4.0};
+        matrix_model.constraint_lower_bounds.values.push_back(0.0);
+        matrix_model.constraint_upper_bounds.values.push_back(2.0);
+        for (int i = 0; i < 3; i++) {
+            matrix_model.variable_lower_bounds.values.push_back(0.0);
+            matrix_model.variable_upper_bounds.values.push_back(1.0);
+        }
+
+        auto static_model = CDCLStaticModelBuilder::build(&matrix_model);
+        ASSERT_EQ(static_model.initial_phases().size(), 3u);
+        EXPECT_EQ(static_model.initial_phases()[0], 0);
+        EXPECT_EQ(static_model.initial_phases()[1], 0);
+        EXPECT_EQ(static_model.initial_phases()[2], 0);
+    }
 }
 
 /*****************************************************************************/

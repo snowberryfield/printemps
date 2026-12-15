@@ -575,14 +575,13 @@ class CDCLStaticModelBuilder {
             if (ROW_BEGIN == ROW_END) {
                 continue;
             }
-
-            bool is_must_cover = false;
-            bool is_packing    = false;
-
             if (!instance_ptr->constraint_index_map.contains_second(
                     constraint_index)) {
                 continue;
             }
+
+            bool  is_must_cover = false;
+            bool  is_packing    = false;
             auto* constraint_ptr =
                 instance_ptr->constraint_index_map.reverse_at(constraint_index);
             switch (constraint_ptr->type()) {
@@ -606,7 +605,6 @@ class CDCLStaticModelBuilder {
                             instance_ptr->variable_index_map.forward_at(
                                 key_variable_ptr);
                     }
-
                     for (int entry_index = ROW_BEGIN; entry_index < ROW_END;
                          entry_index++) {
                         const int VARIABLE_INDEX =
@@ -635,6 +633,99 @@ class CDCLStaticModelBuilder {
             }
         }
 
+        std::vector<double> polarity_scores(NUMBER_OF_VARIABLES, 0.0);
+
+        auto compute_violation_probability =
+            [](const double a_RIGHT_HAND_SIDE, const double a_TOTAL_WEIGHT,
+               const double a_SUM_OF_SQUARED_WEIGHTS) -> double {
+            if (a_SUM_OF_SQUARED_WEIGHTS <= 0.0) {
+                return 0.0;
+            }
+            const double MEAN = 0.5 * a_TOTAL_WEIGHT;
+            const double STANDARD_DEVIATION =
+                0.5 * std::sqrt(a_SUM_OF_SQUARED_WEIGHTS);
+            const double Z_SCORE =
+                (a_RIGHT_HAND_SIDE - 0.5 - MEAN) / STANDARD_DEVIATION;
+            constexpr double INVERSE_SQRT_TWO = 0.70710678118654752440;
+            return 0.5 * std::erfc(-Z_SCORE * INVERSE_SQRT_TWO);
+        };
+
+        for (const auto& [first_literal, second_literal] :
+             a_static_model_ptr->m_initial_binary_clauses) {
+            constexpr double CONTRIBUTION = 0.125;  // (1/2) * (1/4)
+            polarity_scores[literal_variable(first_literal)] +=
+                (literal_sign(first_literal) == 0 ? CONTRIBUTION
+                                                  : -CONTRIBUTION);
+            polarity_scores[literal_variable(second_literal)] +=
+                (literal_sign(second_literal) == 0 ? CONTRIBUTION
+                                                   : -CONTRIBUTION);
+        }
+
+        for (const auto& literals : a_static_model_ptr->m_initial_clauses) {
+            if (literals.empty()) {
+                continue;
+            }
+            const double TOTAL_WEIGHT = static_cast<double>(literals.size());
+            const double VIOLATION_PROBABILITY =
+                compute_violation_probability(1.0, TOTAL_WEIGHT, TOTAL_WEIGHT);
+            const double CONTRIBUTION = VIOLATION_PROBABILITY / TOTAL_WEIGHT;
+            for (const int literal : literals) {
+                polarity_scores[literal_variable(literal)] +=
+                    (literal_sign(literal) == 0 ? CONTRIBUTION : -CONTRIBUTION);
+            }
+        }
+
+        for (const auto& constraint :
+             a_static_model_ptr->m_cardinality_constraints) {
+            const double TOTAL_WEIGHT = static_cast<double>(
+                constraint.positive_variable_indices.size() +
+                constraint.negative_variable_indices.size());
+            if (TOTAL_WEIGHT <= 0.0) {
+                continue;
+            }
+            const double VIOLATION_PROBABILITY = compute_violation_probability(
+                static_cast<double>(constraint.rhs), TOTAL_WEIGHT,
+                TOTAL_WEIGHT);
+            const double CONTRIBUTION = VIOLATION_PROBABILITY / TOTAL_WEIGHT;
+            for (const int variable_index :
+                 constraint.positive_variable_indices) {
+                polarity_scores[variable_index] += CONTRIBUTION;
+            }
+            for (const int variable_index :
+                 constraint.negative_variable_indices) {
+                polarity_scores[variable_index] -= CONTRIBUTION;
+            }
+        }
+
+        for (const auto& constraint :
+             a_static_model_ptr->m_pseudo_boolean_constraints) {
+            const double TOTAL_WEIGHT =
+                static_cast<double>(constraint.unassigned_max_contribution);
+            if (TOTAL_WEIGHT <= 0.0) {
+                continue;
+            }
+            double sum_of_squared_weights = 0.0;
+            for (const auto& term : constraint.terms) {
+                const double COEFFICIENT =
+                    static_cast<double>(term.coefficient);
+                sum_of_squared_weights += COEFFICIENT * COEFFICIENT;
+            }
+            const double VIOLATION_PROBABILITY = compute_violation_probability(
+                static_cast<double>(constraint.rhs), TOTAL_WEIGHT,
+                sum_of_squared_weights);
+            const double SCALE = VIOLATION_PROBABILITY / TOTAL_WEIGHT;
+            for (const auto& [variable_index, coefficient] :
+                 constraint.positive_terms) {
+                polarity_scores[variable_index] +=
+                    static_cast<double>(coefficient) * SCALE;
+            }
+            for (const auto& [variable_index, coefficient] :
+                 constraint.negative_terms) {
+                polarity_scores[variable_index] -=
+                    static_cast<double>(coefficient) * SCALE;
+            }
+        }
+
         auto& initial_phases = a_static_model_ptr->m_initial_phases;
         initial_phases.assign(NUMBER_OF_VARIABLES, 0);
 
@@ -649,13 +740,21 @@ class CDCLStaticModelBuilder {
 
             if (ANY_MUST_COVER && !ANY_PACKING) {
                 initial_phases[variable_index] = 1;
-            } else if (!ANY_MUST_COVER && !ANY_PACKING && HAS_OBJECTIVE &&
-                       instance_ptr->objective_coefficients
-                               .values[variable_index] <
-                           -constant::EPSILON_10) {
-                initial_phases[variable_index] = 1;
-            } else {
+            } else if (!ANY_MUST_COVER && ANY_PACKING) {
                 initial_phases[variable_index] = 0;
+            } else {
+                const double SCORE = polarity_scores[variable_index];
+                if (SCORE > constant::EPSILON_10) {
+                    initial_phases[variable_index] = 1;
+                } else if (SCORE < -constant::EPSILON_10) {
+                    initial_phases[variable_index] = 0;
+                } else if (HAS_OBJECTIVE && instance_ptr->objective_coefficients
+                                                    .values[variable_index] <
+                                                -constant::EPSILON_10) {
+                    initial_phases[variable_index] = 1;
+                } else {
+                    initial_phases[variable_index] = 0;
+                }
             }
         }
 
