@@ -63,8 +63,6 @@ class CDCLCoreStateManager {
                    option::cdcl_restart_mode::CDCLRestartMode::Geometric) {
             m_state.conflict_limit = m_option.cdcl.initial_conflict_limit;
         }
-        m_state.literal_block_distance_queue.setup(
-            m_option.cdcl.restart_adaptive_window);
 
         m_state.trail_indices.assign(NUMBER_OF_VARIABLES,
                                      CDCLCoreConstant::UNASSIGNED_TRAIL_INDEX);
@@ -255,10 +253,26 @@ class CDCLCoreStateManager {
             m_state.last_literal_block_distance;
         m_state.total_learned_length += m_state.last_learned_length;
         m_state.total_learned_count++;
+        m_state.conflicts_since_last_restart++;
 
         if (m_option.cdcl.restart_mode ==
             option::cdcl_restart_mode::CDCLRestartMode::Adaptive) {
-            m_state.literal_block_distance_queue.push(a_LITERAL_BLOCK_DISTANCE);
+            const double VALUE = static_cast<double>(a_LITERAL_BLOCK_DISTANCE);
+            if (m_state.total_learned_count == 1) {
+                m_state.fast_literal_block_distance_average = VALUE;
+                m_state.slow_literal_block_distance_average = VALUE;
+            } else {
+                const double FAST_ALPHA =
+                    2.0 / (static_cast<double>(std::max(
+                               1, m_option.cdcl.restart_adaptive_window)) +
+                           1.0);
+                m_state.fast_literal_block_distance_average +=
+                    FAST_ALPHA *
+                    (VALUE - m_state.fast_literal_block_distance_average);
+                m_state.slow_literal_block_distance_average +=
+                    CDCLCoreConstant::RESTART_ADAPTIVE_SLOW_EMA_ALPHA *
+                    (VALUE - m_state.slow_literal_block_distance_average);
+            }
         }
     }
 
@@ -274,6 +288,7 @@ class CDCLCoreStateManager {
     /*************************************************************************/
     inline void on_restart(void) noexcept {
         m_state.number_of_restarts++;
+        m_state.conflicts_since_last_restart = 0;
         if (m_option.cdcl.restart_mode ==
             option::cdcl_restart_mode::CDCLRestartMode::Luby) {
             m_state.restart_luby_count++;
@@ -285,9 +300,6 @@ class CDCLCoreStateManager {
             m_state.conflict_limit = static_cast<int>(
                 m_state.conflict_limit *
                 m_option.cdcl.restart_exponential_increase_rate);
-        } else if (m_option.cdcl.restart_mode ==
-                   option::cdcl_restart_mode::CDCLRestartMode::Adaptive) {
-            m_state.literal_block_distance_queue.clear();
         }
     }
 
@@ -573,9 +585,18 @@ class CDCLCoreStateManager {
     }
 
     /*************************************************************************/
-    inline const utility::FixedSizeQueue<int>& literal_block_distance_queue(
-        void) const noexcept {
-        return m_state.literal_block_distance_queue;
+    inline int conflicts_since_last_restart(void) const noexcept {
+        return m_state.conflicts_since_last_restart;
+    }
+
+    /*************************************************************************/
+    inline double fast_literal_block_distance_average(void) const noexcept {
+        return m_state.fast_literal_block_distance_average;
+    }
+
+    /*************************************************************************/
+    inline double slow_literal_block_distance_average(void) const noexcept {
+        return m_state.slow_literal_block_distance_average;
     }
 
     /*************************************************************************/

@@ -49,8 +49,10 @@ struct CDCLCoreState {
     int     number_of_decisions;
     int     number_of_propagations;
 
-    int                          restart_luby_count;
-    utility::FixedSizeQueue<int> literal_block_distance_queue;
+    int    restart_luby_count;
+    int    conflicts_since_last_restart;
+    double fast_literal_block_distance_average;
+    double slow_literal_block_distance_average;
 
     std::vector<int> solution;
     std::vector<int> best_solution;
@@ -103,8 +105,10 @@ struct CDCLCoreState {
         this->number_of_decisions                  = 0;
         this->number_of_propagations               = 0;
 
-        this->restart_luby_count = 0;
-        this->literal_block_distance_queue.initialize();
+        this->restart_luby_count                  = 0;
+        this->conflicts_since_last_restart        = 0;
+        this->fast_literal_block_distance_average = 0.0;
+        this->slow_literal_block_distance_average = 0.0;
 
         this->solution.clear();
         this->best_solution.clear();

@@ -120,6 +120,29 @@ class CDCLCoreBrancher {
     }
 
     /*************************************************************************/
+    inline bool is_higher_priority(
+        const int a_FIRST_VARIABLE_INDEX,
+        const int a_SECOND_VARIABLE_INDEX) const noexcept {
+        return m_activities[a_FIRST_VARIABLE_INDEX] >
+                   m_activities[a_SECOND_VARIABLE_INDEX] ||
+               (m_activities[a_FIRST_VARIABLE_INDEX] ==
+                    m_activities[a_SECOND_VARIABLE_INDEX] &&
+                a_FIRST_VARIABLE_INDEX < a_SECOND_VARIABLE_INDEX);
+    }
+
+    /*************************************************************************/
+    inline int peek_max_unassigned_variable(const CDCLModel& a_MODEL) {
+        while (!m_heap.empty()) {
+            const int VARIABLE_INDEX = m_heap.heap_array()[0];
+            if (a_MODEL.value(VARIABLE_INDEX) == CDCLCoreConstant::UNASSIGNED) {
+                return VARIABLE_INDEX;
+            }
+            m_heap.pop(m_activities);
+        }
+        return CDCLCoreConstant::NO_VARIABLE;
+    }
+
+    /*************************************************************************/
     inline int pop_max_unassigned_variable(const CDCLModel& a_MODEL) {
         while (!m_heap.empty()) {
             const int VARIABLE_INDEX = m_heap.pop(m_activities);

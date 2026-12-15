@@ -14,6 +14,7 @@
 #include "cdcl_core_brancher.h"
 #include "cdcl_core_conflict_analyzer.h"
 #include "cdcl_core_logger.h"
+#include "cdcl_clause_sharer.h"
 
 #include "cdcl_iteration_event_type.h"
 
@@ -33,6 +34,11 @@ class CDCLCore {
     std::mt19937                         m_random_engine;
     std::atomic<int>* m_historical_max_number_of_assigned_variables_ptr;
     int               m_historical_max_number_of_assigned_variables;
+    CDCLClauseSharer* m_clause_sharer_ptr;
+    int               m_thread_id;
+    uint64_t          m_shared_clause_cursor;
+    std::vector<CDCLClauseSharer::SharedClause> m_imported_clauses_buffer;
+    std::vector<int>                            m_filtered_shared_literals;
 
     CDCLCoreStateManager     m_state_manager;
     CDCLCoreBrancher         m_brancher;
@@ -174,19 +180,14 @@ class CDCLCore {
                        m_state_manager.conflict_limit();
 
             case option::cdcl_restart_mode::CDCLRestartMode::Adaptive: {
-                const auto& QUEUE =
-                    m_state_manager.literal_block_distance_queue();
-                if (QUEUE.size() < QUEUE.max_size() || QUEUE.max_size() == 0) {
+                const int WINDOW = m_option.cdcl.restart_adaptive_window;
+                if (WINDOW <= 0 ||
+                    m_state_manager.conflicts_since_last_restart() < WINDOW ||
+                    m_state_manager.total_learned_count() <= 0) {
                     return false;
                 }
-                if (m_state_manager.total_learned_count() <= 0) {
-                    return false;
-                }
-                const double LOCAL_AVERAGE = QUEUE.average();
-                const double GLOBAL_AVERAGE =
-                    m_state_manager.average_learned_literal_block_distance();
-                return LOCAL_AVERAGE >=
-                       GLOBAL_AVERAGE *
+                return m_state_manager.fast_literal_block_distance_average() >=
+                       m_state_manager.slow_literal_block_distance_average() *
                            m_option.cdcl
                                .restart_adaptive_literal_block_distance_ratio_threshold;
             }
@@ -202,12 +203,120 @@ class CDCLCore {
     }
 
     /*************************************************************************/
-    inline void restart(void) {
+    inline int compute_restart_backjump_level(void) {
+        if (!m_option.cdcl.is_enabled_phase_saving ||
+            m_option.cdcl.random_variable_selection_rate > 0.0) {
+            return 0;
+        }
+        const int CURRENT_DECISION_LEVEL =
+            m_state_manager.current_decision_level();
+        if (CURRENT_DECISION_LEVEL <= 0) {
+            return 0;
+        }
+        const int NEXT_VARIABLE_INDEX =
+            m_brancher.peek_max_unassigned_variable(m_state_manager.model());
+        if (NEXT_VARIABLE_INDEX == CDCLCoreConstant::NO_VARIABLE) {
+            return 0;
+        }
+
+        const auto& TRAIL        = m_state_manager.trail();
+        int         target_level = 0;
+        const int   MAX_LEVEL    = std::min(
+            CURRENT_DECISION_LEVEL, m_state_manager.trail_level_offsets_size());
+        for (int level = 1; level <= MAX_LEVEL; level++) {
+            const int OFFSET = m_state_manager.trail_level_offset_at(level - 1);
+            if (OFFSET < 0 || OFFSET >= static_cast<int>(TRAIL.size())) {
+                break;
+            }
+            const int DECISION_VARIABLE_INDEX = TRAIL[OFFSET];
+            if (m_brancher.is_higher_priority(DECISION_VARIABLE_INDEX,
+                                              NEXT_VARIABLE_INDEX)) {
+                target_level = level;
+            } else {
+                break;
+            }
+        }
+        return target_level;
+    }
+
+    /*************************************************************************/
+    inline void restart(const bool a_FORCE_LEVEL_ZERO = false) {
         if (m_option.cdcl.is_enabled_evaluate_full_solutions) {
             m_state_manager.check_and_update_best_solution();
         }
         m_state_manager.on_restart();
-        this->backjump(0);
+        const int TARGET_LEVEL =
+            a_FORCE_LEVEL_ZERO ? 0 : this->compute_restart_backjump_level();
+        this->backjump(TARGET_LEVEL);
+    }
+
+    /*************************************************************************/
+    inline void export_learned_clause(
+        const std::vector<int>& a_LEARNED_LITERALS,
+        const int               a_LITERAL_BLOCK_DISTANCE) {
+        if (m_clause_sharer_ptr == nullptr || a_LEARNED_LITERALS.empty()) {
+            return;
+        }
+        const int  CLAUSE_SIZE = static_cast<int>(a_LEARNED_LITERALS.size());
+        const bool IS_ELIGIBLE =
+            (CLAUSE_SIZE <= 2) ||
+            (CLAUSE_SIZE <= CDCLCoreConstant::SHARED_CLAUSE_MAX_LENGTH &&
+             a_LITERAL_BLOCK_DISTANCE <=
+                 m_option.cdcl.literal_block_distance_protection_threshold);
+        if (IS_ELIGIBLE) {
+            m_clause_sharer_ptr->export_clause(m_thread_id, a_LEARNED_LITERALS,
+                                               a_LITERAL_BLOCK_DISTANCE);
+        }
+    }
+
+    /*************************************************************************/
+    inline bool import_shared_clauses(void) {
+        if (m_clause_sharer_ptr == nullptr) {
+            return true;
+        }
+        m_clause_sharer_ptr->import_clauses(
+            m_thread_id, &m_shared_clause_cursor, &m_imported_clauses_buffer);
+        if (m_imported_clauses_buffer.empty()) {
+            return true;
+        }
+
+        auto& model = m_state_manager.mutable_model();
+        for (const auto& shared_clause : m_imported_clauses_buffer) {
+            m_filtered_shared_literals.clear();
+            bool is_satisfied = false;
+            for (const int literal : shared_clause.literals) {
+                const int    VARIABLE_INDEX = literal_variable(literal);
+                const int    SIGN           = literal_sign(literal);
+                const int8_t VALUE          = model.value(VARIABLE_INDEX);
+                if (VALUE == (SIGN ^ 1)) {
+                    is_satisfied = true;
+                    break;
+                }
+                if (VALUE == CDCLCoreConstant::UNASSIGNED) {
+                    m_filtered_shared_literals.push_back(literal);
+                }
+            }
+            if (is_satisfied) {
+                continue;
+            }
+            if (m_filtered_shared_literals.empty()) {
+                return false;
+            }
+            if (m_filtered_shared_literals.size() == 1) {
+                const int UNIT_LITERAL = m_filtered_shared_literals[0];
+                this->assign(
+                    literal_variable(UNIT_LITERAL),
+                    literal_sign(UNIT_LITERAL) == 0 ? 1 : 0,
+                    CDCLConstraintReference{CDCLConstraintType::NONE,
+                                            CDCLCoreConstant::DECISION});
+                continue;
+            }
+            model.add_clause(
+                m_filtered_shared_literals.data(),
+                static_cast<int>(m_filtered_shared_literals.size()),
+                shared_clause.literal_block_distance, true, false);
+        }
+        return true;
     }
 
     /*************************************************************************/
@@ -255,6 +364,8 @@ class CDCLCore {
                 static_cast<int>(LEARNED_LITERALS.size()),
                 LITERAL_BLOCK_DISTANCE, true, true);
 
+        this->export_learned_clause(LEARNED_LITERALS, LITERAL_BLOCK_DISTANCE);
+
         if (UNIQUE_IMPLICATION_POINT_VARIABLE_INDEX !=
                 CDCLCoreConstant::NO_VARIABLE &&
             !m_state_manager.model()
@@ -266,7 +377,18 @@ class CDCLCore {
         }
 
         if (this->should_restart()) {
-            this->restart();
+            const bool HAS_PENDING_SHARED_CLAUSES =
+                (m_clause_sharer_ptr != nullptr &&
+                 m_clause_sharer_ptr->has_pending_clauses(
+                     m_shared_clause_cursor));
+            this->restart(HAS_PENDING_SHARED_CLAUSES);
+            if (HAS_PENDING_SHARED_CLAUSES) {
+                if (!this->import_shared_clauses()) {
+                    m_state_manager.set_termination_status(
+                        CDCLCoreTerminationStatus::INFEASIBLE);
+                    return {false, CDCLIterationEventType::None};
+                }
+            }
             if (this->should_reduce_learned_clauses()) {
                 [[maybe_unused]] const int PURGED_COUNT =
                     m_state_manager.mutable_model().reduce_learned_clauses(
@@ -383,9 +505,12 @@ class CDCLCore {
              const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,
              const option::Option&                       a_OPTION,
              std::atomic<int>*
-                 a_historical_max_number_of_assigned_variables_ptr = nullptr) {
+                 a_historical_max_number_of_assigned_variables_ptr = nullptr,
+             CDCLClauseSharer* a_clause_sharer_ptr                 = nullptr,
+             const int         a_THREAD_ID                         = 0) {
         this->setup(a_static_model_ptr, a_CHECK_INTERRUPT, a_OPTION,
-                    a_historical_max_number_of_assigned_variables_ptr);
+                    a_historical_max_number_of_assigned_variables_ptr,
+                    a_clause_sharer_ptr, a_THREAD_ID);
     }
 
     /*************************************************************************/
@@ -394,6 +519,11 @@ class CDCLCore {
         m_check_interrupt                                 = std::nullopt;
         m_historical_max_number_of_assigned_variables_ptr = nullptr;
         m_historical_max_number_of_assigned_variables     = 0;
+        m_clause_sharer_ptr                               = nullptr;
+        m_thread_id                                       = 0;
+        m_shared_clause_cursor                            = 0;
+        m_imported_clauses_buffer.clear();
+        m_filtered_shared_literals.clear();
         m_option.initialize();
         m_state_manager.initialize();
         m_brancher.initialize();
@@ -408,13 +538,17 @@ class CDCLCore {
         const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,
         const option::Option&                       a_OPTION,
         std::atomic<int>* a_historical_max_number_of_assigned_variables_ptr =
-            nullptr) {
+            nullptr,
+        CDCLClauseSharer* a_clause_sharer_ptr = nullptr,
+        const int         a_THREAD_ID         = 0) {
         this->initialize();
         m_static_model_ptr = a_static_model_ptr;
         m_check_interrupt  = a_CHECK_INTERRUPT;
         m_option           = a_OPTION;
         m_historical_max_number_of_assigned_variables_ptr =
             a_historical_max_number_of_assigned_variables_ptr;
+        m_clause_sharer_ptr = a_clause_sharer_ptr;
+        m_thread_id         = a_THREAD_ID;
         m_random_engine.seed(static_cast<unsigned int>(m_option.general.seed));
 
         m_state_manager.setup(m_static_model_ptr, m_option);

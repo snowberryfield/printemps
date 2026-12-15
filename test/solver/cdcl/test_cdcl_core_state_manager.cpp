@@ -289,7 +289,9 @@ TEST_F(TestCDCLCoreStateManager, on_learned_constraint_added) {
     EXPECT_EQ(1, manager.total_learned_count());
     EXPECT_DOUBLE_EQ(2.0, manager.average_learned_literal_block_distance());
     EXPECT_DOUBLE_EQ(3.0, manager.average_learned_length());
-    EXPECT_EQ(1, manager.literal_block_distance_queue().size());
+    EXPECT_EQ(1, manager.conflicts_since_last_restart());
+    EXPECT_DOUBLE_EQ(2.0, manager.fast_literal_block_distance_average());
+    EXPECT_DOUBLE_EQ(2.0, manager.slow_literal_block_distance_average());
 }
 
 /*****************************************************************************/

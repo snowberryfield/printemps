@@ -27,6 +27,9 @@ struct CDCLCoreConstant {
     static constexpr double ACTIVITY_RESCALE_THRESHOLD             = 1e100;
     static constexpr double ACTIVITY_RESCALE_FACTOR                = 1e-100;
     static constexpr double INITIAL_ACTIVITY_NOISE_EPSILON         = 1e-6;
+    static constexpr double RESTART_ADAPTIVE_SLOW_EMA_ALPHA        = 1e-4;
+    static constexpr int    SHARED_CLAUSE_MAX_LENGTH               = 8;
+    static constexpr size_t SHARED_CLAUSE_BUFFER_CAPACITY          = 4096;
     static constexpr size_t DEFAULT_MAX_CONSTRAINT_NAME_LENGTH     = 20;
     static constexpr size_t TABLE_CONSTRAINT_NAME_LENGTH           = 8;
     static constexpr size_t SUMMARY_TOP_CONFLICT_CONSTRAINTS_COUNT = 5;

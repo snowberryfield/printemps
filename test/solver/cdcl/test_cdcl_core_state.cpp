@@ -49,7 +49,9 @@ TEST(TestCDCLCoreState, initialize) {
     EXPECT_EQ(state.number_of_propagations, 0);
 
     EXPECT_EQ(state.restart_luby_count, 0);
-    EXPECT_EQ(state.literal_block_distance_queue.size(), 0);
+    EXPECT_EQ(state.conflicts_since_last_restart, 0);
+    EXPECT_DOUBLE_EQ(state.fast_literal_block_distance_average, 0.0);
+    EXPECT_DOUBLE_EQ(state.slow_literal_block_distance_average, 0.0);
 
     EXPECT_TRUE(state.solution.empty());
     EXPECT_TRUE(state.best_solution.empty());

@@ -237,6 +237,11 @@ class CDCLController {
             } else {
                 portfolio[i].cdcl.variable_activity_feedback_rate =
                     this->compute_portfolio_feedback_rate(i);
+                if (i % 2 == 1) {
+                    portfolio[i].cdcl.restart_mode =
+                        option::cdcl_restart_mode::CDCLRestartMode::Adaptive;
+                    portfolio[i].cdcl.variable_activity_decay_rate = 0.95;
+                }
             }
         }
         return portfolio;
@@ -481,6 +486,7 @@ class CDCLController {
             std::mutex        result_mutex;
             bool              has_solution = false;
             thread_results.resize(NUMBER_OF_THREADS);
+            core::CDCLClauseSharer clause_sharer;
 
             const int  TOTAL_VARIABLES    = static_model.number_of_variables();
             const bool IS_ENABLED_MONITOR = IS_ENABLED_PRINT;
@@ -515,7 +521,8 @@ class CDCLController {
                     PORTFOLIO_OPTIONS[THREAD_ID],
                     &thread_historical_max_number_of_assigned_variables
                          [THREAD_ID]
-                             .value);
+                             .value,
+                    &clause_sharer, THREAD_ID);
                 cdcl_core.run(TOTAL_ELAPSED_TIME);
 
                 auto result               = cdcl_core.result();
