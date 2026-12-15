@@ -43,6 +43,37 @@ inline const auto &get_enum_map(void) {
 
 /*****************************************************************************/
 template <class T>
+inline T parse_enum_value(const std::string &a_NAME,
+                          const std::string &a_VALUE) {
+    const auto &ENUM_MAP = get_enum_map<T>();
+    const auto  ITERATOR = ENUM_MAP.find(a_VALUE);
+    if (ITERATOR != ENUM_MAP.end()) {
+        return ITERATOR->second;
+    }
+
+    std::vector<std::string> valid_names;
+    valid_names.reserve(ENUM_MAP.size());
+    for (const auto &entry : ENUM_MAP) {
+        valid_names.push_back(entry.first);
+    }
+    std::sort(valid_names.begin(), valid_names.end());
+
+    std::string valid_list;
+    for (std::size_t i = 0; i < valid_names.size(); i++) {
+        if (i > 0) {
+            valid_list += ", ";
+        }
+        valid_list += valid_names[i];
+    }
+
+    throw std::runtime_error(utility::format_error_location(
+        __FILE__, __LINE__, __func__,
+        "Invalid value '" + a_VALUE + "' for option '" + a_NAME +
+            "'. Valid values are: " + valid_list + "."));
+}
+
+/*****************************************************************************/
+template <class T>
 inline bool read_json(T *a_parameter, const std::string &a_NAME,
                       const utility::json::JsonObject &a_JSON) {
     if (!a_JSON.find(a_NAME)) {
@@ -73,7 +104,7 @@ inline bool read_json(T *a_parameter, const std::string &a_NAME,
 
         if (a_JSON.at(a_NAME).type() == typeid(std::string)) {
             *a_parameter =
-                get_enum_map<T>().at(a_JSON.get<std::string>(a_NAME));
+                parse_enum_value<T>(a_NAME, a_JSON.get<std::string>(a_NAME));
             return true;
         }
 
@@ -103,8 +134,8 @@ inline bool read_json(std::vector<T> *a_parameter, const std::string &a_NAME,
             if (ELEMENT.type() == typeid(int)) {
                 result.push_back(static_cast<T>(std::any_cast<int>(ELEMENT)));
             } else if (ELEMENT.type() == typeid(std::string)) {
-                result.push_back(
-                    get_enum_map<T>().at(std::any_cast<std::string>(ELEMENT)));
+                result.push_back(parse_enum_value<T>(
+                    a_NAME, std::any_cast<std::string>(ELEMENT)));
             } else {
                 throw std::runtime_error(utility::format_error_location(
                     __FILE__, __LINE__, __func__,

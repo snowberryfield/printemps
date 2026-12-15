@@ -64,7 +64,10 @@ class MIPHandler {
                 } else {
                     throw std::runtime_error(utility::format_error_location(
                         __FILE__, __LINE__, __func__,
-                        "The MIP file includes continuous variables."));
+                        "The MIP file includes continuous variables. "
+                        "Use --accept-continuous (or set "
+                        "accept_continuous_variables = true) to treat them as "
+                        "integer variables."));
                 }
             }
 

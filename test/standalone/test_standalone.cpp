@@ -495,11 +495,19 @@ TEST(TestStandalone, direct_option_overrides) {
         EXPECT_DOUBLE_EQ(20.0, standalone.option().general.time_max);
     }
 
-    // Invalid enum value in override throws runtime_error
+    // Invalid enum value in override throws runtime_error with details
     {
         const char *argv[] = {"printemps", "--accept-continuous",
                               "--output.verbose=NotALevel", MPS_FILE.c_str()};
-        EXPECT_THROW(standalone::Standalone(4, argv), std::runtime_error);
+        try {
+            standalone::Standalone standalone(4, argv);
+            FAIL() << "Expected std::runtime_error";
+        } catch (const std::runtime_error &e) {
+            const std::string MSG(e.what());
+            EXPECT_NE(MSG.find("NotALevel"), std::string::npos);
+            EXPECT_NE(MSG.find("verbose"), std::string::npos);
+            EXPECT_NE(MSG.find("Minimal"), std::string::npos);
+        }
     }
 }
 
