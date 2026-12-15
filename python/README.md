@@ -92,9 +92,12 @@ twine upload dist/*           # publish
 |---------------------------------------------|-----------------------------------------------|
 | `auto& x = model.create_variables(...)`     | `x = model.create_variables(...)`             |
 | `g(0) = expr >= 1430`                       | `g[0] = expr >= 1430`                         |
+| `auto& c = model.create_constraint("c"); c = expr >= 0;` | `c = model.create_constraint("c", expr >= 0)` (or `c[0] = expr >= 0`) |
 | `f(0) = expr`                               | `f[0] = expr`                                 |
+| `auto& f = model.create_expression("f"); f = expr;` | `f = model.create_expression("f", expr)` (or `f[0] = expr`) |
 | `objective += term`                         | `objective += term`                           |
 | `expression_block(i, j, k) += x(n, m, k)`   | `expression_block[i, j, k] += x(n, m, k)`     |
 | `x.selection({n, Range::All, k})`           | `x.selection([n, printemps.ALL, k])`          |
 | `option.output.verbose = verbose::Full`     | `option.output.verbose = printemps.Verbose.Full` |
 | `result.solution.variables("x").values(n,m)`| `result.solution.variables("x")(n, m)`        |
+| `result.solution.variables("a").value()`    | `result.solution.variables("a").value()`      |

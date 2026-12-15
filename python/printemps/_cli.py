@@ -8,8 +8,11 @@ from . import Standalone
 
 
 def main() -> int:
-    Standalone(sys.argv).run()
-    return 0
+    try:
+        return int(Standalone(sys.argv).run())
+    except Exception as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

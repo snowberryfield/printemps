@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from importlib.metadata import PackageNotFoundError, version as _pkg_version
+from importlib.metadata import (
+    PackageNotFoundError as _PackageNotFoundError,
+    version as _pkg_version,
+)
 
 from . import _printemps
 from ._printemps import (
@@ -51,7 +54,7 @@ from ._printemps import (
 
 try:
     __version__ = _pkg_version("printemps")
-except PackageNotFoundError:  # pragma: no cover
+except _PackageNotFoundError:  # pragma: no cover
     __version__ = _printemps.__version__
 
 # Convenience alias mirroring printemps::model_component::Range::All.
@@ -102,3 +105,5 @@ __all__ = [
     "Verbose",
     "solve",
 ]
+
+del annotations
