@@ -101,8 +101,20 @@ class Standalone {
 
         if (EXTENSION == "mps" || EXTENSION == "lp") {
             m_mip.read(CONFIGURATION.instance_file_name);
-            m_model.mip_handler().import(
-                m_mip, CONFIGURATION.accept_continuous_variables);
+            try {
+                m_model.mip_handler().import(
+                    m_mip, CONFIGURATION.accept_continuous_variables);
+            } catch (const std::runtime_error &e) {
+                const std::string MESSAGE(e.what());
+                if (!CONFIGURATION.accept_continuous_variables &&
+                    MESSAGE.find("continuous variables") != std::string::npos) {
+                    throw std::runtime_error(
+                        MESSAGE +
+                        " Use --accept-continuous to treat them as integer "
+                        "variables.");
+                }
+                throw;
+            }
         } else if (EXTENSION == "opb" || EXTENSION == "wbo" ||
                    EXTENSION == "pb") {
             m_opb.read_opb(CONFIGURATION.instance_file_name);
