@@ -258,7 +258,9 @@ class DependentBinaryVariableExtractor {
         }
 
         auto &proxy = m_model_ptr->component_creator().create_expressions(
-            "additional", ACTIONS_SIZE);
+            m_model_ptr->component_creator().make_unique_expression_name(
+                "additional"),
+            ACTIONS_SIZE);
 
         for (int i = 0; i < ACTIONS_SIZE; i++) {
             const auto &ACTION = a_RESULT.actions[i];

@@ -119,6 +119,13 @@ TEST(TestMultiArrayShape, four_dimensional_create_instance) {
     EXPECT_EQ(4, variable_proxy.number_of_dimensions());
     EXPECT_EQ(2 * 3 * 4 * 5, variable_proxy.number_of_elements());
 }
+
+/*****************************************************************************/
+TEST_F(TestMultiArrayShape, negative_dimension_throws) {
+    EXPECT_THROW(multi_array::MultiArrayShape(0, -1), std::runtime_error);
+    EXPECT_THROW(multi_array::MultiArrayShape(0, std::vector<int>{2, -3}),
+                 std::runtime_error);
+}
 }  // namespace
 /*****************************************************************************/
 // END

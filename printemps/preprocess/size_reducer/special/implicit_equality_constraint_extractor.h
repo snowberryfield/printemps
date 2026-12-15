@@ -238,7 +238,9 @@ class ImplicitEqualityConstraintExtractor {
         if (NUMBER_OF_ADDITIONAL_CONSTRAINTS > 0) {
             auto &additional_constraint_proxy =
                 m_model_ptr->component_creator().create_constraints(
-                    "additional", NUMBER_OF_ADDITIONAL_CONSTRAINTS);
+                    m_model_ptr->component_creator()
+                        .make_unique_constraint_name("additional"),
+                    NUMBER_OF_ADDITIONAL_CONSTRAINTS);
             for (int i = 0; i < NUMBER_OF_ADDITIONAL_CONSTRAINTS; i++) {
                 additional_constraint_proxy(i) = additional_constraints[i];
                 additional_constraint_proxy(i).set_name(

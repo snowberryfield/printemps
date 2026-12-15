@@ -251,7 +251,9 @@ class DependentIntegerVariableExtractor {
         }
 
         auto &proxy = m_model_ptr->component_creator().create_expressions(
-            "additional", EXTRACTED_DEPENDENT_VARIABLES_SIZE);
+            m_model_ptr->component_creator().make_unique_expression_name(
+                "additional"),
+            EXTRACTED_DEPENDENT_VARIABLES_SIZE);
 
         for (int i = 0; i < EXTRACTED_DEPENDENT_VARIABLES_SIZE; i++) {
             proxy(i) = a_result.additional_expressions[i];
@@ -267,7 +269,9 @@ class DependentIntegerVariableExtractor {
                 a_result.additional_constraints.size();
 
             auto &proxy = m_model_ptr->component_creator().create_constraints(
-                "additional", ADDITIONAL_CONSTRAINTS_SIZE);
+                m_model_ptr->component_creator().make_unique_constraint_name(
+                    "additional"),
+                ADDITIONAL_CONSTRAINTS_SIZE);
 
             for (int i = 0; i < ADDITIONAL_CONSTRAINTS_SIZE; i++) {
                 proxy(i) = a_result.additional_constraints[i];

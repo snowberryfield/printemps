@@ -28,12 +28,20 @@ class ComponentCreator {
     /*************************************************************************/
     inline void validate_component_creation(
         const std::string &a_NAME, const int a_PROXY_INDEX,
-        const int a_MAX_PROXIES, const char *a_COMPONENT_LABEL) const {
+        const int a_MAX_PROXIES, const char *a_COMPONENT_LABEL,
+        const std::vector<std::string> &a_EXISTING_NAMES) const {
         if (utility::has_space(a_NAME)) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
                 std::string("The name of ") + a_COMPONENT_LABEL +
                     " must not contain spaces."));
+        }
+        if (std::find(a_EXISTING_NAMES.begin(), a_EXISTING_NAMES.end(),
+                      a_NAME) != a_EXISTING_NAMES.end()) {
+            throw std::runtime_error(utility::format_error_location(
+                __FILE__, __LINE__, __func__,
+                std::string("The ") + a_COMPONENT_LABEL + " name '" + a_NAME +
+                    "' is already defined."));
         }
         if (a_PROXY_INDEX >= a_MAX_PROXIES) {
             throw std::runtime_error(utility::format_error_location(
@@ -44,7 +52,38 @@ class ComponentCreator {
         }
     }
 
+    /*************************************************************************/
+    static inline std::string make_unique_name(
+        const std::string              &a_BASE_NAME,
+        const std::vector<std::string> &a_EXISTING_NAMES) {
+        if (std::find(a_EXISTING_NAMES.begin(), a_EXISTING_NAMES.end(),
+                      a_BASE_NAME) == a_EXISTING_NAMES.end()) {
+            return a_BASE_NAME;
+        }
+        int suffix = 1;
+        while (true) {
+            const std::string CANDIDATE =
+                a_BASE_NAME + "_" + std::to_string(suffix);
+            if (std::find(a_EXISTING_NAMES.begin(), a_EXISTING_NAMES.end(),
+                          CANDIDATE) == a_EXISTING_NAMES.end()) {
+                return CANDIDATE;
+            }
+            suffix++;
+        }
+    }
+
    public:
+    /*************************************************************************/
+    inline std::string make_unique_expression_name(
+        const std::string &a_BASE_NAME) const {
+        return make_unique_name(a_BASE_NAME, m_model_ptr->m_expression_names);
+    }
+
+    /*************************************************************************/
+    inline std::string make_unique_constraint_name(
+        const std::string &a_BASE_NAME) const {
+        return make_unique_name(a_BASE_NAME, m_model_ptr->m_constraint_names);
+    }
     /*************************************************************************/
     ComponentCreator(void) {
         this->initialize();
@@ -74,7 +113,7 @@ class ComponentCreator {
         this->validate_component_creation(
             a_NAME, PROXY_INDEX,
             ComponentCreatorConstant::MAX_NUMBER_OF_VARIABLE_PROXIES,
-            "variable");
+            "variable", model.m_variable_names);
 
         model.m_variable_proxies.emplace_back(
             model_component::VariableProxy<
@@ -105,7 +144,7 @@ class ComponentCreator {
         this->validate_component_creation(
             a_NAME, PROXY_INDEX,
             ComponentCreatorConstant::MAX_NUMBER_OF_VARIABLE_PROXIES,
-            "variable");
+            "variable", model.m_variable_names);
 
         model.m_variable_proxies.emplace_back(
             model_component::VariableProxy<T_Variable, T_Expression>::
@@ -138,7 +177,7 @@ class ComponentCreator {
         this->validate_component_creation(
             a_NAME, PROXY_INDEX,
             ComponentCreatorConstant::MAX_NUMBER_OF_VARIABLE_PROXIES,
-            "variable");
+            "variable", model.m_variable_names);
 
         model.m_variable_proxies.emplace_back(
             model_component::VariableProxy<
@@ -170,7 +209,7 @@ class ComponentCreator {
         this->validate_component_creation(
             a_NAME, PROXY_INDEX,
             ComponentCreatorConstant::MAX_NUMBER_OF_EXPRESSION_PROXIES,
-            "expression");
+            "expression", model.m_expression_names);
 
         model.m_expression_proxies.emplace_back(
             model_component::ExpressionProxy<
@@ -189,7 +228,7 @@ class ComponentCreator {
         this->validate_component_creation(
             a_NAME, PROXY_INDEX,
             ComponentCreatorConstant::MAX_NUMBER_OF_EXPRESSION_PROXIES,
-            "expression");
+            "expression", model.m_expression_names);
 
         model.m_expression_proxies.emplace_back(
             model_component::ExpressionProxy<T_Variable, T_Expression>::
@@ -208,7 +247,7 @@ class ComponentCreator {
         this->validate_component_creation(
             a_NAME, PROXY_INDEX,
             ComponentCreatorConstant::MAX_NUMBER_OF_EXPRESSION_PROXIES,
-            "expression");
+            "expression", model.m_expression_names);
 
         model.m_expression_proxies.emplace_back(
             model_component::ExpressionProxy<
@@ -249,7 +288,7 @@ class ComponentCreator {
         this->validate_component_creation(
             a_NAME, PROXY_INDEX,
             ComponentCreatorConstant::MAX_NUMBER_OF_CONSTRAINT_PROXIES,
-            "constraint");
+            "constraint", model.m_constraint_names);
 
         model.m_constraint_proxies.emplace_back(
             model_component::ConstraintProxy<
@@ -268,7 +307,7 @@ class ComponentCreator {
         this->validate_component_creation(
             a_NAME, PROXY_INDEX,
             ComponentCreatorConstant::MAX_NUMBER_OF_CONSTRAINT_PROXIES,
-            "constraint");
+            "constraint", model.m_constraint_names);
 
         model.m_constraint_proxies.emplace_back(
             model_component::ConstraintProxy<T_Variable, T_Expression>::
@@ -287,7 +326,7 @@ class ComponentCreator {
         this->validate_component_creation(
             a_NAME, PROXY_INDEX,
             ComponentCreatorConstant::MAX_NUMBER_OF_CONSTRAINT_PROXIES,
-            "constraint");
+            "constraint", model.m_constraint_names);
 
         model.m_constraint_proxies.emplace_back(
             model_component::ConstraintProxy<

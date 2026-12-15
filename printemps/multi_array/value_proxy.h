@@ -109,9 +109,15 @@ class ValueProxy : public MultiArrayShape {
         const int MULTI_DIMENSIONAL_INDEX_SIZE =
             a_MULTI_DIMENSIONAL_INDEX.size();
         if (this->number_of_dimensions() != MULTI_DIMENSIONAL_INDEX_SIZE) {
+            std::string message =
+                "The number of dimensions does not match (expected " +
+                std::to_string(this->number_of_dimensions()) + ", got " +
+                std::to_string(MULTI_DIMENSIONAL_INDEX_SIZE) + ").";
+            if (this->number_of_elements() == 1) {
+                message += " Use value() for scalar components.";
+            }
             throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The number of dimensions does not match."));
+                __FILE__, __LINE__, __func__, message));
         }
         auto flat_index = this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
         return m_values[flat_index];
@@ -123,9 +129,15 @@ class ValueProxy : public MultiArrayShape {
         const int MULTI_DIMENSIONAL_INDEX_SIZE =
             a_MULTI_DIMENSIONAL_INDEX.size();
         if (this->number_of_dimensions() != MULTI_DIMENSIONAL_INDEX_SIZE) {
+            std::string message =
+                "The number of dimensions does not match (expected " +
+                std::to_string(this->number_of_dimensions()) + ", got " +
+                std::to_string(MULTI_DIMENSIONAL_INDEX_SIZE) + ").";
+            if (this->number_of_elements() == 1) {
+                message += " Use value() for scalar components.";
+            }
             throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The number of dimensions does not match."));
+                __FILE__, __LINE__, __func__, message));
         }
         auto flat_index = this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
         return m_values[flat_index];
@@ -169,9 +181,15 @@ class ValueProxy : public MultiArrayShape {
         const int MULTI_DIMENSIONAL_INDEX_SIZE =
             a_MULTI_DIMENSIONAL_INDEX.size();
         if (this->number_of_dimensions() != MULTI_DIMENSIONAL_INDEX_SIZE) {
+            std::string message =
+                "The number of dimensions does not match (expected " +
+                std::to_string(this->number_of_dimensions()) + ", got " +
+                std::to_string(MULTI_DIMENSIONAL_INDEX_SIZE) + ").";
+            if (this->number_of_elements() == 1) {
+                message += " Use value() for scalar components.";
+            }
             throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The number of dimensions does not match."));
+                __FILE__, __LINE__, __func__, message));
         }
         auto flat_index = this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
         return m_names[flat_index];
@@ -183,9 +201,15 @@ class ValueProxy : public MultiArrayShape {
         const int MULTI_DIMENSIONAL_INDEX_SIZE =
             a_MULTI_DIMENSIONAL_INDEX.size();
         if (this->number_of_dimensions() != MULTI_DIMENSIONAL_INDEX_SIZE) {
+            std::string message =
+                "The number of dimensions does not match (expected " +
+                std::to_string(this->number_of_dimensions()) + ", got " +
+                std::to_string(MULTI_DIMENSIONAL_INDEX_SIZE) + ").";
+            if (this->number_of_elements() == 1) {
+                message += " Use value() for scalar components.";
+            }
             throw std::runtime_error(utility::format_error_location(
-                __FILE__, __LINE__, __func__,
-                "The number of dimensions does not match."));
+                __FILE__, __LINE__, __func__, message));
         }
         auto flat_index = this->flat_index(a_MULTI_DIMENSIONAL_INDEX);
         return m_names[flat_index];
@@ -267,9 +291,14 @@ inline void print_values(
         auto &proxy              = item.second;
         int   number_of_elements = proxy.number_of_elements();
         for (int i = 0; i < number_of_elements; i++) {
+            auto value = proxy.flat_indexed_values(i);
+            if constexpr (std::is_floating_point_v<T_Value>) {
+                if (value == static_cast<T_Value>(0)) {
+                    value = static_cast<T_Value>(0);
+                }
+            }
             utility::print(a_CATEGORY + "." + proxy.flat_indexed_names(i) +
-                           " = " +
-                           std::to_string(proxy.flat_indexed_values(i)));
+                           " = " + std::to_string(value));
         }
     }
 }

@@ -68,6 +68,14 @@ class MultiArrayShape {
             m_shape                = {1};
             m_max_digits           = 1;
         } else {
+            for (const auto SIZE : a_SHAPE) {
+                if (SIZE < 0) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Dimension size must be non-negative (got " +
+                            std::to_string(SIZE) + ")."));
+                }
+            }
             m_number_of_elements = std::accumulate(
                 a_SHAPE.begin(), a_SHAPE.end(), 1, std::multiplies<int>());
             m_number_of_dimensions = static_cast<int>(a_SHAPE.size());
