@@ -38,9 +38,9 @@ TEST_F(TestCDCLCoreStateManager, constructor) {
     EXPECT_EQ(0, default_manager.iteration());
     EXPECT_EQ(0, default_manager.current_decision_level());
 
-    auto                 instance = this->create_sample_instance();
-    CDCLStaticModel      static_model(&instance);
-    option::Option       option;
+    auto           instance     = this->create_sample_instance();
+    auto           static_model = CDCLStaticModelBuilder::build(&instance);
+    option::Option option;
     CDCLCoreStateManager manager(&static_model, option);
     EXPECT_EQ(3, manager.model().number_of_variables());
     EXPECT_EQ(0, manager.current_decision_level());
@@ -48,9 +48,9 @@ TEST_F(TestCDCLCoreStateManager, constructor) {
 
 /*****************************************************************************/
 TEST_F(TestCDCLCoreStateManager, initialize) {
-    auto                 instance = this->create_sample_instance();
-    CDCLStaticModel      static_model(&instance);
-    option::Option       option;
+    auto           instance     = this->create_sample_instance();
+    auto           static_model = CDCLStaticModelBuilder::build(&instance);
+    option::Option option;
     CDCLCoreStateManager manager(&static_model, option);
     manager.initialize();
     EXPECT_EQ(0, manager.model().number_of_variables());
@@ -70,9 +70,9 @@ TEST_F(TestCDCLCoreStateManager, compute_luby_value) {
 
 /*****************************************************************************/
 TEST_F(TestCDCLCoreStateManager, setup) {
-    auto                 instance = this->create_sample_instance();
-    CDCLStaticModel      static_model(&instance);
-    option::Option       option;
+    auto           instance     = this->create_sample_instance();
+    auto           static_model = CDCLStaticModelBuilder::build(&instance);
+    option::Option option;
     CDCLCoreStateManager manager;
     manager.setup(&static_model, option);
 
@@ -104,9 +104,9 @@ TEST_F(TestCDCLCoreStateManager, option) {
 
 /*****************************************************************************/
 TEST_F(TestCDCLCoreStateManager, current_decision_level) {
-    auto                 instance = this->create_sample_instance();
-    CDCLStaticModel      static_model(&instance);
-    option::Option       option;
+    auto           instance     = this->create_sample_instance();
+    auto           static_model = CDCLStaticModelBuilder::build(&instance);
+    option::Option option;
     CDCLCoreStateManager manager(&static_model, option);
 
     EXPECT_EQ(0, manager.current_decision_level());
@@ -133,9 +133,9 @@ TEST_F(TestCDCLCoreStateManager, increment_decision_level) {
 
 /*****************************************************************************/
 TEST_F(TestCDCLCoreStateManager, push_trail) {
-    auto                 instance = this->create_sample_instance();
-    CDCLStaticModel      static_model(&instance);
-    option::Option       option;
+    auto           instance     = this->create_sample_instance();
+    auto           static_model = CDCLStaticModelBuilder::build(&instance);
+    option::Option option;
     CDCLCoreStateManager manager(&static_model, option);
 
     manager.push_trail(2);
@@ -202,12 +202,12 @@ TEST_F(TestCDCLCoreStateManager, set_propagation_queue_head) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, conflict_constraint_index) {
+TEST_F(TestCDCLCoreStateManager, conflict_constraint) {
     CDCLCoreStateManager manager;
     const auto           REF =
         CDCLConstraintReference(CDCLConstraintType::CARDINALITY, 1);
-    manager.set_conflict_constraint_index(REF);
-    EXPECT_EQ(REF, manager.conflict_constraint_index());
+    manager.set_conflict_constraint(REF);
+    EXPECT_EQ(REF, manager.conflict_constraint());
 
     manager.set_last_conflict_constraint(REF);
     EXPECT_EQ(REF, manager.last_conflict_constraint());
@@ -244,81 +244,10 @@ TEST_F(TestCDCLCoreStateManager,
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, activity_of) {
-    auto                 instance = this->create_sample_instance();
-    CDCLStaticModel      static_model(&instance);
-    option::Option       option;
-    CDCLCoreStateManager manager(&static_model, option);
-
-    const double INITIAL_ACTIVITY = manager.activity_of(0);
-    manager.bump_activity(0, 5.0);
-    EXPECT_DOUBLE_EQ(INITIAL_ACTIVITY + 5.0, manager.activity_of(0));
-
-    manager.bump_activity(0);
-    EXPECT_GT(manager.activity_of(0), INITIAL_ACTIVITY + 5.0);
-
-    const double BEFORE_RESCALE = manager.activity_of(0);
-    manager.rescale_activities();
-    EXPECT_LT(manager.activity_of(0), BEFORE_RESCALE);
-
-    const double BEFORE_DECAY = manager.variable_activity_increment();
-    manager.decay_activity_increment();
-    EXPECT_GT(manager.variable_activity_increment(), BEFORE_DECAY);
-
-    EXPECT_FALSE(manager.heap().empty());
-    EXPECT_FALSE(manager.mutable_heap().empty());
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, heap) {
-    /// This test is covered by activity_of().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, mutable_heap) {
-    /// This test is covered by activity_of().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, rescale_activities) {
-    /// This test is covered by activity_of().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, bump_activity) {
-    /// This test is covered by activity_of().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, pop_max_unassigned_variable) {
-    auto                 instance = this->create_sample_instance();
-    CDCLStaticModel      static_model(&instance);
-    option::Option       option;
-    CDCLCoreStateManager manager(&static_model, option);
-
-    const int VAR_INDEX = manager.pop_max_unassigned_variable();
-    EXPECT_GE(VAR_INDEX, 0);
-    EXPECT_LT(VAR_INDEX, 3);
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, pop_random_unassigned_variable) {
-    auto                 instance = this->create_sample_instance();
-    CDCLStaticModel      static_model(&instance);
-    option::Option       option;
-    CDCLCoreStateManager manager(&static_model, option);
-
-    std::mt19937 engine(0);
-    const int    VAR_INDEX = manager.pop_random_unassigned_variable(engine);
-    EXPECT_GE(VAR_INDEX, 0);
-    EXPECT_LT(VAR_INDEX, 3);
-}
-
-/*****************************************************************************/
 TEST_F(TestCDCLCoreStateManager, on_variable_assigned) {
-    auto                 instance = this->create_sample_instance();
-    CDCLStaticModel      static_model(&instance);
-    option::Option       option;
+    auto           instance     = this->create_sample_instance();
+    auto           static_model = CDCLStaticModelBuilder::build(&instance);
+    option::Option option;
     CDCLCoreStateManager manager(&static_model, option);
 
     manager.mutable_model().assign(0, 1, 1, CDCLConstraintReference());
@@ -341,9 +270,9 @@ TEST_F(TestCDCLCoreStateManager, on_variable_unassigned) {
 
 /*****************************************************************************/
 TEST_F(TestCDCLCoreStateManager, on_learned_constraint_added) {
-    auto            instance = this->create_sample_instance();
-    CDCLStaticModel static_model(&instance);
-    option::Option  option;
+    auto           instance     = this->create_sample_instance();
+    auto           static_model = CDCLStaticModelBuilder::build(&instance);
+    option::Option option;
     option.cdcl.restart_mode =
         option::cdcl_restart_mode::CDCLRestartMode::Adaptive;
     CDCLCoreStateManager manager(&static_model, option);
@@ -352,7 +281,7 @@ TEST_F(TestCDCLCoreStateManager, on_learned_constraint_added) {
     learned.literal_block_distance    = 2;
     learned.positive_variable_indices = {0, 1};
     learned.negative_variable_indices = {2};
-    manager.on_learned_constraint_added(learned);
+    manager.on_learned_clause_added(learned);
     EXPECT_EQ(2, manager.last_literal_block_distance());
     EXPECT_EQ(3, manager.last_learned_length());
     EXPECT_EQ(2, manager.total_learned_literal_block_distance());
@@ -365,9 +294,9 @@ TEST_F(TestCDCLCoreStateManager, on_learned_constraint_added) {
 
 /*****************************************************************************/
 TEST_F(TestCDCLCoreStateManager, on_restart) {
-    auto                 instance = this->create_sample_instance();
-    CDCLStaticModel      static_model(&instance);
-    option::Option       option;
+    auto           instance     = this->create_sample_instance();
+    auto           static_model = CDCLStaticModelBuilder::build(&instance);
+    option::Option option;
     CDCLCoreStateManager manager(&static_model, option);
 
     manager.on_restart();
@@ -389,59 +318,6 @@ TEST_F(TestCDCLCoreStateManager, on_decision) {
 /*****************************************************************************/
 TEST_F(TestCDCLCoreStateManager, on_propagation) {
     /// This test is covered by on_restart().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, next_seen_conflict_id) {
-    auto                 instance = this->create_sample_instance();
-    CDCLStaticModel      static_model(&instance);
-    option::Option       option;
-    CDCLCoreStateManager manager(&static_model, option);
-
-    const int SEEN_ID = manager.next_seen_conflict_id();
-    EXPECT_FALSE(manager.is_seen(0, SEEN_ID));
-    manager.mark_seen(0, SEEN_ID);
-    EXPECT_TRUE(manager.is_seen(0, SEEN_ID));
-
-    const int LEVEL_ID = manager.next_seen_level_id();
-    EXPECT_FALSE(manager.is_level_seen(1, LEVEL_ID));
-    manager.mark_level_seen(1, LEVEL_ID);
-    EXPECT_TRUE(manager.is_level_seen(1, LEVEL_ID));
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, is_seen) {
-    /// This test is covered by next_seen_conflict_id().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, mark_seen) {
-    /// This test is covered by next_seen_conflict_id().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, next_seen_level_id) {
-    /// This test is covered by next_seen_conflict_id().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, is_level_seen) {
-    /// This test is covered by next_seen_conflict_id().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, mark_level_seen) {
-    /// This test is covered by next_seen_conflict_id().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, decay_activity_increment) {
-    /// This test is covered by activity_of().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, variable_activity_increment) {
-    /// This test is covered by activity_of().
 }
 
 /*****************************************************************************/
@@ -594,9 +470,9 @@ TEST_F(TestCDCLCoreStateManager, literal_block_distance_queue) {
 
 /*****************************************************************************/
 TEST_F(TestCDCLCoreStateManager, check_and_update_best_solution) {
-    auto                 instance = this->create_sample_instance();
-    CDCLStaticModel      static_model(&instance);
-    option::Option       option;
+    auto           instance     = this->create_sample_instance();
+    auto           static_model = CDCLStaticModelBuilder::build(&instance);
+    option::Option option;
     CDCLCoreStateManager manager(&static_model, option);
 
     manager.mutable_model().assign(0, 1, 1, CDCLConstraintReference());

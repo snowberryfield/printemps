@@ -125,10 +125,10 @@ class CDCLVariableHeap {
     /*************************************************************************/
     inline void sift_down(const int                  a_POSITION,
                           const std::vector<double>& a_ACTIVITY) noexcept {
-        int          position            = a_POSITION;
-        const int    NUMBER_OF_VARIABLES = static_cast<int>(m_heap_array.size());
-        const int    TARGET_VARIABLE     = m_heap_array[position];
-        const double TARGET_ACTIVITY     = a_ACTIVITY[TARGET_VARIABLE];
+        int       position            = a_POSITION;
+        const int NUMBER_OF_VARIABLES = static_cast<int>(m_heap_array.size());
+        const int TARGET_VARIABLE     = m_heap_array[position];
+        const double TARGET_ACTIVITY  = a_ACTIVITY[TARGET_VARIABLE];
         while (true) {
             const int FIRST_CHILD = (position << 2) + 1;
             if (FIRST_CHILD >= NUMBER_OF_VARIABLES) {
@@ -136,24 +136,27 @@ class CDCLVariableHeap {
             }
             const int LAST_CHILD =
                 std::min(FIRST_CHILD + 4, NUMBER_OF_VARIABLES);
-            int    best_pos = FIRST_CHILD;
-            int    best_var = m_heap_array[FIRST_CHILD];
-            double best_act = a_ACTIVITY[best_var];
-            for (int c = FIRST_CHILD + 1; c < LAST_CHILD; c++) {
-                const int    CHILD_VAR = m_heap_array[c];
-                const double CHILD_ACT = a_ACTIVITY[CHILD_VAR];
-                if (CHILD_ACT > best_act ||
-                    (CHILD_ACT == best_act && CHILD_VAR < best_var)) {
-                    best_pos = c;
-                    best_var = CHILD_VAR;
-                    best_act = CHILD_ACT;
+            int    best_position       = FIRST_CHILD;
+            int    best_variable_index = m_heap_array[FIRST_CHILD];
+            double best_activity       = a_ACTIVITY[best_variable_index];
+            for (int child_position = FIRST_CHILD + 1;
+                 child_position < LAST_CHILD; child_position++) {
+                const int CHILD_VARIABLE_INDEX = m_heap_array[child_position];
+                const double CHILD_ACTIVITY = a_ACTIVITY[CHILD_VARIABLE_INDEX];
+                if (CHILD_ACTIVITY > best_activity ||
+                    (CHILD_ACTIVITY == best_activity &&
+                     CHILD_VARIABLE_INDEX < best_variable_index)) {
+                    best_position       = child_position;
+                    best_variable_index = CHILD_VARIABLE_INDEX;
+                    best_activity       = CHILD_ACTIVITY;
                 }
             }
-            if (best_act > TARGET_ACTIVITY ||
-                (best_act == TARGET_ACTIVITY && best_var < TARGET_VARIABLE)) {
-                m_heap_array[position] = best_var;
-                m_positions[best_var]  = position;
-                position               = best_pos;
+            if (best_activity > TARGET_ACTIVITY ||
+                (best_activity == TARGET_ACTIVITY &&
+                 best_variable_index < TARGET_VARIABLE)) {
+                m_heap_array[position]           = best_variable_index;
+                m_positions[best_variable_index] = position;
+                position                         = best_position;
             } else {
                 break;
             }

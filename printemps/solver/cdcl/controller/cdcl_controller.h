@@ -10,6 +10,7 @@
 #include "../../global_state.h"
 #include "../../solver_utility.h"
 #include "../core/cdcl_core.h"
+#include "../core/cdcl_static_model_builder.h"
 #include "cdcl_controller_result.h"
 
 namespace printemps::solver::cdcl::controller {
@@ -400,11 +401,13 @@ class CDCLController {
         auto matrix_model =
             this->m_model_ptr->matrix_model_handler().export_matrix_model(
                 RELAX_SLACKS, false);
-        core::CDCLStaticModel static_model(&matrix_model);
+        core::CDCLStaticModel static_model =
+            core::CDCLStaticModelBuilder::build(&matrix_model);
         if (this->m_option.cdcl.is_enabled_dual_bound_constraint) {
             const double DUAL_BOUND =
                 this->m_global_state_ptr->incumbent_holder.dual_bound();
-            if (static_model.add_dual_bound_constraint(DUAL_BOUND)) {
+            if (core::CDCLStaticModelBuilder::add_dual_bound_constraint(
+                    &static_model, DUAL_BOUND)) {
                 utility::print_message(
                     "Added dual bound constraint to CDCL (" +
                         utility::to_string(DUAL_BOUND, "%.0f") + ").",
@@ -414,13 +417,13 @@ class CDCLController {
         if (this->m_option.preprocess.is_enabled_partial_feasible_enumeration) {
             const auto& PARTIAL_FEASIBLE_ENUMERATOR =
                 this->m_model_ptr->partial_feasible_enumerator();
-            static_model.add_initial_binary_clauses(
-                PARTIAL_FEASIBLE_ENUMERATOR.small_constraint_groups());
-            if (!static_model.initial_binary_clauses().empty()) {
+            const int ADDED_BINARY_CLAUSES_COUNT =
+                core::CDCLStaticModelBuilder::add_initial_binary_clauses(
+                    &static_model,
+                    PARTIAL_FEASIBLE_ENUMERATOR.small_constraint_groups());
+            if (ADDED_BINARY_CLAUSES_COUNT > 0) {
                 utility::print_message(
-                    "Added " +
-                        std::to_string(
-                            static_model.initial_binary_clauses().size()) +
+                    "Added " + std::to_string(ADDED_BINARY_CLAUSES_COUNT) +
                         " initial binary clauses from partial feasible "
                         "enumeration.",
                     IS_ENABLED_PRINT);

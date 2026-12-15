@@ -74,9 +74,13 @@ struct CDCLCoreResult {
         this->number_of_decisions    = a_STATE.number_of_decisions;
         this->number_of_propagations = a_STATE.number_of_propagations;
         this->total_learned_count    = a_STATE.total_learned_count;
+        this->unique_conflict_constraints_count =
+            a_STATE.unique_conflict_constraints_count;
         this->repeated_conflict_constraints_count =
             a_STATE.repeated_conflict_constraints_count;
-        this->elapsed_time = a_STATE.elapsed_time;
+        this->decision_intensity = a_STATE.decision_intensity.value();
+        this->conflict_intensity = a_STATE.conflict_intensity.value();
+        this->elapsed_time       = a_STATE.elapsed_time;
 
         this->average_learned_literal_block_distance =
             (a_STATE.total_learned_count > 0)

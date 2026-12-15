@@ -16,17 +16,17 @@ TEST(TestCDCLConstraintReference, constructor) {
     EXPECT_EQ(default_reference.index, CDCLCoreConstant::NO_CONSTRAINT);
     EXPECT_EQ(default_reference.type, CDCLConstraintType::NONE);
 
-    CDCLConstraintReference custom_reference(CDCLConstraintType::LEARNED, 42);
+    CDCLConstraintReference custom_reference(CDCLConstraintType::CLAUSE, 42);
     EXPECT_EQ(custom_reference.index, 42);
-    EXPECT_EQ(custom_reference.type, CDCLConstraintType::LEARNED);
+    EXPECT_EQ(custom_reference.type, CDCLConstraintType::CLAUSE);
 }
 
 /*****************************************************************************/
 TEST(TestCDCLConstraintReference, operator_equal) {
-    CDCLConstraintReference reference1(CDCLConstraintType::LEARNED, 10);
-    CDCLConstraintReference reference2(CDCLConstraintType::LEARNED, 10);
+    CDCLConstraintReference reference1(CDCLConstraintType::CLAUSE, 10);
+    CDCLConstraintReference reference2(CDCLConstraintType::CLAUSE, 10);
     CDCLConstraintReference reference3(CDCLConstraintType::CARDINALITY, 10);
-    CDCLConstraintReference reference4(CDCLConstraintType::LEARNED, 20);
+    CDCLConstraintReference reference4(CDCLConstraintType::CLAUSE, 20);
 
     EXPECT_TRUE(reference1 == reference2);
     EXPECT_FALSE(reference1 != reference2);

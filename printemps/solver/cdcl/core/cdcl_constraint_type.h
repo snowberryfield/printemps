@@ -12,7 +12,7 @@ enum class CDCLConstraintType : uint8_t {
     NONE           = 0,
     PSEUDO_BOOLEAN = 1,
     CARDINALITY    = 2,
-    LEARNED        = 3,
+    CLAUSE         = 3,
 };
 
 /*****************************************************************************/
@@ -21,7 +21,7 @@ inline const std::unordered_map<std::string, CDCLConstraintType>
         {"NONE", CDCLConstraintType::NONE},
         {"PSEUDO_BOOLEAN", CDCLConstraintType::PSEUDO_BOOLEAN},
         {"CARDINALITY", CDCLConstraintType::CARDINALITY},
-        {"LEARNED", CDCLConstraintType::LEARNED},
+        {"CLAUSE", CDCLConstraintType::CLAUSE},
 };
 
 /*****************************************************************************/
@@ -30,7 +30,7 @@ inline const std::unordered_map<CDCLConstraintType, std::string>
         {CDCLConstraintType::NONE, "NONE"},
         {CDCLConstraintType::PSEUDO_BOOLEAN, "PSEUDO_BOOLEAN"},
         {CDCLConstraintType::CARDINALITY, "CARDINALITY"},
-        {CDCLConstraintType::LEARNED, "LEARNED"},
+        {CDCLConstraintType::CLAUSE, "CLAUSE"},
 };
 
 }  // namespace printemps::solver::cdcl::core

@@ -25,7 +25,7 @@ TEST(TestCDCLModel, initialize) {
     EXPECT_EQ(model.number_of_constraints(), 0);
     EXPECT_EQ(model.number_of_pseudo_boolean_constraints(), 0);
     EXPECT_EQ(model.number_of_cardinality_constraints(), 0);
-    EXPECT_EQ(model.number_of_learned_constraints(), 0);
+    EXPECT_EQ(model.number_of_learned_clauses(), 0);
     EXPECT_TRUE(model.variables().empty());
     EXPECT_TRUE(model.initial_activities().empty());
     EXPECT_TRUE(model.selection_variable_indices().empty());
@@ -49,12 +49,12 @@ TEST(TestCDCLModel, setup) {
         matrix_model.variable_upper_bounds.values.push_back(1.0);
     }
 
-    CDCLStaticModel static_model(&matrix_model);
-    CDCLModel       model;
+    auto      static_model = CDCLStaticModelBuilder::build(&matrix_model);
+    CDCLModel model;
     model.setup(&static_model);
 
     EXPECT_EQ(model.number_of_variables(), 2);
-    EXPECT_GE(model.number_of_constraints(), 1);
+    EXPECT_GE(model.number_of_clauses(), 1);
     EXPECT_EQ(static_cast<int>(model.variables().size()), 2);
     EXPECT_EQ(model.variable(0).index, 0);
     EXPECT_EQ(model.variable(1).index, 1);
@@ -77,17 +77,20 @@ TEST(TestCDCLModel, setup) {
         auto instance =
             ip_model.matrix_model_handler().export_matrix_model(false, false);
 
-        CDCLStaticModel static_model_with_clauses(&instance);
+        auto static_model_with_clauses =
+            CDCLStaticModelBuilder::build(&instance);
         model_component::ConstraintGroup<int, double> group;
         // ~x(0) v x(1)  (x(0) = 1 implies x(1) = 1)
         group.implied_binary_clauses.push_back({&x(0), true, &x(1), false});
-        static_model_with_clauses.add_initial_binary_clauses({group});
+        CDCLStaticModelBuilder::add_initial_binary_clauses(
+            &static_model_with_clauses, {group});
         ASSERT_EQ(1u,
                   static_model_with_clauses.initial_binary_clauses().size());
 
         CDCLModel cdcl_model(&static_model_with_clauses);
-        EXPECT_EQ(1, cdcl_model.number_of_learned_constraints());
-        EXPECT_EQ(2, cdcl_model.clause(0).literal_block_distance);
+        EXPECT_EQ(2, cdcl_model.number_of_clauses());
+        EXPECT_EQ(0, cdcl_model.number_of_learned_clauses());
+        EXPECT_EQ(0, cdcl_model.clause_header(0).is_learned);
 
         const int FIRST_INDEX  = instance.variable_index_map.forward_at(&x(0));
         const int SECOND_INDEX = instance.variable_index_map.forward_at(&x(1));
@@ -133,8 +136,8 @@ TEST(TestCDCLModel, assign) {
         matrix_model.variable_upper_bounds.values.push_back(1.0);
     }
 
-    CDCLStaticModel static_model(&matrix_model);
-    CDCLModel       model;
+    auto      static_model = CDCLStaticModelBuilder::build(&matrix_model);
+    CDCLModel model;
     model.setup(&static_model);
 
     CDCLConstraintReference reason;
@@ -176,27 +179,27 @@ TEST(TestCDCLModel, clear_propagation_queue) {
 /*****************************************************************************/
 TEST(TestCDCLModel, positive_variable_indices) {
     matrix_model::MatrixModel matrix_model;
-    matrix_model.number_of_variables   = 2;
+    matrix_model.number_of_variables   = 3;
     matrix_model.number_of_constraints = 1;
 
-    matrix_model.constraint_coefficients.row_ptrs       = {0, 2};
-    matrix_model.constraint_coefficients.column_indices = {0, 1};
-    matrix_model.constraint_coefficients.values         = {1.0, 1.0};
-    matrix_model.constraint_lower_bounds.values.push_back(1.0);
-    matrix_model.constraint_upper_bounds.values.push_back(2.0);
+    matrix_model.constraint_coefficients.row_ptrs       = {0, 3};
+    matrix_model.constraint_coefficients.column_indices = {0, 1, 2};
+    matrix_model.constraint_coefficients.values         = {1.0, 1.0, 1.0};
+    matrix_model.constraint_lower_bounds.values.push_back(2.0);
+    matrix_model.constraint_upper_bounds.values.push_back(3.0);
 
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 3; i++) {
         matrix_model.variable_lower_bounds.values.push_back(0.0);
         matrix_model.variable_upper_bounds.values.push_back(1.0);
     }
 
-    CDCLStaticModel static_model(&matrix_model);
-    CDCLModel       model;
+    auto      static_model = CDCLStaticModelBuilder::build(&matrix_model);
+    CDCLModel model;
     model.setup(&static_model);
 
     CDCLConstraintReference reference(CDCLConstraintType::CARDINALITY, 0);
     EXPECT_EQ(
-        static_cast<int>(model.positive_variable_indices(reference).size()), 2);
+        static_cast<int>(model.positive_variable_indices(reference).size()), 3);
     EXPECT_TRUE(model.negative_variable_indices(reference).empty());
 }
 
@@ -227,8 +230,8 @@ TEST(TestCDCLModel, variables) {
         matrix_model.variable_upper_bounds.values.push_back(1.0);
     }
 
-    CDCLStaticModel static_model(&matrix_model);
-    CDCLModel       model;
+    auto      static_model = CDCLStaticModelBuilder::build(&matrix_model);
+    CDCLModel model;
     model.setup(&static_model);
 
     EXPECT_EQ(static_cast<int>(model.variables().size()), 2);
@@ -264,8 +267,8 @@ TEST(TestCDCLModel, initial_activities) {
         matrix_model.variable_upper_bounds.values.push_back(1.0);
     }
 
-    CDCLStaticModel static_model(&matrix_model);
-    CDCLModel       model;
+    auto      static_model = CDCLStaticModelBuilder::build(&matrix_model);
+    CDCLModel model;
     model.setup(&static_model);
 
     EXPECT_EQ(static_cast<int>(model.initial_activities().size()), 2);
@@ -343,23 +346,28 @@ TEST(TestCDCLModel, extract_current_solution) {
         matrix_model.variable_upper_bounds.values.push_back(1.0);
     }
 
-    CDCLStaticModel static_model(&matrix_model);
-    CDCLModel       model;
+    auto      static_model = CDCLStaticModelBuilder::build(&matrix_model);
+    CDCLModel model;
     model.setup(&static_model);
 
     CDCLConstraintReference reason;
     model.assign(0, 1, 1, reason);
     model.assign(1, 0, 1, reason);
 
-    const auto solution = model.extract_current_solution();
+    const auto solution =
+        CDCLCoreSolutionExtractor::extract_current_solution(model);
     EXPECT_EQ(static_cast<int>(solution.size()), 2);
     EXPECT_EQ(solution[0], 1);
     EXPECT_EQ(solution[1], 0);
 
-    EXPECT_DOUBLE_EQ(model.compute_total_violation(solution), 0.0);
+    EXPECT_DOUBLE_EQ(CDCLCoreSolutionExtractor::compute_total_violation(
+                         model.static_model(), solution),
+                     0.0);
 
     const std::vector<int> infeasible_solution = {0, 0};
-    EXPECT_DOUBLE_EQ(model.compute_total_violation(infeasible_solution), 1.0);
+    EXPECT_DOUBLE_EQ(CDCLCoreSolutionExtractor::compute_total_violation(
+                         model.static_model(), infeasible_solution),
+                     1.0);
 }
 
 /*****************************************************************************/

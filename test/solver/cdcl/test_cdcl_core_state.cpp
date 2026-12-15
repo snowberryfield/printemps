@@ -24,20 +24,18 @@ TEST(TestCDCLCoreState, initialize) {
     EXPECT_TRUE(state.trail_level_offsets.empty());
     EXPECT_TRUE(state.trail_indices.empty());
     EXPECT_EQ(state.propagation_queue_head, 0);
-    EXPECT_EQ(state.conflict_constraint_index.index,
-              CDCLCoreConstant::NO_CONSTRAINT);
+    EXPECT_EQ(state.conflict_constraint.index, CDCLCoreConstant::NO_CONFLICT);
     EXPECT_EQ(state.last_conflict_constraint.index,
               CDCLCoreConstant::NO_CONFLICT);
     EXPECT_EQ(state.repeated_conflict_constraints_count, 0);
+    EXPECT_EQ(state.unique_conflict_constraints_count, 0);
 
-    EXPECT_TRUE(state.activities.empty());
-    EXPECT_DOUBLE_EQ(state.variable_activity_increment, 1.0);
+    EXPECT_TRUE(state.decision_counts.empty());
+    EXPECT_TRUE(state.cardinality_conflict_counts.empty());
+    EXPECT_TRUE(state.pseudo_boolean_conflict_counts.empty());
+    EXPECT_TRUE(state.clause_conflict_counts.empty());
+
     EXPECT_EQ(state.conflict_limit, 100);
-
-    EXPECT_TRUE(state.seen_marker.empty());
-    EXPECT_EQ(state.seen_conflict_id, 0);
-    EXPECT_TRUE(state.seen_level_marker.empty());
-    EXPECT_EQ(state.seen_level_id, 0);
 
     EXPECT_EQ(state.last_literal_block_distance, 0);
     EXPECT_EQ(state.last_learned_length, 0);

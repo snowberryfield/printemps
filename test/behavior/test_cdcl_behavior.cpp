@@ -22,7 +22,7 @@ class TestCDCLBehavior : public ::testing::Test {
         option.cdcl.iteration_max = 10000;
         option.output.verbose     = option::verbose::Off;
 
-        CDCLStaticModel static_model(&a_matrix_model);
+        auto static_model = CDCLStaticModelBuilder::build(&a_matrix_model);
         CDCLCore        solver(&static_model, std::nullopt, option);
         solver.run();
         return solver.result().termination_status;
@@ -124,8 +124,8 @@ TEST_F(TestCDCLBehavior, pseudo_boolean_constraint) {
     option.cdcl.iteration_max = 100000;
     option.output.verbose     = option::verbose::Off;
 
-    CDCLStaticModel static_model(&matrix_model);
-    CDCLCore        solver(&static_model, std::nullopt, option);
+    auto     static_model = CDCLStaticModelBuilder::build(&matrix_model);
+    CDCLCore solver(&static_model, std::nullopt, option);
     solver.run();
 
     ASSERT_EQ(solver.result().termination_status,
@@ -167,8 +167,8 @@ TEST_F(TestCDCLBehavior, solve_statistics) {
     option.cdcl.iteration_max = 10000;
     option.output.verbose     = option::verbose::Off;
 
-    CDCLStaticModel static_model(&matrix_model);
-    CDCLCore        solver(&static_model, std::nullopt, option);
+    auto     static_model = CDCLStaticModelBuilder::build(&matrix_model);
+    CDCLCore solver(&static_model, std::nullopt, option);
     solver.run();
 
     const auto& RESULT = solver.result();
@@ -218,8 +218,8 @@ TEST_F(TestCDCLBehavior, solve_mps_instance) {
     cdcl_option.cdcl.time_max  = 15.0;
     cdcl_option.output.verbose = option::verbose::Off;
 
-    CDCLStaticModel static_model(&matrix_model);
-    CDCLCore        solver(&static_model, std::nullopt, cdcl_option);
+    auto     static_model = CDCLStaticModelBuilder::build(&matrix_model);
+    CDCLCore solver(&static_model, std::nullopt, cdcl_option);
     solver.run();
 
     EXPECT_EQ(solver.result().termination_status,
@@ -443,8 +443,8 @@ TEST_F(TestCDCLBehavior, simple_feasible) {
     option.cdcl.iteration_max = 10000;
     option.output.verbose     = option::verbose::Off;
 
-    CDCLStaticModel static_model(&matrix_model);
-    CDCLCore        solver(&static_model, std::nullopt, option);
+    auto     static_model = CDCLStaticModelBuilder::build(&matrix_model);
+    CDCLCore solver(&static_model, std::nullopt, option);
     solver.run();
 
     EXPECT_EQ(solver.result().termination_status,
@@ -487,7 +487,7 @@ TEST_F(TestCDCLBehavior, variable_activity_feedback) {
     }
     matrix_model.is_minimization = true;
 
-    CDCLStaticModel static_model(&matrix_model);
+    auto static_model = CDCLStaticModelBuilder::build(&matrix_model);
 
     // Test with variable activity feedback (rate = 0.8)
     {
@@ -730,8 +730,8 @@ TEST_F(TestCDCLBehavior, restart_modes_and_interruption) {
         option.output.verbose     = option::verbose::Off;
         option.cdcl.iteration_max = 10000;
 
-        CDCLStaticModel static_model(&matrix_model);
-        CDCLCore        core(&static_model, [](void) { return true; }, option);
+        auto     static_model = CDCLStaticModelBuilder::build(&matrix_model);
+        CDCLCore core(&static_model, [](void) { return true; }, option);
         core.run();
         EXPECT_EQ(CDCLCoreTerminationStatus::INTERRUPTION,
                   core.result().termination_status);
@@ -798,8 +798,9 @@ TEST_F(TestCDCLBehavior, dual_bound_constraint_prunes_below_bound) {
 
     // Adding dual bound 5 forces x(1) = 1, x(2) = 1 (objective = 5).
     {
-        CDCLStaticModel static_model(&matrix_model);
-        ASSERT_TRUE(static_model.add_dual_bound_constraint(5.0));
+        auto static_model = CDCLStaticModelBuilder::build(&matrix_model);
+        ASSERT_TRUE(CDCLStaticModelBuilder::add_dual_bound_constraint(
+            &static_model, 5.0));
 
         CDCLCore core(&static_model, std::nullopt, option);
         core.run();
@@ -812,8 +813,9 @@ TEST_F(TestCDCLBehavior, dual_bound_constraint_prunes_below_bound) {
 
     // Adding dual bound 6 makes the problem infeasible (max possible is 5).
     {
-        CDCLStaticModel static_model(&matrix_model);
-        ASSERT_TRUE(static_model.add_dual_bound_constraint(6.0));
+        auto static_model = CDCLStaticModelBuilder::build(&matrix_model);
+        ASSERT_TRUE(CDCLStaticModelBuilder::add_dual_bound_constraint(
+            &static_model, 6.0));
 
         CDCLCore core(&static_model, std::nullopt, option);
         core.run();
@@ -832,18 +834,16 @@ TEST_F(TestCDCLBehavior, minimal_clausal_explanation_pb_and_cardinality) {
     {
         model::IPModel model;
         auto&          x = model.create_variables("x", 13, 0, 1);
-        model.create_constraint("pb", 10 * x(0) + 10 * x(1) + 10 * x(2) +
-                                              x(3) + x(4) + x(5) + x(6) +
-                                              x(7) + x(8) + x(9) + x(10) +
-                                              x(11) + x(12) >=
+        model.create_constraint("pb", 10 * x(0) + 10 * x(1) + 10 * x(2) + x(3) +
+                                              x(4) + x(5) + x(6) + x(7) + x(8) +
+                                              x(9) + x(10) + x(11) + x(12) >=
                                           20);
         // Force conflict via multiple PB/cardinality interactions
         model.create_constraint("c0", x(0) + x(1) <= 1);
         model.create_constraint("c1", x(1) + x(2) <= 1);
         model.create_constraint("c2", x(0) + x(2) <= 1);
         model.create_constraint("c3", x(3) + x(4) + x(5) + x(6) + x(7) <= 2);
-        model.create_constraint("c4",
-                                x(8) + x(9) + x(10) + x(11) + x(12) <= 2);
+        model.create_constraint("c4", x(8) + x(9) + x(10) + x(11) + x(12) <= 2);
 
         option::Option option;
         option.output.verbose                 = option::verbose::Off;
@@ -854,8 +854,8 @@ TEST_F(TestCDCLBehavior, minimal_clausal_explanation_pb_and_cardinality) {
 
         auto matrix_model =
             model.matrix_model_handler().export_matrix_model(false, false);
-        CDCLStaticModel static_model(&matrix_model);
-        CDCLCore        core(&static_model, std::nullopt, option);
+        auto     static_model = CDCLStaticModelBuilder::build(&matrix_model);
+        CDCLCore core(&static_model, std::nullopt, option);
         core.run();
 
         // Max sum of x0,x1,x2 is 1 (contrib 10), max sum of x3..x12 is 4
@@ -869,15 +869,13 @@ TEST_F(TestCDCLBehavior, minimal_clausal_explanation_pb_and_cardinality) {
     {
         model::IPModel model;
         auto&          x = model.create_variables("x", 13, 0, 1);
-        model.create_constraint("pb", 10 * x(0) + 10 * x(1) + 10 * x(2) +
-                                              x(3) + x(4) + x(5) + x(6) +
-                                              x(7) + x(8) + x(9) + x(10) +
-                                              x(11) + x(12) >=
+        model.create_constraint("pb", 10 * x(0) + 10 * x(1) + 10 * x(2) + x(3) +
+                                              x(4) + x(5) + x(6) + x(7) + x(8) +
+                                              x(9) + x(10) + x(11) + x(12) >=
                                           22);
         model.create_constraint("c0", x(0) + x(1) + x(2) <= 2);
         model.create_constraint("c1", x(3) + x(4) + x(5) + x(6) + x(7) <= 2);
-        model.create_constraint("c2",
-                                x(8) + x(9) + x(10) + x(11) + x(12) <= 2);
+        model.create_constraint("c2", x(8) + x(9) + x(10) + x(11) + x(12) <= 2);
 
         option::Option option;
         option.output.verbose                 = option::verbose::Off;
@@ -888,8 +886,8 @@ TEST_F(TestCDCLBehavior, minimal_clausal_explanation_pb_and_cardinality) {
 
         auto matrix_model =
             model.matrix_model_handler().export_matrix_model(false, false);
-        CDCLStaticModel static_model(&matrix_model);
-        CDCLCore        core(&static_model, std::nullopt, option);
+        auto     static_model = CDCLStaticModelBuilder::build(&matrix_model);
+        CDCLCore core(&static_model, std::nullopt, option);
         core.run();
 
         EXPECT_EQ(CDCLCoreTerminationStatus::FEASIBLE,

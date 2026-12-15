@@ -34,7 +34,7 @@ TEST(TestCDCLVariable, assign) {
     CDCLVariable variable;
     variable.index = 0;
 
-    CDCLConstraintReference reason(CDCLConstraintType::LEARNED, 5);
+    CDCLConstraintReference reason(CDCLConstraintType::CLAUSE, 5);
     variable.assign(1, 2, reason);
 
     EXPECT_TRUE(variable.is_assigned());
@@ -49,7 +49,7 @@ TEST(TestCDCLVariable, remove) {
     CDCLVariable variable;
     variable.index = 0;
 
-    CDCLConstraintReference reason(CDCLConstraintType::LEARNED, 5);
+    CDCLConstraintReference reason(CDCLConstraintType::CLAUSE, 5);
     variable.assign(1, 2, reason);
     EXPECT_TRUE(variable.is_assigned());
 

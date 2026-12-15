@@ -6,7 +6,7 @@
 #ifndef PRINTEMPS_SOLVER_CDCL_CORE_PSEUDO_BOOLEAN_CONSTRAINT_H__
 #define PRINTEMPS_SOLVER_CDCL_CORE_PSEUDO_BOOLEAN_CONSTRAINT_H__
 
-#include "cdcl_clause.h"
+#include "cdcl_literal.h"
 
 namespace printemps::solver::cdcl::core {
 /*****************************************************************************/

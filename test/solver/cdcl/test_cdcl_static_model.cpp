@@ -54,25 +54,22 @@ TEST(TestCDCLStaticModel, setup) {
     auto instance =
         model.matrix_model_handler().export_matrix_model(false, false);
 
-    CDCLStaticModel static_model(&instance);
+    auto static_model = CDCLStaticModelBuilder::build(&instance);
     EXPECT_EQ(static_model.number_of_variables(), 3);
     EXPECT_GT(static_model.number_of_constraints(), 0);
-    EXPECT_EQ(static_model.number_of_constraints(),
-              static_model.number_of_cardinality_constraints() +
-                  static_model.number_of_pseudo_boolean_constraints());
+    EXPECT_EQ(
+        static_model.number_of_constraints(),
+        static_model.number_of_cardinality_constraints() +
+            static_model.number_of_pseudo_boolean_constraints() +
+            static_cast<int>(static_model.initial_binary_clauses().size() +
+                             static_model.initial_clauses().size()));
     EXPECT_EQ(static_model.initial_activities().size(), 3u);
     EXPECT_EQ(static_model.initial_phases().size(), 3u);
     EXPECT_EQ(static_model.instance_ptr(), &instance);
-    EXPECT_EQ(
-        static_model.variable_to_pseudo_boolean_positive_constraints().size(),
-        3u);
-    EXPECT_EQ(
-        static_model.variable_to_pseudo_boolean_negative_constraints().size(),
-        3u);
-    EXPECT_EQ(
-        static_model.variable_to_cardinality_positive_constraints().size(), 3u);
-    EXPECT_EQ(
-        static_model.variable_to_cardinality_negative_constraints().size(), 3u);
+    EXPECT_EQ(static_model.pseudo_boolean_positive_offsets().size(), 4u);
+    EXPECT_EQ(static_model.pseudo_boolean_negative_offsets().size(), 4u);
+    EXPECT_EQ(static_model.cardinality_positive_offsets().size(), 4u);
+    EXPECT_EQ(static_model.cardinality_negative_offsets().size(), 4u);
 
     /// Verify sharing a single CDCLStaticModel across multiple CDCLModels
     CDCLModel first_model(&static_model);
@@ -122,7 +119,7 @@ TEST(TestCDCLStaticModel, setup_initial_phases) {
         matrix_model.variable_upper_bounds.values.push_back(1.0);
     }
 
-    CDCLStaticModel static_model(&matrix_model);
+    auto static_model = CDCLStaticModelBuilder::build(&matrix_model);
     ASSERT_EQ(static_model.initial_phases().size(), 3u);
     EXPECT_EQ(static_model.initial_phases()[0], 1);
     EXPECT_EQ(static_model.initial_phases()[1], 0);
@@ -210,7 +207,7 @@ TEST(TestCDCLStaticModel, original_constraint_ptr) {
                   CDCLConstraintType::PSEUDO_BOOLEAN, 0)));
     EXPECT_EQ(nullptr,
               static_model.original_constraint_ptr(
-                  CDCLConstraintReference(CDCLConstraintType::LEARNED, 0)));
+                  CDCLConstraintReference(CDCLConstraintType::CLAUSE, 0)));
 }
 
 /*****************************************************************************/
@@ -238,8 +235,9 @@ TEST(TestCDCLStaticModel, add_initial_binary_clauses) {
     auto instance =
         model.matrix_model_handler().export_matrix_model(false, false);
 
-    CDCLStaticModel static_model(&instance);
-    EXPECT_TRUE(static_model.initial_binary_clauses().empty());
+    auto static_model = CDCLStaticModelBuilder::build(&instance);
+    // c(0): x(0) + x(1) >= 1 is registered directly as an initial binary clause
+    EXPECT_EQ(1u, static_model.initial_binary_clauses().size());
 
     model_component::ConstraintGroup<int, double> group;
     // Duplicate of existing c(0): x(0) v x(1) -> must be skipped
@@ -257,12 +255,14 @@ TEST(TestCDCLStaticModel, add_initial_binary_clauses) {
     // clauses)
     group.not_equal_variable_pairs.emplace_back(&x(2), &x(3));
 
-    static_model.add_initial_binary_clauses({group});
-    EXPECT_EQ(5u, static_model.initial_binary_clauses().size());
+    EXPECT_EQ(5, CDCLStaticModelBuilder::add_initial_binary_clauses(
+                     &static_model, {group}));
+    EXPECT_EQ(6u, static_model.initial_binary_clauses().size());
 
     // Calling again with identical groups must not add duplicates.
-    static_model.add_initial_binary_clauses({group});
-    EXPECT_EQ(5u, static_model.initial_binary_clauses().size());
+    EXPECT_EQ(0, CDCLStaticModelBuilder::add_initial_binary_clauses(
+                     &static_model, {group}));
+    EXPECT_EQ(6u, static_model.initial_binary_clauses().size());
 }
 
 /*****************************************************************************/
@@ -282,32 +282,33 @@ TEST(TestCDCLStaticModel, add_dual_bound_constraint_minimization) {
     auto instance =
         model.matrix_model_handler().export_matrix_model(false, false);
 
-    CDCLStaticModel static_model(&instance);
-    const int       INITIAL_CONSTRAINTS = static_model.number_of_constraints();
+    auto      static_model        = CDCLStaticModelBuilder::build(&instance);
+    const int INITIAL_CONSTRAINTS = static_model.number_of_constraints();
     const int INITIAL_PB = static_model.number_of_pseudo_boolean_constraints();
 
     // Non-integer dual bound must be skipped.
-    EXPECT_FALSE(static_model.add_dual_bound_constraint(3.5));
+    EXPECT_FALSE(
+        CDCLStaticModelBuilder::add_dual_bound_constraint(&static_model, 3.5));
     EXPECT_EQ(INITIAL_CONSTRAINTS, static_model.number_of_constraints());
 
     // Redundant dual bound (<= naive lower bound 5 - 3 = 2) must be skipped.
-    EXPECT_FALSE(static_model.add_dual_bound_constraint(2.0));
+    EXPECT_FALSE(
+        CDCLStaticModelBuilder::add_dual_bound_constraint(&static_model, 2.0));
     EXPECT_EQ(INITIAL_CONSTRAINTS, static_model.number_of_constraints());
 
     // Non-trivial integer dual bound (4) must add 1 PB constraint:
     // 2 * x0 - 3 * x1 + 5 >= 4  <=>  2 * x0 + 3 * (1 - x1) >= 2
-    EXPECT_TRUE(static_model.add_dual_bound_constraint(4.0));
+    EXPECT_TRUE(
+        CDCLStaticModelBuilder::add_dual_bound_constraint(&static_model, 4.0));
     EXPECT_EQ(INITIAL_PB + 1,
               static_model.number_of_pseudo_boolean_constraints());
     const auto& PB = static_model.pseudo_boolean_constraints().back();
     EXPECT_EQ(2, PB.rhs);
     EXPECT_EQ(nullptr, PB.original_constraint_ptr);
-    EXPECT_EQ(1u,
-              static_model.variable_to_pseudo_boolean_positive_constraints()[0]
-                  .size());
-    EXPECT_EQ(1u,
-              static_model.variable_to_pseudo_boolean_negative_constraints()[1]
-                  .size());
+    EXPECT_EQ(1, static_model.pseudo_boolean_positive_offsets()[1] -
+                     static_model.pseudo_boolean_positive_offsets()[0]);
+    EXPECT_EQ(1, static_model.pseudo_boolean_negative_offsets()[2] -
+                     static_model.pseudo_boolean_negative_offsets()[1]);
 }
 
 /*****************************************************************************/
@@ -327,12 +328,13 @@ TEST(TestCDCLStaticModel, add_dual_bound_constraint_maximization) {
     auto instance =
         model.matrix_model_handler().export_matrix_model(false, false);
 
-    CDCLStaticModel static_model(&instance);
+    auto      static_model = CDCLStaticModelBuilder::build(&instance);
     const int INITIAL_PB = static_model.number_of_pseudo_boolean_constraints();
 
     // Dual bound -4 in maximization means -2 * x0 + 3 * x1 - 5 <= -4
     // <=> 2 * x0 - 3 * x1 >= -1 <=> 2 * x0 + 3 * (1 - x1) >= 2.
-    EXPECT_TRUE(static_model.add_dual_bound_constraint(-4.0));
+    EXPECT_TRUE(
+        CDCLStaticModelBuilder::add_dual_bound_constraint(&static_model, -4.0));
     EXPECT_EQ(INITIAL_PB + 1,
               static_model.number_of_pseudo_boolean_constraints());
     EXPECT_EQ(2, static_model.pseudo_boolean_constraints().back().rhs);
@@ -355,19 +357,20 @@ TEST(TestCDCLStaticModel, add_dual_bound_constraint_cardinality) {
     auto instance =
         model.matrix_model_handler().export_matrix_model(false, false);
 
-    CDCLStaticModel static_model(&instance);
+    auto      static_model = CDCLStaticModelBuilder::build(&instance);
     const int INITIAL_CARD = static_model.number_of_cardinality_constraints();
 
-    EXPECT_TRUE(static_model.add_dual_bound_constraint(2.0));
+    EXPECT_TRUE(
+        CDCLStaticModelBuilder::add_dual_bound_constraint(&static_model, 2.0));
     EXPECT_EQ(INITIAL_CARD + 1,
               static_model.number_of_cardinality_constraints());
     const auto& CARD = static_model.cardinality_constraints().back();
     EXPECT_EQ(2, CARD.rhs);
     EXPECT_EQ(3u, CARD.positive_variable_indices.size());
     for (int i = 0; i < 3; i++) {
-        EXPECT_FALSE(
-            static_model.variable_to_cardinality_positive_constraints()[i]
-                .empty());
+        EXPECT_GT(static_model.cardinality_positive_offsets()[i + 1] -
+                      static_model.cardinality_positive_offsets()[i],
+                  0);
     }
 }
 
@@ -390,8 +393,9 @@ TEST(TestCDCLStaticModel, add_dual_bound_constraint_skips_non_integer) {
         auto instance =
             model.matrix_model_handler().export_matrix_model(false, false);
 
-        CDCLStaticModel static_model(&instance);
-        EXPECT_FALSE(static_model.add_dual_bound_constraint(2.0));
+        auto static_model = CDCLStaticModelBuilder::build(&instance);
+        EXPECT_FALSE(CDCLStaticModelBuilder::add_dual_bound_constraint(
+            &static_model, 2.0));
     }
 
     // Non-integer objective constant
@@ -411,8 +415,9 @@ TEST(TestCDCLStaticModel, add_dual_bound_constraint_skips_non_integer) {
         auto instance =
             model.matrix_model_handler().export_matrix_model(false, false);
 
-        CDCLStaticModel static_model(&instance);
-        EXPECT_FALSE(static_model.add_dual_bound_constraint(2.0));
+        auto static_model = CDCLStaticModelBuilder::build(&instance);
+        EXPECT_FALSE(CDCLStaticModelBuilder::add_dual_bound_constraint(
+            &static_model, 2.0));
     }
 }
 

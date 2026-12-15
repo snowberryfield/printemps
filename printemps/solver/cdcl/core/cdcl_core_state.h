@@ -24,19 +24,19 @@ struct CDCLCoreState {
     std::vector<int>        trail_level_offsets;
     std::vector<int>        trail_indices;
     int                     propagation_queue_head;
-    CDCLConstraintReference conflict_constraint_index;
+    CDCLConstraintReference conflict_constraint;
     CDCLConstraintReference last_conflict_constraint;
     int                     repeated_conflict_constraints_count;
+    int                     unique_conflict_constraints_count;
 
-    std::vector<double> activities;
-    double              variable_activity_increment;
-    int                 conflict_limit;
+    utility::Intensity<int> decision_intensity;
+    utility::Intensity<int> conflict_intensity;
+    std::vector<int64_t>    decision_counts;
+    std::vector<int64_t>    cardinality_conflict_counts;
+    std::vector<int64_t>    pseudo_boolean_conflict_counts;
+    std::vector<int64_t>    clause_conflict_counts;
 
-    std::vector<int> seen_marker;
-    int              seen_conflict_id;
-
-    std::vector<int> seen_level_marker;
-    int              seen_level_id;
+    int conflict_limit;
 
     int     last_literal_block_distance;
     int     last_learned_length;
@@ -57,12 +57,12 @@ struct CDCLCoreState {
     double           best_total_violation;
     int              max_trail_size;
 
-    /*********************************************************************/
+    /*************************************************************************/
     CDCLCoreState(void) {
         this->initialize();
     }
 
-    /*********************************************************************/
+    /*************************************************************************/
     inline void initialize(void) {
         this->number_of_conflicts    = 0;
         this->current_decision_level = 0;
@@ -75,22 +75,22 @@ struct CDCLCoreState {
         this->trail_indices.clear();
         this->propagation_queue_head = 0;
 
-        this->conflict_constraint_index = {CDCLConstraintType::NONE,
-                                           CDCLCoreConstant::NO_CONFLICT};
-        this->last_conflict_constraint  = {CDCLConstraintType::NONE,
-                                           CDCLCoreConstant::NO_CONFLICT};
+        this->conflict_constraint      = {CDCLConstraintType::NONE,
+                                          CDCLCoreConstant::NO_CONFLICT};
+        this->last_conflict_constraint = {CDCLConstraintType::NONE,
+                                          CDCLCoreConstant::NO_CONFLICT};
 
         this->repeated_conflict_constraints_count = 0;
+        this->unique_conflict_constraints_count   = 0;
 
-        this->activities.clear();
-        this->variable_activity_increment = 1.0;
-        this->conflict_limit              = 100;
+        this->decision_intensity.reset();
+        this->conflict_intensity.reset();
+        this->decision_counts.clear();
+        this->cardinality_conflict_counts.clear();
+        this->pseudo_boolean_conflict_counts.clear();
+        this->clause_conflict_counts.clear();
 
-        this->seen_marker.clear();
-        this->seen_conflict_id = 0;
-
-        this->seen_level_marker.clear();
-        this->seen_level_id = 0;
+        this->conflict_limit = 100;
 
         this->last_literal_block_distance          = 0;
         this->last_learned_length                  = 0;
