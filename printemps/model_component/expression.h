@@ -286,6 +286,26 @@ class Expression {
                     sensitivity.first);
             }
         }
+
+        auto compare_variable_ptr =
+            [](const Variable<T_Variable, T_Expression> *a_FIRST,
+               const Variable<T_Variable, T_Expression> *a_SECOND) {
+                if (a_FIRST->has_global_index() &&
+                    a_SECOND->has_global_index()) {
+                    return a_FIRST->global_index() < a_SECOND->global_index();
+                }
+                if (a_FIRST->proxy_index() != a_SECOND->proxy_index()) {
+                    return a_FIRST->proxy_index() < a_SECOND->proxy_index();
+                }
+                return a_FIRST->flat_index() < a_SECOND->flat_index();
+            };
+
+        std::sort(m_positive_coefficient_mutable_variable_ptrs.begin(),
+                  m_positive_coefficient_mutable_variable_ptrs.end(),
+                  compare_variable_ptr);
+        std::sort(m_negative_coefficient_mutable_variable_ptrs.begin(),
+                  m_negative_coefficient_mutable_variable_ptrs.end(),
+                  compare_variable_ptr);
     }
 
     /*************************************************************************/
