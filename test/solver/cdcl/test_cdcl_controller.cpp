@@ -77,13 +77,15 @@ TEST_F(TestCDCLController, satisfy_reach_target_skip_condition) {
 /*****************************************************************************/
 TEST_F(TestCDCLController, compute_portfolio_feedback_rate) {
     EXPECT_DOUBLE_EQ(m_controller.compute_portfolio_feedback_rate(0), 0.0);
-    EXPECT_DOUBLE_EQ(m_controller.compute_portfolio_feedback_rate(1), 0.90);
-    EXPECT_DOUBLE_EQ(m_controller.compute_portfolio_feedback_rate(2), 0.45);
-    EXPECT_DOUBLE_EQ(m_controller.compute_portfolio_feedback_rate(3), 0.675);
-    EXPECT_DOUBLE_EQ(m_controller.compute_portfolio_feedback_rate(4), 0.225);
-    EXPECT_DOUBLE_EQ(m_controller.compute_portfolio_feedback_rate(5), 0.7875);
-    EXPECT_DOUBLE_EQ(m_controller.compute_portfolio_feedback_rate(6), 0.3375);
-    EXPECT_DOUBLE_EQ(m_controller.compute_portfolio_feedback_rate(7), 0.5625);
+    EXPECT_DOUBLE_EQ(m_controller.compute_portfolio_feedback_rate(1), 0.99);
+    EXPECT_NEAR(m_controller.compute_portfolio_feedback_rate(2), 0.9, 1e-12);
+    EXPECT_NEAR(m_controller.compute_portfolio_feedback_rate(3), 0.81, 1e-12);
+    EXPECT_NEAR(m_controller.compute_portfolio_feedback_rate(4), 0.729, 1e-12);
+    EXPECT_NEAR(m_controller.compute_portfolio_feedback_rate(5), 0.6561, 1e-12);
+    EXPECT_NEAR(m_controller.compute_portfolio_feedback_rate(6), 0.59049,
+                1e-12);
+    EXPECT_NEAR(m_controller.compute_portfolio_feedback_rate(7), 0.531441,
+                1e-12);
 }
 
 /*****************************************************************************/

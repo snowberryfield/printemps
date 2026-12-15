@@ -195,26 +195,14 @@ class CDCLController {
     /*************************************************************************/
     inline double compute_portfolio_feedback_rate(
         const int    a_THREAD_INDEX,
-        const double a_MAX_FEEDBACK_RATE = 0.90) const {
+        const double a_MAX_FEEDBACK_RATE = 0.99) const {
         if (a_THREAD_INDEX <= 0) {
             return 0.0;
         }
         if (a_THREAD_INDEX == 1) {
             return a_MAX_FEEDBACK_RATE;
         }
-        // Van der Corput sequence (base 2) inverted for high-value
-        // prioritization
-        uint64_t thread_number      = static_cast<uint64_t>(a_THREAD_INDEX - 1);
-        double   quasi_random_value = 0.0;
-        double   base_weight        = 0.5;
-        while (thread_number > 0) {
-            if (thread_number & 1) {
-                quasi_random_value += base_weight;
-            }
-            base_weight *= 0.5;
-            thread_number >>= 1;
-        }
-        return a_MAX_FEEDBACK_RATE * (1.0 - quasi_random_value);
+        return std::pow(0.9, a_THREAD_INDEX - 1);
     }
 
     /*************************************************************************/
@@ -237,11 +225,6 @@ class CDCLController {
             } else {
                 portfolio[i].cdcl.variable_activity_feedback_rate =
                     this->compute_portfolio_feedback_rate(i);
-                if (i % 2 == 1) {
-                    portfolio[i].cdcl.restart_mode =
-                        option::cdcl_restart_mode::CDCLRestartMode::Adaptive;
-                    portfolio[i].cdcl.variable_activity_decay_rate = 0.95;
-                }
             }
         }
         return portfolio;
