@@ -27,8 +27,16 @@ TEST(TestPseudoBooleanConstraint, constructor) {
     EXPECT_EQ(constraint.original_constraint_ptr, &original_constraint);
     EXPECT_EQ(constraint.rhs, 4);
     EXPECT_EQ(constraint.unassigned_max_contribution, 6);
+    EXPECT_EQ(constraint.max_coefficient, 3);
     EXPECT_EQ(constraint.positive_variable_indices.size(), 2u);
     EXPECT_EQ(constraint.negative_variable_indices.size(), 1u);
+    ASSERT_EQ(constraint.terms.size(), 3u);
+    EXPECT_EQ(constraint.terms[0].literal, make_literal(1, 0));
+    EXPECT_EQ(constraint.terms[0].coefficient, 3);
+    EXPECT_EQ(constraint.terms[1].literal, make_literal(0, 0));
+    EXPECT_EQ(constraint.terms[1].coefficient, 2);
+    EXPECT_EQ(constraint.terms[2].literal, make_literal(2, 1));
+    EXPECT_EQ(constraint.terms[2].coefficient, 1);
 }
 
 /*****************************************************************************/
@@ -38,10 +46,12 @@ TEST(TestPseudoBooleanConstraint, initialize) {
     EXPECT_EQ(constraint.original_constraint_ptr, nullptr);
     EXPECT_EQ(constraint.rhs, 0);
     EXPECT_EQ(constraint.unassigned_max_contribution, 0);
+    EXPECT_EQ(constraint.max_coefficient, 0);
     EXPECT_TRUE(constraint.positive_terms.empty());
     EXPECT_TRUE(constraint.negative_terms.empty());
     EXPECT_TRUE(constraint.positive_variable_indices.empty());
     EXPECT_TRUE(constraint.negative_variable_indices.empty());
+    EXPECT_TRUE(constraint.terms.empty());
 }
 
 /*****************************************************************************/

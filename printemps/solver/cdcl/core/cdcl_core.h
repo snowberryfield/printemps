@@ -172,47 +172,229 @@ class CDCLCore {
         int unique_implication_point_variable_index =
             CDCLCoreConstant::NO_VARIABLE;
 
-        while (true) {
-            const auto& POSITIVE_VARIABLE_INDICES =
-                MODEL.positive_variable_indices(current_constraint);
-            const auto& NEGATIVE_VARIABLE_INDICES =
-                MODEL.negative_variable_indices(current_constraint);
-
-            for (int variable_index : POSITIVE_VARIABLE_INDICES) {
-                const auto& VARIABLE = MODEL.variable(variable_index);
-                if (variable_index != forced_variable_index &&
-                    m_state_manager.trail_index_of(variable_index) <
-                        current_pivot_trail_index &&
-                    VARIABLE.value == 0) {
-                    if (!m_state_manager.is_seen(variable_index, CONFLICT_ID)) {
-                        m_state_manager.mark_seen(variable_index, CONFLICT_ID);
-                        if (VARIABLE.decision_level == CURRENT_DECISION_LEVEL) {
-                            path_count++;
-                        } else if (VARIABLE.decision_level > 0) {
-                            learned_positive_variable_indices.push_back(
-                                variable_index);
-                        }
+        auto add_reason_literal = [&](const int  a_VARIABLE_INDEX,
+                                      const bool a_IS_POSITIVE) {
+            const auto& VARIABLE = MODEL.variable(a_VARIABLE_INDEX);
+            if (!m_state_manager.is_seen(a_VARIABLE_INDEX, CONFLICT_ID)) {
+                m_state_manager.mark_seen(a_VARIABLE_INDEX, CONFLICT_ID);
+                if (VARIABLE.decision_level == CURRENT_DECISION_LEVEL) {
+                    path_count++;
+                } else if (VARIABLE.decision_level > 0) {
+                    if (a_IS_POSITIVE) {
+                        learned_positive_variable_indices.push_back(
+                            a_VARIABLE_INDEX);
+                    } else {
+                        learned_negative_variable_indices.push_back(
+                            a_VARIABLE_INDEX);
                     }
-                    m_state_manager.bump_activity(variable_index);
                 }
             }
+            m_state_manager.bump_activity(a_VARIABLE_INDEX);
+        };
 
-            for (int variable_index : NEGATIVE_VARIABLE_INDICES) {
-                const auto& VARIABLE = MODEL.variable(variable_index);
-                if (variable_index != forced_variable_index &&
-                    m_state_manager.trail_index_of(variable_index) <
-                        current_pivot_trail_index &&
-                    VARIABLE.value == 1) {
-                    if (!m_state_manager.is_seen(variable_index, CONFLICT_ID)) {
-                        m_state_manager.mark_seen(variable_index, CONFLICT_ID);
-                        if (VARIABLE.decision_level == CURRENT_DECISION_LEVEL) {
-                            path_count++;
-                        } else if (VARIABLE.decision_level > 0) {
-                            learned_negative_variable_indices.push_back(
-                                variable_index);
+        while (true) {
+            if (current_constraint.type == CDCLConstraintType::PSEUDO_BOOLEAN) {
+                const auto& PB_CONSTRAINT =
+                    MODEL.static_model()
+                        ->pseudo_boolean_constraints()[current_constraint
+                                                           .index];
+                int64_t slack = PB_CONSTRAINT.unassigned_max_contribution -
+                                PB_CONSTRAINT.rhs;
+                bool found_forced =
+                    (forced_variable_index == CDCLCoreConstant::NO_VARIABLE);
+
+                // Pass 1: subtract forced literal coefficient and free
+                // falsified literals (level-0 or already seen).
+                for (const auto& TERM : PB_CONSTRAINT.terms) {
+                    const int VARIABLE_INDEX = literal_variable(TERM.literal);
+                    if (VARIABLE_INDEX == forced_variable_index) {
+                        slack -= TERM.coefficient;
+                        found_forced = true;
+                        if (slack < 0) {
+                            break;
+                        }
+                        continue;
+                    }
+                    const auto& VARIABLE = MODEL.variable(VARIABLE_INDEX);
+                    if (VARIABLE.value == literal_sign(TERM.literal) &&
+                        m_state_manager.trail_index_of(VARIABLE_INDEX) <
+                            current_pivot_trail_index) {
+                        if (VARIABLE.decision_level == 0) {
+                            slack -= TERM.coefficient;
+                            if (slack < 0 && found_forced) {
+                                break;
+                            }
+                        } else if (m_state_manager.is_seen(VARIABLE_INDEX,
+                                                           CONFLICT_ID)) {
+                            slack -= TERM.coefficient;
+                            m_state_manager.bump_activity(VARIABLE_INDEX);
+                            if (slack < 0 && found_forced) {
+                                break;
+                            }
                         }
                     }
-                    m_state_manager.bump_activity(variable_index);
+                }
+
+                // Pass 2: greedily pick remaining falsified literals in
+                // descending coefficient order until slack < 0.
+                if (slack >= 0) {
+                    for (const auto& TERM : PB_CONSTRAINT.terms) {
+                        const int VARIABLE_INDEX =
+                            literal_variable(TERM.literal);
+                        if (VARIABLE_INDEX == forced_variable_index) {
+                            continue;
+                        }
+                        const auto& VARIABLE = MODEL.variable(VARIABLE_INDEX);
+                        if (VARIABLE.decision_level > 0 &&
+                            VARIABLE.value == literal_sign(TERM.literal) &&
+                            m_state_manager.trail_index_of(VARIABLE_INDEX) <
+                                current_pivot_trail_index &&
+                            !m_state_manager.is_seen(VARIABLE_INDEX,
+                                                     CONFLICT_ID)) {
+                            add_reason_literal(VARIABLE_INDEX,
+                                               literal_sign(TERM.literal) == 0);
+                            slack -= TERM.coefficient;
+                            if (slack < 0) {
+                                break;
+                            }
+                        }
+                    }
+                }
+            } else if (current_constraint.type ==
+                       CDCLConstraintType::CARDINALITY) {
+                const auto& CARD_CONSTRAINT =
+                    MODEL.static_model()
+                        ->cardinality_constraints()[current_constraint.index];
+                int slack =
+                    static_cast<int>(
+                        CARD_CONSTRAINT.positive_variable_indices.size() +
+                        CARD_CONSTRAINT.negative_variable_indices.size()) -
+                    CARD_CONSTRAINT.rhs;
+                if (forced_variable_index != CDCLCoreConstant::NO_VARIABLE) {
+                    slack--;
+                }
+
+                // Pass 1: free falsified literals (level-0 or already seen).
+                if (slack >= 0) {
+                    for (const int VARIABLE_INDEX :
+                         CARD_CONSTRAINT.positive_variable_indices) {
+                        if (VARIABLE_INDEX == forced_variable_index) {
+                            continue;
+                        }
+                        const auto& VARIABLE = MODEL.variable(VARIABLE_INDEX);
+                        if (VARIABLE.value == 0 &&
+                            m_state_manager.trail_index_of(VARIABLE_INDEX) <
+                                current_pivot_trail_index) {
+                            if (VARIABLE.decision_level == 0) {
+                                slack--;
+                                if (slack < 0) {
+                                    break;
+                                }
+                            } else if (m_state_manager.is_seen(VARIABLE_INDEX,
+                                                               CONFLICT_ID)) {
+                                slack--;
+                                m_state_manager.bump_activity(VARIABLE_INDEX);
+                                if (slack < 0) {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                if (slack >= 0) {
+                    for (const int VARIABLE_INDEX :
+                         CARD_CONSTRAINT.negative_variable_indices) {
+                        if (VARIABLE_INDEX == forced_variable_index) {
+                            continue;
+                        }
+                        const auto& VARIABLE = MODEL.variable(VARIABLE_INDEX);
+                        if (VARIABLE.value == 1 &&
+                            m_state_manager.trail_index_of(VARIABLE_INDEX) <
+                                current_pivot_trail_index) {
+                            if (VARIABLE.decision_level == 0) {
+                                slack--;
+                                if (slack < 0) {
+                                    break;
+                                }
+                            } else if (m_state_manager.is_seen(VARIABLE_INDEX,
+                                                               CONFLICT_ID)) {
+                                slack--;
+                                m_state_manager.bump_activity(VARIABLE_INDEX);
+                                if (slack < 0) {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Pass 2: pick remaining falsified literals until slack < 0.
+                if (slack >= 0) {
+                    for (const int VARIABLE_INDEX :
+                         CARD_CONSTRAINT.positive_variable_indices) {
+                        if (VARIABLE_INDEX == forced_variable_index) {
+                            continue;
+                        }
+                        const auto& VARIABLE = MODEL.variable(VARIABLE_INDEX);
+                        if (VARIABLE.decision_level > 0 &&
+                            VARIABLE.value == 0 &&
+                            m_state_manager.trail_index_of(VARIABLE_INDEX) <
+                                current_pivot_trail_index &&
+                            !m_state_manager.is_seen(VARIABLE_INDEX,
+                                                     CONFLICT_ID)) {
+                            add_reason_literal(VARIABLE_INDEX, true);
+                            slack--;
+                            if (slack < 0) {
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (slack >= 0) {
+                    for (const int VARIABLE_INDEX :
+                         CARD_CONSTRAINT.negative_variable_indices) {
+                        if (VARIABLE_INDEX == forced_variable_index) {
+                            continue;
+                        }
+                        const auto& VARIABLE = MODEL.variable(VARIABLE_INDEX);
+                        if (VARIABLE.decision_level > 0 &&
+                            VARIABLE.value == 1 &&
+                            m_state_manager.trail_index_of(VARIABLE_INDEX) <
+                                current_pivot_trail_index &&
+                            !m_state_manager.is_seen(VARIABLE_INDEX,
+                                                     CONFLICT_ID)) {
+                            add_reason_literal(VARIABLE_INDEX, false);
+                            slack--;
+                            if (slack < 0) {
+                                break;
+                            }
+                        }
+                    }
+                }
+            } else {
+                const auto& POSITIVE_VARIABLE_INDICES =
+                    MODEL.positive_variable_indices(current_constraint);
+                const auto& NEGATIVE_VARIABLE_INDICES =
+                    MODEL.negative_variable_indices(current_constraint);
+
+                for (int variable_index : POSITIVE_VARIABLE_INDICES) {
+                    const auto& VARIABLE = MODEL.variable(variable_index);
+                    if (variable_index != forced_variable_index &&
+                        m_state_manager.trail_index_of(variable_index) <
+                            current_pivot_trail_index &&
+                        VARIABLE.value == 0) {
+                        add_reason_literal(variable_index, true);
+                    }
+                }
+
+                for (int variable_index : NEGATIVE_VARIABLE_INDICES) {
+                    const auto& VARIABLE = MODEL.variable(variable_index);
+                    if (variable_index != forced_variable_index &&
+                        m_state_manager.trail_index_of(variable_index) <
+                            current_pivot_trail_index &&
+                        VARIABLE.value == 1) {
+                        add_reason_literal(variable_index, false);
+                    }
                 }
             }
 
@@ -296,6 +478,272 @@ class CDCLCore {
                             m_state_manager.mark_seen(CLEARED_VARIABLE, 0);
                         }
                         return false;
+                    }
+
+                    const int CURRENT_TRAIL_INDEX =
+                        m_state_manager.trail_index_of(CURRENT_VARIABLE);
+
+                    if (REASON.type == CDCLConstraintType::PSEUDO_BOOLEAN) {
+                        const auto& PB_CONSTRAINT =
+                            MODEL.static_model()
+                                ->pseudo_boolean_constraints()[REASON.index];
+                        int64_t slack =
+                            PB_CONSTRAINT.unassigned_max_contribution -
+                            PB_CONSTRAINT.rhs;
+                        bool found_current = false;
+
+                        // Pass 1: subtract current literal and already-covered
+                        // falsified literals (level 0 or seen).
+                        for (const auto& TERM : PB_CONSTRAINT.terms) {
+                            const int ANTECEDENT_VARIABLE =
+                                literal_variable(TERM.literal);
+                            if (ANTECEDENT_VARIABLE == CURRENT_VARIABLE) {
+                                slack -= TERM.coefficient;
+                                found_current = true;
+                                if (slack < 0) {
+                                    break;
+                                }
+                                continue;
+                            }
+                            const auto& ANTECEDENT_VARIABLE_REF =
+                                MODEL.variable(ANTECEDENT_VARIABLE);
+                            if (ANTECEDENT_VARIABLE_REF.value ==
+                                    literal_sign(TERM.literal) &&
+                                m_state_manager.trail_index_of(
+                                    ANTECEDENT_VARIABLE) <
+                                    CURRENT_TRAIL_INDEX) {
+                                if (ANTECEDENT_VARIABLE_REF.decision_level ==
+                                        0 ||
+                                    m_state_manager.is_seen(ANTECEDENT_VARIABLE,
+                                                            CONFLICT_ID) ||
+                                    m_state_manager.is_seen(
+                                        ANTECEDENT_VARIABLE,
+                                        CDCLCoreConstant::
+                                            MINIMIZATION_SEEN_ID)) {
+                                    slack -= TERM.coefficient;
+                                    if (slack < 0 && found_current) {
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+
+                        if (slack < 0) {
+                            continue;
+                        }
+
+                        // Pass 2: use propagated falsified literals in
+                        // descending coefficient order until slack < 0.
+                        for (const auto& TERM : PB_CONSTRAINT.terms) {
+                            const int ANTECEDENT_VARIABLE =
+                                literal_variable(TERM.literal);
+                            if (ANTECEDENT_VARIABLE == CURRENT_VARIABLE) {
+                                continue;
+                            }
+                            const auto& ANTECEDENT_VARIABLE_REF =
+                                MODEL.variable(ANTECEDENT_VARIABLE);
+                            if (ANTECEDENT_VARIABLE_REF.value !=
+                                    literal_sign(TERM.literal) ||
+                                ANTECEDENT_VARIABLE_REF.decision_level == 0 ||
+                                m_state_manager.trail_index_of(
+                                    ANTECEDENT_VARIABLE) >=
+                                    CURRENT_TRAIL_INDEX) {
+                                continue;
+                            }
+                            if (m_state_manager.is_seen(ANTECEDENT_VARIABLE,
+                                                        CONFLICT_ID) ||
+                                m_state_manager.is_seen(
+                                    ANTECEDENT_VARIABLE,
+                                    CDCLCoreConstant::MINIMIZATION_SEEN_ID)) {
+                                continue;
+                            }
+                            if (ANTECEDENT_VARIABLE_REF.reason_constraint
+                                    .type == CDCLConstraintType::NONE) {
+                                continue;
+                            }
+
+                            m_state_manager.mark_seen(
+                                ANTECEDENT_VARIABLE,
+                                CDCLCoreConstant::MINIMIZATION_SEEN_ID);
+                            m_analyze_to_clear.push_back(ANTECEDENT_VARIABLE);
+                            m_analyze_stack.push_back(ANTECEDENT_VARIABLE);
+                            slack -= TERM.coefficient;
+                            if (slack < 0) {
+                                break;
+                            }
+                        }
+
+                        if (slack >= 0) {
+                            for (const int CLEARED_VARIABLE :
+                                 m_analyze_to_clear) {
+                                m_state_manager.mark_seen(CLEARED_VARIABLE, 0);
+                            }
+                            return false;
+                        }
+                        continue;
+                    }
+
+                    if (REASON.type == CDCLConstraintType::CARDINALITY) {
+                        const auto& CARD_CONSTRAINT =
+                            MODEL.static_model()
+                                ->cardinality_constraints()[REASON.index];
+                        int slack =
+                            static_cast<int>(
+                                CARD_CONSTRAINT.positive_variable_indices
+                                    .size() +
+                                CARD_CONSTRAINT.negative_variable_indices
+                                    .size()) -
+                            CARD_CONSTRAINT.rhs - 1;
+
+                        // Pass 1: already-covered falsified literals.
+                        if (slack >= 0) {
+                            for (const int ANTECEDENT_VARIABLE :
+                                 CARD_CONSTRAINT.positive_variable_indices) {
+                                if (ANTECEDENT_VARIABLE == CURRENT_VARIABLE) {
+                                    continue;
+                                }
+                                const auto& ANTECEDENT_VARIABLE_REF =
+                                    MODEL.variable(ANTECEDENT_VARIABLE);
+                                if (ANTECEDENT_VARIABLE_REF.value == 0 &&
+                                    m_state_manager.trail_index_of(
+                                        ANTECEDENT_VARIABLE) <
+                                        CURRENT_TRAIL_INDEX &&
+                                    (ANTECEDENT_VARIABLE_REF.decision_level ==
+                                         0 ||
+                                     m_state_manager.is_seen(
+                                         ANTECEDENT_VARIABLE, CONFLICT_ID) ||
+                                     m_state_manager.is_seen(
+                                         ANTECEDENT_VARIABLE,
+                                         CDCLCoreConstant::
+                                             MINIMIZATION_SEEN_ID))) {
+                                    slack--;
+                                    if (slack < 0) {
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        if (slack >= 0) {
+                            for (const int ANTECEDENT_VARIABLE :
+                                 CARD_CONSTRAINT.negative_variable_indices) {
+                                if (ANTECEDENT_VARIABLE == CURRENT_VARIABLE) {
+                                    continue;
+                                }
+                                const auto& ANTECEDENT_VARIABLE_REF =
+                                    MODEL.variable(ANTECEDENT_VARIABLE);
+                                if (ANTECEDENT_VARIABLE_REF.value == 1 &&
+                                    m_state_manager.trail_index_of(
+                                        ANTECEDENT_VARIABLE) <
+                                        CURRENT_TRAIL_INDEX &&
+                                    (ANTECEDENT_VARIABLE_REF.decision_level ==
+                                         0 ||
+                                     m_state_manager.is_seen(
+                                         ANTECEDENT_VARIABLE, CONFLICT_ID) ||
+                                     m_state_manager.is_seen(
+                                         ANTECEDENT_VARIABLE,
+                                         CDCLCoreConstant::
+                                             MINIMIZATION_SEEN_ID))) {
+                                    slack--;
+                                    if (slack < 0) {
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+
+                        if (slack < 0) {
+                            continue;
+                        }
+
+                        // Pass 2: propagated falsified literals until
+                        // slack < 0.
+                        for (const int ANTECEDENT_VARIABLE :
+                             CARD_CONSTRAINT.positive_variable_indices) {
+                            if (ANTECEDENT_VARIABLE == CURRENT_VARIABLE) {
+                                continue;
+                            }
+                            const auto& ANTECEDENT_VARIABLE_REF =
+                                MODEL.variable(ANTECEDENT_VARIABLE);
+                            if (ANTECEDENT_VARIABLE_REF.value != 0 ||
+                                ANTECEDENT_VARIABLE_REF.decision_level == 0 ||
+                                m_state_manager.trail_index_of(
+                                    ANTECEDENT_VARIABLE) >=
+                                    CURRENT_TRAIL_INDEX) {
+                                continue;
+                            }
+                            if (m_state_manager.is_seen(ANTECEDENT_VARIABLE,
+                                                        CONFLICT_ID) ||
+                                m_state_manager.is_seen(
+                                    ANTECEDENT_VARIABLE,
+                                    CDCLCoreConstant::MINIMIZATION_SEEN_ID)) {
+                                continue;
+                            }
+                            if (ANTECEDENT_VARIABLE_REF.reason_constraint
+                                    .type == CDCLConstraintType::NONE) {
+                                continue;
+                            }
+
+                            m_state_manager.mark_seen(
+                                ANTECEDENT_VARIABLE,
+                                CDCLCoreConstant::MINIMIZATION_SEEN_ID);
+                            m_analyze_to_clear.push_back(ANTECEDENT_VARIABLE);
+                            m_analyze_stack.push_back(ANTECEDENT_VARIABLE);
+                            slack--;
+                            if (slack < 0) {
+                                break;
+                            }
+                        }
+
+                        if (slack >= 0) {
+                            for (const int ANTECEDENT_VARIABLE :
+                                 CARD_CONSTRAINT.negative_variable_indices) {
+                                if (ANTECEDENT_VARIABLE == CURRENT_VARIABLE) {
+                                    continue;
+                                }
+                                const auto& ANTECEDENT_VARIABLE_REF =
+                                    MODEL.variable(ANTECEDENT_VARIABLE);
+                                if (ANTECEDENT_VARIABLE_REF.value != 1 ||
+                                    ANTECEDENT_VARIABLE_REF.decision_level ==
+                                        0 ||
+                                    m_state_manager.trail_index_of(
+                                        ANTECEDENT_VARIABLE) >=
+                                        CURRENT_TRAIL_INDEX) {
+                                    continue;
+                                }
+                                if (m_state_manager.is_seen(ANTECEDENT_VARIABLE,
+                                                            CONFLICT_ID) ||
+                                    m_state_manager.is_seen(
+                                        ANTECEDENT_VARIABLE,
+                                        CDCLCoreConstant::
+                                            MINIMIZATION_SEEN_ID)) {
+                                    continue;
+                                }
+                                if (ANTECEDENT_VARIABLE_REF.reason_constraint
+                                        .type == CDCLConstraintType::NONE) {
+                                    continue;
+                                }
+
+                                m_state_manager.mark_seen(
+                                    ANTECEDENT_VARIABLE,
+                                    CDCLCoreConstant::MINIMIZATION_SEEN_ID);
+                                m_analyze_to_clear.push_back(
+                                    ANTECEDENT_VARIABLE);
+                                m_analyze_stack.push_back(ANTECEDENT_VARIABLE);
+                                slack--;
+                                if (slack < 0) {
+                                    break;
+                                }
+                            }
+                        }
+
+                        if (slack >= 0) {
+                            for (const int CLEARED_VARIABLE :
+                                 m_analyze_to_clear) {
+                                m_state_manager.mark_seen(CLEARED_VARIABLE, 0);
+                            }
+                            return false;
+                        }
+                        continue;
                     }
 
                     const auto& POSITIVE_VARIABLE_INDICES =

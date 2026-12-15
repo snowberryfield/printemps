@@ -10,9 +10,9 @@
 #include "cdcl_core_constants.h"
 #include "cdcl_constraint_reference.h"
 #include "cdcl_constraint_type.h"
+#include "cdcl_clause.h"
 #include "cardinality_constraint.h"
 #include "pseudo_boolean_constraint.h"
-#include "cdcl_clause.h"
 
 namespace printemps::solver::cdcl::core {
 

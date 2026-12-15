@@ -822,6 +822,89 @@ TEST_F(TestCDCLBehavior, dual_bound_constraint_prunes_below_bound) {
     }
 }
 
+/*****************************************************************************/
+TEST_F(TestCDCLBehavior, minimal_clausal_explanation_pb_and_cardinality) {
+    // PB constraint:
+    // 10*x0 + 10*x1 + 10*x2 + x3 + x4 + ... + x12 >= 20  (W = 40, rhs = 20)
+    // Combined with:
+    // x0 + x1 + x2 <= 0  (i.e. x0 = x1 = x2 = 0 -> max LHS = 10 < 20, UNSAT)
+    // and also a feasible variant with x0 + x1 + x2 <= 2.
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 13, 0, 1);
+        model.create_constraint("pb", 10 * x(0) + 10 * x(1) + 10 * x(2) +
+                                              x(3) + x(4) + x(5) + x(6) +
+                                              x(7) + x(8) + x(9) + x(10) +
+                                              x(11) + x(12) >=
+                                          20);
+        // Force conflict via multiple PB/cardinality interactions
+        model.create_constraint("c0", x(0) + x(1) <= 1);
+        model.create_constraint("c1", x(1) + x(2) <= 1);
+        model.create_constraint("c2", x(0) + x(2) <= 1);
+        model.create_constraint("c3", x(3) + x(4) + x(5) + x(6) + x(7) <= 2);
+        model.create_constraint("c4",
+                                x(8) + x(9) + x(10) + x(11) + x(12) <= 2);
+
+        option::Option option;
+        option.output.verbose                 = option::verbose::Off;
+        option.preprocess.is_enabled_presolve = false;
+        option.neighborhood.selection_mode    = option::selection_mode::Off;
+        model.builder().build(option, false);
+        model.updater().update();
+
+        auto matrix_model =
+            model.matrix_model_handler().export_matrix_model(false, false);
+        CDCLStaticModel static_model(&matrix_model);
+        CDCLCore        core(&static_model, std::nullopt, option);
+        core.run();
+
+        // Max sum of x0,x1,x2 is 1 (contrib 10), max sum of x3..x12 is 4
+        // (contrib 4), total max = 14 < 20 -> INFEASIBLE.
+        EXPECT_EQ(CDCLCoreTerminationStatus::INFEASIBLE,
+                  core.result().termination_status);
+        EXPECT_GT(core.result().number_of_conflicts, 0);
+    }
+
+    // Feasible PB + Cardinality instance
+    {
+        model::IPModel model;
+        auto&          x = model.create_variables("x", 13, 0, 1);
+        model.create_constraint("pb", 10 * x(0) + 10 * x(1) + 10 * x(2) +
+                                              x(3) + x(4) + x(5) + x(6) +
+                                              x(7) + x(8) + x(9) + x(10) +
+                                              x(11) + x(12) >=
+                                          22);
+        model.create_constraint("c0", x(0) + x(1) + x(2) <= 2);
+        model.create_constraint("c1", x(3) + x(4) + x(5) + x(6) + x(7) <= 2);
+        model.create_constraint("c2",
+                                x(8) + x(9) + x(10) + x(11) + x(12) <= 2);
+
+        option::Option option;
+        option.output.verbose                 = option::verbose::Off;
+        option.preprocess.is_enabled_presolve = false;
+        option.neighborhood.selection_mode    = option::selection_mode::Off;
+        model.builder().build(option, false);
+        model.updater().update();
+
+        auto matrix_model =
+            model.matrix_model_handler().export_matrix_model(false, false);
+        CDCLStaticModel static_model(&matrix_model);
+        CDCLCore        core(&static_model, std::nullopt, option);
+        core.run();
+
+        EXPECT_EQ(CDCLCoreTerminationStatus::FEASIBLE,
+                  core.result().termination_status);
+        const auto& SOL = core.result().solution;
+        ASSERT_EQ(13u, SOL.size());
+        int lhs = 10 * (SOL[0] + SOL[1] + SOL[2]);
+        for (int i = 3; i < 13; i++) {
+            lhs += SOL[i];
+        }
+        EXPECT_GE(lhs, 22);
+        EXPECT_LE(SOL[0] + SOL[1] + SOL[2], 2);
+    }
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

@@ -168,18 +168,37 @@ class CDCLModel {
         const int PB_COUNT   = this->number_of_pseudo_boolean_constraints();
         const int CARD_COUNT = this->number_of_cardinality_constraints();
 
+        const auto& PB_CONSTRAINTS =
+            m_static_model_ptr->pseudo_boolean_constraints();
         m_in_pseudo_boolean_propagation_queue.assign(PB_COUNT, 0);
         m_pseudo_boolean_propagation_queue.clear();
         for (int i = 0; i < PB_COUNT; i++) {
-            m_pseudo_boolean_propagation_queue.push_back(i);
-            m_in_pseudo_boolean_propagation_queue[i] = 1;
+            const auto&   PB_CONSTRAINT = PB_CONSTRAINTS[i];
+            const int64_t SLACK =
+                m_pseudo_boolean_states[i].current_lhs_sum +
+                m_pseudo_boolean_states[i].unassigned_max_contribution -
+                PB_CONSTRAINT.rhs;
+            if (m_pseudo_boolean_states[i].current_lhs_sum <
+                    PB_CONSTRAINT.rhs &&
+                (SLACK < 0 || SLACK < PB_CONSTRAINT.max_coefficient)) {
+                m_pseudo_boolean_propagation_queue.push_back(i);
+                m_in_pseudo_boolean_propagation_queue[i] = 1;
+            }
         }
 
+        const auto& CARD_CONSTRAINTS =
+            m_static_model_ptr->cardinality_constraints();
         m_in_cardinality_propagation_queue.assign(CARD_COUNT, 0);
         m_cardinality_propagation_queue.clear();
         for (int i = 0; i < CARD_COUNT; i++) {
-            m_cardinality_propagation_queue.push_back(i);
-            m_in_cardinality_propagation_queue[i] = 1;
+            const int RHS = CARD_CONSTRAINTS[i].rhs;
+            if (m_cardinality_states[i].current_lhs_sum < RHS &&
+                m_cardinality_states[i].current_lhs_sum +
+                        m_cardinality_states[i].unassigned_count <=
+                    RHS) {
+                m_cardinality_propagation_queue.push_back(i);
+                m_in_cardinality_propagation_queue[i] = 1;
+            }
         }
     }
 
@@ -211,12 +230,18 @@ class CDCLModel {
                          [a_VARIABLE_INDEX]) {
                 auto& state = m_pseudo_boolean_states[constraint_index];
                 state.unassigned_max_contribution -= coefficient;
-                if (state.current_lhs_sum <
-                        pb_constraints[constraint_index].rhs &&
+                const auto& PB_CONSTRAINT = pb_constraints[constraint_index];
+                if (state.current_lhs_sum < PB_CONSTRAINT.rhs &&
                     !m_in_pseudo_boolean_propagation_queue[constraint_index]) {
-                    m_pseudo_boolean_propagation_queue.push_back(
-                        constraint_index);
-                    m_in_pseudo_boolean_propagation_queue[constraint_index] = 1;
+                    const int64_t SLACK = state.current_lhs_sum +
+                                          state.unassigned_max_contribution -
+                                          PB_CONSTRAINT.rhs;
+                    if (SLACK < PB_CONSTRAINT.max_coefficient) {
+                        m_pseudo_boolean_propagation_queue.push_back(
+                            constraint_index);
+                        m_in_pseudo_boolean_propagation_queue
+                            [constraint_index] = 1;
+                    }
                 }
             }
 
@@ -235,8 +260,9 @@ class CDCLModel {
                          [a_VARIABLE_INDEX]) {
                 auto& state = m_cardinality_states[constraint_index];
                 state.unassigned_count--;
-                if (state.current_lhs_sum <
-                        card_constraints[constraint_index].rhs &&
+                const int RHS = card_constraints[constraint_index].rhs;
+                if (state.current_lhs_sum < RHS &&
+                    state.current_lhs_sum + state.unassigned_count <= RHS &&
                     !m_in_cardinality_propagation_queue[constraint_index]) {
                     m_cardinality_propagation_queue.push_back(constraint_index);
                     m_in_cardinality_propagation_queue[constraint_index] = 1;
@@ -249,12 +275,18 @@ class CDCLModel {
                          [a_VARIABLE_INDEX]) {
                 auto& state = m_pseudo_boolean_states[constraint_index];
                 state.unassigned_max_contribution -= coefficient;
-                if (state.current_lhs_sum <
-                        pb_constraints[constraint_index].rhs &&
+                const auto& PB_CONSTRAINT = pb_constraints[constraint_index];
+                if (state.current_lhs_sum < PB_CONSTRAINT.rhs &&
                     !m_in_pseudo_boolean_propagation_queue[constraint_index]) {
-                    m_pseudo_boolean_propagation_queue.push_back(
-                        constraint_index);
-                    m_in_pseudo_boolean_propagation_queue[constraint_index] = 1;
+                    const int64_t SLACK = state.current_lhs_sum +
+                                          state.unassigned_max_contribution -
+                                          PB_CONSTRAINT.rhs;
+                    if (SLACK < PB_CONSTRAINT.max_coefficient) {
+                        m_pseudo_boolean_propagation_queue.push_back(
+                            constraint_index);
+                        m_in_pseudo_boolean_propagation_queue
+                            [constraint_index] = 1;
+                    }
                 }
             }
             for (const auto& [constraint_index, coefficient] :
@@ -272,8 +304,9 @@ class CDCLModel {
                          [a_VARIABLE_INDEX]) {
                 auto& state = m_cardinality_states[constraint_index];
                 state.unassigned_count--;
-                if (state.current_lhs_sum <
-                        card_constraints[constraint_index].rhs &&
+                const int RHS = card_constraints[constraint_index].rhs;
+                if (state.current_lhs_sum < RHS &&
+                    state.current_lhs_sum + state.unassigned_count <= RHS &&
                     !m_in_cardinality_propagation_queue[constraint_index]) {
                     m_cardinality_propagation_queue.push_back(constraint_index);
                     m_in_cardinality_propagation_queue[constraint_index] = 1;
@@ -524,18 +557,16 @@ class CDCLModel {
                 }
                 const int64_t SLACK = MAX_SUM - PSEUDO_BOOLEAN_CONSTRAINT.rhs;
 
-                for (const auto& [variable_index, coefficient] :
-                     PSEUDO_BOOLEAN_CONSTRAINT.positive_terms) {
-                    if (!m_variables[variable_index].is_assigned() &&
-                        SLACK < coefficient) {
-                        a_ASSIGN_CALLBACK(variable_index, 1, reference);
+                for (const auto& TERM : PSEUDO_BOOLEAN_CONSTRAINT.terms) {
+                    if (SLACK >= TERM.coefficient) {
+                        break;
                     }
-                }
-                for (const auto& [variable_index, coefficient] :
-                     PSEUDO_BOOLEAN_CONSTRAINT.negative_terms) {
-                    if (!m_variables[variable_index].is_assigned() &&
-                        SLACK < coefficient) {
-                        a_ASSIGN_CALLBACK(variable_index, 0, reference);
+                    const int VARIABLE_INDEX = literal_variable(TERM.literal);
+                    if (!m_variables[VARIABLE_INDEX].is_assigned()) {
+                        const int FORCED_VALUE =
+                            (literal_sign(TERM.literal) == 0 ? 1 : 0);
+                        a_ASSIGN_CALLBACK(VARIABLE_INDEX, FORCED_VALUE,
+                                          reference);
                     }
                 }
             }
