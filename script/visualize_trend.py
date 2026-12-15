@@ -4,21 +4,35 @@
 # Released under the MIT license
 # https://opensource.org/licenses/mit-license.php
 #######################################################################################################################
-import bokeh.plotting
-import bokeh.models
-import bokeh.layouts
-import bokeh.palettes
+from __future__ import annotations
 
 import argparse
-import numpy as np
-import pandas as pd
 
-colors = bokeh.palettes.brewer["YlGnBu"][4]
+bokeh = None
+np = None
+pd = None
+colors = None
 
 TOOLTIPS = [
     ("index", "$index"),
     ("(x,y)", "($x, $y)"),
 ]
+
+
+def _import_dependencies() -> None:
+    global bokeh, np, pd, colors
+    if bokeh is not None:
+        return
+    import bokeh.layouts
+    import bokeh.models
+    import bokeh.palettes
+    import bokeh.plotting
+    import numpy as _np
+    import pandas as _pd
+
+    np = _np
+    pd = _pd
+    colors = bokeh.palettes.brewer["YlGnBu"][4]
 
 
 #######################################################################################################################
@@ -652,6 +666,7 @@ def main() -> None:
         default="trend.html",
     )
     args = parser.parse_args()
+    _import_dependencies()
 
     trend_file_name = args.input_file_name
     trend_data = pd.read_table(trend_file_name, sep=r"\s+", header=0, skiprows=(0, 1, 2))

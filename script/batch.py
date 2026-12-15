@@ -8,14 +8,14 @@
 import argparse
 import csv
 import json
+import math
 import subprocess
-import numpy as np
 
 
 #######################################################################################################################
 def _to_float_or_nan(value) -> float:
     if value is None or value == "N/A":
-        return np.nan
+        return math.nan
     return float(value)
 
 
@@ -78,7 +78,7 @@ def run_batch(executable: str, mps_list: list, option_file_name: str) -> list:
                 result["instance"]["name"][:11],
                 feasible_str,
                 _to_float_or_nan(result["computed"]["objective"]),
-                np.nan,
+                math.nan,
                 _to_float_or_nan(result["computed"]["total_violation"]),
                 _to_float_or_nan(result["computed"]["elapsed_time"]),
             )

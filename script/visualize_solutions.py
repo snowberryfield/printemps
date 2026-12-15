@@ -5,24 +5,50 @@
 # https://opensource.org/licenses/mit-license.php
 ###############################################################################
 
+from __future__ import annotations
+
+import argparse
 import copy
 import json
-import argparse
-import numpy as np
-import matplotlib.pyplot as plt
-import matplotlib.ticker as ticker
-import matplotlib.cm as cm
-import networkx as nx
 
-from sklearn.manifold import MDS
-from sklearn.manifold import TSNE
+np = None
+plt = None
+ticker = None
+cm = None
+nx = None
+MDS = None
+TSNE = None
+pd = None
+plotly = None
+px = None
 
-import pandas as pd
 
-import plotly
-import plotly.express as px
+def _import_dependencies() -> None:
+    global np, plt, ticker, cm, nx, MDS, TSNE, pd, plotly, px
+    if np is not None:
+        return
+    import matplotlib.cm as _cm
+    import matplotlib.pyplot as _plt
+    import matplotlib.ticker as _ticker
+    import networkx as _nx
+    import numpy as _np
+    import pandas as _pd
+    import plotly as _plotly
+    import plotly.express as _px
+    from sklearn.manifold import MDS as _MDS
+    from sklearn.manifold import TSNE as _TSNE
 
-np.random.seed(1)
+    np = _np
+    plt = _plt
+    ticker = _ticker
+    cm = _cm
+    nx = _nx
+    MDS = _MDS
+    TSNE = _TSNE
+    pd = _pd
+    plotly = _plotly
+    px = _px
+    np.random.seed(1)
 
 
 #######################################################################################################################
@@ -345,6 +371,7 @@ def main() -> None:
     )
     parser.add_argument("--title", help="add title to figures.", action="store_true")
     args = parser.parse_args()
+    _import_dependencies()
 
     solution_file_name = args.input_file_name
     with open(solution_file_name, "r") as f:
