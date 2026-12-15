@@ -139,6 +139,12 @@ TEST(TestComponentCreator, create_variable_scalar_without_bound) {
         model::Model<int, double> model;
         ASSERT_THROW(model.create_variable("s p a c e"), std::runtime_error);
     }
+    {
+        model::Model<int, double> model;
+        model.create_variable("x");
+        ASSERT_THROW(model.create_variable("x"), std::runtime_error);
+        ASSERT_THROW(model.create_variables("x", 2), std::runtime_error);
+    }
 }
 
 /*****************************************************************************/
@@ -300,6 +306,12 @@ TEST(TestComponentCreator, create_expression_scalar) {
         model::Model<int, double> model;
         ASSERT_THROW(model.create_expression("s p a c e"), std::runtime_error);
     }
+    {
+        model::Model<int, double> model;
+        model.create_expression("p");
+        ASSERT_THROW(model.create_expression("p"), std::runtime_error);
+        ASSERT_THROW(model.create_expressions("p", 2), std::runtime_error);
+    }
 }
 
 /*****************************************************************************/
@@ -441,6 +453,12 @@ TEST(TestComponentCreator, create_constraint_scalar) {
         model::Model<int, double> model;
         ASSERT_THROW(model.create_constraint("s p a c e"), std::runtime_error);
     }
+    {
+        model::Model<int, double> model;
+        model.create_constraint("g");
+        ASSERT_THROW(model.create_constraint("g"), std::runtime_error);
+        ASSERT_THROW(model.create_constraints("g", 2), std::runtime_error);
+    }
 }
 
 /*****************************************************************************/
@@ -527,6 +545,32 @@ TEST(TestComponentCreator, create_constraint_arg_constraint) {
         ASSERT_THROW(model.create_constraint("s p a c e", constraint),
                      std::runtime_error);
     }
+}
+
+/*****************************************************************************/
+TEST(TestComponentCreator, make_unique_expression_name) {
+    model::Model<int, double> model;
+    EXPECT_EQ("additional",
+              model.component_creator().make_unique_expression_name("additional"));
+    model.create_expression("additional");
+    EXPECT_EQ("additional_1",
+              model.component_creator().make_unique_expression_name("additional"));
+    model.create_expression("additional_1");
+    EXPECT_EQ("additional_2",
+              model.component_creator().make_unique_expression_name("additional"));
+}
+
+/*****************************************************************************/
+TEST(TestComponentCreator, make_unique_constraint_name) {
+    model::Model<int, double> model;
+    EXPECT_EQ("additional",
+              model.component_creator().make_unique_constraint_name("additional"));
+    model.create_constraint("additional");
+    EXPECT_EQ("additional_1",
+              model.component_creator().make_unique_constraint_name("additional"));
+    model.create_constraint("additional_1");
+    EXPECT_EQ("additional_2",
+              model.component_creator().make_unique_constraint_name("additional"));
 }
 
 }  // namespace

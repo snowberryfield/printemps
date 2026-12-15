@@ -383,7 +383,7 @@ class TabuSearchController {
         const bool a_IS_ENABLED_PRINT) const {
         const auto& STATE = m_state_manager.state();
 
-        const std::string OUTER_LIMIT_STR =
+        const std::string OUTER_LIMIT_STRING =
             this->m_option.tabu_search.outer_iteration_max < 0
                 ? "-"
                 : std::to_string(
@@ -391,7 +391,7 @@ class TabuSearchController {
 
         utility::print_message(  //
             "Tabu search loop finished (" +
-                std::to_string(STATE.iteration + 1) + "/" + OUTER_LIMIT_STR +
+                std::to_string(STATE.iteration + 1) + "/" + OUTER_LIMIT_STRING +
                 ", Reason: " +
                 core::TabuSearchCoreTerminationStatusInverseMap.at(
                     STATE.tabu_search_result.termination_status) +

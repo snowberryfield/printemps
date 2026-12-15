@@ -508,22 +508,6 @@ TEST(TestModel, read_files) {
     }
 }
 
-/*****************************************************************************/
-TEST(TestModel, duplicate_component_name_throws) {
-    model::IPModel model;
-    model.create_variable("x", 0, 1);
-    EXPECT_THROW(model.create_variable("x", 0, 1), std::runtime_error);
-    EXPECT_THROW(model.create_variables("x", 2), std::runtime_error);
-
-    model.create_expression("e");
-    EXPECT_THROW(model.create_expression("e"), std::runtime_error);
-    EXPECT_THROW(model.create_expressions("e", 2), std::runtime_error);
-
-    model.create_constraint("c");
-    EXPECT_THROW(model.create_constraint("c"), std::runtime_error);
-    EXPECT_THROW(model.create_constraints("c", 2), std::runtime_error);
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

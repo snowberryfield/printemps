@@ -16,6 +16,16 @@ TEST(TestConsoleUtility, is_terminal) {
 }
 
 /*****************************************************************************/
+TEST(TestConsoleUtility, is_styling_enabled) {
+    const bool RESULT = utility::is_styling_enabled();
+#ifdef _PRINTEMPS_STYLING
+    EXPECT_EQ(utility::is_terminal(), RESULT);
+#else
+    EXPECT_FALSE(RESULT);
+#endif
+}
+
+/*****************************************************************************/
 TEST(TestConsoleUtility, compute_visible_length) {
     EXPECT_EQ(0, utility::compute_visible_length(""));
     EXPECT_EQ(5, utility::compute_visible_length("hello"));

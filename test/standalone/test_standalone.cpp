@@ -503,10 +503,10 @@ TEST(TestStandalone, direct_option_overrides) {
             standalone::Standalone standalone(4, argv);
             FAIL() << "Expected std::runtime_error";
         } catch (const std::runtime_error &e) {
-            const std::string MSG(e.what());
-            EXPECT_NE(MSG.find("NotALevel"), std::string::npos);
-            EXPECT_NE(MSG.find("verbose"), std::string::npos);
-            EXPECT_NE(MSG.find("Minimal"), std::string::npos);
+            const std::string MESSAGE(e.what());
+            EXPECT_NE(MESSAGE.find("NotALevel"), std::string::npos);
+            EXPECT_NE(MESSAGE.find("verbose"), std::string::npos);
+            EXPECT_NE(MESSAGE.find("Minimal"), std::string::npos);
         }
     }
 }
