@@ -322,18 +322,25 @@ struct Status {
         a_object->emplace_back(  //
             "evaluation_cache_hit_rate", this->evaluation_cache_hit_rate);
 
-        const auto &PROBLEM_SIZE_REDUCER =
-            this->model_ptr->problem_size_reducer();
+        if (this->model_ptr != nullptr) {
+            const auto &PROBLEM_SIZE_REDUCER =
+                this->model_ptr->problem_size_reducer();
 
-        a_object->emplace_back(                           //
-            "variable_bound_update_count_in_preprocess",  //
-            PROBLEM_SIZE_REDUCER.basic()
-                .variable_bound_update_count_in_preprocess());
+            a_object->emplace_back(                           //
+                "variable_bound_update_count_in_preprocess",  //
+                PROBLEM_SIZE_REDUCER.basic()
+                    .variable_bound_update_count_in_preprocess());
 
-        a_object->emplace_back(                             //
-            "variable_bound_update_count_in_optimization",  //
-            PROBLEM_SIZE_REDUCER.basic()
-                .variable_bound_update_count_in_optimization());
+            a_object->emplace_back(                             //
+                "variable_bound_update_count_in_optimization",  //
+                PROBLEM_SIZE_REDUCER.basic()
+                    .variable_bound_update_count_in_optimization());
+        } else {
+            a_object->emplace_back(
+                "variable_bound_update_count_in_preprocess", 0);
+            a_object->emplace_back(
+                "variable_bound_update_count_in_optimization", 0);
+        }
     }
 
     /*************************************************************************/
@@ -343,6 +350,9 @@ struct Status {
 
     /*************************************************************************/
     inline void add_nonzero_detail(utility::json::JsonObject *a_object) const {
+        if (this->model_ptr == nullptr) {
+            return;
+        }
         using namespace model_handler;
         const std::array<std::string, 2> LABELS = {"original", "presolved"};
         const std::array<  //
@@ -434,6 +444,9 @@ struct Status {
 
     /*************************************************************************/
     inline void add_variable_detail(utility::json::JsonObject *a_object) const {
+        if (this->model_ptr == nullptr) {
+            return;
+        }
         using namespace model_handler;
         const std::array<std::string, 2> LABELS = {"original", "presolved"};
         const std::array<const VariableReference<T_Variable, T_Expression> *, 2>
@@ -462,6 +475,9 @@ struct Status {
     /*************************************************************************/
     inline void add_variable_type_detail(
         utility::json::JsonObject *a_object) const {
+        if (this->model_ptr == nullptr) {
+            return;
+        }
         using namespace model_handler;
         const std::array<std::string, 2> LABELS = {"original", "presolved"};
         const std::array<
@@ -515,6 +531,9 @@ struct Status {
     /*************************************************************************/
     inline void add_constraint_detail(
         utility::json::JsonObject *a_object) const {
+        if (this->model_ptr == nullptr) {
+            return;
+        }
         using namespace model_handler;
         const std::array<std::string, 2> LABELS = {"original", "presolved"};
         const std::array<  //
@@ -549,6 +568,9 @@ struct Status {
     /*************************************************************************/
     inline void add_constraint_type_detail(
         utility::json::JsonObject *a_object) const {
+        if (this->model_ptr == nullptr) {
+            return;
+        }
         using namespace model_handler;
         const std::array<std::string, 2> LABELS = {"original", "presolved"};
         const std::array<  //

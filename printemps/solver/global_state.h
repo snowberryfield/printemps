@@ -84,6 +84,10 @@ struct GlobalState {
             return;
         }
         this->feasible_solution_archive.push(a_SOLUTIONS);
+        if (!this->feasible_solution_archive.has_feasible_solution()) {
+            this->feasible_solution_archive.update_has_feasible_solution(
+                a_SOLUTIONS);
+        }
     }
 
     /*************************************************************************/

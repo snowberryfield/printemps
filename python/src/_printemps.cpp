@@ -682,7 +682,7 @@ PYBIND11_MODULE(_printemps, m) {
                 }
                 return self.solve(*option);
             },
-            py::arg("option") = nullptr,
+            py::arg("option") = nullptr, py::keep_alive<0, 1>(),
             "Solve this model. Raises RuntimeError if called more than once "
             "on the same model. Returns a Result containing the named "
             "solution and solver status.")
@@ -1417,7 +1417,7 @@ PYBIND11_MODULE(_printemps, m) {
             }
             return pp::solver::solve(model, *option);
         },
-        py::arg("model"), py::arg("option") = nullptr,
+        py::arg("model"), py::arg("option") = nullptr, py::keep_alive<0, 1>(),
         "Solve the given model. Returns a Result containing the named "
         "solution and solver status.");
 
