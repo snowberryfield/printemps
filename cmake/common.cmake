@@ -16,6 +16,11 @@ set(PGO_MODE "OFF" CACHE STRING "PGO build mode: OFF, GENERATE, or USE")
 set(PGO_PROFILE_DIR "" CACHE PATH "Directory for PGO profile data")
 
 # ##############################################################################
+# Code Coverage mode (GCC gcov)
+# ##############################################################################
+option(ENABLE_COVERAGE "Enable GCC gcov code coverage instrumentation" OFF)
+
+# ##############################################################################
 # C++ language standard
 # ##############################################################################
 set(CMAKE_CXX_STANDARD 17)
@@ -152,6 +157,22 @@ function(configure_printemps_target target)
         else()
             message(FATAL_ERROR "PGO is currently supported only for GCC and Clang (detected: ${CMAKE_CXX_COMPILER_ID})")
         endif()
+    endif()
+
+    # Apply Code Coverage flags (GCC gcov)
+    if(ENABLE_COVERAGE)
+        if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+            message(FATAL_ERROR "ENABLE_COVERAGE requires GCC (detected: ${CMAKE_CXX_COMPILER_ID}). Pass CC=gcc-<ver> CXX=g++-<ver>.")
+        endif()
+        target_compile_options(${target} PRIVATE
+            -O0
+            -g
+            --coverage
+            -fprofile-update=atomic
+        )
+        target_link_options(${target} PRIVATE
+            --coverage
+        )
     endif()
 
     if(OpenMP_FOUND)

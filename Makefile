@@ -12,6 +12,8 @@ PYTHON ?= python3
 
 # Test target filter (e.g. TEST_TARGET=neighborhood or TEST_TARGET="neighborhood option")
 TEST_TARGET ?=
+GCOVR ?= gcovr
+GCOV ?= $(if $(findstring g++,$(CXX)),$(subst g++,gcov,$(CXX)),gcov)
 
 # Support JOBS=max or JOBS=all to use all CPU cores
 ifeq ($(JOBS),max)
@@ -33,7 +35,7 @@ TARGETS := application example extra test
 # ==============================================================================
 # Default target (build all)
 # ==============================================================================
-.PHONY: all $(TARGETS) run-test clean
+.PHONY: all $(TARGETS) run-test coverage clean
 all: $(TARGETS)
 
 # ==============================================================================
@@ -103,6 +105,48 @@ test-%:
 
 run-test-%:
 	$(MAKE) run-test TEST_TARGET=$*
+
+# ==============================================================================
+# Code coverage via GCC gcov + gcovr (all or filtered by TEST_TARGET)
+# ==============================================================================
+.PHONY: coverage
+coverage:
+	@echo "=== Building and running tests with code coverage ==="
+	$(eval COV_BUILD_DIR := $(TOP_DIR)/build/test/Coverage)
+	$(eval COV_REPORT_DIR := $(COV_BUILD_DIR)/coverage_report)
+	mkdir -p $(COV_BUILD_DIR) $(COV_REPORT_DIR)
+	cd $(COV_BUILD_DIR) && \
+	cmake \
+		-DCMAKE_BUILD_TYPE=Debug \
+		-DCMAKE_CXX_COMPILER=$(CXX) \
+		-DCMAKE_C_COMPILER=$(CC) \
+		-DCPU_ARCH=none \
+		-DTOP_DIR=$(TOP_DIR) \
+		-DLINK_STATIC=OFF \
+		-DPGO_MODE=OFF \
+		-DENABLE_COVERAGE=ON \
+		$(TOP_DIR)/cmake/test
+	$(eval COV_TARGET_FLAGS := $(if $(TEST_TARGET),$(foreach t,$(TEST_TARGET),--target $(if $(filter test_%,$(t)),$(t),test_$(t))),))
+	cmake --build $(COV_BUILD_DIR) $(COV_TARGET_FLAGS) --parallel $(JOBS)
+	find $(COV_BUILD_DIR) -name '*.gcda' -delete
+	$(eval COV_CTEST_REGEX := $(if $(TEST_TARGET),-R "^test_($(shell echo $(patsubst test_%,%,$(TEST_TARGET)) | tr ' ' '|'))",))
+	ctest --test-dir $(COV_BUILD_DIR) $(COV_CTEST_REGEX) --output-on-failure -j $(JOBS)
+	$(GCOVR) \
+		--root $(TOP_DIR) \
+		--filter $(TOP_DIR)/printemps/ \
+		--gcov-executable $(GCOV) \
+		--exclude-throw-branches \
+		--gcov-ignore-parse-errors=negative_hits.warn_once_per_file \
+		--txt \
+		--print-summary \
+		--html-details $(COV_REPORT_DIR)/index.html \
+		--html-title "Printemps Code Coverage" \
+		$(if $(JOBS),-j $(JOBS),) \
+		$(COV_BUILD_DIR)
+	@echo "=== Coverage report: $(COV_REPORT_DIR)/index.html ==="
+
+coverage-%:
+	$(MAKE) coverage TEST_TARGET=$*
 
 # ==============================================================================
 # Debug shortcut
