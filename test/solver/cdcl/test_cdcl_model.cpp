@@ -115,11 +115,6 @@ TEST(TestCDCLModel, setup) {
 }
 
 /*****************************************************************************/
-TEST(TestCDCLModel, setup_initial_propagation_queue) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
 TEST(TestCDCLModel, assign) {
     matrix_model::MatrixModel matrix_model;
     matrix_model.number_of_variables   = 2;
@@ -148,26 +143,6 @@ TEST(TestCDCLModel, assign) {
 
     model.rollback(0);
     EXPECT_FALSE(model.variable(0).is_assigned());
-}
-
-/*****************************************************************************/
-TEST(TestCDCLModel, rollback) {
-    /// This test is covered by assign().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLModel, propagate) {
-    /// This test is covered by test_cdcl_behavior.cpp.
-}
-
-/*****************************************************************************/
-TEST(TestCDCLModel, add_learned_constraint) {
-    /// This test is covered by test_cdcl_behavior.cpp.
-}
-
-/*****************************************************************************/
-TEST(TestCDCLModel, reduce_learned_constraints) {
-    /// This test is covered by test_cdcl_behavior.cpp.
 }
 
 /*****************************************************************************/
@@ -204,16 +179,6 @@ TEST(TestCDCLModel, positive_variable_indices) {
 }
 
 /*****************************************************************************/
-TEST(TestCDCLModel, negative_variable_indices) {
-    /// This test is covered by positive_variable_indices().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLModel, clause) {
-    /// This test is covered by test_cdcl_behavior.cpp.
-}
-
-/*****************************************************************************/
 TEST(TestCDCLModel, variables) {
     matrix_model::MatrixModel matrix_model;
     matrix_model.number_of_variables   = 2;
@@ -241,16 +206,6 @@ TEST(TestCDCLModel, variables) {
 }
 
 /*****************************************************************************/
-TEST(TestCDCLModel, variable) {
-    /// This test is covered by variables().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLModel, mutable_variable) {
-    /// This test is covered by variables().
-}
-
-/*****************************************************************************/
 TEST(TestCDCLModel, initial_activities) {
     matrix_model::MatrixModel matrix_model;
     matrix_model.number_of_variables   = 2;
@@ -275,31 +230,6 @@ TEST(TestCDCLModel, initial_activities) {
 }
 
 /*****************************************************************************/
-TEST(TestCDCLModel, number_of_variables) {
-    /// This test is covered by initialize() and setup().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLModel, number_of_pseudo_boolean_constraints) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLModel, number_of_cardinality_constraints) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLModel, number_of_learned_constraints) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLModel, number_of_constraints) {
-    /// This test is covered by initialize() and setup().
-}
-
-/*****************************************************************************/
 TEST(TestCDCLModel, is_selection_variable) {
     CDCLModel model;
     EXPECT_FALSE(model.is_selection_variable(0));
@@ -317,16 +247,6 @@ TEST(TestCDCLModel, static_model) {
     EXPECT_EQ(nullptr, model.static_model());
     EXPECT_TRUE(model.cardinality_states().empty());
     EXPECT_TRUE(model.pseudo_boolean_states().empty());
-}
-
-/*****************************************************************************/
-TEST(TestCDCLModel, cardinality_states) {
-    /// This test is covered by static_model().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLModel, pseudo_boolean_states) {
-    /// This test is covered by static_model().
 }
 
 /*****************************************************************************/
@@ -369,12 +289,6 @@ TEST(TestCDCLModel, extract_current_solution) {
                          model.static_model(), infeasible_solution),
                      1.0);
 }
-
-/*****************************************************************************/
-TEST(TestCDCLModel, compute_total_violation) {
-    /// This test is covered by extract_current_solution().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

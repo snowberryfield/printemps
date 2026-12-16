@@ -32,12 +32,6 @@ TEST(TestCardinalityConstraint, initialize) {
     EXPECT_TRUE(constraint.positive_variable_indices.empty());
     EXPECT_TRUE(constraint.negative_variable_indices.empty());
 }
-
-/*****************************************************************************/
-TEST(TestCardinalityConstraint, setup) {
-    /// This test is covered by constructor.
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

@@ -106,26 +106,6 @@ TEST_F(TestMIP, read) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMIP, read_mps) {
-    /// This test is covered by read() and test_mps_reader.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestMIP, read_lp) {
-    /// This test is covered by write() and test_lp_reader.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestMIP, to_mps_string) {
-    /// This test is covered by test_mps_writer.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestMIP, to_lp_string) {
-    /// This test is covered by test_lp_writer.cpp.
-}
-
-/*****************************************************************************/
 TEST_F(TestMIP, write) {
     mip::MIP                             original("./dat/mps/test_00.mps");
     test_utility::ScopedWorkingDirectory working_directory;
@@ -150,17 +130,6 @@ TEST_F(TestMIP, write) {
     EXPECT_THROW(original.write(working_directory.path("unsupported.xyz")),
                  std::runtime_error);
 }
-
-/*****************************************************************************/
-TEST_F(TestMIP, write_mps) {
-    /// This test is covered by write() and test_mps_writer.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestMIP, write_lp) {
-    /// This test is covered by write() and test_lp_writer.cpp.
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

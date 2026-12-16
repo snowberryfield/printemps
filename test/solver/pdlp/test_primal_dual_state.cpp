@@ -46,12 +46,6 @@ TEST(TestPrimalDualState, initialize) {
     EXPECT_EQ(state.product.size(), 0U);
     EXPECT_EQ(state.product_average.size(), 0U);
 }
-
-/*****************************************************************************/
-TEST(TestPrimalDualState, setup) {
-    /// This test is covered by constructor.
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

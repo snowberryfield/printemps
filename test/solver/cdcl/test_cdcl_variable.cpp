@@ -25,11 +25,6 @@ TEST(TestCDCLVariable, initialize) {
 }
 
 /*****************************************************************************/
-TEST(TestCDCLVariable, is_assigned) {
-    /// This test is covered by assign().
-}
-
-/*****************************************************************************/
 TEST(TestCDCLVariable, assign) {
     CDCLVariable variable;
     variable.index = 0;
@@ -64,7 +59,6 @@ TEST(TestCDCLVariable, remove) {
     // Phase should be preserved after remove() for phase saving heuristic
     EXPECT_EQ(variable.phase, 1);
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

@@ -11,11 +11,6 @@ using namespace printemps;
 using namespace printemps::solver;
 
 /*****************************************************************************/
-TEST(TestIntegerStepSizeAdjuster, constructor) {
-    /// This test is covered by adjust().
-}
-
-/*****************************************************************************/
 TEST(TestIntegerStepSizeAdjuster, initialize) {
     IntegerStepSizeAdjuster<int, double> adjuster;
     EXPECT_NO_THROW(adjuster.initialize());
@@ -60,7 +55,6 @@ TEST(TestIntegerStepSizeAdjuster, adjust) {
     // towards upper bound
     EXPECT_GE(move.general.alterations.front().second, 1);
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

@@ -45,27 +45,6 @@ TEST(TestStandalone, initialize) {
 }
 
 /*****************************************************************************/
-TEST(TestStandalone, setup) {
-    /// This test is covered by help_version_and_no_args() and
-    /// direct_option_overrides().
-}
-
-/*****************************************************************************/
-TEST(TestStandalone, run) {
-    /// This test is covered by help_version_and_no_args().
-}
-
-/*****************************************************************************/
-TEST(TestStandalone, should_run) {
-    /// This test is covered by initialize() and help_version_and_no_args().
-}
-
-/*****************************************************************************/
-TEST(TestStandalone, exit_code) {
-    /// This test is covered by initialize() and help_version_and_no_args().
-}
-
-/*****************************************************************************/
 TEST(TestStandalone, option_iteration_and_time_limits_without_option_file) {
     const std::string mps_file = find_test_file("dat/mps/test_00.mps");
 
@@ -512,16 +491,6 @@ TEST(TestStandalone, direct_option_overrides) {
 }
 
 /*****************************************************************************/
-TEST(TestStandalone, option) {
-    /// This test is covered by direct_option_overrides().
-}
-
-/*****************************************************************************/
-TEST(TestStandalone, argparser) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
 TEST(TestStandalone, lp_file_loading) {
     test_utility::ScopedWorkingDirectory working_directory;
     const std::string                    LP_FILE =
@@ -544,12 +513,6 @@ TEST(TestStandalone, lp_file_loading) {
     EXPECT_EQ(0, standalone.exit_code());
     EXPECT_EQ(LP_FILE, standalone.configuration().instance_file_name);
 }
-
-/*****************************************************************************/
-TEST(TestStandalone, configuration) {
-    /// This test is covered by initialize().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

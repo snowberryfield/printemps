@@ -34,21 +34,6 @@ TEST(TestAbstractMoveGenerator, initialize) {
 }
 
 /*****************************************************************************/
-TEST(TestAbstractMoveGenerator, collect_moves) {
-    /// The test for this method is omitted.
-}
-
-/*****************************************************************************/
-TEST(TestAbstractMoveGenerator, set_moves) {
-    /// This test is covered by moves().
-}
-
-/*****************************************************************************/
-TEST(TestAbstractMoveGenerator, set_flags) {
-    /// This test is covered by flags().
-}
-
-/*****************************************************************************/
 TEST(TestAbstractMoveGenerator, is_enabled) {
     neighborhood::AbstractMoveGenerator<int, double> move_generator;
     EXPECT_FALSE(move_generator.is_enabled());
@@ -56,16 +41,6 @@ TEST(TestAbstractMoveGenerator, is_enabled) {
     EXPECT_TRUE(move_generator.is_enabled());
     move_generator.disable();
     EXPECT_FALSE(move_generator.is_enabled());
-}
-
-/*****************************************************************************/
-TEST(TestAbstractMoveGenerator, enable) {
-    /// This test is covered by is_enabled().
-}
-
-/*****************************************************************************/
-TEST(TestAbstractMoveGenerator, disable) {
-    /// This test is covered by is_enabled().
 }
 
 /*****************************************************************************/
@@ -164,7 +139,6 @@ TEST(TestAbstractMoveGenerator, related_move_indices) {
     variable.set_global_index(5);
     EXPECT_TRUE(generator.related_move_indices(&variable).empty());
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

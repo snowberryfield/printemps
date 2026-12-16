@@ -103,94 +103,6 @@ TEST(TestTabuSearchCoreStateManager, update) {
 }
 
 /*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager, update_move) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager, update_solution_score) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager, update_number_of_effective_updates) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager, update_number_of_ineffective_updates) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager, update_update_status) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager, update_is_aspirated) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager, update_is_improved) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager, update_objective_range) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager, update_local_augmented_objective_range) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager, update_global_augmented_objective_range) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager, update_local_penalty_range) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager, update_is_found_new_feasible_solution) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager,
-     update_last_local_augmented_incumbent_update_iteration) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager,
-     update_last_global_augmented_incumbent_update_iteration) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager,
-     update_last_feasible_incumbent_update_iteration) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager, update_number_of_neighborhoods) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager, update_tabu_tenure) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
 TEST(TestTabuSearchCoreStateManager, set_number_of_moves) {
     TabuSearchCoreStateManager<int, double> manager;
     manager.set_number_of_moves(42);
@@ -225,11 +137,6 @@ TEST(TestTabuSearchCoreStateManager, reset_iteration) {
 }
 
 /*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager, next_iteration) {
-    /// This test is covered by reset_iteration().
-}
-
-/*****************************************************************************/
 TEST(TestTabuSearchCoreStateManager, update_move_update_statistics) {
     TabuSearchCoreStateManager<int, double> manager;
     manager.update_move_update_statistics(100, 0.5);
@@ -243,22 +150,6 @@ TEST(TestTabuSearchCoreStateManager, update_move_update_statistics) {
     manager.update_cache_hit_rate(0.85);
     EXPECT_DOUBLE_EQ(0.85, manager.state().cache_hit_rate);
 }
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager, update_move_evaluation_statistics) {
-    /// This test is covered by update_move_update_statistics().
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager, update_cache_hit_rate) {
-    /// This test is covered by update_move_update_statistics().
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreStateManager, state) {
-    /// This test is covered by setup() and set_number_of_moves().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

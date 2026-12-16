@@ -53,12 +53,6 @@ TEST(TestPseudoBooleanConstraint, initialize) {
     EXPECT_TRUE(constraint.negative_variable_indices.empty());
     EXPECT_TRUE(constraint.terms.empty());
 }
-
-/*****************************************************************************/
-TEST(TestPseudoBooleanConstraint, setup) {
-    /// This test is covered by constructor.
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

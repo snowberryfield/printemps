@@ -132,31 +132,6 @@ TEST(TestNeighborhood, setup_cache_parameters) {
 }
 
 /*****************************************************************************/
-TEST(TestNeighborhood, reset_cache) {
-    /// This test is covered by setup_cache_parameters().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, is_cache_enabled) {
-    /// This test is covered by setup_cache_parameters().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, cache_disabled_reason_detail) {
-    /// This test is covered by setup_cache_parameters().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, cache_disabled_reason_message) {
-    /// This test is covered by setup_cache_parameters().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, invalidate_cache) {
-    /// This test is covered by setup_cache_parameters().
-}
-
-/*****************************************************************************/
 TEST(TestNeighborhood, update_moves) {
     model::Model<int, double> model;
 
@@ -255,21 +230,6 @@ TEST(TestNeighborhood, shuffle_moves) {
 }
 
 /*****************************************************************************/
-TEST(TestNeighborhood, reset_special_neighborhood_moves_availability) {
-    /// This test is covered by enable_special_neighborhood_moves().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, is_enabled_special_neighborhood_move) {
-    /// This test is covered by enable_special_neighborhood_moves().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, disable_special_neighborhood_moves) {
-    /// This test is covered by enable_special_neighborhood_moves().
-}
-
-/*****************************************************************************/
 TEST(TestNeighborhood, enable_special_neighborhood_moves) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 2, 0, 1);
@@ -363,117 +323,6 @@ TEST(TestNeighborhood, enable_default_moves) {
         EXPECT_FALSE(model.neighborhood().selection().is_enabled());
     }
 }
-
-/*****************************************************************************/
-TEST(TestNeighborhood, number_of_updated_moves) {
-    /// This test is covered by update_moves().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, cache_disabled_reason) {
-    /// This test is covered by setup_cache_parameters().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, move_ptrs) {
-    /// This test is covered by update_moves().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, binary) {
-    /// This test is covered by enable_default_moves().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, integer) {
-    /// This test is covered by enable_default_moves().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, selection) {
-    /// This test is covered by enable_default_moves().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, exclusive_or) {
-    /// This test is covered by enable_special_neighborhood_moves().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, exclusive_nor) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, inverted_integers) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, balanced_integers) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, constant_sum_integers) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, constant_difference_integers) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, constant_ratio_integers) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, aggregation) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, precedence) {
-    /// This test is covered by remove_moves_on_fixed_variables().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, variable_bound) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, soft_selection) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, trinomial_exclusive_nor) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, chain) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, two_flip) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, partial_feasible_enumeration) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestNeighborhood, evaluation_cache) {
-    /// This test is covered by setup_cache_parameters().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

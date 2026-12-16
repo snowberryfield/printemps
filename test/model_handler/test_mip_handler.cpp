@@ -36,11 +36,6 @@ TEST_F(TestMIPHandler, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMIPHandler, setup) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
 TEST_F(TestMIPHandler, import) {
     /**
      * Import from MPS file.
@@ -234,16 +229,6 @@ TEST_F(TestMIPHandler, create_lp_string) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMIPHandler, write_mps) {
-    /// This test is covered by write().
-}
-
-/*****************************************************************************/
-TEST_F(TestMIPHandler, write_lp) {
-    /// This test is covered by write().
-}
-
-/*****************************************************************************/
 TEST_F(TestMIPHandler, write) {
     model::Model<int, double> model("write_test");
     auto                     &x = model.create_variables("x", 2, 0, 1);
@@ -267,7 +252,6 @@ TEST_F(TestMIPHandler, write) {
     EXPECT_EQ(2u, from_mps.variables.size());
     EXPECT_EQ(1u, from_mps.constraints.size());
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

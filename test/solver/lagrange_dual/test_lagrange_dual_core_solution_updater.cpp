@@ -35,11 +35,6 @@ class TestLagrangeDualCoreSolutionUpdater : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestLagrangeDualCoreSolutionUpdater, constructor) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
 TEST_F(TestLagrangeDualCoreSolutionUpdater, initialize) {
     LagrangeDualCoreSolutionUpdater updater;
     updater.initialize();
@@ -240,7 +235,6 @@ TEST_F(TestLagrangeDualCoreSolutionUpdater, materialize_lagrangian_incumbent) {
     EXPECT_EQ(0, state.primal_incumbent[3]);
     EXPECT_EQ(0, state.primal_incumbent[4]);
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

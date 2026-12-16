@@ -58,16 +58,6 @@ TEST(TestCDCLVariableHeap, setup) {
 }
 
 /*****************************************************************************/
-TEST(TestCDCLVariableHeap, empty) {
-    /// This test is covered by initialize() and push().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLVariableHeap, size) {
-    /// This test is covered by initialize() and push().
-}
-
-/*****************************************************************************/
 TEST(TestCDCLVariableHeap, contains) {
     std::vector<double> activities = {5.0, 15.0};
     CDCLVariableHeap    heap;
@@ -81,11 +71,6 @@ TEST(TestCDCLVariableHeap, contains) {
     EXPECT_NE(heap.position_of(0), CDCLCoreConstant::NOT_IN_HEAP);
     EXPECT_NE(heap.position_of(1), CDCLCoreConstant::NOT_IN_HEAP);
     EXPECT_EQ(heap.position_of(2), CDCLCoreConstant::NOT_IN_HEAP);
-}
-
-/*****************************************************************************/
-TEST(TestCDCLVariableHeap, position_of) {
-    /// This test is covered by contains().
 }
 
 /*****************************************************************************/
@@ -154,11 +139,6 @@ TEST(TestCDCLVariableHeap, update_after_bump) {
 }
 
 /*****************************************************************************/
-TEST(TestCDCLVariableHeap, pop) {
-    /// This test is covered by push().
-}
-
-/*****************************************************************************/
 TEST(TestCDCLVariableHeap, remove) {
     std::vector<double> activities = {10.0, 20.0, 30.0, 40.0};
     CDCLVariableHeap    heap;
@@ -175,7 +155,6 @@ TEST(TestCDCLVariableHeap, remove) {
     EXPECT_EQ(heap.pop(activities), 0);  // 10.0
     EXPECT_TRUE(heap.empty());
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

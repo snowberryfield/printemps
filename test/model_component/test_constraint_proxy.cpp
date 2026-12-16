@@ -50,11 +50,6 @@ TEST_F(TestConstraintProxy, scalar_set_name) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintProxy, scalar_name) {
-    /// This test is covered by scalar_set_name().
-}
-
-/*****************************************************************************/
 TEST_F(TestConstraintProxy, scalar_flat_indexed_constraints_arg_void) {
     auto& constraint_proxy = m_model.create_constraint("c");
 
@@ -125,11 +120,6 @@ TEST_F(TestConstraintProxy, scalar_constraint_value) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintProxy, scalar_violation_value) {
-    /// This test is covered by scalar_constraint_value.
-}
-
-/*****************************************************************************/
 TEST_F(TestConstraintProxy, scalar_export_values_and_names) {
     auto& constraint_proxy = m_model.create_constraint("c");
 
@@ -184,16 +174,6 @@ TEST_F(TestConstraintProxy, scalar_is_enabled) {
 
     constraint_proxy.disable();
     EXPECT_FALSE(constraint_proxy.is_enabled());
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraintProxy, scalar_enable) {
-    /// This test is covered by scalar_is_enabled().
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraintProxy, scalar_disable) {
-    /// This test is covered by scalar_is_enabled().
 }
 
 /*****************************************************************************/
@@ -273,11 +253,6 @@ TEST_F(TestConstraintProxy, one_dimensional_set_name) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintProxy, one_dimensional_name) {
-    /// This test is covered by one_dimensional_set_name().
-}
-
-/*****************************************************************************/
 TEST_F(TestConstraintProxy, one_dimensional_flat_indexed_constraints_arg_void) {
     auto& constraint_proxy = m_model.create_constraints("c", 2);
 
@@ -347,11 +322,6 @@ TEST_F(TestConstraintProxy, one_dimensional_constraint_value) {
 
     ASSERT_THROW(constraint_proxy.constraint_value(), std::runtime_error);
     ASSERT_THROW(constraint_proxy.violation_value(), std::runtime_error);
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraintProxy, one_dimensional_violation_value) {
-    /// This test is covered by one_dimensional_constraint_value().
 }
 
 /*****************************************************************************/
@@ -438,16 +408,6 @@ TEST_F(TestConstraintProxy, one_dimensional_is_enabled) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintProxy, one_dimensional_enable) {
-    /// This test is covered by one_dimensional_is_enabled().
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraintProxy, one_dimensional_disable) {
-    /// This test is covered by one_dimensional_is_enabled().
-}
-
-/*****************************************************************************/
 TEST_F(TestConstraintProxy, one_dimensional_operator_square_bracket) {
     auto  variable = model_component::Variable<int, double>::create_instance();
     auto& constraint_proxy = m_model.create_constraints("c", 2);
@@ -528,11 +488,6 @@ TEST_F(TestConstraintProxy, two_dimensional_set_name) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintProxy, two_dimensional_name) {
-    /// This test is covered by two_dimensional_set_name().
-}
-
-/*****************************************************************************/
 TEST_F(TestConstraintProxy, two_dimensional_flat_indexed_constraints_arg_void) {
     auto& constraint_proxy = m_model.create_constraints("c", {2, 3});
 
@@ -605,11 +560,6 @@ TEST_F(TestConstraintProxy, two_dimensional_constraint_value) {
 
     ASSERT_THROW(constraint_proxy.constraint_value(), std::runtime_error);
     ASSERT_THROW(constraint_proxy.violation_value(), std::runtime_error);
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraintProxy, two_dimensional_violation_value) {
-    /// This test is covered by two_dimensional_constraint_value().
 }
 
 /*****************************************************************************/
@@ -693,16 +643,6 @@ TEST_F(TestConstraintProxy, two_dimensional_is_enabled) {
     ASSERT_THROW(constraint_proxy.is_enabled(), std::runtime_error);
     EXPECT_FALSE(constraint_proxy[0].is_enabled());
     EXPECT_FALSE(constraint_proxy[2 * 3 - 1].is_enabled());
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraintProxy, two_dimensional_enable) {
-    /// This test is covered by two_dimensional_is_enabled().
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraintProxy, two_dimensional_disable) {
-    /// This test is covered by two_dimensional_is_enabled().
 }
 
 /*****************************************************************************/
@@ -874,7 +814,6 @@ TEST_F(TestConstraintProxy,
                                  .sensitivities()
                                  .at(&variable));
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

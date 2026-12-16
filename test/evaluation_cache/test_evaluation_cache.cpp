@@ -33,11 +33,6 @@ class TestEvaluationCache : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestEvaluationCache, constructor) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
 TEST_F(TestEvaluationCache, initialize) {
     evaluation_cache::EvaluationCache<int, double> cache;
     EXPECT_FALSE(cache.is_enabled());
@@ -77,11 +72,6 @@ TEST_F(TestEvaluationCache, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestEvaluationCache, is_enabled) {
-    /// This test is covered by set_enabled().
-}
-
-/*****************************************************************************/
 TEST_F(TestEvaluationCache, set_enabled) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 2, 0, 1);
@@ -111,21 +101,6 @@ TEST_F(TestEvaluationCache, disable) {
               cache.disabled_reason());
     EXPECT_EQ("Manual Detail", cache.disabled_reason_detail());
     EXPECT_EQ("User Disabled (Manual Detail)", cache.disabled_reason_message());
-}
-
-/*****************************************************************************/
-TEST_F(TestEvaluationCache, disabled_reason) {
-    /// This test is covered by disable().
-}
-
-/*****************************************************************************/
-TEST_F(TestEvaluationCache, disabled_reason_detail) {
-    /// This test is covered by disable().
-}
-
-/*****************************************************************************/
-TEST_F(TestEvaluationCache, disabled_reason_message) {
-    /// This test is covered by disable().
 }
 
 /*****************************************************************************/
@@ -301,26 +276,6 @@ TEST_F(TestEvaluationCache, is_valid) {
 }
 
 /*****************************************************************************/
-TEST_F(TestEvaluationCache, set_difference) {
-    /// This test is covered by entry_reference().
-}
-
-/*****************************************************************************/
-TEST_F(TestEvaluationCache, number_of_moves) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST_F(TestEvaluationCache, dynamic_move_capacity) {
-    /// This test is covered by setup_bivariable_moves().
-}
-
-/*****************************************************************************/
-TEST_F(TestEvaluationCache, number_of_static_bivariable_moves) {
-    /// This test is covered by setup_bivariable_moves().
-}
-
-/*****************************************************************************/
 TEST_F(TestEvaluationCache, register_dynamic_move) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 2, 0, 1);
@@ -435,36 +390,6 @@ TEST_F(TestEvaluationCache, record_cache_access) {
 }
 
 /*****************************************************************************/
-TEST_F(TestEvaluationCache, cache_hits) {
-    /// This test is covered by record_cache_access().
-}
-
-/*****************************************************************************/
-TEST_F(TestEvaluationCache, cache_misses) {
-    /// This test is covered by record_cache_access().
-}
-
-/*****************************************************************************/
-TEST_F(TestEvaluationCache, cache_accesses) {
-    /// This test is covered by record_cache_access().
-}
-
-/*****************************************************************************/
-TEST_F(TestEvaluationCache, cache_hit_rate) {
-    /// This test is covered by record_cache_access().
-}
-
-/*****************************************************************************/
-TEST_F(TestEvaluationCache, reset_hit_statistics) {
-    /// This test is covered by record_cache_access().
-}
-
-/*****************************************************************************/
-TEST_F(TestEvaluationCache, invalidate_entire_cache) {
-    /// This test is covered by is_valid().
-}
-
-/*****************************************************************************/
 TEST_F(TestEvaluationCache, invalidate_cache) {
     model::Model<int, double> model;
 
@@ -575,17 +500,6 @@ TEST_F(TestEvaluationCache, entry_reference) {
     EXPECT_EQ(solution::EvaluationScoreDiff::FLAG_OBJECTIVE_IMPROVABLE,
               cache.difference(0).flags);
 }
-
-/*****************************************************************************/
-TEST_F(TestEvaluationCache, difference) {
-    /// This test is covered by entry_reference().
-}
-
-/*****************************************************************************/
-TEST_F(TestEvaluationCache, tag) {
-    /// This test is covered by entry_reference().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

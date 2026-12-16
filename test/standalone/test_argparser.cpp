@@ -410,12 +410,6 @@ TEST(TestArgParser, print_version) {
     argparser.print_version(output_stream);
     EXPECT_EQ(argparser.format_version() + "\n", output_stream.str());
 }
-
-/*****************************************************************************/
-TEST(TestArgParser, configuration) {
-    /// This test is covered by constructor() and parse().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

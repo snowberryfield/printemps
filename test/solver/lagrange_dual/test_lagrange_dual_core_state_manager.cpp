@@ -179,17 +179,6 @@ TEST_F(TestLagrangeDualCoreStateManager, reset_iteration) {
     manager.reset_iteration();
     EXPECT_EQ(0, manager.state().iteration);
 }
-
-/*****************************************************************************/
-TEST_F(TestLagrangeDualCoreStateManager, next_iteration) {
-    /// This test is covered by reset_iteration().
-}
-
-/*****************************************************************************/
-TEST_F(TestLagrangeDualCoreStateManager, state) {
-    /// This test is covered by setup() and set_termination_status().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

@@ -99,11 +99,6 @@ TEST(TestSparseVector, norm_with_arg) {
 }
 
 /*****************************************************************************/
-TEST(TestSparseVector, size) {
-    /// This test is covered by constructor_with_arg().
-}
-
-/*****************************************************************************/
 TEST(TestSparseVector, reset) {
     utility::sparse::Vector vector(5, 0.0);
     vector[0] = -2.0;
@@ -208,11 +203,6 @@ TEST(TestSparseVector, learn) {
 }
 
 /*****************************************************************************/
-TEST(TestSparseVector, operator_square_bracket) {
-    /// This test is covered by constructor_with_arg().
-}
-
-/*****************************************************************************/
 TEST(TestSparseVector, operator_plus) {
     utility::sparse::Vector vector(5, 1.0);
 
@@ -285,7 +275,6 @@ TEST(TestSparseVector, operator_divide_equal) {
     EXPECT_DOUBLE_EQ(0.5, vector[0]);
     EXPECT_DOUBLE_EQ(0.5, vector[2]);
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

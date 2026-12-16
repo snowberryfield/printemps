@@ -83,26 +83,6 @@ TEST_F(TestCDCLCoreStateManager, setup) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, state) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, model) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, mutable_model) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, option) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
 TEST_F(TestCDCLCoreStateManager, current_decision_level) {
     auto           instance     = this->create_sample_instance();
     auto           static_model = CDCLStaticModelBuilder::build(&instance);
@@ -119,16 +99,6 @@ TEST_F(TestCDCLCoreStateManager, current_decision_level) {
     manager.resize_trail_level_offsets(0);
     EXPECT_EQ(0, manager.current_decision_level());
     EXPECT_EQ(0, manager.trail_level_offsets_size());
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, set_current_decision_level) {
-    /// This test is covered by current_decision_level().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, increment_decision_level) {
-    /// This test is covered by current_decision_level().
 }
 
 /*****************************************************************************/
@@ -152,36 +122,6 @@ TEST_F(TestCDCLCoreStateManager, push_trail) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, resize_trail) {
-    /// This test is covered by push_trail().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, resize_trail_level_offsets) {
-    /// This test is covered by current_decision_level().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, trail_level_offset_at) {
-    /// This test is covered by current_decision_level().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, trail_level_offsets_size) {
-    /// This test is covered by current_decision_level().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, trail) {
-    /// This test is covered by push_trail().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, trail_index_of) {
-    /// This test is covered by push_trail().
-}
-
-/*****************************************************************************/
 TEST_F(TestCDCLCoreStateManager, propagation_queue_head) {
     CDCLCoreStateManager manager;
     EXPECT_EQ(0, manager.propagation_queue_head());
@@ -189,16 +129,6 @@ TEST_F(TestCDCLCoreStateManager, propagation_queue_head) {
     EXPECT_EQ(3, manager.propagation_queue_head());
     manager.mutable_propagation_queue_head() = 5;
     EXPECT_EQ(5, manager.propagation_queue_head());
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, mutable_propagation_queue_head) {
-    /// This test is covered by propagation_queue_head().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, set_propagation_queue_head) {
-    /// This test is covered by propagation_queue_head().
 }
 
 /*****************************************************************************/
@@ -215,32 +145,6 @@ TEST_F(TestCDCLCoreStateManager, conflict_constraint) {
     EXPECT_EQ(0, manager.repeated_conflict_constraints_count());
     manager.increment_repeated_conflict_constraints_count();
     EXPECT_EQ(1, manager.repeated_conflict_constraints_count());
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, set_conflict_constraint_index) {
-    /// This test is covered by conflict_constraint_index().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, last_conflict_constraint) {
-    /// This test is covered by conflict_constraint_index().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, set_last_conflict_constraint) {
-    /// This test is covered by conflict_constraint_index().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, repeated_conflict_constraints_count) {
-    /// This test is covered by conflict_constraint_index().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager,
-       increment_repeated_conflict_constraints_count) {
-    /// This test is covered by conflict_constraint_index().
 }
 
 /*****************************************************************************/
@@ -261,11 +165,6 @@ TEST_F(TestCDCLCoreStateManager, on_variable_assigned) {
     manager.on_variable_unassigned(0);
     EXPECT_EQ(0, manager.number_of_assigned_ones());
     EXPECT_EQ(0, manager.number_of_assigned_variables());
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, on_variable_unassigned) {
-    /// This test is covered by on_variable_assigned().
 }
 
 /*****************************************************************************/
@@ -313,16 +212,6 @@ TEST_F(TestCDCLCoreStateManager, on_restart) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, on_decision) {
-    /// This test is covered by on_restart().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, on_propagation) {
-    /// This test is covered by on_restart().
-}
-
-/*****************************************************************************/
 TEST_F(TestCDCLCoreStateManager, number_of_conflicts) {
     CDCLCoreStateManager manager;
     EXPECT_EQ(0, manager.number_of_conflicts());
@@ -346,131 +235,6 @@ TEST_F(TestCDCLCoreStateManager, number_of_conflicts) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, increment_number_of_conflicts) {
-    /// This test is covered by number_of_conflicts().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, conflict_limit) {
-    /// This test is covered by number_of_conflicts().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, set_conflict_limit) {
-    /// This test is covered by number_of_conflicts().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, elapsed_time) {
-    /// This test is covered by number_of_conflicts().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, set_elapsed_time) {
-    /// This test is covered by number_of_conflicts().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, iteration) {
-    /// This test is covered by number_of_conflicts().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, reset_iteration) {
-    /// This test is covered by number_of_conflicts().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, next_iteration) {
-    /// This test is covered by number_of_conflicts().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, set_termination_status) {
-    /// This test is covered by number_of_conflicts().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, termination_status) {
-    /// This test is covered by number_of_conflicts().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, last_literal_block_distance) {
-    /// This test is covered by on_learned_constraint_added().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, last_learned_length) {
-    /// This test is covered by on_learned_constraint_added().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, number_of_assigned_zeros) {
-    /// This test is covered by on_variable_assigned().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, number_of_assigned_ones) {
-    /// This test is covered by on_variable_assigned().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, number_of_assigned_variables) {
-    /// This test is covered by on_variable_assigned().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, total_learned_literal_block_distance) {
-    /// This test is covered by on_learned_constraint_added().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, total_learned_length) {
-    /// This test is covered by on_learned_constraint_added().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, total_learned_count) {
-    /// This test is covered by on_learned_constraint_added().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, average_learned_literal_block_distance) {
-    /// This test is covered by on_learned_constraint_added().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, average_learned_length) {
-    /// This test is covered by on_learned_constraint_added().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, number_of_restarts) {
-    /// This test is covered by on_restart().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, number_of_decisions) {
-    /// This test is covered by on_restart().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, number_of_propagations) {
-    /// This test is covered by on_restart().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, restart_luby_count) {
-    /// This test is covered by on_restart().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, literal_block_distance_queue) {
-    /// This test is covered by on_learned_constraint_added().
-}
-
-/*****************************************************************************/
 TEST_F(TestCDCLCoreStateManager, check_and_update_best_solution) {
     auto           instance     = this->create_sample_instance();
     auto           static_model = CDCLStaticModelBuilder::build(&instance);
@@ -487,37 +251,6 @@ TEST_F(TestCDCLCoreStateManager, check_and_update_best_solution) {
     manager.update_feasible_solution();
     EXPECT_EQ(3u, manager.solution().size());
 }
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, update_feasible_solution) {
-    /// This test is covered by check_and_update_best_solution().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, solution) {
-    /// This test is covered by check_and_update_best_solution().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, best_solution) {
-    /// This test is covered by check_and_update_best_solution().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, best_total_violation) {
-    /// This test is covered by check_and_update_best_solution().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, max_trail_size) {
-    /// This test is covered by push_trail().
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLCoreStateManager, set_max_trail_size) {
-    /// This test is covered by push_trail().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

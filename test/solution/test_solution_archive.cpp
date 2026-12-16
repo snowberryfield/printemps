@@ -134,21 +134,6 @@ TEST(TestSolutionArchive, push) {
 }
 
 /*****************************************************************************/
-TEST(TestSolutionArchive, remove_infeasible_solutions) {
-    /// This test is covered by has_feasible_solution().
-}
-
-/*****************************************************************************/
-TEST(TestSolutionArchive, size) {
-    /// This test is covered by push().
-}
-
-/*****************************************************************************/
-TEST(TestSolutionArchive, max_size) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
 TEST(TestSolutionArchive, sort_mode) {
     solution::SolutionArchive<int, double> archive;
     archive.setup(5, solution::SortMode::Ascending, "model", 2, 1);
@@ -156,26 +141,6 @@ TEST(TestSolutionArchive, sort_mode) {
 
     archive.setup(5, solution::SortMode::Descending, "model", 2, 1);
     EXPECT_EQ(solution::SortMode::Descending, archive.sort_mode());
-}
-
-/*****************************************************************************/
-TEST(TestSolutionArchive, name) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestSolutionArchive, number_of_variables) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestSolutionArchive, number_of_constraints) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestSolutionArchive, update_has_feasible_solution) {
-    /// This test is covered by has_feasible_solution().
 }
 
 /*****************************************************************************/
@@ -203,11 +168,6 @@ TEST(TestSolutionArchive, has_feasible_solution) {
     EXPECT_EQ(1, archive.size());
     EXPECT_TRUE(archive.has_feasible_solution());
     EXPECT_DOUBLE_EQ(20.0, archive.solutions()[0].objective);
-}
-
-/*****************************************************************************/
-TEST(TestSolutionArchive, solutions) {
-    /// This test is covered by push().
 }
 }  // namespace
 /*****************************************************************************/

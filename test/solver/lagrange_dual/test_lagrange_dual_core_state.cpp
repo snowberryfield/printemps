@@ -11,11 +11,6 @@ using namespace printemps;
 using namespace printemps::solver::lagrange_dual::core;
 
 /*****************************************************************************/
-TEST(TestLagrangeDualCoreState, constructor) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
 TEST(TestLagrangeDualCoreState, initialize) {
     LagrangeDualCoreState state;
 
@@ -52,7 +47,6 @@ TEST(TestLagrangeDualCoreState, initialize) {
     EXPECT_TRUE(state.best_feasible_primal.empty());
     EXPECT_EQ(state.queue.size(), 0);
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

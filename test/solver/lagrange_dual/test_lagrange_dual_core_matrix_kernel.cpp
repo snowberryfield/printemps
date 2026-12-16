@@ -69,11 +69,6 @@ class TestLagrangeDualCoreMatrixKernel : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestLagrangeDualCoreMatrixKernel, constructor) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
 TEST_F(TestLagrangeDualCoreMatrixKernel, initialize) {
     LagrangeDualCoreMatrixKernel kernel;
     kernel.initialize();
@@ -174,12 +169,6 @@ TEST_F(TestLagrangeDualCoreMatrixKernel, compute_constraint_product) {
     verify_constraint_product(this->create_mixed_unit_instance());
     verify_constraint_product(this->create_general_instance());
 }
-
-/*****************************************************************************/
-TEST_F(TestLagrangeDualCoreMatrixKernel, coefficient_mode) {
-    /// This test is covered by setup().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

@@ -245,21 +245,6 @@ TEST_F(TestPDLPCoreStateManager, update_convergence_information) {
 }
 
 /*****************************************************************************/
-TEST_F(TestPDLPCoreStateManager, update_objective) {
-    /// This test is covered by update_convergence_information().
-}
-
-/*****************************************************************************/
-TEST_F(TestPDLPCoreStateManager, update_violation) {
-    /// This test is covered by update_convergence_information().
-}
-
-/*****************************************************************************/
-TEST_F(TestPDLPCoreStateManager, update_gap) {
-    /// This test is covered by update_convergence_information().
-}
-
-/*****************************************************************************/
 TEST_F(TestPDLPCoreStateManager, set_termination_status) {
     PDLPCoreStateManager manager;
     manager.set_termination_status(PDLPCoreTerminationStatus::OPTIMAL);
@@ -294,32 +279,6 @@ TEST_F(TestPDLPCoreStateManager, reset_inner_iteration) {
     EXPECT_EQ(0, manager.state().outer_iteration);
     EXPECT_EQ(0, manager.state().total_iteration);
 }
-
-/*****************************************************************************/
-TEST_F(TestPDLPCoreStateManager, reset_iteration) {
-    /// This test is covered by reset_inner_iteration().
-}
-
-/*****************************************************************************/
-TEST_F(TestPDLPCoreStateManager, next_inner_iteration) {
-    /// This test is covered by reset_inner_iteration().
-}
-
-/*****************************************************************************/
-TEST_F(TestPDLPCoreStateManager, next_outer_iteration) {
-    /// This test is covered by reset_inner_iteration().
-}
-
-/*****************************************************************************/
-TEST_F(TestPDLPCoreStateManager, next_total_iteration) {
-    /// This test is covered by reset_inner_iteration().
-}
-
-/*****************************************************************************/
-TEST_F(TestPDLPCoreStateManager, state) {
-    /// This test is covered by setup() and set_termination_status().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

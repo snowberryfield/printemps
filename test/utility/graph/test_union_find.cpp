@@ -45,11 +45,6 @@ TEST(TestUnionFind, initialize) {
 }
 
 /*****************************************************************************/
-TEST(TestUnionFind, setup) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
 TEST(TestUnionFind, root_with_parity) {
     utility::graph::UnionFind<int> union_find;
 
@@ -147,21 +142,6 @@ TEST(TestUnionFind, groups) {
 
     EXPECT_NE(-1, group_with_3_members);
     EXPECT_NE(-1, group_with_2_members);
-}
-
-/*****************************************************************************/
-TEST(TestUnionFind, parents) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestUnionFind, sizes) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestUnionFind, parities) {
-    /// This test is covered by initialize().
 }
 }  // namespace
 /*****************************************************************************/

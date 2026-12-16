@@ -24,11 +24,6 @@ TEST(TestSmallGroupFixedVariableRemover, setup) {
 }
 
 /*****************************************************************************/
-TEST(TestSmallGroupFixedVariableRemover, apply) {
-    /// This test is covered by run().
-}
-
-/*****************************************************************************/
 TEST(TestSmallGroupFixedVariableRemover, run) {
     /// case 01: fallback extraction from explicit solutions
     {
@@ -88,12 +83,6 @@ TEST(TestSmallGroupFixedVariableRemover, LABEL) {
     EXPECT_EQ("Small Group Fixed Variable Remover",
               (preprocess::SmallGroupFixedVariableRemover<int, double>::LABEL));
 }
-
-/*****************************************************************************/
-TEST(TestSmallGroupFixedVariableRemover, extract) {
-    /// This test is covered by run().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

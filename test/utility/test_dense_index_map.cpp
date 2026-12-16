@@ -18,16 +18,6 @@ TEST(TestDenseIndexMap, initialize) {
 }
 
 /*****************************************************************************/
-TEST(TestDenseIndexMap, size) {
-    /// This test is covered by insert().
-}
-
-/*****************************************************************************/
-TEST(TestDenseIndexMap, empty) {
-    /// This test is covered by insert().
-}
-
-/*****************************************************************************/
 TEST(TestDenseIndexMap, insert) {
     utility::DenseIndexMap<model_component::Variable<int, double>> dense_map(5);
 
@@ -74,32 +64,6 @@ TEST(TestDenseIndexMap, insert) {
     EXPECT_EQ(&variable_1, dense_map.dense_to_ptrs()[1]);
     EXPECT_EQ(&variable_2, dense_map.dense_to_ptrs()[2]);
 }
-
-/*****************************************************************************/
-TEST(TestDenseIndexMap, forward_at) {
-    /// This test is covered by insert().
-}
-
-/*****************************************************************************/
-TEST(TestDenseIndexMap, contains_first) {
-    /// This test is covered by insert().
-}
-
-/*****************************************************************************/
-TEST(TestDenseIndexMap, contains_second) {
-    /// This test is covered by insert().
-}
-
-/*****************************************************************************/
-TEST(TestDenseIndexMap, reverse_at) {
-    /// This test is covered by insert().
-}
-
-/*****************************************************************************/
-TEST(TestDenseIndexMap, dense_to_ptrs) {
-    /// This test is covered by insert().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

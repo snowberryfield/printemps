@@ -227,11 +227,6 @@ TEST(TestSelectionMoveGenerator, deduplication) {
     EXPECT_EQ(1, static_cast<int>(move_ptrs.size()));
     EXPECT_EQ(x(1).reference(), move_ptrs[0]->bivariable.alterations[1].first);
 }
-
-/*****************************************************************************/
-TEST(TestSelectionMoveGenerator, mutable_variable_ptrs) {
-    /// This test is covered by setup().
-}
 }  // namespace
 /*****************************************************************************/
 // END

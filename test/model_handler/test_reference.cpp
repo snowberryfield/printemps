@@ -189,61 +189,6 @@ TEST(TestReference, update_contraint_name_map) {
 }
 
 /*****************************************************************************/
-TEST(TestReference, number_of_variables) {
-    /// This test is covered by TestReference.update_variable_reference.
-}
-
-/*****************************************************************************/
-TEST(TestReference, number_of_fixed_variables) {
-    /// This test is covered by TestReference.update_variable_reference.
-}
-
-/*****************************************************************************/
-TEST(TestReference, number_of_mutable_variables) {
-    /// This test is covered by TestReference.update_variable_reference.
-}
-
-/*****************************************************************************/
-TEST(TestReference, number_of_binary_variables) {
-    /// This test is covered by TestReference.update_variable_reference.
-}
-
-/*****************************************************************************/
-TEST(TestReference, number_of_integer_variables) {
-    /// This test is covered by TestReference.update_variable_reference.
-}
-
-/*****************************************************************************/
-TEST(TestReference, number_of_selection_variables) {
-    /// This test is covered by TestReference.update_variable_reference.
-}
-
-/*****************************************************************************/
-TEST(TestReference, number_of_dependent_binary_variables) {
-    /// This test is covered by TestReference.update_variable_reference.
-}
-
-/*****************************************************************************/
-TEST(TestReference, number_of_dependent_integer_variables) {
-    /// This test is covered by TestReference.update_variable_reference.
-}
-
-/*****************************************************************************/
-TEST(TestReference, number_of_constraints) {
-    /// This test is covered by TestReference.update_constraint_reference.
-}
-
-/*****************************************************************************/
-TEST(TestReference, number_of_enabled_constraints) {
-    /// This test is covered by TestReference.update_constraint_reference.
-}
-
-/*****************************************************************************/
-TEST(TestReference, number_of_disabled_constraints) {
-    /// This test is covered by TestReference.update_constraint_reference.
-}
-
-/*****************************************************************************/
 TEST(TestReference, count_mutable_variables) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 5, 0, 1);
@@ -281,7 +226,6 @@ TEST(TestReference, count_enabled_constraints) {
               (model_handler::Reference<int, double>::count_enabled_constraints(
                   constraint_ptrs)));
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

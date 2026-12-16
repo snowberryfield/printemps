@@ -46,26 +46,6 @@ TEST(TestRange, initialize) {
         EXPECT_EQ(std::numeric_limits<double>::lowest(), range.max());
     }
 }
-
-/*****************************************************************************/
-TEST(TestRange, min) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestRange, max) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestRange, max_abs) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestRange, range) {
-    /// This test is covered by update().
-}
 }  // namespace
 /*****************************************************************************/
 // END

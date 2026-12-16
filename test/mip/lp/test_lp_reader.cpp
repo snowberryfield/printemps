@@ -48,11 +48,6 @@ TEST_F(TestLPReader, initialize) {
 }
 
 /*****************************************************************************/
-TEST_F(TestLPReader, setup) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
 TEST_F(TestLPReader, read_string) {
     /**
      * Basic minimization with comments, bounds, generals, and binaries.
@@ -251,7 +246,6 @@ TEST_F(TestLPReader, read) {
                      working_directory.path("nonexistent.lp"), &mip_data),
                  std::runtime_error);
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

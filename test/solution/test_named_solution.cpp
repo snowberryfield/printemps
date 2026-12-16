@@ -103,76 +103,6 @@ TEST(TestNamedSolution, write_solution) {
 }
 
 /*****************************************************************************/
-TEST(TestNamedSolution, variables_without_arguments) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestNamedSolution, variables_with_arguments) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestNamedSolution, expressions_without_arguments) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestNamedSolution, expressions_with_arguments) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestNamedSolution, constraints_without_arguments) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestNamedSolution, constraints_with_arguments) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestNamedSolution, violations_without_arguments) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestNamedSolution, violations_with_arguments) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestNamedSolution, name) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestNamedSolution, number_of_variables) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestNamedSolution, number_of_constraints) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestNamedSolution, objective) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestNamedSolution, total_violation) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestNamedSolution, is_feasible) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
 TEST(TestNamedSolution, termination_status) {
     solution::NamedSolution<int, double> solution;
     EXPECT_EQ(solver::TerminationStatus::UNKNOWN,
@@ -189,7 +119,6 @@ TEST(TestNamedSolution, is_proven_infeasible) {
     solution.set_is_proven_infeasible(true);
     EXPECT_TRUE(solution.is_proven_infeasible());
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

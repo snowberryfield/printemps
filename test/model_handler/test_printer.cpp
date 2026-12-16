@@ -10,11 +10,6 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-TEST(TestPrinter, constructor) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
 TEST(TestPrinter, initialize) {
     model_handler::Printer<int, double> printer;
     EXPECT_NO_THROW(printer.initialize());

@@ -460,11 +460,6 @@ TEST_F(TestMPSReader, parse_rhs) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMPSReader, parse_range) {
-    /// This test is covered by read_mps_01 and read_mps_02 below.
-}
-
-/*****************************************************************************/
 TEST_F(TestMPSReader, parse_bounds) {
     {
         mip::MIP                      mps;
@@ -928,13 +923,6 @@ TEST_F(TestMPSReader, read_string) {
     mip::mps::MPSReader::read_string(CONTENT, &mip_data);
     EXPECT_EQ(1u, mip_data.variables.size());
 }
-
-/*****************************************************************************/
-TEST_F(TestMPSReader, read) {
-    /// This test is covered by setup() and read_mps_00() through
-    /// read_mps_07a().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

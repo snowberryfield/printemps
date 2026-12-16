@@ -11,11 +11,6 @@ using namespace printemps;
 using namespace printemps::solver;
 
 /*****************************************************************************/
-TEST(TestMemory, constructor) {
-    /// This test is covered by initialize() and setup().
-}
-
-/*****************************************************************************/
 TEST(TestMemory, initialize) {
     Memory<int, double> memory;
 
@@ -43,51 +38,6 @@ TEST(TestMemory, setup) {
     EXPECT_DOUBLE_EQ(memory.dual_intensity(), 0.0);
     EXPECT_EQ(x(0).local_last_update_iteration(),
               MemoryConstant::INITIAL_LOCAL_LAST_UPDATE_ITERATION);
-}
-
-/*****************************************************************************/
-TEST(TestMemory, update_count) {
-    /// This test is covered by update() and variable_update_counts().
-}
-
-/*****************************************************************************/
-TEST(TestMemory, increment_update_count) {
-    /// This test is covered by variable_update_counts().
-}
-
-/*****************************************************************************/
-TEST(TestMemory, increment_violation_count_less) {
-    /// This test is covered by variable_update_counts().
-}
-
-/*****************************************************************************/
-TEST(TestMemory, increment_violation_count_greater) {
-    /// This test is covered by variable_update_counts().
-}
-
-/*****************************************************************************/
-TEST(TestMemory, violation_count_less) {
-    /// This test is covered by variable_update_counts().
-}
-
-/*****************************************************************************/
-TEST(TestMemory, violation_count_greater) {
-    /// This test is covered by variable_update_counts().
-}
-
-/*****************************************************************************/
-TEST(TestMemory, violation_count) {
-    /// This test is covered by variable_update_counts().
-}
-
-/*****************************************************************************/
-TEST(TestMemory, primal_intensity) {
-    /// This test is covered by initialize() and update().
-}
-
-/*****************************************************************************/
-TEST(TestMemory, dual_intensity) {
-    /// This test is covered by initialize() and setup().
 }
 
 /*****************************************************************************/
@@ -144,26 +94,6 @@ TEST(TestMemory, reset_local_last_update_iterations) {
 }
 
 /*****************************************************************************/
-TEST(TestMemory, total_update_count) {
-    /// This test is covered by initialize() and update().
-}
-
-/*****************************************************************************/
-TEST(TestMemory, total_update_count_reciprocal) {
-    /// This test is covered by initialize() and update().
-}
-
-/*****************************************************************************/
-TEST(TestMemory, total_violation_count) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestMemory, total_violation_count_reciprocal) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
 TEST(TestMemory, variable_update_counts) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 2, 0, 1);
@@ -190,7 +120,6 @@ TEST(TestMemory, variable_update_counts) {
     EXPECT_EQ(2, memory.violation_count(constraint_ptr->global_index()));
     EXPECT_EQ(2, memory.violation_count(constraint_ptr));
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

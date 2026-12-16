@@ -24,11 +24,6 @@ TEST(TestPrecedenceFixedVariableRemover, setup) {
 }
 
 /*****************************************************************************/
-TEST(TestPrecedenceFixedVariableRemover, apply) {
-    /// This test is covered by run().
-}
-
-/*****************************************************************************/
 TEST(TestPrecedenceFixedVariableRemover, run) {
     model::Model<int, double> model;
 
@@ -50,12 +45,6 @@ TEST(TestPrecedenceFixedVariableRemover, LABEL) {
     EXPECT_EQ("Precedence Fixed Variable Remover",
               (preprocess::PrecedenceFixedVariableRemover<int, double>::LABEL));
 }
-
-/*****************************************************************************/
-TEST(TestPrecedenceFixedVariableRemover, extract) {
-    /// This test is covered by run().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

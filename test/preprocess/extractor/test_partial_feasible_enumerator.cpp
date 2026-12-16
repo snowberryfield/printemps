@@ -371,11 +371,6 @@ TEST(TestPartialFeasibleEnumerator, invalidate) {
 }
 
 /*****************************************************************************/
-TEST(TestPartialFeasibleEnumerator, is_up_to_date) {
-    /// This test is covered by invalidate().
-}
-
-/*****************************************************************************/
 TEST(TestPartialFeasibleEnumerator, LABEL) {
     EXPECT_EQ("Partial Feasible Enumerator",
               (preprocess::PartialFeasibleEnumerator<int, double>::LABEL));
@@ -447,7 +442,6 @@ TEST(TestPartialFeasibleEnumerator, print) {
         EXPECT_EQ(std::string::npos, OUTPUT.find("Total "));
     }
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

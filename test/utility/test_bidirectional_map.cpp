@@ -17,16 +17,6 @@ TEST(TestBidirectionalMap, initialize) {
 }
 
 /*****************************************************************************/
-TEST(TestBidirectionalMap, size) {
-    /// This test is covered by insert().
-}
-
-/*****************************************************************************/
-TEST(TestBidirectionalMap, empty) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
 TEST(TestBidirectionalMap, insert) {
     utility::BidirectionalMap<int, std::string> bidirectional_map;
 
@@ -66,46 +56,6 @@ TEST(TestBidirectionalMap, insert) {
     EXPECT_FALSE(bidirectional_map.contains_first(10));
     EXPECT_FALSE(bidirectional_map.contains_second("ten"));
     EXPECT_EQ(1, bidirectional_map.size());
-}
-
-/*****************************************************************************/
-TEST(TestBidirectionalMap, erase_by_first) {
-    /// This test is covered by insert().
-}
-
-/*****************************************************************************/
-TEST(TestBidirectionalMap, erase_by_second) {
-    /// This test is covered by insert().
-}
-
-/*****************************************************************************/
-TEST(TestBidirectionalMap, contains_first) {
-    /// This test is covered by insert().
-}
-
-/*****************************************************************************/
-TEST(TestBidirectionalMap, contains_second) {
-    /// This test is covered by insert().
-}
-
-/*****************************************************************************/
-TEST(TestBidirectionalMap, forward_at) {
-    /// This test is covered by insert().
-}
-
-/*****************************************************************************/
-TEST(TestBidirectionalMap, reverse_at) {
-    /// This test is covered by insert().
-}
-
-/*****************************************************************************/
-TEST(TestBidirectionalMap, forward) {
-    /// This test is covered by insert().
-}
-
-/*****************************************************************************/
-TEST(TestBidirectionalMap, reverse) {
-    /// This test is covered by insert().
 }
 }  // namespace
 /*****************************************************************************/

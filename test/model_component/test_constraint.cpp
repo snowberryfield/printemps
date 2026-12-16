@@ -161,11 +161,6 @@ TEST_F(TestConstraint, setup_arg_expression) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraint, update_structure) {
-    /// This test is covered by ≈().
-}
-
-/*****************************************************************************/
 TEST_F(TestConstraint, update_constraint_type) {
     {
         model::Model<int, double> model;
@@ -309,46 +304,6 @@ TEST_F(TestConstraint, global_index) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraint, set_global_index) {
-    /// This test is covered by global_index().
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, has_global_index) {
-    /// This test is covered by global_index().
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, sense) {
-    /// This test is covered by tested in other cases.
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, constraint_value) {
-    /// This test is covered by tested in other cases.
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, violation_value) {
-    /// This test is covered by tested in other cases.
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, margin_value) {
-    /// This test is covered by tested in other cases.
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, positive_part) {
-    /// This test is covered by tested in other cases.
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, negative_part) {
-    /// This test is covered by tested in other cases.
-}
-
-/*****************************************************************************/
 TEST_F(TestConstraint, is_feasible) {
     model::Model<int, double> model;
 
@@ -432,11 +387,6 @@ TEST_F(TestConstraint, limit_local_penalty_coefficient) {
     constraint.limit_local_penalty_coefficient();
     EXPECT_DOUBLE_EQ(10.0, constraint.local_penalty_coefficient_less());
     EXPECT_DOUBLE_EQ(100.0, constraint.local_penalty_coefficient_greater());
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, is_user_defined_selection) {
-    /// This test is covered by set_is_user_defined_selection().
 }
 
 /*****************************************************************************/
@@ -536,16 +486,6 @@ TEST_F(TestConstraint, is_evaluation_ignorable) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraint, enable) {
-    /// This test is covered by is_enabled().
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, disable) {
-    /// This test is covered by is_enabled().
-}
-
-/*****************************************************************************/
 TEST_F(TestConstraint, is_enabled) {
     auto constraint =
         model_component::Constraint<int, double>::create_instance();
@@ -560,16 +500,6 @@ TEST_F(TestConstraint, is_enabled) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraint, is_less_or_equal) {
-    /// This test is covered by other methods.
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, is_greater_or_equal) {
-    /// This test is covered by other methods.
-}
-
-/*****************************************************************************/
 TEST_F(TestConstraint, set_is_selection) {
     auto constraint =
         model_component::Constraint<int, double>::create_instance();
@@ -578,11 +508,6 @@ TEST_F(TestConstraint, set_is_selection) {
 
     constraint.set_is_selection(false);
     EXPECT_FALSE(constraint.is_selection());
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, is_selection) {
-    /// This test is covered by set_is_selection().
 }
 
 /*****************************************************************************/
@@ -615,21 +540,6 @@ TEST_F(TestConstraint, has_margin) {
         constraint.update();
         EXPECT_FALSE(constraint.has_margin());
     }
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, is_type) {
-    /// This test is covered by test_constraint_type_classifier.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, type) {
-    /// This test is covered by test_constraint_type_classifier.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, type_label) {
-    /// This test is covered by test_constraint_type_classifier.cpp.
 }
 
 /*****************************************************************************/
@@ -972,22 +882,6 @@ TEST_F(TestConstraint, to_trinomial_constraint) {
         EXPECT_EQ(-1, trinomial.constant_value);
     }
 }
-
-/*****************************************************************************/
-TEST_F(TestConstraint, compact_ptr) {
-    /// This test is covered by set_compact_ptr().
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, expression) {
-    /// This test is covered by constructor_arg_expression().
-}
-
-/*****************************************************************************/
-TEST_F(TestConstraint, key_variable_ptr) {
-    /// This test is covered by test_constraint_type_classifier.cpp.
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

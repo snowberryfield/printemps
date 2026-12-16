@@ -342,11 +342,6 @@ TEST(TestIncumbentHolder, reset_local_augmented_incumbent) {
 }
 
 /*****************************************************************************/
-TEST(TestIncumbentHolder, is_found_feasible_solution) {
-    /// This test is covered by try_update_incumbent_arg_solution().
-}
-
-/*****************************************************************************/
 TEST(TestIncumbentHolder, restore_local_augmented_incumbent_to_model) {
     solution::IncumbentHolder<int, double> incumbent_holder;
     model::Model<int, double>              model;
@@ -377,16 +372,6 @@ TEST(TestIncumbentHolder, restore_local_augmented_incumbent_to_model) {
     incumbent_holder.restore_local_augmented_incumbent_to_model();
     EXPECT_EQ(1, x(0).value());
     EXPECT_EQ(0, x(1).value());
-}
-
-/*****************************************************************************/
-TEST(TestIncumbentHolder, update_dual_bound) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestIncumbentHolder, setup) {
-    /// This test is covered by try_update_dual_bound().
 }
 
 /*****************************************************************************/
@@ -592,26 +577,6 @@ TEST(TestIncumbentHolder, is_reached_target) {
 }
 
 /*****************************************************************************/
-TEST(TestIncumbentHolder, dual_bound) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestIncumbentHolder, local_augmented_incumbent_objective) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestIncumbentHolder, global_augmented_incumbent_objective) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
-TEST(TestIncumbentHolder, feasible_incumbent_objective) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
 TEST(TestIncumbentHolder, objective_gap) {
     solution::IncumbentHolder<int, double> incumbent_holder;
     EXPECT_DOUBLE_EQ(0.0, incumbent_holder.objective_gap());
@@ -637,36 +602,6 @@ TEST(TestIncumbentHolder, objective_gap) {
     score_second.global_augmented_objective = 20.0;
     incumbent_holder.try_update_incumbent(solution, score_second);
     EXPECT_DOUBLE_EQ(-4.0, incumbent_holder.objective_gap());
-}
-
-/*****************************************************************************/
-TEST(TestIncumbentHolder, local_augmented_incumbent_solution) {
-    /// This test is covered by try_update_incumbent_arg_solution().
-}
-
-/*****************************************************************************/
-TEST(TestIncumbentHolder, global_augmented_incumbent_solution) {
-    /// This test is covered by try_update_incumbent_arg_solution().
-}
-
-/*****************************************************************************/
-TEST(TestIncumbentHolder, feasible_incumbent_solution) {
-    /// This test is covered by try_update_incumbent_arg_solution().
-}
-
-/*****************************************************************************/
-TEST(TestIncumbentHolder, local_augmented_incumbent_score) {
-    /// This test is covered by try_update_incumbent_arg_solution().
-}
-
-/*****************************************************************************/
-TEST(TestIncumbentHolder, global_augmented_incumbent_score) {
-    /// This test is covered by try_update_incumbent_arg_solution().
-}
-
-/*****************************************************************************/
-TEST(TestIncumbentHolder, feasible_incumbent_score) {
-    /// This test is covered by try_update_incumbent_arg_solution().
 }
 
 /*****************************************************************************/
@@ -703,7 +638,6 @@ TEST(TestIncumbentHolder, incumbent_sparse_solution_and_variables) {
     EXPECT_TRUE(sparse.is_feasible);
     EXPECT_DOUBLE_EQ(1.0, sparse.objective);
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

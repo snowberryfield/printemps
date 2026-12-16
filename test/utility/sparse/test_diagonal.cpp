@@ -54,11 +54,6 @@ TEST(TestSparseDiagonal, inverse) {
 }
 
 /*****************************************************************************/
-TEST(TestSparseDiagonal, size) {
-    /// This test is covered by constructor_with_arg().
-}
-
-/*****************************************************************************/
 TEST(TestSparseDiagonal, dot_with_buffer) {
     utility::sparse::Diagonal diagonal(5);
     utility::sparse::Vector   vector(5);
@@ -131,7 +126,6 @@ TEST(TestSparseDiagonal, operator_plus_equal_diagonal) {
     EXPECT_DOUBLE_EQ(8.0, diagonal_0[3]);
     EXPECT_DOUBLE_EQ(10.0, diagonal_0[4]);
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

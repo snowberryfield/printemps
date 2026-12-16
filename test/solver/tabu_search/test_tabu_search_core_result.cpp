@@ -48,12 +48,6 @@ TEST(TestTabuSearchCoreResult, initialize) {
     EXPECT_FALSE(result.is_few_permissible_neighborhood);
     EXPECT_FALSE(result.is_found_new_feasible_solution);
 }
-
-/*****************************************************************************/
-TEST(TestTabuSearchCoreResult, setup) {
-    /// This test is covered by constructor.
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

@@ -826,11 +826,6 @@ TEST_F(TestEvaluator, evaluate_selection) {
 }
 
 /*****************************************************************************/
-TEST_F(TestEvaluator, evaluate_diff) {
-    /// This test is covered by evaluate_multi_diff().
-}
-
-/*****************************************************************************/
 TEST_F(TestEvaluator, compute_lagrangian) {
     model::Model<int, double> model;
 
@@ -884,7 +879,6 @@ TEST_F(TestEvaluator, compute_naive_dual_bound) {
         EXPECT_EQ(10 + 1, model.evaluator().compute_naive_dual_bound());
     }
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

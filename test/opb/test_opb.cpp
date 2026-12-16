@@ -301,16 +301,6 @@ TEST_F(TestOPB, parse_hard_constraint) {
 }
 
 /*****************************************************************************/
-TEST_F(TestOPB, parse_constraint) {
-    /// This test is covered by parse_hard_constraint().
-}
-
-/*****************************************************************************/
-TEST_F(TestOPB, setup_variable_information) {
-    /// This test is covered by read_opb().
-}
-
-/*****************************************************************************/
 TEST_F(TestOPB, read_opb_00) {
     {
         opb::OPB pb;
@@ -352,7 +342,6 @@ TEST_F(TestOPB, read_opb_00) {
         EXPECT_EQ(0, static_cast<int>(pb.product_variable_names.size()));
     }
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

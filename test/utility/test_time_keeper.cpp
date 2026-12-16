@@ -11,11 +11,6 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-TEST(TestTimeKeeper, constructor) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
 TEST(TestTimeKeeper, get_time) {
     const double FIRST_TIME  = utility::TimeKeeper::get_time();
     const double SECOND_TIME = utility::TimeKeeper::get_time();
@@ -55,11 +50,6 @@ TEST(TestTimeKeeper, clock) {
 }
 
 /*****************************************************************************/
-TEST(TestTimeKeeper, start_time) {
-    /// This test is covered by set_start_time().
-}
-
-/*****************************************************************************/
 TEST(TestTimeKeeper, elapsed_time) {
     utility::TimeKeeper time_keeper;
     EXPECT_DOUBLE_EQ(0.0, time_keeper.elapsed_time());
@@ -71,11 +61,6 @@ TEST(TestTimeKeeper, elapsed_time) {
     std::this_thread::sleep_for(std::chrono::milliseconds(5));
     const double SECOND_ELAPSED = time_keeper.elapsed_time();
     EXPECT_GT(SECOND_ELAPSED, FIRST_ELAPSED);
-}
-
-/*****************************************************************************/
-TEST(TestTimeKeeper, is_started) {
-    /// This test is covered by initialize() and set_start_time().
 }
 }  // namespace
 /*****************************************************************************/

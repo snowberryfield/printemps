@@ -64,41 +64,6 @@ TEST(TestUtilityArgParser, initialize) {
 }
 
 /*****************************************************************************/
-TEST(TestUtilityArgParser, set_program_name) {
-    /// This test is covered by format_usage().
-}
-
-/*****************************************************************************/
-TEST(TestUtilityArgParser, set_version) {
-    /// This test is covered by format_version().
-}
-
-/*****************************************************************************/
-TEST(TestUtilityArgParser, set_header) {
-    /// This test is covered by format_usage().
-}
-
-/*****************************************************************************/
-TEST(TestUtilityArgParser, enable_help_option) {
-    /// This test is covered by parse().
-}
-
-/*****************************************************************************/
-TEST(TestUtilityArgParser, enable_version_option) {
-    /// This test is covered by parse().
-}
-
-/*****************************************************************************/
-TEST(TestUtilityArgParser, set_line_width) {
-    /// This test is covered by format_usage().
-}
-
-/*****************************************************************************/
-TEST(TestUtilityArgParser, set_description_indent) {
-    /// This test is covered by format_usage().
-}
-
-/*****************************************************************************/
 TEST(TestUtilityArgParser, set_dynamic_option_handler) {
     utility::ArgParser                               parser;
     std::vector<std::pair<std::string, std::string>> captured;
@@ -134,11 +99,6 @@ TEST(TestUtilityArgParser, set_dynamic_option_handler) {
 }
 
 /*****************************************************************************/
-TEST(TestUtilityArgParser, add_help_note) {
-    /// This test is covered by format_usage().
-}
-
-/*****************************************************************************/
 TEST(TestUtilityArgParser, add_option) {
     utility::ArgParser parser;
     EXPECT_THROW(parser.add_option({}), std::logic_error);
@@ -148,16 +108,6 @@ TEST(TestUtilityArgParser, add_option) {
 TEST(TestUtilityArgParser, add_flag) {
     utility::ArgParser parser;
     EXPECT_THROW(parser.add_flag({}), std::logic_error);
-}
-
-/*****************************************************************************/
-TEST(TestUtilityArgParser, add_positional) {
-    /// This test is covered by parse().
-}
-
-/*****************************************************************************/
-TEST(TestUtilityArgParser, program_name) {
-    /// This test is covered by constructor() and parse().
 }
 
 /*****************************************************************************/
@@ -515,7 +465,6 @@ TEST(TestUtilityArgParser, validators_and_negative_positionals) {
         EXPECT_THROW(parser.parse({"mytool", "0"}), std::runtime_error);
     }
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

@@ -273,11 +273,6 @@ TEST_F(TestExpression, update_arg_move) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpression, value) {
-    /// tested in other cases
-}
-
-/*****************************************************************************/
 TEST_F(TestExpression, is_enabled) {
     auto expression =
         model_component::Expression<int, double>::create_instance();
@@ -289,16 +284,6 @@ TEST_F(TestExpression, is_enabled) {
 
     expression.disable();
     EXPECT_FALSE(expression.is_enabled());
-}
-
-/*****************************************************************************/
-TEST_F(TestExpression, enable) {
-    /// This test is covered by is_enabled().
-}
-
-/*****************************************************************************/
-TEST_F(TestExpression, disable) {
-    /// This test is covered by is_enabled().
 }
 
 /*****************************************************************************/
@@ -371,21 +356,6 @@ TEST_F(TestExpression, lower_bound) {
     EXPECT_EQ(-376, expression.lower_bound());
     EXPECT_EQ(254, expression.upper_bound());
     EXPECT_EQ(30, expression.fixed_term_value());
-}
-
-/*****************************************************************************/
-TEST_F(TestExpression, upper_bound) {
-    /// This test is covered by lower_bound().
-}
-
-/*****************************************************************************/
-TEST_F(TestExpression, fixed_term_value) {
-    /// This test is covered by lower_bound().
-}
-
-/*****************************************************************************/
-TEST_F(TestExpression, hash) {
-    /// This test is covered by setup_hash().
 }
 
 /*****************************************************************************/
@@ -495,11 +465,6 @@ TEST_F(TestExpression, equal) {
         EXPECT_TRUE(expression_0.not_equal(expression_1));
         EXPECT_TRUE(expression_1.not_equal(expression_0));
     }
-}
-
-/*****************************************************************************/
-TEST_F(TestExpression, not_equal) {
-    /// This test is covered by equal().
 }
 
 /*****************************************************************************/
@@ -743,11 +708,6 @@ TEST_F(TestExpression, structure) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpression, sensitivities) {
-    /// This test is covered by set_sensitivities().
-}
-
-/*****************************************************************************/
 TEST_F(TestExpression, self) {
     auto expression =
         model_component::Expression<int, double>::create_instance();
@@ -772,18 +732,6 @@ TEST_F(TestExpression, self) {
               expression.self().sensitivities().at(&variable_0));
     EXPECT_EQ(expression.sensitivities().at(&variable_1),
               expression.self().sensitivities().at(&variable_1));
-}
-
-/*****************************************************************************/
-TEST_F(TestExpression, positive_coefficient_mutable_variable_ptrs) {
-    /// This test is covered by
-    /// setup_positive_and_negative_coefficient_mutable_variable_ptrs().
-}
-
-/*****************************************************************************/
-TEST_F(TestExpression, negative_coefficient_mutable_variable_ptrs) {
-    /// This test is covered by
-    /// setup_positive_and_negative_coefficient_mutable_variable_ptrs().
 }
 
 /*****************************************************************************/
@@ -1066,7 +1014,6 @@ TEST_F(TestExpression, operator_divide_equal_arg_t_value) {
     EXPECT_EQ(25, (expression /= 2).sensitivities().at(&variable));
     EXPECT_EQ(25, expression.sensitivities().at(&variable));
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

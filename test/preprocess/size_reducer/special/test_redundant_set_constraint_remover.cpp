@@ -24,11 +24,6 @@ TEST(TestRedundantSetConstraintRemover, setup) {
 }
 
 /*****************************************************************************/
-TEST(TestRedundantSetConstraintRemover, apply) {
-    /// This test is covered by run().
-}
-
-/*****************************************************************************/
 TEST(TestRedundantSetConstraintRemover, run) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 10, 0, 1);
@@ -50,12 +45,6 @@ TEST(TestRedundantSetConstraintRemover, LABEL) {
     EXPECT_EQ("Redundant Set Constraint Remover",
               (preprocess::RedundantSetConstraintRemover<int, double>::LABEL));
 }
-
-/*****************************************************************************/
-TEST(TestRedundantSetConstraintRemover, extract) {
-    /// This test is covered by run().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

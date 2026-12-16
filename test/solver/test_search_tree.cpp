@@ -70,22 +70,6 @@ TEST(TestSearchTree, update) {
     EXPECT_FALSE(search_tree.frontier_solutions().empty());
     EXPECT_FALSE(search_tree.locally_optimal_solutions().empty());
 }
-
-/*****************************************************************************/
-TEST(TestSearchTree, setup) {
-    /// This test is covered by constructor().
-}
-
-/*****************************************************************************/
-TEST(TestSearchTree, frontier_solutions) {
-    /// This test is covered by constructor().
-}
-
-/*****************************************************************************/
-TEST(TestSearchTree, locally_optimal_solutions) {
-    /// This test is covered by constructor().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

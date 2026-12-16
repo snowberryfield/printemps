@@ -60,21 +60,6 @@ TEST(TestBuilder, setup_variable_related_constraints) {
 }
 
 /*****************************************************************************/
-TEST(TestBuilder, setup_variable_related_binary_coefficient_constraints) {
-    /// This test is covered by setup_variable_related_constraints().
-}
-
-/*****************************************************************************/
-TEST(TestBuilder, build) {
-    /// This test is covered by the following submethods.
-}
-
-/*****************************************************************************/
-TEST(TestBuilder, update_derived_components) {
-    /// This test is covered by the following submethods.
-}
-
-/*****************************************************************************/
 TEST(TestBuilder, setup_unique_names) {
     model::Model<int, double> model;
 
@@ -98,26 +83,6 @@ TEST(TestBuilder, setup_unique_names) {
     EXPECT_EQ("g[ 0,  1]", g(0, 1).name());
     EXPECT_EQ("g[19, 28]", g(19, 28).name());
     EXPECT_EQ("_g_19_29", g(19, 29).name());
-}
-
-/*****************************************************************************/
-TEST(TestBuilder, setup_is_all_binary_variables) {
-    /// This test is covered by test_inspector.cpp.
-}
-
-/*****************************************************************************/
-TEST(TestBuilder, setup_is_all_integer_coefficients) {
-    /// This test is covered by test_inspector.cpp.
-}
-
-/*****************************************************************************/
-TEST(TestBuilder, setup_is_all_integer_objective_coefficients) {
-    /// This test is covered by test_inspector.cpp.
-}
-
-/*****************************************************************************/
-TEST(TestBuilder, setup_is_monotone) {
-    /// This test is covered by test_inspector.cpp.
 }
 
 /*****************************************************************************/
@@ -180,17 +145,6 @@ TEST(TestBuilder, setup_variable_constraint_sensitivities) {
             }
         }
     }
-}
-
-/*****************************************************************************/
-TEST(TestBuilder, setup_neighborhood) {
-    /// This test is covered by test_neighborhood.cpp.
-}
-
-/*****************************************************************************/
-TEST(TestBuilder,
-     setup_positive_and_negative_coefficient_mutable_variable_ptrs) {
-    /// This test is covered by test_expression.cpp.
 }
 
 /*****************************************************************************/
@@ -323,7 +277,6 @@ TEST(TestBuilder, global_index_assignment) {
         constraint_index_seen[INDEX] = true;
     }
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

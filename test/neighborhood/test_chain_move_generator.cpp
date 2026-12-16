@@ -198,16 +198,6 @@ TEST(TestChainMoveGenerator, register_move) {
 }
 
 /*****************************************************************************/
-TEST(TestChainMoveGenerator, clear_moves) {
-    /// This test is covered by register_move().
-}
-
-/*****************************************************************************/
-TEST(TestChainMoveGenerator, reindex_cached_moves) {
-    /// This test is covered by set_cache_ptr().
-}
-
-/*****************************************************************************/
 TEST(TestChainMoveGenerator, deduplicate_moves) {
     model::Model<int, double> model;
 
@@ -361,7 +351,6 @@ TEST(TestChainMoveGenerator, remove_moves_on_fixed_variables) {
         &x(2),
         model.neighborhood().chain().moves()[0].general.alterations[0].first);
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

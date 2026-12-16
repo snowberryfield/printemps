@@ -171,30 +171,10 @@ TEST_F(TestVariableProxy, scalar_set_bound) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVariableProxy, scalar_lower_bound) {
-    /// This test is covered by scalar_set_bound().
-}
-
-/*****************************************************************************/
-TEST_F(TestVariableProxy, scalar_upper_bound) {
-    /// This test is covered by scalar_set_bound().
-}
-
-/*****************************************************************************/
-TEST_F(TestVariableProxy, scalar_has_bounds) {
-    /// This test is covered by scalar_set_bound().
-}
-
-/*****************************************************************************/
 TEST_F(TestVariableProxy, scalar_set_name) {
     auto& variable_proxy = m_model.create_variable("x");
     variable_proxy.set_name("_x");
     EXPECT_EQ("_x", variable_proxy.name());
-}
-
-/*****************************************************************************/
-TEST_F(TestVariableProxy, scalar_name) {
-    /// This test is covered by scalar_set_name().
 }
 
 /*****************************************************************************/
@@ -482,31 +462,11 @@ TEST_F(TestVariableProxy, one_dimensional_set_bound) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVariableProxy, one_dimensional_lower_bound) {
-    /// This test is covered by scalar_set_bound.
-}
-
-/*****************************************************************************/
-TEST_F(TestVariableProxy, one_dimensional_upper_bound) {
-    /// This test is covered by scalar_set_bound.
-}
-
-/*****************************************************************************/
-TEST_F(TestVariableProxy, one_dimensional_has_bounds) {
-    /// This test is covered by one_dimensional_set_bound.
-}
-
-/*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_set_name) {
     auto& variable_proxy = m_model.create_variables("x", 2);
 
     ASSERT_THROW(variable_proxy.set_name("_x"), std::runtime_error);
     ASSERT_THROW(variable_proxy.name(), std::runtime_error);
-}
-
-/*****************************************************************************/
-TEST_F(TestVariableProxy, one_dimensional_name) {
-    /// This test is covered by one_dimensional_set_name().
 }
 
 /*****************************************************************************/
@@ -825,31 +785,11 @@ TEST_F(TestVariableProxy, two_dimensional_set_bound) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVariableProxy, two_dimensional_lower_bound) {
-    /// This test is covered by two_dimensional_set_bound.
-}
-
-/*****************************************************************************/
-TEST_F(TestVariableProxy, two_dimensional_upper_bound) {
-    /// This test is covered by two_dimensional_set_bound.
-}
-
-/*****************************************************************************/
-TEST_F(TestVariableProxy, two_dimensional_has_bounds) {
-    /// This test is covered by two_dimensional_set_bound.
-}
-
-/*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_set_name) {
     auto& variable_proxy = m_model.create_variables("x", {2, 3});
 
     ASSERT_THROW(variable_proxy.set_name("_x"), std::runtime_error);
     ASSERT_THROW(variable_proxy.name(), std::runtime_error);
-}
-
-/*****************************************************************************/
-TEST_F(TestVariableProxy, two_dimensional_name) {
-    /// This test is covered by two_dimensional_set_name().
 }
 
 /*****************************************************************************/

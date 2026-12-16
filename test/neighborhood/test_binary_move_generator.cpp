@@ -72,12 +72,6 @@ TEST(TestBinaryMoveGenerator, sparse_update) {
     EXPECT_EQ(1, static_cast<int>(move_ptrs.size()));
     EXPECT_EQ(x(2).reference(), move_ptrs[0]->univariable.variable_ptr);
 }
-
-/*****************************************************************************/
-TEST(TestBinaryMoveGenerator, mutable_variable_ptrs) {
-    /// This test is covered by setup().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

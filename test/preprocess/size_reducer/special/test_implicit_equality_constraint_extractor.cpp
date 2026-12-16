@@ -32,16 +32,6 @@ TEST(TestImplicitEqualityConstraintExtractor, LABEL) {
 }
 
 /*****************************************************************************/
-TEST(TestImplicitEqualityConstraintExtractor, extract) {
-    /// This test is covered by run().
-}
-
-/*****************************************************************************/
-TEST(TestImplicitEqualityConstraintExtractor, apply) {
-    /// This test is covered by run().
-}
-
-/*****************************************************************************/
 TEST(TestImplicitEqualityConstraintExtractor, run) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 4, -10, 10);
@@ -58,7 +48,6 @@ TEST(TestImplicitEqualityConstraintExtractor, run) {
     EXPECT_FALSE(c0.is_enabled());
     EXPECT_FALSE(c1.is_enabled());
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

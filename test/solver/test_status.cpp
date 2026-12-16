@@ -13,11 +13,6 @@ using namespace printemps;
 using namespace printemps::solver;
 
 /*****************************************************************************/
-TEST(TestStatus, constructor) {
-    /// This test is covered by initialize() and setup().
-}
-
-/*****************************************************************************/
 TEST(TestStatus, is_proven_infeasible) {
     Status<int, double> status;
 
@@ -93,56 +88,6 @@ TEST(TestStatus, setup) {
     std::ifstream ifs_name(NAME_JSON);
     EXPECT_TRUE(ifs_name.is_open());
     ifs_name.close();
-}
-
-/*****************************************************************************/
-TEST(TestStatus, print_penalty_coefficients) {
-    /// Output helper; verified by manual inspection and CLI runs.
-}
-
-/*****************************************************************************/
-TEST(TestStatus, print_update_counts) {
-    /// Output helper; verified by manual inspection and CLI runs.
-}
-
-/*****************************************************************************/
-TEST(TestStatus, print_violation_counts) {
-    /// Output helper; verified by manual inspection and CLI runs.
-}
-
-/*****************************************************************************/
-TEST(TestStatus, add_summary) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestStatus, add_option) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestStatus, add_nonzero_detail) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestStatus, add_variable_detail) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestStatus, add_variable_type_detail) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestStatus, add_constraint_detail) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestStatus, add_constraint_type_detail) {
-    /// This test is covered by setup().
 }
 
 /*****************************************************************************/
@@ -336,23 +281,12 @@ TEST(TestStatus, add_partial_feasible_enumeration) {
 }
 
 /*****************************************************************************/
-TEST(TestStatus, write_json_by_name) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestStatus, write_json_by_array) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
 TEST(TestStatus, termination_status_maps) {
     EXPECT_EQ(TerminationStatus::REACH_TARGET,
               TerminationStatusMap.at("REACH_TARGET"));
     EXPECT_EQ("REACH_TARGET",
               TerminationStatusInverseMap.at(TerminationStatus::REACH_TARGET));
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

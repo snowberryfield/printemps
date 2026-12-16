@@ -10,11 +10,6 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-TEST(TestSparseMatrixFunction, squared_distance) {
-    /// This test is covered by distance().
-}
-
-/*****************************************************************************/
 TEST(TestSparseMatrixFunction, distance) {
     printemps::utility::sparse::Vector x;
     x.values = std::vector<double>{1.0, 2.0, 3.0};
@@ -181,7 +176,6 @@ TEST(TestSparseMatrixFunction, dot_dot) {
     EXPECT_DOUBLE_EQ(360.0, printemps::utility::sparse::dot_dot(
                                 &result, y, sparse_matrix, x));
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

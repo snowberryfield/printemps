@@ -103,35 +103,10 @@ TEST(TestLocalSearchCoreStateManager, update) {
 }
 
 /*****************************************************************************/
-TEST(TestLocalSearchCoreStateManager, update_move) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestLocalSearchCoreStateManager, update_solution_score) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestLocalSearchCoreStateManager, update_update_status) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
 TEST(TestLocalSearchCoreStateManager, set_number_of_moves) {
     LocalSearchCoreStateManager<int, double> manager;
     manager.set_number_of_moves(12);
     EXPECT_EQ(12, manager.state().number_of_moves);
-}
-
-/*****************************************************************************/
-TEST(TestLocalSearchCoreStateManager, update_number_of_performed_moves) {
-    /// This test is covered by update().
-}
-
-/*****************************************************************************/
-TEST(TestLocalSearchCoreStateManager, update_is_found_improving_solution) {
-    /// This test is covered by update().
 }
 
 /*****************************************************************************/
@@ -160,17 +135,6 @@ TEST(TestLocalSearchCoreStateManager, reset_iteration) {
     manager.reset_iteration();
     EXPECT_EQ(0, manager.state().iteration);
 }
-
-/*****************************************************************************/
-TEST(TestLocalSearchCoreStateManager, next_iteration) {
-    /// This test is covered by reset_iteration().
-}
-
-/*****************************************************************************/
-TEST(TestLocalSearchCoreStateManager, state) {
-    /// This test is covered by setup() and set_number_of_moves().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

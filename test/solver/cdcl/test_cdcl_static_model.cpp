@@ -80,26 +80,6 @@ TEST(TestCDCLStaticModel, setup) {
 }
 
 /*****************************************************************************/
-TEST(TestCDCLStaticModel, setup_variables) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLStaticModel, setup_selections) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLStaticModel, setup_constraints) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLStaticModel, setup_initial_activities) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
 TEST(TestCDCLStaticModel, setup_initial_phases) {
     // 1. Neutral variables (zero constraint polarity score):
     // negative minimization objective coefficient -> phase 1, otherwise 0.
@@ -167,76 +147,6 @@ TEST(TestCDCLStaticModel, setup_initial_phases) {
 }
 
 /*****************************************************************************/
-TEST(TestCDCLStaticModel, number_of_variables) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLStaticModel, number_of_constraints) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLStaticModel, number_of_cardinality_constraints) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLStaticModel, number_of_pseudo_boolean_constraints) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLStaticModel, cardinality_constraints) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLStaticModel, selection_variable_indices) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLStaticModel, initial_activities) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLStaticModel, initial_phases) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLStaticModel, instance_ptr) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLStaticModel, pseudo_boolean_constraints) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLStaticModel, variable_to_pseudo_boolean_positive_constraints) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLStaticModel, variable_to_pseudo_boolean_negative_constraints) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLStaticModel, variable_to_cardinality_positive_constraints) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestCDCLStaticModel, variable_to_cardinality_negative_constraints) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
 TEST(TestCDCLStaticModel, original_constraint_ptr) {
     CDCLStaticModel static_model;
     EXPECT_EQ(nullptr,
@@ -248,11 +158,6 @@ TEST(TestCDCLStaticModel, original_constraint_ptr) {
     EXPECT_EQ(nullptr,
               static_model.original_constraint_ptr(
                   CDCLConstraintReference(CDCLConstraintType::CLAUSE, 0)));
-}
-
-/*****************************************************************************/
-TEST(TestCDCLStaticModel, initial_binary_clauses) {
-    /// This test is covered by initialize() and add_initial_binary_clauses().
 }
 
 /*****************************************************************************/
@@ -460,7 +365,6 @@ TEST(TestCDCLStaticModel, add_dual_bound_constraint_skips_non_integer) {
             &static_model, 2.0));
     }
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

@@ -86,27 +86,6 @@ TEST(TestUCB1Learner, learn) {
     EXPECT_EQ(2, learner.total_number_of_samples());
     EXPECT_EQ(0, learner.best_action().body);
 }
-
-/*****************************************************************************/
-TEST(TestUCB1Learner, total_number_of_samples) {
-    /// This test is covered by constructor_with_arg().
-}
-
-/*****************************************************************************/
-TEST(TestUCB1Learner, decay_factor) {
-    /// This test is covered by constructor_with_arg().
-}
-
-/*****************************************************************************/
-TEST(TestUCB1Learner, actions) {
-    /// This test is covered by constructor_with_arg().
-}
-
-/*****************************************************************************/
-TEST(TestUCB1Learner, best_action) {
-    /// This test is covered by constructor_with_arg().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

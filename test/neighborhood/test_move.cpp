@@ -59,11 +59,6 @@ TEST_F(TestMove, move_index) {
 }
 
 /*****************************************************************************/
-TEST_F(TestMove, type_label) {
-    /// This test is covered by other methods.
-}
-
-/*****************************************************************************/
 TEST_F(TestMove, has_fixed_variable) {
     auto variable_0 = model_component::Variable<int, double>::create_instance();
     auto variable_1 = model_component::Variable<int, double>::create_instance();
@@ -406,11 +401,6 @@ TEST_F(TestMove, setup_related_constraint_ptrs) {
     EXPECT_EQ(&g(0), move.general.related_constraint_ptrs[0]);
     EXPECT_EQ(&g(1), move.general.related_constraint_ptrs[1]);
     EXPECT_EQ(&g(2), move.general.related_constraint_ptrs[2]);
-}
-
-/*****************************************************************************/
-TEST_F(TestMove, sort_and_unique_related_constraint_ptrs) {
-    /// This test is covered by setup_related_constraint_ptrs().
 }
 
 /*****************************************************************************/

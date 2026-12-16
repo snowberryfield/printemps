@@ -28,11 +28,6 @@ class TestTabuSearchCoreMoveEvaluator : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestTabuSearchCoreMoveEvaluator, constructor) {
-    /// This test is covered by compute_permissibility().
-}
-
-/*****************************************************************************/
 TEST_F(TestTabuSearchCoreMoveEvaluator, initialize) {
     TabuSearchCoreMoveEvaluator<int, double> evaluator;
     EXPECT_NO_THROW(evaluator.initialize());
@@ -266,7 +261,6 @@ TEST(TestTabuSearchCoreMoveSelectionResult, initialize) {
     EXPECT_DOUBLE_EQ(-1.0, result.cache_hit_rate);
     EXPECT_FALSE(result.selected_solution_score.is_feasible);
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

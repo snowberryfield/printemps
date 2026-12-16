@@ -22,56 +22,11 @@ class TestCDCLController : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestCDCLController, constructor) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
 TEST_F(TestCDCLController, initialize) {
     CDCLController<int, double> controller;
     EXPECT_EQ(controller.result().core.termination_status,
               CDCLCoreTerminationStatus::NOT_SOLVED);
     EXPECT_TRUE(controller.result().core.solution.empty());
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLController, setup) {
-    /// This test is covered by test_cdcl_behavior.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLController, check_interrupt) {
-    /// This test is covered by test_cdcl_behavior.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLController, satisfy_solved_skip_condition) {
-    /// This test is covered by test_cdcl_behavior.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLController, satisfy_not_applicable_skip_condition) {
-    /// This test is covered by test_cdcl_behavior.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLController, satisfy_feasible_solution_found_skip_condition) {
-    /// This test is covered by test_cdcl_behavior.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLController, satisfy_interrupted_skip_condition) {
-    /// This test is covered by test_cdcl_behavior.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLController, satisfy_time_over_skip_condition) {
-    /// This test is covered by test_cdcl_behavior.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLController, satisfy_reach_target_skip_condition) {
-    /// This test is covered by test_cdcl_behavior.cpp.
 }
 
 /*****************************************************************************/
@@ -151,22 +106,6 @@ TEST_F(TestCDCLController, format_intensity) {
     const std::string FORMATTED = m_controller.format_intensity(1.5e-2);
     EXPECT_EQ(FORMATTED.size(), 6U);
 }
-
-/*****************************************************************************/
-TEST_F(TestCDCLController, monitor_search_progress) {
-    /// This test is covered by test_cdcl_behavior.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLController, run) {
-    /// This test is covered by test_cdcl_behavior.cpp.
-}
-
-/*****************************************************************************/
-TEST_F(TestCDCLController, result) {
-    /// This test is covered by initialize().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

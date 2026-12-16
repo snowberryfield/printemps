@@ -66,12 +66,6 @@ TEST(TestCDCLCoreResult, initialize) {
     EXPECT_DOUBLE_EQ(result.conflict_intensity, 0.0);
     EXPECT_DOUBLE_EQ(result.elapsed_time, 0.0);
 }
-
-/*****************************************************************************/
-TEST(TestCDCLCoreResult, setup) {
-    /// This test is covered by constructor.
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

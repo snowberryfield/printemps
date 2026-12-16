@@ -179,11 +179,6 @@ TEST(TestBitArray, set) {
 }
 
 /*****************************************************************************/
-TEST(TestBitArray, get) {
-    /// This test is covered by set().
-}
-
-/*****************************************************************************/
 TEST(TestBitArray, initialize) {
     /// Default constructor
     utility::BitArray array_default;
@@ -231,11 +226,6 @@ TEST(TestBitArray, subscript_operator) {
 }
 
 /*****************************************************************************/
-TEST(TestBitArray, words) {
-    /// This test is covered by set_word().
-}
-
-/*****************************************************************************/
 TEST(TestBitArray, vector_assignment_operator) {
     utility::BitArray  array;
     std::vector<short> vec = {0, 1, 0, 1, 1};
@@ -248,7 +238,6 @@ TEST(TestBitArray, vector_assignment_operator) {
     EXPECT_TRUE(array.get(3));
     EXPECT_TRUE(array.get(4));
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

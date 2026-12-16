@@ -192,20 +192,10 @@ TEST_F(TestExpressionProxy, scalar_update_arg_move) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionProxy, scalar_value) {
-    /// This test is covered by other cases.
-}
-
-/*****************************************************************************/
 TEST_F(TestExpressionProxy, scalar_set_name) {
     auto& expression_proxy = m_model.create_expression("e");
     expression_proxy.set_name("_e");
     EXPECT_EQ("_e", expression_proxy.name());
-}
-
-/*****************************************************************************/
-TEST_F(TestExpressionProxy, scalar_name) {
-    /// This test is covered by scalar_set_name().
 }
 
 /*****************************************************************************/
@@ -414,16 +404,6 @@ TEST_F(TestExpressionProxy, scalar_is_enabled) {
 
     expression_proxy.disable();
     EXPECT_FALSE(expression_proxy.is_enabled());
-}
-
-/*****************************************************************************/
-TEST_F(TestExpressionProxy, scalar_enable) {
-    /// This test is covered by scalar_is_enabled().
-}
-
-/*****************************************************************************/
-TEST_F(TestExpressionProxy, scalar_disable) {
-    /// This test is covered by scalar_is_enabled().
 }
 
 /*****************************************************************************/
@@ -784,11 +764,6 @@ TEST_F(TestExpressionProxy, one_dimensional_set_name) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionProxy, one_dimensional_name) {
-    /// This test is covered by two_dimensional_set_name().
-}
-
-/*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_flat_indexed_expressions_arg_void) {
     auto& expression_proxy = m_model.create_expressions("e", 2);
 
@@ -1040,16 +1015,6 @@ TEST_F(TestExpressionProxy, one_dimensional_is_enabled) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionProxy, one_dimensional_enable) {
-    /// This test is covered by one_dimensional_is_enabled().
-}
-
-/*****************************************************************************/
-TEST_F(TestExpressionProxy, one_dimensional_disable) {
-    /// This test is covered by one_dimensional_is_enabled().
-}
-
-/*****************************************************************************/
 TEST_F(TestExpressionProxy, one_dimensional_operator_plus) {
     auto& expression_proxy = m_model.create_expressions("e", 2);
     ASSERT_THROW(auto expression = +expression_proxy, std::runtime_error);
@@ -1282,11 +1247,6 @@ TEST_F(TestExpressionProxy, two_dimensional_set_name) {
 
     ASSERT_THROW(expression_proxy.set_name("_e"), std::runtime_error);
     ASSERT_THROW(expression_proxy.name(), std::runtime_error);
-}
-
-/*****************************************************************************/
-TEST_F(TestExpressionProxy, two_dimensional_name) {
-    /// This test is covered by two_dimensional_set_name().
 }
 
 /*****************************************************************************/
@@ -1591,16 +1551,6 @@ TEST_F(TestExpressionProxy, two_dimensional_is_enabled) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionProxy, two_dimensional_enable) {
-    /// This test is covered by two_dimensional_is_enabled().
-}
-
-/*****************************************************************************/
-TEST_F(TestExpressionProxy, two_dimensional_disable) {
-    /// This test is covered by two_dimensional_is_enabled().
-}
-
-/*****************************************************************************/
 TEST_F(TestExpressionProxy, two_dimensional_operator_plus) {
     auto& expression_proxy = m_model.create_expressions("e", {2, 3});
     ASSERT_THROW(auto expression = +expression_proxy, std::runtime_error);
@@ -1846,7 +1796,6 @@ TEST_F(TestExpressionProxy,
     EXPECT_EQ(value_0, expression_proxy({0, 0, 0, 0}).constant_value());
     EXPECT_EQ(value_1, expression_proxy({1, 2, 3, 4}).constant_value());
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

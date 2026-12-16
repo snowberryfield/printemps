@@ -87,22 +87,6 @@ TEST_F(TestTabuSearchControllerLogger, setup) {
                            "has_other_solver_since_last_tabu_search "
                            "elapsed_time"));
 }
-
-/*****************************************************************************/
-TEST_F(TestTabuSearchControllerLogger, write_instance_info) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST_F(TestTabuSearchControllerLogger, write_header) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST_F(TestTabuSearchControllerLogger, write_log) {
-    /// This test is covered by setup() and constructor().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

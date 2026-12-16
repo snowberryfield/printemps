@@ -10,11 +10,6 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-TEST(TestMinimalProgressTracker, constructor) {
-    /// This test is covered by initialize().
-}
-
-/*****************************************************************************/
 TEST(TestMinimalProgressTracker, stop_spinner) {
     solver::MinimalProgressTracker tracker;
     EXPECT_NO_THROW(tracker.stop_spinner());
@@ -76,11 +71,6 @@ TEST(TestMinimalProgressTracker, is_improved) {
     EXPECT_FALSE(tracker.is_improved(true, 100.0, 0.0));
     EXPECT_FALSE(tracker.is_improved(true, 101.0, 0.0));
     EXPECT_TRUE(tracker.is_improved(true, 99.0, 0.0));
-}
-
-/*****************************************************************************/
-TEST(TestMinimalProgressTracker, update_state) {
-    /// This test is covered by is_improved().
 }
 
 /*****************************************************************************/

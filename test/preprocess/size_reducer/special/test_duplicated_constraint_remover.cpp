@@ -24,11 +24,6 @@ TEST(TestDuplicatedConstraintRemover, setup) {
 }
 
 /*****************************************************************************/
-TEST(TestDuplicatedConstraintRemover, apply) {
-    /// This test is covered by run().
-}
-
-/*****************************************************************************/
 TEST(TestDuplicatedConstraintRemover, run) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 4, 0, 10);
@@ -50,12 +45,6 @@ TEST(TestDuplicatedConstraintRemover, LABEL) {
     EXPECT_EQ("Duplicated Constraint Remover",
               (preprocess::DuplicatedConstraintRemover<int, double>::LABEL));
 }
-
-/*****************************************************************************/
-TEST(TestDuplicatedConstraintRemover, extract) {
-    /// This test is covered by run().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

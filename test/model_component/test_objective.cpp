@@ -144,28 +144,6 @@ TEST_F(TestObjective, evaluate_expression_arg_move) {
 }
 
 /*****************************************************************************/
-TEST_F(TestObjective, update_arg_void) {
-    /// This test is covered by evaluate_expression_arg_void().
-}
-
-/*****************************************************************************/
-TEST_F(TestObjective, update_arg_move) {
-    /// This test is covered by evaluate_expression_arg_move().
-}
-
-/*****************************************************************************/
-TEST_F(TestObjective, value) {
-    /// This test is covered by following tests:
-    /// - evaluate_expression_arg_void,
-    /// - evaluate_expression_arg_move.
-}
-
-/*****************************************************************************/
-TEST_F(TestObjective, expression) {
-    /// This test is covered by create_instance_arg_expression().
-}
-
-/*****************************************************************************/
 TEST_F(TestObjective, constant_offset) {
     model::IPModel model;
     auto&          x = model.create_variables("x", 2, 0, 1);
@@ -174,7 +152,6 @@ TEST_F(TestObjective, constant_offset) {
 
     EXPECT_DOUBLE_EQ(1.75, model.objective().constant_offset());
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

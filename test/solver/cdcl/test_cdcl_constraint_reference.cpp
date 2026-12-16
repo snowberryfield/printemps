@@ -37,12 +37,6 @@ TEST(TestCDCLConstraintReference, operator_equal) {
     EXPECT_FALSE(reference1 == reference4);
     EXPECT_TRUE(reference1 != reference4);
 }
-
-/*****************************************************************************/
-TEST(TestCDCLConstraintReference, operator_not_equal) {
-    /// This test is covered by operator_equal().
-}
-
 }  // namespace
 /*****************************************************************************/
 // END

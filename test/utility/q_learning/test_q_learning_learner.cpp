@@ -74,21 +74,6 @@ TEST(TestQLearningLearner, add_state) {
 }
 
 /*****************************************************************************/
-TEST(TestQLearningLearner, states) {
-    /// This test is covered by add_state().
-}
-
-/*****************************************************************************/
-TEST(TestQLearningLearner, current_state) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
-TEST(TestQLearningLearner, current_action) {
-    /// This test is covered by setup().
-}
-
-/*****************************************************************************/
 TEST(TestQLearningLearner, epsilon_greedy_selected_action) {
     utility::q_learning::Learner<int, int> learner;
     learner.add_state(0).add_action(10).add_action(20);
@@ -99,7 +84,6 @@ TEST(TestQLearningLearner, epsilon_greedy_selected_action) {
     EXPECT_EQ(20, ACTION.body);
     EXPECT_EQ(20, learner.current_action().body);
 }
-
 }  // namespace
 /*****************************************************************************/
 // END

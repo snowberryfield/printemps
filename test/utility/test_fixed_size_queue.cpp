@@ -138,11 +138,6 @@ TEST(TestFixedSizeQueue, size) {
 }
 
 /*****************************************************************************/
-TEST(TestFixedSizeQueue, max_size) {
-    /// This test is covered by size().
-}
-
-/*****************************************************************************/
 TEST(TestFixedSizeQueue, min) {
     {
         utility::FixedSizeQueue<int> queue(10);
@@ -222,16 +217,6 @@ TEST(TestFixedSizeQueue, min) {
         EXPECT_EQ(42, queue.max());
         EXPECT_DOUBLE_EQ(42.0, queue.average());
     }
-}
-
-/*****************************************************************************/
-TEST(TestFixedSizeQueue, max) {
-    /// This test is covered by min() and push().
-}
-
-/*****************************************************************************/
-TEST(TestFixedSizeQueue, average) {
-    /// This test is covered by min() and push().
 }
 }  // namespace
 /*****************************************************************************/

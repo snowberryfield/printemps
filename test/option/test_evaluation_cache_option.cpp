@@ -33,22 +33,6 @@ TEST(TestEvaluationCacheOption, initialize) {
         EvaluationCacheOption::DEFAULT_DENSE_VARIABLE_RATE_THRESHOLD,  //
         option.dense_variable_rate_threshold);
 }
-
-/*****************************************************************************/
-TEST(TestEvaluationCacheOption, print) {
-    /// This test is covered by test_option.cpp.
-}
-
-/*****************************************************************************/
-TEST(TestEvaluationCacheOption, setup) {
-    /// This test is covered by test_option.cpp.
-}
-
-/*****************************************************************************/
-TEST(TestEvaluationCacheOption, to_json) {
-    /// This test is covered by test_option.cpp.
-}
-
 }  // namespace
 /*****************************************************************************/
 // END
