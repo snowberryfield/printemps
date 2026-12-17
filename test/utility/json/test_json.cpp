@@ -232,6 +232,36 @@ TEST(TestJson, parse_edge_cases_and_errors) {
         EXPECT_TRUE(parsed.at("not_a_number").type() == typeid(std::nullptr_t));
     }
 
+    /// Special characters in keys and string values are properly escaped
+    {
+        JsonObject        object;
+        const std::string KEY = "bad\"key\\with\nnewline\tctrl";
+        const std::string VAL =
+            std::string("quote\"slash\\bs\bff\fnl\ncr\rtab\tctrl") +
+            static_cast<char>(0x01) + static_cast<char>(0x1f);
+        object.emplace_back(KEY, VAL);
+
+        std::ostringstream output_stream;
+        utility::json::serialize_json_object(output_stream, object, 0);
+        const std::string SERIALIZED = output_stream.str();
+
+        /// Must not contain raw unescaped control chars inside strings
+        EXPECT_NE(std::string::npos, SERIALIZED.find("\\\""));
+        EXPECT_NE(std::string::npos, SERIALIZED.find("\\\\"));
+        EXPECT_NE(std::string::npos, SERIALIZED.find("\\u0001"));
+        EXPECT_NE(std::string::npos, SERIALIZED.find("\\u001f"));
+
+        /// Round-trip parse of standard escapes
+        JsonObject        rt_object;
+        const std::string RT_KEY = "k\"\\a\nb\tc";
+        const std::string RT_VAL = "v\"\\a\bb\fc\nd\re\tf";
+        rt_object.emplace_back(RT_KEY, RT_VAL);
+        std::ostringstream rt_stream;
+        utility::json::serialize_json_object(rt_stream, rt_object, 0);
+        auto parsed = utility::json::parse_json_object(rt_stream.str());
+        EXPECT_EQ(RT_VAL, parsed.get<std::string>(RT_KEY));
+    }
+
     /// Malformed JSON throws std::runtime_error
     EXPECT_THROW(utility::json::parse_json_object(""), std::runtime_error);
     EXPECT_THROW(utility::json::parse_json_object("{\"a\": \"unterminated}"),

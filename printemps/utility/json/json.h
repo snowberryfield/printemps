@@ -34,6 +34,47 @@ inline void serialize_json_array(std::ostream& os, const JsonArray& a_ARRAY,
                                  int a_INDENT_LEVEL);
 
 /*****************************************************************************/
+inline void write_escaped_json_string(std::ostream&      os,
+                                      const std::string& a_VALUE) {
+    static constexpr char HEX_DIGITS[] = "0123456789abcdef";
+    os << '\"';
+    for (const unsigned char C : a_VALUE) {
+        switch (C) {
+            case '\"':
+                os << "\\\"";
+                break;
+            case '\\':
+                os << "\\\\";
+                break;
+            case '\b':
+                os << "\\b";
+                break;
+            case '\f':
+                os << "\\f";
+                break;
+            case '\n':
+                os << "\\n";
+                break;
+            case '\r':
+                os << "\\r";
+                break;
+            case '\t':
+                os << "\\t";
+                break;
+            default:
+                if (C < 0x20) {
+                    os << "\\u00" << HEX_DIGITS[(C >> 4) & 0x0F]
+                       << HEX_DIGITS[C & 0x0F];
+                } else {
+                    os << static_cast<char>(C);
+                }
+                break;
+        }
+    }
+    os << '\"';
+}
+
+/*****************************************************************************/
 template <class T>
 inline bool try_serialize_value(std::ostream& os, const std::any& a_ANY) {
     if (a_ANY.type() == typeid(T)) {
@@ -47,7 +88,8 @@ inline bool try_serialize_value(std::ostream& os, const std::any& a_ANY) {
         } else if constexpr (std::is_same_v<T, bool>) {
             os << (std::any_cast<bool>(a_ANY) ? "true" : "false");
         } else if constexpr (std::is_same_v<T, std::string>) {
-            os << '\"' << std::any_cast<const std::string&>(a_ANY) << '\"';
+            write_escaped_json_string(os,
+                                      std::any_cast<const std::string&>(a_ANY));
         } else {
             os << std::any_cast<T>(a_ANY);
         }
@@ -98,7 +140,8 @@ inline void serialize_json_object(std::ostream& os, const JsonObject& a_JSON,
     for (const auto& element : a_JSON.body) {
         os << separator << '\n';
         write_indent(os, indent_level);
-        os << '\"' << element.first << "\": ";
+        write_escaped_json_string(os, element.first);
+        os << ": ";
         serialize_value(os, element.second, indent_level);
         separator = ", ";
     }
