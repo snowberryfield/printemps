@@ -95,6 +95,12 @@ struct WCNF {
                     "The WCNF clause literal is out of range: " + token));
             }
 
+            if (literal == std::numeric_limits<int>::min()) {
+                throw std::runtime_error(utility::format_error_location(
+                    __FILE__, __LINE__, __func__,
+                    "The WCNF clause literal is out of range: " + token));
+            }
+
             if (literal == 0) {
                 has_terminator = true;
                 /**

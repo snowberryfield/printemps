@@ -76,6 +76,12 @@ TEST(TestWCNF, parse_clause_trailing_token_rejected) {
 }
 
 /*****************************************************************************/
+TEST(TestWCNF, parse_clause_int_min_literal_rejected) {
+    EXPECT_THROW(wcnf::WCNF::parse_clause("h -2147483648 0", 0),
+                 std::runtime_error);
+}
+
+/*****************************************************************************/
 TEST(TestWCNF, parse_clause_malformed_weight) {
     EXPECT_THROW(wcnf::WCNF::parse_clause("abc 1 0", 0), std::runtime_error);
 }
