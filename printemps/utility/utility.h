@@ -23,6 +23,7 @@
 #include "bidirectional_map.h"
 #include "dense_index_map.h"
 #include "range.h"
+#include "constrained_value.h"
 #include "intensity.h"
 #include "graph/graph.h"
 #include "json/json.h"
