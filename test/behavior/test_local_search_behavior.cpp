@@ -206,6 +206,31 @@ TEST_F(TestLocalSearchBehavior, iteration_limit_and_reach_target) {
     }
 }
 
+/*****************************************************************************/
+TEST_F(TestLocalSearchBehavior,
+       unconstrained_integer_no_duplicate_variable_move) {
+    /**
+     * When all constraints on an integer variable are removed by presolve,
+     * LocalSearchCore must not combine multiple moves targeting the same
+     * variable into a single multi-move (which would double-count deltas and
+     * falsely report OPTIMAL on a suboptimal solution).
+     */
+    model::IPModel model;
+    auto&          x = model.create_variable("x", 0, 5);
+    model.create_constraint("c", x <= 5);
+    model.minimize(-2 * x);
+
+    auto option = m_option;
+    solver::Solver<int, double> solver(&model, option);
+    auto                        result = solver.solve();
+
+    EXPECT_TRUE(result.solution.is_feasible());
+    EXPECT_EQ(5, result.solution.variables("x").value());
+    EXPECT_DOUBLE_EQ(-10.0, result.solution.objective());
+    EXPECT_EQ(solver::TerminationStatus::OPTIMAL,
+              result.status.termination_status);
+}
+
 }  // namespace
 /*****************************************************************************/
 // END

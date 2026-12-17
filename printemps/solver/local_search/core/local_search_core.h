@@ -527,6 +527,8 @@ class LocalSearchCore {
             m_model_ptr->constraint_compacts().data();
         std::vector<uint32_t> constraint_visited(
             m_model_ptr->reference().number_of_constraints(), 0);
+        std::vector<uint32_t> variable_visited(
+            m_model_ptr->reference().number_of_variables(), 0);
         uint32_t visit_marker = 0;
 
         neighborhood::Move<T_Variable, T_Expression> move;
@@ -674,6 +676,28 @@ class LocalSearchCore {
                 }
             };
 
+            auto for_each_altered_variable = [](const auto& a_MOVE,
+                                                auto&&      a_CALLBACK) {
+                if (a_MOVE.is_binary_move || a_MOVE.is_univariable_move) {
+                    if (a_MOVE.univariable.variable_ptr != nullptr) {
+                        a_CALLBACK(a_MOVE.univariable.variable_ptr);
+                    }
+                } else if (a_MOVE.is_bivariable_move) {
+                    if (a_MOVE.bivariable.alterations[0].first != nullptr) {
+                        a_CALLBACK(a_MOVE.bivariable.alterations[0].first);
+                    }
+                    if (a_MOVE.bivariable.alterations[1].first != nullptr) {
+                        a_CALLBACK(a_MOVE.bivariable.alterations[1].first);
+                    }
+                } else {
+                    for (const auto& alteration : a_MOVE.general.alterations) {
+                        if (alteration.first != nullptr) {
+                            a_CALLBACK(alteration.first);
+                        }
+                    }
+                }
+            };
+
             auto get_related_constraints_size =
                 [&for_each_related_constraint](const auto& a_MOVE) -> int {
                 int count = 0;
@@ -721,6 +745,7 @@ class LocalSearchCore {
             if (visit_marker == 0) {
                 std::fill(constraint_visited.begin(), constraint_visited.end(),
                           0);
+                std::fill(variable_visited.begin(), variable_visited.end(), 0);
                 visit_marker = 1;
             }
 
@@ -731,24 +756,42 @@ class LocalSearchCore {
                 const auto& MOVE       = *TRIAL_MOVE_PTRS[MOVE_INDEX];
 
                 bool has_intersection = false;
-                for_each_related_constraint(MOVE, [&](auto* a_CONSTRAINT_PTR) {
+                for_each_altered_variable(MOVE, [&](auto* a_VARIABLE_PTR) {
                     if (has_intersection) {
                         return;
                     }
-                    if (!a_CONSTRAINT_PTR->is_enabled() &&
-                        !a_CONSTRAINT_PTR->is_selection()) {
-                        return;
-                    }
-                    const int INDEX =
-                        a_CONSTRAINT_PTR->compact_ptr() - COMPACT_BASE_PTR;
-                    if (constraint_visited[INDEX] == visit_marker) {
+                    const int VAR_INDEX = a_VARIABLE_PTR->global_index();
+                    if (variable_visited[VAR_INDEX] == visit_marker) {
                         has_intersection = true;
                     }
                 });
 
+                if (!has_intersection) {
+                    for_each_related_constraint(
+                        MOVE, [&](auto* a_CONSTRAINT_PTR) {
+                            if (has_intersection) {
+                                return;
+                            }
+                            if (!a_CONSTRAINT_PTR->is_enabled() &&
+                                !a_CONSTRAINT_PTR->is_selection()) {
+                                return;
+                            }
+                            const int INDEX = a_CONSTRAINT_PTR->compact_ptr() -
+                                              COMPACT_BASE_PTR;
+                            if (constraint_visited[INDEX] == visit_marker) {
+                                has_intersection = true;
+                            }
+                        });
+                }
+
                 if (has_intersection) {
                     continue;
                 }
+
+                for_each_altered_variable(MOVE, [&](auto* a_VARIABLE_PTR) {
+                    variable_visited[a_VARIABLE_PTR->global_index()] =
+                        visit_marker;
+                });
 
                 if (MOVE.is_binary_move) {
                     auto* const VARIABLE_PTR = MOVE.univariable.variable_ptr;
