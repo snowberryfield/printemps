@@ -34,44 +34,46 @@ inline void serialize_json_array(std::ostream& os, const JsonArray& a_ARRAY,
                                  int a_INDENT_LEVEL);
 
 /*****************************************************************************/
-inline void write_escaped_json_string(std::ostream&      os,
+inline void write_escaped_json_string(std::ostream&      a_output_stream,
                                       const std::string& a_VALUE) {
-    static constexpr char HEX_DIGITS[] = "0123456789abcdef";
-    os << '\"';
-    for (const unsigned char C : a_VALUE) {
-        switch (C) {
+    static constexpr char HEXADECIMAL_DIGITS[] = "0123456789abcdef";
+    a_output_stream << '\"';
+    for (const unsigned char CHARACTER : a_VALUE) {
+        switch (CHARACTER) {
             case '\"':
-                os << "\\\"";
+                a_output_stream << "\\\"";
                 break;
             case '\\':
-                os << "\\\\";
+                a_output_stream << "\\\\";
                 break;
             case '\b':
-                os << "\\b";
+                a_output_stream << "\\b";
                 break;
             case '\f':
-                os << "\\f";
+                a_output_stream << "\\f";
                 break;
             case '\n':
-                os << "\\n";
+                a_output_stream << "\\n";
                 break;
             case '\r':
-                os << "\\r";
+                a_output_stream << "\\r";
                 break;
             case '\t':
-                os << "\\t";
+                a_output_stream << "\\t";
                 break;
             default:
-                if (C < 0x20) {
-                    os << "\\u00" << HEX_DIGITS[(C >> 4) & 0x0F]
-                       << HEX_DIGITS[C & 0x0F];
+                if (CHARACTER < 0x20) {
+                    a_output_stream
+                        << "\\u00"
+                        << HEXADECIMAL_DIGITS[(CHARACTER >> 4) & 0x0F]
+                        << HEXADECIMAL_DIGITS[CHARACTER & 0x0F];
                 } else {
-                    os << static_cast<char>(C);
+                    a_output_stream << static_cast<char>(CHARACTER);
                 }
                 break;
         }
     }
-    os << '\"';
+    a_output_stream << '\"';
 }
 
 /*****************************************************************************/
@@ -189,7 +191,7 @@ inline std::ostream& operator<<(std::ostream& os, const JsonArray& a_ARRAY) {
 /*****************************************************************************/
 inline JsonObject parse_json_object(const std::string& a_ARG) {
     JsonParser parser(a_ARG.data(), a_ARG.data() + a_ARG.size());
-    std::any       val = parser.parse_value();
+    std::any   val = parser.parse_value();
     if (val.type() == typeid(JsonObject)) {
         return std::any_cast<JsonObject>(val);
     }
@@ -199,7 +201,7 @@ inline JsonObject parse_json_object(const std::string& a_ARG) {
 /*****************************************************************************/
 inline JsonArray parse_json_array(const std::string& a_ARG) {
     JsonParser parser(a_ARG.data(), a_ARG.data() + a_ARG.size());
-    std::any       val = parser.parse_value();
+    std::any   val = parser.parse_value();
     if (val.type() == typeid(JsonArray)) {
         return std::any_cast<JsonArray>(val);
     }

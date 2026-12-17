@@ -220,7 +220,7 @@ TEST_F(TestLocalSearchBehavior,
     model.create_constraint("c", x <= 5);
     model.minimize(-2 * x);
 
-    auto option = m_option;
+    auto                        option = m_option;
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
 

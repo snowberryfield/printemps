@@ -150,27 +150,27 @@ class JsonParser {
             }
         }
 
-        const std::size_t LEN =
+        const std::size_t LENGTH =
             static_cast<std::size_t>(current_position - start_position);
-        char        stack_buf[64];
-        const char* buf_begin = nullptr;
-        std::string heap_buf;
-        if (LEN < sizeof(stack_buf)) {
-            std::memcpy(stack_buf, start_position, LEN);
-            stack_buf[LEN] = '\0';
-            buf_begin      = stack_buf;
+        char        stack_buffer[64];
+        const char* buffer_begin = nullptr;
+        std::string heap_buffer;
+        if (LENGTH < sizeof(stack_buffer)) {
+            std::memcpy(stack_buffer, start_position, LENGTH);
+            stack_buffer[LENGTH] = '\0';
+            buffer_begin         = stack_buffer;
         } else {
-            heap_buf.assign(start_position, LEN);
-            buf_begin = heap_buf.c_str();
+            heap_buffer.assign(start_position, LENGTH);
+            buffer_begin = heap_buffer.c_str();
         }
 
-        char*  end_ptr = nullptr;
-        double dval    = std::strtod(buf_begin, &end_ptr);
-        if (end_ptr != buf_begin + LEN || end_ptr == buf_begin ||
-            !std::isfinite(dval)) {
+        char*  end_ptr      = nullptr;
+        double double_value = std::strtod(buffer_begin, &end_ptr);
+        if (end_ptr != buffer_begin + LENGTH || end_ptr == buffer_begin ||
+            !std::isfinite(double_value)) {
             throw std::runtime_error("JSON parser error: Invalid number");
         }
-        return dval;
+        return double_value;
     }
 
    public:
@@ -228,18 +228,18 @@ class JsonParser {
         } else if (c == '-' || c == '+' || (c >= '0' && c <= '9')) {
             return this->parse_number();
         } else {
-            const unsigned char UC = static_cast<unsigned char>(c);
-            if (UC >= 0x20 && UC < 0x7F) {
+            const unsigned char BYTE_VALUE = static_cast<unsigned char>(c);
+            if (BYTE_VALUE >= 0x20 && BYTE_VALUE < 0x7F) {
                 throw std::runtime_error(
                     std::string("JSON parser error: Unexpected character '") +
                     c + "'");
             }
-            static constexpr char HEX_DIGITS[] = "0123456789abcdef";
-            std::string           hex          = "0x";
-            hex += HEX_DIGITS[(UC >> 4) & 0x0F];
-            hex += HEX_DIGITS[UC & 0x0F];
-            throw std::runtime_error(
-                "JSON parser error: Unexpected byte " + hex);
+            static constexpr char HEXADECIMAL_DIGITS[] = "0123456789abcdef";
+            std::string           hexadecimal          = "0x";
+            hexadecimal += HEXADECIMAL_DIGITS[(BYTE_VALUE >> 4) & 0x0F];
+            hexadecimal += HEXADECIMAL_DIGITS[BYTE_VALUE & 0x0F];
+            throw std::runtime_error("JSON parser error: Unexpected byte " +
+                                     hexadecimal);
         }
     }
 

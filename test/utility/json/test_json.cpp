@@ -236,10 +236,10 @@ TEST(TestJson, parse_edge_cases_and_errors) {
     {
         JsonObject        object;
         const std::string KEY = "bad\"key\\with\nnewline\tctrl";
-        const std::string VAL =
+        const std::string VALUE =
             std::string("quote\"slash\\bs\bff\fnl\ncr\rtab\tctrl") +
             static_cast<char>(0x01) + static_cast<char>(0x1f);
-        object.emplace_back(KEY, VAL);
+        object.emplace_back(KEY, VALUE);
 
         std::ostringstream output_stream;
         utility::json::serialize_json_object(output_stream, object, 0);
@@ -252,35 +252,36 @@ TEST(TestJson, parse_edge_cases_and_errors) {
         EXPECT_NE(std::string::npos, SERIALIZED.find("\\u001f"));
 
         /// Round-trip parse of standard escapes
-        JsonObject        rt_object;
-        const std::string RT_KEY = "k\"\\a\nb\tc";
-        const std::string RT_VAL = "v\"\\a\bb\fc\nd\re\tf";
-        rt_object.emplace_back(RT_KEY, RT_VAL);
-        std::ostringstream rt_stream;
-        utility::json::serialize_json_object(rt_stream, rt_object, 0);
-        auto parsed = utility::json::parse_json_object(rt_stream.str());
-        EXPECT_EQ(RT_VAL, parsed.get<std::string>(RT_KEY));
+        JsonObject        round_trip_object;
+        const std::string ROUND_TRIP_KEY   = "k\"\\a\nb\tc";
+        const std::string ROUND_TRIP_VALUE = "v\"\\a\bb\fc\nd\re\tf";
+        round_trip_object.emplace_back(ROUND_TRIP_KEY, ROUND_TRIP_VALUE);
+        std::ostringstream round_trip_stream;
+        utility::json::serialize_json_object(round_trip_stream,
+                                             round_trip_object, 0);
+        auto parsed = utility::json::parse_json_object(round_trip_stream.str());
+        EXPECT_EQ(ROUND_TRIP_VALUE, parsed.get<std::string>(ROUND_TRIP_KEY));
     }
 
     /// Excessive nesting depth throws std::runtime_error instead of overflowing
     {
         const int   EXCEED = utility::json::JsonParser::MAX_RECURSION_DEPTH + 1;
-        std::string deep_obj;
-        deep_obj.reserve(EXCEED * 6 + 1);
+        std::string deep_object;
+        deep_object.reserve(EXCEED * 6 + 1);
         for (int i = 0; i < EXCEED; i++) {
-            deep_obj += "{\"a\":";
+            deep_object += "{\"a\":";
         }
-        deep_obj += "1";
+        deep_object += "1";
         for (int i = 0; i < EXCEED; i++) {
-            deep_obj += "}";
+            deep_object += "}";
         }
-        EXPECT_THROW(utility::json::parse_json_object(deep_obj),
+        EXPECT_THROW(utility::json::parse_json_object(deep_object),
                      std::runtime_error);
 
-        std::string deep_arr(EXCEED, '[');
-        deep_arr += '1';
-        deep_arr.append(EXCEED, ']');
-        EXPECT_THROW(utility::json::parse_json_array(deep_arr),
+        std::string deep_array(EXCEED, '[');
+        deep_array += '1';
+        deep_array.append(EXCEED, ']');
+        EXPECT_THROW(utility::json::parse_json_array(deep_array),
                      std::runtime_error);
     }
 
@@ -305,7 +306,7 @@ TEST(TestJson, parse_edge_cases_and_errors) {
     /// UTF-8 BOM prefix is handled cleanly
     {
         const std::string BOM_JSON = "\xEF\xBB\xBF{\"a\": 42}";
-        auto parsed = utility::json::parse_json_object(BOM_JSON);
+        auto              parsed   = utility::json::parse_json_object(BOM_JSON);
         EXPECT_EQ(42, parsed.get<int>("a"));
     }
 }

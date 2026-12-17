@@ -760,8 +760,8 @@ class LocalSearchCore {
                     if (has_intersection) {
                         return;
                     }
-                    const int VAR_INDEX = a_VARIABLE_PTR->global_index();
-                    if (variable_visited[VAR_INDEX] == visit_marker) {
+                    const int VARIABLE_INDEX = a_VARIABLE_PTR->global_index();
+                    if (variable_visited[VARIABLE_INDEX] == visit_marker) {
                         has_intersection = true;
                     }
                 });
