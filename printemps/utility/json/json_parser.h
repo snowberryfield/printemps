@@ -3,15 +3,15 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_UTILITY_JSON_FAST_JSON_PARSER_H__
-#define PRINTEMPS_UTILITY_JSON_FAST_JSON_PARSER_H__
+#ifndef PRINTEMPS_UTILITY_JSON_JSON_PARSER_H__
+#define PRINTEMPS_UTILITY_JSON_JSON_PARSER_H__
 
 #include "json_object.h"
 #include "json_array.h"
 
 namespace printemps::utility::json {
 /*****************************************************************************/
-class FastJsonParser {
+class JsonParser {
    private:
     const char* m_current_position;
     const char* m_end_position;
@@ -140,7 +140,7 @@ class FastJsonParser {
 
    public:
     /*************************************************************************/
-    FastJsonParser(const char* a_start_position, const char* a_end_position)
+    JsonParser(const char* a_start_position, const char* a_end_position)
         : m_current_position(a_start_position), m_end_position(a_end_position) {
     }
 

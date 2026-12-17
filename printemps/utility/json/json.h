@@ -8,7 +8,7 @@
 
 #include "json_object.h"
 #include "json_array.h"
-#include "fast_json_parser.h"
+#include "json_parser.h"
 
 namespace printemps::utility::json {
 /*****************************************************************************/
@@ -145,7 +145,7 @@ inline std::ostream& operator<<(std::ostream& os, const JsonArray& a_ARRAY) {
 
 /*****************************************************************************/
 inline JsonObject parse_json_object(const std::string& a_ARG) {
-    FastJsonParser parser(a_ARG.data(), a_ARG.data() + a_ARG.size());
+    JsonParser parser(a_ARG.data(), a_ARG.data() + a_ARG.size());
     std::any       val = parser.parse_value();
     if (val.type() == typeid(JsonObject)) {
         return std::any_cast<JsonObject>(val);
@@ -155,7 +155,7 @@ inline JsonObject parse_json_object(const std::string& a_ARG) {
 
 /*****************************************************************************/
 inline JsonArray parse_json_array(const std::string& a_ARG) {
-    FastJsonParser parser(a_ARG.data(), a_ARG.data() + a_ARG.size());
+    JsonParser parser(a_ARG.data(), a_ARG.data() + a_ARG.size());
     std::any       val = parser.parse_value();
     if (val.type() == typeid(JsonArray)) {
         return std::any_cast<JsonArray>(val);
