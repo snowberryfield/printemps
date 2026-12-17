@@ -43,8 +43,6 @@ class ModelWCNFHandler {
     void import(const wcnf::WCNF &a_WCNF) {
         auto &model = *m_model_ptr;
 
-        using VariableMap = std::unordered_map<
-            int, model_component::Variable<T_Variable, T_Expression> *>;
         using Sensitivities = std::unordered_map<
             model_component::Variable<T_Variable, T_Expression> *,
             T_Expression>;
@@ -58,11 +56,9 @@ class ModelWCNFHandler {
         auto     &variable_proxy = model.component_creator().create_variables(
             "variables", NUMBER_OF_VARIABLES);
 
-        VariableMap variable_ptrs;
         for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
             variable_proxy(i).set_bound(0, 1);
             variable_proxy(i).set_name("x_" + std::to_string(i + 1));
-            variable_ptrs[i + 1] = &variable_proxy(i);
         }
 
         /**
@@ -91,7 +87,7 @@ class ModelWCNFHandler {
                 int           number_of_negative_literals = 0;
                 for (const auto literal : CLAUSE.literals) {
                     const int VAR_INDEX = std::abs(literal);
-                    auto     *VAR_PTR   = variable_ptrs.at(VAR_INDEX);
+                    auto     *VAR_PTR   = &variable_proxy(VAR_INDEX - 1);
                     if (literal > 0) {
                         expression_sensitivities[VAR_PTR] +=
                             static_cast<T_Expression>(1);
@@ -148,7 +144,7 @@ class ModelWCNFHandler {
                 int           number_of_negative_literals = 0;
                 for (const auto literal : CLAUSE.literals) {
                     const int VAR_INDEX = std::abs(literal);
-                    auto     *VAR_PTR   = variable_ptrs.at(VAR_INDEX);
+                    auto     *VAR_PTR   = &variable_proxy(VAR_INDEX - 1);
                     if (literal > 0) {
                         expression_sensitivities[VAR_PTR] +=
                             static_cast<T_Expression>(1);

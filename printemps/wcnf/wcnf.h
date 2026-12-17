@@ -12,6 +12,10 @@
 namespace printemps::wcnf {
 /*****************************************************************************/
 struct WCNF {
+    static constexpr int         MAX_VARIABLES             = 10000000;
+    static constexpr int         SPARSE_VARIABLE_THRESHOLD = 65536;
+    static constexpr std::size_t MAX_SPARSITY_RATIO        = 16;
+
     std::string             name;
     WCNFMetadata            metadata;
     std::vector<WCNFClause> hard_clauses;
@@ -145,8 +149,9 @@ struct WCNF {
                 "Cannot open the specified WCNF file: " + a_FILE_NAME));
         }
 
-        int         clause_index = 0;
-        std::string buffer;
+        int                     clause_index = 0;
+        std::unordered_set<int> used_variables;
+        std::string             buffer;
         while (std::getline(ifs, buffer)) {
             const std::string LINE = utility::trim(buffer);
             if (LINE.empty()) {
@@ -165,6 +170,7 @@ struct WCNF {
 
             for (const auto literal : clause.literals) {
                 const int VAR_INDEX = std::abs(literal);
+                used_variables.insert(VAR_INDEX);
                 if (VAR_INDEX > this->number_of_variables) {
                     this->number_of_variables = VAR_INDEX;
                 }
@@ -177,6 +183,23 @@ struct WCNF {
             }
         }
         ifs.close();
+
+        if (this->number_of_variables > MAX_VARIABLES) {
+            throw std::runtime_error(utility::format_error_location(
+                __FILE__, __LINE__, __func__,
+                "The WCNF variable index exceeds the maximum supported limit (" +
+                    std::to_string(MAX_VARIABLES) + ")."));
+        }
+
+        if (this->number_of_variables > SPARSE_VARIABLE_THRESHOLD &&
+            static_cast<std::size_t>(this->number_of_variables) >
+                used_variables.size() * MAX_SPARSITY_RATIO) {
+            throw std::runtime_error(utility::format_error_location(
+                __FILE__, __LINE__, __func__,
+                "The WCNF variable indices are excessively sparse (max index " +
+                    std::to_string(this->number_of_variables) + ", used " +
+                    std::to_string(used_variables.size()) + ")."));
+        }
 
         /**
          * Populate metadata.

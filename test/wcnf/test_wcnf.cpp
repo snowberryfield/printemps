@@ -156,6 +156,18 @@ TEST(TestWCNF, read_wcnf_missing_file) {
 }
 
 /*****************************************************************************/
+TEST(TestWCNF, read_wcnf_excessively_sparse_variable_index_rejected) {
+    const std::string PATH = "/tmp/printemps_test_sparse_wcnf.wcnf";
+    {
+        std::ofstream ofs(PATH);
+        ofs << "h 200000 0\n";
+    }
+    wcnf::WCNF instance;
+    EXPECT_THROW(instance.read_wcnf(PATH), std::runtime_error);
+    std::remove(PATH.c_str());
+}
+
+/*****************************************************************************/
 TEST(TestWCNF, import_wcnf_minimization) {
     wcnf::WCNF instance;
     instance.read_wcnf("./dat/wcnf/test_00a.wcnf");
