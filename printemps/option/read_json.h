@@ -75,7 +75,7 @@ inline T parse_enum_value(const std::string &a_NAME,
 /*****************************************************************************/
 template <class T>
 inline bool read_json(T *a_parameter, const std::string &a_NAME,
-                      const utility::json::JsonObject &a_JSON) {
+                      const utility::json::JSONObject &a_JSON) {
     if (!a_JSON.find(a_NAME)) {
         return false;
     }
@@ -118,13 +118,13 @@ inline bool read_json(T *a_parameter, const std::string &a_NAME,
 /*****************************************************************************/
 template <class T>
 inline bool read_json(std::vector<T> *a_parameter, const std::string &a_NAME,
-                      const utility::json::JsonObject &a_JSON) {
+                      const utility::json::JSONObject &a_JSON) {
     if (!a_JSON.find(a_NAME)) {
         return false;
     }
 
     const auto &ARRAY =
-        std::any_cast<const utility::json::JsonArray &>(a_JSON.at(a_NAME));
+        std::any_cast<const utility::json::JSONArray &>(a_JSON.at(a_NAME));
     std::vector<T> result;
     result.reserve(ARRAY.body.size());
 

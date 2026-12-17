@@ -42,7 +42,7 @@ TEST_F(TestMIPHandler, import) {
      */
     {
         mip::MIP mip_data;
-        mip_data.read_mps("./dat/mps/test_00.mps");
+        mip::read_mps("./dat/mps/test_00.mps", &mip_data);
 
         model::Model<int, double> model;
         model.mip_handler().import(mip_data, true);
@@ -244,11 +244,11 @@ TEST_F(TestMIPHandler, write) {
     model.mip_handler().write(LP_FILE);
     model.mip_handler().write(MPS_FILE);
 
-    mip::MIP from_lp(LP_FILE);
+    mip::MIP from_lp = mip::read(LP_FILE);
     EXPECT_EQ(2u, from_lp.variables.size());
     EXPECT_EQ(1u, from_lp.constraints.size());
 
-    mip::MIP from_mps(MPS_FILE);
+    mip::MIP from_mps = mip::read(MPS_FILE);
     EXPECT_EQ(2u, from_mps.variables.size());
     EXPECT_EQ(1u, from_mps.constraints.size());
 }

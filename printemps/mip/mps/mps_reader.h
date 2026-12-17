@@ -41,7 +41,7 @@ class MPSReader {
 
     /*************************************************************************/
     inline double parse_value(const std::string_view &a_VALUE_SV) const {
-        return parse_double(a_VALUE_SV, "MPS");
+        return parse_double(a_VALUE_SV);
     }
 
     /*************************************************************************/
@@ -155,7 +155,6 @@ class MPSReader {
         auto &constraint = m_mip_ptr->constraints.back();
         constraint.sense = sense;
         constraint.name  = ROW_NAME;
-        m_mip_ptr->constraint_names.emplace_back(ROW_NAME);
     }
 
     /*************************************************************************/
@@ -193,7 +192,6 @@ class MPSReader {
             auto &variable = m_mip_ptr->variables.back();
             variable.type  = *a_variable_type_ptr;
             variable.name  = std::string(COLUMN_NAME_SV);
-            m_mip_ptr->variable_names.emplace_back(variable.name);
             m_last_column_id = column_id;
         }
 
@@ -343,7 +341,6 @@ class MPSReader {
                 }
             }
 
-            m_mip_ptr->constraint_names.emplace_back(name_new);
         }
     }
 
@@ -378,8 +375,7 @@ class MPSReader {
                 auto &variable = m_mip_ptr->variables.back();
                 variable.type  = MIPVariableType::Continuous;
                 variable.name  = std::string(COLUMN_NAME_SV);
-                m_mip_ptr->variable_names.emplace_back(variable.name);
-                m_mip_ptr->setup_variable_name_to_index_map();
+                    m_mip_ptr->setup_variable_name_to_index_map();
             }
             m_last_column_id = column_id;
         }
@@ -492,8 +488,6 @@ class MPSReader {
         const std::size_t RESERVE_SIZE = ESTIMATED_LINES / 10 + 16;
         m_mip_ptr->constraints.reserve(RESERVE_SIZE);
         m_mip_ptr->variables.reserve(RESERVE_SIZE);
-        m_mip_ptr->variable_names.reserve(RESERVE_SIZE);
-        m_mip_ptr->constraint_names.reserve(RESERVE_SIZE);
 
         MPSReadMode     read_mode     = MPSReadMode::Initial;
         MIPVariableType variable_type = MIPVariableType::Continuous;
@@ -662,7 +656,7 @@ class MPSReader {
 
     /*************************************************************************/
     inline void read(const std::string &a_FILE_NAME) {
-        const std::string CONTENT = read_file_to_string(a_FILE_NAME, "MPS");
+        const std::string CONTENT = read_file_to_string(a_FILE_NAME);
         this->read_string(CONTENT);
     }
 

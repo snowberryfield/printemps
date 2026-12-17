@@ -33,7 +33,7 @@ struct GeneralOption {
     }
 
     /*************************************************************************/
-    GeneralOption(const utility::json::JsonObject &a_OBJECT) {
+    GeneralOption(const utility::json::JSONObject &a_OBJECT) {
         this->setup(a_OBJECT);
     }
 
@@ -86,7 +86,7 @@ struct GeneralOption {
     }
 
     /**************************************************************************/
-    inline void setup(const utility::json::JsonObject &a_OBJECT) {
+    inline void setup(const utility::json::JSONObject &a_OBJECT) {
         this->initialize();
 
         read_json(            //
@@ -107,8 +107,8 @@ struct GeneralOption {
     }
 
     /**************************************************************************/
-    inline utility::json::JsonObject to_json(void) const {
-        utility::json::JsonObject object;
+    inline utility::json::JSONObject to_json(void) const {
+        utility::json::JSONObject object;
         object.emplace_back(  //
             "time_max",       //
             this->time_max);
@@ -121,7 +121,7 @@ struct GeneralOption {
             "seed",           //
             this->seed);
 
-        utility::json::JsonArray sequence_array;
+        utility::json::JSONArray sequence_array;
         for (const auto &algorithm : this->algorithm_sequence) {
             sequence_array.emplace_back(
                 algorithm_type::AlgorithmTypeInverseMap.at(algorithm));

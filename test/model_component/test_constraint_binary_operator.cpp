@@ -9,7 +9,7 @@
 namespace {
 using namespace printemps;
 /*****************************************************************************/
-class TestConstraintBinary : public ::testing::Test {
+class TestConstraintBinaryOperator : public ::testing::Test {
    protected:
     utility::UniformRandom<std::uniform_int_distribution<>, int>
         m_random_integer;
@@ -22,7 +22,7 @@ class TestConstraintBinary : public ::testing::Test {
     model_component::Variable<int, double>         variable;
     model_component::Expression<int, double>       expression;
 
-    TestConstraintBinary(void)
+    TestConstraintBinaryOperator(void)
         : variable_proxy(m_model.create_variable("x")),
           expression_proxy(m_model.create_expression("e")),
           variable(model_component::Variable<int, double>::create_instance()),
@@ -47,7 +47,7 @@ class TestConstraintBinary : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestConstraintBinary, variable_lower) {
+TEST_F(TestConstraintBinaryOperator, variable_lower) {
     auto constant = random_integer();
 
     /// Variable <= Variable
@@ -141,7 +141,7 @@ TEST_F(TestConstraintBinary, variable_lower) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintBinary, variable_equal) {
+TEST_F(TestConstraintBinaryOperator, variable_equal) {
     auto constant = random_integer();
 
     /// Variable <= Variable
@@ -235,7 +235,7 @@ TEST_F(TestConstraintBinary, variable_equal) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintBinary, variable_upper) {
+TEST_F(TestConstraintBinaryOperator, variable_upper) {
     auto constant = random_integer();
 
     /// Variable >= Variable
@@ -338,7 +338,7 @@ TEST_F(TestConstraintBinary, variable_upper) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintBinary, variable_proxy_lower) {
+TEST_F(TestConstraintBinaryOperator, variable_proxy_lower) {
     auto constant = random_integer();
 
     /// VariableProxy <= VariableProxy
@@ -437,7 +437,7 @@ TEST_F(TestConstraintBinary, variable_proxy_lower) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintBinary, variable_proxy_equal) {
+TEST_F(TestConstraintBinaryOperator, variable_proxy_equal) {
     auto constant = random_integer();
 
     /// VariableProxy == VariableProxy
@@ -536,7 +536,7 @@ TEST_F(TestConstraintBinary, variable_proxy_equal) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintBinary, variable_proxy_upper) {
+TEST_F(TestConstraintBinaryOperator, variable_proxy_upper) {
     auto constant = random_integer();
 
     /// VariableProxy >= VariableProxy
@@ -644,7 +644,7 @@ TEST_F(TestConstraintBinary, variable_proxy_upper) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintBinary, expression_lower) {
+TEST_F(TestConstraintBinaryOperator, expression_lower) {
     auto constant = random_integer();
 
     /// Expression <= Expression
@@ -738,7 +738,7 @@ TEST_F(TestConstraintBinary, expression_lower) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintBinary, expression_equal) {
+TEST_F(TestConstraintBinaryOperator, expression_equal) {
     auto constant = random_integer();
 
     /// Expression == Expression
@@ -832,7 +832,7 @@ TEST_F(TestConstraintBinary, expression_equal) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintBinary, expression_upper) {
+TEST_F(TestConstraintBinaryOperator, expression_upper) {
     auto constant = random_integer();
 
     /// Expression >= Expression
@@ -935,7 +935,7 @@ TEST_F(TestConstraintBinary, expression_upper) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintBinary, expression_proxy_lower) {
+TEST_F(TestConstraintBinaryOperator, expression_proxy_lower) {
     auto constant = random_integer();
 
     /// ExpressionProxy <= ExpressionProxy
@@ -1014,7 +1014,7 @@ TEST_F(TestConstraintBinary, expression_proxy_lower) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintBinary, expression_proxy_equal) {
+TEST_F(TestConstraintBinaryOperator, expression_proxy_equal) {
     auto constant = random_integer();
 
     /// ExpressionProxy == ExpressionProxy
@@ -1093,7 +1093,7 @@ TEST_F(TestConstraintBinary, expression_proxy_equal) {
 }
 
 /*****************************************************************************/
-TEST_F(TestConstraintBinary, expression_proxy_upper) {
+TEST_F(TestConstraintBinaryOperator, expression_proxy_upper) {
     auto constant = random_integer();
 
     /// ExpressionProxy >= ExpressionProxy

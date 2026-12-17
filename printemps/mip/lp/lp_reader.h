@@ -342,7 +342,6 @@ class LPReader {
         auto &variable = m_mip_ptr->variables.back();
         variable.type  = MIPVariableType::Continuous;
         variable.name  = a_NAME;
-        m_mip_ptr->variable_names.emplace_back(a_NAME);
         m_bound_flags.emplace_back();
         m_variable_map.emplace(a_NAME, INDEX);
         return INDEX;
@@ -432,7 +431,7 @@ class LPReader {
             }
 
             if (is_number_token(TOKEN)) {
-                const double VALUE = parse_double(TOKEN, "LP");
+                const double VALUE = parse_double(TOKEN);
                 position++;
                 /**
                  * If followed by an identifier (not +, -, or sense), this
@@ -563,7 +562,7 @@ class LPReader {
             }
 
             const double RHS_VALUE =
-                rhs_sign * parse_double(a_TOKENS[position++], "LP") -
+                rhs_sign * parse_double(a_TOKENS[position++]) -
                 lhs_constant;
 
             m_mip_ptr->constraints.emplace_back();
@@ -573,7 +572,6 @@ class LPReader {
             constraint.sensitivities = std::move(sensitivities);
             constraint.rhs           = RHS_VALUE;
 
-            m_mip_ptr->constraint_names.emplace_back(constraint_name);
             m_constraint_name_set.insert(constraint_name);
         }
     }
@@ -609,7 +607,7 @@ class LPReader {
 
         if (is_number_token(a_TOKENS[position])) {
             a_output_ptr->is_inf = false;
-            a_output_ptr->value = sign * parse_double(a_TOKENS[position], "LP");
+            a_output_ptr->value = sign * parse_double(a_TOKENS[position]);
             *a_position_ptr     = position + 1;
             return true;
         }
@@ -980,7 +978,7 @@ class LPReader {
 
     /*************************************************************************/
     inline void read(const std::string &a_FILE_NAME) {
-        const std::string CONTENT = read_file_to_string(a_FILE_NAME, "LP");
+        const std::string CONTENT = read_file_to_string(a_FILE_NAME);
         this->read_string(CONTENT);
     }
 

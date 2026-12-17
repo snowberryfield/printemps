@@ -79,7 +79,7 @@ struct PreprocessOption {
     }
 
     /*************************************************************************/
-    PreprocessOption(const utility::json::JsonObject &a_OBJECT) {
+    PreprocessOption(const utility::json::JSONObject &a_OBJECT) {
         this->setup(a_OBJECT);
     }
 
@@ -319,7 +319,7 @@ struct PreprocessOption {
     }
 
     /**************************************************************************/
-    inline void setup(const utility::json::JsonObject &a_OBJECT) {
+    inline void setup(const utility::json::JSONObject &a_OBJECT) {
         this->initialize();
 
         read_json(                       //
@@ -406,8 +406,8 @@ struct PreprocessOption {
     }
 
     /**************************************************************************/
-    inline utility::json::JsonObject to_json(void) const {
-        utility::json::JsonObject object;
+    inline utility::json::JSONObject to_json(void) const {
+        utility::json::JSONObject object;
         object.emplace_back(        //
             "is_enabled_presolve",  //
             this->is_enabled_presolve);

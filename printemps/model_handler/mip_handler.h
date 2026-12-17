@@ -214,7 +214,6 @@ class MIPHandler {
                         static_cast<double>(variable.value());
                 }
 
-                mip_data.variable_names.emplace_back(mip_variable.name);
             }
         }
 
@@ -295,7 +294,6 @@ class MIPHandler {
                               return a_FIRST.first < a_SECOND.first;
                           });
 
-                mip_data.constraint_names.emplace_back(mip_constraint.name);
             }
         }
 
@@ -308,33 +306,38 @@ class MIPHandler {
     /*************************************************************************/
     inline std::string create_mps_string(
         const bool a_INCLUDE_DISABLED_CONSTRAINTS = false) const {
-        return this->export_mip(a_INCLUDE_DISABLED_CONSTRAINTS).to_mps_string();
+        return mip::to_mps_string(
+            this->export_mip(a_INCLUDE_DISABLED_CONSTRAINTS));
     }
 
     /*************************************************************************/
     inline std::string create_lp_string(
         const bool a_INCLUDE_DISABLED_CONSTRAINTS = false) const {
-        return this->export_mip(a_INCLUDE_DISABLED_CONSTRAINTS).to_lp_string();
+        return mip::to_lp_string(
+            this->export_mip(a_INCLUDE_DISABLED_CONSTRAINTS));
     }
 
     /*************************************************************************/
     inline void write_mps(
         const std::string &a_FILE_NAME,
         const bool         a_INCLUDE_DISABLED_CONSTRAINTS = false) const {
-        this->export_mip(a_INCLUDE_DISABLED_CONSTRAINTS).write_mps(a_FILE_NAME);
+        mip::write_mps(a_FILE_NAME,
+                       this->export_mip(a_INCLUDE_DISABLED_CONSTRAINTS));
     }
 
     /*************************************************************************/
     inline void write_lp(
         const std::string &a_FILE_NAME,
         const bool         a_INCLUDE_DISABLED_CONSTRAINTS = false) const {
-        this->export_mip(a_INCLUDE_DISABLED_CONSTRAINTS).write_lp(a_FILE_NAME);
+        mip::write_lp(a_FILE_NAME,
+                      this->export_mip(a_INCLUDE_DISABLED_CONSTRAINTS));
     }
 
     /*************************************************************************/
     inline void write(const std::string &a_FILE_NAME,
                       const bool a_INCLUDE_DISABLED_CONSTRAINTS = false) const {
-        this->export_mip(a_INCLUDE_DISABLED_CONSTRAINTS).write(a_FILE_NAME);
+        mip::write(a_FILE_NAME,
+                   this->export_mip(a_INCLUDE_DISABLED_CONSTRAINTS));
     }
 };
 }  // namespace printemps::model_handler

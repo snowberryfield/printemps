@@ -254,7 +254,7 @@ TEST(TestUtilityArgParser, parse) {
         EXPECT_EQ("-weird-name.mps", input_file);
     }
 
-    // Mutually exclusive flags
+    // Mutually exclusive flags (valid single flag)
     {
         utility::ArgParser parser;
         bool               flag_alpha = false;
@@ -265,31 +265,6 @@ TEST(TestUtilityArgParser, parse) {
 
         EXPECT_EQ(utility::ArgParser::ParseStatus::Success,
                   parser.parse({"mytool", "-a"}));
-        EXPECT_THROW(parser.parse({"mytool", "-a", "-b"}), std::runtime_error);
-    }
-
-    // Error cases
-    {
-        utility::ArgParser parser;
-        int                number = 0;
-        bool               flag   = false;
-        std::string        input_file;
-
-        parser.add_option("-n").bind(number);
-        parser.add_flag("--flag").bind(flag);
-        parser.add_positional("input").required(true).bind(input_file);
-
-        EXPECT_THROW(parser.parse({"mytool"}), std::runtime_error);
-        EXPECT_THROW(parser.parse({"mytool", "--unknown", "a.mps"}),
-                     std::runtime_error);
-        EXPECT_THROW(parser.parse({"mytool", "a.mps", "-n"}),
-                     std::runtime_error);
-        EXPECT_THROW(parser.parse({"mytool", "-n", "12abc", "a.mps"}),
-                     std::runtime_error);
-        EXPECT_THROW(parser.parse({"mytool", "--flag=true", "a.mps"}),
-                     std::runtime_error);
-        EXPECT_THROW(parser.parse({"mytool", "a.mps", "b.mps"}),
-                     std::runtime_error);
     }
 
     // argc/argv overload, aliases, custom actions, converters, and optional
@@ -342,21 +317,7 @@ TEST(TestUtilityArgParser, parse) {
         EXPECT_FALSE(optional_positional.has_value());
     }
 
-    // Disabling built-in help and version options
-    {
-        utility::ArgParser parser("mytool", "1.0.0");
-        parser.enable_help_option(false);
-        parser.enable_version_option(false);
-
-        EXPECT_THROW(parser.parse({"mytool", "-h"}), std::runtime_error);
-        EXPECT_THROW(parser.parse({"mytool", "--help"}), std::runtime_error);
-        EXPECT_THROW(parser.parse({"mytool", "--version"}), std::runtime_error);
-    }
-}
-
-/*****************************************************************************/
-TEST(TestUtilityArgParser, validators_and_negative_positionals) {
-    // Option range, min, max, greater_than, less_than, finite, forbid
+    // Option validators (valid values)
     {
         utility::ArgParser parser;
         int                threads = -1;
@@ -381,6 +342,101 @@ TEST(TestUtilityArgParser, validators_and_negative_positionals) {
         EXPECT_EQ(utility::ArgParser::ParseStatus::Success,
                   parser.parse({"mytool", "-j", "4"}));
         EXPECT_EQ(4, threads);
+    }
+
+    // Numeric positional argument with validator
+    {
+        utility::ArgParser    parser;
+        std::string           file;
+        std::optional<double> timeout;
+
+        parser.add_positional("file").required(true).bind(file);
+        parser.add_positional("timeout")
+            .required(false)
+            .bind(timeout)
+            .greater_than(0.0);
+
+        EXPECT_EQ(utility::ArgParser::ParseStatus::Success,
+                  parser.parse({"mytool", "a.wcnf", "30.5"}));
+        EXPECT_EQ("a.wcnf", file);
+        ASSERT_TRUE(timeout.has_value());
+        EXPECT_DOUBLE_EQ(30.5, *timeout);
+    }
+
+    // Negative number accepted when allowed by numeric positional
+    {
+        utility::ArgParser parser;
+        int                offset = 0;
+        parser.add_positional("offset").required(true).bind(offset).forbid(0);
+
+        EXPECT_EQ(utility::ArgParser::ParseStatus::Success,
+                  parser.parse({"mytool", "-3"}));
+        EXPECT_EQ(-3, offset);
+    }
+}
+
+/*****************************************************************************/
+TEST(TestUtilityArgParser, parse_throws) {
+    // Mutually exclusive flags
+    {
+        utility::ArgParser parser;
+        bool               flag_alpha = false;
+        bool               flag_beta  = false;
+
+        parser.add_flag("-a").excludes("-b").bind(flag_alpha);
+        parser.add_flag("-b").excludes("-a").bind(flag_beta);
+
+        EXPECT_THROW(parser.parse({"mytool", "-a", "-b"}), std::runtime_error);
+    }
+
+    // General parse error cases
+    {
+        utility::ArgParser parser;
+        int                number = 0;
+        bool               flag   = false;
+        std::string        input_file;
+
+        parser.add_option("-n").bind(number);
+        parser.add_flag("--flag").bind(flag);
+        parser.add_positional("input").required(true).bind(input_file);
+
+        EXPECT_THROW(parser.parse({"mytool"}), std::runtime_error);
+        EXPECT_THROW(parser.parse({"mytool", "--unknown", "a.mps"}),
+                     std::runtime_error);
+        EXPECT_THROW(parser.parse({"mytool", "a.mps", "-n"}),
+                     std::runtime_error);
+        EXPECT_THROW(parser.parse({"mytool", "-n", "12abc", "a.mps"}),
+                     std::runtime_error);
+        EXPECT_THROW(parser.parse({"mytool", "--flag=true", "a.mps"}),
+                     std::runtime_error);
+        EXPECT_THROW(parser.parse({"mytool", "a.mps", "b.mps"}),
+                     std::runtime_error);
+    }
+
+    // Disabling built-in help and version options
+    {
+        utility::ArgParser parser("mytool", "1.0.0");
+        parser.enable_help_option(false);
+        parser.enable_version_option(false);
+
+        EXPECT_THROW(parser.parse({"mytool", "-h"}), std::runtime_error);
+        EXPECT_THROW(parser.parse({"mytool", "--help"}), std::runtime_error);
+        EXPECT_THROW(parser.parse({"mytool", "--version"}), std::runtime_error);
+    }
+
+    // Option range, min, max, greater_than, less_than, finite, forbid
+    {
+        utility::ArgParser parser;
+        int                threads = -1;
+        int                level   = 1;
+        double             timeout = 10.0;
+        std::string        mode;
+
+        parser.add_option("-j").bind(threads).min(-1).forbid(0);
+        parser.add_option("-l").bind(level).range(1, 5).forbid({2, 4});
+        parser.add_option("-t").bind(timeout).greater_than(0.0).less_than(
+            100.0);
+        parser.add_option("-m").bind(mode).forbid(std::string("legacy"));
 
         // Forbidden value 0 for -j, and below min (-2)
         EXPECT_THROW(parser.parse({"mytool", "-j", "0"}), std::runtime_error);
@@ -418,12 +474,6 @@ TEST(TestUtilityArgParser, validators_and_negative_positionals) {
             .bind(timeout)
             .greater_than(0.0);
 
-        EXPECT_EQ(utility::ArgParser::ParseStatus::Success,
-                  parser.parse({"mytool", "a.wcnf", "30.5"}));
-        EXPECT_EQ("a.wcnf", file);
-        ASSERT_TRUE(timeout.has_value());
-        EXPECT_DOUBLE_EQ(30.5, *timeout);
-
         // Negative number hits range validator rather than Unknown option
         try {
             parser.parse({"mytool", "a.wcnf", "-5"});
@@ -453,15 +503,12 @@ TEST(TestUtilityArgParser, validators_and_negative_positionals) {
         }
     }
 
-    // Negative number accepted when allowed by numeric positional
+    // Forbidden value on numeric positional
     {
         utility::ArgParser parser;
         int                offset = 0;
         parser.add_positional("offset").required(true).bind(offset).forbid(0);
 
-        EXPECT_EQ(utility::ArgParser::ParseStatus::Success,
-                  parser.parse({"mytool", "-3"}));
-        EXPECT_EQ(-3, offset);
         EXPECT_THROW(parser.parse({"mytool", "0"}), std::runtime_error);
     }
 }

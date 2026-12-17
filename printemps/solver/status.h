@@ -225,7 +225,7 @@ struct Status {
     }
 
     /*************************************************************************/
-    inline void add_summary(utility::json::JsonObject *a_object) const {
+    inline void add_summary(utility::json::JSONObject *a_object) const {
         a_object->emplace_back(  //
             "version", constant::VERSION);
 
@@ -344,12 +344,12 @@ struct Status {
     }
 
     /*************************************************************************/
-    inline void add_option(utility::json::JsonObject *a_object) const {
+    inline void add_option(utility::json::JSONObject *a_object) const {
         a_object->emplace_back("option", this->option.to_json());
     }
 
     /*************************************************************************/
-    inline void add_nonzero_detail(utility::json::JsonObject *a_object) const {
+    inline void add_nonzero_detail(utility::json::JSONObject *a_object) const {
         if (this->model_ptr == nullptr) {
             return;
         }
@@ -366,7 +366,7 @@ struct Status {
                 &(this->model_ptr->reference_original().constraint),
                 &(this->model_ptr->reference().constraint)};
 
-        utility::json::JsonObject nonzero_detail;
+        utility::json::JSONObject nonzero_detail;
 
         for (int i = 0; i < 2; i++) {
             const auto  LABEL = LABELS[i];
@@ -414,7 +414,7 @@ struct Status {
                                           static_cast<double>(CONSTRAINTS_SIZE);
             }
 
-            utility::json::JsonObject object;
+            utility::json::JSONObject object;
 
             object.emplace_back("nonzero", nonzero);
             object.emplace_back("density", density);
@@ -443,7 +443,7 @@ struct Status {
     }
 
     /*************************************************************************/
-    inline void add_variable_detail(utility::json::JsonObject *a_object) const {
+    inline void add_variable_detail(utility::json::JSONObject *a_object) const {
         if (this->model_ptr == nullptr) {
             return;
         }
@@ -454,13 +454,13 @@ struct Status {
                 &(this->model_ptr->reference_original().variable),
                 &(this->model_ptr->reference().variable)};
 
-        utility::json::JsonObject variable_detail;
+        utility::json::JSONObject variable_detail;
 
         for (int i = 0; i < 2; i++) {
             const auto  LABEL     = LABELS[i];
             const auto &REFERENCE = (*VARIABLE_REFERENCE_PTRS[i]);
 
-            utility::json::JsonObject object;
+            utility::json::JSONObject object;
             object.emplace_back("all", REFERENCE.variable_ptrs.size());
             object.emplace_back("fixed", REFERENCE.fixed_variable_ptrs.size());
             object.emplace_back("mutable",
@@ -474,7 +474,7 @@ struct Status {
 
     /*************************************************************************/
     inline void add_variable_type_detail(
-        utility::json::JsonObject *a_object) const {
+        utility::json::JSONObject *a_object) const {
         if (this->model_ptr == nullptr) {
             return;
         }
@@ -486,7 +486,7 @@ struct Status {
                 &(this->model_ptr->reference_original().variable_type),
                 &(this->model_ptr->reference().variable_type)};
 
-        utility::json::JsonObject variable_type_detail;
+        utility::json::JSONObject variable_type_detail;
 
         for (int i = 0; i < 2; i++) {
             const auto  LABEL     = LABELS[i];
@@ -499,7 +499,7 @@ struct Status {
                                       count_mutable_variables(a_VARIABLE_PTRS);
             };
 
-            utility::json::JsonObject object;
+            utility::json::JSONObject object;
 
             object.emplace_back(  //
                 "binary",         //
@@ -530,7 +530,7 @@ struct Status {
 
     /*************************************************************************/
     inline void add_constraint_detail(
-        utility::json::JsonObject *a_object) const {
+        utility::json::JSONObject *a_object) const {
         if (this->model_ptr == nullptr) {
             return;
         }
@@ -542,13 +542,13 @@ struct Status {
                 &(this->model_ptr->reference_original().constraint),
                 &(this->model_ptr->reference().constraint)};
 
-        utility::json::JsonObject constraint_detail;
+        utility::json::JSONObject constraint_detail;
 
         for (int i = 0; i < 2; i++) {
             const auto  LABEL     = LABELS[i];
             const auto &REFERENCE = (*CONSTRAINT_REFERENCE_PTRS[i]);
 
-            utility::json::JsonObject object;
+            utility::json::JSONObject object;
 
             object.emplace_back(  //
                 "all", REFERENCE.constraint_ptrs.size());
@@ -567,7 +567,7 @@ struct Status {
 
     /*************************************************************************/
     inline void add_constraint_type_detail(
-        utility::json::JsonObject *a_object) const {
+        utility::json::JSONObject *a_object) const {
         if (this->model_ptr == nullptr) {
             return;
         }
@@ -579,7 +579,7 @@ struct Status {
                 &(this->model_ptr->reference_original().constraint_type),
                 &(this->model_ptr->reference().constraint_type)};
 
-        utility::json::JsonObject constraint_type_detail;
+        utility::json::JSONObject constraint_type_detail;
 
         for (int i = 0; i < 2; i++) {
             const auto  LABEL     = LABELS[i];
@@ -593,7 +593,7 @@ struct Status {
                                  count_enabled_constraints(a_CONSTRAINT_PTRS);
             };
 
-            utility::json::JsonObject object;
+            utility::json::JSONObject object;
 
             object.emplace_back(  //
                 "empty",          //
@@ -741,27 +741,27 @@ struct Status {
 
     /*************************************************************************/
     inline void add_partial_feasible_enumeration(
-        utility::json::JsonObject *a_object) const {
-        utility::json::JsonArray groups;
+        utility::json::JSONObject *a_object) const {
+        utility::json::JSONArray groups;
         if (this->model_ptr != nullptr) {
             const auto &SMALL_CONSTRAINT_GROUPS =
                 this->model_ptr->partial_feasible_enumerator()
                     .small_constraint_groups();
 
             for (const auto &group : SMALL_CONSTRAINT_GROUPS) {
-                utility::json::JsonArray variables;
+                utility::json::JSONArray variables;
                 for (const auto *variable_ptr : group.variable_ptrs) {
                     variables.emplace_back(variable_ptr->name());
                 }
 
-                utility::json::JsonArray constraints;
+                utility::json::JSONArray constraints;
                 for (const auto *constraint_ptr : group.constraint_ptrs) {
                     constraints.emplace_back(constraint_ptr->name());
                 }
 
-                utility::json::JsonArray solutions;
+                utility::json::JSONArray solutions;
                 for (const auto &solution : group.solutions) {
-                    utility::json::JsonObject solution_object;
+                    utility::json::JSONObject solution_object;
                     for (const auto &entry : solution) {
                         solution_object.emplace_back(entry.first->name(),
                                                      entry.second);
@@ -769,31 +769,31 @@ struct Status {
                     solutions.emplace_back(solution_object);
                 }
 
-                utility::json::JsonObject fixed_variables;
+                utility::json::JSONObject fixed_variables;
                 for (const auto &entry : group.fixed_variables) {
                     fixed_variables.emplace_back(entry.first->name(),
                                                  entry.second);
                 }
 
-                utility::json::JsonArray equal_variable_pairs;
+                utility::json::JSONArray equal_variable_pairs;
                 for (const auto &pair : group.equal_variable_pairs) {
-                    utility::json::JsonArray pair_array;
+                    utility::json::JSONArray pair_array;
                     pair_array.emplace_back(pair.first->name());
                     pair_array.emplace_back(pair.second->name());
                     equal_variable_pairs.emplace_back(pair_array);
                 }
 
-                utility::json::JsonArray not_equal_variable_pairs;
+                utility::json::JSONArray not_equal_variable_pairs;
                 for (const auto &pair : group.not_equal_variable_pairs) {
-                    utility::json::JsonArray pair_array;
+                    utility::json::JSONArray pair_array;
                     pair_array.emplace_back(pair.first->name());
                     pair_array.emplace_back(pair.second->name());
                     not_equal_variable_pairs.emplace_back(pair_array);
                 }
 
-                utility::json::JsonArray implied_binary_clauses;
+                utility::json::JSONArray implied_binary_clauses;
                 for (const auto &clause : group.implied_binary_clauses) {
-                    utility::json::JsonObject clause_object;
+                    utility::json::JSONObject clause_object;
                     clause_object.emplace_back(
                         "first_variable", clause.first_variable_ptr->name());
                     clause_object.emplace_back("first_is_negated",
@@ -805,7 +805,7 @@ struct Status {
                     implied_binary_clauses.emplace_back(clause_object);
                 }
 
-                utility::json::JsonObject group_object;
+                utility::json::JSONObject group_object;
                 group_object.emplace_back("variables", variables);
                 group_object.emplace_back("constraints", constraints);
                 group_object.emplace_back("number_of_solutions",
@@ -827,7 +827,7 @@ struct Status {
 
     /*************************************************************************/
     void write_json_by_name(const std::string &a_FILE_NAME) const {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         this->add_summary(&object);
         this->add_variable_detail(&object);
         this->add_variable_type_detail(&object);
@@ -857,7 +857,7 @@ struct Status {
 
     /*************************************************************************/
     void write_json_by_array(const std::string &a_FILE_NAME) const {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         this->add_summary(&object);
         this->add_variable_detail(&object);
         this->add_variable_type_detail(&object);

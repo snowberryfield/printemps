@@ -231,8 +231,7 @@ class Model {
     /*************************************************************************/
     inline void read_mps(const std::string &a_FILE_NAME,
                          const bool         a_ACCEPT_CONTINUOUS = false) {
-        mip::MIP mip;
-        mip.read_mps(a_FILE_NAME);
+        mip::MIP mip = mip::read_mps(a_FILE_NAME);
         this->initialize();
         m_mip_handler.import(mip, a_ACCEPT_CONTINUOUS);
         this->set_name(utility::base_name(a_FILE_NAME));
@@ -241,8 +240,7 @@ class Model {
     /*************************************************************************/
     inline void read_lp(const std::string &a_FILE_NAME,
                         const bool         a_ACCEPT_CONTINUOUS = false) {
-        mip::MIP mip;
-        mip.read_lp(a_FILE_NAME);
+        mip::MIP mip = mip::read_lp(a_FILE_NAME);
         this->initialize();
         m_mip_handler.import(mip, a_ACCEPT_CONTINUOUS);
         this->set_name(utility::base_name(a_FILE_NAME));

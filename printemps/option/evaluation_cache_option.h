@@ -27,7 +27,7 @@ struct EvaluationCacheOption {
     }
 
     /*************************************************************************/
-    EvaluationCacheOption(const utility::json::JsonObject &a_OBJECT) {
+    EvaluationCacheOption(const utility::json::JSONObject &a_OBJECT) {
         this->setup(a_OBJECT);
     }
 
@@ -80,7 +80,7 @@ struct EvaluationCacheOption {
     }
 
     /**************************************************************************/
-    inline void setup(const utility::json::JsonObject &a_OBJECT) {
+    inline void setup(const utility::json::JSONObject &a_OBJECT) {
         this->initialize();
         read_json(              //
             &this->is_enabled,  //
@@ -104,8 +104,8 @@ struct EvaluationCacheOption {
     }
 
     /**************************************************************************/
-    inline utility::json::JsonObject to_json(void) const {
-        utility::json::JsonObject object;
+    inline utility::json::JSONObject to_json(void) const {
+        utility::json::JSONObject object;
         object.emplace_back(  //
             "is_enabled",     //
             this->is_enabled);

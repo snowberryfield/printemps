@@ -10,21 +10,21 @@
 
 namespace printemps::utility::json {
 /*****************************************************************************/
-using JsonArrayBody = std::vector<std::any>;
+using JSONArrayBody = std::vector<std::any>;
 
 /*****************************************************************************/
-struct JsonArray {
-    JsonArrayBody body;
+struct JSONArray {
+    JSONArrayBody body;
     int           indent_level;
 
     /*************************************************************************/
-    JsonArray(void) {
+    JSONArray(void) {
         this->initialize();
     }
 
     /*************************************************************************/
     template <class T_Container>
-    JsonArray(const T_Container& a_ARRAY) {
+    JSONArray(const T_Container& a_ARRAY) {
         this->setup(a_ARRAY);
     }
 
@@ -57,7 +57,7 @@ struct JsonArray {
     /*************************************************************************/
     template <class T>
     inline void emplace_back(const std::string& a_KEY, const T& a_VALUE) {
-        JsonObject object(a_KEY, a_VALUE);
+        JSONObject object(a_KEY, a_VALUE);
         this->body.emplace_back(object);
     }
 

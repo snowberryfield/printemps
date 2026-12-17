@@ -37,7 +37,7 @@ class ModelJSONHandler {
     }
 
     /*************************************************************************/
-    inline utility::json::JsonObject create_json_object(void) const {
+    inline utility::json::JSONObject create_json_object(void) const {
         auto &model = *m_model_ptr;
 
         /**
@@ -51,7 +51,7 @@ class ModelJSONHandler {
         model.builder().setup_variable_constraint_sensitivities();
         model.builder().setup_variable_objective_sensitivities();
 
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
 
         /**
          * Instance name
@@ -70,10 +70,10 @@ class ModelJSONHandler {
         /**
          * Variables
          */
-        utility::json::JsonArray variable_array;
+        utility::json::JSONArray variable_array;
         for (const auto &proxy : model.variable_proxies()) {
             for (const auto &variable : proxy.flat_indexed_variables()) {
-                utility::json::JsonObject variable_object;
+                utility::json::JSONObject variable_object;
                 variable_object.emplace_back("name", variable.name());
                 variable_object.emplace_back("value", variable.value());
                 variable_object.emplace_back("is_fixed", variable.is_fixed());
@@ -98,8 +98,8 @@ class ModelJSONHandler {
         /**
          * Objective
          */
-        utility::json::JsonObject objective_object;
-        utility::json::JsonArray  objective_sensitivity_array;
+        utility::json::JSONObject objective_object;
+        utility::json::JSONArray  objective_sensitivity_array;
 
         auto sensitivities_vector = utility::to_pair_vector(
             model.objective().expression().sensitivities());
@@ -111,7 +111,7 @@ class ModelJSONHandler {
                          });
 
         for (const auto &sensitivity : sensitivities_vector) {
-            utility::json::JsonObject sensitivity_object;
+            utility::json::JSONObject sensitivity_object;
             sensitivity_object.emplace_back("variable",
                                             sensitivity.first->name());
             sensitivity_object.emplace_back("coefficient", sensitivity.second);
@@ -124,10 +124,10 @@ class ModelJSONHandler {
         /**
          * Constraints
          */
-        utility::json::JsonArray constraint_array;
+        utility::json::JSONArray constraint_array;
         for (const auto &proxy : model.constraint_proxies()) {
             for (const auto &constraint : proxy.flat_indexed_constraints()) {
-                utility::json::JsonObject constraint_object;
+                utility::json::JSONObject constraint_object;
 
                 const auto &EXPRESSION    = constraint.expression();
                 const auto &SENSITIVITIES = EXPRESSION.sensitivities();
@@ -161,7 +161,7 @@ class ModelJSONHandler {
                     }
                 }
 
-                utility::json::JsonArray constraint_sensitivity_array;
+                utility::json::JSONArray constraint_sensitivity_array;
 
                 auto sensitivities_vector =
                     utility::to_pair_vector(SENSITIVITIES);
@@ -173,7 +173,7 @@ class ModelJSONHandler {
                                  });
 
                 for (const auto &sensitivity : sensitivities_vector) {
-                    utility::json::JsonObject sensitivity_object;
+                    utility::json::JSONObject sensitivity_object;
                     sensitivity_object.emplace_back("variable",
                                                     sensitivity.first->name());
                     sensitivity_object.emplace_back("coefficient",

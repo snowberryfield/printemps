@@ -21,23 +21,16 @@ struct MIP {
     std::vector<MIPConstraint> constraints;
     MIPObjective               objective;
 
-    std::vector<std::string>                         variable_names;
-    std::vector<std::string>                         constraint_names;
-    utility::FixedSizeHashMap<std::string_view, int> variable_name_to_index_map;
-    utility::FixedSizeHashMap<std::string_view, int>
-        constraint_name_to_index_map;
-    int indexed_variables_size;
-    int indexed_constraints_size;
+    mutable utility::FixedSizeHashMap<std::string_view, int>
+        variable_name_to_index_map;
+    mutable utility::FixedSizeHashMap<std::string_view, int>
+                constraint_name_to_index_map;
+    mutable int indexed_variables_size;
+    mutable int indexed_constraints_size;
 
     /*************************************************************************/
     MIP(void) {
         this->initialize();
-    }
-
-    /*************************************************************************/
-    explicit MIP(const std::string &a_FILE_NAME) {
-        this->initialize();
-        this->read(a_FILE_NAME);
     }
 
     /*************************************************************************/
@@ -46,8 +39,6 @@ struct MIP {
         this->variables.clear();
         this->constraints.clear();
         this->objective.initialize();
-        this->variable_names.clear();
-        this->constraint_names.clear();
         this->variable_name_to_index_map.initialize();
         this->constraint_name_to_index_map.initialize();
         this->indexed_variables_size   = 0;
@@ -55,7 +46,7 @@ struct MIP {
     }
 
     /*************************************************************************/
-    inline void setup_variable_name_to_index_map(void) {
+    inline void setup_variable_name_to_index_map(void) const {
         const int VARIABLES_SIZE = static_cast<int>(this->variables.size());
         std::vector<std::pair<std::string_view, int>> key_value_pairs(
             VARIABLES_SIZE);
@@ -67,7 +58,7 @@ struct MIP {
     }
 
     /*************************************************************************/
-    inline void ensure_variable_name_to_index_map(void) {
+    inline void ensure_variable_name_to_index_map(void) const {
         if (this->indexed_variables_size !=
             static_cast<int>(this->variables.size())) {
             this->setup_variable_name_to_index_map();
@@ -75,7 +66,7 @@ struct MIP {
     }
 
     /*************************************************************************/
-    inline void setup_constraint_name_to_index_map(void) {
+    inline void setup_constraint_name_to_index_map(void) const {
         const int CONSTRAINTS_SIZE = static_cast<int>(this->constraints.size());
         std::vector<std::pair<std::string_view, int>> key_value_pairs(
             CONSTRAINTS_SIZE);
@@ -87,7 +78,7 @@ struct MIP {
     }
 
     /*************************************************************************/
-    inline void ensure_constraint_name_to_index_map(void) {
+    inline void ensure_constraint_name_to_index_map(void) const {
         if (this->indexed_constraints_size !=
             static_cast<int>(this->constraints.size())) {
             this->setup_constraint_name_to_index_map();
@@ -109,6 +100,7 @@ struct MIP {
 
     /*************************************************************************/
     inline const MIPVariable &variable(const std::string_view &a_NAME) const {
+        this->ensure_variable_name_to_index_map();
         const int INDEX = this->variable_name_to_index_map.at(a_NAME, -1);
         if (INDEX < 0) {
             throw std::out_of_range(utility::format_error_location(
@@ -135,6 +127,7 @@ struct MIP {
     /*************************************************************************/
     inline const MIPConstraint &constraint(
         const std::string_view &a_NAME) const {
+        this->ensure_constraint_name_to_index_map();
         const int INDEX = this->constraint_name_to_index_map.at(a_NAME, -1);
         if (INDEX < 0) {
             throw std::out_of_range(utility::format_error_location(
@@ -144,16 +137,6 @@ struct MIP {
         }
         return this->constraints[INDEX];
     }
-
-    /*************************************************************************/
-    inline void        read(const std::string &a_FILE_NAME);
-    inline void        read_mps(const std::string &a_FILE_NAME);
-    inline void        read_lp(const std::string &a_FILE_NAME);
-    inline std::string to_mps_string(void) const;
-    inline std::string to_lp_string(void) const;
-    inline void        write(const std::string &a_FILE_NAME) const;
-    inline void        write_mps(const std::string &a_FILE_NAME) const;
-    inline void        write_lp(const std::string &a_FILE_NAME) const;
 };
 }  // namespace printemps::mip
 
@@ -164,13 +147,37 @@ struct MIP {
 
 namespace printemps::mip {
 /*****************************************************************************/
-inline void MIP::read(const std::string &a_FILE_NAME) {
+inline void read_mps(const std::string &a_FILE_NAME, MIP *a_mip_ptr) {
+    mps::MPSReader::read(a_FILE_NAME, a_mip_ptr);
+}
+
+/*****************************************************************************/
+inline MIP read_mps(const std::string &a_FILE_NAME) {
+    MIP mip;
+    read_mps(a_FILE_NAME, &mip);
+    return mip;
+}
+
+/*****************************************************************************/
+inline void read_lp(const std::string &a_FILE_NAME, MIP *a_mip_ptr) {
+    lp::LPReader::read(a_FILE_NAME, a_mip_ptr);
+}
+
+/*****************************************************************************/
+inline MIP read_lp(const std::string &a_FILE_NAME) {
+    MIP mip;
+    read_lp(a_FILE_NAME, &mip);
+    return mip;
+}
+
+/*****************************************************************************/
+inline void read(const std::string &a_FILE_NAME, MIP *a_mip_ptr) {
     const std::string EXTENSION =
         utility::to_lowercase(utility::extract_extension(a_FILE_NAME));
     if (EXTENSION == "mps") {
-        this->read_mps(a_FILE_NAME);
+        read_mps(a_FILE_NAME, a_mip_ptr);
     } else if (EXTENSION == "lp") {
-        this->read_lp(a_FILE_NAME);
+        read_lp(a_FILE_NAME, a_mip_ptr);
     } else {
         throw std::runtime_error(utility::format_error_location(
             __FILE__, __LINE__, __func__,
@@ -179,48 +186,45 @@ inline void MIP::read(const std::string &a_FILE_NAME) {
 }
 
 /*****************************************************************************/
-inline void MIP::read_mps(const std::string &a_FILE_NAME) {
-    mps::MPSReader::read(a_FILE_NAME, this);
+inline MIP read(const std::string &a_FILE_NAME) {
+    MIP mip;
+    read(a_FILE_NAME, &mip);
+    return mip;
 }
 
 /*****************************************************************************/
-inline void MIP::read_lp(const std::string &a_FILE_NAME) {
-    lp::LPReader::read(a_FILE_NAME, this);
+inline std::string to_mps_string(const MIP &a_MIP) {
+    return mps::MPSWriter::to_string(a_MIP);
 }
 
 /*****************************************************************************/
-inline std::string MIP::to_mps_string(void) const {
-    return mps::MPSWriter::to_string(*this);
+inline std::string to_lp_string(const MIP &a_MIP) {
+    return lp::LPWriter::to_string(a_MIP);
 }
 
 /*****************************************************************************/
-inline std::string MIP::to_lp_string(void) const {
-    return lp::LPWriter::to_string(*this);
+inline void write_mps(const std::string &a_FILE_NAME, const MIP &a_MIP) {
+    mps::MPSWriter::write(a_FILE_NAME, a_MIP);
 }
 
 /*****************************************************************************/
-inline void MIP::write(const std::string &a_FILE_NAME) const {
+inline void write_lp(const std::string &a_FILE_NAME, const MIP &a_MIP) {
+    lp::LPWriter::write(a_FILE_NAME, a_MIP);
+}
+
+/*****************************************************************************/
+inline void write(const std::string &a_FILE_NAME, const MIP &a_MIP) {
     const std::string EXTENSION =
         utility::to_lowercase(utility::extract_extension(a_FILE_NAME));
     if (EXTENSION == "mps") {
-        this->write_mps(a_FILE_NAME);
+        write_mps(a_FILE_NAME, a_MIP);
     } else if (EXTENSION == "lp") {
-        this->write_lp(a_FILE_NAME);
+        write_lp(a_FILE_NAME, a_MIP);
     } else {
         throw std::runtime_error(utility::format_error_location(
             __FILE__, __LINE__, __func__,
             "Unsupported MIP file extension: " + EXTENSION));
     }
-}
-
-/*****************************************************************************/
-inline void MIP::write_mps(const std::string &a_FILE_NAME) const {
-    mps::MPSWriter::write(a_FILE_NAME, *this);
-}
-
-/*****************************************************************************/
-inline void MIP::write_lp(const std::string &a_FILE_NAME) const {
-    lp::LPWriter::write(a_FILE_NAME, *this);
 }
 }  // namespace printemps::mip
 #endif

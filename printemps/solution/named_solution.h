@@ -81,7 +81,7 @@ class NamedSolution {
 
     /*************************************************************************/
     void write_json_by_name(const std::string& a_FILE_NAME) const {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
 
         // Summary
         object.emplace_back("version", constant::VERSION);
@@ -130,7 +130,7 @@ class NamedSolution {
 
     /*************************************************************************/
     void write_json_by_array(const std::string& a_FILE_NAME) const {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
 
         // Summary
         object.emplace_back("version", constant::VERSION);

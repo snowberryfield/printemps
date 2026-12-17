@@ -70,7 +70,7 @@ TEST_F(TestWCNF, parse_clause) {
 }
 
 /*****************************************************************************/
-TEST_F(TestWCNF, parse_clause_invalid) {
+TEST_F(TestWCNF, parse_clause_throws) {
     EXPECT_THROW(wcnf::WCNF::parse_clause("h 1 -2 3", 0), std::runtime_error);
     EXPECT_THROW(wcnf::WCNF::parse_clause("0 1 0", 0), std::runtime_error);
     EXPECT_THROW(wcnf::WCNF::parse_clause("-3 1 0", 0), std::runtime_error);
@@ -143,7 +143,7 @@ TEST_F(TestWCNF, read_wcnf) {
 }
 
 /*****************************************************************************/
-TEST_F(TestWCNF, read_wcnf_invalid) {
+TEST_F(TestWCNF, read_wcnf_throws) {
     /// Missing file
     {
         wcnf::WCNF instance;

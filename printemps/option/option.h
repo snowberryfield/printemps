@@ -91,76 +91,76 @@ struct Option {
     }
 
     /**************************************************************************/
-    inline void setup(const utility::json::JsonObject &a_OPTION_OBJECT) {
+    inline void setup(const utility::json::JSONObject &a_OPTION_OBJECT) {
         Option option;
 
         if (a_OPTION_OBJECT.find("general")) {
             option.general =
-                GeneralOption(std::any_cast<utility::json::JsonObject>(
+                GeneralOption(std::any_cast<utility::json::JSONObject>(
                     a_OPTION_OBJECT.at("general")));
         }
 
         if (a_OPTION_OBJECT.find("penalty")) {
             option.penalty =
-                PenaltyOption(std::any_cast<utility::json::JsonObject>(
+                PenaltyOption(std::any_cast<utility::json::JSONObject>(
                     a_OPTION_OBJECT.at("penalty")));
         }
 
         if (a_OPTION_OBJECT.find("parallel")) {
             option.parallel =
-                ParallelOption(std::any_cast<utility::json::JsonObject>(
+                ParallelOption(std::any_cast<utility::json::JSONObject>(
                     a_OPTION_OBJECT.at("parallel")));
         }
 
         if (a_OPTION_OBJECT.find("preprocess")) {
             option.preprocess =
-                PreprocessOption(std::any_cast<utility::json::JsonObject>(
+                PreprocessOption(std::any_cast<utility::json::JSONObject>(
                     a_OPTION_OBJECT.at("preprocess")));
         }
 
         if (a_OPTION_OBJECT.find("neighborhood")) {
             option.neighborhood =
-                NeighborhoodOption(std::any_cast<utility::json::JsonObject>(
+                NeighborhoodOption(std::any_cast<utility::json::JSONObject>(
                     a_OPTION_OBJECT.at("neighborhood")));
         }
 
         if (a_OPTION_OBJECT.find("output")) {
             option.output =
-                OutputOption(std::any_cast<utility::json::JsonObject>(
+                OutputOption(std::any_cast<utility::json::JSONObject>(
                     a_OPTION_OBJECT.at("output")));
         }
 
         if (a_OPTION_OBJECT.find("cdcl")) {
-            option.cdcl = CDCLOption(std::any_cast<utility::json::JsonObject>(
+            option.cdcl = CDCLOption(std::any_cast<utility::json::JSONObject>(
                 a_OPTION_OBJECT.at("cdcl")));
         }
 
         if (a_OPTION_OBJECT.find("pdlp")) {
-            option.pdlp = PDLPOption(std::any_cast<utility::json::JsonObject>(
+            option.pdlp = PDLPOption(std::any_cast<utility::json::JSONObject>(
                 a_OPTION_OBJECT.at("pdlp")));
         }
 
         if (a_OPTION_OBJECT.find("lagrange_dual")) {
             option.lagrange_dual =
-                LagrangeDualOption(std::any_cast<utility::json::JsonObject>(
+                LagrangeDualOption(std::any_cast<utility::json::JSONObject>(
                     a_OPTION_OBJECT.at("lagrange_dual")));
         }
 
         if (a_OPTION_OBJECT.find("local_search")) {
             option.local_search =
-                LocalSearchOption(std::any_cast<utility::json::JsonObject>(
+                LocalSearchOption(std::any_cast<utility::json::JSONObject>(
                     a_OPTION_OBJECT.at("local_search")));
         }
 
         if (a_OPTION_OBJECT.find("tabu_search")) {
             option.tabu_search =
-                TabuSearchOption(std::any_cast<utility::json::JsonObject>(
+                TabuSearchOption(std::any_cast<utility::json::JSONObject>(
                     a_OPTION_OBJECT.at("tabu_search")));
         }
 
         if (a_OPTION_OBJECT.find("evaluation_cache")) {
             option.evaluation_cache =
-                EvaluationCacheOption(std::any_cast<utility::json::JsonObject>(
+                EvaluationCacheOption(std::any_cast<utility::json::JSONObject>(
                     a_OPTION_OBJECT.at("evaluation_cache")));
         }
 
@@ -168,8 +168,8 @@ struct Option {
     }
 
     /**************************************************************************/
-    inline utility::json::JsonObject to_json(void) const {
-        utility::json::JsonObject object;
+    inline utility::json::JSONObject to_json(void) const {
+        utility::json::JSONObject object;
         object.emplace_back("general", this->general.to_json());
         object.emplace_back("penalty", this->penalty.to_json());
         object.emplace_back("parallel", this->parallel.to_json());

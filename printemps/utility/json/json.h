@@ -27,10 +27,10 @@ inline void write_indent(std::ostream& os, const int a_INDENT_LEVEL) {
 }
 
 /*****************************************************************************/
-inline void serialize_json_object(std::ostream& os, const JsonObject& a_JSON,
+inline void serialize_json_object(std::ostream& os, const JSONObject& a_JSON,
                                   int a_INDENT_LEVEL);
 
-inline void serialize_json_array(std::ostream& os, const JsonArray& a_ARRAY,
+inline void serialize_json_array(std::ostream& os, const JSONArray& a_ARRAY,
                                  int a_INDENT_LEVEL);
 
 /*****************************************************************************/
@@ -117,11 +117,11 @@ inline void serialize_value(std::ostream& os, const std::any& a_ANY,
                                  float, double, long double, bool, std::string>(
                    os, a_ANY)) {
         // successfully serialized
-    } else if (a_ANY.type() == typeid(JsonObject)) {
-        const auto& object = std::any_cast<const JsonObject&>(a_ANY);
+    } else if (a_ANY.type() == typeid(JSONObject)) {
+        const auto& object = std::any_cast<const JSONObject&>(a_ANY);
         serialize_json_object(os, object, a_INDENT_LEVEL);
-    } else if (a_ANY.type() == typeid(JsonArray)) {
-        const auto& array = std::any_cast<const JsonArray&>(a_ANY);
+    } else if (a_ANY.type() == typeid(JSONArray)) {
+        const auto& array = std::any_cast<const JSONArray&>(a_ANY);
         serialize_json_array(os, array, a_INDENT_LEVEL);
     } else {
         os << "null";
@@ -129,7 +129,7 @@ inline void serialize_value(std::ostream& os, const std::any& a_ANY,
 }
 
 /*****************************************************************************/
-inline void serialize_json_object(std::ostream& os, const JsonObject& a_JSON,
+inline void serialize_json_object(std::ostream& os, const JSONObject& a_JSON,
                                   int a_INDENT_LEVEL) {
     if (a_JSON.body.empty()) {
         os << "{}";
@@ -154,7 +154,7 @@ inline void serialize_json_object(std::ostream& os, const JsonObject& a_JSON,
 }
 
 /*****************************************************************************/
-inline void serialize_json_array(std::ostream& os, const JsonArray& a_ARRAY,
+inline void serialize_json_array(std::ostream& os, const JSONArray& a_ARRAY,
                                  int a_INDENT_LEVEL) {
     if (a_ARRAY.body.empty()) {
         os << "[]";
@@ -177,39 +177,39 @@ inline void serialize_json_array(std::ostream& os, const JsonArray& a_ARRAY,
 }
 
 /*****************************************************************************/
-inline std::ostream& operator<<(std::ostream& os, const JsonObject& a_JSON) {
+inline std::ostream& operator<<(std::ostream& os, const JSONObject& a_JSON) {
     serialize_json_object(os, a_JSON, a_JSON.indent_level);
     return os;
 }
 
 /*****************************************************************************/
-inline std::ostream& operator<<(std::ostream& os, const JsonArray& a_ARRAY) {
+inline std::ostream& operator<<(std::ostream& os, const JSONArray& a_ARRAY) {
     serialize_json_array(os, a_ARRAY, a_ARRAY.indent_level);
     return os;
 }
 
 /*****************************************************************************/
-inline JsonObject parse_json_object(const std::string& a_ARG) {
-    JsonParser parser(a_ARG.data(), a_ARG.data() + a_ARG.size());
+inline JSONObject parse_json_object(const std::string& a_ARG) {
+    JSONParser parser(a_ARG.data(), a_ARG.data() + a_ARG.size());
     std::any   val = parser.parse_value();
-    if (val.type() == typeid(JsonObject)) {
-        return std::any_cast<JsonObject>(val);
+    if (val.type() == typeid(JSONObject)) {
+        return std::any_cast<JSONObject>(val);
     }
     throw std::runtime_error("Specified JSON is not an object.");
 }
 
 /*****************************************************************************/
-inline JsonArray parse_json_array(const std::string& a_ARG) {
-    JsonParser parser(a_ARG.data(), a_ARG.data() + a_ARG.size());
+inline JSONArray parse_json_array(const std::string& a_ARG) {
+    JSONParser parser(a_ARG.data(), a_ARG.data() + a_ARG.size());
     std::any   val = parser.parse_value();
-    if (val.type() == typeid(JsonArray)) {
-        return std::any_cast<JsonArray>(val);
+    if (val.type() == typeid(JSONArray)) {
+        return std::any_cast<JSONArray>(val);
     }
     throw std::runtime_error("Specified JSON is not an array.");
 }
 
 /*****************************************************************************/
-inline void write_json_object(const JsonObject&  a_OBJECT,
+inline void write_json_object(const JSONObject&  a_OBJECT,
                               const std::string& a_FILE_NAME) {
     std::ofstream ofs(a_FILE_NAME);
     serialize_json_object(ofs, a_OBJECT, a_OBJECT.indent_level);
@@ -217,7 +217,7 @@ inline void write_json_object(const JsonObject&  a_OBJECT,
 }
 
 /*****************************************************************************/
-inline void write_json_array(const JsonArray&   a_ARRAY,
+inline void write_json_array(const JSONArray&   a_ARRAY,
                              const std::string& a_FILE_NAME) {
     std::ofstream ofs(a_FILE_NAME);
     serialize_json_array(ofs, a_ARRAY, a_ARRAY.indent_level);
@@ -225,7 +225,7 @@ inline void write_json_array(const JsonArray&   a_ARRAY,
 }
 
 /*****************************************************************************/
-inline JsonObject read_json_object(const std::string& a_FILE_NAME) {
+inline JSONObject read_json_object(const std::string& a_FILE_NAME) {
     std::ifstream ifs(a_FILE_NAME, std::ios::binary | std::ios::ate);
     if (!ifs.is_open()) {
         throw std::runtime_error("Cannot open the specified file: " +
@@ -242,7 +242,7 @@ inline JsonObject read_json_object(const std::string& a_FILE_NAME) {
 }
 
 /*****************************************************************************/
-inline JsonArray read_json_array(const std::string& a_FILE_NAME) {
+inline JSONArray read_json_array(const std::string& a_FILE_NAME) {
     std::ifstream ifs(a_FILE_NAME, std::ios::binary | std::ios::ate);
     if (!ifs.is_open()) {
         throw std::runtime_error("Cannot open the specified file: " +

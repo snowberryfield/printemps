@@ -10,10 +10,10 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-TEST(TestReadJson, read_json_int_or_double) {
+TEST(TestReadJSON, read_json_int_or_double) {
     using namespace printemps;
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "int";
         std::string               wrong_key = "wrong";
 
@@ -27,7 +27,7 @@ TEST(TestReadJson, read_json_int_or_double) {
         EXPECT_DOUBLE_EQ(1.0, parameter);
     }
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
 
         std::string key       = "double";
         std::string wrong_key = "wrong";
@@ -45,13 +45,13 @@ TEST(TestReadJson, read_json_int_or_double) {
 }
 
 /*****************************************************************************/
-TEST(TestReadJson, read_json_int64) {
+TEST(TestReadJSON, read_json_int64) {
     using namespace printemps;
     const std::string KEY       = "int64_value";
     const std::string WRONG_KEY = "wrong";
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         object.emplace_back(KEY, 42);
         int64_t parameter = 0;
         EXPECT_TRUE(option::read_json(&parameter, KEY, object));
@@ -60,7 +60,7 @@ TEST(TestReadJson, read_json_int64) {
         EXPECT_EQ(42, parameter);
     }
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         const int64_t             LARGE_VALUE = 5000000000LL;
         object.emplace_back(KEY, LARGE_VALUE);
         int64_t parameter = 0;
@@ -68,7 +68,7 @@ TEST(TestReadJson, read_json_int64) {
         EXPECT_EQ(LARGE_VALUE, parameter);
     }
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         object.emplace_back(KEY, 20000000.0);
         int64_t parameter = 0;
         EXPECT_TRUE(option::read_json(&parameter, KEY, object));
@@ -77,10 +77,10 @@ TEST(TestReadJson, read_json_int64) {
 }
 
 /*****************************************************************************/
-TEST(TestReadJson, read_json_int_chain_move_reduce_mode) {
+TEST(TestReadJSON, read_json_int_chain_move_reduce_mode) {
     using namespace printemps;
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "chain_move_reduce_mode";
         std::string               wrong_key = "wrong";
 
@@ -95,7 +95,7 @@ TEST(TestReadJson, read_json_int_chain_move_reduce_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "chain_move_reduce_mode";
         std::string               wrong_key = "wrong";
 
@@ -110,7 +110,7 @@ TEST(TestReadJson, read_json_int_chain_move_reduce_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "chain_move_reduce_mode";
         std::string               wrong_key = "wrong";
 
@@ -125,7 +125,7 @@ TEST(TestReadJson, read_json_int_chain_move_reduce_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "chain_move_reduce_mode";
         std::string               wrong_key = "wrong";
 
@@ -141,10 +141,10 @@ TEST(TestReadJson, read_json_int_chain_move_reduce_mode) {
 }
 
 /*****************************************************************************/
-TEST(TestReadJson, read_json_int_selection_mode) {
+TEST(TestReadJSON, read_json_int_selection_mode) {
     using namespace printemps;
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "selection_mode";
         std::string               wrong_key = "wrong";
 
@@ -159,7 +159,7 @@ TEST(TestReadJson, read_json_int_selection_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "selection_mode";
         std::string               wrong_key = "wrong";
 
@@ -174,7 +174,7 @@ TEST(TestReadJson, read_json_int_selection_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "selection_mode";
         std::string               wrong_key = "wrong";
 
@@ -189,7 +189,7 @@ TEST(TestReadJson, read_json_int_selection_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "selection_mode";
         std::string               wrong_key = "wrong";
 
@@ -204,7 +204,7 @@ TEST(TestReadJson, read_json_int_selection_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "selection_mode";
         std::string               wrong_key = "wrong";
 
@@ -219,7 +219,7 @@ TEST(TestReadJson, read_json_int_selection_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "selection_mode";
         std::string               wrong_key = "wrong";
 
@@ -234,7 +234,7 @@ TEST(TestReadJson, read_json_int_selection_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "selection_mode";
         std::string               wrong_key = "wrong";
 
@@ -249,7 +249,7 @@ TEST(TestReadJson, read_json_int_selection_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "selection_mode";
         std::string               wrong_key = "wrong";
 
@@ -264,7 +264,7 @@ TEST(TestReadJson, read_json_int_selection_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "selection_mode";
         std::string               wrong_key = "wrong";
 
@@ -279,7 +279,7 @@ TEST(TestReadJson, read_json_int_selection_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "selection_mode";
         std::string               wrong_key = "wrong";
 
@@ -294,7 +294,7 @@ TEST(TestReadJson, read_json_int_selection_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "selection_mode";
         std::string               wrong_key = "wrong";
 
@@ -309,7 +309,7 @@ TEST(TestReadJson, read_json_int_selection_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "selection_mode";
         std::string               wrong_key = "wrong";
 
@@ -325,10 +325,10 @@ TEST(TestReadJson, read_json_int_selection_mode) {
 }
 
 /*****************************************************************************/
-TEST(TestReadJson, read_json_improvability_screening_mode) {
+TEST(TestReadJSON, read_json_improvability_screening_mode) {
     using namespace printemps;
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "improvability_screening_mode";
         std::string               wrong_key = "wrong";
 
@@ -344,7 +344,7 @@ TEST(TestReadJson, read_json_improvability_screening_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "improvability_screening_mode";
         std::string               wrong_key = "wrong";
 
@@ -360,7 +360,7 @@ TEST(TestReadJson, read_json_improvability_screening_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "improvability_screening_mode";
         std::string               wrong_key = "wrong";
 
@@ -376,7 +376,7 @@ TEST(TestReadJson, read_json_improvability_screening_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "improvability_screening_mode";
         std::string               wrong_key = "wrong";
 
@@ -392,7 +392,7 @@ TEST(TestReadJson, read_json_improvability_screening_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "improvability_screening_mode";
         std::string               wrong_key = "wrong";
 
@@ -408,7 +408,7 @@ TEST(TestReadJson, read_json_improvability_screening_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "improvability_screening_mode";
         std::string               wrong_key = "wrong";
 
@@ -424,7 +424,7 @@ TEST(TestReadJson, read_json_improvability_screening_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "improvability_screening_mode";
         std::string               wrong_key = "wrong";
 
@@ -440,7 +440,7 @@ TEST(TestReadJson, read_json_improvability_screening_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "improvability_screening_mode";
         std::string               wrong_key = "wrong";
 
@@ -456,7 +456,7 @@ TEST(TestReadJson, read_json_improvability_screening_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "improvability_screening_mode";
         std::string               wrong_key = "wrong";
 
@@ -472,7 +472,7 @@ TEST(TestReadJson, read_json_improvability_screening_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "improvability_screening_mode";
         std::string               wrong_key = "wrong";
 
@@ -489,10 +489,10 @@ TEST(TestReadJson, read_json_improvability_screening_mode) {
 }
 
 /*****************************************************************************/
-TEST(TestReadJson, read_json_verbose) {
+TEST(TestReadJSON, read_json_verbose) {
     using namespace printemps;
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "verbose";
         std::string               wrong_key = "wrong";
 
@@ -507,7 +507,7 @@ TEST(TestReadJson, read_json_verbose) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "verbose";
         std::string               wrong_key = "wrong";
 
@@ -521,7 +521,7 @@ TEST(TestReadJson, read_json_verbose) {
         EXPECT_EQ(option::verbose::Warning, parameter);
     }
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "verbose";
         std::string               wrong_key = "wrong";
 
@@ -535,7 +535,7 @@ TEST(TestReadJson, read_json_verbose) {
         EXPECT_EQ(option::verbose::Minimal, parameter);
     }
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "verbose";
         std::string               wrong_key = "wrong";
 
@@ -550,7 +550,7 @@ TEST(TestReadJson, read_json_verbose) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "verbose";
         std::string               wrong_key = "wrong";
 
@@ -565,7 +565,7 @@ TEST(TestReadJson, read_json_verbose) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "verbose";
         std::string               wrong_key = "wrong";
 
@@ -580,7 +580,7 @@ TEST(TestReadJson, read_json_verbose) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "verbose";
         std::string               wrong_key = "wrong";
 
@@ -595,7 +595,7 @@ TEST(TestReadJson, read_json_verbose) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "verbose";
         std::string               wrong_key = "wrong";
 
@@ -610,7 +610,7 @@ TEST(TestReadJson, read_json_verbose) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "verbose";
         std::string               wrong_key = "wrong";
 
@@ -624,7 +624,7 @@ TEST(TestReadJson, read_json_verbose) {
         EXPECT_EQ(option::verbose::Warning, parameter);
     }
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "verbose";
         std::string               wrong_key = "wrong";
 
@@ -638,7 +638,7 @@ TEST(TestReadJson, read_json_verbose) {
         EXPECT_EQ(option::verbose::Minimal, parameter);
     }
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "verbose";
         std::string               wrong_key = "wrong";
 
@@ -653,7 +653,7 @@ TEST(TestReadJson, read_json_verbose) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "verbose";
         std::string               wrong_key = "wrong";
 
@@ -668,7 +668,7 @@ TEST(TestReadJson, read_json_verbose) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "verbose";
         std::string               wrong_key = "wrong";
 
@@ -684,10 +684,10 @@ TEST(TestReadJson, read_json_verbose) {
 }
 
 /*****************************************************************************/
-TEST(TestReadJson, read_json_int_tabu_mode) {
+TEST(TestReadJSON, read_json_int_tabu_mode) {
     using namespace printemps;
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "tabu_mode";
         std::string               wrong_key = "wrong";
 
@@ -702,7 +702,7 @@ TEST(TestReadJson, read_json_int_tabu_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "tabu_mode";
         std::string               wrong_key = "wrong";
 
@@ -717,7 +717,7 @@ TEST(TestReadJson, read_json_int_tabu_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "tabu_mode";
         std::string               wrong_key = "wrong";
 
@@ -732,7 +732,7 @@ TEST(TestReadJson, read_json_int_tabu_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "tabu_mode";
         std::string               wrong_key = "wrong";
 
@@ -748,10 +748,10 @@ TEST(TestReadJson, read_json_int_tabu_mode) {
 }
 
 /*****************************************************************************/
-TEST(TestReadJson, read_json_int_cdcl_restart_mode) {
+TEST(TestReadJSON, read_json_int_cdcl_restart_mode) {
     using namespace printemps;
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "restart_mode";
         std::string               wrong_key = "wrong";
 
@@ -766,7 +766,7 @@ TEST(TestReadJson, read_json_int_cdcl_restart_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "restart_mode";
         std::string               wrong_key = "wrong";
 
@@ -781,7 +781,7 @@ TEST(TestReadJson, read_json_int_cdcl_restart_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "restart_mode";
         std::string               wrong_key = "wrong";
 
@@ -796,7 +796,7 @@ TEST(TestReadJson, read_json_int_cdcl_restart_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "restart_mode";
         std::string               wrong_key = "wrong";
 
@@ -811,7 +811,7 @@ TEST(TestReadJson, read_json_int_cdcl_restart_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "restart_mode";
         std::string               wrong_key = "wrong";
 
@@ -826,7 +826,7 @@ TEST(TestReadJson, read_json_int_cdcl_restart_mode) {
     }
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         std::string               key       = "restart_mode";
         std::string               wrong_key = "wrong";
 
@@ -842,13 +842,13 @@ TEST(TestReadJson, read_json_int_cdcl_restart_mode) {
 }
 
 /*****************************************************************************/
-TEST(TestReadJson, read_json_tabu_search_restart_mode) {
+TEST(TestReadJSON, read_json_tabu_search_restart_mode) {
     using namespace printemps;
     const std::string KEY       = "restart_mode";
     const std::string WRONG_KEY = "wrong";
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         object.emplace_back(KEY, 0);
         option::tabu_search_restart_mode::TabuSearchRestartMode parameter;
         EXPECT_TRUE(option::read_json(&parameter, KEY, object));
@@ -856,21 +856,21 @@ TEST(TestReadJson, read_json_tabu_search_restart_mode) {
         EXPECT_FALSE(option::read_json(&parameter, WRONG_KEY, object));
     }
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         object.emplace_back(KEY, 1);
         option::tabu_search_restart_mode::TabuSearchRestartMode parameter;
         EXPECT_TRUE(option::read_json(&parameter, KEY, object));
         EXPECT_EQ(option::tabu_search_restart_mode::Smart, parameter);
     }
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         object.emplace_back(KEY, std::string("Simple"));
         option::tabu_search_restart_mode::TabuSearchRestartMode parameter;
         EXPECT_TRUE(option::read_json(&parameter, KEY, object));
         EXPECT_EQ(option::tabu_search_restart_mode::Simple, parameter);
     }
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         object.emplace_back(KEY, std::string("Smart"));
         option::tabu_search_restart_mode::TabuSearchRestartMode parameter;
         EXPECT_TRUE(option::read_json(&parameter, KEY, object));
@@ -879,13 +879,13 @@ TEST(TestReadJson, read_json_tabu_search_restart_mode) {
 }
 
 /*****************************************************************************/
-TEST(TestReadJson, read_json_pdlp_target) {
+TEST(TestReadJSON, read_json_pdlp_target) {
     using namespace printemps;
     const std::string KEY       = "target";
     const std::string WRONG_KEY = "wrong";
 
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         object.emplace_back(KEY, 0);
         option::pdlp_target::PDLPTarget parameter;
         EXPECT_TRUE(option::read_json(&parameter, KEY, object));
@@ -894,21 +894,21 @@ TEST(TestReadJson, read_json_pdlp_target) {
         EXPECT_EQ(option::pdlp_target::Binary, parameter);
     }
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         object.emplace_back(KEY, 1);
         option::pdlp_target::PDLPTarget parameter;
         EXPECT_TRUE(option::read_json(&parameter, KEY, object));
         EXPECT_EQ(option::pdlp_target::All, parameter);
     }
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         object.emplace_back(KEY, std::string("Binary"));
         option::pdlp_target::PDLPTarget parameter;
         EXPECT_TRUE(option::read_json(&parameter, KEY, object));
         EXPECT_EQ(option::pdlp_target::Binary, parameter);
     }
     {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
         object.emplace_back(KEY, std::string("All"));
         option::pdlp_target::PDLPTarget parameter;
         EXPECT_TRUE(option::read_json(&parameter, KEY, object));

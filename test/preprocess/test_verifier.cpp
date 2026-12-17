@@ -80,49 +80,6 @@ TEST_F(TestVerifier, format_correction_message) {
 
 /*****************************************************************************/
 TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
-    /// There is a fixed variable with an invalid initial value.
-    /// correction: true
-    {
-        model::Model<int, double> model;
-
-        auto& x = model.create_variables("x", 10, 0, 1);
-        model.create_constraint("g", x.selection());
-        model.builder().update_derived_components(true, false, 1);
-
-        x(0).fix_by(2);
-
-        preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.run(option::selection_mode::Defined, false, false,
-                                1);
-
-        preprocess::Verifier<int, double> verifier(&model);
-        ASSERT_THROW(
-            verifier.verify_and_correct_selection_variables_initial_values(
-                true, false),
-            std::runtime_error);
-    }
-
-    /// There is a fixed variable with an invalid initial value.
-    /// correction: false
-    {
-        model::Model<int, double> model;
-        auto&                     x = model.create_variables("x", 10, 0, 1);
-        model.create_constraint("g", x.selection());
-        model.builder().update_derived_components(true, false, 1);
-
-        x(0).fix_by(2);
-
-        preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.run(option::selection_mode::Defined, false, false,
-                                1);
-
-        preprocess::Verifier<int, double> verifier(&model);
-        ASSERT_THROW(
-            verifier.verify_and_correct_selection_variables_initial_values(
-                false, false),
-            std::runtime_error);
-    }
-
     /// There is one fixed selected variable.
     /// correction: true
     {
@@ -163,50 +120,6 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         EXPECT_EQ(1, x(0).value());
     }
 
-    /// There are two fixed selected variables.
-    /// correction: true
-    {
-        model::Model<int, double> model;
-        auto&                     x = model.create_variables("x", 10, 0, 1);
-        model.create_constraint("g", x.selection());
-        model.builder().update_derived_components(true, false, 1);
-
-        x(0).fix_by(1);
-        x(1).fix_by(1);
-
-        preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.run(option::selection_mode::Defined, false, false,
-                                1);
-
-        preprocess::Verifier<int, double> verifier(&model);
-        ASSERT_THROW(
-            verifier.verify_and_correct_selection_variables_initial_values(
-                true, false),
-            std::runtime_error);
-    }
-
-    /// There are two fixed selected variables.
-    /// correction: true
-    {
-        model::Model<int, double> model;
-        auto&                     x = model.create_variables("x", 10, 0, 1);
-        model.create_constraint("g", x.selection());
-        model.builder().update_derived_components(true, false, 1);
-
-        x(0).fix_by(1);
-        x(1).fix_by(1);
-
-        preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.run(option::selection_mode::Defined, false, false,
-                                1);
-
-        preprocess::Verifier<int, double> verifier(&model);
-        ASSERT_THROW(
-            verifier.verify_and_correct_selection_variables_initial_values(
-                false, false),
-            std::runtime_error);
-    }
-
     /// There are two variables with invalid initial values.
     /// correction: true
     {
@@ -239,28 +152,6 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         EXPECT_EQ(1, sum);
     }
 
-    /// There are two variables with invalid initial values.
-    /// correction: false
-    {
-        model::Model<int, double> model;
-        auto&                     x = model.create_variables("x", 10, 0, 1);
-        model.create_constraint("g", x.selection());
-        model.builder().update_derived_components(true, false, 1);
-
-        x(0) = 2;
-        x(1) = 3;
-
-        preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.run(option::selection_mode::Defined, false, false,
-                                1);
-
-        preprocess::Verifier<int, double> verifier(&model);
-        ASSERT_THROW(
-            verifier.verify_and_correct_selection_variables_initial_values(
-                false, false),
-            std::runtime_error);
-    }
-
     /// There is no selected variable.
     /// correction: true
     {
@@ -281,26 +172,6 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         auto selected_variable_ptr =
             model.selections().front().variable_ptrs.front();
         EXPECT_EQ(1, selected_variable_ptr->value());
-    }
-
-    /// There is no selected variable.
-    /// correction: false
-    {
-        model::Model<int, double> model;
-        auto&                     x = model.create_variables("x", 10, 0, 1);
-        model.create_constraint("g", x.selection());
-        model.builder().update_derived_components(true, false, 1);
-
-        preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.run(option::selection_mode::Defined, false, false,
-                                1);
-
-        preprocess::Verifier<int, double> verifier(&model);
-
-        ASSERT_THROW(
-            verifier.verify_and_correct_selection_variables_initial_values(
-                false, false),
-            std::runtime_error);
     }
 
     /// There is one selected variable.
@@ -368,28 +239,6 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
         EXPECT_EQ(1, x(0).value() + x(1).value());
     }
 
-    /// There are two unfixed selected variable.
-    /// correction: false
-    {
-        model::Model<int, double> model;
-        auto&                     x = model.create_variables("x", 10, 0, 1);
-        model.create_constraint("g", x.selection());
-        model.builder().update_derived_components(true, false, 1);
-
-        x(0) = 1;
-        x(1) = 1;
-
-        preprocess::SelectionExtractor<int, double> selection_extractor(&model);
-        selection_extractor.run(option::selection_mode::Defined, false, false,
-                                1);
-
-        preprocess::Verifier<int, double> verifier(&model);
-        ASSERT_THROW(
-            verifier.verify_and_correct_selection_variables_initial_values(
-                false, false),
-            std::runtime_error);
-    }
-
     /// There are 1 fixed and 1 unfixed selected variable.
     /// correction: true
     {
@@ -411,6 +260,161 @@ TEST_F(TestVerifier, verify_and_correct_selection_variables_initial_values) {
 
         EXPECT_EQ(0, x(0).value());
         EXPECT_EQ(1, x(1).value());
+    }
+}
+
+/*****************************************************************************/
+TEST_F(TestVerifier,
+       verify_and_correct_selection_variables_initial_values_throws) {
+    /// There is a fixed variable with an invalid initial value.
+    /// correction: true
+    {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variables("x", 10, 0, 1);
+        model.create_constraint("g", x.selection());
+        model.builder().update_derived_components(true, false, 1);
+
+        x(0).fix_by(2);
+
+        preprocess::SelectionExtractor<int, double> selection_extractor(&model);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
+
+        preprocess::Verifier<int, double> verifier(&model);
+        ASSERT_THROW(
+            verifier.verify_and_correct_selection_variables_initial_values(
+                true, false),
+            std::runtime_error);
+    }
+
+    /// There is a fixed variable with an invalid initial value.
+    /// correction: false
+    {
+        model::Model<int, double> model;
+        auto&                     x = model.create_variables("x", 10, 0, 1);
+        model.create_constraint("g", x.selection());
+        model.builder().update_derived_components(true, false, 1);
+
+        x(0).fix_by(2);
+
+        preprocess::SelectionExtractor<int, double> selection_extractor(&model);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
+
+        preprocess::Verifier<int, double> verifier(&model);
+        ASSERT_THROW(
+            verifier.verify_and_correct_selection_variables_initial_values(
+                false, false),
+            std::runtime_error);
+    }
+
+    /// There are two fixed selected variables.
+    /// correction: true
+    {
+        model::Model<int, double> model;
+        auto&                     x = model.create_variables("x", 10, 0, 1);
+        model.create_constraint("g", x.selection());
+        model.builder().update_derived_components(true, false, 1);
+
+        x(0).fix_by(1);
+        x(1).fix_by(1);
+
+        preprocess::SelectionExtractor<int, double> selection_extractor(&model);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
+
+        preprocess::Verifier<int, double> verifier(&model);
+        ASSERT_THROW(
+            verifier.verify_and_correct_selection_variables_initial_values(
+                true, false),
+            std::runtime_error);
+    }
+
+    /// There are two fixed selected variables.
+    /// correction: false
+    {
+        model::Model<int, double> model;
+        auto&                     x = model.create_variables("x", 10, 0, 1);
+        model.create_constraint("g", x.selection());
+        model.builder().update_derived_components(true, false, 1);
+
+        x(0).fix_by(1);
+        x(1).fix_by(1);
+
+        preprocess::SelectionExtractor<int, double> selection_extractor(&model);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
+
+        preprocess::Verifier<int, double> verifier(&model);
+        ASSERT_THROW(
+            verifier.verify_and_correct_selection_variables_initial_values(
+                false, false),
+            std::runtime_error);
+    }
+
+    /// There are two variables with invalid initial values.
+    /// correction: false
+    {
+        model::Model<int, double> model;
+        auto&                     x = model.create_variables("x", 10, 0, 1);
+        model.create_constraint("g", x.selection());
+        model.builder().update_derived_components(true, false, 1);
+
+        x(0) = 2;
+        x(1) = 3;
+
+        preprocess::SelectionExtractor<int, double> selection_extractor(&model);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
+
+        preprocess::Verifier<int, double> verifier(&model);
+        ASSERT_THROW(
+            verifier.verify_and_correct_selection_variables_initial_values(
+                false, false),
+            std::runtime_error);
+    }
+
+    /// There is no selected variable.
+    /// correction: false
+    {
+        model::Model<int, double> model;
+        auto&                     x = model.create_variables("x", 10, 0, 1);
+        model.create_constraint("g", x.selection());
+        model.builder().update_derived_components(true, false, 1);
+
+        preprocess::SelectionExtractor<int, double> selection_extractor(&model);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
+
+        preprocess::Verifier<int, double> verifier(&model);
+
+        ASSERT_THROW(
+            verifier.verify_and_correct_selection_variables_initial_values(
+                false, false),
+            std::runtime_error);
+    }
+
+    /// There are two unfixed selected variable.
+    /// correction: false
+    {
+        model::Model<int, double> model;
+        auto&                     x = model.create_variables("x", 10, 0, 1);
+        model.create_constraint("g", x.selection());
+        model.builder().update_derived_components(true, false, 1);
+
+        x(0) = 1;
+        x(1) = 1;
+
+        preprocess::SelectionExtractor<int, double> selection_extractor(&model);
+        selection_extractor.run(option::selection_mode::Defined, false, false,
+                                1);
+
+        preprocess::Verifier<int, double> verifier(&model);
+        ASSERT_THROW(
+            verifier.verify_and_correct_selection_variables_initial_values(
+                false, false),
+            std::runtime_error);
     }
 
     /// There are 1 fixed and 1 unfixed selected variable.

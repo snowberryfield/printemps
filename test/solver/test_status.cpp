@@ -70,7 +70,7 @@ TEST(TestStatus, setup) {
     EXPECT_EQ(&model, status.model_ptr);
     EXPECT_EQ(result.status.termination_status, status.termination_status);
 
-    utility::json::JsonObject json_object;
+    utility::json::JSONObject json_object;
     status.add_summary(&json_object);
     status.add_option(&json_object);
     status.add_nonzero_detail(&json_object);
@@ -95,10 +95,10 @@ TEST(TestStatus, add_partial_feasible_enumeration) {
     /// Case 1: Default status (model_ptr == nullptr) outputs empty array.
     {
         Status<int, double>       status;
-        utility::json::JsonObject json_object;
+        utility::json::JSONObject json_object;
         status.add_partial_feasible_enumeration(&json_object);
         ASSERT_TRUE(json_object.find("partial_feasible_enumeration_groups"));
-        const auto GROUPS = json_object.get<utility::json::JsonArray>(
+        const auto GROUPS = json_object.get<utility::json::JSONArray>(
             "partial_feasible_enumeration_groups");
         EXPECT_TRUE(GROUPS.body.empty());
     }
@@ -122,28 +122,28 @@ TEST(TestStatus, add_partial_feasible_enumeration) {
         Status<int, double> status;
         status.model_ptr = &model;
 
-        utility::json::JsonObject json_object;
+        utility::json::JSONObject json_object;
         status.add_partial_feasible_enumeration(&json_object);
         ASSERT_TRUE(json_object.find("partial_feasible_enumeration_groups"));
 
-        const auto GROUPS = json_object.get<utility::json::JsonArray>(
+        const auto GROUPS = json_object.get<utility::json::JSONArray>(
             "partial_feasible_enumeration_groups");
         ASSERT_EQ(1U, GROUPS.body.size());
 
-        const auto GROUP     = GROUPS.get<utility::json::JsonObject>(0);
-        const auto VARIABLES = GROUP.get<utility::json::JsonArray>("variables");
+        const auto GROUP     = GROUPS.get<utility::json::JSONObject>(0);
+        const auto VARIABLES = GROUP.get<utility::json::JSONArray>("variables");
         const auto CONSTRAINTS =
-            GROUP.get<utility::json::JsonArray>("constraints");
+            GROUP.get<utility::json::JSONArray>("constraints");
         const auto NUMBER_OF_SOLUTIONS = GROUP.get<int>("number_of_solutions");
-        const auto SOLUTIONS = GROUP.get<utility::json::JsonArray>("solutions");
+        const auto SOLUTIONS = GROUP.get<utility::json::JSONArray>("solutions");
         const auto FIXED_VARIABLES =
-            GROUP.get<utility::json::JsonObject>("fixed_variables");
+            GROUP.get<utility::json::JSONObject>("fixed_variables");
         const auto EQUAL_PAIRS =
-            GROUP.get<utility::json::JsonArray>("equal_variable_pairs");
+            GROUP.get<utility::json::JSONArray>("equal_variable_pairs");
         const auto NOT_EQUAL_PAIRS =
-            GROUP.get<utility::json::JsonArray>("not_equal_variable_pairs");
+            GROUP.get<utility::json::JSONArray>("not_equal_variable_pairs");
         const auto IMPLIED_CLAUSES =
-            GROUP.get<utility::json::JsonArray>("implied_binary_clauses");
+            GROUP.get<utility::json::JSONArray>("implied_binary_clauses");
 
         EXPECT_EQ(4U, VARIABLES.body.size());
         EXPECT_EQ(3U, CONSTRAINTS.body.size());
@@ -155,24 +155,24 @@ TEST(TestStatus, add_partial_feasible_enumeration) {
         ASSERT_GE(IMPLIED_CLAUSES.body.size(), 1U);
 
         const auto FIRST_CLAUSE =
-            IMPLIED_CLAUSES.get<utility::json::JsonObject>(0);
+            IMPLIED_CLAUSES.get<utility::json::JSONObject>(0);
         EXPECT_TRUE(FIRST_CLAUSE.find("first_variable"));
         EXPECT_TRUE(FIRST_CLAUSE.find("first_is_negated"));
         EXPECT_TRUE(FIRST_CLAUSE.find("second_variable"));
         EXPECT_TRUE(FIRST_CLAUSE.find("second_is_negated"));
 
-        const auto EQUAL_PAIR = EQUAL_PAIRS.get<utility::json::JsonArray>(0);
+        const auto EQUAL_PAIR = EQUAL_PAIRS.get<utility::json::JSONArray>(0);
         ASSERT_EQ(2U, EQUAL_PAIR.body.size());
         EXPECT_EQ("x[0]", EQUAL_PAIR.get<std::string>(0));
         EXPECT_EQ("x[1]", EQUAL_PAIR.get<std::string>(1));
 
         const auto NOT_EQUAL_PAIR =
-            NOT_EQUAL_PAIRS.get<utility::json::JsonArray>(0);
+            NOT_EQUAL_PAIRS.get<utility::json::JSONArray>(0);
         ASSERT_EQ(2U, NOT_EQUAL_PAIR.body.size());
         EXPECT_EQ("x[2]", NOT_EQUAL_PAIR.get<std::string>(0));
         EXPECT_EQ("x[3]", NOT_EQUAL_PAIR.get<std::string>(1));
 
-        const auto FIRST_SOLUTION = SOLUTIONS.get<utility::json::JsonObject>(0);
+        const auto FIRST_SOLUTION = SOLUTIONS.get<utility::json::JSONObject>(0);
         EXPECT_EQ(4U, FIRST_SOLUTION.body.size());
     }
 
@@ -195,16 +195,16 @@ TEST(TestStatus, add_partial_feasible_enumeration) {
         Status<int, double> status;
         status.model_ptr = &model;
 
-        utility::json::JsonObject json_object;
+        utility::json::JSONObject json_object;
         status.add_partial_feasible_enumeration(&json_object);
-        const auto GROUPS = json_object.get<utility::json::JsonArray>(
+        const auto GROUPS = json_object.get<utility::json::JSONArray>(
             "partial_feasible_enumeration_groups");
         ASSERT_EQ(1U, GROUPS.body.size());
 
-        const auto GROUP = GROUPS.get<utility::json::JsonObject>(0);
+        const auto GROUP = GROUPS.get<utility::json::JSONObject>(0);
         EXPECT_EQ(2, GROUP.get<int>("number_of_solutions"));
         const auto FIXED_VARIABLES =
-            GROUP.get<utility::json::JsonObject>("fixed_variables");
+            GROUP.get<utility::json::JSONObject>("fixed_variables");
         ASSERT_EQ(1U, FIXED_VARIABLES.body.size());
         EXPECT_EQ(1, FIXED_VARIABLES.get<int>("x[2]"));
     }
@@ -237,7 +237,7 @@ TEST(TestStatus, add_partial_feasible_enumeration) {
         result.status.write_json_by_name(EMPTY_JSON);
         const auto PARSED = utility::json::read_json_object(EMPTY_JSON);
         ASSERT_TRUE(PARSED.find("partial_feasible_enumeration_groups"));
-        const auto GROUPS = PARSED.get<utility::json::JsonArray>(
+        const auto GROUPS = PARSED.get<utility::json::JSONArray>(
             "partial_feasible_enumeration_groups");
         EXPECT_TRUE(GROUPS.body.empty());
     }

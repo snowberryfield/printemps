@@ -8,8 +8,7 @@
 
 namespace printemps::mip {
 /*****************************************************************************/
-inline double parse_double(const std::string_view &a_VALUE_SV,
-                           const std::string      &a_FORMAT_NAME) {
+inline double parse_double(const std::string_view &a_VALUE_SV) {
     switch (a_VALUE_SV.size()) {
         case 1: {
             if (a_VALUE_SV[0] == '1') {
@@ -57,20 +56,16 @@ inline double parse_double(const std::string_view &a_VALUE_SV,
 
     throw std::runtime_error(utility::format_error_location(
         __FILE__, __LINE__, __func__,
-        "The " + a_FORMAT_NAME +
-            " file has something wrong in a numeric value: " +
-            std::string(a_VALUE_SV)));
+        "Invalid numeric value: " + std::string(a_VALUE_SV)));
 }
 
 /*****************************************************************************/
-inline std::string read_file_to_string(const std::string &a_FILE_NAME,
-                                       const std::string &a_FORMAT_NAME) {
+inline std::string read_file_to_string(const std::string &a_FILE_NAME) {
     std::ifstream ifs(a_FILE_NAME, std::ios::binary | std::ios::in);
     if (!ifs) {
         throw std::runtime_error(utility::format_error_location(
             __FILE__, __LINE__, __func__,
-            "Cannot open the specified " + a_FORMAT_NAME +
-                " file: " + a_FILE_NAME));
+            "Cannot open the specified file: " + a_FILE_NAME));
     }
 
     ifs.seekg(0, std::ios::end);
@@ -81,7 +76,7 @@ inline std::string read_file_to_string(const std::string &a_FILE_NAME,
     if (FILE_SIZE > 0 && !ifs.read(buffer.data(), FILE_SIZE)) {
         throw std::runtime_error(utility::format_error_location(
             __FILE__, __LINE__, __func__,
-            "Failed to read the " + a_FORMAT_NAME + " file into buffer."));
+            "Failed to read the specified file into buffer."));
     }
     ifs.close();
     return buffer;

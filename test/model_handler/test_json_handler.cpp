@@ -36,10 +36,10 @@ TEST(TestModelJSONHandler, create_json_object) {
     EXPECT_EQ("untitled", json_object.get<std::string>("name"));
     EXPECT_TRUE(json_object.get<bool>("is_minimization"));
 
-    auto variables = json_object.get<utility::json::JsonArray>("variables");
+    auto variables = json_object.get<utility::json::JSONArray>("variables");
 
     {
-        auto v = variables.get<utility::json::JsonObject>(0);
+        auto v = variables.get<utility::json::JSONObject>(0);
 
         EXPECT_EQ("x[0]", v.get<std::string>("name"));
         EXPECT_EQ(1, v.get<int>("value"));
@@ -50,7 +50,7 @@ TEST(TestModelJSONHandler, create_json_object) {
     }
 
     {
-        auto v = variables.get<utility::json::JsonObject>(5);
+        auto v = variables.get<utility::json::JSONObject>(5);
         EXPECT_EQ("y", v.get<std::string>("name"));
         EXPECT_EQ(0, v.get<int>("value"));
         EXPECT_FALSE(v.get<bool>("is_fixed"));
@@ -59,93 +59,93 @@ TEST(TestModelJSONHandler, create_json_object) {
         EXPECT_EQ("Integer", v.get<std::string>("sense"));
     }
 
-    auto objective = json_object.get<utility::json::JsonObject>("objective");
+    auto objective = json_object.get<utility::json::JSONObject>("objective");
     auto sensitivities =
-        objective.get<utility::json::JsonArray>("sensitivities");
+        objective.get<utility::json::JSONArray>("sensitivities");
 
     {
-        auto s = sensitivities.get<utility::json::JsonObject>(0);
+        auto s = sensitivities.get<utility::json::JSONObject>(0);
         EXPECT_EQ("x[0]", s.get<std::string>("variable"));
         EXPECT_DOUBLE_EQ(1.0, s.get<double>("coefficient"));
     }
 
     {
-        auto s = sensitivities.get<utility::json::JsonObject>(5);
+        auto s = sensitivities.get<utility::json::JSONObject>(5);
         EXPECT_EQ("y", s.get<std::string>("variable"));
         EXPECT_DOUBLE_EQ(2.0, s.get<double>("coefficient"));
     }
 
-    auto constraints = json_object.get<utility::json::JsonArray>("constraints");
+    auto constraints = json_object.get<utility::json::JSONArray>("constraints");
 
     {
-        auto c = constraints.get<utility::json::JsonObject>(0);
+        auto c = constraints.get<utility::json::JSONObject>(0);
         EXPECT_EQ("c_1", c.get<std::string>("name"));
         EXPECT_TRUE(c.get<bool>("is_enabled"));
         EXPECT_DOUBLE_EQ(1.0, c.get<double>("rhs"));
         EXPECT_EQ("=", c.get<std::string>("sense"));
 
-        auto sensitivities = c.get<utility::json::JsonArray>("sensitivities");
+        auto sensitivities = c.get<utility::json::JSONArray>("sensitivities");
 
         {
-            auto s = sensitivities.get<utility::json::JsonObject>(0);
+            auto s = sensitivities.get<utility::json::JSONObject>(0);
             EXPECT_EQ("x[0]", s.get<std::string>("variable"));
             EXPECT_DOUBLE_EQ(1.0, s.get<double>("coefficient"));
         }
 
         {
-            auto s = sensitivities.get<utility::json::JsonObject>(4);
+            auto s = sensitivities.get<utility::json::JSONObject>(4);
             EXPECT_EQ("x[4]", s.get<std::string>("variable"));
             EXPECT_DOUBLE_EQ(1.0, s.get<double>("coefficient"));
         }
     }
 
     {
-        auto c = constraints.get<utility::json::JsonObject>(1);
+        auto c = constraints.get<utility::json::JSONObject>(1);
         EXPECT_EQ("c_2", c.get<std::string>("name"));
         EXPECT_TRUE(c.get<bool>("is_enabled"));
         EXPECT_DOUBLE_EQ(5.0, c.get<double>("rhs"));
         EXPECT_EQ("<=", c.get<std::string>("sense"));
 
-        auto sensitivities = c.get<utility::json::JsonArray>("sensitivities");
+        auto sensitivities = c.get<utility::json::JSONArray>("sensitivities");
         {
-            auto s = sensitivities.get<utility::json::JsonObject>(0);
+            auto s = sensitivities.get<utility::json::JSONObject>(0);
             EXPECT_EQ("x[0]", s.get<std::string>("variable"));
             EXPECT_DOUBLE_EQ(-2.0, s.get<double>("coefficient"));
         }
 
         {
-            auto s = sensitivities.get<utility::json::JsonObject>(4);
+            auto s = sensitivities.get<utility::json::JSONObject>(4);
             EXPECT_EQ("x[4]", s.get<std::string>("variable"));
             EXPECT_DOUBLE_EQ(-2.0, s.get<double>("coefficient"));
         }
         {
-            auto s = sensitivities.get<utility::json::JsonObject>(5);
+            auto s = sensitivities.get<utility::json::JSONObject>(5);
             EXPECT_EQ("y", s.get<std::string>("variable"));
             EXPECT_DOUBLE_EQ(1.0, s.get<double>("coefficient"));
         }
     }
 
     {
-        auto c = constraints.get<utility::json::JsonObject>(2);
+        auto c = constraints.get<utility::json::JSONObject>(2);
         EXPECT_EQ("c_3", c.get<std::string>("name"));
         EXPECT_FALSE(c.get<bool>("is_enabled"));
         EXPECT_DOUBLE_EQ(-10.0, c.get<double>("rhs"));
         EXPECT_EQ(">=", c.get<std::string>("sense"));
 
-        auto sensitivities = c.get<utility::json::JsonArray>("sensitivities");
+        auto sensitivities = c.get<utility::json::JSONArray>("sensitivities");
         {
-            auto s = sensitivities.get<utility::json::JsonObject>(0);
+            auto s = sensitivities.get<utility::json::JSONObject>(0);
             EXPECT_EQ("x[0]", s.get<std::string>("variable"));
             EXPECT_DOUBLE_EQ(3.0, s.get<double>("coefficient"));
         }
 
         {
-            auto s = sensitivities.get<utility::json::JsonObject>(4);
+            auto s = sensitivities.get<utility::json::JSONObject>(4);
             EXPECT_EQ("x[4]", s.get<std::string>("variable"));
             EXPECT_DOUBLE_EQ(3.0, s.get<double>("coefficient"));
         }
         {
-            auto s = sensitivities.get<utility::json::JsonObject>(5);
+            auto s = sensitivities.get<utility::json::JSONObject>(5);
             EXPECT_EQ("y", s.get<std::string>("variable"));
             EXPECT_DOUBLE_EQ(1.0, s.get<double>("coefficient"));
         }

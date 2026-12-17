@@ -10,7 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-TEST(TestInteger, is_integer) {
+TEST(TestIntegerUtility, is_integer) {
     EXPECT_TRUE(utility::is_integer(0.0));
     EXPECT_TRUE(utility::is_integer(0));
     EXPECT_TRUE(utility::is_integer(1.0E6));
@@ -18,7 +18,7 @@ TEST(TestInteger, is_integer) {
 }
 
 /*****************************************************************************/
-TEST(TestInteger, ceil_with_offset) {
+TEST(TestIntegerUtility, ceil_with_offset) {
     EXPECT_DOUBLE_EQ(3.0, utility::ceil_with_offset(2.2, 0.0, 1e-5));
     EXPECT_DOUBLE_EQ(3.0, utility::ceil_with_offset(3.0 + 1e-8, 0.0, 1e-5));
     EXPECT_DOUBLE_EQ(0.0, utility::ceil_with_offset(-0.5, 0.0, 1e-5));
@@ -30,7 +30,7 @@ TEST(TestInteger, ceil_with_offset) {
 }
 
 /*****************************************************************************/
-TEST(TestInteger, decimal_places) {
+TEST(TestIntegerUtility, decimal_places) {
     EXPECT_EQ(0, utility::decimal_places(0.0));
     EXPECT_EQ(0, utility::decimal_places(2.0));
     EXPECT_EQ(1, utility::decimal_places(0.5));
@@ -40,7 +40,7 @@ TEST(TestInteger, decimal_places) {
 }
 
 /*****************************************************************************/
-TEST(TestInteger, luby_value) {
+TEST(TestIntegerUtility, luby_value) {
     std::vector<int> expected = {1, 1, 2, 1, 1, 2, 4, 1, 1,
                                  2, 1, 1, 2, 4, 8, 1, 1, 2};
     for (size_t i = 0; i < expected.size(); i++) {

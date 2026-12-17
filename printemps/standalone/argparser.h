@@ -96,8 +96,8 @@ class ArgParser {
     }
 
     /*************************************************************************/
-    static inline const utility::json::JsonObject &option_schema(void) {
-        static const utility::json::JsonObject SCHEMA =
+    static inline const utility::json::JSONObject &option_schema(void) {
+        static const utility::json::JSONObject SCHEMA =
             option::Option{}.to_json();
         return SCHEMA;
     }
@@ -129,7 +129,7 @@ class ArgParser {
         }
 
         const auto &SECTION_OBJECT =
-            std::any_cast<const utility::json::JsonObject &>(
+            std::any_cast<const utility::json::JSONObject &>(
                 SCHEMA.at(SECTION));
         if (!SECTION_OBJECT.find(KEY)) {
             throw std::runtime_error(utility::format_error_location(
@@ -154,8 +154,8 @@ class ArgParser {
             typed_value = utility::ArgParser::parse_boolean(RAW_VALUE, a_NAME);
         } else if (EXPECTED_TYPE == typeid(std::string)) {
             typed_value = RAW_VALUE;
-        } else if (EXPECTED_TYPE == typeid(utility::json::JsonArray)) {
-            utility::json::JsonArray parsed_array;
+        } else if (EXPECTED_TYPE == typeid(utility::json::JSONArray)) {
+            utility::json::JSONArray parsed_array;
             std::string              trimmed = RAW_VALUE;
             const auto               FIRST   = trimmed.find_first_not_of(" \t");
             if (FIRST != std::string::npos) {

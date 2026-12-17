@@ -100,7 +100,7 @@ class Standalone {
             CONFIGURATION.instance_file_name);
 
         if (EXTENSION == "mps" || EXTENSION == "lp") {
-            m_mip.read(CONFIGURATION.instance_file_name);
+            mip::read(CONFIGURATION.instance_file_name, &m_mip);
             try {
                 m_model.mip_handler().import(
                     m_mip, CONFIGURATION.accept_continuous_variables);
@@ -153,13 +153,13 @@ class Standalone {
                 utility::json::read_json_object(CONFIGURATION.option_file_name);
             if (OPTION_OBJECT.find("general")) {
                 const auto &GENERAL_OBJECT =
-                    std::any_cast<const utility::json::JsonObject &>(
+                    std::any_cast<const utility::json::JSONObject &>(
                         OPTION_OBJECT.at("general"));
                 is_specified_time_max_in_file = GENERAL_OBJECT.find("time_max");
             }
             if (OPTION_OBJECT.find("tabu_search")) {
                 const auto &TABU_SEARCH_OBJECT =
-                    std::any_cast<const utility::json::JsonObject &>(
+                    std::any_cast<const utility::json::JSONObject &>(
                         OPTION_OBJECT.at("tabu_search"));
                 is_specified_iteration_max_in_file =
                     TABU_SEARCH_OBJECT.find("outer_iteration_max");
@@ -172,7 +172,7 @@ class Standalone {
         if (!CONFIGURATION.option_overrides.empty()) {
             auto option_json = m_option.to_json();
             for (const auto &override_item : CONFIGURATION.option_overrides) {
-                auto &section_json = std::any_cast<utility::json::JsonObject &>(
+                auto &section_json = std::any_cast<utility::json::JSONObject &>(
                     option_json[override_item.section]);
                 section_json[override_item.key] = override_item.typed_value;
                 if (override_item.section == "tabu_search" &&

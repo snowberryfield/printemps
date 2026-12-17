@@ -202,7 +202,7 @@ TEST_F(TestCDCLBehavior, solve_mps_instance) {
     }
 
     mip::MIP mip_data;
-    mip_data.read_mps(mps_path);
+    mip::read_mps(mps_path, &mip_data);
 
     model::Model<int, double> model;
     model.mip_handler().import(mip_data, false);

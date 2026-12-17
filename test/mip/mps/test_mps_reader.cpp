@@ -27,8 +27,6 @@ TEST_F(TestMPSReader, initialize) {
     EXPECT_EQ("", mps.name);
     EXPECT_TRUE(mps.variables.empty());
     EXPECT_TRUE(mps.constraints.empty());
-    EXPECT_TRUE(mps.variable_names.empty());
-    EXPECT_TRUE(mps.constraint_names.empty());
 }
 
 /*****************************************************************************/
@@ -632,7 +630,7 @@ TEST_F(TestMPSReader, read_mps_00) {
     // Default case
     mip::MIP            mps;
     mip::mps::MPSReader reader(&mps);
-    mps.read_mps("./dat/mps/test_00.mps");
+    mip::read_mps("./dat/mps/test_00.mps", &mps);
     EXPECT_EQ("problem", mps.name);
 
     auto get_sensitivity =
@@ -717,7 +715,7 @@ TEST_F(TestMPSReader, read_mps_00) {
 TEST_F(TestMPSReader, read_mps_01) {
     // Parse a MPS file including the RANGE section with positive range
     // values.
-    mip::MIP mps("./dat/mps/test_01.mps");
+    mip::MIP mps = mip::read("./dat/mps/test_01.mps");
 
     auto c_1 = mps.constraint("_C1");
     EXPECT_EQ(mip::MIPConstraintSense::Greater, c_1.sense);
@@ -748,7 +746,7 @@ TEST_F(TestMPSReader, read_mps_01) {
 TEST_F(TestMPSReader, read_mps_02) {
     // Parse a MPS file including the RANGE section with negative range
     // values.
-    mip::MIP mps("./dat/mps/test_02.mps");
+    mip::MIP mps = mip::read("./dat/mps/test_02.mps");
 
     auto c_1 = mps.constraint("_C1");
     EXPECT_EQ(mip::MIPConstraintSense::Less, c_1.sense);
@@ -779,7 +777,7 @@ TEST_F(TestMPSReader, read_mps_02) {
 TEST_F(TestMPSReader, read_mps_03) {
     // Parse a MPS file including variables not appear in COLUMNS section
     // but in the BOUNDS section.
-    mip::MIP mps("./dat/mps/test_03.mps");
+    mip::MIP mps = mip::read("./dat/mps/test_03.mps");
     EXPECT_EQ("problem", mps.name);
 
     auto x = mps.variable("x");
@@ -791,13 +789,13 @@ TEST_F(TestMPSReader, read_mps_03) {
 TEST_F(TestMPSReader, read_mps_04) {
     // Parse a MPS file without problem name.
     {
-        mip::MIP mps("./dat/mps/test_04a.mps");
+        mip::MIP mps = mip::read("./dat/mps/test_04a.mps");
         EXPECT_EQ("", mps.name);
     }
 
     {
         // Parse a MPS file with problem name in another line.
-        mip::MIP mps("./dat/mps/test_04b.mps");
+        mip::MIP mps = mip::read("./dat/mps/test_04b.mps");
         EXPECT_EQ("problem", mps.name);
     }
 }
@@ -806,7 +804,7 @@ TEST_F(TestMPSReader, read_mps_04) {
 TEST_F(TestMPSReader, read_mps_05) {
     // Parse a MPS file including the OBJNAME section.
     {
-        mip::MIP mps("./dat/mps/test_05a.mps");
+        mip::MIP mps = mip::read("./dat/mps/test_05a.mps");
         EXPECT_EQ("foo", mps.objective.name);
     }
 
@@ -814,13 +812,13 @@ TEST_F(TestMPSReader, read_mps_05) {
     {
         mip::MIP            mps;
         mip::mps::MPSReader reader(&mps);
-        ASSERT_THROW(mps.read_mps("./dat/mps/test_05b.mps"),
+        ASSERT_THROW(mip::read_mps("./dat/mps/test_05b.mps", &mps),
                      std::runtime_error);
     }
 
     // Parse a MPS file including the OBJNAME section in one-line format.
     {
-        mip::MIP mps("./dat/mps/test_05c.mps");
+        mip::MIP mps = mip::read("./dat/mps/test_05c.mps");
         EXPECT_EQ("foo", mps.objective.name);
     }
 }
@@ -829,38 +827,38 @@ TEST_F(TestMPSReader, read_mps_05) {
 TEST_F(TestMPSReader, read_mps_06a) {
     // Parse a MPS file including the OBJSENSE section for minimization.
     {
-        mip::MIP mps("./dat/mps/test_06a.mps");
+        mip::MIP mps = mip::read("./dat/mps/test_06a.mps");
         EXPECT_TRUE(mps.objective.is_minimization);
     }
 
     {
-        mip::MIP mps("./dat/mps/test_06b.mps");
+        mip::MIP mps = mip::read("./dat/mps/test_06b.mps");
         EXPECT_TRUE(mps.objective.is_minimization);
     }
 
     {
-        mip::MIP mps("./dat/mps/test_06c.mps");
+        mip::MIP mps = mip::read("./dat/mps/test_06c.mps");
         EXPECT_TRUE(mps.objective.is_minimization);
     }
 
     {
-        mip::MIP mps("./dat/mps/test_06d.mps");
+        mip::MIP mps = mip::read("./dat/mps/test_06d.mps");
         EXPECT_TRUE(mps.objective.is_minimization);
     }
 
     {
-        mip::MIP mps("./dat/mps/test_06e.mps");
+        mip::MIP mps = mip::read("./dat/mps/test_06e.mps");
         EXPECT_TRUE(mps.objective.is_minimization);
     }
 
     {
-        mip::MIP mps("./dat/mps/test_06f.mps");
+        mip::MIP mps = mip::read("./dat/mps/test_06f.mps");
         EXPECT_TRUE(mps.objective.is_minimization);
     }
 
     // Parse a MPS file including the OBJSENSE section in one-line format.
     {
-        mip::MIP mps("./dat/mps/test_06g.mps");
+        mip::MIP mps = mip::read("./dat/mps/test_06g.mps");
         EXPECT_TRUE(mps.objective.is_minimization);
     }
 }
@@ -869,38 +867,38 @@ TEST_F(TestMPSReader, read_mps_06a) {
 TEST_F(TestMPSReader, read_mps_07a) {
     // Parse a MPS file including the OBJSENSE section for maximization.
     {
-        mip::MIP mps("./dat/mps/test_07a.mps");
+        mip::MIP mps = mip::read("./dat/mps/test_07a.mps");
         EXPECT_FALSE(mps.objective.is_minimization);
     }
 
     {
-        mip::MIP mps("./dat/mps/test_07b.mps");
+        mip::MIP mps = mip::read("./dat/mps/test_07b.mps");
         EXPECT_FALSE(mps.objective.is_minimization);
     }
 
     {
-        mip::MIP mps("./dat/mps/test_07c.mps");
+        mip::MIP mps = mip::read("./dat/mps/test_07c.mps");
         EXPECT_FALSE(mps.objective.is_minimization);
     }
 
     {
-        mip::MIP mps("./dat/mps/test_07d.mps");
+        mip::MIP mps = mip::read("./dat/mps/test_07d.mps");
         EXPECT_FALSE(mps.objective.is_minimization);
     }
 
     {
-        mip::MIP mps("./dat/mps/test_07e.mps");
+        mip::MIP mps = mip::read("./dat/mps/test_07e.mps");
         EXPECT_FALSE(mps.objective.is_minimization);
     }
 
     {
-        mip::MIP mps("./dat/mps/test_07f.mps");
+        mip::MIP mps = mip::read("./dat/mps/test_07f.mps");
         EXPECT_FALSE(mps.objective.is_minimization);
     }
 
     // Parse a MPS file including the OBJSENSE section in one-line format.
     {
-        mip::MIP mps("./dat/mps/test_07g.mps");
+        mip::MIP mps = mip::read("./dat/mps/test_07g.mps");
         EXPECT_FALSE(mps.objective.is_minimization);
     }
 }
@@ -918,7 +916,7 @@ TEST_F(TestMPSReader, setup) {
 /*****************************************************************************/
 TEST_F(TestMPSReader, read_string) {
     const std::string CONTENT =
-        mip::read_file_to_string("./dat/mps/test_03.mps", "MPS");
+        mip::read_file_to_string("./dat/mps/test_03.mps");
     mip::MIP mip_data;
     mip::mps::MPSReader::read_string(CONTENT, &mip_data);
     EXPECT_EQ(1u, mip_data.variables.size());

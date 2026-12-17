@@ -51,8 +51,8 @@ class Profiler {
     }
 
     /*************************************************************************/
-    inline json::JsonObject node_to_json(const ProfileNode* a_node) const {
-        json::JsonObject object;
+    inline json::JSONObject node_to_json(const ProfileNode* a_node) const {
+        json::JSONObject object;
         object.emplace_back("name", a_node->name);
         object.emplace_back("total_time", a_node->total_time);
         if (!a_node->children.empty()) {
@@ -61,7 +61,7 @@ class Profiler {
         object.emplace_back("count", a_node->count);
 
         if (!a_node->children.empty()) {
-            json::JsonArray children_array;
+            json::JSONArray children_array;
             for (const auto* child : a_node->children) {
                 children_array.emplace_back(this->node_to_json(child));
             }
@@ -207,9 +207,9 @@ class Profiler {
     }
 
     /*************************************************************************/
-    inline json::JsonObject to_json(void) const {
-        json::JsonObject object;
-        json::JsonArray  root_children;
+    inline json::JSONObject to_json(void) const {
+        json::JSONObject object;
+        json::JSONArray  root_children;
         for (const auto* child : m_root.children) {
             root_children.emplace_back(this->node_to_json(child));
         }

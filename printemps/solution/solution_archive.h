@@ -217,7 +217,7 @@ class SolutionArchive {
 
     /*************************************************************************/
     void write_solutions_json(const std::string& a_FILE_NAME) const {
-        utility::json::JsonObject object;
+        utility::json::JSONObject object;
 
         // Summary
         object.emplace_back("version", constant::VERSION);
@@ -226,16 +226,16 @@ class SolutionArchive {
         object.emplace_back("number_of_constraints", m_number_of_constraints);
 
         /// Solutions
-        utility::json::JsonArray solution_array;
+        utility::json::JSONArray solution_array;
 
         for (const auto& solution : m_solutions) {
-            utility::json::JsonObject solution_object;
+            utility::json::JSONObject solution_object;
             solution_object.emplace_back("is_feasible", solution.is_feasible);
             solution_object.emplace_back("objective", solution.objective);
             solution_object.emplace_back("total_violation",
                                          solution.total_violation);
 
-            utility::json::JsonObject variable_object;
+            utility::json::JSONObject variable_object;
 
             for (const auto& variable : solution.variables) {
                 variable_object.emplace_back(variable.first, variable.second);

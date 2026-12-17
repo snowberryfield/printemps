@@ -8,25 +8,25 @@
 
 namespace printemps::utility::json {
 /*****************************************************************************/
-struct JsonArray;
+struct JSONArray;
 
 /*****************************************************************************/
-using JsonObjectBody = std::vector<std::pair<std::string, std::any>>;
+using JSONObjectBody = std::vector<std::pair<std::string, std::any>>;
 
 /*****************************************************************************/
-struct JsonObject {
-    JsonObjectBody                               body;
+struct JSONObject {
+    JSONObjectBody                               body;
     std::unordered_map<std::string, std::size_t> map;
     int                                          indent_level;
 
     /*************************************************************************/
-    JsonObject(void) {
+    JSONObject(void) {
         this->initialize();
     }
 
     /*************************************************************************/
     template <class T>
-    JsonObject(const std::string& a_KEY, const T& a_VALUE) {
+    JSONObject(const std::string& a_KEY, const T& a_VALUE) {
         this->initialize();
         this->emplace_back(a_KEY, a_VALUE);
     }

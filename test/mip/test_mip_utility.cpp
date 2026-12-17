@@ -22,24 +22,28 @@ class TestMIPUtility : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestMIPUtility, parse_double) {
-    EXPECT_DOUBLE_EQ(0.0, mip::parse_double("0", "MIP"));
-    EXPECT_DOUBLE_EQ(1.0, mip::parse_double("1", "MIP"));
-    EXPECT_DOUBLE_EQ(-1.0, mip::parse_double("-1", "MIP"));
-    EXPECT_DOUBLE_EQ(3.14159, mip::parse_double("3.14159", "MIP"));
-    EXPECT_DOUBLE_EQ(1.5e-4, mip::parse_double("1.5e-4", "MIP"));
-    EXPECT_THROW(mip::parse_double("invalid", "MIP"), std::runtime_error);
-    EXPECT_THROW(mip::parse_double("NaN", "MIP"), std::runtime_error);
-    EXPECT_THROW(mip::parse_double("Inf", "MIP"), std::runtime_error);
-    EXPECT_THROW(mip::parse_double("-inf", "MIP"), std::runtime_error);
-    EXPECT_THROW(mip::parse_double("1e400", "MIP"), std::runtime_error);
+    EXPECT_DOUBLE_EQ(0.0, mip::parse_double("0"));
+    EXPECT_DOUBLE_EQ(1.0, mip::parse_double("1"));
+    EXPECT_DOUBLE_EQ(-1.0, mip::parse_double("-1"));
+    EXPECT_DOUBLE_EQ(3.14159, mip::parse_double("3.14159"));
+    EXPECT_DOUBLE_EQ(1.5e-4, mip::parse_double("1.5e-4"));
+}
+
+/*****************************************************************************/
+TEST_F(TestMIPUtility, parse_double_throws) {
+    EXPECT_THROW(mip::parse_double("invalid"), std::runtime_error);
+    EXPECT_THROW(mip::parse_double("NaN"), std::runtime_error);
+    EXPECT_THROW(mip::parse_double("Inf"), std::runtime_error);
+    EXPECT_THROW(mip::parse_double("-inf"), std::runtime_error);
+    EXPECT_THROW(mip::parse_double("1e400"), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestMIPUtility, read_file_to_string) {
     const std::string CONTENT =
-        mip::read_file_to_string("./dat/mps/test_03.mps", "MPS");
+        mip::read_file_to_string("./dat/mps/test_03.mps");
     EXPECT_FALSE(CONTENT.empty());
-    EXPECT_THROW(mip::read_file_to_string("nonexistent_file.mps", "MPS"),
+    EXPECT_THROW(mip::read_file_to_string("nonexistent_file.mps"),
                  std::runtime_error);
 }
 

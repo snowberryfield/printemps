@@ -82,7 +82,7 @@ struct CDCLOption {
     }
 
     /*************************************************************************/
-    CDCLOption(const utility::json::JsonObject &a_OBJECT) {
+    CDCLOption(const utility::json::JSONObject &a_OBJECT) {
         this->setup(a_OBJECT);
     }
 
@@ -315,7 +315,7 @@ struct CDCLOption {
     }
 
     /**************************************************************************/
-    inline void setup(const utility::json::JsonObject &a_OBJECT) {
+    inline void setup(const utility::json::JSONObject &a_OBJECT) {
         this->initialize();
 
         read_json(&this->is_enabled, "is_enabled", a_OBJECT);
@@ -371,8 +371,8 @@ struct CDCLOption {
     }
 
     /**************************************************************************/
-    inline utility::json::JsonObject to_json(void) const {
-        utility::json::JsonObject object;
+    inline utility::json::JSONObject to_json(void) const {
+        utility::json::JSONObject object;
         object.emplace_back("is_enabled", this->is_enabled);
         object.emplace_back("iteration_max", this->iteration_max);
         object.emplace_back("time_max", this->time_max);

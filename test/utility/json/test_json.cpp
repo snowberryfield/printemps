@@ -10,157 +10,33 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-TEST(TestJson, parse_json_object) {
-    using JsonObject = utility::json::JsonObject;
-    using JsonArray  = utility::json::JsonArray;
+TEST(TestJSON, parse_json_object) {
+    using JSONObject = utility::json::JSONObject;
+    using JSONArray  = utility::json::JSONArray;
 
-    std::string str =
-        "{\"key_0\":1,\"key_1\":3.14,\"key_2\":\"hoge "
-        "hoge\",\"key_3\":{\"key_3_1\":null},\"key_4\":[1,2]}";
+    /// Basic object
+    {
+        std::string str =
+            "{\"key_0\":1,\"key_1\":3.14,\"key_2\":\"hoge "
+            "hoge\",\"key_3\":{\"key_3_1\":null},\"key_4\":[1,2]}";
 
-    auto object = utility::json::parse_json_object(str);
+        auto object = utility::json::parse_json_object(str);
 
-    EXPECT_EQ(1, object.get<int>("key_0"));
-    EXPECT_DOUBLE_EQ(3.14, object.get<double>("key_1"));
-    EXPECT_EQ("hoge hoge", object.get<std::string>("key_2"));
-    EXPECT_EQ(nullptr,
-              object.get<JsonObject>("key_3").get<std::nullptr_t>("key_3_1"));
-    EXPECT_EQ(1, object.get<JsonArray>("key_4").get<int>(0));
-    EXPECT_EQ(2, object.get<JsonArray>("key_4").get<int>(1));
-}
+        EXPECT_EQ(1, object.get<int>("key_0"));
+        EXPECT_DOUBLE_EQ(3.14, object.get<double>("key_1"));
+        EXPECT_EQ("hoge hoge", object.get<std::string>("key_2"));
+        EXPECT_EQ(
+            nullptr,
+            object.get<JSONObject>("key_3").get<std::nullptr_t>("key_3_1"));
+        EXPECT_EQ(1, object.get<JSONArray>("key_4").get<int>(0));
+        EXPECT_EQ(2, object.get<JSONArray>("key_4").get<int>(1));
+    }
 
-/*****************************************************************************/
-TEST(TestJson, parse_json_array) {
-    using JsonObject = utility::json::JsonObject;
-    using JsonArray  = utility::json::JsonArray;
-
-    std::string str =
-        "[{\"key_0\":1},{\"key_1\":3.14},{\"key_2\":\"hoge "
-        "hoge\"},{\"key_3\":null},{\"key_4\":[1,2]}]";
-
-    auto array = utility::json::parse_json_array(str);
-
-    EXPECT_EQ(1, array.get<JsonObject>(0).get<int>("key_0"));
-    EXPECT_DOUBLE_EQ(3.14, array.get<JsonObject>(1).get<double>("key_1"));
-    EXPECT_EQ("hoge hoge", array.get<JsonObject>(2).get<std::string>("key_2"));
-    EXPECT_EQ(nullptr, array.get<JsonObject>(3).get<std::nullptr_t>("key_3"));
-    EXPECT_EQ(1, array.get<JsonObject>(4).get<JsonArray>("key_4").get<int>(0));
-    EXPECT_EQ(2, array.get<JsonObject>(4).get<JsonArray>("key_4").get<int>(1));
-}
-
-/*****************************************************************************/
-TEST(TestJson, add_integer_item) {
-    using JsonObject = utility::json::JsonObject;
-    using JsonArray  = utility::json::JsonArray;
-    JsonObject object;
-    object.emplace_back("key", 0);
-
-    EXPECT_EQ(0, object.get<int>("key"));
-    EXPECT_EQ(0, std::any_cast<int>(object["key"]));
-
-    ASSERT_THROW(object.get<double>("key"), std::runtime_error);
-    ASSERT_THROW(object.get<std::string>("key"), std::runtime_error);
-    ASSERT_THROW(object.get<JsonArray>("key"), std::runtime_error);
-    ASSERT_THROW(object.get<JsonObject>("key"), std::runtime_error);
-}
-
-/*****************************************************************************/
-TEST(TestJson, add_double_item) {
-    using JsonObject = utility::json::JsonObject;
-    using JsonArray  = utility::json::JsonArray;
-    JsonObject object;
-    object.emplace_back("key", 3.14);
-
-    EXPECT_DOUBLE_EQ(3.14, object.get<double>("key"));
-    EXPECT_DOUBLE_EQ(3.14, std::any_cast<double>(object["key"]));
-
-    ASSERT_THROW(object.get<int>("key"), std::runtime_error);
-    ASSERT_THROW(object.get<std::string>("key"), std::runtime_error);
-    ASSERT_THROW(object.get<JsonArray>("key"), std::runtime_error);
-    ASSERT_THROW(object.get<JsonObject>("key"), std::runtime_error);
-}
-
-/*****************************************************************************/
-TEST(TestJson, add_string_item) {
-    using JsonObject = utility::json::JsonObject;
-    using JsonArray  = utility::json::JsonArray;
-    JsonObject object;
-    object.emplace_back("key", std::string("value"));
-
-    EXPECT_EQ("value", object.get<std::string>("key"));
-    EXPECT_EQ("value", std::any_cast<std::string>(object["key"]));
-
-    ASSERT_THROW(object.get<int>("key"), std::runtime_error);
-    ASSERT_THROW(object.get<double>("key"), std::runtime_error);
-    ASSERT_THROW(object.get<JsonArray>("key"), std::runtime_error);
-    ASSERT_THROW(object.get<JsonObject>("key"), std::runtime_error);
-}
-
-/*****************************************************************************/
-TEST(TestJson, add_json_object_item) {
-    using JsonObject = utility::json::JsonObject;
-    using JsonArray  = utility::json::JsonArray;
-    JsonObject object;
-    JsonObject sub;
-    sub.emplace_back("sub_0", 0);
-    sub.emplace_back("sub_1", 3.14);
-    sub.emplace_back("sub_2", std::string("value"));
-    object.emplace_back("key", sub);
-
-    EXPECT_EQ(0, object.get<JsonObject>("key").get<int>("sub_0"));
-    EXPECT_DOUBLE_EQ(3.14, object.get<JsonObject>("key").get<double>("sub_1"));
-    EXPECT_EQ("value", object.get<JsonObject>("key").get<std::string>("sub_2"));
-
-    ASSERT_THROW(object.get<int>("key"), std::runtime_error);
-    ASSERT_THROW(object.get<double>("key"), std::runtime_error);
-    ASSERT_THROW(object.get<std::string>("key"), std::runtime_error);
-    ASSERT_THROW(object.get<JsonArray>("key"), std::runtime_error);
-}
-
-/*****************************************************************************/
-TEST(TestJson, add_json_array_item) {
-    using JsonObject = utility::json::JsonObject;
-    using JsonArray  = utility::json::JsonArray;
-    JsonObject object;
-    JsonArray  sub;
-    sub.emplace_back(0);
-    sub.emplace_back(3.14);
-    sub.emplace_back(std::string("value"));
-    object.emplace_back("key", sub);
-
-    EXPECT_EQ(0, object.get<JsonArray>("key").get<int>(0));
-    EXPECT_DOUBLE_EQ(3.14, object.get<JsonArray>("key").get<double>(1));
-    EXPECT_EQ("value", object.get<JsonArray>("key").get<std::string>(2));
-
-    ASSERT_THROW(object.get<int>("key"), std::runtime_error);
-    ASSERT_THROW(object.get<double>("key"), std::runtime_error);
-    ASSERT_THROW(object.get<std::string>("key"), std::runtime_error);
-    ASSERT_THROW(object.get<JsonObject>("key"), std::runtime_error);
-}
-
-/*****************************************************************************/
-TEST(TestJson, find) {
-    using JsonObject = utility::json::JsonObject;
-    JsonObject object;
-    object.emplace_back("key", 0);
-
-    EXPECT_TRUE(object.find("key"));
-    EXPECT_FALSE(object.find("key_key"));
-}
-
-/*****************************************************************************/
-TEST(TestJson, parse_edge_cases_and_errors) {
-    using JsonObject = utility::json::JsonObject;
-    using JsonArray  = utility::json::JsonArray;
-
-    /// Empty object and array
+    /// Empty object
     {
         auto empty_object = utility::json::parse_json_object("{}");
         EXPECT_FALSE(empty_object.find("missing"));
         EXPECT_THROW(empty_object.get<int>("missing"), std::out_of_range);
-
-        auto empty_array = utility::json::parse_json_array("[]");
-        EXPECT_EQ(0u, empty_array.body.size());
     }
 
     /// Booleans, negative numbers, scientific notation, 64-bit integers,
@@ -184,14 +60,211 @@ TEST(TestJson, parse_edge_cases_and_errors) {
         EXPECT_EQ("a\"b\\c\nd\te", object.get<std::string>("escaped"));
     }
 
+    /// UTF-8 BOM prefix is handled cleanly
+    {
+        const std::string BOM_JSON = "\xEF\xBB\xBF{\"a\": 42}";
+        auto              parsed   = utility::json::parse_json_object(BOM_JSON);
+        EXPECT_EQ(42, parsed.get<int>("a"));
+    }
+}
+
+/*****************************************************************************/
+TEST(TestJSON, parse_json_object_throws) {
+    /// Excessive nesting depth throws std::runtime_error instead of overflowing
+    {
+        const int   EXCEED = utility::json::JSONParser::MAX_RECURSION_DEPTH + 1;
+        std::string deep_object;
+        deep_object.reserve(EXCEED * 6 + 1);
+        for (int i = 0; i < EXCEED; i++) {
+            deep_object += "{\"a\":";
+        }
+        deep_object += "1";
+        for (int i = 0; i < EXCEED; i++) {
+            deep_object += "}";
+        }
+        EXPECT_THROW(utility::json::parse_json_object(deep_object),
+                     std::runtime_error);
+    }
+
+    /// Malformed JSON object throws std::runtime_error
+    EXPECT_THROW(utility::json::parse_json_object(""), std::runtime_error);
+    EXPECT_THROW(utility::json::parse_json_object("{"), std::runtime_error);
+    EXPECT_THROW(utility::json::parse_json_object("{\"a\": ---}"),
+                 std::runtime_error);
+    EXPECT_THROW(utility::json::parse_json_object("{\"a\": 1.2.3}"),
+                 std::runtime_error);
+    EXPECT_THROW(utility::json::parse_json_object("{\"a\": 1-2}"),
+                 std::runtime_error);
+    EXPECT_THROW(utility::json::parse_json_object("{\"a\": \"unterminated}"),
+                 std::runtime_error);
+    EXPECT_THROW(utility::json::parse_json_object("{\"a\": tru}"),
+                 std::runtime_error);
+    EXPECT_THROW(utility::json::parse_json_object("{\"a\" 1}"),
+                 std::runtime_error);
+}
+
+/*****************************************************************************/
+TEST(TestJSON, parse_json_array) {
+    using JSONObject = utility::json::JSONObject;
+    using JSONArray  = utility::json::JSONArray;
+
+    /// Basic array
+    {
+        std::string str =
+            "[{\"key_0\":1},{\"key_1\":3.14},{\"key_2\":\"hoge "
+            "hoge\"},{\"key_3\":null},{\"key_4\":[1,2]}]";
+
+        auto array = utility::json::parse_json_array(str);
+
+        EXPECT_EQ(1, array.get<JSONObject>(0).get<int>("key_0"));
+        EXPECT_DOUBLE_EQ(3.14, array.get<JSONObject>(1).get<double>("key_1"));
+        EXPECT_EQ("hoge hoge",
+                  array.get<JSONObject>(2).get<std::string>("key_2"));
+        EXPECT_EQ(nullptr,
+                  array.get<JSONObject>(3).get<std::nullptr_t>("key_3"));
+        EXPECT_EQ(1,
+                  array.get<JSONObject>(4).get<JSONArray>("key_4").get<int>(0));
+        EXPECT_EQ(2,
+                  array.get<JSONObject>(4).get<JSONArray>("key_4").get<int>(1));
+    }
+
+    /// Empty array
+    {
+        auto empty_array = utility::json::parse_json_array("[]");
+        EXPECT_EQ(0u, empty_array.body.size());
+    }
+}
+
+/*****************************************************************************/
+TEST(TestJSON, parse_json_array_throws) {
+    /// Excessive nesting depth throws std::runtime_error instead of overflowing
+    {
+        const int   EXCEED = utility::json::JSONParser::MAX_RECURSION_DEPTH + 1;
+        std::string deep_array(EXCEED, '[');
+        deep_array += '1';
+        deep_array.append(EXCEED, ']');
+        EXPECT_THROW(utility::json::parse_json_array(deep_array),
+                     std::runtime_error);
+    }
+
+    /// Malformed JSON array throws std::runtime_error
+    EXPECT_THROW(utility::json::parse_json_array("["), std::runtime_error);
+    EXPECT_THROW(utility::json::parse_json_array("[1, 2"), std::runtime_error);
+}
+
+/*****************************************************************************/
+TEST(TestJSON, add_integer_item) {
+    using JSONObject = utility::json::JSONObject;
+    using JSONArray  = utility::json::JSONArray;
+    JSONObject object;
+    object.emplace_back("key", 0);
+
+    EXPECT_EQ(0, object.get<int>("key"));
+    EXPECT_EQ(0, std::any_cast<int>(object["key"]));
+
+    ASSERT_THROW(object.get<double>("key"), std::runtime_error);
+    ASSERT_THROW(object.get<std::string>("key"), std::runtime_error);
+    ASSERT_THROW(object.get<JSONArray>("key"), std::runtime_error);
+    ASSERT_THROW(object.get<JSONObject>("key"), std::runtime_error);
+}
+
+/*****************************************************************************/
+TEST(TestJSON, add_double_item) {
+    using JSONObject = utility::json::JSONObject;
+    using JSONArray  = utility::json::JSONArray;
+    JSONObject object;
+    object.emplace_back("key", 3.14);
+
+    EXPECT_DOUBLE_EQ(3.14, object.get<double>("key"));
+    EXPECT_DOUBLE_EQ(3.14, std::any_cast<double>(object["key"]));
+
+    ASSERT_THROW(object.get<int>("key"), std::runtime_error);
+    ASSERT_THROW(object.get<std::string>("key"), std::runtime_error);
+    ASSERT_THROW(object.get<JSONArray>("key"), std::runtime_error);
+    ASSERT_THROW(object.get<JSONObject>("key"), std::runtime_error);
+}
+
+/*****************************************************************************/
+TEST(TestJSON, add_string_item) {
+    using JSONObject = utility::json::JSONObject;
+    using JSONArray  = utility::json::JSONArray;
+    JSONObject object;
+    object.emplace_back("key", std::string("value"));
+
+    EXPECT_EQ("value", object.get<std::string>("key"));
+    EXPECT_EQ("value", std::any_cast<std::string>(object["key"]));
+
+    ASSERT_THROW(object.get<int>("key"), std::runtime_error);
+    ASSERT_THROW(object.get<double>("key"), std::runtime_error);
+    ASSERT_THROW(object.get<JSONArray>("key"), std::runtime_error);
+    ASSERT_THROW(object.get<JSONObject>("key"), std::runtime_error);
+}
+
+/*****************************************************************************/
+TEST(TestJSON, add_json_object_item) {
+    using JSONObject = utility::json::JSONObject;
+    using JSONArray  = utility::json::JSONArray;
+    JSONObject object;
+    JSONObject sub;
+    sub.emplace_back("sub_0", 0);
+    sub.emplace_back("sub_1", 3.14);
+    sub.emplace_back("sub_2", std::string("value"));
+    object.emplace_back("key", sub);
+
+    EXPECT_EQ(0, object.get<JSONObject>("key").get<int>("sub_0"));
+    EXPECT_DOUBLE_EQ(3.14, object.get<JSONObject>("key").get<double>("sub_1"));
+    EXPECT_EQ("value", object.get<JSONObject>("key").get<std::string>("sub_2"));
+
+    ASSERT_THROW(object.get<int>("key"), std::runtime_error);
+    ASSERT_THROW(object.get<double>("key"), std::runtime_error);
+    ASSERT_THROW(object.get<std::string>("key"), std::runtime_error);
+    ASSERT_THROW(object.get<JSONArray>("key"), std::runtime_error);
+}
+
+/*****************************************************************************/
+TEST(TestJSON, add_json_array_item) {
+    using JSONObject = utility::json::JSONObject;
+    using JSONArray  = utility::json::JSONArray;
+    JSONObject object;
+    JSONArray  sub;
+    sub.emplace_back(0);
+    sub.emplace_back(3.14);
+    sub.emplace_back(std::string("value"));
+    object.emplace_back("key", sub);
+
+    EXPECT_EQ(0, object.get<JSONArray>("key").get<int>(0));
+    EXPECT_DOUBLE_EQ(3.14, object.get<JSONArray>("key").get<double>(1));
+    EXPECT_EQ("value", object.get<JSONArray>("key").get<std::string>(2));
+
+    ASSERT_THROW(object.get<int>("key"), std::runtime_error);
+    ASSERT_THROW(object.get<double>("key"), std::runtime_error);
+    ASSERT_THROW(object.get<std::string>("key"), std::runtime_error);
+    ASSERT_THROW(object.get<JSONObject>("key"), std::runtime_error);
+}
+
+/*****************************************************************************/
+TEST(TestJSON, find) {
+    using JSONObject = utility::json::JSONObject;
+    JSONObject object;
+    object.emplace_back("key", 0);
+
+    EXPECT_TRUE(object.find("key"));
+    EXPECT_FALSE(object.find("key_key"));
+}
+
+/*****************************************************************************/
+TEST(TestJSON, serialize_json_object) {
+    using JSONObject = utility::json::JSONObject;
+    using JSONArray  = utility::json::JSONArray;
+
     /// Round-trip serialization
     {
-        JsonObject object;
+        JSONObject object;
         object.emplace_back("integer", 123);
         object.emplace_back("floating", 2.5);
         object.emplace_back("flag", true);
         object.emplace_back("text", std::string("hello"));
-        JsonArray array;
+        JSONArray array;
         array.emplace_back(1);
         array.emplace_back(2);
         object.emplace_back("list", array);
@@ -204,12 +277,12 @@ TEST(TestJson, parse_edge_cases_and_errors) {
         EXPECT_DOUBLE_EQ(2.5, parsed.get<double>("floating"));
         EXPECT_TRUE(parsed.get<bool>("flag"));
         EXPECT_EQ("hello", parsed.get<std::string>("text"));
-        EXPECT_EQ(2u, parsed.get<JsonArray>("list").body.size());
+        EXPECT_EQ(2u, parsed.get<JSONArray>("list").body.size());
     }
 
     /// Non-finite floating-point values serialize as null (RFC 8259)
     {
-        JsonObject object;
+        JSONObject object;
         object.emplace_back("positive_infinity",
                             std::numeric_limits<double>::infinity());
         object.emplace_back("negative_infinity",
@@ -234,7 +307,7 @@ TEST(TestJson, parse_edge_cases_and_errors) {
 
     /// Special characters in keys and string values are properly escaped
     {
-        JsonObject        object;
+        JSONObject        object;
         const std::string KEY = "bad\"key\\with\nnewline\tctrl";
         const std::string VALUE =
             std::string("quote\"slash\\bs\bff\fnl\ncr\rtab\tctrl") +
@@ -252,7 +325,7 @@ TEST(TestJson, parse_edge_cases_and_errors) {
         EXPECT_NE(std::string::npos, SERIALIZED.find("\\u001f"));
 
         /// Round-trip parse of standard escapes
-        JsonObject        round_trip_object;
+        JSONObject        round_trip_object;
         const std::string ROUND_TRIP_KEY   = "k\"\\a\nb\tc";
         const std::string ROUND_TRIP_VALUE = "v\"\\a\bb\fc\nd\re\tf";
         round_trip_object.emplace_back(ROUND_TRIP_KEY, ROUND_TRIP_VALUE);
@@ -261,53 +334,6 @@ TEST(TestJson, parse_edge_cases_and_errors) {
                                              round_trip_object, 0);
         auto parsed = utility::json::parse_json_object(round_trip_stream.str());
         EXPECT_EQ(ROUND_TRIP_VALUE, parsed.get<std::string>(ROUND_TRIP_KEY));
-    }
-
-    /// Excessive nesting depth throws std::runtime_error instead of overflowing
-    {
-        const int   EXCEED = utility::json::JsonParser::MAX_RECURSION_DEPTH + 1;
-        std::string deep_object;
-        deep_object.reserve(EXCEED * 6 + 1);
-        for (int i = 0; i < EXCEED; i++) {
-            deep_object += "{\"a\":";
-        }
-        deep_object += "1";
-        for (int i = 0; i < EXCEED; i++) {
-            deep_object += "}";
-        }
-        EXPECT_THROW(utility::json::parse_json_object(deep_object),
-                     std::runtime_error);
-
-        std::string deep_array(EXCEED, '[');
-        deep_array += '1';
-        deep_array.append(EXCEED, ']');
-        EXPECT_THROW(utility::json::parse_json_array(deep_array),
-                     std::runtime_error);
-    }
-
-    /// Malformed JSON throws std::runtime_error
-    EXPECT_THROW(utility::json::parse_json_object(""), std::runtime_error);
-    EXPECT_THROW(utility::json::parse_json_object("{"), std::runtime_error);
-    EXPECT_THROW(utility::json::parse_json_array("["), std::runtime_error);
-    EXPECT_THROW(utility::json::parse_json_object("{\"a\": ---}"),
-                 std::runtime_error);
-    EXPECT_THROW(utility::json::parse_json_object("{\"a\": 1.2.3}"),
-                 std::runtime_error);
-    EXPECT_THROW(utility::json::parse_json_object("{\"a\": 1-2}"),
-                 std::runtime_error);
-    EXPECT_THROW(utility::json::parse_json_object("{\"a\": \"unterminated}"),
-                 std::runtime_error);
-    EXPECT_THROW(utility::json::parse_json_object("{\"a\": tru}"),
-                 std::runtime_error);
-    EXPECT_THROW(utility::json::parse_json_object("{\"a\" 1}"),
-                 std::runtime_error);
-    EXPECT_THROW(utility::json::parse_json_array("[1, 2"), std::runtime_error);
-
-    /// UTF-8 BOM prefix is handled cleanly
-    {
-        const std::string BOM_JSON = "\xEF\xBB\xBF{\"a\": 42}";
-        auto              parsed   = utility::json::parse_json_object(BOM_JSON);
-        EXPECT_EQ(42, parsed.get<int>("a"));
     }
 }
 

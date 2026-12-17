@@ -177,18 +177,6 @@ TEST(TestArgParser, parse) {
 
     {
         standalone::ArgParser argparser;
-        EXPECT_THROW(argparser.parse({"printemps", "-j", "0", "test.mps"}),
-                     std::runtime_error);
-        EXPECT_THROW(argparser.parse({"printemps", "-j", "-2", "test.mps"}),
-                     std::runtime_error);
-        EXPECT_THROW(argparser.parse({"printemps", "-c", "0", "test.mps"}),
-                     std::runtime_error);
-        EXPECT_THROW(argparser.parse({"printemps", "-t", "nan", "test.mps"}),
-                     std::runtime_error);
-    }
-
-    {
-        standalone::ArgParser argparser;
         const char           *argv[] = {"printemps", "-r", "12345", "test.mps"};
         argparser.parse(4, argv);
         ASSERT_TRUE(argparser.configuration().seed.has_value());
@@ -312,10 +300,27 @@ TEST(TestArgParser, parse) {
         EXPECT_EQ("general", OVERRIDES[5].section);
         EXPECT_EQ("algorithm_sequence", OVERRIDES[5].key);
         const auto PARSED_SEQUENCE =
-            std::any_cast<utility::json::JsonArray>(OVERRIDES[5].typed_value);
+            std::any_cast<utility::json::JSONArray>(OVERRIDES[5].typed_value);
         ASSERT_EQ(2u, PARSED_SEQUENCE.body.size());
         EXPECT_EQ("CDCL", PARSED_SEQUENCE.get<std::string>(0));
         EXPECT_EQ("TabuSearch", PARSED_SEQUENCE.get<std::string>(1));
+    }
+
+}
+
+/*****************************************************************************/
+TEST(TestArgParser, parse_throws) {
+    // Numeric range / NaN validation errors
+    {
+        standalone::ArgParser argparser;
+        EXPECT_THROW(argparser.parse({"printemps", "-j", "0", "test.mps"}),
+                     std::runtime_error);
+        EXPECT_THROW(argparser.parse({"printemps", "-j", "-2", "test.mps"}),
+                     std::runtime_error);
+        EXPECT_THROW(argparser.parse({"printemps", "-c", "0", "test.mps"}),
+                     std::runtime_error);
+        EXPECT_THROW(argparser.parse({"printemps", "-t", "nan", "test.mps"}),
+                     std::runtime_error);
     }
 
     // Validation errors

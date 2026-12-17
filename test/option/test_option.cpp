@@ -639,22 +639,22 @@ TEST(TestOption, setup) {
     }
 
     /**
-     * Setup directly from a partial JsonObject: specified fields are applied
+     * Setup directly from a partial JSONObject: specified fields are applied
      * and omitted sections retain their default values.
      */
     {
-        utility::json::JsonObject general_object;
+        utility::json::JSONObject general_object;
         general_object.emplace_back("seed", 123);
         general_object.emplace_back("time_max", 45.5);
 
-        utility::json::JsonObject output_object;
+        utility::json::JSONObject output_object;
         output_object.emplace_back("verbose", std::string("Minimal"));
 
-        utility::json::JsonObject evaluation_cache_object;
+        utility::json::JSONObject evaluation_cache_object;
         evaluation_cache_object.emplace_back("max_edge_count",
                                              static_cast<int64_t>(5000000));
 
-        utility::json::JsonObject option_object;
+        utility::json::JSONObject option_object;
         option_object.emplace_back("general", general_object);
         option_object.emplace_back("output", output_object);
         option_object.emplace_back("evaluation_cache", evaluation_cache_object);
@@ -688,7 +688,7 @@ TEST(TestOption, to_json) {
 
     /// general
     auto general =
-        std::any_cast<utility::json::JsonObject>(object.at("general"));
+        std::any_cast<utility::json::JSONObject>(object.at("general"));
 
     EXPECT_DOUBLE_EQ(  //
         0.1,           //
@@ -702,7 +702,7 @@ TEST(TestOption, to_json) {
         2,      //
         to_int(general.at("seed")));
 
-    auto algorithm_sequence = std::any_cast<utility::json::JsonArray>(
+    auto algorithm_sequence = std::any_cast<utility::json::JSONArray>(
         general.at("algorithm_sequence"));
     ASSERT_EQ(3u, algorithm_sequence.body.size());
     EXPECT_EQ("CDCL", algorithm_sequence.get<std::string>(0));
@@ -711,7 +711,7 @@ TEST(TestOption, to_json) {
 
     /// penalty
     auto penalty =
-        std::any_cast<utility::json::JsonObject>(object.at("penalty"));
+        std::any_cast<utility::json::JSONObject>(object.at("penalty"));
 
     EXPECT_DOUBLE_EQ(  //
         0.1,           //
@@ -735,7 +735,7 @@ TEST(TestOption, to_json) {
 
     /// parallel
     auto parallel =
-        std::any_cast<utility::json::JsonObject>(object.at("parallel"));
+        std::any_cast<utility::json::JSONObject>(object.at("parallel"));
 
     EXPECT_FALSE(
         to_bool(parallel.at("is_enabled_move_evaluation_parallelization")));
@@ -758,7 +758,7 @@ TEST(TestOption, to_json) {
 
     /// preprocess
     auto preprocess =
-        std::any_cast<utility::json::JsonObject>(object.at("preprocess"));
+        std::any_cast<utility::json::JSONObject>(object.at("preprocess"));
 
     EXPECT_FALSE(to_bool(preprocess.at("is_enabled_presolve")));
 
@@ -819,7 +819,7 @@ TEST(TestOption, to_json) {
 
     /// neighborhood
     auto neighborhood =
-        std::any_cast<utility::json::JsonObject>(object.at("neighborhood"));
+        std::any_cast<utility::json::JSONObject>(object.at("neighborhood"));
 
     EXPECT_FALSE(to_bool(neighborhood.at("is_enabled_binary_move")));
 
@@ -883,7 +883,7 @@ TEST(TestOption, to_json) {
         to_str(neighborhood.at("improvability_screening_mode")));
 
     /// output
-    auto output = std::any_cast<utility::json::JsonObject>(object.at("output"));
+    auto output = std::any_cast<utility::json::JSONObject>(object.at("output"));
 
     EXPECT_EQ(  //
         "Off",  //
@@ -902,7 +902,7 @@ TEST(TestOption, to_json) {
         to_int(output.at("feasible_solutions_capacity")));
 
     /// pdlp
-    auto pdlp = std::any_cast<utility::json::JsonObject>(object.at("pdlp"));
+    auto pdlp = std::any_cast<utility::json::JSONObject>(object.at("pdlp"));
 
     EXPECT_FALSE(to_bool(pdlp.at("is_enabled")));
 
@@ -911,7 +911,7 @@ TEST(TestOption, to_json) {
         to_str(pdlp.at("target")));
 
     /// cdcl
-    auto cdcl = std::any_cast<utility::json::JsonObject>(object.at("cdcl"));
+    auto cdcl = std::any_cast<utility::json::JSONObject>(object.at("cdcl"));
 
     EXPECT_FALSE(to_bool(cdcl.at("is_enabled")));
 
@@ -998,7 +998,7 @@ TEST(TestOption, to_json) {
 
     /// lagrange_dual
     auto lagrange_dual =
-        std::any_cast<utility::json::JsonObject>(object.at("lagrange_dual"));
+        std::any_cast<utility::json::JSONObject>(object.at("lagrange_dual"));
 
     EXPECT_TRUE(to_bool(lagrange_dual.at("is_enabled")));
 
@@ -1028,7 +1028,7 @@ TEST(TestOption, to_json) {
 
     /// local_search
     auto local_search =
-        std::any_cast<utility::json::JsonObject>(object.at("local_search"));
+        std::any_cast<utility::json::JSONObject>(object.at("local_search"));
 
     EXPECT_FALSE(to_bool(local_search.at("is_enabled")));
 
@@ -1046,7 +1046,7 @@ TEST(TestOption, to_json) {
 
     /// tabu_search
     auto tabu_search =
-        std::any_cast<utility::json::JsonObject>(object.at("tabu_search"));
+        std::any_cast<utility::json::JSONObject>(object.at("tabu_search"));
 
     EXPECT_FALSE(to_bool(tabu_search.at("is_enabled")));
 
@@ -1141,7 +1141,7 @@ TEST(TestOption, to_json) {
 
     /// evaluation_cache
     auto evaluation_cache =
-        std::any_cast<utility::json::JsonObject>(object.at("evaluation_cache"));
+        std::any_cast<utility::json::JSONObject>(object.at("evaluation_cache"));
 
     EXPECT_FALSE(to_bool(evaluation_cache.at("is_enabled")));
 

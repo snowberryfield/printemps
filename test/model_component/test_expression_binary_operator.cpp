@@ -9,7 +9,7 @@
 namespace {
 using namespace printemps;
 /*****************************************************************************/
-class TestExpressionBinary : public ::testing::Test {
+class TestExpressionBinaryOperator : public ::testing::Test {
    protected:
     utility::UniformRandom<std::uniform_int_distribution<>, int>
         m_random_integer;
@@ -22,7 +22,7 @@ class TestExpressionBinary : public ::testing::Test {
     model_component::Variable<int, double>         variable;
     model_component::Expression<int, double>       expression;
 
-    TestExpressionBinary(void)
+    TestExpressionBinaryOperator(void)
         : variable_proxy(m_model.create_variable("x")),
           expression_proxy(m_model.create_expression("e")),
           variable(model_component::Variable<int, double>::create_instance()),
@@ -47,7 +47,7 @@ class TestExpressionBinary : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestExpressionBinary, variable_operator_add) {
+TEST_F(TestExpressionBinaryOperator, variable_operator_add) {
     auto constant = random_integer();
 
     /// Variable + Variable
@@ -128,7 +128,7 @@ TEST_F(TestExpressionBinary, variable_operator_add) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionBinary, variable_proxy_operator_add) {
+TEST_F(TestExpressionBinaryOperator, variable_proxy_operator_add) {
     auto constant = random_integer();
 
     /// VariableProxy + VariableProxy
@@ -209,7 +209,7 @@ TEST_F(TestExpressionBinary, variable_proxy_operator_add) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionBinary, expression_operator_add) {
+TEST_F(TestExpressionBinaryOperator, expression_operator_add) {
     auto constant = random_integer();
 
     /// Expression + Expression
@@ -290,7 +290,7 @@ TEST_F(TestExpressionBinary, expression_operator_add) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionBinary, expression_proxy_operator_add) {
+TEST_F(TestExpressionBinaryOperator, expression_proxy_operator_add) {
     auto constant = random_integer();
 
     /// ExpressionProxy + ExpressionProxy
@@ -371,7 +371,7 @@ TEST_F(TestExpressionBinary, expression_proxy_operator_add) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionBinary, variable_operator_subtract) {
+TEST_F(TestExpressionBinaryOperator, variable_operator_subtract) {
     auto constant = random_integer();
 
     /// Variable - Variable
@@ -453,7 +453,7 @@ TEST_F(TestExpressionBinary, variable_operator_subtract) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionBinary, variable_proxy_operator_subtract) {
+TEST_F(TestExpressionBinaryOperator, variable_proxy_operator_subtract) {
     auto constant = random_integer();
 
     /// VariableProxy - VariableProxy
@@ -534,7 +534,7 @@ TEST_F(TestExpressionBinary, variable_proxy_operator_subtract) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionBinary, expression_operator_subtract) {
+TEST_F(TestExpressionBinaryOperator, expression_operator_subtract) {
     auto constant = random_integer();
 
     /// Expression - Expression
@@ -615,7 +615,7 @@ TEST_F(TestExpressionBinary, expression_operator_subtract) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionBinary, expression_proxy_operator_subtract) {
+TEST_F(TestExpressionBinaryOperator, expression_proxy_operator_subtract) {
     auto constant = random_integer();
 
     /// ExpressionProxy - ExpressionProxy
@@ -696,7 +696,7 @@ TEST_F(TestExpressionBinary, expression_proxy_operator_subtract) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionBinary, variable_combination_add_product) {
+TEST_F(TestExpressionBinaryOperator, variable_combination_add_product) {
     auto sensitivity_0 = random_integer();
     auto sensitivity_1 = random_integer();
     auto constant      = random_integer();
@@ -799,7 +799,7 @@ TEST_F(TestExpressionBinary, variable_combination_add_product) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionBinary, variable_proxy_combination_add_product) {
+TEST_F(TestExpressionBinaryOperator, variable_proxy_combination_add_product) {
     auto sensitivity_0 = random_integer();
     auto sensitivity_1 = random_integer();
     auto constant      = random_integer();
@@ -902,7 +902,7 @@ TEST_F(TestExpressionBinary, variable_proxy_combination_add_product) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionBinary, expression_combination_add_product) {
+TEST_F(TestExpressionBinaryOperator, expression_combination_add_product) {
     auto sensitivity_0 = random_integer();
     auto sensitivity_1 = random_integer();
     auto constant      = random_integer();
@@ -1005,7 +1005,7 @@ TEST_F(TestExpressionBinary, expression_combination_add_product) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionBinary, expression_proxy_combination_add_product) {
+TEST_F(TestExpressionBinaryOperator, expression_proxy_combination_add_product) {
     auto sensitivity_0 = random_integer();
     auto sensitivity_1 = random_integer();
     auto constant      = random_integer();
@@ -1108,7 +1108,7 @@ TEST_F(TestExpressionBinary, expression_proxy_combination_add_product) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionBinary, variable_combination_subtract_product) {
+TEST_F(TestExpressionBinaryOperator, variable_combination_subtract_product) {
     auto sensitivity_0 = random_integer();
     auto sensitivity_1 = random_integer();
     auto constant      = random_integer();
@@ -1211,7 +1211,7 @@ TEST_F(TestExpressionBinary, variable_combination_subtract_product) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionBinary, variable_proxy_combination_subtract_product) {
+TEST_F(TestExpressionBinaryOperator, variable_proxy_combination_subtract_product) {
     auto sensitivity_0 = random_integer();
     auto sensitivity_1 = random_integer();
     auto constant      = random_integer();
@@ -1314,7 +1314,7 @@ TEST_F(TestExpressionBinary, variable_proxy_combination_subtract_product) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionBinary, expression_combination_subtract_product) {
+TEST_F(TestExpressionBinaryOperator, expression_combination_subtract_product) {
     auto sensitivity_0 = random_integer();
     auto sensitivity_1 = random_integer();
     auto constant      = random_integer();
@@ -1417,7 +1417,7 @@ TEST_F(TestExpressionBinary, expression_combination_subtract_product) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionBinary, expression_proxy_combination_subtract_product) {
+TEST_F(TestExpressionBinaryOperator, expression_proxy_combination_subtract_product) {
     auto sensitivity_0 = random_integer();
     auto sensitivity_1 = random_integer();
     auto constant      = random_integer();
@@ -1520,7 +1520,7 @@ TEST_F(TestExpressionBinary, expression_proxy_combination_subtract_product) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionBinary, operator_divide) {
+TEST_F(TestExpressionBinaryOperator, operator_divide) {
     auto denominator = static_cast<double>(random_positive_integer());
 
     /// Variable
