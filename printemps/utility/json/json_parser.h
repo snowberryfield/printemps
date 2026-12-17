@@ -140,7 +140,7 @@ class JsonParser {
             long long val = 0;
             auto [p, ec] =
                 std::from_chars(start_position, current_position, val);
-            if (ec == std::errc()) {
+            if (ec == std::errc() && p == current_position) {
                 if (val >= std::numeric_limits<int>::min() &&
                     val <= std::numeric_limits<int>::max()) {
                     return static_cast<int>(val);
@@ -150,8 +150,26 @@ class JsonParser {
             }
         }
 
+        const std::size_t LEN =
+            static_cast<std::size_t>(current_position - start_position);
+        char        stack_buf[64];
+        const char* buf_begin = nullptr;
+        std::string heap_buf;
+        if (LEN < sizeof(stack_buf)) {
+            std::memcpy(stack_buf, start_position, LEN);
+            stack_buf[LEN] = '\0';
+            buf_begin      = stack_buf;
+        } else {
+            heap_buf.assign(start_position, LEN);
+            buf_begin = heap_buf.c_str();
+        }
+
         char*  end_ptr = nullptr;
-        double dval    = std::strtod(start_position, &end_ptr);
+        double dval    = std::strtod(buf_begin, &end_ptr);
+        if (end_ptr != buf_begin + LEN || end_ptr == buf_begin ||
+            !std::isfinite(dval)) {
+            throw std::runtime_error("JSON parser error: Invalid number");
+        }
         return dval;
     }
 
@@ -161,6 +179,12 @@ class JsonParser {
         : m_current_position(a_start_position),
           m_end_position(a_end_position),
           m_depth(0) {
+        if (m_end_position - m_current_position >= 3 &&
+            static_cast<unsigned char>(m_current_position[0]) == 0xEF &&
+            static_cast<unsigned char>(m_current_position[1]) == 0xBB &&
+            static_cast<unsigned char>(m_current_position[2]) == 0xBF) {
+            m_current_position += 3;
+        }
     }
 
     /*************************************************************************/
@@ -204,9 +228,18 @@ class JsonParser {
         } else if (c == '-' || c == '+' || (c >= '0' && c <= '9')) {
             return this->parse_number();
         } else {
+            const unsigned char UC = static_cast<unsigned char>(c);
+            if (UC >= 0x20 && UC < 0x7F) {
+                throw std::runtime_error(
+                    std::string("JSON parser error: Unexpected character '") +
+                    c + "'");
+            }
+            static constexpr char HEX_DIGITS[] = "0123456789abcdef";
+            std::string           hex          = "0x";
+            hex += HEX_DIGITS[(UC >> 4) & 0x0F];
+            hex += HEX_DIGITS[UC & 0x0F];
             throw std::runtime_error(
-                std::string("JSON parser error: Unexpected character '") + c +
-                "'");
+                "JSON parser error: Unexpected byte " + hex);
         }
     }
 
@@ -224,6 +257,7 @@ class JsonParser {
             return object;
         }
 
+        bool closed = false;
         while (current_position < end_position) {
             this->skip_whitespace();
             if (current_position >= end_position || *current_position != '\"') {
@@ -246,11 +280,15 @@ class JsonParser {
             } else if (current_position < end_position &&
                        *current_position == '}') {
                 current_position++;  // skip '}'
+                closed = true;
                 break;
             } else {
                 throw std::runtime_error(
                     "JSON parser error: Expected ',' or '}'");
             }
+        }
+        if (!closed) {
+            throw std::runtime_error("JSON parser error: Unterminated object");
         }
         return object;
     }
@@ -269,6 +307,7 @@ class JsonParser {
             return array;
         }
 
+        bool closed = false;
         while (current_position < end_position) {
             std::any value = this->parse_value();
             array.emplace_back(std::move(value));
@@ -280,11 +319,15 @@ class JsonParser {
             } else if (current_position < end_position &&
                        *current_position == ']') {
                 current_position++;  // skip ']'
+                closed = true;
                 break;
             } else {
                 throw std::runtime_error(
                     "JSON parser error: Expected ',' or ']'");
             }
+        }
+        if (!closed) {
+            throw std::runtime_error("JSON parser error: Unterminated array");
         }
         return array;
     }

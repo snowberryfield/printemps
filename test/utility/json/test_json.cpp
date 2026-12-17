@@ -286,6 +286,14 @@ TEST(TestJson, parse_edge_cases_and_errors) {
 
     /// Malformed JSON throws std::runtime_error
     EXPECT_THROW(utility::json::parse_json_object(""), std::runtime_error);
+    EXPECT_THROW(utility::json::parse_json_object("{"), std::runtime_error);
+    EXPECT_THROW(utility::json::parse_json_array("["), std::runtime_error);
+    EXPECT_THROW(utility::json::parse_json_object("{\"a\": ---}"),
+                 std::runtime_error);
+    EXPECT_THROW(utility::json::parse_json_object("{\"a\": 1.2.3}"),
+                 std::runtime_error);
+    EXPECT_THROW(utility::json::parse_json_object("{\"a\": 1-2}"),
+                 std::runtime_error);
     EXPECT_THROW(utility::json::parse_json_object("{\"a\": \"unterminated}"),
                  std::runtime_error);
     EXPECT_THROW(utility::json::parse_json_object("{\"a\": tru}"),
@@ -293,6 +301,13 @@ TEST(TestJson, parse_edge_cases_and_errors) {
     EXPECT_THROW(utility::json::parse_json_object("{\"a\" 1}"),
                  std::runtime_error);
     EXPECT_THROW(utility::json::parse_json_array("[1, 2"), std::runtime_error);
+
+    /// UTF-8 BOM prefix is handled cleanly
+    {
+        const std::string BOM_JSON = "\xEF\xBB\xBF{\"a\": 42}";
+        auto parsed = utility::json::parse_json_object(BOM_JSON);
+        EXPECT_EQ(42, parsed.get<int>("a"));
+    }
 }
 
 }  // namespace
