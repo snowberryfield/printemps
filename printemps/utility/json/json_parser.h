@@ -12,9 +12,26 @@
 namespace printemps::utility::json {
 /*****************************************************************************/
 class JsonParser {
+   public:
+    static constexpr int MAX_RECURSION_DEPTH = 256;
+
    private:
     const char* m_current_position;
     const char* m_end_position;
+    int         m_depth;
+
+    struct DepthGuard {
+        int& depth;
+        explicit DepthGuard(int& a_depth) : depth(a_depth) {
+            if (++depth > MAX_RECURSION_DEPTH) {
+                throw std::runtime_error(
+                    "JSON parser error: Maximum nesting depth exceeded");
+            }
+        }
+        ~DepthGuard(void) {
+            --depth;
+        }
+    };
 
     /*************************************************************************/
     inline void skip_whitespace(void) noexcept {
@@ -141,7 +158,9 @@ class JsonParser {
    public:
     /*************************************************************************/
     JsonParser(const char* a_start_position, const char* a_end_position)
-        : m_current_position(a_start_position), m_end_position(a_end_position) {
+        : m_current_position(a_start_position),
+          m_end_position(a_end_position),
+          m_depth(0) {
     }
 
     /*************************************************************************/
@@ -193,6 +212,7 @@ class JsonParser {
 
     /*************************************************************************/
     inline JsonObject parse_object(void) {
+        DepthGuard  depth_guard(this->m_depth);
         auto&       current_position = this->m_current_position;
         const auto& end_position     = this->m_end_position;
 
@@ -237,6 +257,7 @@ class JsonParser {
 
     /*************************************************************************/
     inline JsonArray parse_array(void) {
+        DepthGuard  depth_guard(this->m_depth);
         auto&       current_position = this->m_current_position;
         const auto& end_position     = this->m_end_position;
 

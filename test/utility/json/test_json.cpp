@@ -262,6 +262,28 @@ TEST(TestJson, parse_edge_cases_and_errors) {
         EXPECT_EQ(RT_VAL, parsed.get<std::string>(RT_KEY));
     }
 
+    /// Excessive nesting depth throws std::runtime_error instead of overflowing
+    {
+        const int   EXCEED = utility::json::JsonParser::MAX_RECURSION_DEPTH + 1;
+        std::string deep_obj;
+        deep_obj.reserve(EXCEED * 6 + 1);
+        for (int i = 0; i < EXCEED; i++) {
+            deep_obj += "{\"a\":";
+        }
+        deep_obj += "1";
+        for (int i = 0; i < EXCEED; i++) {
+            deep_obj += "}";
+        }
+        EXPECT_THROW(utility::json::parse_json_object(deep_obj),
+                     std::runtime_error);
+
+        std::string deep_arr(EXCEED, '[');
+        deep_arr += '1';
+        deep_arr.append(EXCEED, ']');
+        EXPECT_THROW(utility::json::parse_json_array(deep_arr),
+                     std::runtime_error);
+    }
+
     /// Malformed JSON throws std::runtime_error
     EXPECT_THROW(utility::json::parse_json_object(""), std::runtime_error);
     EXPECT_THROW(utility::json::parse_json_object("{\"a\": \"unterminated}"),
