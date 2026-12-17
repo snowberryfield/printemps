@@ -60,7 +60,11 @@ struct WCNF {
              * The first token is the soft-clause weight (>= 1, <= 2^63 - 1).
              */
             try {
-                const long long PARSED = std::stoll(token);
+                std::size_t     pos    = 0;
+                const long long PARSED = std::stoll(token, &pos);
+                if (pos != token.size()) {
+                    throw std::invalid_argument("trailing characters");
+                }
                 if (PARSED < 1) {
                     throw std::runtime_error(utility::format_error_location(
                         __FILE__, __LINE__, __func__,
@@ -84,7 +88,11 @@ struct WCNF {
         while (stream >> token) {
             int literal = 0;
             try {
-                literal = std::stoi(token);
+                std::size_t pos = 0;
+                literal         = std::stoi(token, &pos);
+                if (pos != token.size()) {
+                    throw std::invalid_argument("trailing characters");
+                }
             } catch (const std::invalid_argument &) {
                 throw std::runtime_error(utility::format_error_location(
                     __FILE__, __LINE__, __func__,

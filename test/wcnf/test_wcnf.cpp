@@ -82,6 +82,13 @@ TEST(TestWCNF, parse_clause_int_min_literal_rejected) {
 }
 
 /*****************************************************************************/
+TEST(TestWCNF, parse_clause_trailing_garbage_rejected) {
+    EXPECT_THROW(wcnf::WCNF::parse_clause("10foo 1 0", 0), std::runtime_error);
+    EXPECT_THROW(wcnf::WCNF::parse_clause("h 1abc 0", 0), std::runtime_error);
+    EXPECT_THROW(wcnf::WCNF::parse_clause("h 1 0extra", 0), std::runtime_error);
+}
+
+/*****************************************************************************/
 TEST(TestWCNF, parse_clause_malformed_weight) {
     EXPECT_THROW(wcnf::WCNF::parse_clause("abc 1 0", 0), std::runtime_error);
 }
