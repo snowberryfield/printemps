@@ -124,6 +124,13 @@ TEST(TestMultiArrayShape, four_dimensional_create_instance) {
     EXPECT_EQ(4, variable_proxy.number_of_dimensions());
     EXPECT_EQ(2 * 3 * 4 * 5, variable_proxy.number_of_elements());
 }
+
+/*****************************************************************************/
+TEST(TestMultiArrayShape, overflow_dimension_product_rejected) {
+    multi_array::MultiArrayShape shape;
+    EXPECT_THROW(shape.setup(0, {65536, 65536}), std::runtime_error);
+    EXPECT_THROW(shape.setup(0, {46341, 46341}), std::runtime_error);
+}
 }  // namespace
 /*****************************************************************************/
 // END

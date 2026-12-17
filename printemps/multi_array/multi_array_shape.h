@@ -68,6 +68,7 @@ class MultiArrayShape {
             m_shape                = {1};
             m_max_digits           = 1;
         } else {
+            int64_t total_elements = 1;
             for (const auto SIZE : a_SHAPE) {
                 if (SIZE < 0) {
                     throw std::runtime_error(utility::format_error_location(
@@ -75,9 +76,19 @@ class MultiArrayShape {
                         "Dimension size must be non-negative (got " +
                             std::to_string(SIZE) + ")."));
                 }
+                if (SIZE == 0) {
+                    total_elements = 0;
+                    continue;
+                }
+                if (total_elements > std::numeric_limits<int>::max() / SIZE) {
+                    throw std::runtime_error(utility::format_error_location(
+                        __FILE__, __LINE__, __func__,
+                        "Total number of elements in MultiArrayShape overflows "
+                        "int."));
+                }
+                total_elements *= SIZE;
             }
-            m_number_of_elements = std::accumulate(
-                a_SHAPE.begin(), a_SHAPE.end(), 1, std::multiplies<int>());
+            m_number_of_elements   = static_cast<int>(total_elements);
             m_number_of_dimensions = static_cast<int>(a_SHAPE.size());
             m_shape                = a_SHAPE;
             m_max_digits =
