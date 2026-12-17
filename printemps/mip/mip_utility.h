@@ -50,7 +50,8 @@ inline double parse_double(const std::string_view &a_VALUE_SV,
     char  *end   = nullptr;
     double value = std::strtod(begin, &end);
 
-    if (end == begin + a_VALUE_SV.size() && end != begin) {
+    if (end == begin + a_VALUE_SV.size() && end != begin &&
+        std::isfinite(value)) {
         return value;
     }
 

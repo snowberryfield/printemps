@@ -28,6 +28,10 @@ TEST_F(TestMIPUtility, parse_double) {
     EXPECT_DOUBLE_EQ(3.14159, mip::parse_double("3.14159", "MIP"));
     EXPECT_DOUBLE_EQ(1.5e-4, mip::parse_double("1.5e-4", "MIP"));
     EXPECT_THROW(mip::parse_double("invalid", "MIP"), std::runtime_error);
+    EXPECT_THROW(mip::parse_double("NaN", "MIP"), std::runtime_error);
+    EXPECT_THROW(mip::parse_double("Inf", "MIP"), std::runtime_error);
+    EXPECT_THROW(mip::parse_double("-inf", "MIP"), std::runtime_error);
+    EXPECT_THROW(mip::parse_double("1e400", "MIP"), std::runtime_error);
 }
 
 /*****************************************************************************/
