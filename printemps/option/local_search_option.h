@@ -9,15 +9,33 @@
 namespace printemps::option {
 /*****************************************************************************/
 struct LocalSearchOption {
-    bool   is_enabled;
-    int    iteration_max;
-    double time_max;
-    int    log_interval;
-
     static constexpr bool   DEFAULT_IS_ENABLED    = true;
     static constexpr int    DEFAULT_ITERATION_MAX = 10000;
     static constexpr double DEFAULT_TIME_MAX      = 120.0;
     static constexpr int    DEFAULT_LOG_INTERVAL  = 10;
+
+    bool is_enabled;
+
+    utility::ConstrainedValue<int> iteration_max =
+        utility::ConstrainedValue<int>::Builder(DEFAULT_ITERATION_MAX)
+            .prefix("local_search")
+            .name("iteration_max")
+            .lower_bound(0, true)
+            .build();
+
+    utility::ConstrainedValue<double> time_max =
+        utility::ConstrainedValue<double>::Builder(DEFAULT_TIME_MAX)
+            .prefix("local_search")
+            .name("time_max")
+            .lower_bound(0.0, true)
+            .build();
+
+    utility::ConstrainedValue<int> log_interval =
+        utility::ConstrainedValue<int>::Builder(DEFAULT_LOG_INTERVAL)
+            .prefix("local_search")
+            .name("log_interval")
+            .lower_bound(1, true)
+            .build();
 
     /*************************************************************************/
     LocalSearchOption(void) {
@@ -31,10 +49,10 @@ struct LocalSearchOption {
 
     /*************************************************************************/
     void initialize(void) {
-        this->is_enabled    = DEFAULT_IS_ENABLED;
-        this->iteration_max = DEFAULT_ITERATION_MAX;
-        this->time_max      = DEFAULT_TIME_MAX;
-        this->log_interval  = DEFAULT_LOG_INTERVAL;
+        this->is_enabled = DEFAULT_IS_ENABLED;
+        this->iteration_max.reset();
+        this->time_max.reset();
+        this->log_interval.reset();
     }
 
     /*************************************************************************/
@@ -48,23 +66,23 @@ struct LocalSearchOption {
 
         utility::print_with_label(  //
             " -- ",
-            "local_search.iteration_max: " +  //
-                utility::to_string(           //
-                    this->iteration_max, "%d"),
+            this->iteration_max.full_name() + ": " +  //
+                utility::to_string(                   //
+                    this->iteration_max.value(), "%d"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "local_search.time_max: " +  //
-                utility::to_string(      //
-                    this->time_max, "%f"),
+            this->time_max.full_name() + ": " +  //
+                utility::to_string(              //
+                    this->time_max.value(), "%f"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "local_search.log_interval: " +  //
-                utility::to_string(          //
-                    this->log_interval, "%d"),
+            this->log_interval.full_name() + ": " +  //
+                utility::to_string(                  //
+                    this->log_interval.value(), "%d"),
             true);
     }
 
@@ -76,17 +94,9 @@ struct LocalSearchOption {
             &this->is_enabled,  //
             "is_enabled", a_OBJECT);
 
-        read_json(                 //
-            &this->iteration_max,  //
-            "iteration_max", a_OBJECT);
-
-        read_json(            //
-            &this->time_max,  //
-            "time_max", a_OBJECT);
-
-        read_json(                //
-            &this->log_interval,  //
-            "log_interval", a_OBJECT);
+        read_json(&this->iteration_max, a_OBJECT);
+        read_json(&this->time_max, a_OBJECT);
+        read_json(&this->log_interval, a_OBJECT);
     }
 
     /**************************************************************************/
@@ -96,17 +106,17 @@ struct LocalSearchOption {
             "is_enabled",     //
             this->is_enabled);
 
-        object.emplace_back(  //
-            "iteration_max",  //
-            this->iteration_max);
+        object.emplace_back(             //
+            this->iteration_max.name(),  //
+            this->iteration_max.value());
 
-        object.emplace_back(  //
-            "time_max",       //
-            this->time_max);
+        object.emplace_back(        //
+            this->time_max.name(),  //
+            this->time_max.value());
 
-        object.emplace_back(  //
-            "log_interval",   //
-            this->log_interval);
+        object.emplace_back(            //
+            this->log_interval.name(),  //
+            this->log_interval.value());
 
         return object;
     }

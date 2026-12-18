@@ -111,7 +111,7 @@ class TabuSearchCoreStateManager {
          * Initialize the tabu tenure.
          */
         m_state.original_tabu_tenure =
-            std::min(m_option.tabu_search.initial_tabu_tenure,
+            std::min(m_option.tabu_search.initial_tabu_tenure.value(),
                      m_model_ptr->reference().number_of_mutable_variables());
         m_state.tabu_tenure = m_state.original_tabu_tenure;
 

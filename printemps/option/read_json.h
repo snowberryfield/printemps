@@ -150,6 +150,26 @@ inline bool read_json(std::vector<T> *a_parameter, const std::string &a_NAME,
     return true;
 }
 
+/*****************************************************************************/
+template <class T_Value>
+inline bool read_json(utility::ConstrainedValue<T_Value> *a_parameter,
+                      const std::string                  &a_NAME,
+                      const utility::json::JSONObject    &a_JSON) {
+    T_Value value{};
+    if (!read_json(&value, a_NAME, a_JSON)) {
+        return false;
+    }
+    *a_parameter = value;
+    return true;
+}
+
+/*****************************************************************************/
+template <class T_Value>
+inline bool read_json(utility::ConstrainedValue<T_Value> *a_parameter,
+                      const utility::json::JSONObject    &a_JSON) {
+    return read_json(a_parameter, a_parameter->name(), a_JSON);
+}
+
 }  // namespace printemps::option
 #endif
 /*****************************************************************************/

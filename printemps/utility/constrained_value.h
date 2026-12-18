@@ -242,6 +242,75 @@ class ConstrainedValue {
     }
 
     /*************************************************************************/
+    inline ConstrainedValue &operator+=(const T_Value a_VALUE) {
+        return (*this = static_cast<T_Value>(m_value + a_VALUE));
+    }
+
+    /*************************************************************************/
+    inline ConstrainedValue &operator-=(const T_Value a_VALUE) {
+        return (*this = static_cast<T_Value>(m_value - a_VALUE));
+    }
+
+    /*************************************************************************/
+    inline ConstrainedValue &operator*=(const T_Value a_VALUE) {
+        return (*this = static_cast<T_Value>(m_value * a_VALUE));
+    }
+
+    /*************************************************************************/
+    inline ConstrainedValue &operator/=(const T_Value a_VALUE) {
+        if constexpr (std::is_integral_v<T_Value>) {
+            if (a_VALUE == 0) {
+                throw std::runtime_error(format_error_location(
+                    __FILE__, __LINE__, __func__, "Division by zero."));
+            }
+        }
+        return (*this = static_cast<T_Value>(m_value / a_VALUE));
+    }
+
+    /*************************************************************************/
+    template <class T_Enable = T_Value,
+              typename std::enable_if_t<std::is_integral_v<T_Enable>, int> = 0>
+    inline ConstrainedValue &operator%=(const T_Value a_VALUE) {
+        if (a_VALUE == 0) {
+            throw std::runtime_error(format_error_location(
+                __FILE__, __LINE__, __func__, "Modulo by zero."));
+        }
+        return (*this = static_cast<T_Value>(m_value % a_VALUE));
+    }
+
+    /*************************************************************************/
+    template <class T_Enable = T_Value,
+              typename std::enable_if_t<std::is_integral_v<T_Enable>, int> = 0>
+    inline ConstrainedValue &operator++(void) {
+        return (*this = static_cast<T_Value>(m_value + 1));
+    }
+
+    /*************************************************************************/
+    template <class T_Enable = T_Value,
+              typename std::enable_if_t<std::is_integral_v<T_Enable>, int> = 0>
+    inline ConstrainedValue operator++(int) {
+        const ConstrainedValue PREVIOUS = *this;
+        ++(*this);
+        return PREVIOUS;
+    }
+
+    /*************************************************************************/
+    template <class T_Enable = T_Value,
+              typename std::enable_if_t<std::is_integral_v<T_Enable>, int> = 0>
+    inline ConstrainedValue &operator--(void) {
+        return (*this = static_cast<T_Value>(m_value - 1));
+    }
+
+    /*************************************************************************/
+    template <class T_Enable = T_Value,
+              typename std::enable_if_t<std::is_integral_v<T_Enable>, int> = 0>
+    inline ConstrainedValue operator--(int) {
+        const ConstrainedValue PREVIOUS = *this;
+        --(*this);
+        return PREVIOUS;
+    }
+
+    /*************************************************************************/
     inline operator T_Value(void) const noexcept {
         return m_value;
     }

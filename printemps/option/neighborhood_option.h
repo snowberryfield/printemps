@@ -9,34 +9,6 @@
 namespace printemps::option {
 /*****************************************************************************/
 struct NeighborhoodOption {
-    bool is_enabled_binary_move;
-    bool is_enabled_integer_move;
-    bool is_enabled_exclusive_or_move;
-    bool is_enabled_exclusive_nor_move;
-    bool is_enabled_inverted_integers_move;
-    bool is_enabled_balanced_integers_move;
-    bool is_enabled_constant_sum_integers_move;
-    bool is_enabled_constant_difference_integers_move;
-    bool is_enabled_constant_ratio_integers_move;
-    bool is_enabled_aggregation_move;
-    bool is_enabled_precedence_move;
-    bool is_enabled_variable_bound_move;
-    bool is_enabled_trinomial_exclusive_nor_move;
-    bool is_enabled_soft_selection_move;
-    bool is_enabled_chain_move;
-    bool is_enabled_two_flip_move;
-    bool is_enabled_partial_feasible_enumeration_move;
-
-    int                                         chain_move_capacity;
-    chain_move_reduce_mode::ChainMoveReduceMode chain_move_reduce_mode;
-    double chain_move_overlap_rate_threshold;
-
-    selection_mode::SelectionMode selection_mode;
-    improvability_screening_mode::ImprovabilityScreeningMode
-        improvability_screening_mode;
-
-    bool is_enabled_integer_step_size_adjuster;
-
     static constexpr bool DEFAULT_IS_ENABLED_BINARY_MOVE                = true;
     static constexpr bool DEFAULT_IS_ENABLED_INTEGER_MOVE               = true;
     static constexpr bool DEFAULT_IS_ENABLED_EXCLUSIVE_OR_MOVE          = true;
@@ -71,6 +43,47 @@ struct NeighborhoodOption {
         DEFAULT_IMPROVABILITY_SCREENING_MODE =
             improvability_screening_mode::Automatic;
     static constexpr bool DEFAULT_IS_ENABLED_INTEGER_STEP_SIZE_ADJUSTER = false;
+
+    bool is_enabled_binary_move;
+    bool is_enabled_integer_move;
+    bool is_enabled_exclusive_or_move;
+    bool is_enabled_exclusive_nor_move;
+    bool is_enabled_inverted_integers_move;
+    bool is_enabled_balanced_integers_move;
+    bool is_enabled_constant_sum_integers_move;
+    bool is_enabled_constant_difference_integers_move;
+    bool is_enabled_constant_ratio_integers_move;
+    bool is_enabled_aggregation_move;
+    bool is_enabled_precedence_move;
+    bool is_enabled_variable_bound_move;
+    bool is_enabled_trinomial_exclusive_nor_move;
+    bool is_enabled_soft_selection_move;
+    bool is_enabled_chain_move;
+    bool is_enabled_two_flip_move;
+    bool is_enabled_partial_feasible_enumeration_move;
+
+    utility::ConstrainedValue<int> chain_move_capacity =
+        utility::ConstrainedValue<int>::Builder(DEFAULT_CHAIN_MOVE_CAPACITY)
+            .prefix("neighborhood")
+            .name("chain_move_capacity")
+            .lower_bound(0, true)
+            .build();
+
+    chain_move_reduce_mode::ChainMoveReduceMode chain_move_reduce_mode;
+
+    utility::ConstrainedValue<double> chain_move_overlap_rate_threshold =
+        utility::ConstrainedValue<double>::Builder(
+            DEFAULT_CHAIN_MOVE_OVERLAP_RATE_THRESHOLD)
+            .prefix("neighborhood")
+            .name("chain_move_overlap_rate_threshold")
+            .bounds(0.0, 1.0, true, true)
+            .build();
+
+    selection_mode::SelectionMode selection_mode;
+    improvability_screening_mode::ImprovabilityScreeningMode
+        improvability_screening_mode;
+
+    bool is_enabled_integer_step_size_adjuster;
 
     /*************************************************************************/
     NeighborhoodOption(void) {
@@ -112,10 +125,9 @@ struct NeighborhoodOption {
         this->is_enabled_two_flip_move = DEFAULT_IS_ENABLED_TWO_FLIP_MOVE;
         this->is_enabled_partial_feasible_enumeration_move =
             DEFAULT_IS_ENABLED_PARTIAL_FEASIBLE_ENUMERATION_MOVE;
-        this->chain_move_capacity    = DEFAULT_CHAIN_MOVE_CAPACITY;
+        this->chain_move_capacity.reset();
         this->chain_move_reduce_mode = DEFAULT_CHAIN_MOVE_REDUCE_MODE;
-        this->chain_move_overlap_rate_threshold =
-            DEFAULT_CHAIN_MOVE_OVERLAP_RATE_THRESHOLD;
+        this->chain_move_overlap_rate_threshold.reset();
         this->selection_mode = DEFAULT_SELECTION_MODE;
         this->improvability_screening_mode =
             DEFAULT_IMPROVABILITY_SCREENING_MODE;
@@ -248,9 +260,9 @@ struct NeighborhoodOption {
 
         utility::print_with_label(  //
             " -- ",
-            "neighborhood.chain_move_capacity: " +  //
-                utility::to_string(                 //
-                    this->chain_move_capacity, "%d"),
+            this->chain_move_capacity.full_name() + ": " +  //
+                utility::to_string(                         //
+                    this->chain_move_capacity.value(), "%d"),
             true);
 
         utility::print_with_label(  //
@@ -262,9 +274,9 @@ struct NeighborhoodOption {
 
         utility::print_with_label(  //
             " -- ",
-            "neighborhood.chain_move_overlap_rate_threshold: " +  //
-                utility::to_string(                               //
-                    this->chain_move_overlap_rate_threshold, "%f"),
+            this->chain_move_overlap_rate_threshold.full_name() + ": " +  //
+                utility::to_string(                                       //
+                    this->chain_move_overlap_rate_threshold.value(), "%f"),
             true);
 
         utility::print_with_label(  //
@@ -362,17 +374,13 @@ struct NeighborhoodOption {
             &this->is_enabled_partial_feasible_enumeration_move,  //
             "is_enabled_partial_feasible_enumeration_move", a_OBJECT);
 
-        read_json(                       //
-            &this->chain_move_capacity,  //
-            "chain_move_capacity", a_OBJECT);
+        read_json(&this->chain_move_capacity, a_OBJECT);
 
         read_json(                          //
             &this->chain_move_reduce_mode,  //
             "chain_move_reduce_mode", a_OBJECT);
 
-        read_json(                                     //
-            &this->chain_move_overlap_rate_threshold,  //
-            "chain_move_overlap_rate_threshold", a_OBJECT);
+        read_json(&this->chain_move_overlap_rate_threshold, a_OBJECT);
 
         read_json(                  //
             &this->selection_mode,  //
@@ -458,18 +466,18 @@ struct NeighborhoodOption {
             "is_enabled_partial_feasible_enumeration_move",  //
             this->is_enabled_partial_feasible_enumeration_move);
 
-        object.emplace_back(        //
-            "chain_move_capacity",  //
-            this->chain_move_capacity);
+        object.emplace_back(                   //
+            this->chain_move_capacity.name(),  //
+            this->chain_move_capacity.value());
 
         object.emplace_back(           //
             "chain_move_reduce_mode",  //
             chain_move_reduce_mode::ChainMoveReduceModeInverseMap.at(
                 this->chain_move_reduce_mode));
 
-        object.emplace_back(                      //
-            "chain_move_overlap_rate_threshold",  //
-            this->chain_move_overlap_rate_threshold);
+        object.emplace_back(                                 //
+            this->chain_move_overlap_rate_threshold.name(),  //
+            this->chain_move_overlap_rate_threshold.value());
 
         object.emplace_back(   //
             "selection_mode",  //

@@ -9,37 +9,6 @@
 namespace printemps::option {
 /*****************************************************************************/
 struct CDCLOption {
-    bool   is_enabled;
-    int    iteration_max;
-    double time_max;
-    int    log_interval;
-    int    conflict_max;
-
-    bool                               is_enabled_restart;
-    cdcl_restart_mode::CDCLRestartMode restart_mode;
-    int                                initial_conflict_limit;
-    double                             restart_exponential_increase_rate;
-    int                                restart_adaptive_window;
-    double restart_adaptive_literal_block_distance_ratio_threshold;
-
-    bool   is_enabled_learned_constraint_reduction;
-    int    learned_constraint_capacity;
-    double learned_constraint_reduction_rate;
-    int    literal_block_distance_protection_threshold;
-
-    double variable_activity_decay_rate;
-    double variable_activity_feedback_rate;
-    bool   is_enabled_phase_saving;
-    bool   is_enabled_clause_minimization;
-
-    double random_variable_selection_rate;
-    double initial_activity_noise_ratio;
-    double initial_phase_perturbation_rate;
-
-    bool is_enabled_evaluate_full_solutions;
-    bool is_enabled_pure_slack_variable_relaxation;
-    bool is_enabled_dual_bound_constraint;
-
     static constexpr bool   DEFAULT_IS_ENABLED    = true;
     static constexpr int    DEFAULT_ITERATION_MAX = 100000000;
     static constexpr double DEFAULT_TIME_MAX      = 10.0;
@@ -76,6 +45,142 @@ struct CDCLOption {
         true;
     static constexpr bool DEFAULT_IS_ENABLED_DUAL_BOUND_CONSTRAINT = false;
 
+    bool is_enabled;
+
+    utility::ConstrainedValue<int> iteration_max =
+        utility::ConstrainedValue<int>::Builder(DEFAULT_ITERATION_MAX)
+            .prefix("cdcl")
+            .name("iteration_max")
+            .lower_bound(0, true)
+            .build();
+
+    utility::ConstrainedValue<double> time_max =
+        utility::ConstrainedValue<double>::Builder(DEFAULT_TIME_MAX)
+            .prefix("cdcl")
+            .name("time_max")
+            .lower_bound(0.0, true)
+            .build();
+
+    utility::ConstrainedValue<int> log_interval =
+        utility::ConstrainedValue<int>::Builder(DEFAULT_LOG_INTERVAL)
+            .prefix("cdcl")
+            .name("log_interval")
+            .lower_bound(1, true)
+            .build();
+
+    utility::ConstrainedValue<int> conflict_max =
+        utility::ConstrainedValue<int>::Builder(DEFAULT_CONFLICT_MAX)
+            .prefix("cdcl")
+            .name("conflict_max")
+            .build();
+
+    bool                               is_enabled_restart;
+    cdcl_restart_mode::CDCLRestartMode restart_mode;
+
+    utility::ConstrainedValue<int> initial_conflict_limit =
+        utility::ConstrainedValue<int>::Builder(DEFAULT_INITIAL_CONFLICT_LIMIT)
+            .prefix("cdcl")
+            .name("initial_conflict_limit")
+            .lower_bound(1, true)
+            .build();
+
+    utility::ConstrainedValue<double> restart_exponential_increase_rate =
+        utility::ConstrainedValue<double>::Builder(
+            DEFAULT_RESTART_EXPONENTIAL_INCREASE_RATE)
+            .prefix("cdcl")
+            .name("restart_exponential_increase_rate")
+            .lower_bound(1.0, false)
+            .build();
+
+    utility::ConstrainedValue<int> restart_adaptive_window =
+        utility::ConstrainedValue<int>::Builder(DEFAULT_RESTART_ADAPTIVE_WINDOW)
+            .prefix("cdcl")
+            .name("restart_adaptive_window")
+            .lower_bound(1, true)
+            .build();
+
+    utility::ConstrainedValue<double>
+        restart_adaptive_literal_block_distance_ratio_threshold =
+            utility::ConstrainedValue<double>::Builder(
+                DEFAULT_RESTART_ADAPTIVE_LITERAL_BLOCK_DISTANCE_RATIO_THRESHOLD)
+                .prefix("cdcl")
+                .name("restart_adaptive_literal_block_distance_ratio_threshold")
+                .lower_bound(0.0, false)
+                .build();
+
+    bool is_enabled_learned_constraint_reduction;
+
+    utility::ConstrainedValue<int> learned_constraint_capacity =
+        utility::ConstrainedValue<int>::Builder(
+            DEFAULT_LEARNED_CONSTRAINT_CAPACITY)
+            .prefix("cdcl")
+            .name("learned_constraint_capacity")
+            .lower_bound(0, true)
+            .build();
+
+    utility::ConstrainedValue<double> learned_constraint_reduction_rate =
+        utility::ConstrainedValue<double>::Builder(
+            DEFAULT_LEARNED_CONSTRAINT_REDUCTION_RATE)
+            .prefix("cdcl")
+            .name("learned_constraint_reduction_rate")
+            .bounds(0.0, 1.0, true, true)
+            .build();
+
+    utility::ConstrainedValue<int> literal_block_distance_protection_threshold =
+        utility::ConstrainedValue<int>::Builder(
+            DEFAULT_LITERAL_BLOCK_DISTANCE_PROTECTION_THRESHOLD)
+            .prefix("cdcl")
+            .name("literal_block_distance_protection_threshold")
+            .lower_bound(0, true)
+            .build();
+
+    utility::ConstrainedValue<double> variable_activity_decay_rate =
+        utility::ConstrainedValue<double>::Builder(
+            DEFAULT_VARIABLE_ACTIVITY_DECAY_RATE)
+            .prefix("cdcl")
+            .name("variable_activity_decay_rate")
+            .bounds(0.0, 1.0, false, false)
+            .build();
+
+    utility::ConstrainedValue<double> variable_activity_feedback_rate =
+        utility::ConstrainedValue<double>::Builder(
+            DEFAULT_VARIABLE_ACTIVITY_FEEDBACK_RATE)
+            .prefix("cdcl")
+            .name("variable_activity_feedback_rate")
+            .lower_bound(0.0, true)
+            .build();
+
+    bool is_enabled_phase_saving;
+    bool is_enabled_clause_minimization;
+
+    utility::ConstrainedValue<double> random_variable_selection_rate =
+        utility::ConstrainedValue<double>::Builder(
+            DEFAULT_RANDOM_VARIABLE_SELECTION_RATE)
+            .prefix("cdcl")
+            .name("random_variable_selection_rate")
+            .bounds(0.0, 1.0, true, true)
+            .build();
+
+    utility::ConstrainedValue<double> initial_activity_noise_ratio =
+        utility::ConstrainedValue<double>::Builder(
+            DEFAULT_INITIAL_ACTIVITY_NOISE_RATIO)
+            .prefix("cdcl")
+            .name("initial_activity_noise_ratio")
+            .lower_bound(0.0, true)
+            .build();
+
+    utility::ConstrainedValue<double> initial_phase_perturbation_rate =
+        utility::ConstrainedValue<double>::Builder(
+            DEFAULT_INITIAL_PHASE_PERTURBATION_RATE)
+            .prefix("cdcl")
+            .name("initial_phase_perturbation_rate")
+            .bounds(0.0, 1.0, true, true)
+            .build();
+
+    bool is_enabled_evaluate_full_solutions;
+    bool is_enabled_pure_slack_variable_relaxation;
+    bool is_enabled_dual_bound_constraint;
+
     /*************************************************************************/
     CDCLOption(void) {
         this->initialize();
@@ -88,43 +193,34 @@ struct CDCLOption {
 
     /*************************************************************************/
     void initialize(void) {
-        this->is_enabled    = DEFAULT_IS_ENABLED;
-        this->iteration_max = DEFAULT_ITERATION_MAX;
-        this->time_max      = DEFAULT_TIME_MAX;
-        this->log_interval  = DEFAULT_LOG_INTERVAL;
-        this->conflict_max  = DEFAULT_CONFLICT_MAX;
+        this->is_enabled = DEFAULT_IS_ENABLED;
+        this->iteration_max.reset();
+        this->time_max.reset();
+        this->log_interval.reset();
+        this->conflict_max.reset();
 
-        this->is_enabled_restart     = DEFAULT_IS_ENABLED_RESTART;
-        this->restart_mode           = DEFAULT_RESTART_MODE;
-        this->initial_conflict_limit = DEFAULT_INITIAL_CONFLICT_LIMIT;
-        this->restart_exponential_increase_rate =
-            DEFAULT_RESTART_EXPONENTIAL_INCREASE_RATE;
-        this->restart_adaptive_window = DEFAULT_RESTART_ADAPTIVE_WINDOW;
-        this->restart_adaptive_literal_block_distance_ratio_threshold =
-            DEFAULT_RESTART_ADAPTIVE_LITERAL_BLOCK_DISTANCE_RATIO_THRESHOLD;
+        this->is_enabled_restart = DEFAULT_IS_ENABLED_RESTART;
+        this->restart_mode       = DEFAULT_RESTART_MODE;
+        this->initial_conflict_limit.reset();
+        this->restart_exponential_increase_rate.reset();
+        this->restart_adaptive_window.reset();
+        this->restart_adaptive_literal_block_distance_ratio_threshold.reset();
 
         this->is_enabled_learned_constraint_reduction =
             DEFAULT_IS_ENABLED_LEARNED_CONSTRAINT_REDUCTION;
-        this->learned_constraint_capacity = DEFAULT_LEARNED_CONSTRAINT_CAPACITY;
-        this->learned_constraint_reduction_rate =
-            DEFAULT_LEARNED_CONSTRAINT_REDUCTION_RATE;
-        this->literal_block_distance_protection_threshold =
-            DEFAULT_LITERAL_BLOCK_DISTANCE_PROTECTION_THRESHOLD;
+        this->learned_constraint_capacity.reset();
+        this->learned_constraint_reduction_rate.reset();
+        this->literal_block_distance_protection_threshold.reset();
 
-        this->variable_activity_decay_rate =
-            DEFAULT_VARIABLE_ACTIVITY_DECAY_RATE;
-        this->variable_activity_feedback_rate =
-            DEFAULT_VARIABLE_ACTIVITY_FEEDBACK_RATE;
+        this->variable_activity_decay_rate.reset();
+        this->variable_activity_feedback_rate.reset();
         this->is_enabled_phase_saving = DEFAULT_IS_ENABLED_PHASE_SAVING;
         this->is_enabled_clause_minimization =
             DEFAULT_IS_ENABLED_CLAUSE_MINIMIZATION;
 
-        this->random_variable_selection_rate =
-            DEFAULT_RANDOM_VARIABLE_SELECTION_RATE;
-        this->initial_activity_noise_ratio =
-            DEFAULT_INITIAL_ACTIVITY_NOISE_RATIO;
-        this->initial_phase_perturbation_rate =
-            DEFAULT_INITIAL_PHASE_PERTURBATION_RATE;
+        this->random_variable_selection_rate.reset();
+        this->initial_activity_noise_ratio.reset();
+        this->initial_phase_perturbation_rate.reset();
 
         this->is_enabled_evaluate_full_solutions =
             DEFAULT_IS_ENABLED_EVALUATE_FULL_SOLUTIONS;
@@ -145,30 +241,30 @@ struct CDCLOption {
 
         utility::print_with_label(  //
             " -- ",
-            "cdcl.iteration_max: " +  //
-                utility::to_string(   //
-                    this->iteration_max, "%d"),
+            this->iteration_max.full_name() + ": " +  //
+                utility::to_string(                   //
+                    this->iteration_max.value(), "%d"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "cdcl.time_max: " +      //
-                utility::to_string(  //
-                    this->time_max, "%f"),
+            this->time_max.full_name() + ": " +  //
+                utility::to_string(              //
+                    this->time_max.value(), "%f"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "cdcl.log_interval: " +  //
-                utility::to_string(  //
-                    this->log_interval, "%d"),
+            this->log_interval.full_name() + ": " +  //
+                utility::to_string(                  //
+                    this->log_interval.value(), "%d"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "cdcl.conflict_max: " +  //
-                utility::to_string(  //
-                    this->conflict_max, "%d"),
+            this->conflict_max.full_name() + ": " +  //
+                utility::to_string(                  //
+                    this->conflict_max.value(), "%d"),
             true);
 
         utility::print_with_label(  //
@@ -187,31 +283,33 @@ struct CDCLOption {
 
         utility::print_with_label(  //
             " -- ",
-            "cdcl.initial_conflict_limit: " +  //
-                utility::to_string(            //
-                    this->initial_conflict_limit, "%d"),
+            this->initial_conflict_limit.full_name() + ": " +  //
+                utility::to_string(                            //
+                    this->initial_conflict_limit.value(), "%d"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "cdcl.restart_exponential_increase_rate: " +  //
-                utility::to_string(                       //
-                    this->restart_exponential_increase_rate, "%f"),
+            this->restart_exponential_increase_rate.full_name() + ": " +  //
+                utility::to_string(                                       //
+                    this->restart_exponential_increase_rate.value(), "%f"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "cdcl.restart_adaptive_window: " +  //
-                utility::to_string(             //
-                    this->restart_adaptive_window, "%d"),
+            this->restart_adaptive_window.full_name() + ": " +  //
+                utility::to_string(                             //
+                    this->restart_adaptive_window.value(), "%d"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "cdcl.restart_adaptive_literal_block_distance_ratio_threshold: "
-            "" +                     //
+            this->restart_adaptive_literal_block_distance_ratio_threshold
+                    .full_name() +
+                ": " +               //
                 utility::to_string(  //
-                    this->restart_adaptive_literal_block_distance_ratio_threshold,
+                    this->restart_adaptive_literal_block_distance_ratio_threshold
+                        .value(),
                     "%f"),
             true);
 
@@ -224,37 +322,39 @@ struct CDCLOption {
 
         utility::print_with_label(  //
             " -- ",
-            "cdcl.learned_constraint_capacity: " +  //
-                utility::to_string(                 //
-                    this->learned_constraint_capacity, "%d"),
-            true);
-
-        utility::print_with_label(  //
-            " -- ",
-            "cdcl.learned_constraint_reduction_rate: " +  //
-                utility::to_string(                       //
-                    this->learned_constraint_reduction_rate, "%f"),
-            true);
-
-        utility::print_with_label(  //
-            " -- ",
-            "cdcl.literal_block_distance_protection_threshold: " +  //
+            this->learned_constraint_capacity.full_name() + ": " +  //
                 utility::to_string(                                 //
-                    this->literal_block_distance_protection_threshold, "%d"),
+                    this->learned_constraint_capacity.value(), "%d"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "cdcl.variable_activity_decay_rate: " +  //
-                utility::to_string(                  //
-                    this->variable_activity_decay_rate, "%f"),
+            this->learned_constraint_reduction_rate.full_name() + ": " +  //
+                utility::to_string(                                       //
+                    this->learned_constraint_reduction_rate.value(), "%f"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "cdcl.variable_activity_feedback_rate: " +  //
-                utility::to_string(                     //
-                    this->variable_activity_feedback_rate, "%f"),
+            this->literal_block_distance_protection_threshold.full_name() +
+                ": " +               //
+                utility::to_string(  //
+                    this->literal_block_distance_protection_threshold.value(),
+                    "%d"),
+            true);
+
+        utility::print_with_label(  //
+            " -- ",
+            this->variable_activity_decay_rate.full_name() + ": " +  //
+                utility::to_string(                                  //
+                    this->variable_activity_decay_rate.value(), "%f"),
+            true);
+
+        utility::print_with_label(  //
+            " -- ",
+            this->variable_activity_feedback_rate.full_name() + ": " +  //
+                utility::to_string(                                     //
+                    this->variable_activity_feedback_rate.value(), "%f"),
             true);
 
         utility::print_with_label(  //
@@ -273,23 +373,23 @@ struct CDCLOption {
 
         utility::print_with_label(  //
             " -- ",
-            "cdcl.random_variable_selection_rate: " +  //
-                utility::to_string(                    //
-                    this->random_variable_selection_rate, "%f"),
+            this->random_variable_selection_rate.full_name() + ": " +  //
+                utility::to_string(                                    //
+                    this->random_variable_selection_rate.value(), "%f"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "cdcl.initial_activity_noise_ratio: " +  //
-                utility::to_string(                  //
-                    this->initial_activity_noise_ratio, "%f"),
+            this->initial_activity_noise_ratio.full_name() + ": " +  //
+                utility::to_string(                                  //
+                    this->initial_activity_noise_ratio.value(), "%f"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "cdcl.initial_phase_perturbation_rate: " +  //
-                utility::to_string(                     //
-                    this->initial_phase_perturbation_rate, "%f"),
+            this->initial_phase_perturbation_rate.full_name() + ": " +  //
+                utility::to_string(                                     //
+                    this->initial_phase_perturbation_rate.value(), "%f"),
             true);
 
         utility::print_with_label(  //
@@ -319,48 +419,36 @@ struct CDCLOption {
         this->initialize();
 
         read_json(&this->is_enabled, "is_enabled", a_OBJECT);
-        read_json(&this->iteration_max, "iteration_max", a_OBJECT);
-        read_json(&this->time_max, "time_max", a_OBJECT);
-        read_json(&this->log_interval, "log_interval", a_OBJECT);
-        read_json(&this->conflict_max, "conflict_max", a_OBJECT);
+        read_json(&this->iteration_max, a_OBJECT);
+        read_json(&this->time_max, a_OBJECT);
+        read_json(&this->log_interval, a_OBJECT);
+        read_json(&this->conflict_max, a_OBJECT);
 
         read_json(&this->is_enabled_restart, "is_enabled_restart", a_OBJECT);
         read_json(&this->restart_mode, "restart_mode", a_OBJECT);
-        read_json(&this->initial_conflict_limit, "initial_conflict_limit",
-                  a_OBJECT);
-        read_json(&this->restart_exponential_increase_rate,
-                  "restart_exponential_increase_rate", a_OBJECT);
-        read_json(&this->restart_adaptive_window, "restart_adaptive_window",
-                  a_OBJECT);
+        read_json(&this->initial_conflict_limit, a_OBJECT);
+        read_json(&this->restart_exponential_increase_rate, a_OBJECT);
+        read_json(&this->restart_adaptive_window, a_OBJECT);
         read_json(
             &this->restart_adaptive_literal_block_distance_ratio_threshold,
-            "restart_adaptive_literal_block_distance_ratio_threshold",
             a_OBJECT);
 
         read_json(&this->is_enabled_learned_constraint_reduction,
                   "is_enabled_learned_constraint_reduction", a_OBJECT);
-        read_json(&this->learned_constraint_capacity,
-                  "learned_constraint_capacity", a_OBJECT);
-        read_json(&this->learned_constraint_reduction_rate,
-                  "learned_constraint_reduction_rate", a_OBJECT);
-        read_json(&this->literal_block_distance_protection_threshold,
-                  "literal_block_distance_protection_threshold", a_OBJECT);
+        read_json(&this->learned_constraint_capacity, a_OBJECT);
+        read_json(&this->learned_constraint_reduction_rate, a_OBJECT);
+        read_json(&this->literal_block_distance_protection_threshold, a_OBJECT);
 
-        read_json(&this->variable_activity_decay_rate,
-                  "variable_activity_decay_rate", a_OBJECT);
-        read_json(&this->variable_activity_feedback_rate,
-                  "variable_activity_feedback_rate", a_OBJECT);
+        read_json(&this->variable_activity_decay_rate, a_OBJECT);
+        read_json(&this->variable_activity_feedback_rate, a_OBJECT);
         read_json(&this->is_enabled_phase_saving, "is_enabled_phase_saving",
                   a_OBJECT);
         read_json(&this->is_enabled_clause_minimization,
                   "is_enabled_clause_minimization", a_OBJECT);
 
-        read_json(&this->random_variable_selection_rate,
-                  "random_variable_selection_rate", a_OBJECT);
-        read_json(&this->initial_activity_noise_ratio,
-                  "initial_activity_noise_ratio", a_OBJECT);
-        read_json(&this->initial_phase_perturbation_rate,
-                  "initial_phase_perturbation_rate", a_OBJECT);
+        read_json(&this->random_variable_selection_rate, a_OBJECT);
+        read_json(&this->initial_activity_noise_ratio, a_OBJECT);
+        read_json(&this->initial_phase_perturbation_rate, a_OBJECT);
 
         read_json(&this->is_enabled_evaluate_full_solutions,
                   "is_enabled_evaluate_full_solutions", a_OBJECT);
@@ -374,49 +462,55 @@ struct CDCLOption {
     inline utility::json::JSONObject to_json(void) const {
         utility::json::JSONObject object;
         object.emplace_back("is_enabled", this->is_enabled);
-        object.emplace_back("iteration_max", this->iteration_max);
-        object.emplace_back("time_max", this->time_max);
-        object.emplace_back("log_interval", this->log_interval);
-        object.emplace_back("conflict_max", this->conflict_max);
+        object.emplace_back(this->iteration_max.name(),
+                            this->iteration_max.value());
+        object.emplace_back(this->time_max.name(), this->time_max.value());
+        object.emplace_back(this->log_interval.name(),
+                            this->log_interval.value());
+        object.emplace_back(this->conflict_max.name(),
+                            this->conflict_max.value());
 
         object.emplace_back("is_enabled_restart", this->is_enabled_restart);
         object.emplace_back("restart_mode",
                             cdcl_restart_mode::CDCLRestartModeInverseMap.at(
                                 this->restart_mode));
-        object.emplace_back("initial_conflict_limit",
-                            this->initial_conflict_limit);
-        object.emplace_back("restart_exponential_increase_rate",
-                            this->restart_exponential_increase_rate);
-        object.emplace_back("restart_adaptive_window",
-                            this->restart_adaptive_window);
+        object.emplace_back(this->initial_conflict_limit.name(),
+                            this->initial_conflict_limit.value());
+        object.emplace_back(this->restart_exponential_increase_rate.name(),
+                            this->restart_exponential_increase_rate.value());
+        object.emplace_back(this->restart_adaptive_window.name(),
+                            this->restart_adaptive_window.value());
         object.emplace_back(
-            "restart_adaptive_literal_block_distance_ratio_threshold",
-            this->restart_adaptive_literal_block_distance_ratio_threshold);
+            this->restart_adaptive_literal_block_distance_ratio_threshold
+                .name(),
+            this->restart_adaptive_literal_block_distance_ratio_threshold
+                .value());
 
         object.emplace_back("is_enabled_learned_constraint_reduction",
                             this->is_enabled_learned_constraint_reduction);
-        object.emplace_back("learned_constraint_capacity",
-                            this->learned_constraint_capacity);
-        object.emplace_back("learned_constraint_reduction_rate",
-                            this->learned_constraint_reduction_rate);
-        object.emplace_back("literal_block_distance_protection_threshold",
-                            this->literal_block_distance_protection_threshold);
+        object.emplace_back(this->learned_constraint_capacity.name(),
+                            this->learned_constraint_capacity.value());
+        object.emplace_back(this->learned_constraint_reduction_rate.name(),
+                            this->learned_constraint_reduction_rate.value());
+        object.emplace_back(
+            this->literal_block_distance_protection_threshold.name(),
+            this->literal_block_distance_protection_threshold.value());
 
-        object.emplace_back("variable_activity_decay_rate",
-                            this->variable_activity_decay_rate);
-        object.emplace_back("variable_activity_feedback_rate",
-                            this->variable_activity_feedback_rate);
+        object.emplace_back(this->variable_activity_decay_rate.name(),
+                            this->variable_activity_decay_rate.value());
+        object.emplace_back(this->variable_activity_feedback_rate.name(),
+                            this->variable_activity_feedback_rate.value());
         object.emplace_back("is_enabled_phase_saving",
                             this->is_enabled_phase_saving);
         object.emplace_back("is_enabled_clause_minimization",
                             this->is_enabled_clause_minimization);
 
-        object.emplace_back("random_variable_selection_rate",
-                            this->random_variable_selection_rate);
-        object.emplace_back("initial_activity_noise_ratio",
-                            this->initial_activity_noise_ratio);
-        object.emplace_back("initial_phase_perturbation_rate",
-                            this->initial_phase_perturbation_rate);
+        object.emplace_back(this->random_variable_selection_rate.name(),
+                            this->random_variable_selection_rate.value());
+        object.emplace_back(this->initial_activity_noise_ratio.name(),
+                            this->initial_activity_noise_ratio.value());
+        object.emplace_back(this->initial_phase_perturbation_rate.name(),
+                            this->initial_phase_perturbation_rate.value());
 
         object.emplace_back("is_enabled_evaluate_full_solutions",
                             this->is_enabled_evaluate_full_solutions);

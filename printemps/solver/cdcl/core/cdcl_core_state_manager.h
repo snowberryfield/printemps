@@ -263,9 +263,12 @@ class CDCLCoreStateManager {
                 m_state.slow_literal_block_distance_average = VALUE;
             } else {
                 const double FAST_ALPHA =
-                    2.0 / (static_cast<double>(std::max(
-                               1, m_option.cdcl.restart_adaptive_window)) +
-                           1.0);
+                    2.0 /
+                    (static_cast<double>(
+                         std::max(1,
+                                  m_option.cdcl.restart_adaptive_window
+                                      .value())) +
+                     1.0);
                 m_state.fast_literal_block_distance_average +=
                     FAST_ALPHA *
                     (VALUE - m_state.fast_literal_block_distance_average);

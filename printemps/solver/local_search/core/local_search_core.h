@@ -612,7 +612,7 @@ class LocalSearchCore {
 #pragma omp parallel for if (m_option.parallel                                \
                                  .is_enabled_move_evaluation_parallelization) \
     schedule(static)                                                          \
-    num_threads(m_option.parallel.number_of_threads_move_evaluation)
+    num_threads(m_option.parallel.number_of_threads_move_evaluation.value())
 #endif
             for (int i = 0; i < NUMBER_OF_MOVES; i++) {
                 /**
@@ -890,8 +890,7 @@ class LocalSearchCore {
             /**
              * Print the optimization progress.
              */
-            if ((STATE.iteration %
-                 std::max(m_option.local_search.log_interval, 1)) == 0 ||
+            if ((STATE.iteration % m_option.local_search.log_interval) == 0 ||
                 STATE.update_status > 1) {
                 this->print_table_body(m_option.output.verbose >=
                                        option::verbose::Inner);

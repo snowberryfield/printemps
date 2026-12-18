@@ -9,19 +9,6 @@
 namespace printemps::option {
 /*****************************************************************************/
 struct OutputOption {
-    verbose::Verbose verbose;
-    bool             is_enabled_write_trend;
-    bool             is_enabled_store_feasible_solutions;
-    int              feasible_solutions_capacity;
-
-    bool is_enabled_print_search_behavior_summary;
-    bool is_enabled_print_tree_summary;
-    bool is_enabled_print_thread_count_optimizer_summary;
-    bool is_enabled_print_variable_update_summary;
-    bool is_enabled_print_constraint_violation_summary;
-    bool is_enabled_print_violation_and_penalty_summary;
-    bool is_enabled_print_tabu_search_parameter;
-
     static constexpr verbose::Verbose DEFAULT_VERBOSE = verbose::Minimal;
     static constexpr bool             DEFAULT_IS_ENABLED_WRITE_TREND  = false;
     static constexpr bool DEFAULT_IS_ENABLED_STORE_FEASIBLE_SOLUTIONS = false;
@@ -48,6 +35,25 @@ struct OutputOption {
     static constexpr bool  //
         DEFAULT_IS_ENABLED_PRINT_TABU_SEARCH_PARAMETER = true;
 
+    verbose::Verbose verbose;
+    bool             is_enabled_write_trend;
+    bool             is_enabled_store_feasible_solutions;
+
+    utility::ConstrainedValue<int> feasible_solutions_capacity =
+        utility::ConstrainedValue<int>::Builder(
+            DEFAULT_FEASIBLE_SOLUTIONS_CAPACITY)
+            .prefix("output")
+            .name("feasible_solutions_capacity")
+            .build();
+
+    bool is_enabled_print_search_behavior_summary;
+    bool is_enabled_print_tree_summary;
+    bool is_enabled_print_thread_count_optimizer_summary;
+    bool is_enabled_print_variable_update_summary;
+    bool is_enabled_print_constraint_violation_summary;
+    bool is_enabled_print_violation_and_penalty_summary;
+    bool is_enabled_print_tabu_search_parameter;
+
     /*************************************************************************/
     OutputOption(void) {
         this->initialize();
@@ -64,7 +70,7 @@ struct OutputOption {
         this->is_enabled_write_trend = DEFAULT_IS_ENABLED_WRITE_TREND;
         this->is_enabled_store_feasible_solutions =
             DEFAULT_IS_ENABLED_STORE_FEASIBLE_SOLUTIONS;
-        this->feasible_solutions_capacity = DEFAULT_FEASIBLE_SOLUTIONS_CAPACITY;
+        this->feasible_solutions_capacity.reset();
 
         this->is_enabled_print_search_behavior_summary =  //
 
@@ -117,9 +123,9 @@ struct OutputOption {
 
         utility::print_with_label(  //
             " -- ",
-            "output.feasible_solutions_capacity: " +  //
-                utility::to_string(                   //
-                    this->feasible_solutions_capacity, "%d"),
+            this->feasible_solutions_capacity.full_name() + ": " +  //
+                utility::to_string(                                 //
+                    this->feasible_solutions_capacity.value(), "%d"),
             true);
 
         utility::print_with_label(  //
@@ -188,9 +194,7 @@ struct OutputOption {
             &this->is_enabled_store_feasible_solutions,  //
             "is_enabled_store_feasible_solutions", a_OBJECT);
 
-        read_json(                               //
-            &this->feasible_solutions_capacity,  //
-            "feasible_solutions_capacity", a_OBJECT);
+        read_json(&this->feasible_solutions_capacity, a_OBJECT);
 
         read_json(                                            //
             &this->is_enabled_print_search_behavior_summary,  //
@@ -236,9 +240,9 @@ struct OutputOption {
             "is_enabled_store_feasible_solutions",  //
             this->is_enabled_store_feasible_solutions);
 
-        object.emplace_back(                //
-            "feasible_solutions_capacity",  //
-            this->feasible_solutions_capacity);
+        object.emplace_back(                           //
+            this->feasible_solutions_capacity.name(),  //
+            this->feasible_solutions_capacity.value());
 
         object.emplace_back(                             //
             "is_enabled_print_search_behavior_summary",  //

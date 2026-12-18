@@ -653,8 +653,7 @@ class CDCLCore {
             this->update_historical_max_number_of_assigned_variables();
 
             const bool IS_LOG_ITERATION =
-                (m_option.cdcl.log_interval > 0 &&
-                 m_state_manager.iteration() % m_option.cdcl.log_interval == 0);
+                (m_state_manager.iteration() % m_option.cdcl.log_interval == 0);
 
             if (event_type == CDCLIterationEventType::Restart ||
                 IS_LOG_ITERATION) {

@@ -9,11 +9,6 @@
 namespace printemps::option {
 /*****************************************************************************/
 struct GeneralOption {
-    double                                     time_max;
-    double                                     target_objective_value;
-    int                                        seed;
-    std::vector<algorithm_type::AlgorithmType> algorithm_sequence;
-
     static constexpr double DEFAULT_TIME_MAX               = 120.0;
     static constexpr double DEFAULT_TARGET_OBJECTIVE_VALUE = -1E100;
     static constexpr int    DEFAULT_SEED                   = 1;
@@ -27,6 +22,27 @@ struct GeneralOption {
             algorithm_type::AlgorithmType::TabuSearch     //
     };
 
+    utility::ConstrainedValue<double> time_max =
+        utility::ConstrainedValue<double>::Builder(DEFAULT_TIME_MAX)
+            .prefix("general")
+            .name("time_max")
+            .build();
+
+    utility::ConstrainedValue<double> target_objective_value =
+        utility::ConstrainedValue<double>::Builder(
+            DEFAULT_TARGET_OBJECTIVE_VALUE)
+            .prefix("general")
+            .name("target_objective_value")
+            .build();
+
+    utility::ConstrainedValue<int> seed =
+        utility::ConstrainedValue<int>::Builder(DEFAULT_SEED)
+            .prefix("general")
+            .name("seed")
+            .build();
+
+    std::vector<algorithm_type::AlgorithmType> algorithm_sequence;
+
     /*************************************************************************/
     GeneralOption(void) {
         this->initialize();
@@ -39,33 +55,33 @@ struct GeneralOption {
 
     /*************************************************************************/
     void initialize(void) {
-        this->time_max               = DEFAULT_TIME_MAX;
-        this->target_objective_value = DEFAULT_TARGET_OBJECTIVE_VALUE;
-        this->seed                   = DEFAULT_SEED;
-        this->algorithm_sequence     = DEFAULT_ALGORITHM_SEQUENCE;
+        this->time_max.reset();
+        this->target_objective_value.reset();
+        this->seed.reset();
+        this->algorithm_sequence = DEFAULT_ALGORITHM_SEQUENCE;
     }
 
     /*************************************************************************/
     void print(void) const {
         utility::print_with_label(  //
             " -- ",
-            "general.time_max: " +   //
-                utility::to_string(  //
-                    this->time_max, "%f"),
+            this->time_max.full_name() + ": " +  //
+                utility::to_string(              //
+                    this->time_max.value(), "%f"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "general.target_objective_value: " +  //
-                utility::to_string(               //
-                    this->target_objective_value, "%.3e"),
+            this->target_objective_value.full_name() + ": " +  //
+                utility::to_string(                            //
+                    this->target_objective_value.value(), "%.3e"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "general.seed: " +       //
-                utility::to_string(  //
-                    this->seed, "%d"),
+            this->seed.full_name() + ": " +  //
+                utility::to_string(          //
+                    this->seed.value(), "%d"),
             true);
 
         std::string sequence_string = "[";
@@ -89,17 +105,9 @@ struct GeneralOption {
     inline void setup(const utility::json::JSONObject &a_OBJECT) {
         this->initialize();
 
-        read_json(            //
-            &this->time_max,  //
-            "time_max", a_OBJECT);
-
-        read_json(                          //
-            &this->target_objective_value,  //
-            "target_objective_value", a_OBJECT);
-
-        read_json(        //
-            &this->seed,  //
-            "seed", a_OBJECT);
+        read_json(&this->time_max, a_OBJECT);
+        read_json(&this->target_objective_value, a_OBJECT);
+        read_json(&this->seed, a_OBJECT);
 
         read_json(                      //
             &this->algorithm_sequence,  //
@@ -109,17 +117,17 @@ struct GeneralOption {
     /**************************************************************************/
     inline utility::json::JSONObject to_json(void) const {
         utility::json::JSONObject object;
-        object.emplace_back(  //
-            "time_max",       //
-            this->time_max);
+        object.emplace_back(        //
+            this->time_max.name(),  //
+            this->time_max.value());
 
-        object.emplace_back(           //
-            "target_objective_value",  //
-            this->target_objective_value);
+        object.emplace_back(                      //
+            this->target_objective_value.name(),  //
+            this->target_objective_value.value());
 
-        object.emplace_back(  //
-            "seed",           //
-            this->seed);
+        object.emplace_back(    //
+            this->seed.name(),  //
+            this->seed.value());
 
         utility::json::JSONArray sequence_array;
         for (const auto &algorithm : this->algorithm_sequence) {

@@ -9,22 +9,6 @@
 namespace printemps::option {
 /*****************************************************************************/
 struct PDLPOption {
-    bool                    is_enabled;
-    pdlp_target::PDLPTarget target;
-    int                     iteration_max;
-    double                  time_max;
-    double                  tolerance;
-    double                  step_size_extend_exponent;
-    double                  step_size_reduce_exponent;
-    double                  restart_threshold_sufficient;
-    double                  restart_threshold_necessary;
-    double                  restart_threshold_artificial;
-    int                     restart_check_interval;
-    int                     convergence_check_interval;
-    int                     number_of_ruiz_scaling;
-    bool                    is_enabled_pock_chambolle_scaling;
-    int                     log_interval;
-
     static constexpr bool                    DEFAULT_IS_ENABLED = false;
     static constexpr pdlp_target::PDLPTarget DEFAULT_TARGET =
         pdlp_target::Binary;
@@ -42,6 +26,101 @@ struct PDLPOption {
     static constexpr bool   DEFAULT_IS_ENABLED_POCK_CHAMBOLLE_SCALING = true;
     static constexpr int    DEFAULT_LOG_INTERVAL                      = 10;
 
+    bool                    is_enabled;
+    pdlp_target::PDLPTarget target;
+
+    utility::ConstrainedValue<int> iteration_max =
+        utility::ConstrainedValue<int>::Builder(DEFAULT_ITERATION_MAX)
+            .prefix("pdlp")
+            .name("iteration_max")
+            .lower_bound(0, true)
+            .build();
+
+    utility::ConstrainedValue<double> time_max =
+        utility::ConstrainedValue<double>::Builder(DEFAULT_TIME_MAX)
+            .prefix("pdlp")
+            .name("time_max")
+            .lower_bound(0.0, true)
+            .build();
+
+    utility::ConstrainedValue<double> tolerance =
+        utility::ConstrainedValue<double>::Builder(DEFAULT_TOLERANCE)
+            .prefix("pdlp")
+            .name("tolerance")
+            .lower_bound(0.0, false)
+            .build();
+
+    utility::ConstrainedValue<double> step_size_extend_exponent =
+        utility::ConstrainedValue<double>::Builder(
+            DEFAULT_STEP_SIZE_EXTEND_EXPONENT)
+            .prefix("pdlp")
+            .name("step_size_extend_exponent")
+            .upper_bound(0.0, false)
+            .build();
+
+    utility::ConstrainedValue<double> step_size_reduce_exponent =
+        utility::ConstrainedValue<double>::Builder(
+            DEFAULT_STEP_SIZE_REDUCE_EXPONENT)
+            .prefix("pdlp")
+            .name("step_size_reduce_exponent")
+            .upper_bound(0.0, false)
+            .build();
+
+    utility::ConstrainedValue<double> restart_threshold_sufficient =
+        utility::ConstrainedValue<double>::Builder(
+            DEFAULT_RESTART_THRESHOLD_SUFFICIENT)
+            .prefix("pdlp")
+            .name("restart_threshold_sufficient")
+            .bounds(0.0, 1.0, false, false)
+            .build();
+
+    utility::ConstrainedValue<double> restart_threshold_necessary =
+        utility::ConstrainedValue<double>::Builder(
+            DEFAULT_RESTART_THRESHOLD_NECESSARY)
+            .prefix("pdlp")
+            .name("restart_threshold_necessary")
+            .bounds(0.0, 1.0, false, false)
+            .build();
+
+    utility::ConstrainedValue<double> restart_threshold_artificial =
+        utility::ConstrainedValue<double>::Builder(
+            DEFAULT_RESTART_THRESHOLD_ARTIFICIAL)
+            .prefix("pdlp")
+            .name("restart_threshold_artificial")
+            .bounds(0.0, 1.0, false, false)
+            .build();
+
+    utility::ConstrainedValue<int> restart_check_interval =
+        utility::ConstrainedValue<int>::Builder(DEFAULT_RESTART_CHECK_INTERVAL)
+            .prefix("pdlp")
+            .name("restart_check_interval")
+            .lower_bound(1, true)
+            .build();
+
+    utility::ConstrainedValue<int> convergence_check_interval =
+        utility::ConstrainedValue<int>::Builder(
+            DEFAULT_CONVERGENCE_CHECK_INTERVAL)
+            .prefix("pdlp")
+            .name("convergence_check_interval")
+            .lower_bound(1, true)
+            .build();
+
+    utility::ConstrainedValue<int> number_of_ruiz_scaling =
+        utility::ConstrainedValue<int>::Builder(DEFAULT_NUMBER_OF_RUIZ_SCALING)
+            .prefix("pdlp")
+            .name("number_of_ruiz_scaling")
+            .lower_bound(0, true)
+            .build();
+
+    bool is_enabled_pock_chambolle_scaling;
+
+    utility::ConstrainedValue<int> log_interval =
+        utility::ConstrainedValue<int>::Builder(DEFAULT_LOG_INTERVAL)
+            .prefix("pdlp")
+            .name("log_interval")
+            .lower_bound(1, true)
+            .build();
+
     /*************************************************************************/
     PDLPOption(void) {
         this->initialize();
@@ -54,24 +133,22 @@ struct PDLPOption {
 
     /*************************************************************************/
     void initialize(void) {
-        this->is_enabled                = DEFAULT_IS_ENABLED;
-        this->target                    = DEFAULT_TARGET;
-        this->iteration_max             = DEFAULT_ITERATION_MAX;
-        this->time_max                  = DEFAULT_TIME_MAX;
-        this->tolerance                 = DEFAULT_TOLERANCE;
-        this->step_size_extend_exponent = DEFAULT_STEP_SIZE_EXTEND_EXPONENT;
-        this->step_size_reduce_exponent = DEFAULT_STEP_SIZE_REDUCE_EXPONENT;
-        this->restart_threshold_sufficient =
-            DEFAULT_RESTART_THRESHOLD_SUFFICIENT;
-        this->restart_threshold_necessary = DEFAULT_RESTART_THRESHOLD_NECESSARY;
-        this->restart_threshold_artificial =
-            DEFAULT_RESTART_THRESHOLD_ARTIFICIAL;
-        this->restart_check_interval     = DEFAULT_RESTART_CHECK_INTERVAL;
-        this->convergence_check_interval = DEFAULT_CONVERGENCE_CHECK_INTERVAL;
-        this->number_of_ruiz_scaling     = DEFAULT_NUMBER_OF_RUIZ_SCALING;
+        this->is_enabled = DEFAULT_IS_ENABLED;
+        this->target     = DEFAULT_TARGET;
+        this->iteration_max.reset();
+        this->time_max.reset();
+        this->tolerance.reset();
+        this->step_size_extend_exponent.reset();
+        this->step_size_reduce_exponent.reset();
+        this->restart_threshold_sufficient.reset();
+        this->restart_threshold_necessary.reset();
+        this->restart_threshold_artificial.reset();
+        this->restart_check_interval.reset();
+        this->convergence_check_interval.reset();
+        this->number_of_ruiz_scaling.reset();
         this->is_enabled_pock_chambolle_scaling =
             DEFAULT_IS_ENABLED_POCK_CHAMBOLLE_SCALING;
-        this->log_interval = DEFAULT_LOG_INTERVAL;
+        this->log_interval.reset();
     }
 
     /*************************************************************************/
@@ -91,79 +168,79 @@ struct PDLPOption {
 
         utility::print_with_label(  //
             " -- ",
-            "pdlp.iteration_max: " +  //
-                utility::to_string(   //
-                    this->iteration_max, "%d"),
+            this->iteration_max.full_name() + ": " +  //
+                utility::to_string(                   //
+                    this->iteration_max.value(), "%d"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "pdlp.time_max: " +      //
-                utility::to_string(  //
-                    this->time_max, "%f"),
+            this->time_max.full_name() + ": " +  //
+                utility::to_string(              //
+                    this->time_max.value(), "%f"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "pdlp.tolerance: " +     //
-                utility::to_string(  //
-                    this->tolerance, "%f"),
-            true);
-
-        utility::print_with_label(  //
-            " -- ",
-            "pdlp.step_size_extend_exponent: " +  //
+            this->tolerance.full_name() + ": " +  //
                 utility::to_string(               //
-                    this->step_size_extend_exponent, "%f"),
+                    this->tolerance.value(), "%f"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "pdlp.step_size_reduce_exponent: " +  //
-                utility::to_string(               //
-                    this->step_size_reduce_exponent, "%f"),
+            this->step_size_extend_exponent.full_name() + ": " +  //
+                utility::to_string(                               //
+                    this->step_size_extend_exponent.value(), "%f"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "pdlp.restart_threshold_sufficient: " +  //
-                utility::to_string(                  //
-                    this->restart_threshold_sufficient, "%f"),
+            this->step_size_reduce_exponent.full_name() + ": " +  //
+                utility::to_string(                               //
+                    this->step_size_reduce_exponent.value(), "%f"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "pdlp.restart_threshold_necessary: " +  //
-                utility::to_string(                 //
-                    this->restart_threshold_necessary, "%f"),
+            this->restart_threshold_sufficient.full_name() + ": " +  //
+                utility::to_string(                                  //
+                    this->restart_threshold_sufficient.value(), "%f"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "pdlp.restart_threshold_artificial: " +  //
-                utility::to_string(                  //
-                    this->restart_threshold_artificial, "%f"),
+            this->restart_threshold_necessary.full_name() + ": " +  //
+                utility::to_string(                                 //
+                    this->restart_threshold_necessary.value(), "%f"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "pdlp.restart_check_interval: " +  //
-                utility::to_string(            //
-                    this->restart_check_interval, "%d"),
+            this->restart_threshold_artificial.full_name() + ": " +  //
+                utility::to_string(                                  //
+                    this->restart_threshold_artificial.value(), "%f"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "pdlp.convergence_check_interval: " +  //
-                utility::to_string(                //
-                    this->convergence_check_interval, "%d"),
+            this->restart_check_interval.full_name() + ": " +  //
+                utility::to_string(                            //
+                    this->restart_check_interval.value(), "%d"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "pdlp.number_of_ruiz_scaling: " +  //
-                utility::to_string(            //
-                    this->number_of_ruiz_scaling, "%d"),
+            this->convergence_check_interval.full_name() + ": " +  //
+                utility::to_string(                                //
+                    this->convergence_check_interval.value(), "%d"),
+            true);
+
+        utility::print_with_label(  //
+            " -- ",
+            this->number_of_ruiz_scaling.full_name() + ": " +  //
+                utility::to_string(                            //
+                    this->number_of_ruiz_scaling.value(), "%d"),
             true);
 
         utility::print_with_label(  //
@@ -175,9 +252,9 @@ struct PDLPOption {
 
         utility::print_with_label(  //
             " -- ",
-            "pdlp.log_interval: " +  //
-                utility::to_string(  //
-                    this->log_interval, "%d"),
+            this->log_interval.full_name() + ": " +  //
+                utility::to_string(                  //
+                    this->log_interval.value(), "%d"),
             true);
     }
 
@@ -193,57 +270,23 @@ struct PDLPOption {
             &this->target,  //
             "target", a_OBJECT);
 
-        read_json(                 //
-            &this->iteration_max,  //
-            "iteration_max", a_OBJECT);
-
-        read_json(            //
-            &this->time_max,  //
-            "time_max", a_OBJECT);
-
-        read_json(             //
-            &this->tolerance,  //
-            "tolerance", a_OBJECT);
-
-        read_json(                             //
-            &this->step_size_extend_exponent,  //
-            "step_size_extend_exponent", a_OBJECT);
-
-        read_json(                             //
-            &this->step_size_reduce_exponent,  //
-            "step_size_reduce_exponent", a_OBJECT);
-
-        read_json(                                //
-            &this->restart_threshold_sufficient,  //
-            "restart_threshold_sufficient", a_OBJECT);
-
-        read_json(                               //
-            &this->restart_threshold_necessary,  //
-            "restart_threshold_necessary", a_OBJECT);
-
-        read_json(                                //
-            &this->restart_threshold_artificial,  //
-            "restart_threshold_artificial", a_OBJECT);
-
-        read_json(                          //
-            &this->restart_check_interval,  //
-            "restart_check_interval", a_OBJECT);
-
-        read_json(                              //
-            &this->convergence_check_interval,  //
-            "convergence_check_interval", a_OBJECT);
-
-        read_json(                          //
-            &this->number_of_ruiz_scaling,  //
-            "number_of_ruiz_scaling", a_OBJECT);
+        read_json(&this->iteration_max, a_OBJECT);
+        read_json(&this->time_max, a_OBJECT);
+        read_json(&this->tolerance, a_OBJECT);
+        read_json(&this->step_size_extend_exponent, a_OBJECT);
+        read_json(&this->step_size_reduce_exponent, a_OBJECT);
+        read_json(&this->restart_threshold_sufficient, a_OBJECT);
+        read_json(&this->restart_threshold_necessary, a_OBJECT);
+        read_json(&this->restart_threshold_artificial, a_OBJECT);
+        read_json(&this->restart_check_interval, a_OBJECT);
+        read_json(&this->convergence_check_interval, a_OBJECT);
+        read_json(&this->number_of_ruiz_scaling, a_OBJECT);
 
         read_json(                                     //
             &this->is_enabled_pock_chambolle_scaling,  //
             "is_enabled_pock_chambolle_scaling", a_OBJECT);
 
-        read_json(                //
-            &this->log_interval,  //
-            "log_interval", a_OBJECT);
+        read_json(&this->log_interval, a_OBJECT);
     }
 
     /**************************************************************************/
@@ -257,57 +300,57 @@ struct PDLPOption {
             "target",         //
             pdlp_target::PDLPTargetInverseMap.at(this->target));
 
-        object.emplace_back(  //
-            "iteration_max",  //
-            this->iteration_max);
+        object.emplace_back(             //
+            this->iteration_max.name(),  //
+            this->iteration_max.value());
 
-        object.emplace_back(  //
-            "time_max",       //
-            this->time_max);
+        object.emplace_back(        //
+            this->time_max.name(),  //
+            this->time_max.value());
 
-        object.emplace_back(  //
-            "tolerance",      //
-            this->tolerance);
+        object.emplace_back(         //
+            this->tolerance.name(),  //
+            this->tolerance.value());
 
-        object.emplace_back(              //
-            "step_size_extend_exponent",  //
-            this->step_size_extend_exponent);
+        object.emplace_back(                         //
+            this->step_size_extend_exponent.name(),  //
+            this->step_size_extend_exponent.value());
 
-        object.emplace_back(              //
-            "step_size_reduce_exponent",  //
-            this->step_size_reduce_exponent);
+        object.emplace_back(                         //
+            this->step_size_reduce_exponent.name(),  //
+            this->step_size_reduce_exponent.value());
 
-        object.emplace_back(                 //
-            "restart_threshold_sufficient",  //
-            this->restart_threshold_sufficient);
+        object.emplace_back(                            //
+            this->restart_threshold_sufficient.name(),  //
+            this->restart_threshold_sufficient.value());
 
-        object.emplace_back(                //
-            "restart_threshold_necessary",  //
-            this->restart_threshold_necessary);
+        object.emplace_back(                           //
+            this->restart_threshold_necessary.name(),  //
+            this->restart_threshold_necessary.value());
 
-        object.emplace_back(                 //
-            "restart_threshold_artificial",  //
-            this->restart_threshold_artificial);
+        object.emplace_back(                            //
+            this->restart_threshold_artificial.name(),  //
+            this->restart_threshold_artificial.value());
 
-        object.emplace_back(           //
-            "restart_check_interval",  //
-            this->restart_check_interval);
+        object.emplace_back(                      //
+            this->restart_check_interval.name(),  //
+            this->restart_check_interval.value());
 
-        object.emplace_back(               //
-            "convergence_check_interval",  //
-            this->convergence_check_interval);
+        object.emplace_back(                          //
+            this->convergence_check_interval.name(),  //
+            this->convergence_check_interval.value());
 
-        object.emplace_back(           //
-            "number_of_ruiz_scaling",  //
-            this->number_of_ruiz_scaling);
+        object.emplace_back(                      //
+            this->number_of_ruiz_scaling.name(),  //
+            this->number_of_ruiz_scaling.value());
 
         object.emplace_back(                      //
             "is_enabled_pock_chambolle_scaling",  //
             this->is_enabled_pock_chambolle_scaling);
 
-        object.emplace_back(  //
-            "log_interval",   //
-            this->log_interval);
+        object.emplace_back(            //
+            this->log_interval.name(),  //
+            this->log_interval.value());
 
         return object;
     }

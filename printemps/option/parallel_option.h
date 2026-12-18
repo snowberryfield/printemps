@@ -9,17 +9,6 @@
 namespace printemps::option {
 /*****************************************************************************/
 struct ParallelOption {
-    bool is_enabled_move_evaluation_parallelization;
-    bool is_enabled_cdcl_parallelization;
-    bool is_enabled_preprocess_parallelization;
-
-    int number_of_threads_move_evaluation;
-    int number_of_threads_cdcl;
-    int number_of_threads_preprocess;
-
-    bool   is_enabled_thread_count_optimization;
-    double thread_count_optimization_decay_factor;
-
     static constexpr bool  //
         DEFAULT_IS_ENABLED_MOVE_EVALUATION_PARALLELIZATION = true;
     static constexpr bool  //
@@ -38,6 +27,46 @@ struct ParallelOption {
         DEFAULT_IS_ENABLED_THREAD_COUNT_OPTIMIZATION = true;
     static constexpr double  //
         DEFAULT_THREAD_COUNT_OPTIMIZATION_DECAY_FACTOR = 0.5;
+
+    bool is_enabled_move_evaluation_parallelization;
+    bool is_enabled_cdcl_parallelization;
+    bool is_enabled_preprocess_parallelization;
+
+    utility::ConstrainedValue<int> number_of_threads_move_evaluation =
+        utility::ConstrainedValue<int>::Builder(
+            DEFAULT_NUMBER_OF_THREADS_MOVE_EVALUATION)
+            .prefix("parallel")
+            .name("number_of_threads_move_evaluation")
+            .lower_bound(-1, true)
+            .forbidden_value(0)
+            .build();
+
+    utility::ConstrainedValue<int> number_of_threads_cdcl =
+        utility::ConstrainedValue<int>::Builder(DEFAULT_NUMBER_OF_THREADS_CDCL)
+            .prefix("parallel")
+            .name("number_of_threads_cdcl")
+            .lower_bound(-1, true)
+            .forbidden_value(0)
+            .build();
+
+    utility::ConstrainedValue<int> number_of_threads_preprocess =
+        utility::ConstrainedValue<int>::Builder(
+            DEFAULT_NUMBER_OF_THREADS_PREPROCESS)
+            .prefix("parallel")
+            .name("number_of_threads_preprocess")
+            .lower_bound(-1, true)
+            .forbidden_value(0)
+            .build();
+
+    bool is_enabled_thread_count_optimization;
+
+    utility::ConstrainedValue<double> thread_count_optimization_decay_factor =
+        utility::ConstrainedValue<double>::Builder(
+            DEFAULT_THREAD_COUNT_OPTIMIZATION_DECAY_FACTOR)
+            .prefix("parallel")
+            .name("thread_count_optimization_decay_factor")
+            .bounds(0.0, 1.0, true, true)
+            .build();
 
     /*************************************************************************/
     ParallelOption(void) {
@@ -60,20 +89,14 @@ struct ParallelOption {
         this->is_enabled_preprocess_parallelization  //
             = DEFAULT_IS_ENABLED_PREPROCESS_PARALLELIZATION;
 
-        this->number_of_threads_move_evaluation  //
-            = DEFAULT_NUMBER_OF_THREADS_MOVE_EVALUATION;
-
-        this->number_of_threads_cdcl  //
-            = DEFAULT_NUMBER_OF_THREADS_CDCL;
-
-        this->number_of_threads_preprocess  //
-            = DEFAULT_NUMBER_OF_THREADS_PREPROCESS;
+        this->number_of_threads_move_evaluation.reset();
+        this->number_of_threads_cdcl.reset();
+        this->number_of_threads_preprocess.reset();
 
         this->is_enabled_thread_count_optimization  //
             = DEFAULT_IS_ENABLED_THREAD_COUNT_OPTIMIZATION;
 
-        this->thread_count_optimization_decay_factor  //
-            = DEFAULT_THREAD_COUNT_OPTIMIZATION_DECAY_FACTOR;
+        this->thread_count_optimization_decay_factor.reset();
     }
 
     /*************************************************************************/
@@ -101,23 +124,23 @@ struct ParallelOption {
 
         utility::print_with_label(  //
             " -- ",
-            "parallel.number_of_threads_move_evaluation: " +  //
-                utility::to_string(                           //
-                    this->number_of_threads_move_evaluation, "%d"),
+            this->number_of_threads_move_evaluation.full_name() + ": " +  //
+                utility::to_string(                                       //
+                    this->number_of_threads_move_evaluation.value(), "%d"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "parallel.number_of_threads_cdcl: " +  //
-                utility::to_string(                //
-                    this->number_of_threads_cdcl, "%d"),
+            this->number_of_threads_cdcl.full_name() + ": " +  //
+                utility::to_string(                            //
+                    this->number_of_threads_cdcl.value(), "%d"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "parallel.number_of_threads_preprocess: " +  //
-                utility::to_string(                      //
-                    this->number_of_threads_preprocess, "%d"),
+            this->number_of_threads_preprocess.full_name() + ": " +  //
+                utility::to_string(                                  //
+                    this->number_of_threads_preprocess.value(), "%d"),
             true);
 
         utility::print_with_label(  //
@@ -130,9 +153,10 @@ struct ParallelOption {
 
         utility::print_with_label(  //
             " -- ",
-            "parallel.thread_count_optimization_decay_factor: " +  //
-                utility::to_string(                                //
-                    this->thread_count_optimization_decay_factor, "%f"),
+            this->thread_count_optimization_decay_factor.full_name() +
+                ": " +               //
+                utility::to_string(  //
+                    this->thread_count_optimization_decay_factor.value(), "%f"),
             true);
     }
 
@@ -155,30 +179,16 @@ struct ParallelOption {
             "is_enabled_preprocess_parallelization",       //
             a_OBJECT);
 
-        read_json(                                     //
-            &this->number_of_threads_move_evaluation,  //
-            "number_of_threads_move_evaluation",       //
-            a_OBJECT);
-
-        read_json(                          //
-            &this->number_of_threads_cdcl,  //
-            "number_of_threads_cdcl",       //
-            a_OBJECT);
-
-        read_json(                                //
-            &this->number_of_threads_preprocess,  //
-            "number_of_threads_preprocess",       //
-            a_OBJECT);
+        read_json(&this->number_of_threads_move_evaluation, a_OBJECT);
+        read_json(&this->number_of_threads_cdcl, a_OBJECT);
+        read_json(&this->number_of_threads_preprocess, a_OBJECT);
 
         read_json(                                        //
             &this->is_enabled_thread_count_optimization,  //
             "is_enabled_thread_count_optimization",       //
             a_OBJECT);
 
-        read_json(                                          //
-            &this->thread_count_optimization_decay_factor,  //
-            "thread_count_optimization_decay_factor",       //
-            a_OBJECT);
+        read_json(&this->thread_count_optimization_decay_factor, a_OBJECT);
     }
 
     /**************************************************************************/
@@ -196,25 +206,25 @@ struct ParallelOption {
             "is_enabled_preprocess_parallelization",  //
             this->is_enabled_preprocess_parallelization);
 
+        object.emplace_back(                                 //
+            this->number_of_threads_move_evaluation.name(),  //
+            this->number_of_threads_move_evaluation.value());
+
         object.emplace_back(                      //
-            "number_of_threads_move_evaluation",  //
-            this->number_of_threads_move_evaluation);
+            this->number_of_threads_cdcl.name(),  //
+            this->number_of_threads_cdcl.value());
 
-        object.emplace_back(           //
-            "number_of_threads_cdcl",  //
-            this->number_of_threads_cdcl);
-
-        object.emplace_back(                 //
-            "number_of_threads_preprocess",  //
-            this->number_of_threads_preprocess);
+        object.emplace_back(                            //
+            this->number_of_threads_preprocess.name(),  //
+            this->number_of_threads_preprocess.value());
 
         object.emplace_back(                         //
             "is_enabled_thread_count_optimization",  //
             this->is_enabled_thread_count_optimization);
 
-        object.emplace_back(                           //
-            "thread_count_optimization_decay_factor",  //
-            this->thread_count_optimization_decay_factor);
+        object.emplace_back(                                      //
+            this->thread_count_optimization_decay_factor.name(),  //
+            this->thread_count_optimization_decay_factor.value());
 
         return object;
     }

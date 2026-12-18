@@ -426,8 +426,9 @@ class CDCLController {
             }
             const int MAX_THREADS = omp_get_max_threads();
             if (this->m_option.parallel.number_of_threads_cdcl > 0) {
-                return std::min(this->m_option.parallel.number_of_threads_cdcl,
-                                MAX_THREADS);
+                return std::min(
+                    this->m_option.parallel.number_of_threads_cdcl.value(),
+                    MAX_THREADS);
             }
             return MAX_THREADS;
 #else
@@ -697,18 +698,19 @@ class CDCLController {
                     utility::int_format(THREAD_RESULT.number_of_restarts, 5);
 
                 char row[160];
-                std::snprintf(row, sizeof(row),
-                              "%2s%4d| %5.3f | %-14s | %s | %s | %s |%s|%9s ",
-                              (t == winning_thread_id ? "* " : "  "),  //
-                              t,                                       //
-                              PORTFOLIO_OPTIONS[t]
-                                  .cdcl.variable_activity_feedback_rate,  //
-                              status_string.c_str(),                      //
-                              CONFLICT_STRING.c_str(),                    //
-                              DECISION_STRING.c_str(),                    //
-                              RESTART_STRING.c_str(),                     //
-                              intensity_string.c_str(),                   //
-                              violation_string.c_str());
+                std::snprintf(
+                    row, sizeof(row),
+                    "%2s%4d| %5.3f | %-14s | %s | %s | %s |%s|%9s ",
+                    (t == winning_thread_id ? "* " : "  "),  //
+                    t,                                       //
+                    PORTFOLIO_OPTIONS[t]
+                        .cdcl.variable_activity_feedback_rate.value(),  //
+                    status_string.c_str(),                              //
+                    CONFLICT_STRING.c_str(),                            //
+                    DECISION_STRING.c_str(),                            //
+                    RESTART_STRING.c_str(),                             //
+                    intensity_string.c_str(),                           //
+                    violation_string.c_str());
                 utility::print(std::string(row), IS_ENABLED_PRINT);
             }
 

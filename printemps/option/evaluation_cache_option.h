@@ -9,17 +9,44 @@
 namespace printemps::option {
 /*****************************************************************************/
 struct EvaluationCacheOption {
-    bool    is_enabled;
-    int64_t max_edge_count;
-    double  survival_rate_threshold;
-    double  screening_rate_threshold;
-    double  dense_variable_rate_threshold;
-
     static constexpr bool    DEFAULT_IS_ENABLED                    = true;
     static constexpr int64_t DEFAULT_MAX_EDGE_COUNT                = 20000000;
     static constexpr double  DEFAULT_SURVIVAL_RATE_THRESHOLD       = 0.85;
     static constexpr double  DEFAULT_SCREENING_RATE_THRESHOLD      = 0.85;
     static constexpr double  DEFAULT_DENSE_VARIABLE_RATE_THRESHOLD = 0.50;
+
+    bool is_enabled;
+
+    utility::ConstrainedValue<int64_t> max_edge_count =
+        utility::ConstrainedValue<int64_t>::Builder(DEFAULT_MAX_EDGE_COUNT)
+            .prefix("evaluation_cache")
+            .name("max_edge_count")
+            .lower_bound(0, true)
+            .build();
+
+    utility::ConstrainedValue<double> survival_rate_threshold =
+        utility::ConstrainedValue<double>::Builder(
+            DEFAULT_SURVIVAL_RATE_THRESHOLD)
+            .prefix("evaluation_cache")
+            .name("survival_rate_threshold")
+            .bounds(0.0, 1.0, true, true)
+            .build();
+
+    utility::ConstrainedValue<double> screening_rate_threshold =
+        utility::ConstrainedValue<double>::Builder(
+            DEFAULT_SCREENING_RATE_THRESHOLD)
+            .prefix("evaluation_cache")
+            .name("screening_rate_threshold")
+            .bounds(0.0, 1.0, true, true)
+            .build();
+
+    utility::ConstrainedValue<double> dense_variable_rate_threshold =
+        utility::ConstrainedValue<double>::Builder(
+            DEFAULT_DENSE_VARIABLE_RATE_THRESHOLD)
+            .prefix("evaluation_cache")
+            .name("dense_variable_rate_threshold")
+            .bounds(0.0, 1.0, true, true)
+            .build();
 
     /*************************************************************************/
     EvaluationCacheOption(void) {
@@ -33,12 +60,11 @@ struct EvaluationCacheOption {
 
     /*************************************************************************/
     void initialize(void) {
-        this->is_enabled               = DEFAULT_IS_ENABLED;
-        this->max_edge_count           = DEFAULT_MAX_EDGE_COUNT;
-        this->survival_rate_threshold  = DEFAULT_SURVIVAL_RATE_THRESHOLD;
-        this->screening_rate_threshold = DEFAULT_SCREENING_RATE_THRESHOLD;
-        this->dense_variable_rate_threshold =
-            DEFAULT_DENSE_VARIABLE_RATE_THRESHOLD;
+        this->is_enabled = DEFAULT_IS_ENABLED;
+        this->max_edge_count.reset();
+        this->survival_rate_threshold.reset();
+        this->screening_rate_threshold.reset();
+        this->dense_variable_rate_threshold.reset();
     }
 
     /*************************************************************************/
@@ -52,30 +78,30 @@ struct EvaluationCacheOption {
 
         utility::print_with_label(  //
             " -- ",
-            "evaluation_cache.max_edge_count: " +  //
-                utility::to_string(                //
-                    this->max_edge_count, "%lld"),
+            this->max_edge_count.full_name() + ": " +  //
+                utility::to_string(                    //
+                    this->max_edge_count.value(), "%lld"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "evaluation_cache.survival_rate_threshold: " +  //
-                utility::to_string(                         //
-                    this->survival_rate_threshold, "%f"),
+            this->survival_rate_threshold.full_name() + ": " +  //
+                utility::to_string(                             //
+                    this->survival_rate_threshold.value(), "%f"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "evaluation_cache.screening_rate_threshold: " +  //
-                utility::to_string(                          //
-                    this->screening_rate_threshold, "%f"),
+            this->screening_rate_threshold.full_name() + ": " +  //
+                utility::to_string(                              //
+                    this->screening_rate_threshold.value(), "%f"),
             true);
 
         utility::print_with_label(  //
             " -- ",
-            "evaluation_cache.dense_variable_rate_threshold: " +  //
-                utility::to_string(                               //
-                    this->dense_variable_rate_threshold, "%f"),
+            this->dense_variable_rate_threshold.full_name() + ": " +  //
+                utility::to_string(                                   //
+                    this->dense_variable_rate_threshold.value(), "%f"),
             true);
     }
 
@@ -86,21 +112,10 @@ struct EvaluationCacheOption {
             &this->is_enabled,  //
             "is_enabled", a_OBJECT);
 
-        read_json(                  //
-            &this->max_edge_count,  //
-            "max_edge_count", a_OBJECT);
-
-        read_json(                           //
-            &this->survival_rate_threshold,  //
-            "survival_rate_threshold", a_OBJECT);
-
-        read_json(                            //
-            &this->screening_rate_threshold,  //
-            "screening_rate_threshold", a_OBJECT);
-
-        read_json(                                 //
-            &this->dense_variable_rate_threshold,  //
-            "dense_variable_rate_threshold", a_OBJECT);
+        read_json(&this->max_edge_count, a_OBJECT);
+        read_json(&this->survival_rate_threshold, a_OBJECT);
+        read_json(&this->screening_rate_threshold, a_OBJECT);
+        read_json(&this->dense_variable_rate_threshold, a_OBJECT);
     }
 
     /**************************************************************************/
@@ -110,21 +125,21 @@ struct EvaluationCacheOption {
             "is_enabled",     //
             this->is_enabled);
 
-        object.emplace_back(   //
-            "max_edge_count",  //
-            this->max_edge_count);
+        object.emplace_back(              //
+            this->max_edge_count.name(),  //
+            this->max_edge_count.value());
 
-        object.emplace_back(            //
-            "survival_rate_threshold",  //
-            this->survival_rate_threshold);
+        object.emplace_back(                       //
+            this->survival_rate_threshold.name(),  //
+            this->survival_rate_threshold.value());
 
-        object.emplace_back(             //
-            "screening_rate_threshold",  //
-            this->screening_rate_threshold);
+        object.emplace_back(                        //
+            this->screening_rate_threshold.name(),  //
+            this->screening_rate_threshold.value());
 
-        object.emplace_back(                  //
-            "dense_variable_rate_threshold",  //
-            this->dense_variable_rate_threshold);
+        object.emplace_back(                             //
+            this->dense_variable_rate_threshold.name(),  //
+            this->dense_variable_rate_threshold.value());
 
         return object;
     }

@@ -813,235 +813,296 @@ PYBIND11_MODULE(_printemps, m) {
             py::arg("expression"));
 
     // ----- Option (top-level + nested structs + JSON setup) --------------
-    py::class_<pp::option::GeneralOption>(m, "GeneralOption")
-        .def_readwrite("time_max", &pp::option::GeneralOption::time_max)
-        .def_readwrite("target_objective_value",
-                       &pp::option::GeneralOption::target_objective_value)
-        .def_readwrite("seed", &pp::option::GeneralOption::seed)
-        .def_readwrite("algorithm_sequence",
-                       &pp::option::GeneralOption::algorithm_sequence);
+    auto bind_constrained = [](auto &a_class, const char *a_name,
+                               auto a_member) {
+        using ClassType  = typename std::decay_t<decltype(a_class)>::type;
+        using MemberType = std::decay_t<decltype(std::declval<ClassType &>() .*
+                                                 a_member)>;
+        using ValueType  = decltype(std::declval<const MemberType &>().value());
+        a_class.def_property(
+            a_name,
+            [a_member](const ClassType &a_self) -> ValueType {
+                return (a_self.*a_member).value();
+            },
+            [a_member](ClassType &a_self, const ValueType a_value) {
+                a_self.*a_member = a_value;
+            });
+    };
 
-    py::class_<pp::option::OutputOption>(m, "OutputOption")
-        .def_readwrite("verbose", &pp::option::OutputOption::verbose)
-        .def_readwrite("is_enabled_write_trend",
-                       &pp::option::OutputOption::is_enabled_write_trend)
-        .def_readwrite(
-            "is_enabled_store_feasible_solutions",
-            &pp::option::OutputOption::is_enabled_store_feasible_solutions)
-        .def_readwrite("feasible_solutions_capacity",
-                       &pp::option::OutputOption::feasible_solutions_capacity)
-        .def_readwrite(
-            "is_enabled_print_search_behavior_summary",
-            &pp::option::OutputOption::is_enabled_print_search_behavior_summary)
-        .def_readwrite("is_enabled_print_tree_summary",
-                       &pp::option::OutputOption::is_enabled_print_tree_summary)
-        .def_readwrite("is_enabled_print_thread_count_optimizer_summary",
-                       &pp::option::OutputOption::
-                           is_enabled_print_thread_count_optimizer_summary)
-        .def_readwrite(
-            "is_enabled_print_variable_update_summary",
-            &pp::option::OutputOption::is_enabled_print_variable_update_summary)
-        .def_readwrite("is_enabled_print_constraint_violation_summary",
-                       &pp::option::OutputOption::
-                           is_enabled_print_constraint_violation_summary)
-        .def_readwrite("is_enabled_print_violation_and_penalty_summary",
-                       &pp::option::OutputOption::
-                           is_enabled_print_violation_and_penalty_summary)
-        .def_readwrite(
-            "is_enabled_print_tabu_search_parameter",
-            &pp::option::OutputOption::is_enabled_print_tabu_search_parameter);
+    {
+        auto cls = py::class_<pp::option::GeneralOption>(m, "GeneralOption");
+        bind_constrained(cls, "time_max", &pp::option::GeneralOption::time_max);
+        bind_constrained(cls, "target_objective_value",
+                         &pp::option::GeneralOption::target_objective_value);
+        bind_constrained(cls, "seed", &pp::option::GeneralOption::seed);
+        cls.def_readwrite("algorithm_sequence",
+                          &pp::option::GeneralOption::algorithm_sequence);
+    }
 
-    py::class_<pp::option::NeighborhoodOption>(m, "NeighborhoodOption")
-        .def_readwrite("is_enabled_binary_move",
-                       &pp::option::NeighborhoodOption::is_enabled_binary_move)
-        .def_readwrite("is_enabled_integer_move",
-                       &pp::option::NeighborhoodOption::is_enabled_integer_move)
-        .def_readwrite(
-            "is_enabled_exclusive_or_move",
-            &pp::option::NeighborhoodOption::is_enabled_exclusive_or_move)
-        .def_readwrite(
-            "is_enabled_exclusive_nor_move",
-            &pp::option::NeighborhoodOption::is_enabled_exclusive_nor_move)
-        .def_readwrite(
-            "is_enabled_inverted_integers_move",
-            &pp::option::NeighborhoodOption::is_enabled_inverted_integers_move)
-        .def_readwrite(
-            "is_enabled_balanced_integers_move",
-            &pp::option::NeighborhoodOption::is_enabled_balanced_integers_move)
-        .def_readwrite("is_enabled_constant_sum_integers_move",
-                       &pp::option::NeighborhoodOption::
-                           is_enabled_constant_sum_integers_move)
-        .def_readwrite("is_enabled_constant_difference_integers_move",
-                       &pp::option::NeighborhoodOption::
-                           is_enabled_constant_difference_integers_move)
-        .def_readwrite("is_enabled_constant_ratio_integers_move",
-                       &pp::option::NeighborhoodOption::
-                           is_enabled_constant_ratio_integers_move)
-        .def_readwrite(
-            "is_enabled_aggregation_move",
-            &pp::option::NeighborhoodOption::is_enabled_aggregation_move)
-        .def_readwrite(
-            "is_enabled_precedence_move",
-            &pp::option::NeighborhoodOption::is_enabled_precedence_move)
-        .def_readwrite(
-            "is_enabled_variable_bound_move",
-            &pp::option::NeighborhoodOption::is_enabled_variable_bound_move)
-        .def_readwrite("is_enabled_trinomial_exclusive_nor_move",
-                       &pp::option::NeighborhoodOption::
-                           is_enabled_trinomial_exclusive_nor_move)
-        .def_readwrite(
-            "is_enabled_soft_selection_move",
-            &pp::option::NeighborhoodOption::is_enabled_soft_selection_move)
-        .def_readwrite("is_enabled_chain_move",
-                       &pp::option::NeighborhoodOption::is_enabled_chain_move)
-        .def_readwrite("is_enabled_two_flip_move",
-                       &pp::option::NeighborhoodOption::is_enabled_two_flip_move)
-        .def_readwrite("is_enabled_partial_feasible_enumeration_move",
-                       &pp::option::NeighborhoodOption::
-                           is_enabled_partial_feasible_enumeration_move)
-        .def_readwrite("chain_move_capacity",
-                       &pp::option::NeighborhoodOption::chain_move_capacity)
-        .def_readwrite("chain_move_reduce_mode",
-                       &pp::option::NeighborhoodOption::chain_move_reduce_mode)
-        .def_readwrite(
-            "chain_move_overlap_rate_threshold",
-            &pp::option::NeighborhoodOption::chain_move_overlap_rate_threshold)
-        .def_readwrite("selection_mode",
-                       &pp::option::NeighborhoodOption::selection_mode)
-        .def_readwrite(
-            "improvability_screening_mode",
-            &pp::option::NeighborhoodOption::improvability_screening_mode)
-        .def_readwrite("is_enabled_integer_step_size_adjuster",
-                       &pp::option::NeighborhoodOption::
-                           is_enabled_integer_step_size_adjuster);
+    {
+        auto cls = py::class_<pp::option::OutputOption>(m, "OutputOption");
+        cls.def_readwrite("verbose", &pp::option::OutputOption::verbose)
+            .def_readwrite("is_enabled_write_trend",
+                           &pp::option::OutputOption::is_enabled_write_trend)
+            .def_readwrite(
+                "is_enabled_store_feasible_solutions",
+                &pp::option::OutputOption::is_enabled_store_feasible_solutions);
+        bind_constrained(cls, "feasible_solutions_capacity",
+                         &pp::option::OutputOption::feasible_solutions_capacity);
+        cls.def_readwrite(
+               "is_enabled_print_search_behavior_summary",
+               &pp::option::OutputOption::
+                   is_enabled_print_search_behavior_summary)
+            .def_readwrite(
+                "is_enabled_print_tree_summary",
+                &pp::option::OutputOption::is_enabled_print_tree_summary)
+            .def_readwrite(
+                "is_enabled_print_thread_count_optimizer_summary",
+                &pp::option::OutputOption::
+                    is_enabled_print_thread_count_optimizer_summary)
+            .def_readwrite(
+                "is_enabled_print_variable_update_summary",
+                &pp::option::OutputOption::
+                    is_enabled_print_variable_update_summary)
+            .def_readwrite(
+                "is_enabled_print_constraint_violation_summary",
+                &pp::option::OutputOption::
+                    is_enabled_print_constraint_violation_summary)
+            .def_readwrite(
+                "is_enabled_print_violation_and_penalty_summary",
+                &pp::option::OutputOption::
+                    is_enabled_print_violation_and_penalty_summary)
+            .def_readwrite(
+                "is_enabled_print_tabu_search_parameter",
+                &pp::option::OutputOption::
+                    is_enabled_print_tabu_search_parameter);
+    }
 
-    py::class_<pp::option::TabuSearchOption>(m, "TabuSearchOption")
-        .def_readwrite("is_enabled", &pp::option::TabuSearchOption::is_enabled)
-        .def_readwrite("outer_iteration_max",
-                       &pp::option::TabuSearchOption::outer_iteration_max)
-        .def_readwrite("inner_iteration_max",
-                       &pp::option::TabuSearchOption::inner_iteration_max)
-        .def_readwrite("outer_time_max",
-                       &pp::option::TabuSearchOption::outer_time_max)
-        .def_readwrite("inner_time_max",
-                       &pp::option::TabuSearchOption::inner_time_max)
-        .def_readwrite("log_interval",
-                       &pp::option::TabuSearchOption::log_interval)
-        .def_readwrite("initial_tabu_tenure",
-                       &pp::option::TabuSearchOption::initial_tabu_tenure)
-        .def_readwrite("tabu_tenure_randomize_rate",
-                       &pp::option::TabuSearchOption::tabu_tenure_randomize_rate)
-        .def_readwrite(
-            "initial_modification_fixed_rate",
-            &pp::option::TabuSearchOption::initial_modification_fixed_rate)
-        .def_readwrite(
-            "initial_modification_randomize_rate",
-            &pp::option::TabuSearchOption::initial_modification_randomize_rate)
-        .def_readwrite("tabu_mode", &pp::option::TabuSearchOption::tabu_mode)
-        .def_readwrite("restart_mode",
-                       &pp::option::TabuSearchOption::restart_mode)
-        .def_readwrite("move_preserve_rate",
-                       &pp::option::TabuSearchOption::move_preserve_rate)
-        .def_readwrite(
-            "frequency_penalty_coefficient",
-            &pp::option::TabuSearchOption::frequency_penalty_coefficient)
-        .def_readwrite(
-            "lagrangian_penalty_coefficient",
-            &pp::option::TabuSearchOption::lagrangian_penalty_coefficient)
-        .def_readwrite("pruning_rate_threshold",
-                       &pp::option::TabuSearchOption::pruning_rate_threshold)
-        .def_readwrite("is_enabled_shuffle",
-                       &pp::option::TabuSearchOption::is_enabled_shuffle)
-        .def_readwrite("is_enabled_move_curtail",
-                       &pp::option::TabuSearchOption::is_enabled_move_curtail)
-        .def_readwrite("is_enabled_automatic_tabu_tenure_adjustment",
-                       &pp::option::TabuSearchOption::
-                           is_enabled_automatic_tabu_tenure_adjustment)
-        .def_readwrite("is_enabled_automatic_iteration_adjustment",
-                       &pp::option::TabuSearchOption::
-                           is_enabled_automatic_iteration_adjustment)
-        .def_readwrite(
-            "is_enabled_initial_modification",
-            &pp::option::TabuSearchOption::is_enabled_initial_modification)
-        .def_readwrite(
-            "intensity_increase_count_threshold",
-            &pp::option::TabuSearchOption::intensity_increase_count_threshold)
-        .def_readwrite(
-            "intensity_decrease_count_threshold",
-            &pp::option::TabuSearchOption::intensity_decrease_count_threshold)
-        .def_readwrite("iteration_increase_rate",
-                       &pp::option::TabuSearchOption::iteration_increase_rate)
-        .def_readwrite("is_enabled_ignore_tabu_if_global_incumbent",
-                       &pp::option::TabuSearchOption::
-                           is_enabled_ignore_tabu_if_global_incumbent)
-        .def_readwrite(
-            "number_of_initial_modification",
+    {
+        auto cls =
+            py::class_<pp::option::NeighborhoodOption>(m, "NeighborhoodOption");
+        cls.def_readwrite("is_enabled_binary_move",
+                          &pp::option::NeighborhoodOption::is_enabled_binary_move)
+            .def_readwrite(
+                "is_enabled_integer_move",
+                &pp::option::NeighborhoodOption::is_enabled_integer_move)
+            .def_readwrite(
+                "is_enabled_exclusive_or_move",
+                &pp::option::NeighborhoodOption::is_enabled_exclusive_or_move)
+            .def_readwrite(
+                "is_enabled_exclusive_nor_move",
+                &pp::option::NeighborhoodOption::is_enabled_exclusive_nor_move)
+            .def_readwrite(
+                "is_enabled_inverted_integers_move",
+                &pp::option::NeighborhoodOption::
+                    is_enabled_inverted_integers_move)
+            .def_readwrite(
+                "is_enabled_balanced_integers_move",
+                &pp::option::NeighborhoodOption::
+                    is_enabled_balanced_integers_move)
+            .def_readwrite(
+                "is_enabled_constant_sum_integers_move",
+                &pp::option::NeighborhoodOption::
+                    is_enabled_constant_sum_integers_move)
+            .def_readwrite(
+                "is_enabled_constant_difference_integers_move",
+                &pp::option::NeighborhoodOption::
+                    is_enabled_constant_difference_integers_move)
+            .def_readwrite(
+                "is_enabled_constant_ratio_integers_move",
+                &pp::option::NeighborhoodOption::
+                    is_enabled_constant_ratio_integers_move)
+            .def_readwrite(
+                "is_enabled_aggregation_move",
+                &pp::option::NeighborhoodOption::is_enabled_aggregation_move)
+            .def_readwrite(
+                "is_enabled_precedence_move",
+                &pp::option::NeighborhoodOption::is_enabled_precedence_move)
+            .def_readwrite(
+                "is_enabled_variable_bound_move",
+                &pp::option::NeighborhoodOption::is_enabled_variable_bound_move)
+            .def_readwrite(
+                "is_enabled_trinomial_exclusive_nor_move",
+                &pp::option::NeighborhoodOption::
+                    is_enabled_trinomial_exclusive_nor_move)
+            .def_readwrite(
+                "is_enabled_soft_selection_move",
+                &pp::option::NeighborhoodOption::is_enabled_soft_selection_move)
+            .def_readwrite(
+                "is_enabled_chain_move",
+                &pp::option::NeighborhoodOption::is_enabled_chain_move)
+            .def_readwrite(
+                "is_enabled_two_flip_move",
+                &pp::option::NeighborhoodOption::is_enabled_two_flip_move)
+            .def_readwrite(
+                "is_enabled_partial_feasible_enumeration_move",
+                &pp::option::NeighborhoodOption::
+                    is_enabled_partial_feasible_enumeration_move);
+        bind_constrained(cls, "chain_move_capacity",
+                         &pp::option::NeighborhoodOption::chain_move_capacity);
+        cls.def_readwrite(
+            "chain_move_reduce_mode",
+            &pp::option::NeighborhoodOption::chain_move_reduce_mode);
+        bind_constrained(
+            cls, "chain_move_overlap_rate_threshold",
+            &pp::option::NeighborhoodOption::chain_move_overlap_rate_threshold);
+        cls.def_readwrite("selection_mode",
+                          &pp::option::NeighborhoodOption::selection_mode)
+            .def_readwrite(
+                "improvability_screening_mode",
+                &pp::option::NeighborhoodOption::improvability_screening_mode)
+            .def_readwrite(
+                "is_enabled_integer_step_size_adjuster",
+                &pp::option::NeighborhoodOption::
+                    is_enabled_integer_step_size_adjuster);
+    }
+
+    {
+        auto cls =
+            py::class_<pp::option::TabuSearchOption>(m, "TabuSearchOption");
+        cls.def_readwrite("is_enabled",
+                          &pp::option::TabuSearchOption::is_enabled);
+        bind_constrained(cls, "outer_iteration_max",
+                         &pp::option::TabuSearchOption::outer_iteration_max);
+        bind_constrained(cls, "inner_iteration_max",
+                         &pp::option::TabuSearchOption::inner_iteration_max);
+        bind_constrained(cls, "outer_time_max",
+                         &pp::option::TabuSearchOption::outer_time_max);
+        bind_constrained(cls, "inner_time_max",
+                         &pp::option::TabuSearchOption::inner_time_max);
+        bind_constrained(cls, "log_interval",
+                         &pp::option::TabuSearchOption::log_interval);
+        bind_constrained(cls, "initial_tabu_tenure",
+                         &pp::option::TabuSearchOption::initial_tabu_tenure);
+        bind_constrained(
+            cls, "tabu_tenure_randomize_rate",
+            &pp::option::TabuSearchOption::tabu_tenure_randomize_rate);
+        bind_constrained(
+            cls, "initial_modification_fixed_rate",
+            &pp::option::TabuSearchOption::initial_modification_fixed_rate);
+        bind_constrained(
+            cls, "initial_modification_randomize_rate",
+            &pp::option::TabuSearchOption::initial_modification_randomize_rate);
+        cls.def_readwrite("tabu_mode", &pp::option::TabuSearchOption::tabu_mode)
+            .def_readwrite("restart_mode",
+                           &pp::option::TabuSearchOption::restart_mode);
+        bind_constrained(cls, "move_preserve_rate",
+                         &pp::option::TabuSearchOption::move_preserve_rate);
+        bind_constrained(
+            cls, "frequency_penalty_coefficient",
+            &pp::option::TabuSearchOption::frequency_penalty_coefficient);
+        bind_constrained(
+            cls, "lagrangian_penalty_coefficient",
+            &pp::option::TabuSearchOption::lagrangian_penalty_coefficient);
+        bind_constrained(cls, "pruning_rate_threshold",
+                         &pp::option::TabuSearchOption::pruning_rate_threshold);
+        cls.def_readwrite("is_enabled_shuffle",
+                          &pp::option::TabuSearchOption::is_enabled_shuffle)
+            .def_readwrite(
+                "is_enabled_move_curtail",
+                &pp::option::TabuSearchOption::is_enabled_move_curtail)
+            .def_readwrite(
+                "is_enabled_automatic_tabu_tenure_adjustment",
+                &pp::option::TabuSearchOption::
+                    is_enabled_automatic_tabu_tenure_adjustment)
+            .def_readwrite(
+                "is_enabled_automatic_iteration_adjustment",
+                &pp::option::TabuSearchOption::
+                    is_enabled_automatic_iteration_adjustment)
+            .def_readwrite(
+                "is_enabled_initial_modification",
+                &pp::option::TabuSearchOption::is_enabled_initial_modification);
+        bind_constrained(
+            cls, "intensity_increase_count_threshold",
+            &pp::option::TabuSearchOption::intensity_increase_count_threshold);
+        bind_constrained(
+            cls, "intensity_decrease_count_threshold",
+            &pp::option::TabuSearchOption::intensity_decrease_count_threshold);
+        bind_constrained(
+            cls, "iteration_increase_rate",
+            &pp::option::TabuSearchOption::iteration_increase_rate);
+        cls.def_readwrite("is_enabled_ignore_tabu_if_global_incumbent",
+                          &pp::option::TabuSearchOption::
+                              is_enabled_ignore_tabu_if_global_incumbent);
+        bind_constrained(
+            cls, "number_of_initial_modification",
             &pp::option::TabuSearchOption::number_of_initial_modification);
+    }
 
-    py::class_<pp::option::ParallelOption>(m, "ParallelOption")
-        .def_readwrite("is_enabled_move_evaluation_parallelization",
-                       &pp::option::ParallelOption::
-                           is_enabled_move_evaluation_parallelization)
-        .def_readwrite(
-            "is_enabled_cdcl_parallelization",
-            &pp::option::ParallelOption::is_enabled_cdcl_parallelization)
-        .def_readwrite(
-            "is_enabled_preprocess_parallelization",
-            &pp::option::ParallelOption::is_enabled_preprocess_parallelization)
-        .def_readwrite(
-            "number_of_threads_move_evaluation",
-            &pp::option::ParallelOption::number_of_threads_move_evaluation)
-        .def_readwrite("number_of_threads_cdcl",
-                       &pp::option::ParallelOption::number_of_threads_cdcl)
-        .def_readwrite("number_of_threads_preprocess",
-                       &pp::option::ParallelOption::number_of_threads_preprocess)
-        .def_readwrite(
+    {
+        auto cls = py::class_<pp::option::ParallelOption>(m, "ParallelOption");
+        cls.def_readwrite("is_enabled_move_evaluation_parallelization",
+                          &pp::option::ParallelOption::
+                              is_enabled_move_evaluation_parallelization)
+            .def_readwrite(
+                "is_enabled_cdcl_parallelization",
+                &pp::option::ParallelOption::is_enabled_cdcl_parallelization)
+            .def_readwrite(
+                "is_enabled_preprocess_parallelization",
+                &pp::option::ParallelOption::
+                    is_enabled_preprocess_parallelization);
+        bind_constrained(
+            cls, "number_of_threads_move_evaluation",
+            &pp::option::ParallelOption::number_of_threads_move_evaluation);
+        bind_constrained(cls, "number_of_threads_cdcl",
+                         &pp::option::ParallelOption::number_of_threads_cdcl);
+        bind_constrained(
+            cls, "number_of_threads_preprocess",
+            &pp::option::ParallelOption::number_of_threads_preprocess);
+        cls.def_readwrite(
             "is_enabled_thread_count_optimization",
-            &pp::option::ParallelOption::is_enabled_thread_count_optimization)
-        .def_readwrite("thread_count_optimization_decay_factor",
-                       &pp::option::ParallelOption::
-                           thread_count_optimization_decay_factor);
+            &pp::option::ParallelOption::is_enabled_thread_count_optimization);
+        bind_constrained(cls, "thread_count_optimization_decay_factor",
+                         &pp::option::ParallelOption::
+                             thread_count_optimization_decay_factor);
+    }
 
-    py::class_<pp::option::PenaltyOption>(m, "PenaltyOption")
-        .def_readwrite(
-            "penalty_coefficient_relaxing_rate",
-            &pp::option::PenaltyOption::penalty_coefficient_relaxing_rate)
-        .def_readwrite(
-            "penalty_coefficient_tightening_rate",
-            &pp::option::PenaltyOption::penalty_coefficient_tightening_rate)
-        .def_readwrite(
-            "penalty_coefficient_pullback_rate",
-            &pp::option::PenaltyOption::penalty_coefficient_pullback_rate)
-        .def_readwrite(
-            "penalty_coefficient_updating_balance",
-            &pp::option::PenaltyOption::penalty_coefficient_updating_balance)
-        .def_readwrite("initial_penalty_coefficient",
-                       &pp::option::PenaltyOption::initial_penalty_coefficient)
-        .def_readwrite(
-            "penalty_coefficient_relaxing_rate_min",
-            &pp::option::PenaltyOption::penalty_coefficient_relaxing_rate_min)
-        .def_readwrite(
-            "penalty_coefficient_relaxing_rate_max",
-            &pp::option::PenaltyOption::penalty_coefficient_relaxing_rate_max)
-        .def_readwrite("penalty_coefficient_relaxing_rate_increase_rate",
-                       &pp::option::PenaltyOption::
-                           penalty_coefficient_relaxing_rate_increase_rate)
-        .def_readwrite("penalty_coefficient_relaxing_rate_decrease_rate",
-                       &pp::option::PenaltyOption::
-                           penalty_coefficient_relaxing_rate_decrease_rate)
-        .def_readwrite("inner_stagnation_threshold",
-                       &pp::option::PenaltyOption::inner_stagnation_threshold)
-        .def_readwrite("outer_stagnation_threshold",
-                       &pp::option::PenaltyOption::outer_stagnation_threshold)
-        .def_readwrite(
-            "is_enabled_inner_stagnation_breaker",
-            &pp::option::PenaltyOption::is_enabled_inner_stagnation_breaker)
-        .def_readwrite(
-            "is_enabled_group_penalty_coefficient",
-            &pp::option::PenaltyOption::is_enabled_group_penalty_coefficient)
-        .def_readwrite(
-            "is_enabled_shrink_penalty_coefficient",
-            &pp::option::PenaltyOption::is_enabled_shrink_penalty_coefficient);
+    {
+        auto cls = py::class_<pp::option::PenaltyOption>(m, "PenaltyOption");
+        bind_constrained(
+            cls, "penalty_coefficient_relaxing_rate",
+            &pp::option::PenaltyOption::penalty_coefficient_relaxing_rate);
+        bind_constrained(
+            cls, "penalty_coefficient_tightening_rate",
+            &pp::option::PenaltyOption::penalty_coefficient_tightening_rate);
+        bind_constrained(
+            cls, "penalty_coefficient_pullback_rate",
+            &pp::option::PenaltyOption::penalty_coefficient_pullback_rate);
+        bind_constrained(
+            cls, "penalty_coefficient_updating_balance",
+            &pp::option::PenaltyOption::penalty_coefficient_updating_balance);
+        bind_constrained(
+            cls, "initial_penalty_coefficient",
+            &pp::option::PenaltyOption::initial_penalty_coefficient);
+        bind_constrained(
+            cls, "penalty_coefficient_relaxing_rate_min",
+            &pp::option::PenaltyOption::penalty_coefficient_relaxing_rate_min);
+        bind_constrained(
+            cls, "penalty_coefficient_relaxing_rate_max",
+            &pp::option::PenaltyOption::penalty_coefficient_relaxing_rate_max);
+        bind_constrained(cls, "penalty_coefficient_relaxing_rate_increase_rate",
+                         &pp::option::PenaltyOption::
+                             penalty_coefficient_relaxing_rate_increase_rate);
+        bind_constrained(cls, "penalty_coefficient_relaxing_rate_decrease_rate",
+                         &pp::option::PenaltyOption::
+                             penalty_coefficient_relaxing_rate_decrease_rate);
+        bind_constrained(
+            cls, "inner_stagnation_threshold",
+            &pp::option::PenaltyOption::inner_stagnation_threshold);
+        bind_constrained(
+            cls, "outer_stagnation_threshold",
+            &pp::option::PenaltyOption::outer_stagnation_threshold);
+        cls.def_readwrite(
+               "is_enabled_inner_stagnation_breaker",
+               &pp::option::PenaltyOption::is_enabled_inner_stagnation_breaker)
+            .def_readwrite(
+                "is_enabled_group_penalty_coefficient",
+                &pp::option::PenaltyOption::is_enabled_group_penalty_coefficient)
+            .def_readwrite(
+                "is_enabled_shrink_penalty_coefficient",
+                &pp::option::PenaltyOption::
+                    is_enabled_shrink_penalty_coefficient);
+    }
 
     py::class_<pp::option::PreprocessOption>(m, "PreprocessOption")
         .def_readwrite("is_enabled_presolve",
@@ -1106,126 +1167,154 @@ PYBIND11_MODULE(_printemps, m) {
             &pp::option::PreprocessOption::
                 is_enabled_extract_dependent_using_partial_feasible_enumeration);
 
-    py::class_<pp::option::CDCLOption>(m, "CDCLOption")
-        .def_readwrite("is_enabled", &pp::option::CDCLOption::is_enabled)
-        .def_readwrite("iteration_max", &pp::option::CDCLOption::iteration_max)
-        .def_readwrite("time_max", &pp::option::CDCLOption::time_max)
-        .def_readwrite("log_interval", &pp::option::CDCLOption::log_interval)
-        .def_readwrite("conflict_max", &pp::option::CDCLOption::conflict_max)
-        .def_readwrite("is_enabled_restart",
-                       &pp::option::CDCLOption::is_enabled_restart)
-        .def_readwrite("restart_mode", &pp::option::CDCLOption::restart_mode)
-        .def_readwrite("initial_conflict_limit",
-                       &pp::option::CDCLOption::initial_conflict_limit)
-        .def_readwrite(
-            "restart_exponential_increase_rate",
-            &pp::option::CDCLOption::restart_exponential_increase_rate)
-        .def_readwrite("restart_adaptive_window",
-                       &pp::option::CDCLOption::restart_adaptive_window)
-        .def_readwrite(
-            "restart_adaptive_literal_block_distance_ratio_threshold",
+    {
+        auto cls = py::class_<pp::option::CDCLOption>(m, "CDCLOption");
+        cls.def_readwrite("is_enabled", &pp::option::CDCLOption::is_enabled);
+        bind_constrained(cls, "iteration_max",
+                         &pp::option::CDCLOption::iteration_max);
+        bind_constrained(cls, "time_max", &pp::option::CDCLOption::time_max);
+        bind_constrained(cls, "log_interval",
+                         &pp::option::CDCLOption::log_interval);
+        bind_constrained(cls, "conflict_max",
+                         &pp::option::CDCLOption::conflict_max);
+        cls.def_readwrite("is_enabled_restart",
+                          &pp::option::CDCLOption::is_enabled_restart)
+            .def_readwrite("restart_mode",
+                           &pp::option::CDCLOption::restart_mode);
+        bind_constrained(cls, "initial_conflict_limit",
+                         &pp::option::CDCLOption::initial_conflict_limit);
+        bind_constrained(
+            cls, "restart_exponential_increase_rate",
+            &pp::option::CDCLOption::restart_exponential_increase_rate);
+        bind_constrained(cls, "restart_adaptive_window",
+                         &pp::option::CDCLOption::restart_adaptive_window);
+        bind_constrained(
+            cls, "restart_adaptive_literal_block_distance_ratio_threshold",
             &pp::option::CDCLOption::
-                restart_adaptive_literal_block_distance_ratio_threshold)
-        .def_readwrite(
+                restart_adaptive_literal_block_distance_ratio_threshold);
+        cls.def_readwrite(
             "is_enabled_learned_constraint_reduction",
-            &pp::option::CDCLOption::is_enabled_learned_constraint_reduction)
-        .def_readwrite("learned_constraint_capacity",
-                       &pp::option::CDCLOption::learned_constraint_capacity)
-        .def_readwrite(
-            "learned_constraint_reduction_rate",
-            &pp::option::CDCLOption::learned_constraint_reduction_rate)
-        .def_readwrite("literal_block_distance_protection_threshold",
-                       &pp::option::CDCLOption::
-                           literal_block_distance_protection_threshold)
-        .def_readwrite("variable_activity_decay_rate",
-                       &pp::option::CDCLOption::variable_activity_decay_rate)
-        .def_readwrite("variable_activity_feedback_rate",
-                       &pp::option::CDCLOption::variable_activity_feedback_rate)
-        .def_readwrite("is_enabled_phase_saving",
-                       &pp::option::CDCLOption::is_enabled_phase_saving)
-        .def_readwrite("is_enabled_clause_minimization",
-                       &pp::option::CDCLOption::is_enabled_clause_minimization)
-        .def_readwrite("random_variable_selection_rate",
-                       &pp::option::CDCLOption::random_variable_selection_rate)
-        .def_readwrite("initial_activity_noise_ratio",
-                       &pp::option::CDCLOption::initial_activity_noise_ratio)
-        .def_readwrite("initial_phase_perturbation_rate",
-                       &pp::option::CDCLOption::initial_phase_perturbation_rate)
-        .def_readwrite(
-            "is_enabled_evaluate_full_solutions",
-            &pp::option::CDCLOption::is_enabled_evaluate_full_solutions)
-        .def_readwrite(
-            "is_enabled_pure_slack_variable_relaxation",
-            &pp::option::CDCLOption::is_enabled_pure_slack_variable_relaxation)
-        .def_readwrite(
-            "is_enabled_dual_bound_constraint",
-            &pp::option::CDCLOption::is_enabled_dual_bound_constraint);
+            &pp::option::CDCLOption::is_enabled_learned_constraint_reduction);
+        bind_constrained(cls, "learned_constraint_capacity",
+                         &pp::option::CDCLOption::learned_constraint_capacity);
+        bind_constrained(
+            cls, "learned_constraint_reduction_rate",
+            &pp::option::CDCLOption::learned_constraint_reduction_rate);
+        bind_constrained(cls, "literal_block_distance_protection_threshold",
+                         &pp::option::CDCLOption::
+                             literal_block_distance_protection_threshold);
+        bind_constrained(cls, "variable_activity_decay_rate",
+                         &pp::option::CDCLOption::variable_activity_decay_rate);
+        bind_constrained(
+            cls, "variable_activity_feedback_rate",
+            &pp::option::CDCLOption::variable_activity_feedback_rate);
+        cls.def_readwrite("is_enabled_phase_saving",
+                          &pp::option::CDCLOption::is_enabled_phase_saving)
+            .def_readwrite(
+                "is_enabled_clause_minimization",
+                &pp::option::CDCLOption::is_enabled_clause_minimization);
+        bind_constrained(
+            cls, "random_variable_selection_rate",
+            &pp::option::CDCLOption::random_variable_selection_rate);
+        bind_constrained(cls, "initial_activity_noise_ratio",
+                         &pp::option::CDCLOption::initial_activity_noise_ratio);
+        bind_constrained(
+            cls, "initial_phase_perturbation_rate",
+            &pp::option::CDCLOption::initial_phase_perturbation_rate);
+        cls.def_readwrite(
+               "is_enabled_evaluate_full_solutions",
+               &pp::option::CDCLOption::is_enabled_evaluate_full_solutions)
+            .def_readwrite(
+                "is_enabled_pure_slack_variable_relaxation",
+                &pp::option::CDCLOption::
+                    is_enabled_pure_slack_variable_relaxation)
+            .def_readwrite(
+                "is_enabled_dual_bound_constraint",
+                &pp::option::CDCLOption::is_enabled_dual_bound_constraint);
+    }
 
-    py::class_<pp::option::PDLPOption>(m, "PDLPOption")
-        .def_readwrite("is_enabled", &pp::option::PDLPOption::is_enabled)
-        .def_readwrite("target", &pp::option::PDLPOption::target)
-        .def_readwrite("iteration_max", &pp::option::PDLPOption::iteration_max)
-        .def_readwrite("time_max", &pp::option::PDLPOption::time_max)
-        .def_readwrite("tolerance", &pp::option::PDLPOption::tolerance)
-        .def_readwrite("step_size_extend_exponent",
-                       &pp::option::PDLPOption::step_size_extend_exponent)
-        .def_readwrite("step_size_reduce_exponent",
-                       &pp::option::PDLPOption::step_size_reduce_exponent)
-        .def_readwrite("restart_threshold_sufficient",
-                       &pp::option::PDLPOption::restart_threshold_sufficient)
-        .def_readwrite("restart_threshold_necessary",
-                       &pp::option::PDLPOption::restart_threshold_necessary)
-        .def_readwrite("restart_threshold_artificial",
-                       &pp::option::PDLPOption::restart_threshold_artificial)
-        .def_readwrite("restart_check_interval",
-                       &pp::option::PDLPOption::restart_check_interval)
-        .def_readwrite("convergence_check_interval",
-                       &pp::option::PDLPOption::convergence_check_interval)
-        .def_readwrite("number_of_ruiz_scaling",
-                       &pp::option::PDLPOption::number_of_ruiz_scaling)
-        .def_readwrite(
+    {
+        auto cls = py::class_<pp::option::PDLPOption>(m, "PDLPOption");
+        cls.def_readwrite("is_enabled", &pp::option::PDLPOption::is_enabled)
+            .def_readwrite("target", &pp::option::PDLPOption::target);
+        bind_constrained(cls, "iteration_max",
+                         &pp::option::PDLPOption::iteration_max);
+        bind_constrained(cls, "time_max", &pp::option::PDLPOption::time_max);
+        bind_constrained(cls, "tolerance", &pp::option::PDLPOption::tolerance);
+        bind_constrained(cls, "step_size_extend_exponent",
+                         &pp::option::PDLPOption::step_size_extend_exponent);
+        bind_constrained(cls, "step_size_reduce_exponent",
+                         &pp::option::PDLPOption::step_size_reduce_exponent);
+        bind_constrained(cls, "restart_threshold_sufficient",
+                         &pp::option::PDLPOption::restart_threshold_sufficient);
+        bind_constrained(cls, "restart_threshold_necessary",
+                         &pp::option::PDLPOption::restart_threshold_necessary);
+        bind_constrained(cls, "restart_threshold_artificial",
+                         &pp::option::PDLPOption::restart_threshold_artificial);
+        bind_constrained(cls, "restart_check_interval",
+                         &pp::option::PDLPOption::restart_check_interval);
+        bind_constrained(cls, "convergence_check_interval",
+                         &pp::option::PDLPOption::convergence_check_interval);
+        bind_constrained(cls, "number_of_ruiz_scaling",
+                         &pp::option::PDLPOption::number_of_ruiz_scaling);
+        cls.def_readwrite(
             "is_enabled_pock_chambolle_scaling",
-            &pp::option::PDLPOption::is_enabled_pock_chambolle_scaling)
-        .def_readwrite("log_interval", &pp::option::PDLPOption::log_interval);
+            &pp::option::PDLPOption::is_enabled_pock_chambolle_scaling);
+        bind_constrained(cls, "log_interval",
+                         &pp::option::PDLPOption::log_interval);
+    }
 
-    py::class_<pp::option::LagrangeDualOption>(m, "LagrangeDualOption")
-        .def_readwrite("is_enabled",
-                       &pp::option::LagrangeDualOption::is_enabled)
-        .def_readwrite("iteration_max",
-                       &pp::option::LagrangeDualOption::iteration_max)
-        .def_readwrite("time_max", &pp::option::LagrangeDualOption::time_max)
-        .def_readwrite("step_size_extend_rate",
-                       &pp::option::LagrangeDualOption::step_size_extend_rate)
-        .def_readwrite("step_size_reduce_rate",
-                       &pp::option::LagrangeDualOption::step_size_reduce_rate)
-        .def_readwrite("tolerance", &pp::option::LagrangeDualOption::tolerance)
-        .def_readwrite("queue_size",
-                       &pp::option::LagrangeDualOption::queue_size)
-        .def_readwrite("log_interval",
-                       &pp::option::LagrangeDualOption::log_interval);
+    {
+        auto cls =
+            py::class_<pp::option::LagrangeDualOption>(m, "LagrangeDualOption");
+        cls.def_readwrite("is_enabled",
+                          &pp::option::LagrangeDualOption::is_enabled);
+        bind_constrained(cls, "iteration_max",
+                         &pp::option::LagrangeDualOption::iteration_max);
+        bind_constrained(cls, "time_max",
+                         &pp::option::LagrangeDualOption::time_max);
+        bind_constrained(cls, "step_size_extend_rate",
+                         &pp::option::LagrangeDualOption::step_size_extend_rate);
+        bind_constrained(cls, "step_size_reduce_rate",
+                         &pp::option::LagrangeDualOption::step_size_reduce_rate);
+        bind_constrained(cls, "tolerance",
+                         &pp::option::LagrangeDualOption::tolerance);
+        bind_constrained(cls, "queue_size",
+                         &pp::option::LagrangeDualOption::queue_size);
+        bind_constrained(cls, "log_interval",
+                         &pp::option::LagrangeDualOption::log_interval);
+    }
 
-    py::class_<pp::option::LocalSearchOption>(m, "LocalSearchOption")
-        .def_readwrite("is_enabled", &pp::option::LocalSearchOption::is_enabled)
-        .def_readwrite("iteration_max",
-                       &pp::option::LocalSearchOption::iteration_max)
-        .def_readwrite("time_max", &pp::option::LocalSearchOption::time_max)
-        .def_readwrite("log_interval",
-                       &pp::option::LocalSearchOption::log_interval);
+    {
+        auto cls =
+            py::class_<pp::option::LocalSearchOption>(m, "LocalSearchOption");
+        cls.def_readwrite("is_enabled",
+                          &pp::option::LocalSearchOption::is_enabled);
+        bind_constrained(cls, "iteration_max",
+                         &pp::option::LocalSearchOption::iteration_max);
+        bind_constrained(cls, "time_max",
+                         &pp::option::LocalSearchOption::time_max);
+        bind_constrained(cls, "log_interval",
+                         &pp::option::LocalSearchOption::log_interval);
+    }
 
-    py::class_<pp::option::EvaluationCacheOption>(m, "EvaluationCacheOption")
-        .def_readwrite("is_enabled",
-                       &pp::option::EvaluationCacheOption::is_enabled)
-        .def_readwrite("max_edge_count",
-                       &pp::option::EvaluationCacheOption::max_edge_count)
-        .def_readwrite(
-            "survival_rate_threshold",
-            &pp::option::EvaluationCacheOption::survival_rate_threshold)
-        .def_readwrite(
-            "screening_rate_threshold",
-            &pp::option::EvaluationCacheOption::screening_rate_threshold)
-        .def_readwrite(
-            "dense_variable_rate_threshold",
+    {
+        auto cls = py::class_<pp::option::EvaluationCacheOption>(
+            m, "EvaluationCacheOption");
+        cls.def_readwrite("is_enabled",
+                          &pp::option::EvaluationCacheOption::is_enabled);
+        bind_constrained(cls, "max_edge_count",
+                         &pp::option::EvaluationCacheOption::max_edge_count);
+        bind_constrained(
+            cls, "survival_rate_threshold",
+            &pp::option::EvaluationCacheOption::survival_rate_threshold);
+        bind_constrained(
+            cls, "screening_rate_threshold",
+            &pp::option::EvaluationCacheOption::screening_rate_threshold);
+        bind_constrained(
+            cls, "dense_variable_rate_threshold",
             &pp::option::EvaluationCacheOption::dense_variable_rate_threshold);
+    }
 
     py::class_<pp::option::Option>(
         m, "Option",
@@ -1235,8 +1324,9 @@ PYBIND11_MODULE(_printemps, m) {
         .def("__repr__",
              [](const pp::option::Option &self) {
                  return "<printemps.Option time_max=" +
-                        std::to_string(self.general.time_max) +
-                        " seed=" + std::to_string(self.general.seed) + ">";
+                        std::to_string(self.general.time_max.value()) +
+                        " seed=" + std::to_string(self.general.seed.value()) +
+                        ">";
              })
         .def("initialize", &pp::option::Option::initialize)
         .def("print", &pp::option::Option::print)

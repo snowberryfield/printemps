@@ -459,8 +459,7 @@ class LagrangeDualCore {
         this->print_table_initial(m_option.output.verbose >=
                                   option::verbose::Inner);
 
-        const int LOG_INTERVAL =
-            std::max(m_option.lagrange_dual.log_interval, 1);
+        const int LOG_INTERVAL = m_option.lagrange_dual.log_interval;
 
         m_state_manager.reset_iteration();
 

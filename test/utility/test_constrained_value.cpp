@@ -335,6 +335,101 @@ TEST_F(TestConstrainedValue, operator_assign_throws) {
 }
 
 /*****************************************************************************/
+/// Covers: operator+=(), operator-=(), operator*=(), operator/=(),
+/// operator%=()
+TEST_F(TestConstrainedValue, operator_add_assign) {
+    // Integer compound assignments
+    {
+        auto constrained_value = utility::ConstrainedValue<int>::Builder(10)
+                                     .bounds(0, 20, true, true)
+                                     .forbidden_value(15)
+                                     .build();
+
+        constrained_value += 4;
+        EXPECT_EQ(14, constrained_value.value());
+        EXPECT_THROW(constrained_value += 1, std::runtime_error);
+        EXPECT_EQ(14, constrained_value.value());
+
+        constrained_value -= 4;
+        EXPECT_EQ(10, constrained_value.value());
+        EXPECT_THROW(constrained_value -= 11, std::runtime_error);
+        EXPECT_EQ(10, constrained_value.value());
+
+        constrained_value *= 2;
+        EXPECT_EQ(20, constrained_value.value());
+        EXPECT_THROW(constrained_value *= 2, std::runtime_error);
+        EXPECT_EQ(20, constrained_value.value());
+
+        constrained_value /= 2;
+        EXPECT_EQ(10, constrained_value.value());
+        EXPECT_THROW(constrained_value /= 0, std::runtime_error);
+        EXPECT_EQ(10, constrained_value.value());
+
+        constrained_value %= 4;
+        EXPECT_EQ(2, constrained_value.value());
+        EXPECT_THROW(constrained_value %= 0, std::runtime_error);
+        EXPECT_EQ(2, constrained_value.value());
+    }
+
+    // Floating-point compound assignments
+    {
+        auto constrained_value = utility::ConstrainedValue<double>::Builder(2.0)
+                                     .bounds(0.0, 10.0, true, true)
+                                     .build();
+
+        constrained_value += 3.0;
+        EXPECT_DOUBLE_EQ(5.0, constrained_value.value());
+        constrained_value -= 1.0;
+        EXPECT_DOUBLE_EQ(4.0, constrained_value.value());
+        constrained_value *= 2.5;
+        EXPECT_DOUBLE_EQ(10.0, constrained_value.value());
+        constrained_value /= 2.0;
+        EXPECT_DOUBLE_EQ(5.0, constrained_value.value());
+
+        EXPECT_THROW(constrained_value /= 0.0, std::runtime_error);
+        EXPECT_THROW(constrained_value += 6.0, std::runtime_error);
+        EXPECT_DOUBLE_EQ(5.0, constrained_value.value());
+    }
+}
+
+/*****************************************************************************/
+/// Covers: operator++(), operator++(int), operator--(), operator--(int)
+TEST_F(TestConstrainedValue, operator_increment) {
+    {
+        auto constrained_value = utility::ConstrainedValue<int>::Builder(1)
+                                     .bounds(0, 3, true, true)
+                                     .forbidden_value(2)
+                                     .build();
+
+        // Prefix and postfix decrement
+        EXPECT_EQ(0, (--constrained_value).value());
+        EXPECT_THROW(--constrained_value, std::runtime_error);
+        EXPECT_EQ(0, constrained_value.value());
+
+        // Prefix increment
+        EXPECT_EQ(1, (++constrained_value).value());
+
+        // Postfix increment into forbidden value throws and keeps previous
+        EXPECT_THROW(constrained_value++, std::runtime_error);
+        EXPECT_EQ(1, constrained_value.value());
+    }
+
+    {
+        auto constrained_value = utility::ConstrainedValue<int>::Builder(1)
+                                     .bounds(0, 3, true, true)
+                                     .build();
+
+        auto previous_increment = constrained_value++;
+        EXPECT_EQ(1, previous_increment.value());
+        EXPECT_EQ(2, constrained_value.value());
+
+        auto previous_decrement = constrained_value--;
+        EXPECT_EQ(2, previous_decrement.value());
+        EXPECT_EQ(1, constrained_value.value());
+    }
+}
+
+/*****************************************************************************/
 TEST_F(TestConstrainedValue, reset) {
     auto constrained_value = utility::ConstrainedValue<double>::Builder(120.0)
                                  .lower_bound(0.0, true)

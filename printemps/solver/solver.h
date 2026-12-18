@@ -197,10 +197,9 @@ class Solver {
                 const auto& CACHE =
                     m_model_ptr->neighborhood().evaluation_cache();
                 const double HIT_RATE = CACHE.cache_hit_rate() * 100.0;
-                utility::print_info(
-                    " -- Evaluation cache hit rate: " +
-                        utility::to_string(HIT_RATE, "%.2f%%"),
-                    true);
+                utility::print_info(" -- Evaluation cache hit rate: " +
+                                        utility::to_string(HIT_RATE, "%.2f%%"),
+                                    true);
             }
         }
 
@@ -579,7 +578,7 @@ class Solver {
                 max_number_of_threads;
         } else {
             m_option.parallel.number_of_threads_preprocess =
-                std::min(m_option.parallel.number_of_threads_preprocess,
+                std::min(m_option.parallel.number_of_threads_preprocess.value(),
                          max_number_of_threads);
         }
 
@@ -587,16 +586,16 @@ class Solver {
             m_option.parallel.number_of_threads_move_evaluation =
                 max_number_of_threads;
         } else {
-            m_option.parallel.number_of_threads_move_evaluation =
-                std::min(m_option.parallel.number_of_threads_move_evaluation,
-                         max_number_of_threads);
+            m_option.parallel.number_of_threads_move_evaluation = std::min(
+                m_option.parallel.number_of_threads_move_evaluation.value(),
+                max_number_of_threads);
         }
 
         if (m_option.parallel.number_of_threads_cdcl <= 0) {
             m_option.parallel.number_of_threads_cdcl = max_number_of_threads;
         } else {
             m_option.parallel.number_of_threads_cdcl =
-                std::min(m_option.parallel.number_of_threads_cdcl,
+                std::min(m_option.parallel.number_of_threads_cdcl.value(),
                          max_number_of_threads);
         }
 #else

@@ -254,7 +254,8 @@ class Neighborhood {
         }
         const int CHAIN_MOVE_CAPACITY =
             a_OPTION.neighborhood.is_enabled_chain_move
-                ? std::min(a_OPTION.neighborhood.chain_move_capacity, 50000)
+                ? std::min(a_OPTION.neighborhood.chain_move_capacity.value(),
+                           50000)
                 : 0;
         m_evaluation_cache.setup_bivariable_moves(bivariable_move_ptrs,
                                                   CHAIN_MOVE_CAPACITY);

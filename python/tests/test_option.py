@@ -259,7 +259,7 @@ class TestOption:
         p.initial_penalty_coefficient = 10.0
         p.penalty_coefficient_relaxing_rate_min = 0.5
         p.penalty_coefficient_relaxing_rate_max = 0.99
-        p.penalty_coefficient_relaxing_rate_increase_rate = 1.05
+        p.penalty_coefficient_relaxing_rate_increase_rate = 0.25
         p.penalty_coefficient_relaxing_rate_decrease_rate = 0.95
         p.inner_stagnation_threshold = 5
         p.outer_stagnation_threshold = 10
@@ -274,7 +274,7 @@ class TestOption:
         assert p.initial_penalty_coefficient == pytest.approx(10.0)
         assert p.penalty_coefficient_relaxing_rate_min == pytest.approx(0.5)
         assert p.penalty_coefficient_relaxing_rate_max == pytest.approx(0.99)
-        assert p.penalty_coefficient_relaxing_rate_increase_rate == pytest.approx(1.05)
+        assert p.penalty_coefficient_relaxing_rate_increase_rate == pytest.approx(0.25)
         assert p.penalty_coefficient_relaxing_rate_decrease_rate == pytest.approx(0.95)
         assert p.inner_stagnation_threshold == 5
         assert p.outer_stagnation_threshold == 10
@@ -384,8 +384,8 @@ class TestOption:
         p.iteration_max = 1000
         p.time_max = 4.0
         p.tolerance = 1e-4
-        p.step_size_extend_exponent = 0.6
-        p.step_size_reduce_exponent = 0.3
+        p.step_size_extend_exponent = -0.5
+        p.step_size_reduce_exponent = -0.2
         p.restart_threshold_sufficient = 0.2
         p.restart_threshold_necessary = 0.8
         p.restart_threshold_artificial = 0.36
@@ -400,8 +400,8 @@ class TestOption:
         assert p.iteration_max == 1000
         assert p.time_max == pytest.approx(4.0)
         assert p.tolerance == pytest.approx(1e-4)
-        assert p.step_size_extend_exponent == pytest.approx(0.6)
-        assert p.step_size_reduce_exponent == pytest.approx(0.3)
+        assert p.step_size_extend_exponent == pytest.approx(-0.5)
+        assert p.step_size_reduce_exponent == pytest.approx(-0.2)
         assert p.restart_threshold_sufficient == pytest.approx(0.2)
         assert p.restart_threshold_necessary == pytest.approx(0.8)
         assert p.restart_threshold_artificial == pytest.approx(0.36)
@@ -463,3 +463,18 @@ class TestOption:
         assert ec.survival_rate_threshold == pytest.approx(0.6)
         assert ec.screening_rate_threshold == pytest.approx(0.4)
         assert ec.dense_variable_rate_threshold == pytest.approx(0.3)
+
+    def test_constrained_value_validation(self):
+        opt = printemps.Option()
+        with pytest.raises(RuntimeError):
+            opt.parallel.number_of_threads_cdcl = 0
+        with pytest.raises(RuntimeError):
+            opt.parallel.number_of_threads_cdcl = -2
+        with pytest.raises(RuntimeError):
+            opt.pdlp.log_interval = 0
+        with pytest.raises(RuntimeError):
+            opt.cdcl.variable_activity_decay_rate = 1.0
+        with pytest.raises(RuntimeError):
+            opt.general.time_max = float("inf")
+        with pytest.raises(RuntimeError):
+            opt.general.time_max = float("nan")

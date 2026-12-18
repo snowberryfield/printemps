@@ -818,7 +818,7 @@ class TabuSearchControllerStateManager {
              (m_state.current_dual_intensity >
               m_state.current_dual_intensity_before_relaxation))) {
             m_state.penalty_coefficient_relaxing_rate = std::max(
-                m_option.penalty.penalty_coefficient_relaxing_rate_min,
+                m_option.penalty.penalty_coefficient_relaxing_rate_min.value(),
                 m_state.penalty_coefficient_relaxing_rate *
                     m_option.penalty
                         .penalty_coefficient_relaxing_rate_decrease_rate);
@@ -844,9 +844,9 @@ class TabuSearchControllerStateManager {
             std::max(
                 m_state.employing_local_solution_count_after_relaxation,
                 m_state.employing_global_solution_count_after_relaxation)) {
-            m_state.penalty_coefficient_relaxing_rate =
-                std::min(m_option.penalty.penalty_coefficient_relaxing_rate_max,
-                         sqrt(m_state.penalty_coefficient_relaxing_rate));
+            m_state.penalty_coefficient_relaxing_rate = std::min(
+                m_option.penalty.penalty_coefficient_relaxing_rate_max.value(),
+                sqrt(m_state.penalty_coefficient_relaxing_rate));
             return;
         }
 
@@ -1151,7 +1151,7 @@ class TabuSearchControllerStateManager {
     inline void update_initial_tabu_tenure(void) {
         if (m_state.is_global_augmented_incumbent_updated) {
             m_state.initial_tabu_tenure = std::min(
-                m_option.tabu_search.initial_tabu_tenure,
+                m_option.tabu_search.initial_tabu_tenure.value(),
                 m_model_ptr->reference().number_of_mutable_variables());
             return;
         }
@@ -1160,7 +1160,7 @@ class TabuSearchControllerStateManager {
             m_state.initial_tabu_tenure = std::max(
                 m_state.initial_tabu_tenure - 1,
                 std::min(
-                    m_option.tabu_search.initial_tabu_tenure,
+                    m_option.tabu_search.initial_tabu_tenure.value(),
                     m_model_ptr->reference().number_of_mutable_variables()));
             return;
         }
@@ -1183,7 +1183,7 @@ class TabuSearchControllerStateManager {
 
         m_state.initial_tabu_tenure = std::max(
             m_state.initial_tabu_tenure - 1,
-            std::min(m_option.tabu_search.initial_tabu_tenure,
+            std::min(m_option.tabu_search.initial_tabu_tenure.value(),
                      m_model_ptr->reference().number_of_mutable_variables()));
     }
 
@@ -1242,15 +1242,16 @@ class TabuSearchControllerStateManager {
         }
 
         m_state.iteration_max = std::max(
-            m_option.tabu_search.initial_tabu_tenure,
-            std::min(m_option.tabu_search.inner_iteration_max, iteration_max));
+            m_option.tabu_search.initial_tabu_tenure.value(),
+            std::min(m_option.tabu_search.inner_iteration_max.value(),
+                     iteration_max));
     }
 
     /*************************************************************************/
     inline void update_pruning_rate_threshold(void) {
         m_state.pruning_rate_threshold =
             (m_state.iteration_max == m_option.tabu_search.inner_iteration_max)
-                ? m_option.tabu_search.pruning_rate_threshold
+                ? m_option.tabu_search.pruning_rate_threshold.value()
                 : 1.0;
     }
 

@@ -60,11 +60,11 @@ TEST(TestOption, setup) {
             option.penalty.initial_penalty_coefficient);
 
         EXPECT_DOUBLE_EQ(  //
-            0.0,           //
+            0.1,           //
             option.penalty.penalty_coefficient_relaxing_rate_min);
 
         EXPECT_DOUBLE_EQ(  //
-            2.0,           //
+            0.9,           //
             option.penalty.penalty_coefficient_relaxing_rate_max);
 
         EXPECT_DOUBLE_EQ(  //
@@ -295,11 +295,11 @@ TEST(TestOption, setup) {
             option.pdlp.tolerance);
 
         EXPECT_DOUBLE_EQ(  //
-            0.1,           //
+            -0.1,          //
             option.pdlp.step_size_extend_exponent);
 
         EXPECT_DOUBLE_EQ(  //
-            0.1,           //
+            -0.1,          //
             option.pdlp.step_size_reduce_exponent);
 
         EXPECT_DOUBLE_EQ(  //
@@ -362,7 +362,7 @@ TEST(TestOption, setup) {
             option.cdcl.initial_conflict_limit);
 
         EXPECT_DOUBLE_EQ(  //
-            0.1,           //
+            1.1,           //
             option.cdcl.restart_exponential_increase_rate);
 
         EXPECT_EQ(  //
@@ -428,7 +428,7 @@ TEST(TestOption, setup) {
             option.lagrange_dual.time_max);
 
         EXPECT_DOUBLE_EQ(  //
-            0.1,           //
+            1.1,           //
             option.lagrange_dual.step_size_extend_rate);
 
         EXPECT_DOUBLE_EQ(  //
@@ -540,7 +540,7 @@ TEST(TestOption, setup) {
             option.tabu_search.intensity_decrease_count_threshold);
 
         EXPECT_DOUBLE_EQ(  //
-            0.1,           //
+            1.1,           //
             option.tabu_search.iteration_increase_rate);
 
         EXPECT_FALSE(
@@ -942,7 +942,7 @@ TEST(TestOption, to_json) {
         to_int(cdcl.at("initial_conflict_limit")));
 
     EXPECT_DOUBLE_EQ(  //
-        0.1,           //
+        1.1,           //
         to_double(cdcl.at("restart_exponential_increase_rate")));
 
     EXPECT_EQ(  //
@@ -1011,7 +1011,7 @@ TEST(TestOption, to_json) {
         to_double(lagrange_dual.at("time_max")));
 
     EXPECT_DOUBLE_EQ(  //
-        0.1,           //
+        1.1,           //
         to_double(lagrange_dual.at("step_size_extend_rate")));
 
     EXPECT_DOUBLE_EQ(  //
@@ -1129,7 +1129,7 @@ TEST(TestOption, to_json) {
         to_int(tabu_search.at("intensity_decrease_count_threshold")));
 
     EXPECT_DOUBLE_EQ(  //
-        0.1,           //
+        1.1,           //
         to_double(tabu_search.at("iteration_increase_rate")));
 
     EXPECT_FALSE(
@@ -1160,6 +1160,67 @@ TEST(TestOption, to_json) {
     EXPECT_DOUBLE_EQ(  //
         0.4,           //
         to_double(evaluation_cache.at("dense_variable_rate_threshold")));
+}
+
+/*****************************************************************************/
+TEST(TestOption, setup_throws) {
+    // Forbidden thread count 0 and out-of-range -2 via JSON
+    {
+        utility::json::JSONObject parallel_object;
+        parallel_object.emplace_back("number_of_threads_cdcl", 0);
+        utility::json::JSONObject root_object;
+        root_object.emplace_back("parallel", parallel_object);
+
+        option::Option option;
+        EXPECT_THROW(option.setup(root_object), std::runtime_error);
+    }
+
+    {
+        utility::json::JSONObject parallel_object;
+        parallel_object.emplace_back("number_of_threads_move_evaluation", -2);
+        utility::json::JSONObject root_object;
+        root_object.emplace_back("parallel", parallel_object);
+
+        option::Option option;
+        EXPECT_THROW(option.setup(root_object), std::runtime_error);
+    }
+
+    // Zero log_interval rejected across solvers
+    {
+        option::Option option;
+        EXPECT_THROW(option.pdlp.log_interval = 0, std::runtime_error);
+        EXPECT_THROW(option.cdcl.log_interval = 0, std::runtime_error);
+        EXPECT_THROW(option.lagrange_dual.log_interval = 0, std::runtime_error);
+        EXPECT_THROW(option.local_search.log_interval = 0, std::runtime_error);
+        EXPECT_THROW(option.tabu_search.log_interval = 0, std::runtime_error);
+    }
+
+    // High-risk crash / UB / NaN inputs rejected on direct assignment
+    {
+        option::Option option;
+        EXPECT_THROW(option.pdlp.restart_check_interval = 0,
+                     std::runtime_error);
+        EXPECT_THROW(option.pdlp.convergence_check_interval = 0,
+                     std::runtime_error);
+        EXPECT_THROW(option.neighborhood.chain_move_capacity = -1,
+                     std::runtime_error);
+        EXPECT_THROW(option.cdcl.learned_constraint_reduction_rate = 1.1,
+                     std::runtime_error);
+        EXPECT_THROW(option.tabu_search.move_preserve_rate = 1.1,
+                     std::runtime_error);
+        EXPECT_THROW(option.cdcl.variable_activity_decay_rate = 1.0,
+                     std::runtime_error);
+        EXPECT_THROW(option.penalty.penalty_coefficient_relaxing_rate = -0.1,
+                     std::runtime_error);
+        EXPECT_THROW(option.pdlp.step_size_reduce_exponent = 0.0,
+                     std::runtime_error);
+        EXPECT_THROW(
+            option.general.time_max = std::numeric_limits<double>::infinity(),
+            std::runtime_error);
+        EXPECT_THROW(
+            option.general.time_max = std::numeric_limits<double>::quiet_NaN(),
+            std::runtime_error);
+    }
 }
 }  // namespace
 /*****************************************************************************/

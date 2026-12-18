@@ -543,15 +543,15 @@ class TabuSearchCore {
         GlobalAugmentedObjectiveReduction best_global;
 
 #ifdef _OPENMP
-#pragma omp                                                                 \
-    parallel for if (m_option.parallel                                      \
-                         .is_enabled_move_evaluation_parallelization &&     \
-                         a_NUMBER_OF_MOVES >= TabuSearchCoreConstant::      \
-                                 MOVE_EVALUATION_PARALLELIZATION_THRESHOLD) \
-    schedule(static)                                                        \
-    num_threads(m_option.parallel.number_of_threads_move_evaluation)        \
-    reduction(+ : cache_hits, cache_misses) reduction(|| : has_permissible) \
-    reduction(min_total_score : best_total)                                 \
+#pragma omp                                                                  \
+    parallel for if (m_option.parallel                                       \
+                         .is_enabled_move_evaluation_parallelization &&      \
+                         a_NUMBER_OF_MOVES >= TabuSearchCoreConstant::       \
+                                 MOVE_EVALUATION_PARALLELIZATION_THRESHOLD)  \
+    schedule(static)                                                         \
+    num_threads(m_option.parallel.number_of_threads_move_evaluation.value()) \
+    reduction(+ : cache_hits, cache_misses) reduction(|| : has_permissible)  \
+    reduction(min_total_score : best_total)                                  \
     reduction(min_global_objective : best_global)
 #endif
         for (int i = 0; i < a_NUMBER_OF_MOVES; i++) {
@@ -1363,8 +1363,8 @@ class TabuSearchCore {
                  * Print the optimization progress.
                  */
                 PROFILE("print_progress") {
-                    if ((STATE.iteration %
-                         std::max(m_option.tabu_search.log_interval, 1)) == 0 ||
+                    if ((STATE.iteration % m_option.tabu_search.log_interval) ==
+                            0 ||
                         STATE.update_status > 0) {
                         this->print_table_body(m_option.output.verbose >=
                                                option::verbose::Inner);
