@@ -74,7 +74,7 @@ inline T parse_enum_value(const std::string &a_NAME,
 
 /*****************************************************************************/
 template <class T>
-inline bool read_json(T *a_parameter, const std::string &a_NAME,
+inline bool read_json(T *a_parameter_ptr, const std::string &a_NAME,
                       const utility::json::JSONObject &a_JSON) {
     if (!a_JSON.find(a_NAME)) {
         return false;
@@ -82,42 +82,43 @@ inline bool read_json(T *a_parameter, const std::string &a_NAME,
 
     if constexpr (std::is_same_v<T, double>) {
         if (a_JSON.at(a_NAME).type() == typeid(int)) {
-            *a_parameter = a_JSON.get<int>(a_NAME);
+            *a_parameter_ptr = a_JSON.get<int>(a_NAME);
         } else {
-            *a_parameter = a_JSON.get<double>(a_NAME);
+            *a_parameter_ptr = a_JSON.get<double>(a_NAME);
         }
         return true;
     } else if constexpr (std::is_same_v<T, int64_t>) {
         if (a_JSON.at(a_NAME).type() == typeid(int)) {
-            *a_parameter = a_JSON.get<int>(a_NAME);
+            *a_parameter_ptr = a_JSON.get<int>(a_NAME);
         } else if (a_JSON.at(a_NAME).type() == typeid(int64_t)) {
-            *a_parameter = a_JSON.get<int64_t>(a_NAME);
+            *a_parameter_ptr = a_JSON.get<int64_t>(a_NAME);
         } else {
-            *a_parameter = static_cast<int64_t>(a_JSON.get<double>(a_NAME));
+            *a_parameter_ptr = static_cast<int64_t>(a_JSON.get<double>(a_NAME));
         }
         return true;
     } else if constexpr (std::is_enum_v<T>) {
         if (a_JSON.at(a_NAME).type() == typeid(int)) {
-            *a_parameter = static_cast<T>(a_JSON.get<int>(a_NAME));
+            *a_parameter_ptr = static_cast<T>(a_JSON.get<int>(a_NAME));
             return true;
         }
 
         if (a_JSON.at(a_NAME).type() == typeid(std::string)) {
-            *a_parameter =
+            *a_parameter_ptr =
                 parse_enum_value<T>(a_NAME, a_JSON.get<std::string>(a_NAME));
             return true;
         }
 
         return false;
     } else {
-        *a_parameter = a_JSON.get<T>(a_NAME);
+        *a_parameter_ptr = a_JSON.get<T>(a_NAME);
         return true;
     }
 }
 
 /*****************************************************************************/
 template <class T>
-inline bool read_json(std::vector<T> *a_parameter, const std::string &a_NAME,
+inline bool read_json(std::vector<T>                  *a_parameter_ptr,
+                      const std::string               &a_NAME,
                       const utility::json::JSONObject &a_JSON) {
     if (!a_JSON.find(a_NAME)) {
         return false;
@@ -146,28 +147,28 @@ inline bool read_json(std::vector<T> *a_parameter, const std::string &a_NAME,
         }
     }
 
-    *a_parameter = std::move(result);
+    *a_parameter_ptr = std::move(result);
     return true;
 }
 
 /*****************************************************************************/
 template <class T_Value>
-inline bool read_json(utility::ConstrainedValue<T_Value> *a_parameter,
+inline bool read_json(utility::ConstrainedValue<T_Value> *a_parameter_ptr,
                       const std::string                  &a_NAME,
                       const utility::json::JSONObject    &a_JSON) {
     T_Value value{};
     if (!read_json(&value, a_NAME, a_JSON)) {
         return false;
     }
-    *a_parameter = value;
+    *a_parameter_ptr = value;
     return true;
 }
 
 /*****************************************************************************/
 template <class T_Value>
-inline bool read_json(utility::ConstrainedValue<T_Value> *a_parameter,
+inline bool read_json(utility::ConstrainedValue<T_Value> *a_parameter_ptr,
                       const utility::json::JSONObject    &a_JSON) {
-    return read_json(a_parameter, a_parameter->name(), a_JSON);
+    return read_json(a_parameter_ptr, a_parameter_ptr->name(), a_JSON);
 }
 
 }  // namespace printemps::option

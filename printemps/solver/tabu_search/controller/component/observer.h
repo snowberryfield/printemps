@@ -78,8 +78,8 @@ struct Observation {
 template <class T_Variable, class T_Expression>
 class Observer {
    private:
-    GlobalState<T_Variable, T_Expression>* m_global_state_ptr;
-    option::Option                         m_option;
+    const GlobalState<T_Variable, T_Expression>* m_global_state_ptr;
+    option::Option                               m_option;
 
    public:
     /*************************************************************************/
@@ -94,11 +94,11 @@ class Observer {
     }
 
     /*************************************************************************/
-    inline void setup(GlobalState<T_Variable, T_Expression>* a_global_state_ptr,
-                      const option::Option&                  a_OPTION,
-                      Observation* a_observation_ptr) {
+    inline void setup(
+        const GlobalState<T_Variable, T_Expression>* a_GLOBAL_STATE_PTR,
+        const option::Option& a_OPTION, Observation* a_observation_ptr) {
         this->initialize();
-        m_global_state_ptr = a_global_state_ptr;
+        m_global_state_ptr = a_GLOBAL_STATE_PTR;
         m_option           = a_OPTION;
 
         a_observation_ptr->initialize();

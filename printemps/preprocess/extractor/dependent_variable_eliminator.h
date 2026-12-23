@@ -121,7 +121,7 @@ class DependentVariableEliminator {
             &a_DEPENDENT_VARIABLE_PTRS,
         std::vector<
             DependentVariableEliminationAction<T_Variable, T_Expression>>
-            *a_actions) {
+            *a_actions_ptr) {
         if (a_DEPENDENT_VARIABLE_PTRS.empty()) {
             return;
         }
@@ -163,8 +163,8 @@ class DependentVariableEliminator {
                     expression_ptr_target->sensitivities().end()) {
                     expression_ptr_target->substitute(variable_ptr_source,
                                                       *expression_ptr);
-                    if (a_actions != nullptr) {
-                        a_actions->emplace_back(
+                    if (a_actions_ptr != nullptr) {
+                        a_actions_ptr->emplace_back(
                             variable_ptr_source,
                             DependentVariableEliminationTargetType::
                                 DependentExpression,
@@ -181,7 +181,7 @@ class DependentVariableEliminator {
             &a_DEPENDENT_VARIABLE_PTRS,
         std::vector<
             DependentVariableEliminationAction<T_Variable, T_Expression>>
-            *a_actions) {
+            *a_actions_ptr) {
         if (a_DEPENDENT_VARIABLE_PTRS.empty() || m_model_ptr == nullptr) {
             return;
         }
@@ -193,8 +193,8 @@ class DependentVariableEliminator {
                 objective_expression.sensitivities().end()) {
                 objective_expression.substitute(
                     variable_ptr, *(variable_ptr->dependent_expression_ptr()));
-                if (a_actions != nullptr) {
-                    a_actions->emplace_back(
+                if (a_actions_ptr != nullptr) {
+                    a_actions_ptr->emplace_back(
                         variable_ptr,
                         DependentVariableEliminationTargetType::Objective);
                 }
@@ -208,7 +208,7 @@ class DependentVariableEliminator {
             &a_DEPENDENT_VARIABLE_PTRS,
         std::vector<
             DependentVariableEliminationAction<T_Variable, T_Expression>>
-            *a_actions) {
+            *a_actions_ptr) {
         if (a_DEPENDENT_VARIABLE_PTRS.empty()) {
             return;
         }
@@ -222,8 +222,8 @@ class DependentVariableEliminator {
                     expression.substitute(
                         variable_ptr,
                         *(variable_ptr->dependent_expression_ptr()));
-                    if (a_actions != nullptr) {
-                        a_actions->emplace_back(
+                    if (a_actions_ptr != nullptr) {
+                        a_actions_ptr->emplace_back(
                             variable_ptr,
                             DependentVariableEliminationTargetType::Constraint,
                             constraint_ptr->name());
@@ -239,7 +239,7 @@ class DependentVariableEliminator {
             &a_DEPENDENT_VARIABLE_PTRS,
         std::vector<
             DependentVariableEliminationAction<T_Variable, T_Expression>>
-            *a_actions) {
+            *a_actions_ptr) {
         if (a_DEPENDENT_VARIABLE_PTRS.empty() || m_model_ptr == nullptr) {
             return;
         }
@@ -279,8 +279,8 @@ class DependentVariableEliminator {
                     expression_ptr->substitute(
                         variable_ptr,
                         *(variable_ptr->dependent_expression_ptr()));
-                    if (a_actions != nullptr) {
-                        a_actions->emplace_back(
+                    if (a_actions_ptr != nullptr) {
+                        a_actions_ptr->emplace_back(
                             variable_ptr,
                             DependentVariableEliminationTargetType::Expression,
                             expression_ptr->name());

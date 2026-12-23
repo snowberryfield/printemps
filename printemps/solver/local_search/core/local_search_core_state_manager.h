@@ -69,14 +69,14 @@ class LocalSearchCoreStateManager {
 
     /*************************************************************************/
     inline void update(
-        neighborhood::Move<T_Variable, T_Expression>* a_selected_move_ptr,
+        const neighborhood::Move<T_Variable, T_Expression>* a_SELECTED_MOVE_PTR,
         const int                      a_NUMBER_OF_PERFORMED_MOVES,
         const bool                     a_IS_FOUND_IMPROVING_SOLUTION,
         const solution::SolutionScore& a_SOLUTION_SCORE) {
         /**
          * Update the current move with keeping the previous one.
          */
-        this->update_move(a_selected_move_ptr);
+        this->update_move(a_SELECTED_MOVE_PTR);
 
         /**
          * Update the current solution score with keeping the previous one.
@@ -100,10 +100,10 @@ class LocalSearchCoreStateManager {
     }
 
     /*************************************************************************/
-    inline void update_move(
-        neighborhood::Move<T_Variable, T_Expression>* a_selected_move_ptr) {
+    inline void update_move(const neighborhood::Move<T_Variable, T_Expression>*
+                                a_SELECTED_MOVE_PTR) {
         m_state.previous_move = m_state.current_move;
-        m_state.current_move  = *a_selected_move_ptr;
+        m_state.current_move  = *a_SELECTED_MOVE_PTR;
     }
 
     /*************************************************************************/

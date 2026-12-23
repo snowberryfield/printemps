@@ -123,15 +123,15 @@ class TabuSearchCoreStateManager {
 
     /*************************************************************************/
     inline void update(
-        neighborhood::Move<T_Variable, T_Expression>* a_selected_move_ptr,
-        const bool                                    a_IS_ASPIRATED,
-        const solution::SolutionScore&                a_SELECTED_SOLUTION_SCORE,
-        const bool a_HAS_PERMISSIBLE_NEIGHBORHOOD) {
+        const neighborhood::Move<T_Variable, T_Expression>* a_SELECTED_MOVE_PTR,
+        const bool                                          a_IS_ASPIRATED,
+        const solution::SolutionScore& a_SELECTED_SOLUTION_SCORE,
+        const bool                     a_HAS_PERMISSIBLE_NEIGHBORHOOD) {
         /**
          * Update the current move with keeping the previous one.
          */
 
-        this->update_move(a_selected_move_ptr);
+        this->update_move(a_SELECTED_MOVE_PTR);
 
         /**
          * Update the current solution score with keeping the previous one.
@@ -142,7 +142,7 @@ class TabuSearchCoreStateManager {
         /**
          * Update the update status.
          */
-        this->update_update_status(a_selected_move_ptr);
+        this->update_update_status(a_SELECTED_MOVE_PTR);
 
         /**
          * Update the number of effective updates.
@@ -208,12 +208,12 @@ class TabuSearchCoreStateManager {
     }
 
     /*************************************************************************/
-    inline void update_move(
-        neighborhood::Move<T_Variable, T_Expression>* a_selected_move_ptr) {
+    inline void update_move(const neighborhood::Move<T_Variable, T_Expression>*
+                                a_SELECTED_MOVE_PTR) {
         if (m_option.neighborhood.is_enabled_chain_move) {
             m_state.previous_move = std::move(m_state.current_move);
         }
-        m_state.current_move = *a_selected_move_ptr;
+        m_state.current_move = *a_SELECTED_MOVE_PTR;
     }
 
     /*************************************************************************/

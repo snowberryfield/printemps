@@ -225,131 +225,132 @@ struct Status {
     }
 
     /*************************************************************************/
-    inline void add_summary(utility::json::JSONObject *a_object) const {
-        a_object->emplace_back(  //
+    inline void add_summary(utility::json::JSONObject *a_object_ptr) const {
+        a_object_ptr->emplace_back(  //
             "version", constant::VERSION);
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "name", this->name);
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "number_of_variables", this->number_of_variables);
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "number_of_constraints", this->number_of_constraints);
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "objective", this->objective);
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "total_violation", this->total_violation);
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "is_found_feasible_solution", this->is_found_feasible_solution);
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "termination_status",
             TerminationStatusInverseMap.at(this->termination_status));
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "start_date_time", this->start_date_time);
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "finish_date_time", this->finish_date_time);
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "elapsed_time", this->elapsed_time);
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "number_of_pdlp_runs", this->number_of_pdlp_runs);
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "number_of_cdcl_runs", this->number_of_cdcl_runs);
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "number_of_lagrange_dual_runs", this->number_of_lagrange_dual_runs);
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "number_of_local_search_runs", this->number_of_local_search_runs);
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "number_of_tabu_search_runs", this->number_of_tabu_search_runs);
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "number_of_pdlp_iterations", this->number_of_pdlp_iterations);
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "number_of_cdcl_iterations", this->number_of_cdcl_iterations);
 
-        a_object->emplace_back(                    //
+        a_object_ptr->emplace_back(                //
             "number_of_lagrange_dual_iterations",  //
             this->number_of_lagrange_dual_iterations);
 
-        a_object->emplace_back(                   //
+        a_object_ptr->emplace_back(               //
             "number_of_local_search_iterations",  //
             this->number_of_local_search_iterations);
 
-        a_object->emplace_back(                  //
+        a_object_ptr->emplace_back(              //
             "number_of_tabu_search_iterations",  //
             this->number_of_tabu_search_iterations);
 
-        a_object->emplace_back(             //
+        a_object_ptr->emplace_back(         //
             "number_of_tabu_search_loops",  //
             this->number_of_tabu_search_loops);
 
-        a_object->emplace_back(           //
+        a_object_ptr->emplace_back(       //
             "number_of_evaluated_moves",  //
             this->number_of_evaluated_moves);
 
-        a_object->emplace_back(                //
+        a_object_ptr->emplace_back(            //
             "averaged_inner_iteration_speed",  //
             this->averaged_inner_iteration_speed);
 
-        a_object->emplace_back(                //
+        a_object_ptr->emplace_back(            //
             "averaged_move_evaluation_speed",  //
             this->averaged_move_evaluation_speed);
 
-        a_object->emplace_back(                            //
+        a_object_ptr->emplace_back(                        //
             "averaged_number_of_threads_move_evaluation",  //
             this->averaged_number_of_threads_move_evaluation);
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "evaluation_cache_hits", this->evaluation_cache_hits);
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "evaluation_cache_misses", this->evaluation_cache_misses);
 
-        a_object->emplace_back(  //
+        a_object_ptr->emplace_back(  //
             "evaluation_cache_hit_rate", this->evaluation_cache_hit_rate);
 
         if (this->model_ptr != nullptr) {
             const auto &PROBLEM_SIZE_REDUCER =
                 this->model_ptr->problem_size_reducer();
 
-            a_object->emplace_back(                           //
+            a_object_ptr->emplace_back(                       //
                 "variable_bound_update_count_in_preprocess",  //
                 PROBLEM_SIZE_REDUCER.basic()
                     .variable_bound_update_count_in_preprocess());
 
-            a_object->emplace_back(                             //
+            a_object_ptr->emplace_back(                         //
                 "variable_bound_update_count_in_optimization",  //
                 PROBLEM_SIZE_REDUCER.basic()
                     .variable_bound_update_count_in_optimization());
         } else {
-            a_object->emplace_back("variable_bound_update_count_in_preprocess",
-                                   0);
-            a_object->emplace_back(
+            a_object_ptr->emplace_back(
+                "variable_bound_update_count_in_preprocess", 0);
+            a_object_ptr->emplace_back(
                 "variable_bound_update_count_in_optimization", 0);
         }
     }
 
     /*************************************************************************/
-    inline void add_option(utility::json::JSONObject *a_object) const {
-        a_object->emplace_back("option", this->option.to_json());
+    inline void add_option(utility::json::JSONObject *a_object_ptr) const {
+        a_object_ptr->emplace_back("option", this->option.to_json());
     }
 
     /*************************************************************************/
-    inline void add_nonzero_detail(utility::json::JSONObject *a_object) const {
+    inline void add_nonzero_detail(
+        utility::json::JSONObject *a_object_ptr) const {
         if (this->model_ptr == nullptr) {
             return;
         }
@@ -439,11 +440,12 @@ struct Status {
 
             nonzero_detail.emplace_back(LABEL, object);
         }
-        a_object->emplace_back("nonzero_detail", nonzero_detail);
+        a_object_ptr->emplace_back("nonzero_detail", nonzero_detail);
     }
 
     /*************************************************************************/
-    inline void add_variable_detail(utility::json::JSONObject *a_object) const {
+    inline void add_variable_detail(
+        utility::json::JSONObject *a_object_ptr) const {
         if (this->model_ptr == nullptr) {
             return;
         }
@@ -469,12 +471,12 @@ struct Status {
             variable_detail.emplace_back(LABEL, object);
         }
 
-        a_object->emplace_back("variable_detail", variable_detail);
+        a_object_ptr->emplace_back("variable_detail", variable_detail);
     }
 
     /*************************************************************************/
     inline void add_variable_type_detail(
-        utility::json::JSONObject *a_object) const {
+        utility::json::JSONObject *a_object_ptr) const {
         if (this->model_ptr == nullptr) {
             return;
         }
@@ -525,12 +527,13 @@ struct Status {
 
             variable_type_detail.emplace_back(LABEL, object);
         }
-        a_object->emplace_back("variable_type_detail", variable_type_detail);
+        a_object_ptr->emplace_back("variable_type_detail",
+                                   variable_type_detail);
     }
 
     /*************************************************************************/
     inline void add_constraint_detail(
-        utility::json::JSONObject *a_object) const {
+        utility::json::JSONObject *a_object_ptr) const {
         if (this->model_ptr == nullptr) {
             return;
         }
@@ -562,12 +565,12 @@ struct Status {
             constraint_detail.emplace_back(LABEL, object);
         }
 
-        a_object->emplace_back("constraint_detail", constraint_detail);
+        a_object_ptr->emplace_back("constraint_detail", constraint_detail);
     }
 
     /*************************************************************************/
     inline void add_constraint_type_detail(
-        utility::json::JSONObject *a_object) const {
+        utility::json::JSONObject *a_object_ptr) const {
         if (this->model_ptr == nullptr) {
             return;
         }
@@ -735,13 +738,13 @@ struct Status {
             constraint_type_detail.emplace_back(LABEL, object);
         }
 
-        a_object->emplace_back("constraint_type_detail",
-                               constraint_type_detail);
+        a_object_ptr->emplace_back("constraint_type_detail",
+                                   constraint_type_detail);
     }
 
     /*************************************************************************/
     inline void add_partial_feasible_enumeration(
-        utility::json::JSONObject *a_object) const {
+        utility::json::JSONObject *a_object_ptr) const {
         utility::json::JSONArray groups;
         if (this->model_ptr != nullptr) {
             const auto &SMALL_CONSTRAINT_GROUPS =
@@ -822,7 +825,8 @@ struct Status {
             }
         }
 
-        a_object->emplace_back("partial_feasible_enumeration_groups", groups);
+        a_object_ptr->emplace_back("partial_feasible_enumeration_groups",
+                                   groups);
     }
 
     /*************************************************************************/

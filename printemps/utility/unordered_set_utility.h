@@ -28,11 +28,11 @@ inline std::unordered_set<T> intersection_set(
 
 /*****************************************************************************/
 template <class T>
-inline void update_intersection_set(std::unordered_set<T>       *a_first,
+inline void update_intersection_set(std::unordered_set<T>       *a_first_ptr,
                                     const std::unordered_set<T> &a_SECOND) {
-    for (auto it = a_first->begin(); it != a_first->end();) {
+    for (auto it = a_first_ptr->begin(); it != a_first_ptr->end();) {
         if (a_SECOND.find(*it) == a_SECOND.end()) {
-            it = a_first->erase(it);
+            it = a_first_ptr->erase(it);
         } else {
             ++it;
         }
@@ -50,9 +50,9 @@ inline std::unordered_set<T> union_set(const std::unordered_set<T> &a_FIRST,
 
 /*****************************************************************************/
 template <class T>
-inline void update_union_set(std::unordered_set<T>       *a_first,
+inline void update_union_set(std::unordered_set<T>       *a_first_ptr,
                              const std::unordered_set<T> &a_SECOND) {
-    a_first->insert(a_SECOND.begin(), a_SECOND.end());
+    a_first_ptr->insert(a_SECOND.begin(), a_SECOND.end());
 }
 
 /*****************************************************************************/

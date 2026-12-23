@@ -57,7 +57,7 @@ class EvaluationCache {
     std::vector<int>  m_interference_variable_indices;
     utility::BitFlags m_is_dense_variable;
 
-    model::Model<T_Variable, T_Expression> *m_model_ptr = nullptr;
+    const model::Model<T_Variable, T_Expression> *m_model_ptr = nullptr;
 
     int64_t m_cache_hits   = 0;
     int64_t m_cache_misses = 0;
@@ -103,10 +103,10 @@ class EvaluationCache {
             &a_MUTABLE_INTEGER_VARIABLE_PTRS,
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
             &a_MUTABLE_SELECTION_VARIABLE_PTRS,
-        model::Model<T_Variable, T_Expression> *a_model_ptr,
-        const option::Option                   &a_OPTION) {
+        const model::Model<T_Variable, T_Expression> *a_MODEL_PTR,
+        const option::Option                         &a_OPTION) {
         this->initialize();
-        m_model_ptr = a_model_ptr;
+        m_model_ptr = a_MODEL_PTR;
         m_number_of_binary_variables =
             static_cast<int>(a_MUTABLE_BINARY_VARIABLE_PTRS.size());
         m_number_of_integer_variables =
@@ -136,8 +136,8 @@ class EvaluationCache {
                                      a_MUTABLE_SELECTION_VARIABLE_PTRS.end());
 
         const int TOTAL_MODEL_VARIABLES =
-            (a_model_ptr != nullptr)
-                ? a_model_ptr->reference().number_of_variables()
+            (a_MODEL_PTR != nullptr)
+                ? a_MODEL_PTR->reference().number_of_variables()
                 : 0;
 
         m_global_to_mutable_variable_indices.assign(TOTAL_MODEL_VARIABLES, -1);
@@ -168,11 +168,11 @@ class EvaluationCache {
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
             &a_MUTABLE_BINARY_VARIABLE_PTRS,
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-                                               &a_MUTABLE_INTEGER_VARIABLE_PTRS,
-        model::Model<T_Variable, T_Expression> *a_model_ptr,
-        const option::Option                   &a_OPTION) {
+            &a_MUTABLE_INTEGER_VARIABLE_PTRS,
+        const model::Model<T_Variable, T_Expression> *a_MODEL_PTR,
+        const option::Option                         &a_OPTION) {
         this->setup(a_MUTABLE_BINARY_VARIABLE_PTRS,
-                    a_MUTABLE_INTEGER_VARIABLE_PTRS, {}, a_model_ptr, a_OPTION);
+                    a_MUTABLE_INTEGER_VARIABLE_PTRS, {}, a_MODEL_PTR, a_OPTION);
     }
 
     /*************************************************************************/

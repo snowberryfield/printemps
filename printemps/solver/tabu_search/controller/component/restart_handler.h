@@ -46,7 +46,7 @@ struct RestartState {
 template <class T_Variable, class T_Expression>
 class RestartHandler {
    private:
-    GlobalState<T_Variable, T_Expression>* m_global_state_ptr;
+    const GlobalState<T_Variable, T_Expression>* m_global_state_ptr;
 
    public:
     /*************************************************************************/
@@ -60,10 +60,11 @@ class RestartHandler {
     }
 
     /*************************************************************************/
-    inline void setup(GlobalState<T_Variable, T_Expression>* a_global_state_ptr,
-                      RestartState<T_Variable, T_Expression>* a_state_ptr) {
+    inline void setup(
+        const GlobalState<T_Variable, T_Expression>* a_GLOBAL_STATE_PTR,
+        RestartState<T_Variable, T_Expression>*      a_state_ptr) {
         this->initialize();
-        m_global_state_ptr = a_global_state_ptr;
+        m_global_state_ptr = a_GLOBAL_STATE_PTR;
 
         a_state_ptr->initialize();
         a_state_ptr->global_augmented_incumbent_solution =

@@ -13,8 +13,8 @@ namespace printemps::solver::pdlp::core {
 /*****************************************************************************/
 class PDLPCoreSolutionUpdater {
    private:
-    matrix_model::MatrixModel* m_instance_ptr;
-    option::Option             m_option;
+    const matrix_model::MatrixModel* m_instance_ptr;
+    option::Option                   m_option;
 
    public:
     /*************************************************************************/
@@ -23,9 +23,9 @@ class PDLPCoreSolutionUpdater {
     }
 
     /*************************************************************************/
-    PDLPCoreSolutionUpdater(matrix_model::MatrixModel* a_instance_ptr,
-                            const option::Option&      a_OPTION) {
-        this->setup(a_instance_ptr, a_OPTION);
+    PDLPCoreSolutionUpdater(const matrix_model::MatrixModel* a_INSTANCE_PTR,
+                            const option::Option&            a_OPTION) {
+        this->setup(a_INSTANCE_PTR, a_OPTION);
     }
 
     /*************************************************************************/
@@ -35,10 +35,10 @@ class PDLPCoreSolutionUpdater {
     }
 
     /*************************************************************************/
-    inline void setup(matrix_model::MatrixModel* a_instance_ptr,
-                      const option::Option&      a_OPTION) {
+    inline void setup(const matrix_model::MatrixModel* a_INSTANCE_PTR,
+                      const option::Option&            a_OPTION) {
         this->initialize();
-        m_instance_ptr = a_instance_ptr;
+        m_instance_ptr = a_INSTANCE_PTR;
         m_option       = a_OPTION;
     }
 

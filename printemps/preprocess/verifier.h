@@ -112,7 +112,7 @@ class Verifier {
     /*************************************************************************/
     inline void verify_and_correct_selection_variables_initial_values(
         const bool                                 a_IS_ENABLED_CORRECTION,
-        std::vector<CorrectionAction<T_Variable>> *a_actions) {
+        std::vector<CorrectionAction<T_Variable>> *a_actions_ptr) {
         if (!a_IS_ENABLED_CORRECTION) {
             for (auto &&selection : m_model_ptr->selections()) {
                 model_component::Variable<T_Variable, T_Expression>
@@ -239,9 +239,9 @@ class Verifier {
                     const T_Variable NEW_VALUE = 0;
 
                     variable_ptr->set_value_if_mutable(NEW_VALUE);
-                    if (a_actions != nullptr) {
-                        a_actions->emplace_back(variable_ptr->name(), OLD_VALUE,
-                                                NEW_VALUE);
+                    if (a_actions_ptr != nullptr) {
+                        a_actions_ptr->emplace_back(variable_ptr->name(),
+                                                    OLD_VALUE, NEW_VALUE);
                     }
                 }
             }
@@ -265,9 +265,9 @@ class Verifier {
                         const T_Variable OLD_VALUE = 1;
                         const T_Variable NEW_VALUE = 0;
                         variable_ptr->set_value_if_mutable(NEW_VALUE);
-                        if (a_actions != nullptr) {
-                            a_actions->emplace_back(variable_ptr->name(),
-                                                    OLD_VALUE, NEW_VALUE);
+                        if (a_actions_ptr != nullptr) {
+                            a_actions_ptr->emplace_back(variable_ptr->name(),
+                                                        OLD_VALUE, NEW_VALUE);
                         }
                     }
                 }
@@ -342,9 +342,9 @@ class Verifier {
                         const T_Variable NEW_VALUE = 0;
 
                         variable_ptr->set_value_if_mutable(NEW_VALUE);
-                        if (a_actions != nullptr) {
-                            a_actions->emplace_back(variable_ptr->name(),
-                                                    OLD_VALUE, NEW_VALUE);
+                        if (a_actions_ptr != nullptr) {
+                            a_actions_ptr->emplace_back(variable_ptr->name(),
+                                                        OLD_VALUE, NEW_VALUE);
                         }
                     }
                 }
@@ -417,9 +417,9 @@ class Verifier {
                 };
 
                 selected_variable_ptr->set_value_if_mutable(1);
-                if (a_actions != nullptr) {
-                    a_actions->emplace_back(selected_variable_ptr->name(), 0,
-                                            1);
+                if (a_actions_ptr != nullptr) {
+                    a_actions_ptr->emplace_back(selected_variable_ptr->name(),
+                                                0, 1);
                 }
 
                 for (auto &&sensitivity :
@@ -456,7 +456,7 @@ class Verifier {
     /*************************************************************************/
     inline void verify_and_correct_binary_variables_initial_values(
         const bool                                 a_IS_ENABLED_CORRECTION,
-        std::vector<CorrectionAction<T_Variable>> *a_actions) {
+        std::vector<CorrectionAction<T_Variable>> *a_actions_ptr) {
         for (auto &&variable_ptr :
              m_model_ptr->reference().variable_type.binary_variable_ptrs) {
             if (variable_ptr->value() == 0 || variable_ptr->value() == 1) {
@@ -483,9 +483,9 @@ class Verifier {
             }
 
             variable_ptr->set_value_if_mutable(new_value);
-            if (a_actions != nullptr) {
-                a_actions->emplace_back(variable_ptr->name(), old_value,
-                                        new_value);
+            if (a_actions_ptr != nullptr) {
+                a_actions_ptr->emplace_back(variable_ptr->name(), old_value,
+                                            new_value);
             }
         }
     }
@@ -511,7 +511,7 @@ class Verifier {
     /*************************************************************************/
     inline void verify_and_correct_integer_variables_initial_values(
         const bool                                 a_IS_ENABLED_CORRECTION,
-        std::vector<CorrectionAction<T_Variable>> *a_actions) {
+        std::vector<CorrectionAction<T_Variable>> *a_actions_ptr) {
         for (auto &&variable_ptr :
              m_model_ptr->reference().variable_type.integer_variable_ptrs) {
             if (variable_ptr->value() >= variable_ptr->lower_bound() &&
@@ -541,9 +541,9 @@ class Verifier {
             }
 
             variable_ptr->set_value_if_mutable(new_value);
-            if (a_actions != nullptr) {
-                a_actions->emplace_back(variable_ptr->name(), old_value,
-                                        new_value);
+            if (a_actions_ptr != nullptr) {
+                a_actions_ptr->emplace_back(variable_ptr->name(), old_value,
+                                            new_value);
             }
         }
     }

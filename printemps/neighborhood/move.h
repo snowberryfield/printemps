@@ -567,14 +567,14 @@ struct Move {
 
     /*************************************************************************/
     static inline float compute_overlap_rate(
-        model_component::Variable<T_Variable, T_Expression>
-            *a_first_variable_ptr,
-        model_component::Variable<T_Variable, T_Expression>
-            *a_second_variable_ptr) {
+        const model_component::Variable<T_Variable, T_Expression>
+            *a_FIRST_VARIABLE_PTR,
+        const model_component::Variable<T_Variable, T_Expression>
+            *a_SECOND_VARIABLE_PTR) {
         const auto &FIRST_CONSTRAINTS =
-            a_first_variable_ptr->related_constraint_ptrs();
+            a_FIRST_VARIABLE_PTR->related_constraint_ptrs();
         const auto &SECOND_CONSTRAINTS =
-            a_second_variable_ptr->related_constraint_ptrs();
+            a_SECOND_VARIABLE_PTR->related_constraint_ptrs();
 
         const int FIRST_SIZE  = FIRST_CONSTRAINTS.size();
         const int SECOND_SIZE = SECOND_CONSTRAINTS.size();

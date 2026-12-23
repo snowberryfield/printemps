@@ -242,17 +242,17 @@ class MinimalProgressTracker {
     /*************************************************************************/
     template <class T_Variable, class T_Expression>
     inline bool check_and_print(
-        const std::string                      &a_ALGORITHM_NAME,
-        model::Model<T_Variable, T_Expression> *a_model_ptr,
-        GlobalState<T_Variable, T_Expression>  *a_global_state_ptr,
+        const std::string                            &a_ALGORITHM_NAME,
+        const model::Model<T_Variable, T_Expression> *a_MODEL_PTR,
+        const GlobalState<T_Variable, T_Expression>  *a_GLOBAL_STATE_PTR,
         const utility::TimeKeeper &a_TIME_KEEPER, const bool a_IS_ENABLED_PRINT,
         const bool a_FORCE_PRINT = false) {
-        if (!a_IS_ENABLED_PRINT || a_model_ptr == nullptr ||
-            a_global_state_ptr == nullptr) {
+        if (!a_IS_ENABLED_PRINT || a_MODEL_PTR == nullptr ||
+            a_GLOBAL_STATE_PTR == nullptr) {
             return false;
         }
 
-        const auto &INCUMBENT_HOLDER = a_global_state_ptr->incumbent_holder;
+        const auto &INCUMBENT_HOLDER = a_GLOBAL_STATE_PTR->incumbent_holder;
         const bool HAS_FEASIBLE = INCUMBENT_HOLDER.is_found_feasible_solution();
 
         double current_normalized_objective = 0.0;
@@ -281,7 +281,7 @@ class MinimalProgressTracker {
         }
 
         const double DISPLAY_OBJECTIVE =
-            current_normalized_objective * a_model_ptr->sign();
+            current_normalized_objective * a_MODEL_PTR->sign();
         const double ELAPSED_TIME     = a_TIME_KEEPER.elapsed_time();
         const double MEMORY_MEGABYTES = utility::get_current_rss_mb();
 

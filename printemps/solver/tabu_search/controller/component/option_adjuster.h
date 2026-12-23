@@ -36,9 +36,9 @@ struct OptionState {
 template <class T_Variable, class T_Expression>
 class OptionAdjuster {
    private:
-    model::Model<T_Variable, T_Expression>* m_model_ptr;
-    GlobalState<T_Variable, T_Expression>*  m_global_state_ptr;
-    option::Option                          m_option;
+    const model::Model<T_Variable, T_Expression>* m_model_ptr;
+    const GlobalState<T_Variable, T_Expression>*  m_global_state_ptr;
+    option::Option                                m_option;
 
    public:
     /*************************************************************************/
@@ -54,13 +54,13 @@ class OptionAdjuster {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr,
-                      GlobalState<T_Variable, T_Expression>* a_global_state_ptr,
-                      const option::Option&                  a_OPTION,
-                      OptionState*                           a_state_ptr) {
+    inline void setup(
+        const model::Model<T_Variable, T_Expression>* a_MODEL_PTR,
+        const GlobalState<T_Variable, T_Expression>*  a_GLOBAL_STATE_PTR,
+        const option::Option& a_OPTION, OptionState* a_state_ptr) {
         this->initialize();
-        m_model_ptr        = a_model_ptr;
-        m_global_state_ptr = a_global_state_ptr;
+        m_model_ptr        = a_MODEL_PTR;
+        m_global_state_ptr = a_GLOBAL_STATE_PTR;
         m_option           = a_OPTION;
 
         a_state_ptr->initialize();

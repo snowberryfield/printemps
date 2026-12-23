@@ -120,12 +120,12 @@ class MultiArrayShape {
 
     /*************************************************************************/
     inline void update_multi_dimensional_index(
-        std::vector<int> *a_multi_dimensional_index,
+        std::vector<int> *a_multi_dimensional_index_ptr,
         const int         a_FLAT_INDEX) const {
         int remain = a_FLAT_INDEX;
         for (int i = 0; i < m_number_of_dimensions; i++) {
-            (*a_multi_dimensional_index)[i] = remain / m_strides[i];
-            remain                          = remain % m_strides[i];
+            (*a_multi_dimensional_index_ptr)[i] = remain / m_strides[i];
+            remain                              = remain % m_strides[i];
         }
     }
 

@@ -108,13 +108,13 @@ class SelectionMoveGenerator
 
     /*************************************************************************/
     inline void refresh_moves(
-        model_component::Selection<T_Variable, T_Expression>
-            *a_selection_ptr) noexcept {
-        if (a_selection_ptr == nullptr) {
+        const model_component::Selection<T_Variable, T_Expression>
+            *a_SELECTION_PTR) noexcept {
+        if (a_SELECTION_PTR == nullptr) {
             return;
         }
-        auto *selected_ptr = a_selection_ptr->selected_variable_ptr;
-        for (const auto *variable_ptr : a_selection_ptr->variable_ptrs) {
+        auto *selected_ptr = a_SELECTION_PTR->selected_variable_ptr;
+        for (const auto *variable_ptr : a_SELECTION_PTR->variable_ptrs) {
             const int INDEX = this->move_index(variable_ptr);
             if (INDEX < 0) {
                 continue;
@@ -128,10 +128,10 @@ class SelectionMoveGenerator
 
     /*************************************************************************/
     inline void refresh_moves(
-        model_component::Variable<T_Variable, T_Expression>
-            *a_variable_ptr) noexcept {
-        if (a_variable_ptr != nullptr && this->has_move_index(a_variable_ptr)) {
-            this->refresh_moves(a_variable_ptr->selection_ptr());
+        const model_component::Variable<T_Variable, T_Expression>
+            *a_VARIABLE_PTR) noexcept {
+        if (a_VARIABLE_PTR != nullptr && this->has_move_index(a_VARIABLE_PTR)) {
+            this->refresh_moves(a_VARIABLE_PTR->selection_ptr());
         }
     }
 

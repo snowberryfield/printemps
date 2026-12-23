@@ -16,9 +16,9 @@ Profiler* get_active_profiler(void) noexcept;
 /*****************************************************************************/
 class ProfileScope {
    private:
-    ProfileNode* m_node;
-    ProfileNode* m_previous_parent;
-    Profiler*    m_profiler;
+    ProfileNode* m_node_ptr;
+    ProfileNode* m_previous_parent_ptr;
+    Profiler*    m_profiler_ptr;
 
    public:
     inline ProfileScope(const char*   a_NAME,

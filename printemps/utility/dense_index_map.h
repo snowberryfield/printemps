@@ -57,8 +57,8 @@ class DenseIndexMap {
     }
 
     /*************************************************************************/
-    inline int forward_at(T_Component *a_ptr) const noexcept {
-        const int GLOBAL_INDEX = a_ptr->global_index();
+    inline int forward_at(const T_Component *a_PTR) const noexcept {
+        const int GLOBAL_INDEX = a_PTR->global_index();
         return m_global_index_to_dense[GLOBAL_INDEX];
     }
 
@@ -68,11 +68,11 @@ class DenseIndexMap {
     }
 
     /*************************************************************************/
-    inline bool contains_first(T_Component *a_ptr) const noexcept {
-        if (a_ptr == nullptr || !a_ptr->has_global_index()) {
+    inline bool contains_first(const T_Component *a_PTR) const noexcept {
+        if (a_PTR == nullptr || !a_PTR->has_global_index()) {
             return false;
         }
-        const int GLOBAL_INDEX = a_ptr->global_index();
+        const int GLOBAL_INDEX = a_PTR->global_index();
         return (GLOBAL_INDEX >= 0 &&
                 GLOBAL_INDEX <
                     static_cast<int>(m_global_index_to_dense.size()) &&

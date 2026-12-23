@@ -25,7 +25,7 @@ class PartialFeasibleEnumerator {
     static constexpr int            MAX_NUMBER_OF_VARIABLES = 10;
 
    private:
-    model::Model<T_Variable, T_Expression>* m_model_ptr;
+    const model::Model<T_Variable, T_Expression>* m_model_ptr;
     std::vector<model_component::ConstraintGroup<T_Variable, T_Expression>>
         m_small_constraint_groups;
     std::vector<model_component::ConstraintGroup<T_Variable, T_Expression>>
@@ -40,8 +40,8 @@ class PartialFeasibleEnumerator {
 
     /*************************************************************************/
     PartialFeasibleEnumerator(
-        model::Model<T_Variable, T_Expression>* a_model_ptr) {
-        this->setup(a_model_ptr);
+        const model::Model<T_Variable, T_Expression>* a_MODEL_PTR) {
+        this->setup(a_MODEL_PTR);
     }
 
     /*************************************************************************/
@@ -53,9 +53,10 @@ class PartialFeasibleEnumerator {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
+    inline void setup(
+        const model::Model<T_Variable, T_Expression>* a_MODEL_PTR) {
         this->initialize();
-        m_model_ptr = a_model_ptr;
+        m_model_ptr = a_MODEL_PTR;
     }
 
     /*************************************************************************/

@@ -14,16 +14,16 @@ namespace printemps::solver::pdlp::core {
 /*****************************************************************************/
 class PDLPCoreStateManager {
    private:
-    PDLPCoreState              m_state;
-    matrix_model::MatrixModel* m_instance_ptr;
-    option::Option             m_option;
-    PDLPCoreSolutionUpdater    m_solution_updater;
+    PDLPCoreState                    m_state;
+    const matrix_model::MatrixModel* m_instance_ptr;
+    option::Option                   m_option;
+    PDLPCoreSolutionUpdater          m_solution_updater;
 
    public:
     /*************************************************************************/
-    PDLPCoreStateManager(matrix_model::MatrixModel* a_instance_ptr,
-                         const option::Option&      a_OPTION) {
-        this->setup(a_instance_ptr, a_OPTION);
+    PDLPCoreStateManager(const matrix_model::MatrixModel* a_INSTANCE_PTR,
+                         const option::Option&            a_OPTION) {
+        this->setup(a_INSTANCE_PTR, a_OPTION);
     }
 
     /*************************************************************************/
@@ -40,10 +40,10 @@ class PDLPCoreStateManager {
     }
 
     /*************************************************************************/
-    inline void setup(matrix_model::MatrixModel* a_instance_ptr,
-                      const option::Option&      a_OPTION) {
+    inline void setup(const matrix_model::MatrixModel* a_INSTANCE_PTR,
+                      const option::Option&            a_OPTION) {
         this->initialize();
-        m_instance_ptr = a_instance_ptr;
+        m_instance_ptr = a_INSTANCE_PTR;
         m_option       = a_OPTION;
 
         const int NUMBER_OF_ROWS    = m_instance_ptr->number_of_constraints;

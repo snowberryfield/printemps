@@ -14,8 +14,8 @@ namespace printemps::solver::lagrange_dual::core {
 /*****************************************************************************/
 class LagrangeDualCoreSolutionUpdater {
    private:
-    matrix_model::MatrixModel*   m_instance_ptr;
-    LagrangeDualCoreMatrixKernel m_matrix_kernel;
+    const matrix_model::MatrixModel* m_instance_ptr;
+    LagrangeDualCoreMatrixKernel     m_matrix_kernel;
 
     int m_binary_begin;
     int m_binary_end;
@@ -235,10 +235,10 @@ class LagrangeDualCoreSolutionUpdater {
     }
 
     /*************************************************************************/
-    inline void setup(matrix_model::MatrixModel* a_instance_ptr,
-                      LagrangeDualCoreState*     a_state_ptr) {
+    inline void setup(const matrix_model::MatrixModel* a_INSTANCE_PTR,
+                      LagrangeDualCoreState*           a_state_ptr) {
         this->initialize();
-        m_instance_ptr = a_instance_ptr;
+        m_instance_ptr = a_INSTANCE_PTR;
         m_matrix_kernel.setup(m_instance_ptr);
 
         auto&     state                 = *a_state_ptr;

@@ -14,11 +14,11 @@ namespace printemps::solver::lagrange_dual::core {
 /*****************************************************************************/
 class LagrangeDualCoreStateManager {
    private:
-    LagrangeDualCoreState           m_state;
-    matrix_model::MatrixModel*      m_instance_ptr;
-    option::Option                  m_option;
-    double                          m_global_penalty_coefficient;
-    LagrangeDualCoreSolutionUpdater m_solution_updater;
+    LagrangeDualCoreState            m_state;
+    const matrix_model::MatrixModel* m_instance_ptr;
+    option::Option                   m_option;
+    double                           m_global_penalty_coefficient;
+    LagrangeDualCoreSolutionUpdater  m_solution_updater;
 
     /*************************************************************************/
     inline solution::SolutionScore create_solution_score(
@@ -133,9 +133,10 @@ class LagrangeDualCoreStateManager {
     }
 
     /*************************************************************************/
-    LagrangeDualCoreStateManager(matrix_model::MatrixModel* a_instance_ptr,
-                                 const option::Option&      a_OPTION) {
-        this->setup(a_instance_ptr, a_OPTION);
+    LagrangeDualCoreStateManager(
+        const matrix_model::MatrixModel* a_INSTANCE_PTR,
+        const option::Option&            a_OPTION) {
+        this->setup(a_INSTANCE_PTR, a_OPTION);
     }
 
     /*************************************************************************/
@@ -148,10 +149,10 @@ class LagrangeDualCoreStateManager {
     }
 
     /*************************************************************************/
-    inline void setup(matrix_model::MatrixModel* a_instance_ptr,
-                      const option::Option&      a_OPTION) {
+    inline void setup(const matrix_model::MatrixModel* a_INSTANCE_PTR,
+                      const option::Option&            a_OPTION) {
         this->initialize();
-        m_instance_ptr = a_instance_ptr;
+        m_instance_ptr = a_INSTANCE_PTR;
         m_option       = a_OPTION;
         m_global_penalty_coefficient =
             a_OPTION.penalty.initial_penalty_coefficient;

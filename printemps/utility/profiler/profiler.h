@@ -29,7 +29,7 @@ namespace printemps::utility::profiler {
 class Profiler {
    private:
     ProfileNode  m_root;
-    ProfileNode* m_current_node;
+    ProfileNode* m_current_node_ptr;
     bool         m_is_enabled;
 
     static constexpr std::size_t SECTION_CONTENT_WIDTH = 44;
@@ -51,18 +51,18 @@ class Profiler {
     }
 
     /*************************************************************************/
-    inline json::JSONObject node_to_json(const ProfileNode* a_NODE) const {
+    inline json::JSONObject node_to_json(const ProfileNode* a_NODE_PTR) const {
         json::JSONObject object;
-        object.emplace_back("name", a_NODE->name);
-        object.emplace_back("total_time", a_NODE->total_time);
-        if (!a_NODE->children.empty()) {
-            object.emplace_back("other_time", a_NODE->other_time());
+        object.emplace_back("name", a_NODE_PTR->name);
+        object.emplace_back("total_time", a_NODE_PTR->total_time);
+        if (!a_NODE_PTR->children.empty()) {
+            object.emplace_back("other_time", a_NODE_PTR->other_time());
         }
-        object.emplace_back("count", a_NODE->count);
+        object.emplace_back("count", a_NODE_PTR->count);
 
-        if (!a_NODE->children.empty()) {
+        if (!a_NODE_PTR->children.empty()) {
             json::JSONArray children_array;
-            for (const auto* child : a_NODE->children) {
+            for (const auto* child : a_NODE_PTR->children) {
                 children_array.emplace_back(this->node_to_json(child));
             }
             object.emplace_back("children", children_array);
@@ -71,41 +71,43 @@ class Profiler {
     }
 
     /*************************************************************************/
-    inline void append_node_recursive(std::string*       a_output,
-                                      const ProfileNode* a_NODE,
+    inline void append_node_recursive(std::string*       a_output_ptr,
+                                      const ProfileNode* a_NODE_PTR,
                                       const int          a_DEPTH,
                                       const double       a_TOTAL_TIME) const {
         const std::string INDENT(static_cast<std::size_t>(a_DEPTH), ' ');
         const std::string DISPLAY_NAME =
-            format_section_name(INDENT, a_NODE->name);
+            format_section_name(INDENT, a_NODE_PTR->name);
 
-        const double AVERAGE =
-            a_NODE->count > 0
-                ? a_NODE->total_time / static_cast<double>(a_NODE->count)
-                : 0.0;
-        const double RATIO = a_TOTAL_TIME > 0.0
-                                 ? a_NODE->total_time / a_TOTAL_TIME * 100.0
-                                 : 0.0;
+        const double AVERAGE = a_NODE_PTR->count > 0
+                                   ? a_NODE_PTR->total_time /
+                                         static_cast<double>(a_NODE_PTR->count)
+                                   : 0.0;
+        const double RATIO   = a_TOTAL_TIME > 0.0
+                                   ? a_NODE_PTR->total_time / a_TOTAL_TIME * 100.0
+                                   : 0.0;
 
         char row[160];
         std::snprintf(row, sizeof(row), " %-44s | %9.3e | %9.3e | %6.2f%% \n",
-                      DISPLAY_NAME.c_str(), a_NODE->total_time, AVERAGE, RATIO);
-        a_output->append(row);
+                      DISPLAY_NAME.c_str(), a_NODE_PTR->total_time, AVERAGE,
+                      RATIO);
+        a_output_ptr->append(row);
 
         // Recursively append children
-        for (const auto* child : a_NODE->children) {
-            this->append_node_recursive(a_output, child, a_DEPTH + 1,
+        for (const auto* child : a_NODE_PTR->children) {
+            this->append_node_recursive(a_output_ptr, child, a_DEPTH + 1,
                                         a_TOTAL_TIME);
         }
 
         // Append (other) time if the node has children and unaccounted time
-        if (!a_NODE->children.empty()) {
-            const double OTHER = a_NODE->other_time();
+        if (!a_NODE_PTR->children.empty()) {
+            const double OTHER = a_NODE_PTR->other_time();
             const double OTHER_RATIO =
                 a_TOTAL_TIME > 0.0 ? OTHER / a_TOTAL_TIME * 100.0 : 0.0;
             const double OTHER_AVERAGE =
-                a_NODE->count > 0 ? OTHER / static_cast<double>(a_NODE->count)
-                                  : 0.0;
+                a_NODE_PTR->count > 0
+                    ? OTHER / static_cast<double>(a_NODE_PTR->count)
+                    : 0.0;
 
             const std::string OTHER_NAME =
                 format_section_name(INDENT, " (other)");
@@ -114,20 +116,22 @@ class Profiler {
                           " %-44s | %9.3e | %9.3e | %6.2f%% \n",
                           OTHER_NAME.c_str(), OTHER, OTHER_AVERAGE,
                           OTHER_RATIO);
-            a_output->append(other_row);
+            a_output_ptr->append(other_row);
         }
     }
 
    public:
     /*************************************************************************/
     Profiler(void)
-        : m_root("root", nullptr), m_current_node(&m_root), m_is_enabled(true) {
+        : m_root("root", nullptr),
+          m_current_node_ptr(&m_root),
+          m_is_enabled(true) {
     }
 
     /*************************************************************************/
     Profiler(const Profiler& a_OTHER)
         : m_root(a_OTHER.m_root, nullptr),
-          m_current_node(&m_root),
+          m_current_node_ptr(&m_root),
           m_is_enabled(a_OTHER.m_is_enabled) {
     }
 
@@ -136,8 +140,8 @@ class Profiler {
         if (this != &a_OTHER) {
             m_root.~ProfileNode();
             new (&m_root) ProfileNode(a_OTHER.m_root, nullptr);
-            m_current_node = &m_root;
-            m_is_enabled   = a_OTHER.m_is_enabled;
+            m_current_node_ptr = &m_root;
+            m_is_enabled       = a_OTHER.m_is_enabled;
         }
         return *this;
     }
@@ -164,41 +168,43 @@ class Profiler {
 
     /*************************************************************************/
     inline ProfileNode* current_node(void) noexcept {
-        return m_current_node;
+        return m_current_node_ptr;
     }
 
     /*************************************************************************/
     inline void reset(void) noexcept {
         m_root.reset();
-        m_current_node = &m_root;
+        m_current_node_ptr = &m_root;
     }
 
     /*************************************************************************/
     inline ProfileNode* resolve_node(const char*   a_NAME,
                                      ProfileNode** a_cached_node_ptr) {
-        ProfileNode* cached = *a_cached_node_ptr;
-        if (PRINTEMPS_PROFILER_LIKELY(cached != nullptr &&
-                                      cached->parent == m_current_node)) {
-            return cached;
+        ProfileNode* cached_ptr = *a_cached_node_ptr;
+        if (PRINTEMPS_PROFILER_LIKELY(cached_ptr != nullptr &&
+                                      cached_ptr->parent_ptr ==
+                                          m_current_node_ptr)) {
+            return cached_ptr;
         }
-        ProfileNode* resolved = m_current_node->find_or_create_child(a_NAME);
-        *a_cached_node_ptr    = resolved;
-        return resolved;
+        ProfileNode* resolved_ptr =
+            m_current_node_ptr->find_or_create_child(a_NAME);
+        *a_cached_node_ptr = resolved_ptr;
+        return resolved_ptr;
     }
 
     /*************************************************************************/
-    inline void start_node(ProfileNode* a_node) noexcept {
-        m_current_node     = a_node;
-        a_node->start_time = TimeKeeper::get_time();
-        a_node->count++;
+    inline void start_node(ProfileNode* a_node_ptr) noexcept {
+        m_current_node_ptr     = a_node_ptr;
+        a_node_ptr->start_time = TimeKeeper::get_time();
+        a_node_ptr->count++;
     }
 
     /*************************************************************************/
-    inline void stop_node(ProfileNode* a_node,
-                          ProfileNode* a_previous_node) noexcept {
+    inline void stop_node(ProfileNode* a_node_ptr,
+                          ProfileNode* a_previous_node_ptr) noexcept {
         const double NOW = TimeKeeper::get_time();
-        a_node->total_time += (NOW - a_node->start_time);
-        m_current_node = a_previous_node;
+        a_node_ptr->total_time += (NOW - a_node_ptr->start_time);
+        m_current_node_ptr = a_previous_node_ptr;
     }
 
     /*************************************************************************/
@@ -266,36 +272,36 @@ class Profiler {
 };
 
 /*****************************************************************************/
-inline thread_local Profiler* g_active_profiler = nullptr;
+inline thread_local Profiler* g_active_profiler_ptr = nullptr;
 
 /*****************************************************************************/
 inline Profiler* get_active_profiler(void) noexcept {
-    return g_active_profiler;
+    return g_active_profiler_ptr;
 }
 
 /*****************************************************************************/
-inline void set_active_profiler(Profiler* a_profiler) noexcept {
-    g_active_profiler = a_profiler;
+inline void set_active_profiler(Profiler* a_profiler_ptr) noexcept {
+    g_active_profiler_ptr = a_profiler_ptr;
 }
 
 /*****************************************************************************/
 inline ProfileScope::ProfileScope(const char*   a_NAME,
                                   ProfileNode** a_cached_node_ptr) noexcept
-    : m_node(nullptr),
-      m_previous_parent(nullptr),
-      m_profiler(g_active_profiler) {
-    if (PRINTEMPS_PROFILER_LIKELY(m_profiler != nullptr &&
-                                  m_profiler->is_enabled())) {
-        m_previous_parent = m_profiler->current_node();
-        m_node            = m_profiler->resolve_node(a_NAME, a_cached_node_ptr);
-        m_profiler->start_node(m_node);
+    : m_node_ptr(nullptr),
+      m_previous_parent_ptr(nullptr),
+      m_profiler_ptr(g_active_profiler_ptr) {
+    if (PRINTEMPS_PROFILER_LIKELY(m_profiler_ptr != nullptr &&
+                                  m_profiler_ptr->is_enabled())) {
+        m_previous_parent_ptr = m_profiler_ptr->current_node();
+        m_node_ptr = m_profiler_ptr->resolve_node(a_NAME, a_cached_node_ptr);
+        m_profiler_ptr->start_node(m_node_ptr);
     }
 }
 
 /*****************************************************************************/
 inline ProfileScope::~ProfileScope(void) noexcept {
-    if (PRINTEMPS_PROFILER_LIKELY(m_node != nullptr)) {
-        m_profiler->stop_node(m_node, m_previous_parent);
+    if (PRINTEMPS_PROFILER_LIKELY(m_node_ptr != nullptr)) {
+        m_profiler_ptr->stop_node(m_node_ptr, m_previous_parent_ptr);
     }
 }
 

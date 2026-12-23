@@ -14,16 +14,17 @@ namespace printemps::utility::profiler {
 /*****************************************************************************/
 struct ProfileNode {
     std::string               name;
-    ProfileNode*              parent;
+    ProfileNode*              parent_ptr;
     std::vector<ProfileNode*> children;
     double                    total_time;
     double                    start_time;
     long long                 count;
 
     /*************************************************************************/
-    ProfileNode(const std::string& a_NAME = "", ProfileNode* a_parent = nullptr)
+    ProfileNode(const std::string& a_NAME       = "",
+                ProfileNode*       a_parent_ptr = nullptr)
         : name(a_NAME),
-          parent(a_parent),
+          parent_ptr(a_parent_ptr),
           children(),
           total_time(0.0),
           start_time(0.0),
@@ -31,9 +32,9 @@ struct ProfileNode {
     }
 
     /*************************************************************************/
-    ProfileNode(const ProfileNode& a_OTHER, ProfileNode* a_parent = nullptr)
+    ProfileNode(const ProfileNode& a_OTHER, ProfileNode* a_parent_ptr = nullptr)
         : name(a_OTHER.name),
-          parent(a_parent),
+          parent_ptr(a_parent_ptr),
           children(),
           total_time(a_OTHER.total_time),
           start_time(a_OTHER.start_time),

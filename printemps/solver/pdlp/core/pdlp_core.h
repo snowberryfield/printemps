@@ -16,7 +16,7 @@ namespace printemps::solver::pdlp::core {
 /*****************************************************************************/
 class PDLPCore {
    private:
-    matrix_model::MatrixModel*           m_instance_ptr;
+    const matrix_model::MatrixModel*     m_instance_ptr;
     std::optional<std::function<bool()>> m_check_interrupt;
     option::Option                       m_option;
     PDLPCoreStateManager                 m_state_manager;
@@ -263,10 +263,10 @@ class PDLPCore {
     }
 
     /*************************************************************************/
-    PDLPCore(matrix_model::MatrixModel*                  a_instance_ptr,
+    PDLPCore(const matrix_model::MatrixModel*            a_INSTANCE_PTR,
              const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,
              const option::Option&                       a_OPTION) {
-        this->setup(a_instance_ptr, a_CHECK_INTERRUPT, a_OPTION);
+        this->setup(a_INSTANCE_PTR, a_CHECK_INTERRUPT, a_OPTION);
     }
 
     /*************************************************************************/
@@ -280,12 +280,12 @@ class PDLPCore {
 
     /*************************************************************************/
     inline void setup(
-        matrix_model::MatrixModel*                  a_instance_ptr,
+        const matrix_model::MatrixModel*            a_INSTANCE_PTR,
         const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,
         const option::Option&                       a_OPTION) {
         this->initialize();
 
-        m_instance_ptr    = a_instance_ptr;
+        m_instance_ptr    = a_INSTANCE_PTR;
         m_check_interrupt = a_CHECK_INTERRUPT;
         m_option          = a_OPTION;
     }
