@@ -27,7 +27,7 @@ struct VariableTypeReference {
     }
 
     /*************************************************************************/
-    void initialize(void) noexcept {
+    inline void initialize(void) noexcept {
         this->selection_variable_ptrs.clear();
         this->binary_variable_ptrs.clear();
         this->integer_variable_ptrs.clear();

@@ -132,7 +132,7 @@ struct PDLPOption {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->is_enabled = DEFAULT_IS_ENABLED;
         this->target     = DEFAULT_TARGET;
         this->iteration_max.reset();
@@ -152,7 +152,7 @@ struct PDLPOption {
     }
 
     /*************************************************************************/
-    void print(void) const {
+    inline void print(void) const {
         utility::print_with_label(  //
             " -- ",
             "pdlp.is_enabled: " +           //

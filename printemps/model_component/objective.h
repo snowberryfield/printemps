@@ -101,13 +101,14 @@ class Objective {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         m_expression.initialize();
         m_value = 0;
     }
 
     /*************************************************************************/
-    void setup(const Expression<T_Variable, T_Expression> &a_EXPRESSION) {
+    inline void setup(
+        const Expression<T_Variable, T_Expression> &a_EXPRESSION) {
         this->initialize();
         m_expression = a_EXPRESSION;
     }

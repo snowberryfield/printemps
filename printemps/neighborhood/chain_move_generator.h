@@ -486,7 +486,7 @@ class ChainMoveGenerator
         }
     }
     /*************************************************************************/
-    void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
         this->initialize();
         m_model_ptr = a_model_ptr;
         this->setup_moves();

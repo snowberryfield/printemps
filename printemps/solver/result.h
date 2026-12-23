@@ -32,7 +32,7 @@ struct Result {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->solution.initialize();
         this->status.initialize();
         this->feasible_solution_archive.initialize();

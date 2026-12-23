@@ -48,7 +48,7 @@ struct PDLPCoreState {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->inner_iteration                   = 0;
         this->outer_iteration                   = 0;
         this->total_iteration                   = 0;

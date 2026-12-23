@@ -25,7 +25,7 @@ class TwoFlipMoveGenerator
     }
 
     /*************************************************************************/
-    void setup_moves(void) {
+    inline void setup_moves(void) {
         /**
          * Setup move objects.
          */
@@ -65,10 +65,11 @@ class TwoFlipMoveGenerator
         this->setup_to_move_indices();
     }
     /*************************************************************************/
-    void setup(const std::vector<
-               std::pair<model_component::Variable<T_Variable, T_Expression> *,
-                         model_component::Variable<T_Variable, T_Expression> *>>
-                   &a_FLIPPABLE_VARIABLE_PTR_PAIRS) {
+    inline void setup(
+        const std::vector<
+            std::pair<model_component::Variable<T_Variable, T_Expression> *,
+                      model_component::Variable<T_Variable, T_Expression> *>>
+            &a_FLIPPABLE_VARIABLE_PTR_PAIRS) {
         this->initialize();
         m_flippable_variable_ptr_pairs = a_FLIPPABLE_VARIABLE_PTR_PAIRS;
         this->setup_moves();

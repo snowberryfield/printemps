@@ -77,7 +77,7 @@ struct Status {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->model_ptr = nullptr;
         this->option.initialize();
 
@@ -118,7 +118,7 @@ struct Status {
     }
 
     /*************************************************************************/
-    void setup(Solver<T_Variable, T_Expression> *a_solver_ptr) {
+    inline void setup(Solver<T_Variable, T_Expression> *a_solver_ptr) {
         const auto &TABU_SEARCH_RESULT =
             a_solver_ptr->tabu_search_controller().result();
 
@@ -830,7 +830,7 @@ struct Status {
     }
 
     /*************************************************************************/
-    void write_json_by_name(const std::string &a_FILE_NAME) const {
+    inline void write_json_by_name(const std::string &a_FILE_NAME) const {
         utility::json::JSONObject object;
         this->add_summary(&object);
         this->add_variable_detail(&object);
@@ -860,7 +860,7 @@ struct Status {
     }
 
     /*************************************************************************/
-    void write_json_by_array(const std::string &a_FILE_NAME) const {
+    inline void write_json_by_array(const std::string &a_FILE_NAME) const {
         utility::json::JSONObject object;
         this->add_summary(&object);
         this->add_variable_detail(&object);

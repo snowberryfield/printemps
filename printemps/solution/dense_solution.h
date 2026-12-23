@@ -26,7 +26,7 @@ struct DenseSolution {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->variable_value_proxies.clear();
         this->expression_value_proxies.clear();
         this->constraint_value_proxies.clear();

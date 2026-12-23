@@ -33,17 +33,17 @@ class Learner {
     }
 
     /*************************************************************************/
-    void set_seed(const int a_SEED) {
+    inline void set_seed(const int a_SEED) {
         m_mt19937.seed(static_cast<unsigned int>(a_SEED));
     }
 
     /*************************************************************************/
-    void set_seed(const unsigned int a_SEED) {
+    inline void set_seed(const unsigned int a_SEED) {
         m_mt19937.seed(a_SEED);
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         m_states.clear();
         m_current_state_ptr  = nullptr;
         m_current_action_ptr = nullptr;

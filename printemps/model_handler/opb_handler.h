@@ -37,7 +37,7 @@ class ModelOPBHandler {
     }
 
     /*********************************************************************/
-    void import(const opb::OPB &a_OPB) {
+    inline void import(const opb::OPB &a_OPB) {
         auto &model = *m_model_ptr;
 
         using VariableMap = std::unordered_map<

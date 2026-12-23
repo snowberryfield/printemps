@@ -84,7 +84,7 @@ struct PreprocessOption {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->is_enabled_presolve = DEFAULT_IS_ENABLED_PRESOLVE;
 
         this->is_enabled_remove_duplicated_constraints =
@@ -162,7 +162,7 @@ struct PreprocessOption {
     }
 
     /*************************************************************************/
-    void print(void) const {
+    inline void print(void) const {
         utility::print_with_label(  //
             " -- ",
             "preprocess.is_enabled_presolve: " +  //

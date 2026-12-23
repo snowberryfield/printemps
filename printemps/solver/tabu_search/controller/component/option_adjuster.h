@@ -22,7 +22,7 @@ struct OptionState {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->improvability_screening_mode =
             option::improvability_screening_mode::Off;
         this->initial_tabu_tenure            = 0;

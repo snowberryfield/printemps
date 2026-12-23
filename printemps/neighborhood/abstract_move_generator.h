@@ -31,7 +31,7 @@ class AbstractMoveGenerator {
     }
 
     /*************************************************************************/
-    virtual void initialize(void) {
+    inline virtual void initialize(void) {
         m_moves.clear();
         m_flags.clear();
         m_to_move_index.clear();
@@ -42,14 +42,14 @@ class AbstractMoveGenerator {
     }
 
     /*************************************************************************/
-    virtual void collect_all_moves(
+    inline virtual void collect_all_moves(
         [[maybe_unused]] std::vector<Move<T_Variable, T_Expression> *>
             *a_move_ptrs) {
         /// Default implementation does nothing.
     }
 
     /*************************************************************************/
-    virtual void collect_moves(
+    inline virtual void collect_moves(
         [[maybe_unused]] const std::vector<
             model_component::Variable<T_Variable, T_Expression> *>
             *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,

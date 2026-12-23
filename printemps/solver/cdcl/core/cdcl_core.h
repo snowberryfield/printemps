@@ -572,7 +572,7 @@ class CDCLCore {
     }
 
     /*************************************************************************/
-    void run(const double a_TIME_OFFSET = 0.0) {
+    inline void run(const double a_TIME_OFFSET = 0.0) {
         utility::TimeKeeper time_keeper;
         time_keeper.set_start_time();
 

@@ -41,7 +41,7 @@ class Logger {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         if (m_ofstream.is_open()) {
             m_ofstream.close();
         }
@@ -51,10 +51,11 @@ class Logger {
     }
 
     /*************************************************************************/
-    void setup(const std::string                              &a_FILE_NAME,
-               TabuSearchController<T_Variable, T_Expression> *a_controller_ptr,
-               TabuSearchControllerState<T_Variable, T_Expression> *a_state_ptr,
-               const bool a_IS_APPEND = false) {
+    inline void setup(
+        const std::string                                   &a_FILE_NAME,
+        TabuSearchController<T_Variable, T_Expression>      *a_controller_ptr,
+        TabuSearchControllerState<T_Variable, T_Expression> *a_state_ptr,
+        const bool a_IS_APPEND = false) {
         this->initialize();
         m_file_name = a_FILE_NAME;
         if (a_IS_APPEND) {
@@ -68,7 +69,7 @@ class Logger {
     }
 
     /*************************************************************************/
-    void write_instance_info(void) {
+    inline void write_instance_info(void) {
         auto model_ptr = m_controller_ptr->model_ptr();
         m_ofstream << "#instance_name: " << model_ptr->name() << '\n';
         m_ofstream << "#number_of_variables: "
@@ -78,7 +79,7 @@ class Logger {
     }
 
     /*************************************************************************/
-    void write_header(void) {
+    inline void write_header(void) {
         m_ofstream                                           //
             << "#iteration "                                 //
             << "cumulative_iteration "                       //
@@ -114,7 +115,7 @@ class Logger {
     }
 
     /*************************************************************************/
-    void write_log(void) {
+    inline void write_log(void) {
         if (!m_ofstream.is_open()) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,

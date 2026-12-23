@@ -176,7 +176,7 @@ class Constraint {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         m_global_index = -1;
         m_expression.initialize();
         m_sense            = ConstraintSense::Less;

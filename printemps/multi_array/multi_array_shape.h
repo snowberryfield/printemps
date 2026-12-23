@@ -24,7 +24,7 @@ class MultiArrayShape {
     std::vector<int> m_strides;
 
     /*************************************************************************/
-    void compute_strides(void) {
+    inline void compute_strides(void) {
         m_strides.resize(m_number_of_dimensions);
         m_strides.at(m_number_of_dimensions - 1) = 1;
         std::partial_sum(m_shape.rbegin(),        //
@@ -60,7 +60,7 @@ class MultiArrayShape {
     }
 
     /*************************************************************************/
-    void setup(const int a_INDEX, const std::vector<int> &a_SHAPE) {
+    inline void setup(const int a_INDEX, const std::vector<int> &a_SHAPE) {
         m_index = a_INDEX;
         if (a_SHAPE.empty()) {
             m_number_of_elements   = 1;

@@ -42,7 +42,7 @@ class NamedSolution {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         m_variable_value_proxies.clear();
         m_expression_value_proxies.clear();
         m_constraint_value_proxies.clear();
@@ -80,7 +80,7 @@ class NamedSolution {
     }
 
     /*************************************************************************/
-    void write_json_by_name(const std::string& a_FILE_NAME) const {
+    inline void write_json_by_name(const std::string& a_FILE_NAME) const {
         utility::json::JSONObject object;
 
         // Summary
@@ -129,7 +129,7 @@ class NamedSolution {
     }
 
     /*************************************************************************/
-    void write_json_by_array(const std::string& a_FILE_NAME) const {
+    inline void write_json_by_array(const std::string& a_FILE_NAME) const {
         utility::json::JSONObject object;
 
         // Summary
@@ -178,7 +178,7 @@ class NamedSolution {
     }
 
     /*************************************************************************/
-    void write_solution(const std::string& a_FILE_NAME) const {
+    inline void write_solution(const std::string& a_FILE_NAME) const {
         std::ofstream ofs(a_FILE_NAME.c_str());
 
         if (m_is_proven_infeasible) {

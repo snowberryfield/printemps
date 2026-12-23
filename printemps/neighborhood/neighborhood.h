@@ -80,7 +80,7 @@ class Neighborhood {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         m_model_ptr = nullptr;
         m_binary.initialize();
         m_integer.initialize();

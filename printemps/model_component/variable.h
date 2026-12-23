@@ -156,7 +156,7 @@ class alignas(64) Variable {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         m_value = 0;
         m_local_last_update_iteration =
             VariableConstant::INITIAL_LOCAL_LAST_UPDATE_ITERATION;

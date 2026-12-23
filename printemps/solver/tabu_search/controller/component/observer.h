@@ -43,7 +43,7 @@ struct Observation {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->tabu_search_result.initialize();
         this->total_update_status = 0;
 

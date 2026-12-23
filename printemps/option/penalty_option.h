@@ -136,7 +136,7 @@ struct PenaltyOption {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->penalty_coefficient_relaxing_rate.reset();
         this->penalty_coefficient_tightening_rate.reset();
         this->penalty_coefficient_pullback_rate.reset();
@@ -160,7 +160,7 @@ struct PenaltyOption {
     }
 
     /*************************************************************************/
-    void print(void) const {
+    inline void print(void) const {
         utility::print_with_label(  //
             " -- ",
             this->penalty_coefficient_relaxing_rate.full_name() + ": " +  //

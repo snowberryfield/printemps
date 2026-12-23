@@ -192,7 +192,7 @@ class ModelJSONHandler {
     }
 
     /*************************************************************************/
-    void write(const std::string &a_FILE_NAME) {
+    inline void write(const std::string &a_FILE_NAME) {
         auto object = this->create_json_object();
         utility::json::write_json_object(object, a_FILE_NAME);
     }

@@ -40,7 +40,7 @@ class ModelWCNFHandler {
     }
 
     /*********************************************************************/
-    void import(const wcnf::WCNF &a_WCNF) {
+    inline void import(const wcnf::WCNF &a_WCNF) {
         auto &model = *m_model_ptr;
 
         using Sensitivities = std::unordered_map<

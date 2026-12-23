@@ -21,7 +21,7 @@ struct ThreadCountState {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->is_enabled_move_evaluation_parallelization = false;
         this->number_of_threads_move_evaluation          = 1;
         this->total_number_of_threads_move_evaluation    = 0;

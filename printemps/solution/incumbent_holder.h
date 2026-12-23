@@ -182,7 +182,7 @@ class IncumbentHolder {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         m_is_found_feasible_solution =
             IncumbentHolderConstant::DEFAULT_IS_FOUND_FEASIBLE_SOLUTION;
 

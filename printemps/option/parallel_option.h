@@ -79,7 +79,7 @@ struct ParallelOption {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->is_enabled_move_evaluation_parallelization  //
             = DEFAULT_IS_ENABLED_MOVE_EVALUATION_PARALLELIZATION;
 
@@ -100,7 +100,7 @@ struct ParallelOption {
     }
 
     /*************************************************************************/
-    void print(void) const {
+    inline void print(void) const {
         utility::print_with_label(  //
             " -- ",
             "parallel.is_enabled_move_evaluation_parallelization: " +  //

@@ -24,7 +24,7 @@ struct PenaltyState {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->penalty_coefficient_relaxing_rate   = 0.0;
         this->penalty_coefficient_tightening_rate = 0.0;
         this->local_penalty_coefficient_range.initialize();

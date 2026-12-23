@@ -25,7 +25,7 @@ class TrinomialExclusiveNORMoveGenerator
     }
 
     /*************************************************************************/
-    void setup_moves(void) {
+    inline void setup_moves(void) {
         const int TRINOMIALS_SIZE = m_trinomials.size();
 
         this->m_moves.clear();
@@ -63,8 +63,8 @@ class TrinomialExclusiveNORMoveGenerator
         this->setup_to_move_indices();
     }
     /*************************************************************************/
-    void setup(const std::vector<model_component::Constraint<
-                   T_Variable, T_Expression> *> &a_RAW_CONSTRAINT_PTRS) {
+    inline void setup(const std::vector<model_component::Constraint<
+                          T_Variable, T_Expression> *> &a_RAW_CONSTRAINT_PTRS) {
         this->initialize();
         /**
          * Exclude constraints which contain fixed variables or selection

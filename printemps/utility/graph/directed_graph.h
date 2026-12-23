@@ -19,10 +19,12 @@ class DirectedGraph : public AbstractBase<T> {
     std::vector<int>                       m_in_degrees;
 
     /*************************************************************************/
-    void dfs_tarjan(const int a_NODE_INDEX, int &a_current_order,
-                    std::vector<int> &a_dfs_order, std::vector<int> &a_lowlink,
-                    std::vector<bool> &a_is_on_stack, std::vector<int> &a_stack,
-                    std::vector<std::vector<T>> &a_components) const {
+    inline void dfs_tarjan(const int a_NODE_INDEX, int &a_current_order,
+                           std::vector<int>            &a_dfs_order,
+                           std::vector<int>            &a_lowlink,
+                           std::vector<bool>           &a_is_on_stack,
+                           std::vector<int>            &a_stack,
+                           std::vector<std::vector<T>> &a_components) const {
         a_dfs_order[a_NODE_INDEX] = a_lowlink[a_NODE_INDEX] = a_current_order++;
         a_stack.push_back(a_NODE_INDEX);
         a_is_on_stack[a_NODE_INDEX] = true;

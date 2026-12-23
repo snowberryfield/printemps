@@ -54,7 +54,7 @@ struct GeneralOption {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->time_max.reset();
         this->target_objective_value.reset();
         this->seed.reset();
@@ -62,7 +62,7 @@ struct GeneralOption {
     }
 
     /*************************************************************************/
-    void print(void) const {
+    inline void print(void) const {
         utility::print_with_label(  //
             " -- ",
             this->time_max.full_name() + ": " +  //

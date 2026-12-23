@@ -40,7 +40,7 @@ class Memory {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         m_model_ptr = nullptr;
         m_primal_intensity.reset();
         m_dual_intensity.reset();

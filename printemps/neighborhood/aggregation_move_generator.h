@@ -25,7 +25,7 @@ class AggregationMoveGenerator
     }
 
     /*************************************************************************/
-    void setup_moves(void) {
+    inline void setup_moves(void) {
         const int BINOMIALS_SIZE = m_binomials.size();
         this->m_moves.clear();
         this->m_flags.clear();
@@ -57,8 +57,8 @@ class AggregationMoveGenerator
         this->setup_to_move_indices();
     }
     /*************************************************************************/
-    void setup(const std::vector<model_component::Constraint<
-                   T_Variable, T_Expression> *> &a_RAW_CONSTRAINT_PTRS) {
+    inline void setup(const std::vector<model_component::Constraint<
+                          T_Variable, T_Expression> *> &a_RAW_CONSTRAINT_PTRS) {
         this->initialize();
         /**
          * Exclude constraints which contain fixed variables or selection

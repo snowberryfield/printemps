@@ -35,7 +35,7 @@ struct ConstraintCompact {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->constraint_value                  = static_cast<T_Expression>(0);
         this->local_penalty_coefficient_less    = 0;
         this->local_penalty_coefficient_greater = 0;

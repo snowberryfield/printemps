@@ -82,7 +82,7 @@ struct LagrangeDualOption {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->is_enabled = DEFAULT_IS_ENABLED;
         this->iteration_max.reset();
         this->time_max.reset();
@@ -94,7 +94,7 @@ struct LagrangeDualOption {
     }
 
     /*************************************************************************/
-    void print(void) const {
+    inline void print(void) const {
         utility::print_with_label(  //
             " -- ",
             "lagrange_dual.is_enabled: " +  //

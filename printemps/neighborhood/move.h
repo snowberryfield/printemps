@@ -778,7 +778,7 @@ struct Move {
     }
 
     /*************************************************************************/
-    void sort_and_unique_related_constraint_ptrs(void) {
+    inline void sort_and_unique_related_constraint_ptrs(void) {
         if (!this->is_general_move()) {
             return;
         }

@@ -59,7 +59,7 @@ struct EvaluationCacheOption {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->is_enabled = DEFAULT_IS_ENABLED;
         this->max_edge_count.reset();
         this->survival_rate_threshold.reset();
@@ -68,7 +68,7 @@ struct EvaluationCacheOption {
     }
 
     /*************************************************************************/
-    void print(void) const {
+    inline void print(void) const {
         utility::print_with_label(  //
             " -- ",
             "evaluation_cache.is_enabled: " +  //

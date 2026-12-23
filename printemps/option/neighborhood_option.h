@@ -96,7 +96,7 @@ struct NeighborhoodOption {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->is_enabled_binary_move  = DEFAULT_IS_ENABLED_BINARY_MOVE;
         this->is_enabled_integer_move = DEFAULT_IS_ENABLED_INTEGER_MOVE;
         this->is_enabled_exclusive_or_move =
@@ -136,7 +136,7 @@ struct NeighborhoodOption {
     }
 
     /*************************************************************************/
-    void print(void) const {
+    inline void print(void) const {
         utility::print_with_label(  //
             " -- ",
             "neighborhood.is_enabled_binary_move: " +  //

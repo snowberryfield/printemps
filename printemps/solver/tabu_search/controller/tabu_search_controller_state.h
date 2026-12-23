@@ -29,7 +29,7 @@ struct TabuSearchControllerState {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->total_elapsed_time       = 0.0;
         this->tabu_search_start_time   = 0.0;
         this->tabu_search_elapsed_time = 0.0;

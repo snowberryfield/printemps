@@ -49,7 +49,7 @@ struct Option {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->general.initialize();
         this->penalty.initialize();
         this->parallel.initialize();
@@ -65,7 +65,7 @@ struct Option {
     }
 
     /*************************************************************************/
-    void print(void) const {
+    inline void print(void) const {
         utility::print_single_line(true);
         utility::print_info("The values for options are specified as follows:",
                             true);

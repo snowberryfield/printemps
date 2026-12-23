@@ -186,7 +186,7 @@ class Expression {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         m_constant_value = 0;
         m_value          = 0;
         m_is_enabled     = true;

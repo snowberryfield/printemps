@@ -193,7 +193,7 @@ struct TabuSearchOption {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->is_enabled = DEFAULT_IS_ENABLED;
         this->outer_iteration_max.reset();
         this->inner_iteration_max.reset();
@@ -227,7 +227,7 @@ struct TabuSearchOption {
     }
 
     /*************************************************************************/
-    void print(void) const {
+    inline void print(void) const {
         utility::print_with_label(  //
             " -- ",
             "tabu_search.is_enabled: " +    //

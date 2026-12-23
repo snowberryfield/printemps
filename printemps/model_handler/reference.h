@@ -40,7 +40,7 @@ struct Reference {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         m_model_ptr = nullptr;
         this->variable.initialize();
         this->variable_type.initialize();

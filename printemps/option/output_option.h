@@ -65,7 +65,7 @@ struct OutputOption {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->verbose                = DEFAULT_VERBOSE;
         this->is_enabled_write_trend = DEFAULT_IS_ENABLED_WRITE_TREND;
         this->is_enabled_store_feasible_solutions =
@@ -100,7 +100,7 @@ struct OutputOption {
     }
 
     /*************************************************************************/
-    void print(void) const {
+    inline void print(void) const {
         utility::print_with_label(  //
             " -- ",
             "output.verbose: " +  //

@@ -42,7 +42,7 @@ class AbstractBase {
     virtual ~AbstractBase(void) = default;
 
     /*************************************************************************/
-    virtual void initialize(void) {
+    inline virtual void initialize(void) {
         m_nodes.clear();
         m_node_to_index.clear();
         m_node_weights.clear();

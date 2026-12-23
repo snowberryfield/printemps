@@ -37,7 +37,7 @@ struct FlippableVariablePair {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->variable_ptr_first        = nullptr;
         this->variable_ptr_second       = nullptr;
         this->number_of_common_elements = 0;

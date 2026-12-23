@@ -35,14 +35,14 @@ struct Selection {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->variable_ptrs.clear();
         this->selected_variable_ptr = nullptr;
         this->constraint_ptr        = nullptr;
         this->related_constraint_ptrs.clear();
     }
     /*************************************************************************/
-    void setup(Constraint<T_Variable, T_Expression> *a_constraint_ptr) {
+    inline void setup(Constraint<T_Variable, T_Expression> *a_constraint_ptr) {
         this->initialize();
         this->constraint_ptr = a_constraint_ptr;
 
@@ -52,7 +52,7 @@ struct Selection {
         }
     }
     /*************************************************************************/
-    void setup_related_constraint_ptrs(void) {
+    inline void setup_related_constraint_ptrs(void) {
         /**
          * NOTE: The following procedure is intentionally excluded from setup().
          * It is expensive and should be called only when necessary.

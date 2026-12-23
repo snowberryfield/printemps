@@ -27,7 +27,7 @@ struct VariableReference {
     }
 
     /*************************************************************************/
-    void initialize(void) noexcept {
+    inline void initialize(void) noexcept {
         this->variable_ptrs.clear();
         this->fixed_variable_ptrs.clear();
         this->mutable_variable_ptrs.clear();

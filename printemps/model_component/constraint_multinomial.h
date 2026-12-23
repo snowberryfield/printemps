@@ -38,7 +38,7 @@ struct ConstraintMultinomial {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->constraint_ptr = nullptr;
         this->variable_ptrs.clear();
         this->coefficients.clear();
@@ -47,7 +47,7 @@ struct ConstraintMultinomial {
     }
 
     /*************************************************************************/
-    void setup(Constraint<T_Variable, T_Expression>* a_constraint_ptr) {
+    inline void setup(Constraint<T_Variable, T_Expression>* a_constraint_ptr) {
         this->constraint_ptr = a_constraint_ptr;
 
         const auto& EXPRESSION = this->constraint_ptr->expression();

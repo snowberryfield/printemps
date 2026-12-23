@@ -30,7 +30,7 @@ struct ConstraintReference {
     }
 
     /*************************************************************************/
-    void initialize(void) noexcept {
+    inline void initialize(void) noexcept {
         this->constraint_ptrs.clear();
         this->enabled_constraint_ptrs.clear();
         this->disabled_constraint_ptrs.clear();

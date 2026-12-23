@@ -39,7 +39,7 @@ struct OPB {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->name = "";
         this->objective.initialize();
         this->soft_constraints.clear();

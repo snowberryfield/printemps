@@ -27,14 +27,14 @@ class IntegerStepSizeAdjuster {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         m_model_ptr = nullptr;
         m_option.initialize();
     }
 
     /*************************************************************************/
-    void setup(model::Model<T_Variable, T_Expression> *a_model_ptr,
-               const option::Option                   &a_OPTION) {
+    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr,
+                      const option::Option                   &a_OPTION) {
         m_model_ptr = a_model_ptr;
         m_option    = a_OPTION;
     }

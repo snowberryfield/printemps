@@ -81,7 +81,7 @@ struct ConstraintTypeReference {
     }
 
     /*************************************************************************/
-    void initialize(void) noexcept {
+    inline void initialize(void) noexcept {
         this->empty_ptrs.clear();
         this->singleton_ptrs.clear();
         this->exclusive_or_ptrs.clear();

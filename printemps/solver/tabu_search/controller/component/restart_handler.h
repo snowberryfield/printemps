@@ -29,7 +29,7 @@ struct RestartState {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->current_solution.initialize();
         this->previous_solution.initialize();
         this->pending_solution.initialize();

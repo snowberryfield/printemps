@@ -24,7 +24,7 @@ class PartialFeasibleEnumerationMoveGenerator
     }
 
     /*************************************************************************/
-    void setup_moves(void) {
+    inline void setup_moves(void) {
         /**
          * Setup move objects.
          */
@@ -59,8 +59,10 @@ class PartialFeasibleEnumerationMoveGenerator
         this->setup_to_move_indices();
     }
     /*************************************************************************/
-    void setup(const std::vector<model_component::ConstraintGroup<
-                   T_Variable, T_Expression>> &a_SMALL_CONSTRAINT_GROUPS) {
+    inline void setup(
+        const std::vector<
+            model_component::ConstraintGroup<T_Variable, T_Expression>>
+            &a_SMALL_CONSTRAINT_GROUPS) {
         this->initialize();
         m_constraint_groups.clear();
         m_constraint_groups.reserve(a_SMALL_CONSTRAINT_GROUPS.size());

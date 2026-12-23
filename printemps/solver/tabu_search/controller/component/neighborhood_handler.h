@@ -17,7 +17,7 @@ struct NeighborhoodState {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->is_enabled_special_neighborhood_move = false;
     }
 };

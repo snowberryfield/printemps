@@ -33,7 +33,7 @@ struct LocalSearchCoreState {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->update_status       = 0;
         this->total_update_status = 0;
         this->iteration           = 0;

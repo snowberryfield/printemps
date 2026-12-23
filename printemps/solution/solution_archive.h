@@ -45,7 +45,7 @@ class SolutionArchive {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         m_max_size  = 0;
         m_sort_mode = SortMode::Off;
         m_solutions.clear();
@@ -56,11 +56,11 @@ class SolutionArchive {
     }
 
     /*************************************************************************/
-    void setup(const int          a_MAX_SIZE,             //
-               const SortMode     a_SORT_MODE,            //
-               const std::string& a_NAME,                 //
-               const int          a_NUMBER_OF_VARIABLES,  //
-               const int          a_NUMBER_OF_CONSTRAINTS) {
+    inline void setup(const int          a_MAX_SIZE,             //
+                      const SortMode     a_SORT_MODE,            //
+                      const std::string& a_NAME,                 //
+                      const int          a_NUMBER_OF_VARIABLES,  //
+                      const int          a_NUMBER_OF_CONSTRAINTS) {
         m_max_size  = a_MAX_SIZE;
         m_sort_mode = a_SORT_MODE;
         m_solutions.clear();
@@ -216,7 +216,7 @@ class SolutionArchive {
     }
 
     /*************************************************************************/
-    void write_solutions_json(const std::string& a_FILE_NAME) const {
+    inline void write_solutions_json(const std::string& a_FILE_NAME) const {
         utility::json::JSONObject object;
 
         // Summary

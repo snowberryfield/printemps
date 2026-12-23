@@ -37,7 +37,7 @@ class MIPHandler {
     }
 
     /*************************************************************************/
-    void import(const mip::MIP &a_MIP, const bool a_ACCEPT_CONTINUOUS) {
+    inline void import(const mip::MIP &a_MIP, const bool a_ACCEPT_CONTINUOUS) {
         auto &model = *m_model_ptr;
 
         const int NUMBER_OF_VARIABLES =
@@ -159,7 +159,7 @@ class MIPHandler {
     }
 
     /*************************************************************************/
-    mip::MIP export_mip(
+    inline mip::MIP export_mip(
         const bool a_INCLUDE_DISABLED_CONSTRAINTS = false) const {
         auto &model = *m_model_ptr;
 

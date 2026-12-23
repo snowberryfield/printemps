@@ -139,7 +139,7 @@ class Model {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         m_name = "";
 
         m_variable_proxies.reserve(model_handler::ComponentCreatorConstant::

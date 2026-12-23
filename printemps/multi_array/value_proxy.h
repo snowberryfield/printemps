@@ -305,7 +305,7 @@ inline void print_values(
 
 /*****************************************************************************/
 template <class T_Value>
-utility::json::JSONObject create_json_object(
+inline utility::json::JSONObject create_json_object(
     const std::unordered_map<std::string, ValueProxy<T_Value>>
         &a_VALUE_PROXIES) {
     utility::json::JSONObject object;
@@ -323,7 +323,7 @@ utility::json::JSONObject create_json_object(
 
 /*****************************************************************************/
 template <class T_Value>
-utility::json::JSONObject create_json_array(
+inline utility::json::JSONObject create_json_array(
     const std::unordered_map<std::string, ValueProxy<T_Value>>
         &a_VALUE_PROXIES) {
     /**

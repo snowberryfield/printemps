@@ -27,7 +27,7 @@ struct Strategy {
     }
 
     /*************************************************************************/
-    void initialize(void) {
+    inline void initialize(void) {
         this->initial_solution_mode = InitialSolutionMode::Global;
         this->penalty_coefficient_update_mode =
             PenaltyCoefficientUpdateMode::Keep;

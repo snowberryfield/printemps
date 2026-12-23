@@ -54,7 +54,7 @@ inline auto operator+(const T_ExpressionLikeLeft<T_Variable, T_Expression>
 /*****************************************************************************/
 template <class T_Variable, class T_Expression, class T_Value,
           template <class, class> class T_ExpressionLike>
-auto operator-(
+inline auto operator-(
     const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE,
     const T_Value                                     a_VALUE)  //
     -> decltype(a_EXPRESSION_LIKE.to_expression() - a_VALUE) {
@@ -88,7 +88,7 @@ inline auto operator-(const T_ExpressionLikeLeft<T_Variable, T_Expression>
 /*****************************************************************************/
 template <class T_Variable, class T_Expression, class T_Value,
           template <class, class> class T_ExpressionLike>
-auto operator*(
+inline auto operator*(
     const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE,
     const T_Value                                     a_VALUE)  //
     -> decltype(a_EXPRESSION_LIKE.to_expression() * a_VALUE) {
@@ -98,7 +98,7 @@ auto operator*(
 /*****************************************************************************/
 template <class T_Variable, class T_Expression, class T_Value,
           template <class, class> class T_ExpressionLike>
-auto operator*(
+inline auto operator*(
     const T_Value                                     a_VALUE,
     const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE)
     -> decltype(a_VALUE * a_EXPRESSION_LIKE.to_expression()) {
