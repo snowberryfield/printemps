@@ -30,7 +30,7 @@ struct PrimalDualState {
 
     utility::sparse::Vector buffer;
 
-    utility::sparse::Vector *solution_restart_candidate_ptr;
+    utility::sparse::Vector* solution_restart_candidate_ptr;
 
     /*************************************************************************/
     PrimalDualState(void) {

@@ -115,8 +115,8 @@ class ConstrainedValue {
                      const T_Value               a_UPPER_BOUND,
                      const bool                  a_IS_LOWER_INCLUSIVE,
                      const bool                  a_IS_UPPER_INCLUSIVE,
-                     const std::vector<T_Value> &a_FORBIDDEN_VALUES,
-                     const std::string &a_NAME, const std::string &a_PREFIX)
+                     const std::vector<T_Value>& a_FORBIDDEN_VALUES,
+                     const std::string& a_NAME, const std::string& a_PREFIX)
         : m_value(a_DEFAULT_VALUE),
           m_default_value(a_DEFAULT_VALUE),
           m_lower_bound(a_LOWER_BOUND),
@@ -154,19 +154,19 @@ class ConstrainedValue {
         }
 
         /*********************************************************************/
-        inline Builder &name(const std::string &a_NAME) {
+        inline Builder& name(const std::string& a_NAME) {
             m_name = a_NAME;
             return *this;
         }
 
         /*********************************************************************/
-        inline Builder &prefix(const std::string &a_PREFIX) {
+        inline Builder& prefix(const std::string& a_PREFIX) {
             m_prefix = a_PREFIX;
             return *this;
         }
 
         /*********************************************************************/
-        inline Builder &lower_bound(const T_Value a_VALUE,
+        inline Builder& lower_bound(const T_Value a_VALUE,
                                     const bool    a_IS_INCLUSIVE = true) {
             m_lower_bound        = a_VALUE;
             m_is_lower_inclusive = a_IS_INCLUSIVE;
@@ -174,7 +174,7 @@ class ConstrainedValue {
         }
 
         /*********************************************************************/
-        inline Builder &upper_bound(const T_Value a_VALUE,
+        inline Builder& upper_bound(const T_Value a_VALUE,
                                     const bool    a_IS_INCLUSIVE = true) {
             m_upper_bound        = a_VALUE;
             m_is_upper_inclusive = a_IS_INCLUSIVE;
@@ -182,7 +182,7 @@ class ConstrainedValue {
         }
 
         /*********************************************************************/
-        inline Builder &bounds(const T_Value a_LOWER, const T_Value a_UPPER,
+        inline Builder& bounds(const T_Value a_LOWER, const T_Value a_UPPER,
                                const bool a_IS_LOWER_INCLUSIVE = true,
                                const bool a_IS_UPPER_INCLUSIVE = true) {
             m_lower_bound        = a_LOWER;
@@ -193,7 +193,7 @@ class ConstrainedValue {
         }
 
         /*********************************************************************/
-        inline Builder &forbidden_value(const T_Value a_VALUE) {
+        inline Builder& forbidden_value(const T_Value a_VALUE) {
             if (std::find(m_forbidden_values.begin(), m_forbidden_values.end(),
                           a_VALUE) == m_forbidden_values.end()) {
                 m_forbidden_values.push_back(a_VALUE);
@@ -202,8 +202,8 @@ class ConstrainedValue {
         }
 
         /*********************************************************************/
-        inline Builder &forbidden_values(const std::vector<T_Value> &a_VALUES) {
-            for (const auto &value : a_VALUES) {
+        inline Builder& forbidden_values(const std::vector<T_Value>& a_VALUES) {
+            for (const auto& value : a_VALUES) {
                 this->forbidden_value(value);
             }
             return *this;
@@ -229,35 +229,35 @@ class ConstrainedValue {
     }
 
     /*************************************************************************/
-    ConstrainedValue(const ConstrainedValue &)                = default;
-    ConstrainedValue(ConstrainedValue &&) noexcept            = default;
-    ConstrainedValue &operator=(const ConstrainedValue &)     = default;
-    ConstrainedValue &operator=(ConstrainedValue &&) noexcept = default;
+    ConstrainedValue(const ConstrainedValue&)                = default;
+    ConstrainedValue(ConstrainedValue&&) noexcept            = default;
+    ConstrainedValue& operator=(const ConstrainedValue&)     = default;
+    ConstrainedValue& operator=(ConstrainedValue&&) noexcept = default;
 
     /*************************************************************************/
-    inline ConstrainedValue &operator=(const T_Value a_VALUE) {
+    inline ConstrainedValue& operator=(const T_Value a_VALUE) {
         this->validate(a_VALUE);
         m_value = a_VALUE;
         return *this;
     }
 
     /*************************************************************************/
-    inline ConstrainedValue &operator+=(const T_Value a_VALUE) {
+    inline ConstrainedValue& operator+=(const T_Value a_VALUE) {
         return (*this = static_cast<T_Value>(m_value + a_VALUE));
     }
 
     /*************************************************************************/
-    inline ConstrainedValue &operator-=(const T_Value a_VALUE) {
+    inline ConstrainedValue& operator-=(const T_Value a_VALUE) {
         return (*this = static_cast<T_Value>(m_value - a_VALUE));
     }
 
     /*************************************************************************/
-    inline ConstrainedValue &operator*=(const T_Value a_VALUE) {
+    inline ConstrainedValue& operator*=(const T_Value a_VALUE) {
         return (*this = static_cast<T_Value>(m_value * a_VALUE));
     }
 
     /*************************************************************************/
-    inline ConstrainedValue &operator/=(const T_Value a_VALUE) {
+    inline ConstrainedValue& operator/=(const T_Value a_VALUE) {
         if constexpr (std::is_integral_v<T_Value>) {
             if (a_VALUE == 0) {
                 throw std::runtime_error(format_error_location(
@@ -270,7 +270,7 @@ class ConstrainedValue {
     /*************************************************************************/
     template <class T_Enable = T_Value,
               typename std::enable_if_t<std::is_integral_v<T_Enable>, int> = 0>
-    inline ConstrainedValue &operator%=(const T_Value a_VALUE) {
+    inline ConstrainedValue& operator%=(const T_Value a_VALUE) {
         if (a_VALUE == 0) {
             throw std::runtime_error(format_error_location(
                 __FILE__, __LINE__, __func__, "Modulo by zero."));
@@ -281,7 +281,7 @@ class ConstrainedValue {
     /*************************************************************************/
     template <class T_Enable = T_Value,
               typename std::enable_if_t<std::is_integral_v<T_Enable>, int> = 0>
-    inline ConstrainedValue &operator++(void) {
+    inline ConstrainedValue& operator++(void) {
         return (*this = static_cast<T_Value>(m_value + 1));
     }
 
@@ -297,7 +297,7 @@ class ConstrainedValue {
     /*************************************************************************/
     template <class T_Enable = T_Value,
               typename std::enable_if_t<std::is_integral_v<T_Enable>, int> = 0>
-    inline ConstrainedValue &operator--(void) {
+    inline ConstrainedValue& operator--(void) {
         return (*this = static_cast<T_Value>(m_value - 1));
     }
 
@@ -358,7 +358,7 @@ class ConstrainedValue {
             }
         }
 
-        for (const auto &forbidden : m_forbidden_values) {
+        for (const auto& forbidden : m_forbidden_values) {
             if (a_VALUE == forbidden) {
                 return false;
             }
@@ -388,17 +388,17 @@ class ConstrainedValue {
     }
 
     /*************************************************************************/
-    inline const std::vector<T_Value> &forbidden_values(void) const noexcept {
+    inline const std::vector<T_Value>& forbidden_values(void) const noexcept {
         return m_forbidden_values;
     }
 
     /*************************************************************************/
-    inline const std::string &name(void) const noexcept {
+    inline const std::string& name(void) const noexcept {
         return m_name;
     }
 
     /*************************************************************************/
-    inline const std::string &prefix(void) const noexcept {
+    inline const std::string& prefix(void) const noexcept {
         return m_prefix;
     }
 

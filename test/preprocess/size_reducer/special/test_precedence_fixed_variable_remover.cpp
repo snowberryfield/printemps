@@ -14,7 +14,7 @@ using namespace printemps;
 TEST(TestPrecedenceFixedVariableRemover, run) {
     model::Model<int, double> model;
 
-    auto &x = model.create_variables("x", 4, 0, 1);
+    auto& x = model.create_variables("x", 4, 0, 1);
     model.create_constraint("g_0", x(0) + x(1) + x(2) + x(3) <= 1);
     model.create_constraint("g_1", x(0) <= x(1));
 

@@ -32,8 +32,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     /// Copy constructor
-    ExpressionProxy(const ExpressionProxy<T_Variable, T_Expression> &) =
-        default;
+    ExpressionProxy(const ExpressionProxy<T_Variable, T_Expression>&) = default;
 
     /*************************************************************************/
     ExpressionProxy(const int a_ID) : multi_array::MultiArrayShape(a_ID) {
@@ -47,7 +46,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    ExpressionProxy(const int a_ID, const std::vector<int> &a_SHAPE)
+    ExpressionProxy(const int a_ID, const std::vector<int>& a_SHAPE)
         : multi_array::MultiArrayShape(a_ID, a_SHAPE) {
         this->setup_expressions();
     }
@@ -69,7 +68,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
         int flat_index = 0;
 
         std::vector<int> multi_dimensional_index(this->number_of_dimensions());
-        for (auto &&expression : m_expressions) {
+        for (auto&& expression : m_expressions) {
             expression.set_proxy_index(this->index());
             expression.set_flat_index(flat_index);
             this->update_multi_dimensional_index(&multi_dimensional_index,
@@ -83,12 +82,12 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
    public:
     /*************************************************************************/
     /// Move constructor
-    ExpressionProxy(ExpressionProxy<T_Variable, T_Expression> &&) = default;
+    ExpressionProxy(ExpressionProxy<T_Variable, T_Expression>&&) = default;
 
     /*************************************************************************/
     /// Move assignment
-    ExpressionProxy<T_Variable, T_Expression> &operator=(
-        ExpressionProxy<T_Variable, T_Expression> &&) = default;
+    ExpressionProxy<T_Variable, T_Expression>& operator=(
+        ExpressionProxy<T_Variable, T_Expression>&&) = default;
 
     /*************************************************************************/
     inline static ExpressionProxy<T_Variable, T_Expression> create_instance(
@@ -115,7 +114,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     inline static ExpressionProxy<T_Variable, T_Expression> create_instance(
-        const int a_ID, const std::vector<int> &a_SHAPE) {
+        const int a_ID, const std::vector<int>& a_SHAPE) {
         /**
          * When instantiation, instead of constructor, create_instance() should
          * be called.
@@ -125,8 +124,8 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline const std::unordered_map<Variable<T_Variable, T_Expression> *,
-                                    T_Expression> &
+    inline const std::unordered_map<Variable<T_Variable, T_Expression>*,
+                                    T_Expression>&
     sensitivities(void) const {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
@@ -158,7 +157,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     inline T_Expression evaluate(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE) {
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -179,7 +178,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     inline void update(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE) {
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -199,7 +198,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline void set_name(const std::string &a_NAME) {
+    inline void set_name(const std::string& a_NAME) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -209,7 +208,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline const std::string &name(void) const {
+    inline const std::string& name(void) const {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -219,25 +218,25 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline std::vector<Expression<T_Variable, T_Expression>> &
+    inline std::vector<Expression<T_Variable, T_Expression>>&
     flat_indexed_expressions(void) {
         return m_expressions;
     }
 
     /*************************************************************************/
-    inline const std::vector<Expression<T_Variable, T_Expression>> &
+    inline const std::vector<Expression<T_Variable, T_Expression>>&
     flat_indexed_expressions(void) const {
         return m_expressions;
     }
 
     /*************************************************************************/
-    inline Expression<T_Variable, T_Expression> &flat_indexed_expressions(
+    inline Expression<T_Variable, T_Expression>& flat_indexed_expressions(
         const int a_FLAT_INDEX) {
         return m_expressions[a_FLAT_INDEX];
     }
 
     /*************************************************************************/
-    inline const Expression<T_Variable, T_Expression> &flat_indexed_expressions(
+    inline const Expression<T_Variable, T_Expression>& flat_indexed_expressions(
         const int a_FLAT_INDEX) const {
         return m_expressions[a_FLAT_INDEX];
     }
@@ -269,7 +268,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
     /*************************************************************************/
     inline Expression<T_Variable, T_Expression> sum(void) const {
         auto result = Expression<T_Variable, T_Expression>::create_instance();
-        for (const auto &expression : m_expressions) {
+        for (const auto& expression : m_expressions) {
             result += expression;
         }
         return result;
@@ -277,7 +276,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     inline Expression<T_Variable, T_Expression> sum(
-        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) const {
+        const std::vector<int>& a_MULTI_DIMENSIONAL_INDEX) const {
         const int MULTI_DIMENSIONAL_INDEX_SIZE =
             a_MULTI_DIMENSIONAL_INDEX.size();
         if (this->number_of_dimensions() != MULTI_DIMENSIONAL_INDEX_SIZE) {
@@ -293,7 +292,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
             }
         }
 
-        std::vector<const Expression<T_Variable, T_Expression> *>
+        std::vector<const Expression<T_Variable, T_Expression>*>
             expression_ptrs;
         expression_ptrs.reserve(number_of_partial_elements);
 
@@ -313,7 +312,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
         }
 
         auto result = Expression<T_Variable, T_Expression>::create_instance();
-        for (const auto &expression_ptr : expression_ptrs) {
+        for (const auto& expression_ptr : expression_ptrs) {
             result += *expression_ptr;
         }
         return result;
@@ -322,7 +321,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
     /*************************************************************************/
     template <class T_Array>
     inline Expression<T_Variable, T_Expression> dot(
-        const T_Array &a_COEFFICIENTS) {
+        const T_Array& a_COEFFICIENTS) {
         if (this->number_of_dimensions() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -346,8 +345,8 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
     /*************************************************************************/
     template <class T_Array>
     inline Expression<T_Variable, T_Expression> dot(
-        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX,
-        const T_Array          &a_COEFFICIENTS) {
+        const std::vector<int>& a_MULTI_DIMENSIONAL_INDEX,
+        const T_Array&          a_COEFFICIENTS) {
         const int MULTI_DIMENSIONAL_INDEX = a_MULTI_DIMENSIONAL_INDEX.size();
         if (this->number_of_dimensions() != MULTI_DIMENSIONAL_INDEX) {
             throw std::runtime_error(utility::format_error_location(
@@ -369,7 +368,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
             }
         }
 
-        std::vector<const Expression<T_Variable, T_Expression> *>
+        std::vector<const Expression<T_Variable, T_Expression>*>
             expression_ptrs;
         expression_ptrs.reserve(number_of_partial_elements);
 
@@ -419,7 +418,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
         /**
          *  This method enables all expressions simultaneously.
          */
-        for (auto &&expression : m_expressions) {
+        for (auto&& expression : m_expressions) {
             expression.enable();
         }
     }
@@ -429,7 +428,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
         /**
          *  This method disables all expressions simultaneously.
          */
-        for (auto &&expression : m_expressions) {
+        for (auto&& expression : m_expressions) {
             expression.disable();
         }
     }
@@ -456,7 +455,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     template <class T_Value>
-    inline ExpressionProxy<T_Variable, T_Expression> &operator=(
+    inline ExpressionProxy<T_Variable, T_Expression>& operator=(
         const T_Value a_VALUE) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
@@ -469,8 +468,8 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     template <template <class, class> class T_ExpressionLike>
-    inline ExpressionProxy<T_Variable, T_Expression> &operator=(
-        const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE) {
+    inline ExpressionProxy<T_Variable, T_Expression>& operator=(
+        const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -481,9 +480,9 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline ExpressionProxy<T_Variable, T_Expression> &operator=(
+    inline ExpressionProxy<T_Variable, T_Expression>& operator=(
         /// explicitly declare operator=
-        const ExpressionProxy<T_Variable, T_Expression> &a_EXPRESSION_PROXY) {
+        const ExpressionProxy<T_Variable, T_Expression>& a_EXPRESSION_PROXY) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -494,8 +493,8 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline ExpressionProxy<T_Variable, T_Expression> &operator=(
-        const Expression<T_Variable, T_Expression> &a_EXPRESSION) {
+    inline ExpressionProxy<T_Variable, T_Expression>& operator=(
+        const Expression<T_Variable, T_Expression>& a_EXPRESSION) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -507,7 +506,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     template <class T_Value>
-    inline ExpressionProxy<T_Variable, T_Expression> &operator+=(
+    inline ExpressionProxy<T_Variable, T_Expression>& operator+=(
         const T_Value a_VALUE) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
@@ -520,8 +519,8 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     template <template <class, class> class T_ExpressionLike>
-    inline ExpressionProxy<T_Variable, T_Expression> &operator+=(
-        const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE) {
+    inline ExpressionProxy<T_Variable, T_Expression>& operator+=(
+        const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -532,8 +531,8 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline ExpressionProxy<T_Variable, T_Expression> &operator+=(
-        const Expression<T_Variable, T_Expression> &a_EXPRESSION) {
+    inline ExpressionProxy<T_Variable, T_Expression>& operator+=(
+        const Expression<T_Variable, T_Expression>& a_EXPRESSION) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -545,7 +544,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     template <class T_Value>
-    inline ExpressionProxy<T_Variable, T_Expression> &operator-=(
+    inline ExpressionProxy<T_Variable, T_Expression>& operator-=(
         const T_Value a_VALUE) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
@@ -558,8 +557,8 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     template <template <class, class> class T_ExpressionLike>
-    inline ExpressionProxy<T_Variable, T_Expression> &operator-=(
-        const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE) {
+    inline ExpressionProxy<T_Variable, T_Expression>& operator-=(
+        const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -570,8 +569,8 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline ExpressionProxy<T_Variable, T_Expression> &operator-=(
-        const Expression<T_Variable, T_Expression> &a_EXPRESSION) {
+    inline ExpressionProxy<T_Variable, T_Expression>& operator-=(
+        const Expression<T_Variable, T_Expression>& a_EXPRESSION) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -583,7 +582,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     template <class T_Value>
-    inline ExpressionProxy<T_Variable, T_Expression> &operator*=(
+    inline ExpressionProxy<T_Variable, T_Expression>& operator*=(
         const T_Value a_VALUE) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
@@ -596,7 +595,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     template <class T_Value>
-    inline ExpressionProxy<T_Variable, T_Expression> &operator/=(
+    inline ExpressionProxy<T_Variable, T_Expression>& operator/=(
         const T_Value a_VALUE) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
@@ -608,20 +607,20 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline Expression<T_Variable, T_Expression> &operator[](
+    inline Expression<T_Variable, T_Expression>& operator[](
         const int a_FLAT_INDEX) {
         return m_expressions[a_FLAT_INDEX];
     }
 
     /*************************************************************************/
-    inline const Expression<T_Variable, T_Expression> &operator[](
+    inline const Expression<T_Variable, T_Expression>& operator[](
         const int a_FLAT_INDEX) const {
         return m_expressions[a_FLAT_INDEX];
     }
 
     /*************************************************************************/
-    inline Expression<T_Variable, T_Expression> &operator()(
-        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) {
+    inline Expression<T_Variable, T_Expression>& operator()(
+        const std::vector<int>& a_MULTI_DIMENSIONAL_INDEX) {
         const int MULTI_DIMENSIONAL_INDEX_SIZE =
             a_MULTI_DIMENSIONAL_INDEX.size();
         if (this->number_of_dimensions() != MULTI_DIMENSIONAL_INDEX_SIZE) {
@@ -635,8 +634,8 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline const Expression<T_Variable, T_Expression> &operator()(
-        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) const {
+    inline const Expression<T_Variable, T_Expression>& operator()(
+        const std::vector<int>& a_MULTI_DIMENSIONAL_INDEX) const {
         const int MULTI_DIMENSIONAL_INDEX_SIZE =
             a_MULTI_DIMENSIONAL_INDEX.size();
         if (this->number_of_dimensions() != MULTI_DIMENSIONAL_INDEX_SIZE) {
@@ -652,13 +651,13 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     template <class... Args>
-    inline Expression<T_Variable, T_Expression> &operator()(Args... args) {
+    inline Expression<T_Variable, T_Expression>& operator()(Args... args) {
         return this->operator()({args...});
     }
 
     /*************************************************************************/
     template <class... Args>
-    inline const Expression<T_Variable, T_Expression> &operator()(
+    inline const Expression<T_Variable, T_Expression>& operator()(
         Args... args) const {
         return this->operator()({args...});
     }

@@ -188,7 +188,7 @@ struct TabuSearchOption {
     }
 
     /*************************************************************************/
-    TabuSearchOption(const utility::json::JSONObject &a_OBJECT) {
+    TabuSearchOption(const utility::json::JSONObject& a_OBJECT) {
         this->setup(a_OBJECT);
     }
 
@@ -411,7 +411,7 @@ struct TabuSearchOption {
     }
 
     /**************************************************************************/
-    inline void setup(const utility::json::JSONObject &a_OBJECT) {
+    inline void setup(const utility::json::JSONObject& a_OBJECT) {
         this->initialize();
 
         read_json(              //

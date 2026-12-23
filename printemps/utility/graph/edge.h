@@ -19,7 +19,7 @@ struct Edge {
     }
 
     /*************************************************************************/
-    Edge(const T &a_FIRST, const T &a_SECOND, const double a_WEIGHT = 0.0)
+    Edge(const T& a_FIRST, const T& a_SECOND, const double a_WEIGHT = 0.0)
         : first(a_FIRST), second(a_SECOND), weight(a_WEIGHT) {
     }
 };

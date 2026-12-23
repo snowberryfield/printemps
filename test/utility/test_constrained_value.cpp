@@ -282,7 +282,7 @@ TEST_F(TestConstrainedValue, operator_assign_throws) {
         try {
             constrained_value = 0.0;
             FAIL() << "Expected std::runtime_error";
-        } catch (const std::runtime_error &exception) {
+        } catch (const std::runtime_error& exception) {
             const std::string MESSAGE = exception.what();
             EXPECT_NE(std::string::npos, MESSAGE.find("general.ratio"));
             EXPECT_NE(std::string::npos, MESSAGE.find("(0, 1]"));
@@ -307,7 +307,7 @@ TEST_F(TestConstrainedValue, operator_assign_throws) {
         try {
             constrained_value = -1;
             FAIL() << "Expected std::runtime_error";
-        } catch (const std::runtime_error &exception) {
+        } catch (const std::runtime_error& exception) {
             const std::string MESSAGE = exception.what();
             EXPECT_NE(std::string::npos, MESSAGE.find("'seed'"));
         }

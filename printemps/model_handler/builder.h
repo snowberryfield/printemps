@@ -11,12 +11,12 @@ namespace printemps::model_handler {
 template <class T_Variable, class T_Expression>
 class Builder {
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
     /*************************************************************************/
-    inline void presolve(const option::Option &a_OPTION,
+    inline void presolve(const option::Option& a_OPTION,
                          const bool            a_IS_ENABLED_PRINT) {
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
 
         const bool IS_ENABLED_PARALLEL =
             a_OPTION.parallel.is_enabled_preprocess_parallelization;
@@ -106,7 +106,7 @@ class Builder {
     }
 
     /*************************************************************************/
-    Builder(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    Builder(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -117,15 +117,15 @@ class Builder {
 
     /*************************************************************************/
     inline void setup(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) noexcept {
+        model::Model<T_Variable, T_Expression>* a_model_ptr) noexcept {
         this->initialize();
         m_model_ptr = a_model_ptr;
     }
 
     /*************************************************************************/
-    inline void build(const option::Option &a_OPTION,
+    inline void build(const option::Option& a_OPTION,
                       const bool            a_IS_ENABLED_PRINT) {
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
 
         const bool IS_ENABLED_PARALLEL =
             a_OPTION.parallel.is_enabled_preprocess_parallelization;
@@ -275,8 +275,8 @@ class Builder {
             this->shrink_global_penalty_coefficient(a_IS_ENABLED_PRINT);
         }
 
-        for (auto &&proxy : model.constraint_proxies()) {
-            for (auto &&constraint : proxy.flat_indexed_constraints()) {
+        for (auto&& proxy : model.constraint_proxies()) {
+            for (auto&& constraint : proxy.flat_indexed_constraints()) {
                 constraint.global_penalty_coefficient() =
                     model.global_penalty_coefficient();
             }
@@ -296,8 +296,8 @@ class Builder {
         const bool                  a_IS_ENABLED_UPDATE_NAME_MAP,
         [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,
         [[maybe_unused]] const int  a_NUMBER_OF_THREADS) {
-        auto &model = *m_model_ptr;
-        for (auto &&proxy : model.constraint_proxies()) {
+        auto& model = *m_model_ptr;
+        for (auto&& proxy : model.constraint_proxies()) {
             const int SIZE = proxy.number_of_elements();
 #ifdef _OPENMP
 #pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
@@ -326,7 +326,7 @@ class Builder {
 
     /*************************************************************************/
     inline void setup_unique_names(void) {
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
 
         const int VARIABLE_PROXIES_SIZE   = model.variable_proxies().size();
         const int EXPRESSION_PROXIES_SIZE = model.expression_proxies().size();
@@ -336,7 +336,7 @@ class Builder {
             const int NUMBER_OF_ELEMENTS =
                 model.variable_proxies()[i].number_of_elements();
             for (int j = 0; j < NUMBER_OF_ELEMENTS; j++) {
-                auto &variable =
+                auto& variable =
                     model.variable_proxies()[i].flat_indexed_variables(j);
 
                 if (variable.name() == "") {
@@ -352,7 +352,7 @@ class Builder {
             const int NUMBER_OF_ELEMENTS =
                 model.expression_proxies()[i].number_of_elements();
             for (int j = 0; j < NUMBER_OF_ELEMENTS; j++) {
-                auto &expression =
+                auto& expression =
                     model.expression_proxies()[i].flat_indexed_expressions(j);
 
                 if (expression.name() == "") {
@@ -368,7 +368,7 @@ class Builder {
             const int NUMBER_OF_ELEMENTS =
                 model.constraint_proxies()[i].number_of_elements();
             for (int j = 0; j < NUMBER_OF_ELEMENTS; j++) {
-                auto &constraint =
+                auto& constraint =
                     model.constraint_proxies()[i].flat_indexed_constraints(j);
 
                 if (constraint.name() == "") {
@@ -382,13 +382,13 @@ class Builder {
 
     /*************************************************************************/
     inline void setup_pure_slack_variables(const bool a_IS_ENABLED_PRINT) {
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
         model.pure_slack_variable_extractor().run(a_IS_ENABLED_PRINT);
     }
 
     /*************************************************************************/
     inline void setup_is_all_binary_variables(void) {
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
         model.m_is_all_binary_variables =
             model.inspector().compute_is_all_binary_variables();
         model.m_is_all_binary_or_pure_slack_variables =
@@ -397,53 +397,53 @@ class Builder {
 
     /*************************************************************************/
     inline void setup_is_all_integer_coefficients(void) {
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
         model.m_is_all_integer_coefficients =
             model.inspector().compute_is_all_integer_coefficients();
     }
 
     /*************************************************************************/
     inline void setup_is_all_integer_objective_coefficients(void) {
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
         model.m_is_all_integer_objective_coefficients =
             model.inspector().compute_is_all_integer_objective_coefficients();
     }
 
     /*************************************************************************/
     inline void setup_is_all_one_constraint_coefficients(void) {
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
         model.m_is_all_one_constraint_coefficients =
             model.inspector().compute_is_all_one_constraint_coefficients();
     }
 
     /*************************************************************************/
     inline void setup_is_monotone(void) {
-        auto &model         = *m_model_ptr;
+        auto& model         = *m_model_ptr;
         model.m_is_monotone = model.inspector().compute_is_monotone();
     }
 
     /*************************************************************************/
     inline void setup_constraint_compacts(void) {
-        auto &model                 = *m_model_ptr;
+        auto& model                 = *m_model_ptr;
         int   number_of_constraints = 0;
 
-        for (auto &&proxy : model.constraint_proxies()) {
+        for (auto&& proxy : model.constraint_proxies()) {
             number_of_constraints += proxy.number_of_elements();
         }
 
         model.m_constraint_compacts.resize(number_of_constraints);
         int count = 0;
 
-        for (auto &&proxy : model.constraint_proxies()) {
-            for (auto &&constraint : proxy.flat_indexed_constraints()) {
+        for (auto&& proxy : model.constraint_proxies()) {
+            for (auto&& constraint : proxy.flat_indexed_constraints()) {
                 constraint.set_compact_ptr(
                     &model.m_constraint_compacts[count++]);
                 constraint.expression().setup_fixed_sensitivities();
             }
         }
 
-        for (auto &&proxy : model.expression_proxies()) {
-            for (auto &&expression : proxy.flat_indexed_expressions()) {
+        for (auto&& proxy : model.expression_proxies()) {
+            for (auto&& expression : proxy.flat_indexed_expressions()) {
                 expression.setup_fixed_sensitivities();
             }
         }
@@ -452,15 +452,15 @@ class Builder {
 
     /*************************************************************************/
     inline void setup_variable_objective_sensitivities(void) {
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
 
-        for (auto &&proxy : model.variable_proxies()) {
-            for (auto &&variable : proxy.flat_indexed_variables()) {
+        for (auto&& proxy : model.variable_proxies()) {
+            for (auto&& variable : proxy.flat_indexed_variables()) {
                 variable.set_objective_sensitivity(0);
             }
         }
 
-        for (auto &&sensitivity :
+        for (auto&& sensitivity :
              model.objective().expression().sensitivities()) {
             sensitivity.first->set_objective_sensitivity(sensitivity.second);
         }
@@ -468,32 +468,32 @@ class Builder {
 
     /*************************************************************************/
     inline void setup_variable_constraint_sensitivities(void) {
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
 
-        for (auto &&proxy : model.variable_proxies()) {
-            for (auto &&variable : proxy.flat_indexed_variables()) {
+        for (auto&& proxy : model.variable_proxies()) {
+            for (auto&& variable : proxy.flat_indexed_variables()) {
                 variable.reset_constraint_sensitivities();
             }
         }
-        std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+        std::vector<model_component::Constraint<T_Variable, T_Expression>*>
             constraint_ptrs;
         int number_of_constraints = 0;
-        for (auto &&proxy : model.constraint_proxies()) {
+        for (auto&& proxy : model.constraint_proxies()) {
             number_of_constraints += proxy.number_of_elements();
         }
         constraint_ptrs.reserve(number_of_constraints);
-        for (auto &&proxy : model.constraint_proxies()) {
-            for (auto &&constraint : proxy.flat_indexed_constraints()) {
+        for (auto&& proxy : model.constraint_proxies()) {
+            for (auto&& constraint : proxy.flat_indexed_constraints()) {
                 constraint_ptrs.push_back(&constraint);
             }
         }
         std::stable_sort(constraint_ptrs.begin(), constraint_ptrs.end(),
-                         [](const auto &a_FIRST, const auto &a_SECOND) {
+                         [](const auto& a_FIRST, const auto& a_SECOND) {
                              return a_FIRST->name() < a_SECOND->name();
                          });
 
-        for (auto &&constraint_ptr : constraint_ptrs) {
-            for (auto &&sensitivity :
+        for (auto&& constraint_ptr : constraint_ptrs) {
+            for (auto&& sensitivity :
                  constraint_ptr->expression().sensitivities()) {
                 sensitivity.first->register_constraint_sensitivity(
                     constraint_ptr, sensitivity.second);
@@ -503,10 +503,10 @@ class Builder {
 
     /*************************************************************************/
     inline void setup_variable_related_constraint_ptrs(void) {
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
 
-        for (auto &&proxy : model.variable_proxies()) {
-            for (auto &&variable : proxy.flat_indexed_variables()) {
+        for (auto&& proxy : model.variable_proxies()) {
+            for (auto&& variable : proxy.flat_indexed_variables()) {
                 variable.setup_related_constraint_ptrs();
             }
         }
@@ -514,9 +514,9 @@ class Builder {
 
     /*************************************************************************/
     inline void setup_variable_constraint_sensitivities_compact(void) {
-        auto &model = *m_model_ptr;
-        for (auto &&proxy : model.variable_proxies()) {
-            for (auto &&variable : proxy.flat_indexed_variables()) {
+        auto& model = *m_model_ptr;
+        for (auto&& proxy : model.variable_proxies()) {
+            for (auto&& variable : proxy.flat_indexed_variables()) {
                 variable.setup_constraint_sensitivities_compact();
             }
         }
@@ -524,10 +524,10 @@ class Builder {
 
     /*************************************************************************/
     inline void setup_enabled_expressions(void) {
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
         model.m_enabled_expression_ptrs.clear();
-        for (auto &&proxy : model.expression_proxies()) {
-            for (auto &&expression : proxy.flat_indexed_expressions()) {
+        for (auto&& proxy : model.expression_proxies()) {
+            for (auto&& expression : proxy.flat_indexed_expressions()) {
                 if (expression.is_enabled()) {
                     model.m_enabled_expression_ptrs.push_back(&expression);
                 }
@@ -536,12 +536,12 @@ class Builder {
     }
 
     /*************************************************************************/
-    inline void setup_neighborhood(const option::Option &a_OPTION,
+    inline void setup_neighborhood(const option::Option& a_OPTION,
                                    const bool            a_IS_ENABLED_PRINT) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message("Detecting the neighborhood structure...",
                                a_IS_ENABLED_PRINT);
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
         model.neighborhood().setup(m_model_ptr, a_OPTION);
 
         if (model.neighborhood().is_cache_enabled()) {
@@ -561,8 +561,8 @@ class Builder {
     inline void setup_positive_and_negative_coefficient_mutable_variable_ptrs(
         [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,  //
         [[maybe_unused]] const int  a_NUMBER_OF_THREADS) {
-        auto &model = *m_model_ptr;
-        for (auto &&proxy : model.expression_proxies()) {
+        auto& model = *m_model_ptr;
+        for (auto&& proxy : model.expression_proxies()) {
             const int SIZE = proxy.number_of_elements();
 #ifdef _OPENMP
 #pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
@@ -574,7 +574,7 @@ class Builder {
             }
         }
 
-        for (auto &&proxy : model.constraint_proxies()) {
+        for (auto&& proxy : model.constraint_proxies()) {
             const int SIZE = proxy.number_of_elements();
 #ifdef _OPENMP
 #pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
@@ -598,7 +598,7 @@ class Builder {
         utility::print_message("Modifying the global penalty coefficient...",
                                a_IS_ENABLED_PRINT);
 
-        auto      &model    = *m_model_ptr;
+        auto&      model    = *m_model_ptr;
         const auto ORIGINAL = model.global_penalty_coefficient();
         const auto MODIFIED = model.objective().expression().range() + 1.0;
 
@@ -621,9 +621,9 @@ class Builder {
 
     /*************************************************************************/
     inline void setup_selections(
-        const std::vector<model_component::Selection<T_Variable, T_Expression>>
-            &a_SELECTIONS) {
-        auto &model        = *m_model_ptr;
+        const std::vector<model_component::Selection<T_Variable, T_Expression>>&
+            a_SELECTIONS) {
+        auto& model        = *m_model_ptr;
         model.m_selections = a_SELECTIONS;
 
         /**
@@ -631,8 +631,8 @@ class Builder {
          * the corresponding selection constraint, and categorize the variable
          * into "Selection".
          */
-        for (auto &&selection : model.m_selections) {
-            for (auto &&variable_ptr : selection.variable_ptrs) {
+        for (auto&& selection : model.m_selections) {
+            for (auto&& variable_ptr : selection.variable_ptrs) {
                 variable_ptr->set_selection_ptr(&selection);
             }
             selection.constraint_ptr->set_is_selection(true);
@@ -641,11 +641,11 @@ class Builder {
 
     /*************************************************************************/
     inline void setup_user_defined_selection_constraints(
-        const std::unordered_set<std::string> &a_CONSTRAINT_NAMES) {
-        auto &model = *m_model_ptr;
+        const std::unordered_set<std::string>& a_CONSTRAINT_NAMES) {
+        auto& model = *m_model_ptr;
 
-        for (auto &&proxy : model.constraint_proxies()) {
-            for (auto &&constraint : proxy.flat_indexed_constraints()) {
+        for (auto&& proxy : model.constraint_proxies()) {
+            for (auto&& constraint : proxy.flat_indexed_constraints()) {
                 if (a_CONSTRAINT_NAMES.find(constraint.name()) !=
                     a_CONSTRAINT_NAMES.end()) {
                     constraint.set_is_user_defined_selection(true);
@@ -656,26 +656,26 @@ class Builder {
 
     /*************************************************************************/
     inline void setup_flippable_variable_ptr_pairs(
-        const std::vector<std::pair<std::string, std::string>>
-            &a_VARIABLE_NAME_PAIRS) {
-        auto &model = *m_model_ptr;
+        const std::vector<std::pair<std::string, std::string>>&
+            a_VARIABLE_NAME_PAIRS) {
+        auto& model = *m_model_ptr;
 
-        std::unordered_map<
-            std::string, model_component::Variable<T_Variable, T_Expression> *>
+        std::unordered_map<std::string,
+                           model_component::Variable<T_Variable, T_Expression>*>
             variable_ptrs;
 
-        for (auto &&proxy : model.variable_proxies()) {
-            for (auto &&variable : proxy.flat_indexed_variables()) {
+        for (auto&& proxy : model.variable_proxies()) {
+            for (auto&& variable : proxy.flat_indexed_variables()) {
                 variable_ptrs[variable.name()] = &variable;
             }
         }
 
         std::vector<
-            std::pair<model_component::Variable<T_Variable, T_Expression> *,
-                      model_component::Variable<T_Variable, T_Expression> *>>
+            std::pair<model_component::Variable<T_Variable, T_Expression>*,
+                      model_component::Variable<T_Variable, T_Expression>*>>
             flippable_variable_ptr_pairs;
 
-        for (const auto &pair : a_VARIABLE_NAME_PAIRS) {
+        for (const auto& pair : a_VARIABLE_NAME_PAIRS) {
             if (variable_ptrs.find(pair.first) != variable_ptrs.end() &&
                 variable_ptrs.find(pair.second) != variable_ptrs.end()) {
                 flippable_variable_ptr_pairs.emplace_back(

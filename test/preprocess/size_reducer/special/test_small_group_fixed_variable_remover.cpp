@@ -16,7 +16,7 @@ TEST(TestSmallGroupFixedVariableRemover, run) {
     {
         model::Model<int, double> model;
 
-        auto &x = model.create_variables("x", 3, 0, 1);
+        auto& x = model.create_variables("x", 3, 0, 1);
         model.create_constraint("g_0", x(0) + x(1) <= 1);
 
         model.builder().update_derived_components(true, false, 1);
@@ -40,7 +40,7 @@ TEST(TestSmallGroupFixedVariableRemover, run) {
     {
         model::Model<int, double> model;
 
-        auto &x = model.create_variables("x", 3, 0, 1);
+        auto& x = model.create_variables("x", 3, 0, 1);
         model.create_constraint("g_0", x(0) + x(1) + x(2) <= 2);
 
         model.builder().update_derived_components(true, false, 1);

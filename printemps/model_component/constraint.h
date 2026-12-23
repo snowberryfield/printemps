@@ -60,7 +60,7 @@ class Constraint {
     double m_local_penalty_coefficient_greater;
     double m_global_penalty_coefficient;
 
-    Variable<T_Variable, T_Expression> *m_key_variable_ptr;
+    Variable<T_Variable, T_Expression>* m_key_variable_ptr;
 
     bool m_is_enabled;
     bool m_is_less_or_equal;     /// <= or ==
@@ -74,7 +74,7 @@ class Constraint {
     ConstraintType m_type;
 
     std::unique_ptr<ExpressionStructure<T_Variable, T_Expression>> m_structure;
-    ConstraintCompact<T_Variable, T_Expression> *m_compact_ptr;
+    ConstraintCompact<T_Variable, T_Expression>* m_compact_ptr;
 
     std::unique_ptr<ConstraintExtension<T_Variable, T_Expression>> m_extension;
 
@@ -95,17 +95,17 @@ class Constraint {
 
     /*************************************************************************/
     /// Copy constructor
-    Constraint(const Constraint<T_Variable, T_Expression> &) = delete;
+    Constraint(const Constraint<T_Variable, T_Expression>&) = delete;
 
     /*************************************************************************/
-    Constraint(const Expression<T_Variable, T_Expression> &a_EXPRESSION,
+    Constraint(const Expression<T_Variable, T_Expression>& a_EXPRESSION,
                const ConstraintSense                       a_SENSE) {
         this->initialize();
         this->setup(a_EXPRESSION, a_SENSE);
     }
 
     /*************************************************************************/
-    Constraint(Expression<T_Variable, T_Expression> &&a_expression,
+    Constraint(Expression<T_Variable, T_Expression>&& a_expression,
                const ConstraintSense                  a_SENSE) {
         this->initialize();
         this->setup(std::move(a_expression), a_SENSE);
@@ -113,8 +113,8 @@ class Constraint {
 
     /*************************************************************************/
     /// Copy assignment
-    Constraint<T_Variable, T_Expression> &operator=(
-        const Constraint<T_Variable, T_Expression> &a_CONSTRAINT) {
+    Constraint<T_Variable, T_Expression>& operator=(
+        const Constraint<T_Variable, T_Expression>& a_CONSTRAINT) {
         this->setup(a_CONSTRAINT.m_expression, a_CONSTRAINT.m_sense);
         m_global_index = a_CONSTRAINT.m_global_index;
         /// Preserves the target Constraint's metadata (e.g. in ConstraintProxy)
@@ -123,12 +123,12 @@ class Constraint {
 
     /*************************************************************************/
     /// Move constructor
-    Constraint(Constraint<T_Variable, T_Expression> &&) = default;
+    Constraint(Constraint<T_Variable, T_Expression>&&) = default;
 
     /*************************************************************************/
     /// Move assignment
-    Constraint<T_Variable, T_Expression> &operator=(
-        Constraint<T_Variable, T_Expression> &&a_constraint) noexcept {
+    Constraint<T_Variable, T_Expression>& operator=(
+        Constraint<T_Variable, T_Expression>&& a_constraint) noexcept {
         if (this == &a_constraint) {
             return *this;
         }
@@ -152,7 +152,7 @@ class Constraint {
 
     /*************************************************************************/
     inline static Constraint<T_Variable, T_Expression> create_instance(
-        const Expression<T_Variable, T_Expression> &a_EXPRESSION,
+        const Expression<T_Variable, T_Expression>& a_EXPRESSION,
         const ConstraintSense                       a_SENSE) {
         /**
          * When instantiation, instead of constructor, create_instance() should
@@ -164,7 +164,7 @@ class Constraint {
 
     /*************************************************************************/
     inline static Constraint<T_Variable, T_Expression> create_instance(
-        Expression<T_Variable, T_Expression> &&a_expression,
+        Expression<T_Variable, T_Expression>&& a_expression,
         const ConstraintSense                  a_SENSE) {
         /**
          * When instantiation, instead of constructor, create_instance() should
@@ -208,7 +208,7 @@ class Constraint {
     }
 
     /*************************************************************************/
-    inline void setup(const Expression<T_Variable, T_Expression> &a_EXPRESSION,
+    inline void setup(const Expression<T_Variable, T_Expression>& a_EXPRESSION,
                       const ConstraintSense                       a_SENSE) {
         m_expression       = a_EXPRESSION;
         m_sense            = a_SENSE;
@@ -225,7 +225,7 @@ class Constraint {
     }
 
     /*************************************************************************/
-    inline void setup(Expression<T_Variable, T_Expression> &&a_expression,
+    inline void setup(Expression<T_Variable, T_Expression>&& a_expression,
                       const ConstraintSense                  a_SENSE) {
         m_expression       = std::move(a_expression);
         m_sense            = a_SENSE;
@@ -265,13 +265,13 @@ class Constraint {
 
     /*************************************************************************/
     inline void set_multi_dimensional_index(
-        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) {
+        const std::vector<int>& a_MULTI_DIMENSIONAL_INDEX) {
         this->ensure_extension();
         m_extension->multi_dimensional_index = a_MULTI_DIMENSIONAL_INDEX;
     }
 
     /*************************************************************************/
-    inline const std::vector<int> &multi_dimensional_index(
+    inline const std::vector<int>& multi_dimensional_index(
         void) const noexcept {
         static const std::vector<int> DEFAULT_INDEX = {0};
         return m_extension ? m_extension->multi_dimensional_index
@@ -279,13 +279,13 @@ class Constraint {
     }
 
     /*************************************************************************/
-    inline void set_name(const std::string &a_NAME) {
+    inline void set_name(const std::string& a_NAME) {
         this->ensure_extension();
         m_extension->name = a_NAME;
     }
 
     /*************************************************************************/
-    inline const std::string &name(void) const noexcept {
+    inline const std::string& name(void) const noexcept {
         static const std::string DEFAULT_NAME = "";
         return m_extension ? m_extension->name : DEFAULT_NAME;
     }
@@ -354,7 +354,7 @@ class Constraint {
 
     /*************************************************************************/
     inline T_Expression evaluate_constraint(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE)
         const noexcept {
         return m_expression.evaluate(a_MOVE);
     }
@@ -367,8 +367,8 @@ class Constraint {
         if (!m_structure->variable_ptrs.empty() ||
             m_structure->number_of_mutable_variables == 0) {
             T_Expression value        = m_structure->constant_value;
-            const auto  &VARIABLES    = m_structure->variable_ptrs;
-            const auto  &COEFFICIENTS = m_structure->coefficients;
+            const auto&  VARIABLES    = m_structure->variable_ptrs;
+            const auto&  COEFFICIENTS = m_structure->coefficients;
             const int    TERMS_SIZE   = VARIABLES.size();
             for (int i = 0; i < TERMS_SIZE; i++) {
                 value += VARIABLES[i]->value() * COEFFICIENTS[i];
@@ -426,7 +426,7 @@ class Constraint {
 
     /*************************************************************************/
     inline void update(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE) {
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE) {
         /**
          * m_expression must be updated after m_constraint_value and
          * m_violation.
@@ -563,7 +563,7 @@ class Constraint {
 
     /*************************************************************************/
     inline void set_compact_ptr(
-        ConstraintCompact<T_Variable, T_Expression> *a_compact_ptr) noexcept {
+        ConstraintCompact<T_Variable, T_Expression>* a_compact_ptr) noexcept {
         m_compact_ptr = a_compact_ptr;
         if (m_compact_ptr != nullptr) {
             m_compact_ptr->global_index = m_global_index;
@@ -572,18 +572,18 @@ class Constraint {
     }
 
     /*************************************************************************/
-    inline ConstraintCompact<T_Variable, T_Expression> *compact_ptr(
+    inline ConstraintCompact<T_Variable, T_Expression>* compact_ptr(
         void) noexcept {
         return m_compact_ptr;
     }
 
     /*************************************************************************/
-    inline Expression<T_Variable, T_Expression> &expression(void) noexcept {
+    inline Expression<T_Variable, T_Expression>& expression(void) noexcept {
         return m_expression;
     }
 
     /*************************************************************************/
-    inline const Expression<T_Variable, T_Expression> &expression(
+    inline const Expression<T_Variable, T_Expression>& expression(
         void) const noexcept {
         return m_expression;
     }
@@ -647,7 +647,7 @@ class Constraint {
     }
 
     /*************************************************************************/
-    inline double &local_penalty_coefficient_less(void) noexcept {
+    inline double& local_penalty_coefficient_less(void) noexcept {
         return m_local_penalty_coefficient_less;
     }
 
@@ -657,7 +657,7 @@ class Constraint {
     }
 
     /*************************************************************************/
-    inline double &local_penalty_coefficient_greater(void) noexcept {
+    inline double& local_penalty_coefficient_greater(void) noexcept {
         return m_local_penalty_coefficient_greater;
     }
     /*************************************************************************/
@@ -666,7 +666,7 @@ class Constraint {
     }
 
     /*************************************************************************/
-    inline double &global_penalty_coefficient(void) noexcept {
+    inline double& global_penalty_coefficient(void) noexcept {
         return m_global_penalty_coefficient;
     }
 
@@ -708,8 +708,8 @@ class Constraint {
     }
 
     /*************************************************************************/
-    inline Variable<T_Variable, T_Expression> *key_variable_ptr(void) const {
-        return const_cast<Variable<T_Variable, T_Expression> *>(
+    inline Variable<T_Variable, T_Expression>* key_variable_ptr(void) const {
+        return const_cast<Variable<T_Variable, T_Expression>*>(
             m_key_variable_ptr);
     }
 
@@ -781,7 +781,7 @@ class Constraint {
     }
 
     /*************************************************************************/
-    inline bool is_type(const ConstraintType &a_TYPE) const noexcept {
+    inline bool is_type(const ConstraintType& a_TYPE) const noexcept {
         return m_type == a_TYPE;
     }
 
@@ -801,7 +801,7 @@ class Constraint {
     }
 
     /*************************************************************************/
-    inline ExpressionStructure<T_Variable, T_Expression> &structure(
+    inline ExpressionStructure<T_Variable, T_Expression>& structure(
         void) const noexcept {
         return *m_structure;
     }

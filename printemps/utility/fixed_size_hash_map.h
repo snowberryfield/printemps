@@ -18,7 +18,7 @@ struct FixedSizeHashMapConstant {
 template <class T_Key>
 struct FixedSizeHashMapDefaultHash {
     /*************************************************************************/
-    inline std::uint_fast64_t operator()(const T_Key &a_KEY) const noexcept {
+    inline std::uint_fast64_t operator()(const T_Key& a_KEY) const noexcept {
         if constexpr (std::is_pointer_v<T_Key>) {
             return reinterpret_cast<std::uint_fast64_t>(a_KEY);
         } else {
@@ -36,10 +36,10 @@ class FixedSizeHashMap {
     std::uint_fast32_t m_bucket_size         = 1;
     std::uint_fast32_t m_mask                = 0;
     bool               m_is_memory_allocated = false;
-    T_Key             *m_keys                = nullptr;
-    T_Value           *m_values              = nullptr;
-    bool              *m_is_occupied =
-        const_cast<bool *>(&FixedSizeHashMapConstant::EMPTY_OCCUPIED);
+    T_Key*             m_keys                = nullptr;
+    T_Value*           m_values              = nullptr;
+    bool*              m_is_occupied =
+        const_cast<bool*>(&FixedSizeHashMapConstant::EMPTY_OCCUPIED);
 
     /*************************************************************************/
     inline std::uint_fast32_t compute_hash(const T_Key a_KEY) const noexcept {
@@ -122,7 +122,7 @@ class FixedSizeHashMap {
 
     /*************************************************************************/
     /// Copy constructor
-    FixedSizeHashMap(const FixedSizeHashMap<T_Key, T_Value, T_Hash> &a_OTHER) {
+    FixedSizeHashMap(const FixedSizeHashMap<T_Key, T_Value, T_Hash>& a_OTHER) {
         this->initialize();
         if (a_OTHER.m_is_memory_allocated) {
             m_shift_size          = a_OTHER.m_shift_size;
@@ -143,8 +143,8 @@ class FixedSizeHashMap {
 
     /*************************************************************************/
     /// Copy assignment
-    FixedSizeHashMap<T_Key, T_Value, T_Hash> &operator=(
-        const FixedSizeHashMap<T_Key, T_Value, T_Hash> &a_OTHER) {
+    FixedSizeHashMap<T_Key, T_Value, T_Hash>& operator=(
+        const FixedSizeHashMap<T_Key, T_Value, T_Hash>& a_OTHER) {
         if (this != &a_OTHER) {
             this->initialize();
             if (a_OTHER.m_is_memory_allocated) {
@@ -169,7 +169,7 @@ class FixedSizeHashMap {
     /*************************************************************************/
     /// Move constructor
     FixedSizeHashMap(
-        FixedSizeHashMap<T_Key, T_Value, T_Hash> &&a_other) noexcept {
+        FixedSizeHashMap<T_Key, T_Value, T_Hash>&& a_other) noexcept {
         m_shift_size          = a_other.m_shift_size;
         m_bucket_size         = a_other.m_bucket_size;
         m_mask                = a_other.m_mask;
@@ -182,14 +182,14 @@ class FixedSizeHashMap {
         a_other.m_keys                = nullptr;
         a_other.m_values              = nullptr;
         a_other.m_is_occupied =
-            const_cast<bool *>(&FixedSizeHashMapConstant::EMPTY_OCCUPIED);
+            const_cast<bool*>(&FixedSizeHashMapConstant::EMPTY_OCCUPIED);
         a_other.initialize();
     }
 
     /*************************************************************************/
     /// Move assignment
-    FixedSizeHashMap<T_Key, T_Value, T_Hash> &operator=(
-        FixedSizeHashMap<T_Key, T_Value, T_Hash> &&a_other) noexcept {
+    FixedSizeHashMap<T_Key, T_Value, T_Hash>& operator=(
+        FixedSizeHashMap<T_Key, T_Value, T_Hash>&& a_other) noexcept {
         if (this != &a_other) {
             if (m_is_memory_allocated) {
                 delete[] m_is_occupied;
@@ -208,14 +208,14 @@ class FixedSizeHashMap {
             a_other.m_keys                = nullptr;
             a_other.m_values              = nullptr;
             a_other.m_is_occupied =
-                const_cast<bool *>(&FixedSizeHashMapConstant::EMPTY_OCCUPIED);
+                const_cast<bool*>(&FixedSizeHashMapConstant::EMPTY_OCCUPIED);
             a_other.initialize();
         }
         return *this;
     }
 
     /*************************************************************************/
-    FixedSizeHashMap(const std::unordered_map<T_Key, T_Value> &a_UNORDERED_MAP,
+    FixedSizeHashMap(const std::unordered_map<T_Key, T_Value>& a_UNORDERED_MAP,
                      const std::uint_fast32_t                  a_KEY_SIZE = 1) {
         this->initialize();
         this->setup(a_UNORDERED_MAP, a_KEY_SIZE);
@@ -223,7 +223,7 @@ class FixedSizeHashMap {
 
     /*************************************************************************/
     FixedSizeHashMap(
-        const std::vector<std::pair<T_Key, T_Value>> &a_KEY_VALUE_PAIRS,
+        const std::vector<std::pair<T_Key, T_Value>>& a_KEY_VALUE_PAIRS,
         const std::uint_fast32_t                      a_KEY_SIZE = 1) {
         this->initialize();
         this->setup(a_KEY_VALUE_PAIRS, a_KEY_SIZE);
@@ -245,26 +245,26 @@ class FixedSizeHashMap {
         m_keys   = nullptr;
         m_values = nullptr;
         m_is_occupied =
-            const_cast<bool *>(&FixedSizeHashMapConstant::EMPTY_OCCUPIED);
+            const_cast<bool*>(&FixedSizeHashMapConstant::EMPTY_OCCUPIED);
     }
 
     /*************************************************************************/
-    inline void setup(const std::unordered_map<T_Key, T_Value> &a_UNORDERED_MAP,
+    inline void setup(const std::unordered_map<T_Key, T_Value>& a_UNORDERED_MAP,
                       const std::uint_fast32_t a_KEY_SIZE = 1) {
         this->allocate_buckets(a_UNORDERED_MAP.size(), a_KEY_SIZE);
 
-        for (const auto &item : a_UNORDERED_MAP) {
+        for (const auto& item : a_UNORDERED_MAP) {
             this->insert(item.first, item.second);
         }
     }
 
     /*************************************************************************/
     inline void setup(
-        const std::vector<std::pair<T_Key, T_Value>> &a_KEY_VALUE_PAIRS,
+        const std::vector<std::pair<T_Key, T_Value>>& a_KEY_VALUE_PAIRS,
         const std::uint_fast32_t                      a_KEY_SIZE = 1) {
         this->allocate_buckets(a_KEY_VALUE_PAIRS.size(), a_KEY_SIZE);
 
-        for (const auto &item : a_KEY_VALUE_PAIRS) {
+        for (const auto& item : a_KEY_VALUE_PAIRS) {
             this->insert(item.first, item.second);
         }
     }

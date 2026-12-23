@@ -36,12 +36,12 @@ class ConstantRatioIntegersMoveGenerator
         this->m_flags.resize(2 * BINOMIALS_SIZE);
 
         for (int i = 0; i < BINOMIALS_SIZE; i++) {
-            auto &move = this->m_moves[2 * i];
+            auto& move = this->m_moves[2 * i];
 
             move.as_bivariable();
             move.type = MoveType::ConstantRatioIntegers;
 
-            auto &sensitivities =
+            auto& sensitivities =
                 m_binomials[i].constraint_ptr->expression().sensitivities();
 
             if (m_binomials[i].constraint_ptr->key_variable_ptr() ==
@@ -82,7 +82,7 @@ class ConstantRatioIntegersMoveGenerator
     }
     /*************************************************************************/
     inline void setup(const std::vector<model_component::Constraint<
-                          T_Variable, T_Expression> *> &a_RAW_CONSTRAINT_PTRS) {
+                          T_Variable, T_Expression>*>& a_RAW_CONSTRAINT_PTRS) {
         this->initialize();
         /**
          * Exclude constraints which contain fixed variables or selection
@@ -103,7 +103,7 @@ class ConstantRatioIntegersMoveGenerator
     inline void refresh_move(const int a_MOVE_INDEX) noexcept {
         const int BINOMIAL_INDEX = a_MOVE_INDEX / 2;
         const int DIRECTION      = (a_MOVE_INDEX % 2 == 0) ? 1 : -1;
-        auto     &move           = this->m_moves[a_MOVE_INDEX];
+        auto&     move           = this->m_moves[a_MOVE_INDEX];
         move.bivariable.alterations[0].second =
             move.bivariable.alterations[0].first->value() + DIRECTION;
         move.bivariable.alterations[1].second =
@@ -113,7 +113,7 @@ class ConstantRatioIntegersMoveGenerator
 
     /*************************************************************************/
     inline bool is_acceptable(
-        const Move<T_Variable, T_Expression> &a_MOVE) const noexcept {
+        const Move<T_Variable, T_Expression>& a_MOVE) const noexcept {
         return a_MOVE.is_acceptable_bivariable_move();
     }
 
@@ -126,7 +126,7 @@ class ConstantRatioIntegersMoveGenerator
 
     /*************************************************************************/
     inline void collect_all_moves(
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs) override {
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs) override {
         const int MOVES_SIZE = static_cast<int>(this->m_moves.size());
         for (int i = 0; i < MOVES_SIZE; i++) {
             this->refresh_move(i);
@@ -138,18 +138,18 @@ class ConstantRatioIntegersMoveGenerator
 
     /*************************************************************************/
     inline void collect_moves(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs,
         const bool a_IS_GLOBAL_SEARCH = false) override {
         this->collect_moves_implementation(
             a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
             a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS, a_move_ptrs,
             a_IS_GLOBAL_SEARCH,
-            [this](const int a_MOVE_INDEX, auto &a_MOVE,
-                   [[maybe_unused]] const auto *a_VARIABLE_PTR) noexcept {
+            [this](const int a_MOVE_INDEX, auto& a_MOVE,
+                   [[maybe_unused]] const auto* a_VARIABLE_PTR) noexcept {
                 this->refresh_move(a_MOVE_INDEX);
                 return this->is_acceptable(a_MOVE);
             });

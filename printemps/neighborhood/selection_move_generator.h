@@ -19,11 +19,11 @@ template <class T_Variable, class T_Expression>
 class SelectionMoveGenerator
     : public AbstractMoveGenerator<T_Variable, T_Expression> {
    private:
-    std::vector<model_component::Variable<T_Variable, T_Expression> *>
+    std::vector<model_component::Variable<T_Variable, T_Expression>*>
         m_mutable_variable_ptrs;
-    std::vector<model_component::Selection<T_Variable, T_Expression> *>
+    std::vector<model_component::Selection<T_Variable, T_Expression>*>
                                             m_selection_ptrs;
-    model::Model<T_Variable, T_Expression> *m_model_ptr = nullptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr = nullptr;
 
    public:
     /*************************************************************************/
@@ -41,9 +41,9 @@ class SelectionMoveGenerator
 
     /*************************************************************************/
     inline void setup(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-                                               &a_RAW_VARIABLE_PTRS,
-        model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>&
+                                                a_RAW_VARIABLE_PTRS,
+        model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         m_mutable_variable_ptrs =
             extract_mutable_variable_ptrs(a_RAW_VARIABLE_PTRS);
@@ -68,7 +68,7 @@ class SelectionMoveGenerator
         this->m_flags.resize(VARIABLES_SIZE);
 
         for (int i = 0; i < VARIABLES_SIZE; i++) {
-            auto &move = this->m_moves[i];
+            auto& move = this->m_moves[i];
 
             move.as_bivariable();
             move.type                             = MoveType::Selection;
@@ -94,10 +94,10 @@ class SelectionMoveGenerator
 
         m_selection_ptrs.clear();
         std::unordered_set<
-            model_component::Selection<T_Variable, T_Expression> *>
+            model_component::Selection<T_Variable, T_Expression>*>
             seen_selections;
-        for (const auto *variable_ptr : m_mutable_variable_ptrs) {
-            auto *selection_ptr = variable_ptr->selection_ptr();
+        for (const auto* variable_ptr : m_mutable_variable_ptrs) {
+            auto* selection_ptr = variable_ptr->selection_ptr();
             if (selection_ptr != nullptr &&
                 seen_selections.insert(selection_ptr).second) {
                 m_selection_ptrs.push_back(selection_ptr);
@@ -108,18 +108,18 @@ class SelectionMoveGenerator
 
     /*************************************************************************/
     inline void refresh_moves(
-        const model_component::Selection<T_Variable, T_Expression>
-            *a_SELECTION_PTR) noexcept {
+        const model_component::Selection<T_Variable, T_Expression>*
+            a_SELECTION_PTR) noexcept {
         if (a_SELECTION_PTR == nullptr) {
             return;
         }
-        auto *selected_ptr = a_SELECTION_PTR->selected_variable_ptr;
-        for (const auto *variable_ptr : a_SELECTION_PTR->variable_ptrs) {
+        auto* selected_ptr = a_SELECTION_PTR->selected_variable_ptr;
+        for (const auto* variable_ptr : a_SELECTION_PTR->variable_ptrs) {
             const int INDEX = this->move_index(variable_ptr);
             if (INDEX < 0) {
                 continue;
             }
-            auto &move                           = this->m_moves[INDEX];
+            auto& move                           = this->m_moves[INDEX];
             move.bivariable.alterations[0].first = selected_ptr;
             move.is_available =
                 (selected_ptr != nullptr && selected_ptr != variable_ptr);
@@ -128,8 +128,8 @@ class SelectionMoveGenerator
 
     /*************************************************************************/
     inline void refresh_moves(
-        const model_component::Variable<T_Variable, T_Expression>
-            *a_VARIABLE_PTR) noexcept {
+        const model_component::Variable<T_Variable, T_Expression>*
+            a_VARIABLE_PTR) noexcept {
         if (a_VARIABLE_PTR != nullptr && this->has_move_index(a_VARIABLE_PTR)) {
             this->refresh_moves(a_VARIABLE_PTR->selection_ptr());
         }
@@ -137,14 +137,14 @@ class SelectionMoveGenerator
 
     /*************************************************************************/
     inline void refresh_all_moves(void) noexcept {
-        for (auto *selection_ptr : m_selection_ptrs) {
+        for (auto* selection_ptr : m_selection_ptrs) {
             this->refresh_moves(selection_ptr);
         }
     }
 
     /*************************************************************************/
     inline void collect_all_moves(
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs) override {
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs) override {
         const int MOVES_SIZE = static_cast<int>(this->m_moves.size());
         for (int i = 0; i < MOVES_SIZE; i++) {
             if (this->m_moves[i].is_available) {
@@ -155,11 +155,11 @@ class SelectionMoveGenerator
 
     /*************************************************************************/
     inline void collect_moves(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs,
         const bool a_IS_GLOBAL_SEARCH = false) override {
         const bool HAS_OBJECTIVE =
             (a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS != nullptr) &&
@@ -179,7 +179,7 @@ class SelectionMoveGenerator
         if (a_IS_GLOBAL_SEARCH) {
             auto is_variable_improvable =
                 [HAS_OBJECTIVE,
-                 HAS_FEASIBILITY](const auto *a_VARIABLE_PTR) noexcept {
+                 HAS_FEASIBILITY](const auto* a_VARIABLE_PTR) noexcept {
                     if (HAS_OBJECTIVE &&
                         a_VARIABLE_PTR->is_objective_improvable()) {
                         return true;
@@ -191,11 +191,11 @@ class SelectionMoveGenerator
                     return false;
                 };
 
-            for (auto *selection_ptr : m_selection_ptrs) {
+            for (auto* selection_ptr : m_selection_ptrs) {
                 if (selection_ptr == nullptr) {
                     continue;
                 }
-                auto *selected_variable_ptr =
+                auto* selected_variable_ptr =
                     selection_ptr->selected_variable_ptr;
                 if (selected_variable_ptr == nullptr) {
                     continue;
@@ -205,13 +205,13 @@ class SelectionMoveGenerator
                     is_variable_improvable(selected_variable_ptr);
 
                 if (IS_SELECTED_VARIABLE_IMPROVABLE) {
-                    for (const auto *variable_ptr :
+                    for (const auto* variable_ptr :
                          selection_ptr->variable_ptrs) {
                         if (variable_ptr != selected_variable_ptr) {
                             const int VARIABLE_INDEX =
                                 this->move_index(variable_ptr);
                             if (VARIABLE_INDEX >= 0) {
-                                auto &move = this->m_moves[VARIABLE_INDEX];
+                                auto& move = this->m_moves[VARIABLE_INDEX];
                                 move.bivariable.alterations[0].first =
                                     selected_variable_ptr;
                                 a_move_ptrs->push_back(&move);
@@ -219,14 +219,14 @@ class SelectionMoveGenerator
                         }
                     }
                 } else {
-                    for (const auto *variable_ptr :
+                    for (const auto* variable_ptr :
                          selection_ptr->variable_ptrs) {
                         if (variable_ptr != selected_variable_ptr &&
                             is_variable_improvable(variable_ptr)) {
                             const int VARIABLE_INDEX =
                                 this->move_index(variable_ptr);
                             if (VARIABLE_INDEX >= 0) {
-                                auto &move = this->m_moves[VARIABLE_INDEX];
+                                auto& move = this->m_moves[VARIABLE_INDEX];
                                 move.bivariable.alterations[0].first =
                                     selected_variable_ptr;
                                 a_move_ptrs->push_back(&move);
@@ -243,16 +243,16 @@ class SelectionMoveGenerator
          */
         this->advance_epoch();
         auto collect_moves_for_variable = [this, a_move_ptrs](
-                                              const auto *a_VARIABLE_PTR) {
+                                              const auto* a_VARIABLE_PTR) {
             const int VARIABLE_INDEX = this->move_index(a_VARIABLE_PTR);
             if (VARIABLE_INDEX < 0) {
                 return;
             }
-            auto *selection_ptr = a_VARIABLE_PTR->selection_ptr();
+            auto* selection_ptr = a_VARIABLE_PTR->selection_ptr();
             if (selection_ptr == nullptr) {
                 return;
             }
-            auto *selected_variable_ptr = selection_ptr->selected_variable_ptr;
+            auto* selected_variable_ptr = selection_ptr->selected_variable_ptr;
             if (selected_variable_ptr == nullptr) {
                 return;
             }
@@ -267,7 +267,7 @@ class SelectionMoveGenerator
                     a_move_ptrs->push_back(&this->m_moves[VARIABLE_INDEX]);
                 }
             } else {
-                for (const auto *other_variable_ptr :
+                for (const auto* other_variable_ptr :
                      selection_ptr->variable_ptrs) {
                     if (other_variable_ptr != a_VARIABLE_PTR) {
                         const int OTHER_INDEX =
@@ -288,13 +288,13 @@ class SelectionMoveGenerator
         };
 
         if (HAS_OBJECTIVE) {
-            for (const auto *variable_ptr :
+            for (const auto* variable_ptr :
                  *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS) {
                 collect_moves_for_variable(variable_ptr);
             }
         }
         if (HAS_FEASIBILITY) {
-            for (const auto *variable_ptr :
+            for (const auto* variable_ptr :
                  *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS) {
                 collect_moves_for_variable(variable_ptr);
             }
@@ -303,7 +303,7 @@ class SelectionMoveGenerator
 
     /*************************************************************************/
     inline const std::vector<
-        model_component::Variable<T_Variable, T_Expression> *> &
+        model_component::Variable<T_Variable, T_Expression>*>&
     mutable_variable_ptrs(void) const noexcept {
         return m_mutable_variable_ptrs;
     }

@@ -22,7 +22,7 @@ class LPReader {
         double value  = 0.0;  // +1 or -1 when is_inf is true
     };
 
-    MIP                                 *m_mip_ptr;
+    MIP*                                 m_mip_ptr;
     std::unordered_map<std::string, int> m_variable_map;
     std::unordered_set<std::string>      m_constraint_name_set;
     std::vector<VariableBoundFlags>      m_bound_flags;
@@ -36,7 +36,7 @@ class LPReader {
 
     /*************************************************************************/
     static inline std::string_view strip_comment_and_trim(
-        const std::string_view &a_LINE) noexcept {
+        const std::string_view& a_LINE) noexcept {
         const std::size_t COMMENT_POSITION = a_LINE.find('\\');
         std::string_view  view = (COMMENT_POSITION == std::string_view::npos)
                                      ? a_LINE
@@ -54,7 +54,7 @@ class LPReader {
     }
 
     /*************************************************************************/
-    static inline bool is_number_token(const std::string_view &a_TOKEN) {
+    static inline bool is_number_token(const std::string_view& a_TOKEN) {
         if (a_TOKEN.empty()) {
             return false;
         }
@@ -71,7 +71,7 @@ class LPReader {
         }
 
         char        stack_buffer[64];
-        const char *begin = nullptr;
+        const char* begin = nullptr;
         std::string heap_buffer;
         if (a_TOKEN.size() < sizeof(stack_buffer)) {
             std::memcpy(stack_buffer, a_TOKEN.data(), a_TOKEN.size());
@@ -81,21 +81,21 @@ class LPReader {
             heap_buffer.assign(a_TOKEN.data(), a_TOKEN.size());
             begin = heap_buffer.c_str();
         }
-        char *end = nullptr;
+        char* end = nullptr;
         (void)std::strtod(begin, &end);
         return end == begin + a_TOKEN.size();
     }
 
     /*************************************************************************/
     static inline bool is_sense_token(
-        const std::string_view &a_TOKEN) noexcept {
+        const std::string_view& a_TOKEN) noexcept {
         return a_TOKEN == "<=" || a_TOKEN == "<" || a_TOKEN == ">=" ||
                a_TOKEN == ">" || a_TOKEN == "=" || a_TOKEN == "==";
     }
 
     /*************************************************************************/
-    static inline bool is_inf_token(const std::string_view &a_TOKEN,
-                                    double                 *a_sign_ptr) {
+    static inline bool is_inf_token(const std::string_view& a_TOKEN,
+                                    double*                 a_sign_ptr) {
         if (a_TOKEN.empty()) {
             return false;
         }
@@ -121,8 +121,8 @@ class LPReader {
      * operators (+, -, :, <=, >=, ==, <, >), numbers (including scientific
      * notation like 1.5e-3), and identifiers.
      */
-    static inline void tokenize_line(const std::string_view   &a_LINE,
-                                     std::vector<std::string> *a_tokens_ptr) {
+    static inline void tokenize_line(const std::string_view&   a_LINE,
+                                     std::vector<std::string>* a_tokens_ptr) {
         const std::size_t SIZE     = a_LINE.size();
         std::size_t       position = 0;
 
@@ -218,8 +218,8 @@ class LPReader {
      * the same line) and returns true.
      */
     static inline bool detect_section_header(
-        const std::string_view &a_LINE, LPReadMode *a_mode_ptr,
-        bool *a_is_minimization_ptr, std::string_view *a_remainder_ptr) {
+        const std::string_view& a_LINE, LPReadMode* a_mode_ptr,
+        bool* a_is_minimization_ptr, std::string_view* a_remainder_ptr) {
         /**
          * Extract first word (stopping at whitespace or ':').
          */
@@ -332,14 +332,14 @@ class LPReader {
     }
 
     /*************************************************************************/
-    inline int get_or_create_variable(const std::string &a_NAME) {
+    inline int get_or_create_variable(const std::string& a_NAME) {
         auto it = m_variable_map.find(a_NAME);
         if (it != m_variable_map.end()) {
             return it->second;
         }
         const int INDEX = static_cast<int>(m_mip_ptr->variables.size());
         m_mip_ptr->variables.emplace_back();
-        auto &variable = m_mip_ptr->variables.back();
+        auto& variable = m_mip_ptr->variables.back();
         variable.type  = MIPVariableType::Continuous;
         variable.name  = a_NAME;
         m_bound_flags.emplace_back();
@@ -360,7 +360,7 @@ class LPReader {
     }
 
     /*************************************************************************/
-    static inline void check_not_quadratic(const std::string &a_TOKEN) {
+    static inline void check_not_quadratic(const std::string& a_TOKEN) {
         if (a_TOKEN == "[" || a_TOKEN == "]") {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -376,10 +376,10 @@ class LPReader {
      * order.
      */
     inline void parse_linear_expression(
-        const std::vector<std::string> &a_TOKENS, std::size_t *a_position_ptr,
+        const std::vector<std::string>& a_TOKENS, std::size_t* a_position_ptr,
         const bool                           a_STOP_AT_SENSE,
-        std::vector<std::pair<int, double>> *a_sensitivities_ptr,
-        double                              *a_constant_ptr) {
+        std::vector<std::pair<int, double>>* a_sensitivities_ptr,
+        double*                              a_constant_ptr) {
         std::unordered_map<int, std::size_t> variable_to_slot;
         a_sensitivities_ptr->clear();
         *a_constant_ptr = 0.0;
@@ -396,14 +396,14 @@ class LPReader {
             }
         };
 
-        std::size_t      &position = *a_position_ptr;
+        std::size_t&      position = *a_position_ptr;
         const std::size_t SIZE     = a_TOKENS.size();
 
         double current_sign = 1.0;
         bool   expect_term  = true;
 
         while (position < SIZE) {
-            const auto &TOKEN = a_TOKENS[position];
+            const auto& TOKEN = a_TOKENS[position];
             check_not_quadratic(TOKEN);
 
             if (a_STOP_AT_SENSE && is_sense_token(TOKEN)) {
@@ -478,7 +478,7 @@ class LPReader {
         a_sensitivities_ptr->erase(
             std::remove_if(
                 a_sensitivities_ptr->begin(), a_sensitivities_ptr->end(),
-                [](const auto &a_PAIR) {
+                [](const auto& a_PAIR) {
                     return std::fabs(a_PAIR.second) < constant::EPSILON_10;
                 }),
             a_sensitivities_ptr->end());
@@ -486,7 +486,7 @@ class LPReader {
 
     /*************************************************************************/
     inline void parse_objective_tokens(
-        const std::vector<std::string> &a_TOKENS) {
+        const std::vector<std::string>& a_TOKENS) {
         if (a_TOKENS.empty()) {
             return;
         }
@@ -506,7 +506,7 @@ class LPReader {
 
     /*************************************************************************/
     inline void parse_constraint_tokens(
-        const std::vector<std::string> &a_TOKENS) {
+        const std::vector<std::string>& a_TOKENS) {
         std::size_t       position = 0;
         const std::size_t SIZE     = a_TOKENS.size();
 
@@ -531,7 +531,7 @@ class LPReader {
                         constraint_name));
             }
 
-            const std::string &SENSE_TOKEN = a_TOKENS[position++];
+            const std::string& SENSE_TOKEN = a_TOKENS[position++];
             MIPConstraintSense sense       = MIPConstraintSense::Less;
             if (SENSE_TOKEN == "<=" || SENSE_TOKEN == "<") {
                 sense = MIPConstraintSense::Less;
@@ -565,7 +565,7 @@ class LPReader {
                 rhs_sign * parse_double(a_TOKENS[position++]) - lhs_constant;
 
             m_mip_ptr->constraints.emplace_back();
-            auto &constraint         = m_mip_ptr->constraints.back();
+            auto& constraint         = m_mip_ptr->constraints.back();
             constraint.name          = constraint_name;
             constraint.sense         = sense;
             constraint.sensitivities = std::move(sensitivities);
@@ -577,8 +577,8 @@ class LPReader {
 
     /*************************************************************************/
     static inline bool parse_bound_value(
-        const std::vector<std::string> &a_TOKENS, std::size_t *a_position_ptr,
-        BoundValue *a_output_ptr) {
+        const std::vector<std::string>& a_TOKENS, std::size_t* a_position_ptr,
+        BoundValue* a_output_ptr) {
         std::size_t       position = *a_position_ptr;
         const std::size_t SIZE     = a_TOKENS.size();
         if (position >= SIZE) {
@@ -616,8 +616,8 @@ class LPReader {
 
     /*************************************************************************/
     inline void apply_lower_bound(const int         a_VARIABLE_ID,
-                                  const BoundValue &a_VALUE) {
-        auto &variable            = m_mip_ptr->variables[a_VARIABLE_ID];
+                                  const BoundValue& a_VALUE) {
+        auto& variable            = m_mip_ptr->variables[a_VARIABLE_ID];
         variable.is_bound_defined = true;
         m_bound_flags[a_VARIABLE_ID].has_explicit_lower = true;
         if (a_VALUE.is_inf) {
@@ -638,8 +638,8 @@ class LPReader {
 
     /*************************************************************************/
     inline void apply_upper_bound(const int         a_VARIABLE_ID,
-                                  const BoundValue &a_VALUE) {
-        auto &variable            = m_mip_ptr->variables[a_VARIABLE_ID];
+                                  const BoundValue& a_VALUE) {
+        auto& variable            = m_mip_ptr->variables[a_VARIABLE_ID];
         variable.is_bound_defined = true;
         m_bound_flags[a_VARIABLE_ID].has_explicit_upper = true;
         if (a_VALUE.is_inf) {
@@ -660,13 +660,13 @@ class LPReader {
 
     /*************************************************************************/
     inline void apply_fixed_bound(const int         a_VARIABLE_ID,
-                                  const BoundValue &a_VALUE) {
+                                  const BoundValue& a_VALUE) {
         if (a_VALUE.is_inf) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
                 "Variable cannot be fixed to infinity."));
         }
-        auto &variable            = m_mip_ptr->variables[a_VARIABLE_ID];
+        auto& variable            = m_mip_ptr->variables[a_VARIABLE_ID];
         variable.is_bound_defined = true;
         variable.is_fixed         = true;
         m_bound_flags[a_VARIABLE_ID].has_explicit_lower = true;
@@ -681,7 +681,7 @@ class LPReader {
     }
 
     /*************************************************************************/
-    inline void parse_bound_line(const std::string_view &a_LINE) {
+    inline void parse_bound_line(const std::string_view& a_LINE) {
         std::vector<std::string> tokens;
         tokenize_line(a_LINE, &tokens);
         if (tokens.empty()) {
@@ -693,7 +693,7 @@ class LPReader {
          */
         if (tokens.size() == 2 && utility::to_uppercase(tokens[1]) == "FREE") {
             const int VARIABLE_ID     = this->get_or_create_variable(tokens[0]);
-            auto     &variable        = m_mip_ptr->variables[VARIABLE_ID];
+            auto&     variable        = m_mip_ptr->variables[VARIABLE_ID];
             variable.is_bound_defined = true;
             variable.integer_lower_bound    = constant::INT_HALF_MIN;
             variable.integer_upper_bound    = constant::INT_HALF_MAX;
@@ -797,7 +797,7 @@ class LPReader {
     }
 
     /*************************************************************************/
-    explicit LPReader(MIP *a_mip_ptr) {
+    explicit LPReader(MIP* a_mip_ptr) {
         this->setup(a_mip_ptr);
     }
 
@@ -811,13 +811,13 @@ class LPReader {
     }
 
     /*************************************************************************/
-    inline void setup(MIP *a_mip_ptr) noexcept {
+    inline void setup(MIP* a_mip_ptr) noexcept {
         this->initialize();
         m_mip_ptr = a_mip_ptr;
     }
 
     /*************************************************************************/
-    inline void read_string(const std::string_view &a_CONTENT) {
+    inline void read_string(const std::string_view& a_CONTENT) {
         m_mip_ptr->initialize();
         m_variable_map.clear();
         m_constraint_name_set.clear();
@@ -891,7 +891,7 @@ class LPReader {
                 case LPReadMode::Generals: {
                     std::vector<std::string> line_tokens;
                     tokenize_line(line_view, &line_tokens);
-                    for (auto &token : line_tokens) {
+                    for (auto& token : line_tokens) {
                         general_names.emplace_back(std::move(token));
                     }
                     break;
@@ -899,7 +899,7 @@ class LPReader {
                 case LPReadMode::Binaries: {
                     std::vector<std::string> line_tokens;
                     tokenize_line(line_view, &line_tokens);
-                    for (auto &token : line_tokens) {
+                    for (auto& token : line_tokens) {
                         binary_names.emplace_back(std::move(token));
                     }
                     break;
@@ -930,18 +930,18 @@ class LPReader {
         this->parse_objective_tokens(objective_tokens);
         this->parse_constraint_tokens(constraint_tokens);
 
-        for (const auto &line : bound_lines) {
+        for (const auto& line : bound_lines) {
             this->parse_bound_line(line);
         }
 
-        for (const auto &name : general_names) {
+        for (const auto& name : general_names) {
             const int VARIABLE_ID = this->get_or_create_variable(name);
             m_mip_ptr->variables[VARIABLE_ID].type = MIPVariableType::Integer;
         }
 
-        for (const auto &name : binary_names) {
+        for (const auto& name : binary_names) {
             const int VARIABLE_ID     = this->get_or_create_variable(name);
-            auto     &variable        = m_mip_ptr->variables[VARIABLE_ID];
+            auto&     variable        = m_mip_ptr->variables[VARIABLE_ID];
             variable.type             = MIPVariableType::Integer;
             variable.is_bound_defined = true;
             if (!variable.is_fixed) {
@@ -959,7 +959,7 @@ class LPReader {
         /**
          * Update is_bounded flag consistently.
          */
-        for (auto &variable : m_mip_ptr->variables) {
+        for (auto& variable : m_mip_ptr->variables) {
             if (variable.type == MIPVariableType::Integer) {
                 variable.is_bounded =
                     (variable.integer_lower_bound > constant::INT_HALF_MIN &&
@@ -976,20 +976,20 @@ class LPReader {
     }
 
     /*************************************************************************/
-    inline void read(const std::string &a_FILE_NAME) {
+    inline void read(const std::string& a_FILE_NAME) {
         const std::string CONTENT = read_file_to_string(a_FILE_NAME);
         this->read_string(CONTENT);
     }
 
     /*************************************************************************/
-    static inline void read(const std::string &a_FILE_NAME, MIP *a_mip_ptr) {
+    static inline void read(const std::string& a_FILE_NAME, MIP* a_mip_ptr) {
         LPReader reader(a_mip_ptr);
         reader.read(a_FILE_NAME);
     }
 
     /*************************************************************************/
-    static inline void read_string(const std::string_view &a_CONTENT,
-                                   MIP                    *a_mip_ptr) {
+    static inline void read_string(const std::string_view& a_CONTENT,
+                                   MIP*                    a_mip_ptr) {
         LPReader reader(a_mip_ptr);
         reader.read_string(a_CONTENT);
     }

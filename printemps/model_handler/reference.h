@@ -15,7 +15,7 @@ namespace printemps::model_handler {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 struct Reference {
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
     VariableReference<T_Variable, T_Expression>       variable;
     VariableTypeReference<T_Variable, T_Expression>   variable_type;
@@ -23,10 +23,10 @@ struct Reference {
     ConstraintTypeReference<T_Variable, T_Expression> constraint_type;
 
     std::unordered_map<std::string,
-                       model_component::Variable<T_Variable, T_Expression> *>
+                       model_component::Variable<T_Variable, T_Expression>*>
         variable_name_map;
     std::unordered_map<std::string,
-                       model_component::Constraint<T_Variable, T_Expression> *>
+                       model_component::Constraint<T_Variable, T_Expression>*>
         constraint_name_map;
 
     /*************************************************************************/
@@ -35,7 +35,7 @@ struct Reference {
     }
 
     /*************************************************************************/
-    Reference(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    Reference(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -50,7 +50,7 @@ struct Reference {
 
     /*************************************************************************/
     inline void setup(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) noexcept {
+        model::Model<T_Variable, T_Expression>* a_model_ptr) noexcept {
         this->initialize();
         m_model_ptr = a_model_ptr;
     }
@@ -60,10 +60,10 @@ struct Reference {
         VariableReference<T_Variable, T_Expression>     variable_reference;
         VariableTypeReference<T_Variable, T_Expression> variable_type_reference;
 
-        for (auto &&proxy : m_model_ptr->variable_proxies()) {
-            for (auto &&variable : proxy.flat_indexed_variables()) {
+        for (auto&& proxy : m_model_ptr->variable_proxies()) {
+            for (auto&& variable : proxy.flat_indexed_variables()) {
                 auto variable_ptr = const_cast<
-                    model_component::Variable<T_Variable, T_Expression> *>(
+                    model_component::Variable<T_Variable, T_Expression>*>(
                     &variable);
                 variable_reference.variable_ptrs.push_back(variable_ptr);
 
@@ -137,10 +137,10 @@ struct Reference {
         ConstraintTypeReference<T_Variable, T_Expression>
             constraint_type_reference;
 
-        for (auto &&proxy : m_model_ptr->constraint_proxies()) {
-            for (auto &&constraint : proxy.flat_indexed_constraints()) {
+        for (auto&& proxy : m_model_ptr->constraint_proxies()) {
+            for (auto&& constraint : proxy.flat_indexed_constraints()) {
                 auto constraint_ptr = const_cast<
-                    model_component::Constraint<T_Variable, T_Expression> *>(
+                    model_component::Constraint<T_Variable, T_Expression>*>(
                     &constraint);
 
                 constraint_reference.constraint_ptrs.push_back(constraint_ptr);
@@ -367,8 +367,8 @@ struct Reference {
         this->variable_name_map.clear();
         this->variable_name_map.reserve(this->number_of_variables() * 5);
 
-        for (auto &&proxy : m_model_ptr->variable_proxies()) {
-            for (auto &&variable : proxy.flat_indexed_variables()) {
+        for (auto&& proxy : m_model_ptr->variable_proxies()) {
+            for (auto&& variable : proxy.flat_indexed_variables()) {
                 this->variable_name_map[variable.name()] = &variable;
             }
         }
@@ -382,8 +382,8 @@ struct Reference {
         this->constraint_name_map.clear();
         this->constraint_name_map.reserve(this->number_of_constraints() * 5);
 
-        for (auto &&proxy : m_model_ptr->constraint_proxies()) {
-            for (auto &&constraint : proxy.flat_indexed_constraints()) {
+        for (auto&& proxy : m_model_ptr->constraint_proxies()) {
+            for (auto&& constraint : proxy.flat_indexed_constraints()) {
                 this->constraint_name_map[constraint.name()] = &constraint;
             }
         }
@@ -446,20 +446,21 @@ struct Reference {
 
     /*************************************************************************/
     inline static int count_mutable_variables(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            &a_VARIABLE_PTRS) noexcept {
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>&
+            a_VARIABLE_PTRS) noexcept {
         return std::count_if(a_VARIABLE_PTRS.begin(), a_VARIABLE_PTRS.end(),
-                             [](const auto *a_VARIABLE_PTR) {
+                             [](const auto* a_VARIABLE_PTR) {
                                  return !a_VARIABLE_PTR->is_fixed();
                              });
     }
 
     /*************************************************************************/
     inline static int count_enabled_constraints(
-        const std::vector<model_component::Constraint<T_Variable, T_Expression>
-                              *> &a_CONSTRAINT_PTRS) noexcept {
+        const std::vector<
+            model_component::Constraint<T_Variable, T_Expression>*>&
+            a_CONSTRAINT_PTRS) noexcept {
         return std::count_if(a_CONSTRAINT_PTRS.begin(), a_CONSTRAINT_PTRS.end(),
-                             [](const auto *a_CONSTRAINT_PTR) {
+                             [](const auto* a_CONSTRAINT_PTR) {
                                  return a_CONSTRAINT_PTR->is_enabled();
                              });
     }

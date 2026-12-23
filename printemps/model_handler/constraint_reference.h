@@ -10,18 +10,18 @@ namespace printemps::model_handler {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 struct ConstraintReference {
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         constraint_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         enabled_constraint_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         disabled_constraint_ptrs;
 
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         less_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         equal_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         greater_ptrs;
 
     /*************************************************************************/

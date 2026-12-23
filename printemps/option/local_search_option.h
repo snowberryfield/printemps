@@ -43,7 +43,7 @@ struct LocalSearchOption {
     }
 
     /*************************************************************************/
-    LocalSearchOption(const utility::json::JSONObject &a_OBJECT) {
+    LocalSearchOption(const utility::json::JSONObject& a_OBJECT) {
         this->setup(a_OBJECT);
     }
 
@@ -87,7 +87,7 @@ struct LocalSearchOption {
     }
 
     /**************************************************************************/
-    inline void setup(const utility::json::JSONObject &a_OBJECT) {
+    inline void setup(const utility::json::JSONObject& a_OBJECT) {
         this->initialize();
 
         read_json(              //

@@ -33,7 +33,7 @@ struct OPB {
     }
 
     /*************************************************************************/
-    OPB(const std::string &a_FILE_NAME) {
+    OPB(const std::string& a_FILE_NAME) {
         this->initialize();
         this->read_opb(a_FILE_NAME);
     }
@@ -72,17 +72,17 @@ struct OPB {
         std::cout << " sumcost: " << this->metadata.sumcost << std::endl;
 
         std::cout << "[objective]" << std::endl;
-        for (const auto &term : this->objective.terms) {
+        for (const auto& term : this->objective.terms) {
             std::cout << " " << term.coefficient << " "
                       << term.concated_variable_name();
         }
         std::cout << std::endl;
 
         std::cout << "[soft constraints]" << std::endl;
-        for (const auto &constraint : this->soft_constraints) {
+        for (const auto& constraint : this->soft_constraints) {
             std::cout << constraint.name << "(weight: " << constraint.weight
                       << ")" << std::endl;
-            for (const auto &term : constraint.terms) {
+            for (const auto& term : constraint.terms) {
                 std::cout << " " << term.coefficient << " "
                           << term.concated_variable_name();
             }
@@ -104,10 +104,10 @@ struct OPB {
         }
 
         std::cout << "[hard constraints]" << std::endl;
-        for (const auto &constraint : this->hard_constraints) {
+        for (const auto& constraint : this->hard_constraints) {
             std::cout << constraint.name << "(weight: " << constraint.weight
                       << ")" << std::endl;
-            for (const auto &term : constraint.terms) {
+            for (const auto& term : constraint.terms) {
                 std::cout << " " << term.coefficient << " "
                           << term.concated_variable_name();
             }
@@ -129,19 +129,19 @@ struct OPB {
         }
 
         std::cout << "[variable names]" << std::endl;
-        for (const auto &variable_name : this->variable_names) {
+        for (const auto& variable_name : this->variable_names) {
             std::cout << " " << variable_name << std::endl;
         }
 
         std::cout << "[negated variable names]" << std::endl;
-        for (const auto &variable_name : this->negated_variable_names) {
+        for (const auto& variable_name : this->negated_variable_names) {
             std::cout << " " << variable_name << std::endl;
         }
 
         std::cout << "[product variable_names]" << std::endl;
-        for (const auto &product_variable_name : this->product_variable_names) {
+        for (const auto& product_variable_name : this->product_variable_names) {
             std::cout << " " << product_variable_name.first << " = ";
-            for (const auto &variable_name : product_variable_name.second) {
+            for (const auto& variable_name : product_variable_name.second) {
                 std::cout << variable_name << " ";
             }
             std::cout << std::endl;
@@ -153,7 +153,7 @@ struct OPB {
     }
 
     /*************************************************************************/
-    inline static OPBMetadata parse_metadata(const std::string &a_LINE) {
+    inline static OPBMetadata parse_metadata(const std::string& a_LINE) {
         OPBMetadata metadata;
         if (a_LINE.size() <= 1) {
             return metadata;
@@ -236,7 +236,7 @@ struct OPB {
     }
 
     /*************************************************************************/
-    inline static OPBTopCost parse_top_cost(const std::string &a_LINE) {
+    inline static OPBTopCost parse_top_cost(const std::string& a_LINE) {
         OPBTopCost top_cost;
 
         if (a_LINE.size() < 5 || (a_LINE.substr(0, 5) != "soft:" &&
@@ -269,7 +269,7 @@ struct OPB {
     }
 
     /*************************************************************************/
-    inline static OPBObjective parse_objective(const std::string &a_LINE) {
+    inline static OPBObjective parse_objective(const std::string& a_LINE) {
         OPBObjective objective;
         bool         is_valid = false;
         if (a_LINE.size() >= 4) {
@@ -297,7 +297,7 @@ struct OPB {
     }
 
     /*************************************************************************/
-    inline static OPBConstraint parse_soft_constraint(const std::string &a_LINE,
+    inline static OPBConstraint parse_soft_constraint(const std::string& a_LINE,
                                                       const int a_INDEX) {
         const size_t SQUARE_BRACKET_START = a_LINE.find('[');
         const size_t SQUARE_BRACKET_END   = a_LINE.find(']');
@@ -327,7 +327,7 @@ struct OPB {
     }
 
     /*************************************************************************/
-    inline static OPBConstraint parse_hard_constraint(const std::string &a_LINE,
+    inline static OPBConstraint parse_hard_constraint(const std::string& a_LINE,
                                                       const int a_INDEX) {
         OPBConstraint hard_constraint = OPB::parse_constraint(a_LINE);
         hard_constraint.weight        = std::numeric_limits<int64_t>::max();
@@ -337,7 +337,7 @@ struct OPB {
 
     /*************************************************************************/
     inline static OPBConstraint parse_constraint(
-        const std::string &a_CONSTRAINT_STRING) {
+        const std::string& a_CONSTRAINT_STRING) {
         size_t             position;
         std::string        sense_string;
         OPBConstraintSense sense;
@@ -373,7 +373,7 @@ struct OPB {
 
     /*************************************************************************/
     inline static std::vector<OPBTerm> parse_terms(
-        const std::string &a_TERM_STRING) {
+        const std::string& a_TERM_STRING) {
         std::stringstream        stream(a_TERM_STRING);
         std::string              token;
         std::vector<std::string> tokens;
@@ -441,8 +441,8 @@ struct OPB {
         std::unordered_map<std::string, std::vector<std::string>>
             product_variable_names_map;
 
-        for (const auto &term : this->objective.terms) {
-            for (const auto &variable_name : term.variable_names) {
+        for (const auto& term : this->objective.terms) {
+            for (const auto& variable_name : term.variable_names) {
                 if (variable_name.front() == '~') {
                     const auto ORIGINAL_VARIABLE_NAME = variable_name.substr(1);
                     variable_names_set.insert(ORIGINAL_VARIABLE_NAME);
@@ -457,9 +457,9 @@ struct OPB {
             }
         }
 
-        for (const auto &constraint : this->soft_constraints) {
-            for (const auto &term : constraint.terms) {
-                for (const auto &variable_name : term.variable_names) {
+        for (const auto& constraint : this->soft_constraints) {
+            for (const auto& term : constraint.terms) {
+                for (const auto& variable_name : term.variable_names) {
                     if (variable_name.front() == '~') {
                         const auto ORIGINAL_VARIABLE_NAME =
                             variable_name.substr(1);
@@ -477,9 +477,9 @@ struct OPB {
             }
         }
 
-        for (const auto &constraint : this->hard_constraints) {
-            for (const auto &term : constraint.terms) {
-                for (const auto &variable_name : term.variable_names) {
+        for (const auto& constraint : this->hard_constraints) {
+            for (const auto& term : constraint.terms) {
+                for (const auto& variable_name : term.variable_names) {
                     if (variable_name.front() == '~') {
                         const auto ORIGINAL_VARIABLE_NAME =
                             variable_name.substr(1);
@@ -518,7 +518,7 @@ struct OPB {
     }
 
     /*************************************************************************/
-    inline static OPBMetadata check_metadata(const std::string &a_FILE_NAME) {
+    inline static OPBMetadata check_metadata(const std::string& a_FILE_NAME) {
         std::ifstream input_file_stream;
         std::string   line;
 
@@ -541,7 +541,7 @@ struct OPB {
     }
 
     /*************************************************************************/
-    inline void read_opb(const std::string &a_FILE_NAME) {
+    inline void read_opb(const std::string& a_FILE_NAME) {
         std::vector<std::string> lines;
         /**
          * Read and store entire part of the opb file.
@@ -573,7 +573,7 @@ struct OPB {
         hard_constraint_lines.reserve(LINES_SIZE);
 
         for (int i = 0; i < LINES_SIZE; i++) {
-            auto &line = lines[i];
+            auto& line = lines[i];
 
             if (line.empty()) {
                 continue;
@@ -622,10 +622,10 @@ struct OPB {
 
     /*************************************************************************/
     inline void augment_solution(
-        std::unordered_map<std::string, int> *a_variables_ptr) {
+        std::unordered_map<std::string, int>* a_variables_ptr) {
         // augment negated variables
-        for (const auto &variable_name : this->negated_variable_names) {
-            const auto &NEGATED_VARIABLE_NAME = "~" + variable_name;
+        for (const auto& variable_name : this->negated_variable_names) {
+            const auto& NEGATED_VARIABLE_NAME = "~" + variable_name;
             if (a_variables_ptr->find(NEGATED_VARIABLE_NAME) ==
                     a_variables_ptr->end() &&
                 a_variables_ptr->find(variable_name) !=
@@ -636,7 +636,7 @@ struct OPB {
         }
 
         // augment product variables
-        for (const auto &product_variable_name : this->product_variable_names) {
+        for (const auto& product_variable_name : this->product_variable_names) {
             if (a_variables_ptr->find(product_variable_name.first) !=
                 a_variables_ptr->end()) {
                 continue;
@@ -644,7 +644,7 @@ struct OPB {
 
             int  value     = 1;
             bool not_found = false;
-            for (const auto &variable_name : product_variable_name.second) {
+            for (const auto& variable_name : product_variable_name.second) {
                 if (a_variables_ptr->find(variable_name) ==
                     a_variables_ptr->end()) {
                     not_found = true;

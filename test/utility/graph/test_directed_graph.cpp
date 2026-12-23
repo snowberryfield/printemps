@@ -199,7 +199,7 @@ TEST(TestDirectedGraph, strongly_connected_components) {
 
         const auto COMPONENTS = dag.strongly_connected_components();
         EXPECT_EQ(3, static_cast<int>(COMPONENTS.size()));
-        for (const auto &component : COMPONENTS) {
+        for (const auto& component : COMPONENTS) {
             EXPECT_EQ(1, static_cast<int>(component.size()));
         }
     }
@@ -227,7 +227,7 @@ TEST(TestDirectedGraph, strongly_connected_components) {
 
         const auto COMPONENTS = graph.strongly_connected_components();
         EXPECT_EQ(2, static_cast<int>(COMPONENTS.size()));
-        for (const auto &component : COMPONENTS) {
+        for (const auto& component : COMPONENTS) {
             EXPECT_EQ(2, static_cast<int>(component.size()));
         }
     }
@@ -302,7 +302,7 @@ TEST(TestDirectedGraph, nodes) {
     graph.add_node(10);
     graph.add_node(20);
 
-    const auto &NODES = graph.nodes();
+    const auto& NODES = graph.nodes();
     EXPECT_EQ(2, static_cast<int>(NODES.size()));
     EXPECT_EQ(10, NODES[0]);
     EXPECT_EQ(20, NODES[1]);
@@ -313,7 +313,7 @@ TEST(TestDirectedGraph, edges) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_edge(1, 2, 10.0);
 
-    const auto &EDGES = graph.edges();
+    const auto& EDGES = graph.edges();
     EXPECT_EQ(1, static_cast<int>(EDGES.size()));
     EXPECT_EQ(1, EDGES[0].first);
     EXPECT_EQ(2, EDGES[0].second);
@@ -353,7 +353,7 @@ TEST(TestDirectedGraph, successor_nodes) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_edge(1, 2, 3.5);
 
-    const auto &SUCC_NODES = graph.successor_nodes(1);
+    const auto& SUCC_NODES = graph.successor_nodes(1);
     EXPECT_EQ(1, static_cast<int>(SUCC_NODES.size()));
     EXPECT_EQ(graph.node_index(2), SUCC_NODES[0].node_index);
     EXPECT_DOUBLE_EQ(3.5, SUCC_NODES[0].weight);
@@ -366,7 +366,7 @@ TEST(TestDirectedGraph, predecessor_nodes) {
     utility::graph::DirectedGraph<int> graph;
     graph.add_edge(1, 2, 3.5);
 
-    const auto &PRED_NODES = graph.predecessor_nodes(2);
+    const auto& PRED_NODES = graph.predecessor_nodes(2);
     EXPECT_EQ(1, static_cast<int>(PRED_NODES.size()));
     EXPECT_EQ(graph.node_index(1), PRED_NODES[0].node_index);
     EXPECT_DOUBLE_EQ(3.5, PRED_NODES[0].weight);

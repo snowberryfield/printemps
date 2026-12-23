@@ -51,7 +51,7 @@ class MaxSATEvaluationSolver {
     }
 
     /*************************************************************************/
-    MaxSATEvaluationSolver(const int argc, const char *argv[]) {
+    MaxSATEvaluationSolver(const int argc, const char* argv[]) {
         this->initialize();
         this->setup(argc, argv);
     }
@@ -70,7 +70,7 @@ class MaxSATEvaluationSolver {
     }
 
     /*************************************************************************/
-    inline void setup(const int argc, const char *argv[]) {
+    inline void setup(const int argc, const char* argv[]) {
         if (argc < 2) {
             m_argparser.print_usage();
             std::exit(1);
@@ -134,11 +134,11 @@ class MaxSATEvaluationSolver {
     }
 
     /*************************************************************************/
-    inline void on_incumbent(solver::IPGlobalState *a_global_state_ptr) {
+    inline void on_incumbent(solver::IPGlobalState* a_global_state_ptr) {
         if (a_global_state_ptr == nullptr) {
             return;
         }
-        const auto &HOLDER = a_global_state_ptr->incumbent_holder;
+        const auto& HOLDER = a_global_state_ptr->incumbent_holder;
         if (!HOLDER.is_found_feasible_solution()) {
             return;
         }
@@ -162,7 +162,7 @@ class MaxSATEvaluationSolver {
          * Emit only when the true cost strictly improves so that the streamed
          * o-lines stay strictly decreasing.
          */
-        const auto    &SOLUTION = HOLDER.feasible_incumbent_solution();
+        const auto&    SOLUTION = HOLDER.feasible_incumbent_solution();
         const uint64_t COST     = exact_cost(SOLUTION);
         if (COST >= m_best_cost) {
             return;
@@ -189,10 +189,10 @@ class MaxSATEvaluationSolver {
      *
      * @param a_VALUES 0-based variable assignment; index i holds x_{i+1}.
      */
-    inline uint64_t exact_cost(const std::vector<int> &a_VALUES) const {
+    inline uint64_t exact_cost(const std::vector<int>& a_VALUES) const {
         const int N    = static_cast<int>(a_VALUES.size());
         uint64_t  cost = 0;
-        for (const auto &CLAUSE : m_wcnf.soft_clauses) {
+        for (const auto& CLAUSE : m_wcnf.soft_clauses) {
             bool satisfied = false;
             for (const auto literal : CLAUSE.literals) {
                 const int  VAR_INDEX = std::abs(literal);  // 1-based
@@ -217,7 +217,7 @@ class MaxSATEvaluationSolver {
      * proxies follow it and are deliberately ignored (see exact_cost above).
      */
     inline uint64_t exact_cost(
-        const solution::IPDenseSolution &a_SOLUTION) const {
+        const solution::IPDenseSolution& a_SOLUTION) const {
         static const std::vector<int> EMPTY;
         if (a_SOLUTION.variable_value_proxies.empty()) {
             return exact_cost(EMPTY);
@@ -227,7 +227,7 @@ class MaxSATEvaluationSolver {
     }
 
     /*************************************************************************/
-    inline void emit_solution(const solution::IPDenseSolution &a_SOLUTION,
+    inline void emit_solution(const solution::IPDenseSolution& a_SOLUTION,
                               const uint64_t                   a_COST) {
         /**
          * The first variable proxy named "variables" holds x_1..x_n in
@@ -236,8 +236,8 @@ class MaxSATEvaluationSolver {
          */
         std::string v_line;
         if (!a_SOLUTION.variable_value_proxies.empty()) {
-            const auto &PROXY  = a_SOLUTION.variable_value_proxies.front();
-            const auto &VALUES = PROXY.flat_indexed_values();
+            const auto& PROXY  = a_SOLUTION.variable_value_proxies.front();
+            const auto& VALUES = PROXY.flat_indexed_values();
             const int   N      = static_cast<int>(VALUES.size());
             v_line.reserve(N);
             for (int i = 0; i < N; i++) {
@@ -257,7 +257,7 @@ class MaxSATEvaluationSolver {
         solver.setup(&m_model, m_option, m_time_keeper);
         solver.set_check_interrupt([]() { return interrupted; });
         solver.set_callback(
-            [this](solver::IPGlobalState *g) { this->on_incumbent(g); });
+            [this](solver::IPGlobalState* g) { this->on_incumbent(g); });
 
         const auto RESULT = solver.solve();
 
@@ -265,9 +265,9 @@ class MaxSATEvaluationSolver {
          * If the final feasible incumbent is strictly better than what we
          * streamed during the search, emit a final pair of o/v lines.
          */
-        const auto &SOLUTION = RESULT.solution;
+        const auto& SOLUTION = RESULT.solution;
         if (SOLUTION.is_feasible()) {
-            const auto &VALUES =
+            const auto& VALUES =
                 SOLUTION.variables("variables").flat_indexed_values();
             const uint64_t COST = exact_cost(VALUES);
             if (COST < m_best_cost) {

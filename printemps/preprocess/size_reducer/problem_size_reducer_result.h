@@ -27,7 +27,7 @@ struct ProblemSizeReducerResult : public AbstractProblemSizeReducerResult {
     }
 
     /*************************************************************************/
-    ProblemSizeReducerResult(const AbstractProblemSizeReducerResult &a_RESULT)
+    ProblemSizeReducerResult(const AbstractProblemSizeReducerResult& a_RESULT)
         : AbstractProblemSizeReducerResult(a_RESULT) {
         /// nothing to do
     }

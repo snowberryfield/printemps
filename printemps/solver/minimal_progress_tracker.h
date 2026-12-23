@@ -33,7 +33,7 @@ class MinimalProgressTracker {
     int                        m_running_status_tick;
     std::string                m_current_algorithm_name;
     std::string                m_current_status_message;
-    const utility::TimeKeeper *m_time_keeper_ptr;
+    const utility::TimeKeeper* m_time_keeper_ptr;
 
     /*************************************************************************/
     inline void spinner_loop(void) {
@@ -85,8 +85,8 @@ class MinimalProgressTracker {
     }
 
    public:
-    MinimalProgressTracker(const MinimalProgressTracker &)            = delete;
-    MinimalProgressTracker &operator=(const MinimalProgressTracker &) = delete;
+    MinimalProgressTracker(const MinimalProgressTracker&)            = delete;
+    MinimalProgressTracker& operator=(const MinimalProgressTracker&) = delete;
 
     /*************************************************************************/
     inline void stop_spinner(void) {
@@ -194,9 +194,9 @@ class MinimalProgressTracker {
     }
 
     /*************************************************************************/
-    inline void update_running_status(const std::string &a_ALGORITHM_NAME,
-                                      const std::string &a_STATUS_MESSAGE,
-                                      const utility::TimeKeeper &a_TIME_KEEPER,
+    inline void update_running_status(const std::string& a_ALGORITHM_NAME,
+                                      const std::string& a_STATUS_MESSAGE,
+                                      const utility::TimeKeeper& a_TIME_KEEPER,
                                       const bool a_IS_ENABLED_PRINT) {
         if (!a_IS_ENABLED_PRINT || !utility::is_terminal()) {
             return;
@@ -218,8 +218,8 @@ class MinimalProgressTracker {
     }
 
     /*************************************************************************/
-    inline void update_running_status(const std::string &a_ALGORITHM_NAME,
-                                      const utility::TimeKeeper &a_TIME_KEEPER,
+    inline void update_running_status(const std::string& a_ALGORITHM_NAME,
+                                      const utility::TimeKeeper& a_TIME_KEEPER,
                                       const bool a_IS_ENABLED_PRINT) {
         this->update_running_status(a_ALGORITHM_NAME, "Running...",
                                     a_TIME_KEEPER, a_IS_ENABLED_PRINT);
@@ -242,17 +242,17 @@ class MinimalProgressTracker {
     /*************************************************************************/
     template <class T_Variable, class T_Expression>
     inline bool check_and_print(
-        const std::string                            &a_ALGORITHM_NAME,
-        const model::Model<T_Variable, T_Expression> *a_MODEL_PTR,
-        const GlobalState<T_Variable, T_Expression>  *a_GLOBAL_STATE_PTR,
-        const utility::TimeKeeper &a_TIME_KEEPER, const bool a_IS_ENABLED_PRINT,
+        const std::string&                            a_ALGORITHM_NAME,
+        const model::Model<T_Variable, T_Expression>* a_MODEL_PTR,
+        const GlobalState<T_Variable, T_Expression>*  a_GLOBAL_STATE_PTR,
+        const utility::TimeKeeper& a_TIME_KEEPER, const bool a_IS_ENABLED_PRINT,
         const bool a_FORCE_PRINT = false) {
         if (!a_IS_ENABLED_PRINT || a_MODEL_PTR == nullptr ||
             a_GLOBAL_STATE_PTR == nullptr) {
             return false;
         }
 
-        const auto &INCUMBENT_HOLDER = a_GLOBAL_STATE_PTR->incumbent_holder;
+        const auto& INCUMBENT_HOLDER = a_GLOBAL_STATE_PTR->incumbent_holder;
         const bool HAS_FEASIBLE = INCUMBENT_HOLDER.is_found_feasible_solution();
 
         double current_normalized_objective = 0.0;
@@ -263,7 +263,7 @@ class MinimalProgressTracker {
                 INCUMBENT_HOLDER.feasible_incumbent_objective();
             current_violation = 0.0;
         } else {
-            const auto &SCORE =
+            const auto& SCORE =
                 INCUMBENT_HOLDER.global_augmented_incumbent_score();
             current_normalized_objective = SCORE.objective;
             current_violation            = SCORE.total_violation;

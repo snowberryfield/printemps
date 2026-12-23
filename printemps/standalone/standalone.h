@@ -36,7 +36,7 @@ class Standalone {
     }
 
     /*************************************************************************/
-    Standalone(const int argc, const char *argv[]) {
+    Standalone(const int argc, const char* argv[]) {
         this->initialize();
         this->setup(argc, argv);
     }
@@ -55,7 +55,7 @@ class Standalone {
     }
 
     /*************************************************************************/
-    inline void setup(const int argc, const char *argv[]) {
+    inline void setup(const int argc, const char* argv[]) {
         if (argc <= 1 || argv[1] == nullptr) {
             /**
              * If no argument is specified, display usage and skip execution.
@@ -93,7 +93,7 @@ class Standalone {
             return;
         }
 
-        const auto &CONFIGURATION = m_argparser.configuration();
+        const auto& CONFIGURATION = m_argparser.configuration();
 
         /**
          * Read the specified instance file and convert to the model.
@@ -106,7 +106,7 @@ class Standalone {
             try {
                 m_model.mip_handler().import(
                     m_mip, CONFIGURATION.accept_continuous_variables);
-            } catch (const std::runtime_error &e) {
+            } catch (const std::runtime_error& e) {
                 const std::string MESSAGE(e.what());
                 if (!CONFIGURATION.accept_continuous_variables &&
                     MESSAGE.find("continuous variables") != std::string::npos) {
@@ -154,14 +154,14 @@ class Standalone {
             const auto OPTION_OBJECT =
                 utility::json::read_json_object(CONFIGURATION.option_file_name);
             if (OPTION_OBJECT.find("general")) {
-                const auto &GENERAL_OBJECT =
-                    std::any_cast<const utility::json::JSONObject &>(
+                const auto& GENERAL_OBJECT =
+                    std::any_cast<const utility::json::JSONObject&>(
                         OPTION_OBJECT.at("general"));
                 is_specified_time_max_in_file = GENERAL_OBJECT.find("time_max");
             }
             if (OPTION_OBJECT.find("tabu_search")) {
-                const auto &TABU_SEARCH_OBJECT =
-                    std::any_cast<const utility::json::JSONObject &>(
+                const auto& TABU_SEARCH_OBJECT =
+                    std::any_cast<const utility::json::JSONObject&>(
                         OPTION_OBJECT.at("tabu_search"));
                 is_specified_iteration_max_in_file =
                     TABU_SEARCH_OBJECT.find("outer_iteration_max");
@@ -173,8 +173,8 @@ class Standalone {
          */
         if (!CONFIGURATION.option_overrides.empty()) {
             auto option_json = m_option.to_json();
-            for (const auto &override_item : CONFIGURATION.option_overrides) {
-                auto &section_json = std::any_cast<utility::json::JSONObject &>(
+            for (const auto& override_item : CONFIGURATION.option_overrides) {
+                auto& section_json = std::any_cast<utility::json::JSONObject&>(
                     option_json[override_item.section]);
                 section_json[override_item.key] = override_item.typed_value;
                 if (override_item.section == "tabu_search" &&
@@ -188,7 +188,7 @@ class Standalone {
             }
             try {
                 m_option.setup(option_json);
-            } catch (const std::out_of_range &) {
+            } catch (const std::out_of_range&) {
                 throw std::runtime_error(
                     printemps::utility::format_error_location(
                         __FILE__, __LINE__, __func__,
@@ -317,7 +317,7 @@ class Standalone {
 
     /*************************************************************************/
     inline void solve(void) {
-        const auto &CONFIGURATION = m_argparser.configuration();
+        const auto& CONFIGURATION = m_argparser.configuration();
 
         /**
          * Run the solver with callback function
@@ -397,17 +397,17 @@ class Standalone {
     }
 
     /*************************************************************************/
-    inline const option::Option &option(void) const noexcept {
+    inline const option::Option& option(void) const noexcept {
         return m_option;
     }
 
     /*************************************************************************/
-    inline const ArgParser &argparser(void) const noexcept {
+    inline const ArgParser& argparser(void) const noexcept {
         return m_argparser;
     }
 
     /*************************************************************************/
-    inline const StandaloneConfiguration &configuration(void) const noexcept {
+    inline const StandaloneConfiguration& configuration(void) const noexcept {
         return m_argparser.configuration();
     }
 

@@ -44,12 +44,12 @@ class VariableProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     /// Copy constructor
-    VariableProxy(const VariableProxy<T_Variable, T_Expression> &) = default;
+    VariableProxy(const VariableProxy<T_Variable, T_Expression>&) = default;
 
     /*************************************************************************/
     /// Copy assignment
-    VariableProxy<T_Variable, T_Expression> &operator=(
-        const VariableProxy<T_Variable, T_Expression> &) = delete;
+    VariableProxy<T_Variable, T_Expression>& operator=(
+        const VariableProxy<T_Variable, T_Expression>&) = delete;
 
     /*************************************************************************/
     VariableProxy(const int a_ID) : multi_array::MultiArrayShape(a_ID) {
@@ -63,7 +63,7 @@ class VariableProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    VariableProxy(const int a_ID, const std::vector<int> &a_SHAPE)
+    VariableProxy(const int a_ID, const std::vector<int>& a_SHAPE)
         : multi_array::MultiArrayShape(a_ID, a_SHAPE) {
         this->setup_variables();
     }
@@ -83,7 +83,7 @@ class VariableProxy : public multi_array::MultiArrayShape {
         int flat_index = 0;
 
         std::vector<int> multi_dimensional_index(this->number_of_dimensions());
-        for (auto &&variable : m_variables) {
+        for (auto&& variable : m_variables) {
             variable.set_proxy_index(this->index());
             variable.set_flat_index(flat_index);
             this->update_multi_dimensional_index(&multi_dimensional_index,
@@ -96,12 +96,12 @@ class VariableProxy : public multi_array::MultiArrayShape {
    public:
     /*************************************************************************/
     /// Move constructor
-    VariableProxy(VariableProxy<T_Variable, T_Expression> &&) = default;
+    VariableProxy(VariableProxy<T_Variable, T_Expression>&&) = default;
 
     /*************************************************************************/
     /// Move assignment
-    VariableProxy<T_Variable, T_Expression> &operator=(
-        VariableProxy<T_Variable, T_Expression> &&) = default;
+    VariableProxy<T_Variable, T_Expression>& operator=(
+        VariableProxy<T_Variable, T_Expression>&&) = default;
 
     /*************************************************************************/
     inline static VariableProxy<T_Variable, T_Expression> create_instance(
@@ -128,7 +128,7 @@ class VariableProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     inline static VariableProxy<T_Variable, T_Expression> create_instance(
-        const int a_ID, const std::vector<int> &a_SHAPE) {
+        const int a_ID, const std::vector<int>& a_SHAPE) {
         /**
          * When instantiation, instead of constructor, create_instance() should
          * be called.
@@ -169,7 +169,7 @@ class VariableProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     inline T_Expression evaluate(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE) const {
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE) const {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -229,14 +229,14 @@ class VariableProxy : public multi_array::MultiArrayShape {
                     std::to_string(a_LOWER_BOUND) +
                     ", upper bound: " + std::to_string(a_UPPER_BOUND)));
         }
-        for (auto &&variable : m_variables) {
+        for (auto&& variable : m_variables) {
             variable.set_bound(a_LOWER_BOUND, a_UPPER_BOUND);
         }
     }
 
     /*************************************************************************/
     inline void reset_bound(void) {
-        for (auto &&variable : m_variables) {
+        for (auto&& variable : m_variables) {
             variable.reset_bound();
         }
     }
@@ -282,7 +282,7 @@ class VariableProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline void set_name(const std::string &a_NAME) {
+    inline void set_name(const std::string& a_NAME) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -292,7 +292,7 @@ class VariableProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline const std::string &name(void) const {
+    inline const std::string& name(void) const {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -302,25 +302,25 @@ class VariableProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline std::vector<Variable<T_Variable, T_Expression>> &
+    inline std::vector<Variable<T_Variable, T_Expression>>&
     flat_indexed_variables(void) {
         return m_variables;
     }
 
     /*************************************************************************/
-    inline const std::vector<Variable<T_Variable, T_Expression>> &
+    inline const std::vector<Variable<T_Variable, T_Expression>>&
     flat_indexed_variables(void) const {
         return m_variables;
     }
 
     /*************************************************************************/
-    inline Variable<T_Variable, T_Expression> &flat_indexed_variables(
+    inline Variable<T_Variable, T_Expression>& flat_indexed_variables(
         const int a_FLAT_INDEX) {
         return m_variables[a_FLAT_INDEX];
     }
 
     /*************************************************************************/
-    inline const Variable<T_Variable, T_Expression> &flat_indexed_variables(
+    inline const Variable<T_Variable, T_Expression>& flat_indexed_variables(
         const int a_FLAT_INDEX) const {
         return m_variables[a_FLAT_INDEX];
     }
@@ -350,7 +350,7 @@ class VariableProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     inline Expression<T_Variable, T_Expression> sum(void) const {
-        std::unordered_map<Variable<T_Variable, T_Expression> *, T_Expression>
+        std::unordered_map<Variable<T_Variable, T_Expression>*, T_Expression>
             sensitivities;
         sensitivities.reserve(this->number_of_elements());
 
@@ -365,7 +365,7 @@ class VariableProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     inline Expression<T_Variable, T_Expression> sum(
-        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) const {
+        const std::vector<int>& a_MULTI_DIMENSIONAL_INDEX) const {
         const int MULTI_DIMENSIONAL_INDEX_SIZE =
             a_MULTI_DIMENSIONAL_INDEX.size();
         if (this->number_of_dimensions() != MULTI_DIMENSIONAL_INDEX_SIZE) {
@@ -381,7 +381,7 @@ class VariableProxy : public multi_array::MultiArrayShape {
             }
         }
 
-        std::vector<Variable<T_Variable, T_Expression> *> variable_ptrs;
+        std::vector<Variable<T_Variable, T_Expression>*> variable_ptrs;
         variable_ptrs.reserve(number_of_partial_elements);
 
         for (int i = 0; i < this->number_of_elements(); i++) {
@@ -399,11 +399,11 @@ class VariableProxy : public multi_array::MultiArrayShape {
             }
         }
 
-        std::unordered_map<Variable<T_Variable, T_Expression> *, T_Expression>
+        std::unordered_map<Variable<T_Variable, T_Expression>*, T_Expression>
             sensitivities;
         sensitivities.reserve(number_of_partial_elements);
 
-        for (auto &&variable_ptr : variable_ptrs) {
+        for (auto&& variable_ptr : variable_ptrs) {
             sensitivities[variable_ptr] = 1;
         }
 
@@ -416,7 +416,7 @@ class VariableProxy : public multi_array::MultiArrayShape {
     /*************************************************************************/
     template <class T_Array>
     inline Expression<T_Variable, T_Expression> dot(
-        const T_Array &a_COEFFICIENTS) {
+        const T_Array& a_COEFFICIENTS) {
         if (this->number_of_dimensions() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -430,7 +430,7 @@ class VariableProxy : public multi_array::MultiArrayShape {
                 "The number of elements does not match."));
         }
 
-        std::unordered_map<Variable<T_Variable, T_Expression> *, T_Expression>
+        std::unordered_map<Variable<T_Variable, T_Expression>*, T_Expression>
             sensitivities;
         sensitivities.reserve(this->number_of_elements());
 
@@ -447,8 +447,8 @@ class VariableProxy : public multi_array::MultiArrayShape {
     /*************************************************************************/
     template <class T_Array>
     inline Expression<T_Variable, T_Expression> dot(
-        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX,
-        const T_Array          &a_COEFFICIENTS) {
+        const std::vector<int>& a_MULTI_DIMENSIONAL_INDEX,
+        const T_Array&          a_COEFFICIENTS) {
         const int MULTI_DIMENSIONAL_INDEX_SIZE =
             a_MULTI_DIMENSIONAL_INDEX.size();
         if (this->number_of_dimensions() != MULTI_DIMENSIONAL_INDEX_SIZE) {
@@ -471,7 +471,7 @@ class VariableProxy : public multi_array::MultiArrayShape {
             }
         }
 
-        std::vector<Variable<T_Variable, T_Expression> *> variable_ptrs;
+        std::vector<Variable<T_Variable, T_Expression>*> variable_ptrs;
         variable_ptrs.reserve(number_of_partial_elements);
 
         for (int i = 0; i < this->number_of_elements(); i++) {
@@ -495,7 +495,7 @@ class VariableProxy : public multi_array::MultiArrayShape {
                 "Number of elements does not match."));
         }
 
-        std::unordered_map<Variable<T_Variable, T_Expression> *, T_Expression>
+        std::unordered_map<Variable<T_Variable, T_Expression>*, T_Expression>
             sensitivities;
         sensitivities.reserve(number_of_partial_elements);
 
@@ -517,7 +517,7 @@ class VariableProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     inline Constraint<T_Variable, T_Expression> selection(
-        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) const {
+        const std::vector<int>& a_MULTI_DIMENSIONAL_INDEX) const {
         return this->sum(a_MULTI_DIMENSIONAL_INDEX) == 1;
     }
 
@@ -542,7 +542,7 @@ class VariableProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline VariableProxy<T_Variable, T_Expression> &operator=(
+    inline VariableProxy<T_Variable, T_Expression>& operator=(
         const T_Variable a_VALUE) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
@@ -554,20 +554,20 @@ class VariableProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline Variable<T_Variable, T_Expression> &operator[](
+    inline Variable<T_Variable, T_Expression>& operator[](
         const int a_FLAT_INDEX) {
         return m_variables[a_FLAT_INDEX];
     }
 
     /*************************************************************************/
-    inline const Variable<T_Variable, T_Expression> &operator[](
+    inline const Variable<T_Variable, T_Expression>& operator[](
         const int a_FLAT_INDEX) const {
         return m_variables[a_FLAT_INDEX];
     }
 
     /*************************************************************************/
-    inline Variable<T_Variable, T_Expression> &operator()(
-        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) {
+    inline Variable<T_Variable, T_Expression>& operator()(
+        const std::vector<int>& a_MULTI_DIMENSIONAL_INDEX) {
         const int MULTI_DIMENSIONAL_INDEX_SIZE =
             a_MULTI_DIMENSIONAL_INDEX.size();
         if (this->number_of_dimensions() != MULTI_DIMENSIONAL_INDEX_SIZE) {
@@ -582,8 +582,8 @@ class VariableProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline const Variable<T_Variable, T_Expression> &operator()(
-        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) const {
+    inline const Variable<T_Variable, T_Expression>& operator()(
+        const std::vector<int>& a_MULTI_DIMENSIONAL_INDEX) const {
         if (this->number_of_dimensions() != a_MULTI_DIMENSIONAL_INDEX.size()) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -597,13 +597,13 @@ class VariableProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     template <class... Args>
-    inline Variable<T_Variable, T_Expression> &operator()(Args... args) {
+    inline Variable<T_Variable, T_Expression>& operator()(Args... args) {
         return this->operator()({args...});
     }
 
     /*************************************************************************/
     template <class... Args>
-    inline const Variable<T_Variable, T_Expression> &operator()(
+    inline const Variable<T_Variable, T_Expression>& operator()(
         Args... args) const {
         return this->operator()({args...});
     }

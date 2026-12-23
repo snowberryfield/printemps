@@ -30,7 +30,7 @@ namespace printemps::utility {
 #if defined(_WIN32) || defined(_WIN64)
 /******************************************************************************/
 inline bool get_windows_process_memory_counters(
-    PROCESS_MEMORY_COUNTERS *a_counters_ptr) {
+    PROCESS_MEMORY_COUNTERS* a_counters_ptr) {
     typedef BOOL(WINAPI * GetProcessMemoryInfoFunction)(
         HANDLE, PPROCESS_MEMORY_COUNTERS, DWORD);
     static GetProcessMemoryInfoFunction get_process_memory_info = nullptr;
@@ -72,7 +72,7 @@ inline std::size_t get_current_rss_bytes(void) {
     return 0;
 #elif defined(__linux__) || defined(__linux) || defined(linux)
     long  rss_pages = 0;
-    FILE *fp        = std::fopen("/proc/self/statm", "r");
+    FILE* fp        = std::fopen("/proc/self/statm", "r");
     if (fp != nullptr) {
         long dummy = 0;
         if (std::fscanf(fp, "%ld %ld", &dummy, &rss_pages) == 2) {

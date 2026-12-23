@@ -14,10 +14,10 @@ namespace printemps::preprocess {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 struct ImplicitEqualityConstraintAction {
-    model_component::Constraint<T_Variable, T_Expression>
-        *first_constraint_ptr = nullptr;
-    model_component::Constraint<T_Variable, T_Expression>
-               *second_constraint_ptr = nullptr;
+    model_component::Constraint<T_Variable, T_Expression>*
+        first_constraint_ptr = nullptr;
+    model_component::Constraint<T_Variable, T_Expression>*
+                second_constraint_ptr = nullptr;
     std::string new_constraint_name   = "";
 };
 
@@ -37,7 +37,7 @@ class ImplicitEqualityConstraintExtractor {
         "Implicit Equality Constraint Extractor";
 
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -47,7 +47,7 @@ class ImplicitEqualityConstraintExtractor {
 
     /*************************************************************************/
     ImplicitEqualityConstraintExtractor(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -57,7 +57,7 @@ class ImplicitEqualityConstraintExtractor {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         this->m_model_ptr = a_model_ptr;
     }
@@ -69,9 +69,9 @@ class ImplicitEqualityConstraintExtractor {
         std::vector<ImplicitEqualityConstraintAction<T_Variable, T_Expression>>
             actions;
 
-        auto &reference = m_model_ptr->reference().constraint_type;
+        auto& reference = m_model_ptr->reference().constraint_type;
 
-        std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+        std::vector<model_component::Constraint<T_Variable, T_Expression>*>
                    constraint_ptrs;
         const auto CONSTRAINT_PTRS_PTRS = {&reference.precedence_ptrs,
                                            &reference.variable_bound_ptrs,
@@ -84,13 +84,13 @@ class ImplicitEqualityConstraintExtractor {
                                            &reference.bin_packing_ptrs,
                                            &reference.knapsack_ptrs};
 
-        for (const auto *constraint_ptrs_ptr : CONSTRAINT_PTRS_PTRS) {
+        for (const auto* constraint_ptrs_ptr : CONSTRAINT_PTRS_PTRS) {
             constraint_ptrs.insert(constraint_ptrs.end(),
                                    constraint_ptrs_ptr->begin(),
                                    constraint_ptrs_ptr->end());
         }
 
-        for (auto &&constraint_ptr : reference.general_linear_ptrs) {
+        for (auto&& constraint_ptr : reference.general_linear_ptrs) {
             if (constraint_ptr->sense() !=
                 model_component::ConstraintSense::Equal) {
                 constraint_ptrs.push_back(constraint_ptr);
@@ -101,14 +101,14 @@ class ImplicitEqualityConstraintExtractor {
             return actions;
         }
 
-        for (auto *constraint_ptr : constraint_ptrs) {
+        for (auto* constraint_ptr : constraint_ptrs) {
             constraint_ptr->expression().setup_hash();
         }
 
         const int CONSTRAINTS_SIZE = constraint_ptrs.size();
 
         std::stable_sort(constraint_ptrs.begin(), constraint_ptrs.end(),
-                         [](const auto *a_FIRST, const auto *a_SECOND) {
+                         [](const auto* a_FIRST, const auto* a_SECOND) {
                              return a_FIRST->expression().hash() <
                                     a_SECOND->expression().hash();
                          });
@@ -159,13 +159,13 @@ class ImplicitEqualityConstraintExtractor {
 
                     if (constraint_ptrs[i]->sense() ==
                         constraint_ptrs[j]->sense()) {
-                        const auto &EXPRESSION_FIRST =
+                        const auto& EXPRESSION_FIRST =
                             constraint_ptrs[i]->expression();
-                        const auto &EXPRESSION_SECOND =
+                        const auto& EXPRESSION_SECOND =
                             constraint_ptrs[j]->expression();
-                        const auto &SENSITIVITIES_FIRST =
+                        const auto& SENSITIVITIES_FIRST =
                             EXPRESSION_FIRST.sensitivities();
-                        const auto &SENSITIVITIES_SECOND =
+                        const auto& SENSITIVITIES_SECOND =
                             EXPRESSION_SECOND.sensitivities();
                         bool is_sign_inverted_equal =
                             (SENSITIVITIES_FIRST.size() ==
@@ -173,7 +173,7 @@ class ImplicitEqualityConstraintExtractor {
                             (EXPRESSION_FIRST.constant_value() ==
                              -EXPRESSION_SECOND.constant_value());
                         if (is_sign_inverted_equal) {
-                            for (const auto &sensitivity :
+                            for (const auto& sensitivity :
                                  SENSITIVITIES_FIRST) {
                                 const auto IT = SENSITIVITIES_SECOND.find(
                                     sensitivity.first);
@@ -211,7 +211,7 @@ class ImplicitEqualityConstraintExtractor {
     /*************************************************************************/
     inline ImplicitEqualityConstraintExtractorResult<T_Variable, T_Expression>
     apply(const std::vector<ImplicitEqualityConstraintAction<
-              T_Variable, T_Expression>> &a_ACTIONS) {
+              T_Variable, T_Expression>>& a_ACTIONS) {
         ImplicitEqualityConstraintExtractorResult<T_Variable, T_Expression>
             result;
         result.actions = a_ACTIONS;
@@ -220,7 +220,7 @@ class ImplicitEqualityConstraintExtractor {
         std::vector<model_component::Constraint<T_Variable, T_Expression>>
             additional_constraints;
 
-        for (const auto &action : a_ACTIONS) {
+        for (const auto& action : a_ACTIONS) {
             if (action.first_constraint_ptr->is_enabled()) {
                 action.first_constraint_ptr->disable();
             }
@@ -236,7 +236,7 @@ class ImplicitEqualityConstraintExtractor {
         const int NUMBER_OF_ADDITIONAL_CONSTRAINTS =
             additional_constraints.size();
         if (NUMBER_OF_ADDITIONAL_CONSTRAINTS > 0) {
-            auto &additional_constraint_proxy =
+            auto& additional_constraint_proxy =
                 m_model_ptr->component_creator().create_constraints(
                     m_model_ptr->component_creator()
                         .make_unique_constraint_name("additional"),
@@ -255,8 +255,8 @@ class ImplicitEqualityConstraintExtractor {
 
     /*************************************************************************/
     inline void print(const ImplicitEqualityConstraintExtractorResult<
-                      T_Variable, T_Expression> &a_RESULT) const {
-        for (const auto &action : a_RESULT.actions) {
+                      T_Variable, T_Expression>& a_RESULT) const {
+        for (const auto& action : a_RESULT.actions) {
             const auto MESSAGE = problem_reduction_message::constraints_removed(
                 action.first_constraint_ptr->name(),
                 action.second_constraint_ptr->name(), LABEL);

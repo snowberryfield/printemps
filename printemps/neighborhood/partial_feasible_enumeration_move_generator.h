@@ -29,7 +29,7 @@ class PartialFeasibleEnumerationMoveGenerator
          * Setup move objects.
          */
         int moves_size = 0;
-        for (const auto &constraint_group : m_constraint_groups) {
+        for (const auto& constraint_group : m_constraint_groups) {
             moves_size += constraint_group.solutions.size();
         }
 
@@ -40,9 +40,9 @@ class PartialFeasibleEnumerationMoveGenerator
         this->m_flags.resize(moves_size);
 
         int index = 0;
-        for (const auto &constraint_group : m_constraint_groups) {
-            for (const auto &solution : constraint_group.solutions) {
-                auto &move = this->m_moves[index++];
+        for (const auto& constraint_group : m_constraint_groups) {
+            for (const auto& solution : constraint_group.solutions) {
+                auto& move = this->m_moves[index++];
 
                 move.as_general();
                 move.general.associated_constraint_ptr = nullptr;
@@ -61,14 +61,14 @@ class PartialFeasibleEnumerationMoveGenerator
     /*************************************************************************/
     inline void setup(
         const std::vector<
-            model_component::ConstraintGroup<T_Variable, T_Expression>>
-            &a_SMALL_CONSTRAINT_GROUPS) {
+            model_component::ConstraintGroup<T_Variable, T_Expression>>&
+            a_SMALL_CONSTRAINT_GROUPS) {
         this->initialize();
         m_constraint_groups.clear();
         m_constraint_groups.reserve(a_SMALL_CONSTRAINT_GROUPS.size());
-        for (const auto &constraint_group : a_SMALL_CONSTRAINT_GROUPS) {
+        for (const auto& constraint_group : a_SMALL_CONSTRAINT_GROUPS) {
             bool has_selection_variable = false;
-            for (const auto *variable_ptr : constraint_group.variable_ptrs) {
+            for (const auto* variable_ptr : constraint_group.variable_ptrs) {
                 if (variable_ptr->type() ==
                     model_component::VariableType::Selection) {
                     has_selection_variable = true;
@@ -84,20 +84,20 @@ class PartialFeasibleEnumerationMoveGenerator
 
     /*************************************************************************/
     inline bool is_acceptable(
-        const Move<T_Variable, T_Expression> &a_MOVE,
-        const model_component::Variable<T_Variable, T_Expression>
-            *a_VARIABLE_PTR = nullptr) const noexcept {
+        const Move<T_Variable, T_Expression>& a_MOVE,
+        const model_component::Variable<T_Variable, T_Expression>*
+            a_VARIABLE_PTR = nullptr) const noexcept {
         if (!a_MOVE.is_available) {
             return false;
         }
         if (a_VARIABLE_PTR != nullptr) {
-            for (const auto &alteration : a_MOVE.general.alterations) {
+            for (const auto& alteration : a_MOVE.general.alterations) {
                 if (alteration.first == a_VARIABLE_PTR) {
                     return alteration.first->value() != alteration.second;
                 }
             }
         }
-        for (const auto &alteration : a_MOVE.general.alterations) {
+        for (const auto& alteration : a_MOVE.general.alterations) {
             if (alteration.first->value() != alteration.second) {
                 return true;
             }
@@ -107,11 +107,11 @@ class PartialFeasibleEnumerationMoveGenerator
 
     /*************************************************************************/
     inline void remove_moves_on_fixed_variables(void) override {
-        for (auto &group : m_constraint_groups) {
+        for (auto& group : m_constraint_groups) {
             group.solutions.erase(
                 std::remove_if(group.solutions.begin(), group.solutions.end(),
-                               [](const auto &a_SOLUTION) {
-                                   for (const auto &alteration : a_SOLUTION) {
+                               [](const auto& a_SOLUTION) {
+                                   for (const auto& alteration : a_SOLUTION) {
                                        if (alteration.first->is_fixed()) {
                                            return true;
                                        }
@@ -125,7 +125,7 @@ class PartialFeasibleEnumerationMoveGenerator
 
     /*************************************************************************/
     inline void collect_all_moves(
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs) override {
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs) override {
         const int MOVES_SIZE = static_cast<int>(this->m_moves.size());
         for (int i = 0; i < MOVES_SIZE; i++) {
             if (this->is_acceptable(this->m_moves[i])) {
@@ -136,18 +136,18 @@ class PartialFeasibleEnumerationMoveGenerator
 
     /*************************************************************************/
     inline void collect_moves(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs,
         const bool a_IS_GLOBAL_SEARCH = false) override {
         this->collect_moves_implementation(
             a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
             a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS, a_move_ptrs,
             a_IS_GLOBAL_SEARCH,
-            [this]([[maybe_unused]] const int a_MOVE_INDEX, const auto &a_MOVE,
-                   const auto *a_VARIABLE_PTR) noexcept {
+            [this]([[maybe_unused]] const int a_MOVE_INDEX, const auto& a_MOVE,
+                   const auto* a_VARIABLE_PTR) noexcept {
                 return this->is_acceptable(a_MOVE, a_VARIABLE_PTR);
             });
     }

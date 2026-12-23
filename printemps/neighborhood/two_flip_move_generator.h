@@ -14,7 +14,7 @@ template <class T_Variable, class T_Expression>
 class TwoFlipMoveGenerator
     : public AbstractMoveGenerator<T_Variable, T_Expression> {
    private:
-    using VariablePtr = model_component::Variable<T_Variable, T_Expression> *;
+    using VariablePtr = model_component::Variable<T_Variable, T_Expression>*;
     std::vector<std::pair<VariablePtr, VariablePtr>>
         m_flippable_variable_ptr_pairs;
 
@@ -38,7 +38,7 @@ class TwoFlipMoveGenerator
         this->m_flags.resize(2 * PAIRS_SIZE);
 
         for (int i = 0; i < PAIRS_SIZE; i++) {
-            auto &move = this->m_moves[2 * i];
+            auto& move = this->m_moves[2 * i];
 
             move.as_bivariable();
             move.type = MoveType::TwoFlip;
@@ -67,9 +67,9 @@ class TwoFlipMoveGenerator
     /*************************************************************************/
     inline void setup(
         const std::vector<
-            std::pair<model_component::Variable<T_Variable, T_Expression> *,
-                      model_component::Variable<T_Variable, T_Expression> *>>
-            &a_FLIPPABLE_VARIABLE_PTR_PAIRS) {
+            std::pair<model_component::Variable<T_Variable, T_Expression>*,
+                      model_component::Variable<T_Variable, T_Expression>*>>&
+            a_FLIPPABLE_VARIABLE_PTR_PAIRS) {
         this->initialize();
         m_flippable_variable_ptr_pairs = a_FLIPPABLE_VARIABLE_PTR_PAIRS;
         this->setup_moves();
@@ -77,7 +77,7 @@ class TwoFlipMoveGenerator
 
     /*************************************************************************/
     inline bool is_acceptable(
-        const Move<T_Variable, T_Expression> &a_MOVE) const noexcept {
+        const Move<T_Variable, T_Expression>& a_MOVE) const noexcept {
         if (!a_MOVE.is_available) {
             return false;
         }
@@ -87,7 +87,7 @@ class TwoFlipMoveGenerator
                    a_MOVE.bivariable.alterations[1].first->value() !=
                        a_MOVE.bivariable.alterations[1].second;
         }
-        for (const auto &alteration : a_MOVE.general.alterations) {
+        for (const auto& alteration : a_MOVE.general.alterations) {
             if (alteration.first->value() == alteration.second) {
                 return false;
             }
@@ -100,7 +100,7 @@ class TwoFlipMoveGenerator
         m_flippable_variable_ptr_pairs.erase(
             std::remove_if(m_flippable_variable_ptr_pairs.begin(),
                            m_flippable_variable_ptr_pairs.end(),
-                           [](const auto &a_PAIR) {
+                           [](const auto& a_PAIR) {
                                return a_PAIR.first->is_fixed() ||
                                       a_PAIR.second->is_fixed();
                            }),
@@ -110,7 +110,7 @@ class TwoFlipMoveGenerator
 
     /*************************************************************************/
     inline void collect_all_moves(
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs) override {
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs) override {
         const int MOVES_SIZE = static_cast<int>(this->m_moves.size());
         for (int i = 0; i < MOVES_SIZE; i++) {
             if (this->is_acceptable(this->m_moves[i])) {
@@ -121,18 +121,18 @@ class TwoFlipMoveGenerator
 
     /*************************************************************************/
     inline void collect_moves(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs,
         const bool a_IS_GLOBAL_SEARCH = false) override {
         this->collect_moves_implementation(
             a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
             a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS, a_move_ptrs,
             a_IS_GLOBAL_SEARCH,
-            [this]([[maybe_unused]] const int a_MOVE_INDEX, const auto &a_MOVE,
-                   [[maybe_unused]] const auto *a_VARIABLE_PTR) noexcept {
+            [this]([[maybe_unused]] const int a_MOVE_INDEX, const auto& a_MOVE,
+                   [[maybe_unused]] const auto* a_VARIABLE_PTR) noexcept {
                 return this->is_acceptable(a_MOVE);
             });
     }

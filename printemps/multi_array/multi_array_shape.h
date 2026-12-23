@@ -55,12 +55,12 @@ class MultiArrayShape {
     }
 
     /*************************************************************************/
-    MultiArrayShape(const int a_INDEX, const std::vector<int> &a_SHAPE) {
+    MultiArrayShape(const int a_INDEX, const std::vector<int>& a_SHAPE) {
         this->setup(a_INDEX, a_SHAPE);
     }
 
     /*************************************************************************/
-    inline void setup(const int a_INDEX, const std::vector<int> &a_SHAPE) {
+    inline void setup(const int a_INDEX, const std::vector<int>& a_SHAPE) {
         m_index = a_INDEX;
         if (a_SHAPE.empty()) {
             m_number_of_elements   = 1;
@@ -99,7 +99,7 @@ class MultiArrayShape {
 
     /*************************************************************************/
     inline int flat_index(
-        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) const {
+        const std::vector<int>& a_MULTI_DIMENSIONAL_INDEX) const {
         return std::inner_product(a_MULTI_DIMENSIONAL_INDEX.begin(),
                                   a_MULTI_DIMENSIONAL_INDEX.end(),
                                   m_strides.begin(), 0);
@@ -120,7 +120,7 @@ class MultiArrayShape {
 
     /*************************************************************************/
     inline void update_multi_dimensional_index(
-        std::vector<int> *a_multi_dimensional_index_ptr,
+        std::vector<int>* a_multi_dimensional_index_ptr,
         const int         a_FLAT_INDEX) const {
         int remain = a_FLAT_INDEX;
         for (int i = 0; i < m_number_of_dimensions; i++) {
@@ -156,12 +156,12 @@ class MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline const std::vector<int> &shape(void) const noexcept {
+    inline const std::vector<int>& shape(void) const noexcept {
         return m_shape;
     }
 
     /*************************************************************************/
-    inline const std::vector<int> &strides(void) const noexcept {
+    inline const std::vector<int>& strides(void) const noexcept {
         return m_strides;
     }
 

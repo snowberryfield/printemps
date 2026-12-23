@@ -23,7 +23,7 @@ enum class MPSBoundType : uint8_t {
 
 /*****************************************************************************/
 inline MPSBoundType bound_type_map(
-    const std::string_view &a_STYPE_SV) noexcept {
+    const std::string_view& a_STYPE_SV) noexcept {
     switch (a_STYPE_SV.size()) {
         case 2: {
             const char C0 = a_STYPE_SV[0];

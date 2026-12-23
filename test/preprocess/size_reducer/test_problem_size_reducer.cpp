@@ -29,7 +29,7 @@ TEST(TestProblemSizeReducer, setup) {
 TEST(TestProblemSizeReducer, run) {
     model::Model<int, double> model;
 
-    auto &x = model.create_variables("x", 10, -10, 10);
+    auto& x = model.create_variables("x", 10, -10, 10);
     model.minimize(x.sum());
     model.create_constraint("g_0", 2 * x(0) == 4);
     model.create_constraint("g_1", 3 * x(1) <= 10);

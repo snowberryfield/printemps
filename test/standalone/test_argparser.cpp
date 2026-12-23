@@ -12,7 +12,7 @@ using namespace printemps;
 /*****************************************************************************/
 TEST(TestArgParser, constructor) {
     standalone::ArgParser argparser;
-    const auto           &CONFIGURATION = argparser.configuration();
+    const auto&           CONFIGURATION = argparser.configuration();
 
     EXPECT_TRUE(CONFIGURATION.instance_file_name.empty());
     EXPECT_TRUE(CONFIGURATION.option_file_name.empty());
@@ -51,14 +51,14 @@ TEST(TestArgParser, constructor) {
 /*****************************************************************************/
 TEST(TestArgParser, initialize) {
     standalone::ArgParser argparser;
-    const char *argv[] = {"printemps", "-p",        "option.json", "-k",
+    const char* argv[] = {"printemps", "-p",        "option.json", "-k",
                           "10",        "-t",        "5.5",         "-r",
                           "42",        "--profile", "a.mps"};
     EXPECT_EQ(standalone::ArgParser::ParseStatus::Success,
               argparser.parse(11, argv));
 
     argparser.initialize();
-    const auto &CONFIGURATION = argparser.configuration();
+    const auto& CONFIGURATION = argparser.configuration();
 
     EXPECT_TRUE(CONFIGURATION.instance_file_name.empty());
     EXPECT_TRUE(CONFIGURATION.option_file_name.empty());
@@ -83,7 +83,7 @@ TEST(TestArgParser, parse) {
     // Standard options
     {
         standalone::ArgParser argparser;
-        const char           *argv[] = {"printemps", "test.mps"};
+        const char*           argv[] = {"printemps", "test.mps"};
         EXPECT_EQ(standalone::ArgParser::ParseStatus::Success,
                   argparser.parse(2, argv));
         EXPECT_EQ("test.mps", argparser.configuration().instance_file_name);
@@ -91,14 +91,14 @@ TEST(TestArgParser, parse) {
 
     {
         standalone::ArgParser argparser;
-        const char *argv[] = {"printemps", "-p", "option.json", "test.mps"};
+        const char* argv[] = {"printemps", "-p", "option.json", "test.mps"};
         argparser.parse(4, argv);
         EXPECT_EQ("option.json", argparser.configuration().option_file_name);
     }
 
     {
         standalone::ArgParser argparser;
-        const char *argv[] = {"printemps", "-i", "initial.sol", "test.mps"};
+        const char* argv[] = {"printemps", "-i", "initial.sol", "test.mps"};
         argparser.parse(4, argv);
         EXPECT_EQ("initial.sol",
                   argparser.configuration().initial_solution_file_name);
@@ -106,7 +106,7 @@ TEST(TestArgParser, parse) {
 
     {
         standalone::ArgParser argparser;
-        const char *argv[] = {"printemps", "-m", "mutable.txt", "test.mps"};
+        const char* argv[] = {"printemps", "-m", "mutable.txt", "test.mps"};
         argparser.parse(4, argv);
         EXPECT_EQ("mutable.txt",
                   argparser.configuration().mutable_variable_file_name);
@@ -114,7 +114,7 @@ TEST(TestArgParser, parse) {
 
     {
         standalone::ArgParser argparser;
-        const char *argv[] = {"printemps", "-f", "fixed.txt", "test.mps"};
+        const char* argv[] = {"printemps", "-f", "fixed.txt", "test.mps"};
         argparser.parse(4, argv);
         EXPECT_EQ("fixed.txt",
                   argparser.configuration().fixed_variable_file_name);
@@ -122,7 +122,7 @@ TEST(TestArgParser, parse) {
 
     {
         standalone::ArgParser argparser;
-        const char *argv[] = {"printemps", "-s", "selection.txt", "test.mps"};
+        const char* argv[] = {"printemps", "-s", "selection.txt", "test.mps"};
         argparser.parse(4, argv);
         EXPECT_EQ("selection.txt",
                   argparser.configuration().selection_constraint_file_name);
@@ -130,7 +130,7 @@ TEST(TestArgParser, parse) {
 
     {
         standalone::ArgParser argparser;
-        const char *argv[] = {"printemps", "-x", "flip.txt", "test.mps"};
+        const char* argv[] = {"printemps", "-x", "flip.txt", "test.mps"};
         argparser.parse(4, argv);
         EXPECT_EQ("flip.txt",
                   argparser.configuration().flippable_variable_pair_file_name);
@@ -138,14 +138,14 @@ TEST(TestArgParser, parse) {
 
     {
         standalone::ArgParser argparser;
-        const char           *argv[] = {"printemps", "-c", "10", "test.mps"};
+        const char*           argv[] = {"printemps", "-c", "10", "test.mps"};
         argparser.parse(4, argv);
         EXPECT_EQ(10, argparser.configuration().minimum_common_element);
     }
 
     {
         standalone::ArgParser argparser;
-        const char           *argv[] = {"printemps", "-k", "10", "test.mps"};
+        const char*           argv[] = {"printemps", "-k", "10", "test.mps"};
         argparser.parse(4, argv);
         ASSERT_TRUE(argparser.configuration().iteration_max.has_value());
         EXPECT_EQ(10, *argparser.configuration().iteration_max);
@@ -153,7 +153,7 @@ TEST(TestArgParser, parse) {
 
     {
         standalone::ArgParser argparser;
-        const char           *argv[] = {"printemps", "-t", "10.5", "test.mps"};
+        const char*           argv[] = {"printemps", "-t", "10.5", "test.mps"};
         argparser.parse(4, argv);
         ASSERT_TRUE(argparser.configuration().time_max.has_value());
         EXPECT_DOUBLE_EQ(10.5, *argparser.configuration().time_max);
@@ -161,7 +161,7 @@ TEST(TestArgParser, parse) {
 
     {
         standalone::ArgParser argparser;
-        const char           *argv[] = {"printemps", "-j", "8", "test.mps"};
+        const char*           argv[] = {"printemps", "-j", "8", "test.mps"};
         argparser.parse(4, argv);
         ASSERT_TRUE(argparser.configuration().number_of_threads.has_value());
         EXPECT_EQ(8, *argparser.configuration().number_of_threads);
@@ -169,7 +169,7 @@ TEST(TestArgParser, parse) {
 
     {
         standalone::ArgParser argparser;
-        const char           *argv[] = {"printemps", "-j", "-1", "test.mps"};
+        const char*           argv[] = {"printemps", "-j", "-1", "test.mps"};
         argparser.parse(4, argv);
         ASSERT_TRUE(argparser.configuration().number_of_threads.has_value());
         EXPECT_EQ(-1, *argparser.configuration().number_of_threads);
@@ -177,7 +177,7 @@ TEST(TestArgParser, parse) {
 
     {
         standalone::ArgParser argparser;
-        const char           *argv[] = {"printemps", "-r", "12345", "test.mps"};
+        const char*           argv[] = {"printemps", "-r", "12345", "test.mps"};
         argparser.parse(4, argv);
         ASSERT_TRUE(argparser.configuration().seed.has_value());
         EXPECT_EQ(12345, *argparser.configuration().seed);
@@ -196,7 +196,7 @@ TEST(TestArgParser, parse) {
                 {"Debug", option::verbose::Debug},
             };
 
-        for (const auto &test_case : CASES) {
+        for (const auto& test_case : CASES) {
             standalone::ArgParser argparser;
             argparser.parse({"printemps", "-v", test_case.first, "test.mps"});
             ASSERT_TRUE(argparser.configuration().verbose.has_value());
@@ -237,7 +237,7 @@ TEST(TestArgParser, parse) {
         EXPECT_TRUE(argparser.configuration().is_enabled_profile);
     }
 
-    for (const auto &flag :
+    for (const auto& flag :
          std::vector<std::string>{"--minimization", "--minimize", "--min"}) {
         standalone::ArgParser argparser;
         argparser.parse({"printemps", flag, "test.mps"});
@@ -246,7 +246,7 @@ TEST(TestArgParser, parse) {
         EXPECT_TRUE(*argparser.configuration().explicit_is_minimization);
     }
 
-    for (const auto &flag :
+    for (const auto& flag :
          std::vector<std::string>{"--maximization", "--maximize", "--max"}) {
         standalone::ArgParser argparser;
         argparser.parse({"printemps", flag, "test.mps"});
@@ -268,7 +268,7 @@ TEST(TestArgParser, parse) {
                              "--pdlp.target", "All", "test.mps"});
 
         EXPECT_EQ(standalone::ArgParser::ParseStatus::Success, STATUS);
-        const auto &OVERRIDES = argparser.configuration().option_overrides;
+        const auto& OVERRIDES = argparser.configuration().option_overrides;
         ASSERT_EQ(7u, OVERRIDES.size());
 
         EXPECT_EQ("pdlp", OVERRIDES[6].section);

@@ -77,7 +77,7 @@ struct LagrangeDualOption {
     }
 
     /*************************************************************************/
-    LagrangeDualOption(const utility::json::JSONObject &a_OBJECT) {
+    LagrangeDualOption(const utility::json::JSONObject& a_OBJECT) {
         this->setup(a_OBJECT);
     }
 
@@ -153,7 +153,7 @@ struct LagrangeDualOption {
     }
 
     /**************************************************************************/
-    inline void setup(const utility::json::JSONObject &a_OBJECT) {
+    inline void setup(const utility::json::JSONObject& a_OBJECT) {
         this->initialize();
 
         read_json(              //

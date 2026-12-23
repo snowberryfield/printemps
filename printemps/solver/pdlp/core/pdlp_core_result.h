@@ -25,8 +25,8 @@ struct PDLPCoreResult {
     }
 
     /*************************************************************************/
-    PDLPCoreResult(const PDLPCoreState  &a_STATE,
-                   const option::Option &a_OPTION) {
+    PDLPCoreResult(const PDLPCoreState&  a_STATE,
+                   const option::Option& a_OPTION) {
         this->setup(a_STATE, a_OPTION);
     }
 
@@ -41,8 +41,8 @@ struct PDLPCoreResult {
     }
 
     /*************************************************************************/
-    inline void setup(const PDLPCoreState  &a_STATE,
-                      const option::Option &a_OPTION) {
+    inline void setup(const PDLPCoreState&  a_STATE,
+                      const option::Option& a_OPTION) {
         this->number_of_iterations = a_STATE.total_iteration;
         this->elapsed_time         = a_STATE.elapsed_time;
         this->primal               = a_STATE.primal;
@@ -52,8 +52,8 @@ struct PDLPCoreResult {
     }
 
     /*************************************************************************/
-    inline void scaling(const utility::sparse::Diagonal &a_ROW_SCALER,
-                        const utility::sparse::Diagonal &a_COLUMN_SCALER) {
+    inline void scaling(const utility::sparse::Diagonal& a_ROW_SCALER,
+                        const utility::sparse::Diagonal& a_COLUMN_SCALER) {
         const auto ROW_SCALER_INVERSE    = a_ROW_SCALER.inverse();
         const auto COLUMN_SCALER_INVERSE = a_COLUMN_SCALER.inverse();
 

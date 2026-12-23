@@ -11,7 +11,7 @@ namespace printemps::model_handler {
 template <class T_Variable, class T_Expression>
 class Printer {
    private:
-    const model::Model<T_Variable, T_Expression> *m_model_ptr;
+    const model::Model<T_Variable, T_Expression>* m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -20,7 +20,7 @@ class Printer {
     }
 
     /*************************************************************************/
-    Printer(const model::Model<T_Variable, T_Expression> *a_MODEL_PTR) {
+    Printer(const model::Model<T_Variable, T_Expression>* a_MODEL_PTR) {
         this->setup(a_MODEL_PTR);
     }
 
@@ -31,7 +31,7 @@ class Printer {
 
     /*************************************************************************/
     inline void setup(
-        const model::Model<T_Variable, T_Expression> *a_MODEL_PTR) noexcept {
+        const model::Model<T_Variable, T_Expression>* a_MODEL_PTR) noexcept {
         this->initialize();
         m_model_ptr = a_MODEL_PTR;
     }
@@ -46,9 +46,9 @@ class Printer {
          */
         utility::print_single_line(a_IS_ENABLED_TOP_LINE);
 
-        const auto &MODEL     = *m_model_ptr;
-        const auto &ORIGINAL  = MODEL.reference_original();
-        const auto &PRESOLVED = MODEL.reference();
+        const auto& MODEL     = *m_model_ptr;
+        const auto& ORIGINAL  = MODEL.reference_original();
+        const auto& PRESOLVED = MODEL.reference();
 
         utility::print_info(  //
             " -- Number of variables: " +
@@ -70,12 +70,12 @@ class Printer {
     inline void print_number_of_variables(void) const {
         utility::print_single_line(true);
 
-        const auto &MODEL     = *m_model_ptr;
-        const auto &ORIGINAL  = MODEL.reference_original();
-        const auto &PRESOLVED = MODEL.reference();
+        const auto& MODEL     = *m_model_ptr;
+        const auto& ORIGINAL  = MODEL.reference_original();
+        const auto& PRESOLVED = MODEL.reference();
 
-        const auto &ORIGINAL_TYPE  = ORIGINAL.variable_type;
-        const auto &PRESOLVED_TYPE = PRESOLVED.variable_type;
+        const auto& ORIGINAL_TYPE  = ORIGINAL.variable_type;
+        const auto& PRESOLVED_TYPE = PRESOLVED.variable_type;
 
         utility::print_info(  //
             " -- Number of variables  : " +
@@ -88,11 +88,11 @@ class Printer {
         const struct {
             std::string name;
             const std::vector<
-                model_component::Variable<T_Variable, T_Expression> *>
-                *original_ptrs_ptr;
+                model_component::Variable<T_Variable, T_Expression>*>*
+                original_ptrs_ptr;
             const std::vector<
-                model_component::Variable<T_Variable, T_Expression> *>
-                *presolved_ptrs_ptr;
+                model_component::Variable<T_Variable, T_Expression>*>*
+                presolved_ptrs_ptr;
         } TABLE[] = {
             {"Binary", &ORIGINAL_TYPE.binary_variable_ptrs,
              &PRESOLVED_TYPE.binary_variable_ptrs},
@@ -108,7 +108,7 @@ class Printer {
 
         };
 
-        for (const auto &row : TABLE) {
+        for (const auto& row : TABLE) {
             utility::print_info(
                 " -- " + row.name + ": " +
                     utility::to_string(row.original_ptrs_ptr->size(), "%d") +
@@ -128,15 +128,15 @@ class Printer {
     inline void print_number_of_constraints(void) const {
         utility::print_single_line(true);
 
-        const auto &MODEL     = *m_model_ptr;
-        const auto &ORIGINAL  = MODEL.reference_original();
-        const auto &PRESOLVED = MODEL.reference();
+        const auto& MODEL     = *m_model_ptr;
+        const auto& ORIGINAL  = MODEL.reference_original();
+        const auto& PRESOLVED = MODEL.reference();
 
-        const auto &ORIGINAL_CONSTRAINT  = ORIGINAL.constraint;
-        const auto &PRESOLVED_CONSTRAINT = PRESOLVED.constraint;
+        const auto& ORIGINAL_CONSTRAINT  = ORIGINAL.constraint;
+        const auto& PRESOLVED_CONSTRAINT = PRESOLVED.constraint;
 
-        const auto &ORIGINAL_TYPE  = ORIGINAL.constraint_type;
-        const auto &PRESOLVED_TYPE = PRESOLVED.constraint_type;
+        const auto& ORIGINAL_TYPE  = ORIGINAL.constraint_type;
+        const auto& PRESOLVED_TYPE = PRESOLVED.constraint_type;
 
         utility::print_info(  //
             " -- Number of constraints: " +
@@ -172,11 +172,11 @@ class Printer {
         const struct {
             std::string name;
             const std::vector<
-                model_component::Constraint<T_Variable, T_Expression> *>
-                *original_ptrs_ptr;
+                model_component::Constraint<T_Variable, T_Expression>*>*
+                original_ptrs_ptr;
             const std::vector<
-                model_component::Constraint<T_Variable, T_Expression> *>
-                *presolved_ptrs_ptr;
+                model_component::Constraint<T_Variable, T_Expression>*>*
+                presolved_ptrs_ptr;
         } TABLE[] = {
             {"Empty", &ORIGINAL_TYPE.empty_ptrs, &PRESOLVED_TYPE.empty_ptrs},
             {"Singleton", &ORIGINAL_TYPE.singleton_ptrs,
@@ -245,7 +245,7 @@ class Printer {
              &PRESOLVED_TYPE.general_linear_ptrs},
         };
 
-        for (const auto &row : TABLE) {
+        for (const auto& row : TABLE) {
             utility::print_info(
                 " -- " + row.name + ": " +
                     utility::to_string(row.original_ptrs_ptr->size(), "%d") +

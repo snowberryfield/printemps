@@ -74,7 +74,7 @@ struct ParallelOption {
     }
 
     /*************************************************************************/
-    ParallelOption(const utility::json::JSONObject &a_OBJECT) {
+    ParallelOption(const utility::json::JSONObject& a_OBJECT) {
         this->setup(a_OBJECT);
     }
 
@@ -161,7 +161,7 @@ struct ParallelOption {
     }
 
     /**************************************************************************/
-    inline void setup(const utility::json::JSONObject &a_OBJECT) {
+    inline void setup(const utility::json::JSONObject& a_OBJECT) {
         this->initialize();
 
         read_json(                                              //

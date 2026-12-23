@@ -60,7 +60,7 @@ struct OutputOption {
     }
 
     /*************************************************************************/
-    OutputOption(const utility::json::JSONObject &a_OBJECT) {
+    OutputOption(const utility::json::JSONObject& a_OBJECT) {
         this->setup(a_OBJECT);
     }
 
@@ -179,7 +179,7 @@ struct OutputOption {
     }
 
     /**************************************************************************/
-    inline void setup(const utility::json::JSONObject &a_OBJECT) {
+    inline void setup(const utility::json::JSONObject& a_OBJECT) {
         this->initialize();
 
         read_json(           //

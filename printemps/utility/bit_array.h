@@ -30,7 +30,7 @@ class BitArray {
     }
 
     /*************************************************************************/
-    BitArray(const std::vector<short> &a_FLAGS) : m_is_sparse_mode(false) {
+    BitArray(const std::vector<short>& a_FLAGS) : m_is_sparse_mode(false) {
         *this = a_FLAGS;
     }
 
@@ -71,12 +71,12 @@ class BitArray {
     }
 
     /*************************************************************************/
-    inline std::vector<std::uint64_t> &words(void) noexcept {
+    inline std::vector<std::uint64_t>& words(void) noexcept {
         return m_words;
     }
 
     /*************************************************************************/
-    inline const std::vector<std::uint64_t> &words(void) const noexcept {
+    inline const std::vector<std::uint64_t>& words(void) const noexcept {
         return m_words;
     }
 
@@ -91,12 +91,12 @@ class BitArray {
     }
 
     /*************************************************************************/
-    inline std::vector<int> &active_word_indices(void) noexcept {
+    inline std::vector<int>& active_word_indices(void) noexcept {
         return m_active_word_indices;
     }
 
     /*************************************************************************/
-    inline const std::vector<int> &active_word_indices(void) const noexcept {
+    inline const std::vector<int>& active_word_indices(void) const noexcept {
         return m_active_word_indices;
     }
 
@@ -128,7 +128,7 @@ class BitArray {
     }
 
     /*************************************************************************/
-    static inline void set_bit_to_word(std::uint64_t *a_word_ptr,
+    static inline void set_bit_to_word(std::uint64_t* a_word_ptr,
                                        const int      a_OFFSET,
                                        const bool     a_VALUE = true) noexcept {
         if (a_VALUE) {
@@ -139,7 +139,7 @@ class BitArray {
     }
 
     /*************************************************************************/
-    static inline void set_bits_to_word(std::uint64_t      *a_word_ptr,
+    static inline void set_bits_to_word(std::uint64_t*      a_word_ptr,
                                         const int           a_OFFSET,
                                         const std::uint64_t a_BITS) noexcept {
         *a_word_ptr |= (a_BITS << a_OFFSET);
@@ -181,7 +181,7 @@ class BitArray {
     }
 
     /*************************************************************************/
-    inline BitArray &operator=(const std::vector<short> &a_FLAGS) {
+    inline BitArray& operator=(const std::vector<short>& a_FLAGS) {
         const int SIZE = static_cast<int>(a_FLAGS.size());
         this->resize(SIZE);
         for (int i = 0; i < SIZE; i++) {

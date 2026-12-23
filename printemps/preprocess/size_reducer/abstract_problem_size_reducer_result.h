@@ -31,20 +31,20 @@ struct AbstractProblemSizeReducerResult {
     }
 
     /*************************************************************************/
-    AbstractProblemSizeReducerResult(const AbstractProblemSizeReducerResult &) =
+    AbstractProblemSizeReducerResult(const AbstractProblemSizeReducerResult&) =
         default;
 
     /*************************************************************************/
-    AbstractProblemSizeReducerResult(AbstractProblemSizeReducerResult &&) =
+    AbstractProblemSizeReducerResult(AbstractProblemSizeReducerResult&&) =
         default;
 
     /*************************************************************************/
-    AbstractProblemSizeReducerResult &operator=(
-        const AbstractProblemSizeReducerResult &) = default;
+    AbstractProblemSizeReducerResult& operator=(
+        const AbstractProblemSizeReducerResult&) = default;
 
     /*************************************************************************/
-    AbstractProblemSizeReducerResult &operator=(
-        AbstractProblemSizeReducerResult &&) = default;
+    AbstractProblemSizeReducerResult& operator=(
+        AbstractProblemSizeReducerResult&&) = default;
 
    public:
     /*************************************************************************/
@@ -63,8 +63,8 @@ struct AbstractProblemSizeReducerResult {
     }
 
     /*************************************************************************/
-    inline AbstractProblemSizeReducerResult &operator+=(
-        const AbstractProblemSizeReducerResult &a_RESULT) {
+    inline AbstractProblemSizeReducerResult& operator+=(
+        const AbstractProblemSizeReducerResult& a_RESULT) {
         this->number_of_fixed_variables += a_RESULT.number_of_fixed_variables;
         this->number_of_disabled_constraints +=
             a_RESULT.number_of_disabled_constraints;

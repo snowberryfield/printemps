@@ -22,11 +22,11 @@ struct Action;
 /*****************************************************************************/
 template <class T_StateBody, class T_ActionBody>
 struct State {
-    Learner<T_StateBody, T_ActionBody>            *learner_ptr;
+    Learner<T_StateBody, T_ActionBody>*            learner_ptr;
     std::vector<Action<T_StateBody, T_ActionBody>> actions;
     T_StateBody                                    body;
 
-    Action<T_StateBody, T_ActionBody> *best_action_ptr;
+    Action<T_StateBody, T_ActionBody>* best_action_ptr;
 
     /*************************************************************************/
     State(void) {
@@ -34,7 +34,7 @@ struct State {
     }
 
     /*************************************************************************/
-    State(const T_StateBody &a_STATE_BODY) {
+    State(const T_StateBody& a_STATE_BODY) {
         this->initialize();
         this->body = a_STATE_BODY;
     }
@@ -47,8 +47,8 @@ struct State {
     }
 
     /*************************************************************************/
-    inline State<T_StateBody, T_ActionBody> &add_action(
-        const T_ActionBody &a_ACTION_BODY) {
+    inline State<T_StateBody, T_ActionBody>& add_action(
+        const T_ActionBody& a_ACTION_BODY) {
         this->actions.emplace_back(a_ACTION_BODY);
         this->actions.back().state_ptr = this;
         return *this;
@@ -56,10 +56,10 @@ struct State {
 
     /**************************************************************************/
     inline void update_best_action(void) {
-        Action<T_StateBody, T_ActionBody> *best_action_ptr =
+        Action<T_StateBody, T_ActionBody>* best_action_ptr =
             &(this->actions.front());
         double q_value_max = std::numeric_limits<double>::lowest();
-        for (auto &&action : this->actions) {
+        for (auto&& action : this->actions) {
             if (action.q_value > q_value_max) {
                 best_action_ptr = &action;
                 q_value_max     = action.q_value;
@@ -69,9 +69,9 @@ struct State {
     }
 
     /**************************************************************************/
-    inline Action<T_StateBody, T_ActionBody> *
+    inline Action<T_StateBody, T_ActionBody>*
     epsilon_greedy_selected_action_ptr(const double  a_RATIO,
-                                       std::mt19937 *a_mt19937_ptr) {
+                                       std::mt19937* a_mt19937_ptr) {
         constexpr std::uint_fast32_t RAND_MAX_UINT_32 =
             std::numeric_limits<std::uint_fast32_t>::max();
         if (static_cast<double>((*a_mt19937_ptr)()) / RAND_MAX_UINT_32 <

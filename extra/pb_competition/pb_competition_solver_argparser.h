@@ -36,7 +36,7 @@ struct PBCompetitionSolverArgparser {
     std::optional<int>    m_seed_option;
 
     /*************************************************************************/
-    static inline int parse_seed(const std::string &a_VALUE) {
+    static inline int parse_seed(const std::string& a_VALUE) {
         try {
             std::size_t position = 0;
             const long  PARSED   = std::stol(a_VALUE, &position);
@@ -44,7 +44,7 @@ struct PBCompetitionSolverArgparser {
                 throw std::invalid_argument("trailing characters");
             }
             return static_cast<int32_t>(static_cast<uint32_t>(PARSED));
-        } catch (const std::exception &) {
+        } catch (const std::exception&) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
                 "Invalid random seed value for -r: '" + a_VALUE + "'."));
@@ -144,17 +144,17 @@ struct PBCompetitionSolverArgparser {
     }
 
     /*************************************************************************/
-    inline void print_usage(std::ostream &a_output_stream = std::cout) const {
+    inline void print_usage(std::ostream& a_output_stream = std::cout) const {
         m_parser.print_usage(a_output_stream);
     }
 
     /*************************************************************************/
-    inline void print_version(std::ostream &a_output_stream = std::cout) const {
+    inline void print_version(std::ostream& a_output_stream = std::cout) const {
         m_parser.print_version(a_output_stream);
     }
 
     /*************************************************************************/
-    inline ParseStatus parse(const int argc, const char *argv[]) {
+    inline ParseStatus parse(const int argc, const char* argv[]) {
         this->initialize();
         const auto STATUS = m_parser.parse(argc, argv);
         if (STATUS != ParseStatus::Success) {

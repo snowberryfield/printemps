@@ -35,7 +35,7 @@ class TrinomialExclusiveNORMoveGenerator
         this->m_flags.resize(2 * TRINOMIALS_SIZE);
 
         for (int i = 0; i < TRINOMIALS_SIZE; i++) {
-            auto &move = this->m_moves[2 * i];
+            auto& move = this->m_moves[2 * i];
 
             move.as_general();
             move.general.associated_constraint_ptr =
@@ -64,7 +64,7 @@ class TrinomialExclusiveNORMoveGenerator
     }
     /*************************************************************************/
     inline void setup(const std::vector<model_component::Constraint<
-                          T_Variable, T_Expression> *> &a_RAW_CONSTRAINT_PTRS) {
+                          T_Variable, T_Expression>*>& a_RAW_CONSTRAINT_PTRS) {
         this->initialize();
         /**
          * Exclude constraints which contain fixed variables or selection
@@ -82,14 +82,14 @@ class TrinomialExclusiveNORMoveGenerator
 
     /*************************************************************************/
     inline bool is_acceptable(
-        const Move<T_Variable, T_Expression> &a_MOVE) const noexcept {
+        const Move<T_Variable, T_Expression>& a_MOVE) const noexcept {
         if (!a_MOVE.is_available) {
             return false;
         }
         if (!a_MOVE.general.associated_constraint_ptr->is_feasible()) {
             return false;
         }
-        for (const auto &alteration : a_MOVE.general.alterations) {
+        for (const auto& alteration : a_MOVE.general.alterations) {
             if (alteration.first->value() == alteration.second) {
                 return false;
             }
@@ -102,7 +102,7 @@ class TrinomialExclusiveNORMoveGenerator
         m_trinomials.erase(
             std::remove_if(
                 m_trinomials.begin(), m_trinomials.end(),
-                [](const auto &a_TRINOMIAL) {
+                [](const auto& a_TRINOMIAL) {
                     return a_TRINOMIAL.variable_ptrs[0]->is_fixed() ||
                            a_TRINOMIAL.variable_ptrs[1]->is_fixed() ||
                            a_TRINOMIAL.variable_ptrs[2]->is_fixed();
@@ -113,7 +113,7 @@ class TrinomialExclusiveNORMoveGenerator
 
     /*************************************************************************/
     inline void collect_all_moves(
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs) override {
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs) override {
         const int MOVES_SIZE = static_cast<int>(this->m_moves.size());
         for (int i = 0; i < MOVES_SIZE; i++) {
             if (this->is_acceptable(this->m_moves[i])) {
@@ -124,18 +124,18 @@ class TrinomialExclusiveNORMoveGenerator
 
     /*************************************************************************/
     inline void collect_moves(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs,
         const bool a_IS_GLOBAL_SEARCH = false) override {
         this->collect_moves_implementation(
             a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
             a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS, a_move_ptrs,
             a_IS_GLOBAL_SEARCH,
-            [this]([[maybe_unused]] const int a_MOVE_INDEX, const auto &a_MOVE,
-                   [[maybe_unused]] const auto *a_VARIABLE_PTR) noexcept {
+            [this]([[maybe_unused]] const int a_MOVE_INDEX, const auto& a_MOVE,
+                   [[maybe_unused]] const auto* a_VARIABLE_PTR) noexcept {
                 return this->is_acceptable(a_MOVE);
             });
     }

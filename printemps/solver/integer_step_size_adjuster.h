@@ -11,13 +11,13 @@ namespace printemps::solver {
 template <class T_Variable, class T_Expression>
 class IntegerStepSizeAdjuster {
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
     option::Option                          m_option;
 
    public:
     /*************************************************************************/
-    IntegerStepSizeAdjuster(model::Model<T_Variable, T_Expression> *a_model_ptr,
-                            const option::Option                   &a_OPTION) {
+    IntegerStepSizeAdjuster(model::Model<T_Variable, T_Expression>* a_model_ptr,
+                            const option::Option&                   a_OPTION) {
         this->setup(a_model_ptr, a_OPTION);
     }
 
@@ -33,17 +33,17 @@ class IntegerStepSizeAdjuster {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr,
-                      const option::Option                   &a_OPTION) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr,
+                      const option::Option&                   a_OPTION) {
         m_model_ptr = a_model_ptr;
         m_option    = a_OPTION;
     }
 
     /*************************************************************************/
     inline void adjust(
-        neighborhood::Move<T_Variable, T_Expression> *a_move_ptr,
-        const solution::SolutionScore &a_REFERENCE_SOLUTION_SCORE) const {
-        auto     &variable_ptr = a_move_ptr->general.alterations.back().first;
+        neighborhood::Move<T_Variable, T_Expression>* a_move_ptr,
+        const solution::SolutionScore& a_REFERENCE_SOLUTION_SCORE) const {
+        auto&     variable_ptr = a_move_ptr->general.alterations.back().first;
         const int ORIGINAL     = variable_ptr->value();
         const int INITIAL_TARGET =
             a_move_ptr->general.alterations.back().second;
@@ -58,7 +58,7 @@ class IntegerStepSizeAdjuster {
             return;
         }
 
-        const auto             &EVALUATOR = m_model_ptr->evaluator();
+        const auto&             EVALUATOR = m_model_ptr->evaluator();
         solution::SolutionScore solution_score_trial =
             EVALUATOR.evaluate_multi(move_trial, a_REFERENCE_SOLUTION_SCORE);
 

@@ -16,7 +16,7 @@ class Solver;
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 struct Status {
-    model::Model<T_Variable, T_Expression> *model_ptr;
+    model::Model<T_Variable, T_Expression>* model_ptr;
     option::Option                          option;
 
     T_Expression      objective;
@@ -67,7 +67,7 @@ struct Status {
         violation_counts;
 
     /*************************************************************************/
-    Status(Solver<T_Variable, T_Expression> *a_solver_ptr) {
+    Status(Solver<T_Variable, T_Expression>* a_solver_ptr) {
         this->setup(a_solver_ptr);
     }
 
@@ -118,13 +118,13 @@ struct Status {
     }
 
     /*************************************************************************/
-    inline void setup(Solver<T_Variable, T_Expression> *a_solver_ptr) {
-        const auto &TABU_SEARCH_RESULT =
+    inline void setup(Solver<T_Variable, T_Expression>* a_solver_ptr) {
+        const auto& TABU_SEARCH_RESULT =
             a_solver_ptr->tabu_search_controller().result();
 
-        const auto &GLOBAL_STATE = a_solver_ptr->global_state();
-        const auto &STATISTICS   = GLOBAL_STATE.execution_statistics;
-        const auto &INCUMBENT_SOLUTION =
+        const auto& GLOBAL_STATE = a_solver_ptr->global_state();
+        const auto& STATISTICS   = GLOBAL_STATE.execution_statistics;
+        const auto& INCUMBENT_SOLUTION =
             GLOBAL_STATE.incumbent_holder.global_augmented_incumbent_solution();
 
         this->model_ptr = a_solver_ptr->model_ptr();
@@ -200,7 +200,7 @@ struct Status {
                 &a_solver_ptr->global_state().memory);
 
         if (this->model_ptr != nullptr) {
-            const auto &CACHE =
+            const auto& CACHE =
                 this->model_ptr->neighborhood().evaluation_cache();
             this->evaluation_cache_hits     = CACHE.cache_hits();
             this->evaluation_cache_misses   = CACHE.cache_misses();
@@ -225,7 +225,7 @@ struct Status {
     }
 
     /*************************************************************************/
-    inline void add_summary(utility::json::JSONObject *a_object_ptr) const {
+    inline void add_summary(utility::json::JSONObject* a_object_ptr) const {
         a_object_ptr->emplace_back(  //
             "version", constant::VERSION);
 
@@ -323,7 +323,7 @@ struct Status {
             "evaluation_cache_hit_rate", this->evaluation_cache_hit_rate);
 
         if (this->model_ptr != nullptr) {
-            const auto &PROBLEM_SIZE_REDUCER =
+            const auto& PROBLEM_SIZE_REDUCER =
                 this->model_ptr->problem_size_reducer();
 
             a_object_ptr->emplace_back(                       //
@@ -344,25 +344,25 @@ struct Status {
     }
 
     /*************************************************************************/
-    inline void add_option(utility::json::JSONObject *a_object_ptr) const {
+    inline void add_option(utility::json::JSONObject* a_object_ptr) const {
         a_object_ptr->emplace_back("option", this->option.to_json());
     }
 
     /*************************************************************************/
     inline void add_nonzero_detail(
-        utility::json::JSONObject *a_object_ptr) const {
+        utility::json::JSONObject* a_object_ptr) const {
         if (this->model_ptr == nullptr) {
             return;
         }
         using namespace model_handler;
         const std::array<std::string, 2> LABELS = {"original", "presolved"};
         const std::array<  //
-            const VariableReference<T_Variable, T_Expression> *, 2>
+            const VariableReference<T_Variable, T_Expression>*, 2>
             VARIABLE_REFERENCE_PTRS = {
                 &(this->model_ptr->reference_original().variable),
                 &(this->model_ptr->reference().variable)};
         const std::array<  //
-            const ConstraintReference<T_Variable, T_Expression> *, 2>
+            const ConstraintReference<T_Variable, T_Expression>*, 2>
             CONSTRAINT_REFERENCE_PTRS = {
                 &(this->model_ptr->reference_original().constraint),
                 &(this->model_ptr->reference().constraint)};
@@ -371,9 +371,9 @@ struct Status {
 
         for (int i = 0; i < 2; i++) {
             const auto  LABEL = LABELS[i];
-            const auto &VARIABLE_PTRS =
+            const auto& VARIABLE_PTRS =
                 VARIABLE_REFERENCE_PTRS[i]->mutable_variable_ptrs;
-            const auto &CONSTRAINT_PTRS =
+            const auto& CONSTRAINT_PTRS =
                 CONSTRAINT_REFERENCE_PTRS[i]->enabled_constraint_ptrs;
             const int VARIABLES_SIZE   = VARIABLE_PTRS.size();
             const int CONSTRAINTS_SIZE = CONSTRAINT_PTRS.size();
@@ -386,14 +386,14 @@ struct Status {
             utility::Range<int> variable_nonzero_range;
             utility::Range<int> constraint_nonzero_range;
 
-            for (auto &&constraint_ptr : CONSTRAINT_PTRS) {
+            for (auto&& constraint_ptr : CONSTRAINT_PTRS) {
                 const int NUMBER_OF_RELATED_VARIABLES =
                     constraint_ptr->expression().sensitivities().size();
                 nonzero += NUMBER_OF_RELATED_VARIABLES;
                 constraint_nonzero_range.update(NUMBER_OF_RELATED_VARIABLES);
             }
 
-            for (auto &&variable_ptr : VARIABLE_PTRS) {
+            for (auto&& variable_ptr : VARIABLE_PTRS) {
                 const int NUMBER_OF_RELATED_CONSTRAINTS =
                     variable_ptr->related_constraint_ptrs().size();
                 variable_nonzero_range.update(NUMBER_OF_RELATED_CONSTRAINTS);
@@ -445,13 +445,13 @@ struct Status {
 
     /*************************************************************************/
     inline void add_variable_detail(
-        utility::json::JSONObject *a_object_ptr) const {
+        utility::json::JSONObject* a_object_ptr) const {
         if (this->model_ptr == nullptr) {
             return;
         }
         using namespace model_handler;
         const std::array<std::string, 2> LABELS = {"original", "presolved"};
-        const std::array<const VariableReference<T_Variable, T_Expression> *, 2>
+        const std::array<const VariableReference<T_Variable, T_Expression>*, 2>
             VARIABLE_REFERENCE_PTRS = {
                 &(this->model_ptr->reference_original().variable),
                 &(this->model_ptr->reference().variable)};
@@ -460,7 +460,7 @@ struct Status {
 
         for (int i = 0; i < 2; i++) {
             const auto  LABEL     = LABELS[i];
-            const auto &REFERENCE = (*VARIABLE_REFERENCE_PTRS[i]);
+            const auto& REFERENCE = (*VARIABLE_REFERENCE_PTRS[i]);
 
             utility::json::JSONObject object;
             object.emplace_back("all", REFERENCE.variable_ptrs.size());
@@ -476,14 +476,14 @@ struct Status {
 
     /*************************************************************************/
     inline void add_variable_type_detail(
-        utility::json::JSONObject *a_object_ptr) const {
+        utility::json::JSONObject* a_object_ptr) const {
         if (this->model_ptr == nullptr) {
             return;
         }
         using namespace model_handler;
         const std::array<std::string, 2> LABELS = {"original", "presolved"};
-        const std::array<
-            const VariableTypeReference<T_Variable, T_Expression> *, 2>
+        const std::array<const VariableTypeReference<T_Variable, T_Expression>*,
+                         2>
             VARIABLE_TYPE_REFERENCE_PTRS = {
                 &(this->model_ptr->reference_original().variable_type),
                 &(this->model_ptr->reference().variable_type)};
@@ -492,10 +492,10 @@ struct Status {
 
         for (int i = 0; i < 2; i++) {
             const auto  LABEL     = LABELS[i];
-            const auto &REFERENCE = (*VARIABLE_TYPE_REFERENCE_PTRS[i]);
+            const auto& REFERENCE = (*VARIABLE_TYPE_REFERENCE_PTRS[i]);
 
             auto compute_number_of_variables =
-                [&](const auto &a_VARIABLE_PTRS) -> std::size_t {
+                [&](const auto& a_VARIABLE_PTRS) -> std::size_t {
                 return (i == 0) ? a_VARIABLE_PTRS.size()
                                 : Reference<T_Variable, T_Expression>::
                                       count_mutable_variables(a_VARIABLE_PTRS);
@@ -533,14 +533,14 @@ struct Status {
 
     /*************************************************************************/
     inline void add_constraint_detail(
-        utility::json::JSONObject *a_object_ptr) const {
+        utility::json::JSONObject* a_object_ptr) const {
         if (this->model_ptr == nullptr) {
             return;
         }
         using namespace model_handler;
         const std::array<std::string, 2> LABELS = {"original", "presolved"};
         const std::array<  //
-            const ConstraintReference<T_Variable, T_Expression> *, 2>
+            const ConstraintReference<T_Variable, T_Expression>*, 2>
             CONSTRAINT_REFERENCE_PTRS = {
                 &(this->model_ptr->reference_original().constraint),
                 &(this->model_ptr->reference().constraint)};
@@ -549,7 +549,7 @@ struct Status {
 
         for (int i = 0; i < 2; i++) {
             const auto  LABEL     = LABELS[i];
-            const auto &REFERENCE = (*CONSTRAINT_REFERENCE_PTRS[i]);
+            const auto& REFERENCE = (*CONSTRAINT_REFERENCE_PTRS[i]);
 
             utility::json::JSONObject object;
 
@@ -570,14 +570,14 @@ struct Status {
 
     /*************************************************************************/
     inline void add_constraint_type_detail(
-        utility::json::JSONObject *a_object_ptr) const {
+        utility::json::JSONObject* a_object_ptr) const {
         if (this->model_ptr == nullptr) {
             return;
         }
         using namespace model_handler;
         const std::array<std::string, 2> LABELS = {"original", "presolved"};
         const std::array<  //
-            const ConstraintTypeReference<T_Variable, T_Expression> *, 2>
+            const ConstraintTypeReference<T_Variable, T_Expression>*, 2>
             CONSTRAINT_TYPE_REFERENCE_PTRS = {
                 &(this->model_ptr->reference_original().constraint_type),
                 &(this->model_ptr->reference().constraint_type)};
@@ -586,10 +586,10 @@ struct Status {
 
         for (int i = 0; i < 2; i++) {
             const auto  LABEL     = LABELS[i];
-            const auto &REFERENCE = (*CONSTRAINT_TYPE_REFERENCE_PTRS[i]);
+            const auto& REFERENCE = (*CONSTRAINT_TYPE_REFERENCE_PTRS[i]);
 
             auto compute_number_of_constraints =
-                [&](const auto &a_CONSTRAINT_PTRS) -> std::size_t {
+                [&](const auto& a_CONSTRAINT_PTRS) -> std::size_t {
                 return (i == 0)
                            ? a_CONSTRAINT_PTRS.size()
                            : Reference<T_Variable, T_Expression>::
@@ -744,28 +744,28 @@ struct Status {
 
     /*************************************************************************/
     inline void add_partial_feasible_enumeration(
-        utility::json::JSONObject *a_object_ptr) const {
+        utility::json::JSONObject* a_object_ptr) const {
         utility::json::JSONArray groups;
         if (this->model_ptr != nullptr) {
-            const auto &SMALL_CONSTRAINT_GROUPS =
+            const auto& SMALL_CONSTRAINT_GROUPS =
                 this->model_ptr->partial_feasible_enumerator()
                     .small_constraint_groups();
 
-            for (const auto &group : SMALL_CONSTRAINT_GROUPS) {
+            for (const auto& group : SMALL_CONSTRAINT_GROUPS) {
                 utility::json::JSONArray variables;
-                for (const auto *variable_ptr : group.variable_ptrs) {
+                for (const auto* variable_ptr : group.variable_ptrs) {
                     variables.emplace_back(variable_ptr->name());
                 }
 
                 utility::json::JSONArray constraints;
-                for (const auto *constraint_ptr : group.constraint_ptrs) {
+                for (const auto* constraint_ptr : group.constraint_ptrs) {
                     constraints.emplace_back(constraint_ptr->name());
                 }
 
                 utility::json::JSONArray solutions;
-                for (const auto &solution : group.solutions) {
+                for (const auto& solution : group.solutions) {
                     utility::json::JSONObject solution_object;
-                    for (const auto &entry : solution) {
+                    for (const auto& entry : solution) {
                         solution_object.emplace_back(entry.first->name(),
                                                      entry.second);
                     }
@@ -773,13 +773,13 @@ struct Status {
                 }
 
                 utility::json::JSONObject fixed_variables;
-                for (const auto &entry : group.fixed_variables) {
+                for (const auto& entry : group.fixed_variables) {
                     fixed_variables.emplace_back(entry.first->name(),
                                                  entry.second);
                 }
 
                 utility::json::JSONArray equal_variable_pairs;
-                for (const auto &pair : group.equal_variable_pairs) {
+                for (const auto& pair : group.equal_variable_pairs) {
                     utility::json::JSONArray pair_array;
                     pair_array.emplace_back(pair.first->name());
                     pair_array.emplace_back(pair.second->name());
@@ -787,7 +787,7 @@ struct Status {
                 }
 
                 utility::json::JSONArray not_equal_variable_pairs;
-                for (const auto &pair : group.not_equal_variable_pairs) {
+                for (const auto& pair : group.not_equal_variable_pairs) {
                     utility::json::JSONArray pair_array;
                     pair_array.emplace_back(pair.first->name());
                     pair_array.emplace_back(pair.second->name());
@@ -795,7 +795,7 @@ struct Status {
                 }
 
                 utility::json::JSONArray implied_binary_clauses;
-                for (const auto &clause : group.implied_binary_clauses) {
+                for (const auto& clause : group.implied_binary_clauses) {
                     utility::json::JSONObject clause_object;
                     clause_object.emplace_back(
                         "first_variable", clause.first_variable_ptr->name());
@@ -830,7 +830,7 @@ struct Status {
     }
 
     /*************************************************************************/
-    inline void write_json_by_name(const std::string &a_FILE_NAME) const {
+    inline void write_json_by_name(const std::string& a_FILE_NAME) const {
         utility::json::JSONObject object;
         this->add_summary(&object);
         this->add_variable_detail(&object);
@@ -860,7 +860,7 @@ struct Status {
     }
 
     /*************************************************************************/
-    inline void write_json_by_array(const std::string &a_FILE_NAME) const {
+    inline void write_json_by_array(const std::string& a_FILE_NAME) const {
         utility::json::JSONObject object;
         this->add_summary(&object);
         this->add_variable_detail(&object);

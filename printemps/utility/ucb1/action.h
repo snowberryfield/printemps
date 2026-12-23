@@ -26,7 +26,7 @@ struct Action {
     }
 
     /*************************************************************************/
-    Action(const T_ActionBody &a_ACTION_BODY) {
+    Action(const T_ActionBody& a_ACTION_BODY) {
         this->initialize();
         this->body = a_ACTION_BODY;
     }

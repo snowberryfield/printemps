@@ -16,8 +16,8 @@ TEST(TestGF2Solver, solve) {
     {
         model::Model<int, double> model;
 
-        auto &x = model.create_variables("x", 3, 0, 1);
-        auto &y = model.create_variables("y", 3, -10, 10);
+        auto& x = model.create_variables("x", 3, 0, 1);
+        auto& y = model.create_variables("y", 3, -10, 10);
 
         model.create_constraint("c0", x(0) + x(1) - 2 * y(0) == 1);
         model.create_constraint("c1", x(1) + x(2) - 2 * y(1) == 1);
@@ -39,8 +39,8 @@ TEST(TestGF2Solver, solve) {
     {
         model::Model<int, double> model;
 
-        auto &x = model.create_variables("x", 3, 0, 1);
-        auto &y = model.create_variables("y", 3, -10, 10);
+        auto& x = model.create_variables("x", 3, 0, 1);
+        auto& y = model.create_variables("y", 3, -10, 10);
 
         model.create_constraint("c0", x(0) + x(1) - 2 * y(0) == 1);
         model.create_constraint("c1", x(1) + x(2) - 2 * y(1) == 1);
@@ -61,8 +61,8 @@ TEST(TestGF2Solver, solve) {
 TEST(TestGF2Solver, apply) {
     model::Model<int, double> model;
 
-    auto &x = model.create_variables("x", 3, 0, 1);
-    auto &y = model.create_variables("y", 3, -10, 10);
+    auto& x = model.create_variables("x", 3, 0, 1);
+    auto& y = model.create_variables("y", 3, -10, 10);
 
     model.create_constraint("c0", x(0) + x(1) - 2 * y(0) == 1);
     model.create_constraint("c1", x(1) + x(2) - 2 * y(1) == 1);
@@ -92,7 +92,7 @@ TEST(TestGF2Solver, apply) {
 /*****************************************************************************/
 TEST(TestGF2Solver, format_message) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variable("x", 0, 1);
+    auto&                     x = model.create_variable("x", 0, 1);
     x(0).set_name("x");
 
     preprocess::GF2Solver<int, double> solver(&model);
@@ -104,8 +104,8 @@ TEST(TestGF2Solver, format_message) {
 TEST(TestGF2Solver, run) {
     model::Model<int, double> model;
 
-    auto &x = model.create_variables("x", 3, 0, 1);
-    auto &y = model.create_variables("y", 3, -10, 10);
+    auto& x = model.create_variables("x", 3, 0, 1);
+    auto& y = model.create_variables("y", 3, -10, 10);
 
     model.create_constraint("c0", x(0) + x(1) - 2 * y(0) == 1);
     model.create_constraint("c1", x(1) + x(2) - 2 * y(1) == 1);

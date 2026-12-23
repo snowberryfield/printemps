@@ -35,7 +35,7 @@ class VariableBoundMoveGenerator
         this->m_flags.resize(4 * BINOMIALS_SIZE);
 
         for (int i = 0; i < BINOMIALS_SIZE; i++) {
-            auto &move = this->m_moves[4 * i];
+            auto& move = this->m_moves[4 * i];
 
             move.as_bivariable();
             move.type = MoveType::VariableBound;
@@ -62,7 +62,7 @@ class VariableBoundMoveGenerator
     }
     /*************************************************************************/
     inline void setup(const std::vector<model_component::Constraint<
-                          T_Variable, T_Expression> *> &a_RAW_CONSTRAINT_PTRS) {
+                          T_Variable, T_Expression>*>& a_RAW_CONSTRAINT_PTRS) {
         this->initialize();
         /**
          * Exclude constraints which contain fixed variables or selection
@@ -82,8 +82,8 @@ class VariableBoundMoveGenerator
     inline void refresh_move(const int a_MOVE_INDEX) noexcept {
         const int   BINOMIAL_INDEX = a_MOVE_INDEX / 4;
         const int   MOD            = a_MOVE_INDEX % 4;
-        auto       &move           = this->m_moves[a_MOVE_INDEX];
-        const auto &BINOMIAL       = m_binomials[BINOMIAL_INDEX];
+        auto&       move           = this->m_moves[a_MOVE_INDEX];
+        const auto& BINOMIAL       = m_binomials[BINOMIAL_INDEX];
 
         if (MOD == 0) {
             const double TARGET_TEMPORARY =
@@ -162,7 +162,7 @@ class VariableBoundMoveGenerator
 
     /*************************************************************************/
     inline bool is_acceptable(
-        const Move<T_Variable, T_Expression> &a_MOVE) const noexcept {
+        const Move<T_Variable, T_Expression>& a_MOVE) const noexcept {
         if (!a_MOVE.is_available) {
             return false;
         }
@@ -179,7 +179,7 @@ class VariableBoundMoveGenerator
     inline void remove_moves_on_fixed_variables(void) override {
         m_binomials.erase(
             std::remove_if(m_binomials.begin(), m_binomials.end(),
-                           [](const auto &a_BINOMIAL) {
+                           [](const auto& a_BINOMIAL) {
                                return a_BINOMIAL.variable_ptrs[0]->is_fixed() ||
                                       a_BINOMIAL.variable_ptrs[1]->is_fixed();
                            }),
@@ -189,7 +189,7 @@ class VariableBoundMoveGenerator
 
     /*************************************************************************/
     inline void collect_all_moves(
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs) override {
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs) override {
         const int MOVES_SIZE = static_cast<int>(this->m_moves.size());
         for (int i = 0; i < MOVES_SIZE; i++) {
             this->refresh_move(i);
@@ -201,18 +201,18 @@ class VariableBoundMoveGenerator
 
     /*************************************************************************/
     inline void collect_moves(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs,
         const bool a_IS_GLOBAL_SEARCH = false) override {
         this->collect_moves_implementation(
             a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
             a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS, a_move_ptrs,
             a_IS_GLOBAL_SEARCH,
-            [this](const int a_MOVE_INDEX, auto &a_MOVE,
-                   [[maybe_unused]] const auto *a_VARIABLE_PTR) noexcept {
+            [this](const int a_MOVE_INDEX, auto& a_MOVE,
+                   [[maybe_unused]] const auto* a_VARIABLE_PTR) noexcept {
                 this->refresh_move(a_MOVE_INDEX);
                 return this->is_acceptable(a_MOVE);
             });

@@ -51,30 +51,30 @@ class Objective {
 
     /*************************************************************************/
     /// Copy constructor
-    Objective(const Objective &);
+    Objective(const Objective&);
 
     /*************************************************************************/
-    Objective(const Expression<T_Variable, T_Expression> &a_EXPRESSION) {
+    Objective(const Expression<T_Variable, T_Expression>& a_EXPRESSION) {
         this->setup(a_EXPRESSION);
     }
 
    public:
     /*************************************************************************/
     /// Copy assignment
-    Objective<T_Variable, T_Expression> &operator=(
-        const Objective<T_Variable, T_Expression> &a_OBJECTIVE) {
+    Objective<T_Variable, T_Expression>& operator=(
+        const Objective<T_Variable, T_Expression>& a_OBJECTIVE) {
         this->setup(a_OBJECTIVE.m_expression);
         return *this;
     }
 
     /*************************************************************************/
     /// Move constructor
-    Objective(Objective<T_Variable, T_Expression> &&) = default;
+    Objective(Objective<T_Variable, T_Expression>&&) = default;
 
     /*************************************************************************/
     /// Move assignment
-    Objective<T_Variable, T_Expression> &operator=(
-        Objective<T_Variable, T_Expression> &&a_objective) {
+    Objective<T_Variable, T_Expression>& operator=(
+        Objective<T_Variable, T_Expression>&& a_objective) {
         this->setup(a_objective.m_expression);
         return *this;
     }
@@ -91,7 +91,7 @@ class Objective {
 
     /*************************************************************************/
     inline static Objective<T_Variable, T_Expression> create_instance(
-        const Expression<T_Variable, T_Expression> &a_EXPRESSION) {
+        const Expression<T_Variable, T_Expression>& a_EXPRESSION) {
         /**
          * When instantiation, instead of constructor, create_instance() should
          * be called.
@@ -108,7 +108,7 @@ class Objective {
 
     /*************************************************************************/
     inline void setup(
-        const Expression<T_Variable, T_Expression> &a_EXPRESSION) {
+        const Expression<T_Variable, T_Expression>& a_EXPRESSION) {
         this->initialize();
         m_expression = a_EXPRESSION;
     }
@@ -120,7 +120,7 @@ class Objective {
 
     /*************************************************************************/
     inline T_Expression evaluate(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE)
         const noexcept {
         return m_expression.evaluate(a_MOVE);
     }
@@ -133,7 +133,7 @@ class Objective {
 
     /*************************************************************************/
     inline void update(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE) {
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE) {
         m_expression.update(a_MOVE);
         m_value = m_expression.value();
     }
@@ -144,12 +144,12 @@ class Objective {
     }
 
     /*************************************************************************/
-    inline Expression<T_Variable, T_Expression> &expression(void) {
+    inline Expression<T_Variable, T_Expression>& expression(void) {
         return m_expression;
     }
 
     /*************************************************************************/
-    inline const Expression<T_Variable, T_Expression> &expression(void) const {
+    inline const Expression<T_Variable, T_Expression>& expression(void) const {
         return m_expression;
     }
 
@@ -161,7 +161,7 @@ class Objective {
     /*************************************************************************/
     inline double constant_offset(void) const noexcept {
         double offset = static_cast<double>(m_expression.constant_value());
-        for (const auto &sensitivity : m_expression.sensitivities()) {
+        for (const auto& sensitivity : m_expression.sensitivities()) {
             if (sensitivity.first->is_fixed()) {
                 offset += static_cast<double>(sensitivity.first->value()) *
                           static_cast<double>(sensitivity.second);

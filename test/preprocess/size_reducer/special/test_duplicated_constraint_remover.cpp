@@ -13,9 +13,9 @@ using namespace printemps;
 /// Covers: constructor, initialize(), setup(), run()
 TEST(TestDuplicatedConstraintRemover, run) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 4, 0, 10);
-    auto &c0 = model.create_constraint("c0", 2 * x(0) + x(1) == 10);
-    auto &c1 = model.create_constraint("c1", 2 * x(0) + x(1) == 10);
+    auto&                     x = model.create_variables("x", 4, 0, 10);
+    auto& c0 = model.create_constraint("c0", 2 * x(0) + x(1) == 10);
+    auto& c1 = model.create_constraint("c1", 2 * x(0) + x(1) == 10);
 
     model.builder().update_derived_components(true, false, 1);
 

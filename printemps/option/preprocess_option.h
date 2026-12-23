@@ -79,7 +79,7 @@ struct PreprocessOption {
     }
 
     /*************************************************************************/
-    PreprocessOption(const utility::json::JSONObject &a_OBJECT) {
+    PreprocessOption(const utility::json::JSONObject& a_OBJECT) {
         this->setup(a_OBJECT);
     }
 
@@ -319,7 +319,7 @@ struct PreprocessOption {
     }
 
     /**************************************************************************/
-    inline void setup(const utility::json::JSONObject &a_OBJECT) {
+    inline void setup(const utility::json::JSONObject& a_OBJECT) {
         this->initialize();
 
         read_json(                       //

@@ -6,10 +6,10 @@
 #define _PRINTEMPS_STYLING
 #include <iostream>
 #include <printemps.h>
-int main(const int argc, const char *argv[]) {
+int main(const int argc, const char* argv[]) {
     try {
         return printemps::standalone::Standalone(argc, argv).run();
-    } catch (const std::exception &e) {
+    } catch (const std::exception& e) {
         std::cerr << "Error: " << e.what() << std::endl;
         return 1;
     }

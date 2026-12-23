@@ -187,7 +187,7 @@ struct CDCLOption {
     }
 
     /*************************************************************************/
-    CDCLOption(const utility::json::JSONObject &a_OBJECT) {
+    CDCLOption(const utility::json::JSONObject& a_OBJECT) {
         this->setup(a_OBJECT);
     }
 
@@ -415,7 +415,7 @@ struct CDCLOption {
     }
 
     /**************************************************************************/
-    inline void setup(const utility::json::JSONObject &a_OBJECT) {
+    inline void setup(const utility::json::JSONObject& a_OBJECT) {
         this->initialize();
 
         read_json(&this->is_enabled, "is_enabled", a_OBJECT);

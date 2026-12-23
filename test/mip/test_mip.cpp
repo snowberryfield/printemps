@@ -77,7 +77,7 @@ TEST_F(TestMIP, variable) {
     EXPECT_EQ("x_0", mip_data.variable("x_0").name);
     EXPECT_THROW(mip_data.variable("nonexistent"), std::out_of_range);
 
-    const mip::MIP &CONST_MIP = mip_data;
+    const mip::MIP& CONST_MIP = mip_data;
     EXPECT_EQ("x_0", CONST_MIP.variable("x_0").name);
     EXPECT_THROW(CONST_MIP.variable("nonexistent"), std::out_of_range);
 
@@ -85,7 +85,7 @@ TEST_F(TestMIP, variable) {
     mip::MIP unindexed;
     unindexed.variables.emplace_back();
     unindexed.variables.back().name = "y_0";
-    const mip::MIP &CONST_UNINDEXED = unindexed;
+    const mip::MIP& CONST_UNINDEXED = unindexed;
     EXPECT_EQ("y_0", CONST_UNINDEXED.variable("y_0").name);
 }
 
@@ -95,7 +95,7 @@ TEST_F(TestMIP, constraint) {
     EXPECT_EQ("_C1", mip_data.constraint("_C1").name);
     EXPECT_THROW(mip_data.constraint("nonexistent"), std::out_of_range);
 
-    const mip::MIP &CONST_MIP = mip_data;
+    const mip::MIP& CONST_MIP = mip_data;
     EXPECT_EQ("_C1", CONST_MIP.constraint("_C1").name);
     EXPECT_THROW(CONST_MIP.constraint("nonexistent"), std::out_of_range);
 
@@ -103,7 +103,7 @@ TEST_F(TestMIP, constraint) {
     mip::MIP unindexed;
     unindexed.constraints.emplace_back();
     unindexed.constraints.back().name = "c_0";
-    const mip::MIP &CONST_UNINDEXED   = unindexed;
+    const mip::MIP& CONST_UNINDEXED   = unindexed;
     EXPECT_EQ("c_0", CONST_UNINDEXED.constraint("c_0").name);
 }
 

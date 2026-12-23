@@ -293,11 +293,11 @@ TEST_F(TestMPSReader, parse_columns) {
         items = {"x1", "c1", "1.0", "c2", "2.0"};
         reader.parse_columns(items, &variable_type);
 
-        auto get_sensitivity = [&](const mip::MIPConstraint &a_constraint,
-                                   const std::string        &a_variable_name) {
+        auto get_sensitivity = [&](const mip::MIPConstraint& a_constraint,
+                                   const std::string&        a_variable_name) {
             const int TARGET_VARIABLE_INDEX =
                 mps.variable_name_to_index_map.at(a_variable_name);
-            for (const auto &[variable_index, sensitivity] :
+            for (const auto& [variable_index, sensitivity] :
                  a_constraint.sensitivities) {
                 if (variable_index == TARGET_VARIABLE_INDEX) {
                     return sensitivity;
@@ -337,11 +337,11 @@ TEST_F(TestMPSReader, parse_columns) {
         items = {"x2", "c1", "1.0", "c2", "2.0"};
         reader.parse_columns(items, &variable_type);
 
-        auto get_sensitivity = [&](const mip::MIPConstraint &a_constraint,
-                                   const std::string        &a_variable_name) {
+        auto get_sensitivity = [&](const mip::MIPConstraint& a_constraint,
+                                   const std::string&        a_variable_name) {
             const int TARGET_VARIABLE_INDEX =
                 mps.variable_name_to_index_map.at(a_variable_name);
-            for (const auto &[variable_index, sensitivity] :
+            for (const auto& [variable_index, sensitivity] :
                  a_constraint.sensitivities) {
                 if (variable_index == TARGET_VARIABLE_INDEX) {
                     return sensitivity;
@@ -626,11 +626,11 @@ TEST_F(TestMPSReader, read_mps_00) {
     EXPECT_EQ("problem", mps.name);
 
     auto get_sensitivity =
-        [&](const std::vector<std::pair<int, double>> &a_sensitivities,
-            const std::string                         &a_variable_name) {
+        [&](const std::vector<std::pair<int, double>>& a_sensitivities,
+            const std::string&                         a_variable_name) {
             const int TARGET_VARIABLE_INDEX =
                 mps.variable_name_to_index_map.at(a_variable_name);
-            for (const auto &[variable_index, sensitivity] : a_sensitivities) {
+            for (const auto& [variable_index, sensitivity] : a_sensitivities) {
                 if (variable_index == TARGET_VARIABLE_INDEX) {
                     return sensitivity;
                 }

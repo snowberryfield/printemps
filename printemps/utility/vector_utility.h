@@ -9,45 +9,45 @@
 namespace printemps::utility {
 /*****************************************************************************/
 template <class T, class A>
-inline int count_duplicate(const std::vector<T, A> &a_ARRAY) {
+inline int count_duplicate(const std::vector<T, A>& a_ARRAY) {
     std::set<T> set(a_ARRAY.begin(), a_ARRAY.end());
     return a_ARRAY.size() - set.size();
 }
 
 /*****************************************************************************/
 template <class T, class A>
-inline int count(const std::vector<T, A> &a_ARRAY, const T a_VALUE) {
+inline int count(const std::vector<T, A>& a_ARRAY, const T a_VALUE) {
     return std::count(a_ARRAY.begin(), a_ARRAY.end(), a_VALUE);
 }
 
 /*****************************************************************************/
 template <class T, class A>
-inline T min(const std::vector<T, A> &a_ARRAY) {
+inline T min(const std::vector<T, A>& a_ARRAY) {
     return *std::min_element(a_ARRAY.begin(), a_ARRAY.end());
 }
 
 /*****************************************************************************/
 template <class T, class A>
-inline T max(const std::vector<T, A> &a_ARRAY) {
+inline T max(const std::vector<T, A>& a_ARRAY) {
     return *std::max_element(a_ARRAY.begin(), a_ARRAY.end());
 }
 
 /*****************************************************************************/
 template <class T, class A>
-inline T max_abs(const std::vector<T, A> &a_ARRAY) {
+inline T max_abs(const std::vector<T, A>& a_ARRAY) {
     return std::max(max(a_ARRAY), -min(a_ARRAY));
 }
 
 /*****************************************************************************/
 template <class T, class A>
-inline int argmin(const std::vector<T, A> &a_ARRAY) {
+inline int argmin(const std::vector<T, A>& a_ARRAY) {
     return (std::distance(a_ARRAY.begin(),
                           std::min_element(a_ARRAY.begin(), a_ARRAY.end())));
 }
 
 /*****************************************************************************/
 template <class T, class A>
-inline int argmax(const std::vector<T, A> &a_ARRAY) {
+inline int argmax(const std::vector<T, A>& a_ARRAY) {
     return (std::distance(a_ARRAY.begin(),
                           std::max_element(a_ARRAY.begin(), a_ARRAY.end())));
 }

@@ -62,14 +62,14 @@ class Neighborhood {
     PartialFeasibleEnumerationMoveGenerator<T_Variable, T_Expression>
         m_partial_feasible_enumeration;
 
-    std::vector<AbstractMoveGenerator<T_Variable, T_Expression> *>
+    std::vector<AbstractMoveGenerator<T_Variable, T_Expression>*>
         m_move_generator_ptrs;
-    std::vector<AbstractMoveGenerator<T_Variable, T_Expression> *>
+    std::vector<AbstractMoveGenerator<T_Variable, T_Expression>*>
         m_special_move_generator_ptrs;
 
-    std::vector<Move<T_Variable, T_Expression> *> m_move_ptrs;
+    std::vector<Move<T_Variable, T_Expression>*> m_move_ptrs;
 
-    const model::Model<T_Variable, T_Expression> *m_model_ptr;
+    const model::Model<T_Variable, T_Expression>* m_model_ptr;
 
     int m_number_of_updated_moves;
 
@@ -143,11 +143,11 @@ class Neighborhood {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr,
-                      const option::Option                   &a_OPTION) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr,
+                      const option::Option&                   a_OPTION) {
         m_model_ptr           = a_model_ptr;
-        auto &variable_type   = a_model_ptr->reference().variable_type;
-        auto &constraint_type = a_model_ptr->reference().constraint_type;
+        auto& variable_type   = a_model_ptr->reference().variable_type;
+        auto& constraint_type = a_model_ptr->reference().constraint_type;
 
         m_binary.setup(variable_type.binary_variable_ptrs, a_model_ptr);
         m_integer.setup(variable_type.integer_variable_ptrs, a_model_ptr,
@@ -224,7 +224,7 @@ class Neighborhood {
         }
 
         int total_max_moves = 0;
-        for (const auto &move_generator_ptr : m_move_generator_ptrs) {
+        for (const auto& move_generator_ptr : m_move_generator_ptrs) {
             if (move_generator_ptr->is_enabled()) {
                 total_max_moves += move_generator_ptr->moves().size();
             }
@@ -235,17 +235,17 @@ class Neighborhood {
             m_binary.mutable_variable_ptrs(), m_integer.mutable_variable_ptrs(),
             m_selection.mutable_variable_ptrs(), a_model_ptr, a_OPTION);
 
-        std::vector<Move<T_Variable, T_Expression> *> bivariable_move_ptrs;
-        for (auto &&move : m_selection.moves()) {
+        std::vector<Move<T_Variable, T_Expression>*> bivariable_move_ptrs;
+        for (auto&& move : m_selection.moves()) {
             bivariable_move_ptrs.push_back(&move);
         }
 
-        for (auto *move_generator_ptr : m_special_move_generator_ptrs) {
+        for (auto* move_generator_ptr : m_special_move_generator_ptrs) {
             if (move_generator_ptr == &m_chain) {
                 continue;
             }
             if (move_generator_ptr->is_enabled()) {
-                for (auto &&move : move_generator_ptr->moves()) {
+                for (auto&& move : move_generator_ptr->moves()) {
                     if (move.is_bivariable_move) {
                         bivariable_move_ptrs.push_back(&move);
                     }
@@ -270,24 +270,24 @@ class Neighborhood {
 
     /*************************************************************************/
     inline void notify_move_applied(
-        const Move<T_Variable, T_Expression> &a_MOVE) noexcept {
+        const Move<T_Variable, T_Expression>& a_MOVE) noexcept {
         if (a_MOVE.is_univariable_move) {
-            auto *variable_ptr = a_MOVE.univariable.variable_ptr;
+            auto* variable_ptr = a_MOVE.univariable.variable_ptr;
             if (variable_ptr != nullptr) {
                 m_integer.refresh_moves(variable_ptr);
                 m_selection.refresh_moves(variable_ptr);
             }
         } else if (a_MOVE.is_bivariable_move) {
             for (int i = 0; i < 2; i++) {
-                auto *variable_ptr = a_MOVE.bivariable.alterations[i].first;
+                auto* variable_ptr = a_MOVE.bivariable.alterations[i].first;
                 if (variable_ptr != nullptr) {
                     m_integer.refresh_moves(variable_ptr);
                     m_selection.refresh_moves(variable_ptr);
                 }
             }
         } else {
-            for (const auto &ALTERATION : a_MOVE.general.alterations) {
-                auto *variable_ptr = ALTERATION.first;
+            for (const auto& ALTERATION : a_MOVE.general.alterations) {
+                auto* variable_ptr = ALTERATION.first;
                 if (variable_ptr != nullptr) {
                     m_integer.refresh_moves(variable_ptr);
                     m_selection.refresh_moves(variable_ptr);
@@ -337,7 +337,7 @@ class Neighborhood {
     }
 
     /*************************************************************************/
-    inline void invalidate_cache(const Move<T_Variable, T_Expression> &a_MOVE,
+    inline void invalidate_cache(const Move<T_Variable, T_Expression>& a_MOVE,
                                  const uint16_t a_NEXT_ITERATION) noexcept {
         m_evaluation_cache.invalidate_cache(a_MOVE, a_NEXT_ITERATION);
     }
@@ -351,7 +351,7 @@ class Neighborhood {
         int number_of_updated_moves = 0;
 
         if (a_ACCEPT_ALL) {
-            for (auto *move_generator_ptr : m_move_generator_ptrs) {
+            for (auto* move_generator_ptr : m_move_generator_ptrs) {
                 if (move_generator_ptr->is_enabled()) {
                     move_generator_ptr->collect_all_moves(&m_move_ptrs);
                     number_of_updated_moves +=
@@ -363,16 +363,16 @@ class Neighborhood {
         }
 
         if (m_model_ptr != nullptr) {
-            const auto *OBJECTIVE_IMPROVABLE_VARIABLES_PTR =
+            const auto* OBJECTIVE_IMPROVABLE_VARIABLES_PTR =
                 a_ACCEPT_OBJECTIVE_IMPROVABLE
                     ? &m_model_ptr->objective_improvable_variable_ptrs()
                     : nullptr;
-            const auto *FEASIBILITY_IMPROVABLE_VARIABLES_PTR =
+            const auto* FEASIBILITY_IMPROVABLE_VARIABLES_PTR =
                 a_ACCEPT_FEASIBILITY_IMPROVABLE
                     ? &m_model_ptr->feasibility_improvable_variable_ptrs()
                     : nullptr;
 
-            for (auto *move_generator_ptr : m_move_generator_ptrs) {
+            for (auto* move_generator_ptr : m_move_generator_ptrs) {
                 if (move_generator_ptr->is_enabled()) {
                     move_generator_ptr->collect_moves(
                         OBJECTIVE_IMPROVABLE_VARIABLES_PTR,
@@ -388,19 +388,19 @@ class Neighborhood {
 
     /*************************************************************************/
     inline void remove_moves_on_fixed_variables(void) {
-        for (auto &&move_generator_ptr : m_special_move_generator_ptrs) {
+        for (auto&& move_generator_ptr : m_special_move_generator_ptrs) {
             move_generator_ptr->remove_moves_on_fixed_variables();
         }
-        std::vector<Move<T_Variable, T_Expression> *> bivariable_move_ptrs;
-        for (auto &&move : m_selection.moves()) {
+        std::vector<Move<T_Variable, T_Expression>*> bivariable_move_ptrs;
+        for (auto&& move : m_selection.moves()) {
             bivariable_move_ptrs.push_back(&move);
         }
-        for (auto *move_generator_ptr : m_special_move_generator_ptrs) {
+        for (auto* move_generator_ptr : m_special_move_generator_ptrs) {
             if (move_generator_ptr == &m_chain) {
                 continue;
             }
             if (move_generator_ptr->is_enabled()) {
-                for (auto &&move : move_generator_ptr->moves()) {
+                for (auto&& move : move_generator_ptr->moves()) {
                     if (move.is_bivariable_move) {
                         bivariable_move_ptrs.push_back(&move);
                     }
@@ -412,32 +412,32 @@ class Neighborhood {
     }
 
     /*************************************************************************/
-    inline std::vector<Move<T_Variable, T_Expression> *> &move_ptrs(
+    inline std::vector<Move<T_Variable, T_Expression>*>& move_ptrs(
         void) noexcept {
         return m_move_ptrs;
     }
 
     /*************************************************************************/
-    inline const std::vector<Move<T_Variable, T_Expression> *> &move_ptrs(
+    inline const std::vector<Move<T_Variable, T_Expression>*>& move_ptrs(
         void) const noexcept {
         return m_move_ptrs;
     }
 
     /*************************************************************************/
-    inline void shuffle_moves(std::mt19937 *a_mt19937_ptr) noexcept {
+    inline void shuffle_moves(std::mt19937* a_mt19937_ptr) noexcept {
         std::shuffle(m_move_ptrs.begin(), m_move_ptrs.end(), *a_mt19937_ptr);
     }
 
     /*************************************************************************/
     inline void reset_special_neighborhood_moves_availability(void) noexcept {
-        for (auto &&move_generator_ptr : m_special_move_generator_ptrs) {
+        for (auto&& move_generator_ptr : m_special_move_generator_ptrs) {
             move_generator_ptr->reset_availability();
         }
     }
 
     /*************************************************************************/
     inline bool is_enabled_special_neighborhood_move(void) const {
-        for (auto &&move_generator_ptr : m_special_move_generator_ptrs) {
+        for (auto&& move_generator_ptr : m_special_move_generator_ptrs) {
             if (move_generator_ptr->is_enabled()) {
                 return true;
             }
@@ -447,14 +447,14 @@ class Neighborhood {
 
     /*************************************************************************/
     inline void disable_special_neighborhood_moves(void) {
-        for (auto &&move_generator_ptr : m_special_move_generator_ptrs) {
+        for (auto&& move_generator_ptr : m_special_move_generator_ptrs) {
             move_generator_ptr->disable();
         }
     }
 
     /*************************************************************************/
     inline void enable_special_neighborhood_moves(void) {
-        for (auto &&move_generator_ptr : m_special_move_generator_ptrs) {
+        for (auto&& move_generator_ptr : m_special_move_generator_ptrs) {
             if (move_generator_ptr->moves().size() > 0) {
                 move_generator_ptr->enable();
                 move_generator_ptr->reset_availability();
@@ -464,7 +464,7 @@ class Neighborhood {
 
     /*************************************************************************/
     inline void enable_default_moves(
-        const option::NeighborhoodOption &a_OPTION) {
+        const option::NeighborhoodOption& a_OPTION) {
         if (a_OPTION.is_enabled_binary_move && m_binary.moves().size() > 0) {
             m_binary.enable();
         }
@@ -482,181 +482,181 @@ class Neighborhood {
     /*************************************************************************/
     inline BinaryMoveGenerator      //
         <T_Variable, T_Expression>  //
-            &binary(void) noexcept {
+            & binary(void) noexcept {
         return m_binary;
     }
 
     /*************************************************************************/
     inline const BinaryMoveGenerator  //
         <T_Variable, T_Expression>    //
-            &binary(void) const noexcept {
+            & binary(void) const noexcept {
         return m_binary;
     }
 
     /*************************************************************************/
     inline IntegerMoveGenerator     //
         <T_Variable, T_Expression>  //
-            &integer(void) noexcept {
+            & integer(void) noexcept {
         return m_integer;
     }
 
     /*************************************************************************/
     inline const IntegerMoveGenerator  //
         <T_Variable, T_Expression>     //
-            &integer(void) const noexcept {
+            & integer(void) const noexcept {
         return m_integer;
     }
 
     /*************************************************************************/
     inline SelectionMoveGenerator   //
         <T_Variable, T_Expression>  //
-            &selection(void) noexcept {
+            & selection(void) noexcept {
         return m_selection;
     }
 
     /*************************************************************************/
     inline const SelectionMoveGenerator  //
         <T_Variable, T_Expression>       //
-            &selection(void) const noexcept {
+            & selection(void) const noexcept {
         return m_selection;
     }
 
     /*************************************************************************/
     inline ExclusiveORMoveGenerator  //
         <T_Variable, T_Expression>   //
-            &exclusive_or(void) noexcept {
+            & exclusive_or(void) noexcept {
         return m_exclusive_or;
     }
 
     /*************************************************************************/
     inline const ExclusiveORMoveGenerator  //
         <T_Variable, T_Expression>         //
-            &exclusive_or(void) const noexcept {
+            & exclusive_or(void) const noexcept {
         return m_exclusive_or;
     }
 
     /*************************************************************************/
     inline ExclusiveNORMoveGenerator  //
         <T_Variable, T_Expression>    //
-            &exclusive_nor(void) noexcept {
+            & exclusive_nor(void) noexcept {
         return m_exclusive_nor;
     }
 
     /*************************************************************************/
     inline const ExclusiveNORMoveGenerator  //
         <T_Variable, T_Expression>          //
-            &exclusive_nor(void) const noexcept {
+            & exclusive_nor(void) const noexcept {
         return m_exclusive_nor;
     }
 
     /*************************************************************************/
     inline InvertedIntegersMoveGenerator  //
         <T_Variable, T_Expression>        //
-            &inverted_integers(void) noexcept {
+            & inverted_integers(void) noexcept {
         return m_inverted_integers;
     }
 
     /*************************************************************************/
     inline const InvertedIntegersMoveGenerator  //
         <T_Variable, T_Expression>              //
-            &inverted_integers(void) const noexcept {
+            & inverted_integers(void) const noexcept {
         return m_inverted_integers;
     }
 
     /*************************************************************************/
     inline BalancedIntegersMoveGenerator  //
         <T_Variable, T_Expression>        //
-            &balanced_integers(void) noexcept {
+            & balanced_integers(void) noexcept {
         return m_balanced_integers;
     }
 
     /*************************************************************************/
     inline const BalancedIntegersMoveGenerator  //
         <T_Variable, T_Expression>              //
-            &balanced_integers(void) const noexcept {
+            & balanced_integers(void) const noexcept {
         return m_balanced_integers;
     }
 
     /*************************************************************************/
     inline ConstantSumIntegersMoveGenerator  //
         <T_Variable, T_Expression>           //
-            &constant_sum_integers(void) noexcept {
+            & constant_sum_integers(void) noexcept {
         return m_constant_sum_integers;
     }
 
     /*************************************************************************/
     inline const ConstantSumIntegersMoveGenerator  //
         <T_Variable, T_Expression>                 //
-            &constant_sum_integers(void) const noexcept {
+            & constant_sum_integers(void) const noexcept {
         return m_constant_sum_integers;
     }
 
     /*************************************************************************/
     inline ConstantDifferenceIntegersMoveGenerator  //
         <T_Variable, T_Expression>                  //
-            &constant_difference_integers(void) noexcept {
+            & constant_difference_integers(void) noexcept {
         return m_constant_difference_integers;
     }
 
     /*************************************************************************/
     inline const ConstantDifferenceIntegersMoveGenerator  //
         <T_Variable, T_Expression>                        //
-            &constant_difference_integers(void) const noexcept {
+            & constant_difference_integers(void) const noexcept {
         return m_constant_difference_integers;
     }
 
     /*************************************************************************/
     inline ConstantRatioIntegersMoveGenerator  //
         <T_Variable, T_Expression>             //
-            &constant_ratio_integers(void) noexcept {
+            & constant_ratio_integers(void) noexcept {
         return m_constant_ratio_integers;
     }
 
     /*************************************************************************/
     inline const ConstantRatioIntegersMoveGenerator  //
         <T_Variable, T_Expression>                   //
-            &constant_ratio_integers(void) const noexcept {
+            & constant_ratio_integers(void) const noexcept {
         return m_constant_ratio_integers;
     }
 
     /*************************************************************************/
     inline AggregationMoveGenerator  //
         <T_Variable, T_Expression>   //
-            &aggregation(void) noexcept {
+            & aggregation(void) noexcept {
         return m_aggregation;
     }
 
     /*************************************************************************/
     inline const AggregationMoveGenerator  //
         <T_Variable, T_Expression>         //
-            &aggregation(void) const noexcept {
+            & aggregation(void) const noexcept {
         return m_aggregation;
     }
 
     /*************************************************************************/
     inline PrecedenceMoveGenerator  //
         <T_Variable, T_Expression>  //
-            &precedence(void) noexcept {
+            & precedence(void) noexcept {
         return m_precedence;
     }
 
     /*************************************************************************/
     inline const PrecedenceMoveGenerator  //
         <T_Variable, T_Expression>        //
-            &precedence(void) const noexcept {
+            & precedence(void) const noexcept {
         return m_precedence;
     }
 
     /*************************************************************************/
     inline VariableBoundMoveGenerator  //
         <T_Variable, T_Expression>     //
-            &variable_bound(void) noexcept {
+            & variable_bound(void) noexcept {
         return m_variable_bound;
     }
 
     /*************************************************************************/
     inline const VariableBoundMoveGenerator  //
-        <T_Variable, T_Expression> &
+        <T_Variable, T_Expression>&
         variable_bound(void) const noexcept {
         return m_variable_bound;
     }
@@ -664,70 +664,70 @@ class Neighborhood {
     /*************************************************************************/
     inline SoftSelectionMoveGenerator  //
         <T_Variable, T_Expression>     //
-            &soft_selection(void) noexcept {
+            & soft_selection(void) noexcept {
         return m_soft_selection;
     }
 
     /*************************************************************************/
     inline const SoftSelectionMoveGenerator  //
         <T_Variable, T_Expression>           //
-            &soft_selection(void) const noexcept {
+            & soft_selection(void) const noexcept {
         return m_soft_selection;
     }
 
     /*************************************************************************/
     inline TrinomialExclusiveNORMoveGenerator  //
         <T_Variable, T_Expression>             //
-            &trinomial_exclusive_nor(void) noexcept {
+            & trinomial_exclusive_nor(void) noexcept {
         return m_trinomial_exclusive_nor;
     }
 
     /*************************************************************************/
     inline const TrinomialExclusiveNORMoveGenerator  //
         <T_Variable, T_Expression>                   //
-            &trinomial_exclusive_nor(void) const noexcept {
+            & trinomial_exclusive_nor(void) const noexcept {
         return m_trinomial_exclusive_nor;
     }
 
     /*************************************************************************/
     inline ChainMoveGenerator       //
         <T_Variable, T_Expression>  //
-            &chain(void) noexcept {
+            & chain(void) noexcept {
         return m_chain;
     }
 
     /*************************************************************************/
     inline const ChainMoveGenerator  //
         <T_Variable, T_Expression>   //
-            &chain(void) const noexcept {
+            & chain(void) const noexcept {
         return m_chain;
     }
 
     /*************************************************************************/
     inline TwoFlipMoveGenerator     //
         <T_Variable, T_Expression>  //
-            &two_flip(void) noexcept {
+            & two_flip(void) noexcept {
         return m_two_flip;
     }
 
     /*************************************************************************/
     inline const TwoFlipMoveGenerator  //
         <T_Variable, T_Expression>     //
-            &two_flip(void) const noexcept {
+            & two_flip(void) const noexcept {
         return m_two_flip;
     }
 
     /*************************************************************************/
     inline PartialFeasibleEnumerationMoveGenerator  //
         <T_Variable, T_Expression>                  //
-            &partial_feasible_enumeration(void) noexcept {
+            & partial_feasible_enumeration(void) noexcept {
         return m_partial_feasible_enumeration;
     }
 
     /*************************************************************************/
     inline const PartialFeasibleEnumerationMoveGenerator  //
         <T_Variable, T_Expression>                        //
-            &partial_feasible_enumeration(void) const noexcept {
+            & partial_feasible_enumeration(void) const noexcept {
         return m_partial_feasible_enumeration;
     }
 
@@ -737,13 +737,13 @@ class Neighborhood {
     }
 
     /*************************************************************************/
-    inline evaluation_cache::EvaluationCache<T_Variable, T_Expression> &
+    inline evaluation_cache::EvaluationCache<T_Variable, T_Expression>&
     evaluation_cache(void) noexcept {
         return m_evaluation_cache;
     }
 
     /*************************************************************************/
-    inline const evaluation_cache::EvaluationCache<T_Variable, T_Expression> &
+    inline const evaluation_cache::EvaluationCache<T_Variable, T_Expression>&
     evaluation_cache(void) const noexcept {
         return m_evaluation_cache;
     }

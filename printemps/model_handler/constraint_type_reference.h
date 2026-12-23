@@ -10,69 +10,69 @@ namespace printemps::model_handler {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 struct ConstraintTypeReference {
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         empty_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         singleton_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         exclusive_or_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         exclusive_nor_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         inverted_integers_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         balanced_integers_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         constant_sum_integers_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         constant_difference_integers_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         constant_ratio_integers_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         aggregation_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         precedence_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         variable_bound_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         trinomial_exclusive_nor_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         all_or_nothing_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         set_partitioning_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         set_packing_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         set_covering_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         cardinality_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         invariant_knapsack_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         multiple_covering_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         binary_flow_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         integer_flow_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         soft_selection_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         min_max_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         max_min_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         intermediate_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         equation_knapsack_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         bin_packing_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         knapsack_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         integer_knapsack_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         gf2_ptrs;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         general_linear_ptrs;
 
     /*************************************************************************/
@@ -123,7 +123,7 @@ struct ConstraintTypeReference {
             &this->set_covering_ptrs,       &this->cardinality_ptrs,
             &this->invariant_knapsack_ptrs, &this->multiple_covering_ptrs};
         return std::any_of(CONTAINERS.begin(), CONTAINERS.end(),
-                           [](const auto *v) { return !v->empty(); });
+                           [](const auto* v) { return !v->empty(); });
     }
 };
 }  // namespace printemps::model_handler

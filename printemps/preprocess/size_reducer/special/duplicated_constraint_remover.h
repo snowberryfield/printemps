@@ -26,7 +26,7 @@ class DuplicatedConstraintRemover {
     inline static const std::string LABEL = "Duplicated Constraint Remover";
 
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -36,7 +36,7 @@ class DuplicatedConstraintRemover {
 
     /*************************************************************************/
     DuplicatedConstraintRemover(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -46,7 +46,7 @@ class DuplicatedConstraintRemover {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         this->m_model_ptr = a_model_ptr;
     }
@@ -55,7 +55,7 @@ class DuplicatedConstraintRemover {
     inline std::vector<ProblemReductionAction<T_Variable, T_Expression>>
     extract(void) {
         std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
-        auto &reference = m_model_ptr->reference().constraint_type;
+        auto& reference = m_model_ptr->reference().constraint_type;
 
         const auto CONSTRAINT_PTRS_PTRS = {
             &reference.singleton_ptrs,
@@ -89,20 +89,20 @@ class DuplicatedConstraintRemover {
             &reference.gf2_ptrs,
             &reference.general_linear_ptrs};
 
-        for (const auto *constraint_ptrs_ptr : CONSTRAINT_PTRS_PTRS) {
+        for (const auto* constraint_ptrs_ptr : CONSTRAINT_PTRS_PTRS) {
             auto constraint_ptrs = *constraint_ptrs_ptr;
             if (constraint_ptrs.size() <= 1) {
                 continue;
             }
 
-            for (auto *constraint_ptr : constraint_ptrs) {
+            for (auto* constraint_ptr : constraint_ptrs) {
                 constraint_ptr->expression().setup_hash();
             }
 
             const int CONSTRAINTS_SIZE = constraint_ptrs.size();
 
             std::stable_sort(constraint_ptrs.begin(), constraint_ptrs.end(),
-                             [](const auto *a_FIRST, const auto *a_SECOND) {
+                             [](const auto* a_FIRST, const auto* a_SECOND) {
                                  return a_FIRST->expression().hash() <
                                         a_SECOND->expression().hash();
                              });
@@ -152,11 +152,11 @@ class DuplicatedConstraintRemover {
 
     /*************************************************************************/
     inline DuplicatedConstraintRemoverResult<T_Variable, T_Expression> apply(
-        const std::vector<ProblemReductionAction<T_Variable, T_Expression>>
-            &a_ACTIONS) {
+        const std::vector<ProblemReductionAction<T_Variable, T_Expression>>&
+            a_ACTIONS) {
         DuplicatedConstraintRemoverResult<T_Variable, T_Expression> result;
         result.actions = a_ACTIONS;
-        for (const auto &action : a_ACTIONS) {
+        for (const auto& action : a_ACTIONS) {
             if (action.type == ProblemReductionActionType::DisableConstraint) {
                 if (action.constraint_ptr != nullptr &&
                     action.constraint_ptr->is_enabled()) {
@@ -170,9 +170,9 @@ class DuplicatedConstraintRemover {
 
     /*************************************************************************/
     inline void print(
-        const DuplicatedConstraintRemoverResult<T_Variable, T_Expression>
-            &a_RESULT) const {
-        for (const auto &action : a_RESULT.actions) {
+        const DuplicatedConstraintRemoverResult<T_Variable, T_Expression>&
+            a_RESULT) const {
+        for (const auto& action : a_RESULT.actions) {
             if (action.type == ProblemReductionActionType::DisableConstraint &&
                 action.constraint_ptr != nullptr) {
                 const auto MESSAGE =

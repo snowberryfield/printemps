@@ -20,9 +20,9 @@ template <class T_Variable, class T_Expression>
 class IntegerMoveGenerator
     : public AbstractMoveGenerator<T_Variable, T_Expression> {
    private:
-    std::vector<model_component::Variable<T_Variable, T_Expression> *>
+    std::vector<model_component::Variable<T_Variable, T_Expression>*>
                                             m_mutable_variable_ptrs;
-    model::Model<T_Variable, T_Expression> *m_model_ptr         = nullptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr         = nullptr;
     int                                     m_move_index_offset = 0;
 
    public:
@@ -41,9 +41,9 @@ class IntegerMoveGenerator
 
     /*************************************************************************/
     inline void setup(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-                                               &a_RAW_VARIABLE_PTRS,
-        model::Model<T_Variable, T_Expression> *a_model_ptr         = nullptr,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>&
+                                                a_RAW_VARIABLE_PTRS,
+        model::Model<T_Variable, T_Expression>* a_model_ptr         = nullptr,
         const int                               a_MOVE_INDEX_OFFSET = 0) {
         this->initialize();
         m_move_index_offset = a_MOVE_INDEX_OFFSET;
@@ -71,7 +71,7 @@ class IntegerMoveGenerator
         this->m_flags.resize(4 * VARIABLES_SIZE);
 
         for (int i = 0; i < VARIABLES_SIZE; i++) {
-            auto &move = this->m_moves[4 * i];
+            auto& move = this->m_moves[4 * i];
 
             move.type                         = MoveType::Integer;
             move.univariable.variable_ptr     = m_mutable_variable_ptrs[i];
@@ -107,10 +107,9 @@ class IntegerMoveGenerator
     }
 
     /*************************************************************************/
-    inline void refresh_moves(
-        const model_component::Variable<T_Variable, T_Expression>
-                 *a_VARIABLE_PTR,
-        const int a_VARIABLE_INDEX) noexcept {
+    inline void refresh_moves(const model_component::Variable<
+                                  T_Variable, T_Expression>* a_VARIABLE_PTR,
+                              const int a_VARIABLE_INDEX) noexcept {
         constexpr int DELTA_MAX   = 10000;
         const auto    VALUE       = a_VARIABLE_PTR->value();
         const auto    LOWER_BOUND = a_VARIABLE_PTR->lower_bound();
@@ -152,8 +151,8 @@ class IntegerMoveGenerator
 
     /*************************************************************************/
     inline void refresh_moves(
-        const model_component::Variable<T_Variable, T_Expression>
-            *a_VARIABLE_PTR) noexcept {
+        const model_component::Variable<T_Variable, T_Expression>*
+            a_VARIABLE_PTR) noexcept {
         const int VARIABLE_INDEX = this->move_index(a_VARIABLE_PTR);
         if (VARIABLE_INDEX >= 0) {
             this->refresh_moves(a_VARIABLE_PTR, VARIABLE_INDEX);
@@ -171,7 +170,7 @@ class IntegerMoveGenerator
 
     /*************************************************************************/
     inline void collect_all_moves(
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs) override {
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs) override {
         const int MOVES_SIZE = static_cast<int>(this->m_moves.size());
         for (int i = 0; i < MOVES_SIZE; i++) {
             if (this->m_moves[i].is_available) {
@@ -182,11 +181,11 @@ class IntegerMoveGenerator
 
     /*************************************************************************/
     inline void collect_moves(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs,
         [[maybe_unused]] const bool a_IS_GLOBAL_SEARCH = false) override {
         const bool HAS_OBJECTIVE =
             (a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS != nullptr) &&
@@ -200,7 +199,7 @@ class IntegerMoveGenerator
         }
 
         auto collect_moves_without_check = [this, a_move_ptrs](
-                                               const auto *a_VARIABLE_PTR) {
+                                               const auto* a_VARIABLE_PTR) {
             const int VARIABLE_INDEX = this->move_index(a_VARIABLE_PTR);
             if (VARIABLE_INDEX >= 0) {
                 const int BASE_INDEX = 4 * VARIABLE_INDEX;
@@ -213,7 +212,7 @@ class IntegerMoveGenerator
         };
 
         if (!HAS_OBJECTIVE && HAS_FEASIBILITY) {
-            for (const auto *variable_ptr :
+            for (const auto* variable_ptr :
                  *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS) {
                 collect_moves_without_check(variable_ptr);
             }
@@ -221,7 +220,7 @@ class IntegerMoveGenerator
         }
 
         if (HAS_OBJECTIVE && !HAS_FEASIBILITY) {
-            for (const auto *variable_ptr :
+            for (const auto* variable_ptr :
                  *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS) {
                 collect_moves_without_check(variable_ptr);
             }
@@ -230,7 +229,7 @@ class IntegerMoveGenerator
 
         const int START = static_cast<int>(a_move_ptrs->size());
         auto      collect_moves_for_variable = [this, a_move_ptrs](
-                                              const auto *a_VARIABLE_PTR) {
+                                              const auto* a_VARIABLE_PTR) {
             const int VARIABLE_INDEX = this->move_index(a_VARIABLE_PTR);
             if (VARIABLE_INDEX >= 0 && !this->m_flags.get(VARIABLE_INDEX)) {
                 this->m_flags.set(VARIABLE_INDEX, true);
@@ -243,10 +242,10 @@ class IntegerMoveGenerator
             }
         };
 
-        for (const auto *variable_ptr : *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS) {
+        for (const auto* variable_ptr : *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS) {
             collect_moves_for_variable(variable_ptr);
         }
-        for (const auto *variable_ptr :
+        for (const auto* variable_ptr :
              *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS) {
             collect_moves_for_variable(variable_ptr);
         }
@@ -254,7 +253,7 @@ class IntegerMoveGenerator
         const int NUMBER_OF_COLLECTED_MOVES =
             static_cast<int>(a_move_ptrs->size());
         if (!this->m_moves.empty()) {
-            const auto *MOVES_DATA = &this->m_moves[0];
+            const auto* MOVES_DATA = &this->m_moves[0];
             for (int i = START; i < NUMBER_OF_COLLECTED_MOVES; i++) {
                 const int VARIABLE_INDEX =
                     static_cast<int>((*a_move_ptrs)[i] - MOVES_DATA) / 4;
@@ -265,7 +264,7 @@ class IntegerMoveGenerator
 
     /*************************************************************************/
     inline const std::vector<
-        model_component::Variable<T_Variable, T_Expression> *> &
+        model_component::Variable<T_Variable, T_Expression>*>&
     mutable_variable_ptrs(void) const noexcept {
         return m_mutable_variable_ptrs;
     }

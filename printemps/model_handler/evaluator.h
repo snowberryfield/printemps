@@ -11,14 +11,14 @@ namespace printemps::model_handler {
 template <class T_Variable, class T_Expression>
 class Evaluator {
    private:
-    const model::Model<T_Variable, T_Expression> *m_model_ptr;
+    const model::Model<T_Variable, T_Expression>* m_model_ptr;
 
     /*************************************************************************/
     inline solution::SolutionScore create_solution_score(
         const double a_OBJECTIVE, const double a_TOTAL_VIOLATION,
         const double a_LOCAL_PENALTY,
         const bool   a_IS_FEASIBILITY_IMPROVABLE) const noexcept {
-        const auto  &MODEL = *m_model_ptr;
+        const auto&  MODEL = *m_model_ptr;
         const double OBJECTIVE_IMPROVEMENT =
             MODEL.m_objective.value() * MODEL.sign() - a_OBJECTIVE;
 
@@ -47,7 +47,7 @@ class Evaluator {
         const double a_OBJECTIVE, const double a_TOTAL_VIOLATION,
         const double a_LOCAL_PENALTY,
         const bool   a_IS_FEASIBILITY_IMPROVABLE) const noexcept {
-        const auto  &MODEL = *m_model_ptr;
+        const auto&  MODEL = *m_model_ptr;
         const double OBJECTIVE_IMPROVEMENT =
             MODEL.m_objective.value() * MODEL.sign() - a_OBJECTIVE;
 
@@ -95,7 +95,7 @@ class Evaluator {
     }
 
     /*************************************************************************/
-    Evaluator(const model::Model<T_Variable, T_Expression> *a_MODEL_PTR) {
+    Evaluator(const model::Model<T_Variable, T_Expression>* a_MODEL_PTR) {
         this->setup(a_MODEL_PTR);
     }
 
@@ -106,16 +106,16 @@ class Evaluator {
 
     /*************************************************************************/
     inline void setup(
-        const model::Model<T_Variable, T_Expression> *a_MODEL_PTR) noexcept {
+        const model::Model<T_Variable, T_Expression>* a_MODEL_PTR) noexcept {
         this->initialize();
         m_model_ptr = a_MODEL_PTR;
     }
 
     /*************************************************************************/
     inline solution::SolutionScore evaluate(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE)
         const noexcept {
-        const auto &MODEL = *m_model_ptr;
+        const auto& MODEL = *m_model_ptr;
 
         double total_violation = 0.0;
         double local_penalty   = 0.0;
@@ -124,7 +124,7 @@ class Evaluator {
         bool      is_feasibility_improvable = false;
 
         for (int i = 0; i < CONSTRAINT_PROXIES_SIZE; i++) {
-            auto &constraints =
+            auto& constraints =
                 MODEL.m_constraint_proxies[i].flat_indexed_constraints();
 
             const int CONSTRAINTS_SIZE = constraints.size();
@@ -179,8 +179,8 @@ class Evaluator {
               bool T_AllCoefficientsOne = false,
               class T_Score             = solution::SolutionScore>
     inline T_Score evaluate(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
-        const solution::SolutionScore &a_CURRENT_SCORE) const noexcept {
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE,
+        const solution::SolutionScore& a_CURRENT_SCORE) const noexcept {
         if (a_MOVE.is_binary_move) {
             return this->evaluate_binary<T_IgnoreEvaluation,
                                          T_AllCoefficientsOne, T_Score>(
@@ -209,9 +209,9 @@ class Evaluator {
               bool T_AllCoefficientsOne = false,
               class T_Score             = solution::SolutionScore>
     inline T_Score evaluate_binary(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
-        const solution::SolutionScore &a_CURRENT_SCORE) const noexcept {
-        const auto &MODEL = *m_model_ptr;
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE,
+        const solution::SolutionScore& a_CURRENT_SCORE) const noexcept {
+        const auto& MODEL = *m_model_ptr;
 
         double diff_total_violation = 0.0;
         double diff_local_penalty   = 0.0;
@@ -220,7 +220,7 @@ class Evaluator {
 
         bool is_feasibility_improvable = false;
 
-        const auto *VARIABLE_PTR   = a_MOVE.univariable.variable_ptr;
+        const auto* VARIABLE_PTR   = a_MOVE.univariable.variable_ptr;
         const bool  IS_FLIP_TO_ONE = (VARIABLE_PTR->value() == 0);
 
         const bool IS_UNIT_COEFFICIENT =
@@ -230,12 +230,12 @@ class Evaluator {
         const int NUMBER_OF_CONSTRAINTS = VARIABLE_PTR->number_of_constraints();
 
         if (IS_UNIT_COEFFICIENT) {
-            const auto *const *constraint_ptrs =
+            const auto* const* constraint_ptrs =
                 VARIABLE_PTR->constraint_compact_ptrs_data();
 
             if (IS_FLIP_TO_ONE) {
                 for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
-                    const auto &CONSTRAINT_COMPACT = *constraint_ptrs[i];
+                    const auto& CONSTRAINT_COMPACT = *constraint_ptrs[i];
 
                     if constexpr (T_IgnoreEvaluation) {
                         if (CONSTRAINT_COMPACT.flags &
@@ -288,7 +288,7 @@ class Evaluator {
                 }
             } else {
                 for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
-                    const auto &CONSTRAINT_COMPACT = *constraint_ptrs[i];
+                    const auto& CONSTRAINT_COMPACT = *constraint_ptrs[i];
 
                     if constexpr (T_IgnoreEvaluation) {
                         if (CONSTRAINT_COMPACT.flags &
@@ -341,13 +341,13 @@ class Evaluator {
                 }
             }
         } else {
-            const auto *SENSITIVITIES =
+            const auto* SENSITIVITIES =
                 VARIABLE_PTR->constraint_sensitivities_compact_data();
 
             if (IS_FLIP_TO_ONE) {
                 for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
-                    const auto &SENSITIVITY        = SENSITIVITIES[i];
-                    const auto &CONSTRAINT_COMPACT = *SENSITIVITY.first;
+                    const auto& SENSITIVITY        = SENSITIVITIES[i];
+                    const auto& CONSTRAINT_COMPACT = *SENSITIVITY.first;
 
                     if constexpr (T_IgnoreEvaluation) {
                         if (CONSTRAINT_COMPACT.flags &
@@ -401,8 +401,8 @@ class Evaluator {
                 }
             } else {
                 for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
-                    const auto &SENSITIVITY        = SENSITIVITIES[i];
-                    const auto &CONSTRAINT_COMPACT = *SENSITIVITY.first;
+                    const auto& SENSITIVITY        = SENSITIVITIES[i];
+                    const auto& CONSTRAINT_COMPACT = *SENSITIVITY.first;
 
                     if constexpr (T_IgnoreEvaluation) {
                         if (CONSTRAINT_COMPACT.flags &
@@ -479,9 +479,9 @@ class Evaluator {
     template <bool T_IgnoreEvaluation   = true,  //
               bool T_AllCoefficientsOne = false>
     inline solution::EvaluationScoreDiff evaluate_binary_diff(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE)
         const noexcept {
-        const auto &MODEL = *m_model_ptr;
+        const auto& MODEL = *m_model_ptr;
 
         solution::EvaluationScoreDiff diff;
 
@@ -492,7 +492,7 @@ class Evaluator {
 
         bool is_feasibility_improvable = false;
 
-        const auto *VARIABLE_PTR   = a_MOVE.univariable.variable_ptr;
+        const auto* VARIABLE_PTR   = a_MOVE.univariable.variable_ptr;
         const bool  IS_FLIP_TO_ONE = (VARIABLE_PTR->value() == 0);
 
         const bool IS_UNIT_COEFFICIENT =
@@ -502,12 +502,12 @@ class Evaluator {
         const int NUMBER_OF_CONSTRAINTS = VARIABLE_PTR->number_of_constraints();
 
         if (IS_UNIT_COEFFICIENT) {
-            const auto *const *constraint_ptrs =
+            const auto* const* constraint_ptrs =
                 VARIABLE_PTR->constraint_compact_ptrs_data();
 
             if (IS_FLIP_TO_ONE) {
                 for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
-                    const auto &CONSTRAINT_COMPACT = *constraint_ptrs[i];
+                    const auto& CONSTRAINT_COMPACT = *constraint_ptrs[i];
 
                     if constexpr (T_IgnoreEvaluation) {
                         if (CONSTRAINT_COMPACT.flags &
@@ -560,7 +560,7 @@ class Evaluator {
                 }
             } else {
                 for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
-                    const auto &CONSTRAINT_COMPACT = *constraint_ptrs[i];
+                    const auto& CONSTRAINT_COMPACT = *constraint_ptrs[i];
 
                     if constexpr (T_IgnoreEvaluation) {
                         if (CONSTRAINT_COMPACT.flags &
@@ -613,12 +613,12 @@ class Evaluator {
                 }
             }
         } else {
-            const auto *SENSITIVITIES =
+            const auto* SENSITIVITIES =
                 VARIABLE_PTR->constraint_sensitivities_compact_data();
 
             for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
-                const auto &SENSITIVITY        = SENSITIVITIES[i];
-                const auto &CONSTRAINT_COMPACT = *SENSITIVITY.first;
+                const auto& SENSITIVITY        = SENSITIVITIES[i];
+                const auto& CONSTRAINT_COMPACT = *SENSITIVITY.first;
 
                 if constexpr (T_IgnoreEvaluation) {
                     if (CONSTRAINT_COMPACT.flags &
@@ -697,9 +697,9 @@ class Evaluator {
     template <bool T_IgnoreEvaluation   = true,  //
               bool T_AllCoefficientsOne = false>
     inline solution::EvaluationScoreDiff evaluate_integer_diff(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE)
         const noexcept {
-        const auto &MODEL = *m_model_ptr;
+        const auto& MODEL = *m_model_ptr;
 
         solution::EvaluationScoreDiff diff;
 
@@ -710,7 +710,7 @@ class Evaluator {
 
         bool is_feasibility_improvable = false;
 
-        const auto *VARIABLE_PTR = a_MOVE.univariable.variable_ptr;
+        const auto* VARIABLE_PTR = a_MOVE.univariable.variable_ptr;
         const auto  VARIABLE_VALUE_DIFF =
             a_MOVE.univariable.target_value - VARIABLE_PTR->value();
         const T_Expression VALUE_DIFF =
@@ -723,11 +723,11 @@ class Evaluator {
         const int NUMBER_OF_CONSTRAINTS = VARIABLE_PTR->number_of_constraints();
 
         if (IS_UNIT_COEFFICIENT) {
-            const auto *const *constraint_ptrs =
+            const auto* const* constraint_ptrs =
                 VARIABLE_PTR->constraint_compact_ptrs_data();
 
             for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
-                const auto &CONSTRAINT_COMPACT = *constraint_ptrs[i];
+                const auto& CONSTRAINT_COMPACT = *constraint_ptrs[i];
 
                 if constexpr (T_IgnoreEvaluation) {
                     if (CONSTRAINT_COMPACT.flags &
@@ -778,12 +778,12 @@ class Evaluator {
                     violation_difference < -constant::EPSILON;
             }
         } else {
-            const auto *SENSITIVITIES =
+            const auto* SENSITIVITIES =
                 VARIABLE_PTR->constraint_sensitivities_compact_data();
 
             for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
-                const auto &SENSITIVITY        = SENSITIVITIES[i];
-                const auto &CONSTRAINT_COMPACT = *SENSITIVITY.first;
+                const auto& SENSITIVITY        = SENSITIVITIES[i];
+                const auto& CONSTRAINT_COMPACT = *SENSITIVITY.first;
 
                 if constexpr (T_IgnoreEvaluation) {
                     if (CONSTRAINT_COMPACT.flags &
@@ -862,8 +862,8 @@ class Evaluator {
               bool T_AllCoefficientsOne = false,
               class T_Score             = solution::SolutionScore>
     inline T_Score evaluate_integer(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
-        const solution::SolutionScore &a_CURRENT_SCORE) const noexcept {
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE,
+        const solution::SolutionScore& a_CURRENT_SCORE) const noexcept {
         return this->evaluate_single<T_IgnoreEvaluation, T_AllCoefficientsOne,
                                      T_Score>(a_MOVE, a_CURRENT_SCORE);
     }
@@ -873,9 +873,9 @@ class Evaluator {
               bool T_AllCoefficientsOne = false,
               class T_Score             = solution::SolutionScore>
     inline T_Score evaluate_single(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
-        const solution::SolutionScore &a_CURRENT_SCORE) const noexcept {
-        const auto &MODEL = *m_model_ptr;
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE,
+        const solution::SolutionScore& a_CURRENT_SCORE) const noexcept {
+        const auto& MODEL = *m_model_ptr;
 
         double diff_total_violation = 0.0;
         double diff_local_penalty   = 0.0;
@@ -884,7 +884,7 @@ class Evaluator {
 
         bool is_feasibility_improvable = false;
 
-        const auto *VARIABLE_PTR = a_MOVE.univariable.variable_ptr;
+        const auto* VARIABLE_PTR = a_MOVE.univariable.variable_ptr;
         const auto  VARIABLE_VALUE_DIFF =
             a_MOVE.univariable.target_value - VARIABLE_PTR->value();
         const T_Expression VALUE_DIFF =
@@ -897,11 +897,11 @@ class Evaluator {
         const int NUMBER_OF_CONSTRAINTS = VARIABLE_PTR->number_of_constraints();
 
         if (IS_UNIT_COEFFICIENT) {
-            const auto *const *constraint_ptrs =
+            const auto* const* constraint_ptrs =
                 VARIABLE_PTR->constraint_compact_ptrs_data();
 
             for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
-                const auto &CONSTRAINT_COMPACT = *constraint_ptrs[i];
+                const auto& CONSTRAINT_COMPACT = *constraint_ptrs[i];
 
                 if constexpr (T_IgnoreEvaluation) {
                     if (CONSTRAINT_COMPACT.flags &
@@ -952,12 +952,12 @@ class Evaluator {
                     violation_difference < -constant::EPSILON;
             }
         } else {
-            const auto *SENSITIVITIES =
+            const auto* SENSITIVITIES =
                 VARIABLE_PTR->constraint_sensitivities_compact_data();
 
             for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
-                const auto &SENSITIVITY        = SENSITIVITIES[i];
-                const auto &CONSTRAINT_COMPACT = *SENSITIVITY.first;
+                const auto& SENSITIVITY        = SENSITIVITIES[i];
+                const auto& CONSTRAINT_COMPACT = *SENSITIVITY.first;
 
                 if constexpr (T_IgnoreEvaluation) {
                     if (CONSTRAINT_COMPACT.flags &
@@ -1031,18 +1031,18 @@ class Evaluator {
               bool T_AllCoefficientsOne = false,
               class T_Score             = solution::SolutionScore>
     inline T_Score evaluate_two_variables(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
-        const solution::SolutionScore &a_CURRENT_SCORE) const noexcept {
-        const auto &MODEL = *m_model_ptr;
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE,
+        const solution::SolutionScore& a_CURRENT_SCORE) const noexcept {
+        const auto& MODEL = *m_model_ptr;
 
         double diff_total_violation      = 0.0;
         double diff_local_penalty        = 0.0;
         bool   is_feasibility_improvable = false;
 
-        const auto *VARIABLE_PTR_FIRST =
+        const auto* VARIABLE_PTR_FIRST =
             a_MOVE.is_bivariable_move ? a_MOVE.bivariable.alterations[0].first
                                       : a_MOVE.general.alterations[0].first;
-        const auto *VARIABLE_PTR_SECOND =
+        const auto* VARIABLE_PTR_SECOND =
             a_MOVE.is_bivariable_move ? a_MOVE.bivariable.alterations[1].first
                                       : a_MOVE.general.alterations[1].first;
 
@@ -1066,7 +1066,7 @@ class Evaluator {
 
         auto evaluate_compact_constraint =
             [&](const model_component::ConstraintCompact<
-                    T_Variable, T_Expression> &a_CONSTRAINT_COMPACT,
+                    T_Variable, T_Expression>& a_CONSTRAINT_COMPACT,
                 const T_Expression             a_CONSTRAINT_VALUE) {
                 if ((a_CONSTRAINT_COMPACT.flags &
                      model_component::CONSTRAINT_COMPACT_ENABLED) == 0) {
@@ -1111,9 +1111,9 @@ class Evaluator {
              VARIABLE_PTR_SECOND->is_all_one_constraint_coefficients());
 
         if (IS_BOTH_UNIT_COEFFICIENT) {
-            const auto &COMPACT_PTRS_FIRST =
+            const auto& COMPACT_PTRS_FIRST =
                 VARIABLE_PTR_FIRST->constraint_compact_ptrs();
-            const auto &COMPACT_PTRS_SECOND =
+            const auto& COMPACT_PTRS_SECOND =
                 VARIABLE_PTR_SECOND->constraint_compact_ptrs();
 
             const int COMPACT_PTRS_FIRST_SIZE  = COMPACT_PTRS_FIRST.size();
@@ -1128,8 +1128,8 @@ class Evaluator {
 
             while (first_index < COMPACT_PTRS_FIRST_SIZE &&
                    second_index < COMPACT_PTRS_SECOND_SIZE) {
-                const auto *COMPACT_PTR_FIRST = COMPACT_PTRS_FIRST[first_index];
-                const auto *COMPACT_PTR_SECOND =
+                const auto* COMPACT_PTR_FIRST = COMPACT_PTRS_FIRST[first_index];
+                const auto* COMPACT_PTR_SECOND =
                     COMPACT_PTRS_SECOND[second_index];
 
                 const int FIRST_GLOBAL_INDEX = COMPACT_PTR_FIRST->global_index;
@@ -1165,7 +1165,7 @@ class Evaluator {
             }
 
             while (first_index < COMPACT_PTRS_FIRST_SIZE) {
-                const auto *COMPACT_PTR_FIRST = COMPACT_PTRS_FIRST[first_index];
+                const auto* COMPACT_PTR_FIRST = COMPACT_PTRS_FIRST[first_index];
                 const auto  CONSTRAINT_VALUE =
                     COMPACT_PTR_FIRST->constraint_value + VALUE_DIFF_FIRST;
                 evaluate_compact_constraint(*COMPACT_PTR_FIRST,
@@ -1174,7 +1174,7 @@ class Evaluator {
             }
 
             while (second_index < COMPACT_PTRS_SECOND_SIZE) {
-                const auto *COMPACT_PTR_SECOND =
+                const auto* COMPACT_PTR_SECOND =
                     COMPACT_PTRS_SECOND[second_index];
                 const auto CONSTRAINT_VALUE =
                     COMPACT_PTR_SECOND->constraint_value + VALUE_DIFF_SECOND;
@@ -1183,9 +1183,9 @@ class Evaluator {
                 second_index++;
             }
         } else {
-            const auto &SENSITIVITIES_FIRST =
+            const auto& SENSITIVITIES_FIRST =
                 VARIABLE_PTR_FIRST->constraint_sensitivities_compact();
-            const auto &SENSITIVITIES_SECOND =
+            const auto& SENSITIVITIES_SECOND =
                 VARIABLE_PTR_SECOND->constraint_sensitivities_compact();
 
             const int SENSITIVITIES_FIRST_SIZE  = SENSITIVITIES_FIRST.size();
@@ -1198,9 +1198,9 @@ class Evaluator {
 
             while (first_index < SENSITIVITIES_FIRST_SIZE &&
                    second_index < SENSITIVITIES_SECOND_SIZE) {
-                const auto *COMPACT_PTR_FIRST =
+                const auto* COMPACT_PTR_FIRST =
                     SENSITIVITIES_FIRST[first_index].first;
-                const auto *COMPACT_PTR_SECOND =
+                const auto* COMPACT_PTR_SECOND =
                     SENSITIVITIES_SECOND[second_index].first;
 
                 const int FIRST_GLOBAL_INDEX = COMPACT_PTR_FIRST->global_index;
@@ -1245,7 +1245,7 @@ class Evaluator {
             }
 
             while (first_index < SENSITIVITIES_FIRST_SIZE) {
-                const auto *COMPACT_PTR_FIRST =
+                const auto* COMPACT_PTR_FIRST =
                     SENSITIVITIES_FIRST[first_index].first;
                 const auto CONSTRAINT_VALUE =
                     COMPACT_PTR_FIRST->constraint_value +
@@ -1259,7 +1259,7 @@ class Evaluator {
             }
 
             while (second_index < SENSITIVITIES_SECOND_SIZE) {
-                const auto *COMPACT_PTR_SECOND =
+                const auto* COMPACT_PTR_SECOND =
                     SENSITIVITIES_SECOND[second_index].first;
                 const auto CONSTRAINT_VALUE =
                     COMPACT_PTR_SECOND->constraint_value +
@@ -1309,9 +1309,9 @@ class Evaluator {
               bool T_IgnoreEvaluation   = true,   //
               bool T_AllCoefficientsOne = false>
     inline solution::EvaluationScoreDiff evaluate_bivariable_diff(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE)
         const noexcept {
-        const auto &MODEL = *m_model_ptr;
+        const auto& MODEL = *m_model_ptr;
 
         solution::EvaluationScoreDiff diff;
 
@@ -1319,10 +1319,10 @@ class Evaluator {
         double diff_local_penalty        = 0.0;
         bool   is_feasibility_improvable = false;
 
-        const auto *VARIABLE_PTR_FIRST =
+        const auto* VARIABLE_PTR_FIRST =
             a_MOVE.is_bivariable_move ? a_MOVE.bivariable.alterations[0].first
                                       : a_MOVE.general.alterations[0].first;
-        const auto *VARIABLE_PTR_SECOND =
+        const auto* VARIABLE_PTR_SECOND =
             a_MOVE.is_bivariable_move ? a_MOVE.bivariable.alterations[1].first
                                       : a_MOVE.general.alterations[1].first;
 
@@ -1344,7 +1344,7 @@ class Evaluator {
 
         auto evaluate_compact_constraint =
             [&](const model_component::ConstraintCompact<
-                    T_Variable, T_Expression> &a_CONSTRAINT_COMPACT,
+                    T_Variable, T_Expression>& a_CONSTRAINT_COMPACT,
                 const T_Expression             a_CONSTRAINT_VALUE) {
                 if ((a_CONSTRAINT_COMPACT.flags &
                      model_component::CONSTRAINT_COMPACT_ENABLED) == 0) {
@@ -1389,9 +1389,9 @@ class Evaluator {
              VARIABLE_PTR_SECOND->is_all_one_constraint_coefficients());
 
         if (IS_BOTH_UNIT_COEFFICIENT) {
-            const auto &COMPACT_PTRS_FIRST =
+            const auto& COMPACT_PTRS_FIRST =
                 VARIABLE_PTR_FIRST->constraint_compact_ptrs();
-            const auto &COMPACT_PTRS_SECOND =
+            const auto& COMPACT_PTRS_SECOND =
                 VARIABLE_PTR_SECOND->constraint_compact_ptrs();
 
             const int COMPACT_PTRS_FIRST_SIZE  = COMPACT_PTRS_FIRST.size();
@@ -1406,8 +1406,8 @@ class Evaluator {
 
             while (first_index < COMPACT_PTRS_FIRST_SIZE &&
                    second_index < COMPACT_PTRS_SECOND_SIZE) {
-                const auto *COMPACT_PTR_FIRST = COMPACT_PTRS_FIRST[first_index];
-                const auto *COMPACT_PTR_SECOND =
+                const auto* COMPACT_PTR_FIRST = COMPACT_PTRS_FIRST[first_index];
+                const auto* COMPACT_PTR_SECOND =
                     COMPACT_PTRS_SECOND[second_index];
 
                 const int FIRST_GLOBAL_INDEX = COMPACT_PTR_FIRST->global_index;
@@ -1443,7 +1443,7 @@ class Evaluator {
             }
 
             while (first_index < COMPACT_PTRS_FIRST_SIZE) {
-                const auto *COMPACT_PTR_FIRST = COMPACT_PTRS_FIRST[first_index];
+                const auto* COMPACT_PTR_FIRST = COMPACT_PTRS_FIRST[first_index];
                 const auto  CONSTRAINT_VALUE =
                     COMPACT_PTR_FIRST->constraint_value + VALUE_DIFF_FIRST;
                 evaluate_compact_constraint(*COMPACT_PTR_FIRST,
@@ -1452,7 +1452,7 @@ class Evaluator {
             }
 
             while (second_index < COMPACT_PTRS_SECOND_SIZE) {
-                const auto *COMPACT_PTR_SECOND =
+                const auto* COMPACT_PTR_SECOND =
                     COMPACT_PTRS_SECOND[second_index];
                 const auto CONSTRAINT_VALUE =
                     COMPACT_PTR_SECOND->constraint_value + VALUE_DIFF_SECOND;
@@ -1461,9 +1461,9 @@ class Evaluator {
                 second_index++;
             }
         } else {
-            const auto &SENSITIVITIES_FIRST =
+            const auto& SENSITIVITIES_FIRST =
                 VARIABLE_PTR_FIRST->constraint_sensitivities_compact();
-            const auto &SENSITIVITIES_SECOND =
+            const auto& SENSITIVITIES_SECOND =
                 VARIABLE_PTR_SECOND->constraint_sensitivities_compact();
 
             const int SENSITIVITIES_FIRST_SIZE  = SENSITIVITIES_FIRST.size();
@@ -1476,9 +1476,9 @@ class Evaluator {
 
             while (first_index < SENSITIVITIES_FIRST_SIZE &&
                    second_index < SENSITIVITIES_SECOND_SIZE) {
-                const auto *COMPACT_PTR_FIRST =
+                const auto* COMPACT_PTR_FIRST =
                     SENSITIVITIES_FIRST[first_index].first;
-                const auto *COMPACT_PTR_SECOND =
+                const auto* COMPACT_PTR_SECOND =
                     SENSITIVITIES_SECOND[second_index].first;
 
                 const int FIRST_GLOBAL_INDEX = COMPACT_PTR_FIRST->global_index;
@@ -1523,7 +1523,7 @@ class Evaluator {
             }
 
             while (first_index < SENSITIVITIES_FIRST_SIZE) {
-                const auto *COMPACT_PTR_FIRST =
+                const auto* COMPACT_PTR_FIRST =
                     SENSITIVITIES_FIRST[first_index].first;
                 const auto CONSTRAINT_VALUE =
                     COMPACT_PTR_FIRST->constraint_value +
@@ -1537,7 +1537,7 @@ class Evaluator {
             }
 
             while (second_index < SENSITIVITIES_SECOND_SIZE) {
-                const auto *COMPACT_PTR_SECOND =
+                const auto* COMPACT_PTR_SECOND =
                     SENSITIVITIES_SECOND[second_index].first;
                 const auto CONSTRAINT_VALUE =
                     COMPACT_PTR_SECOND->constraint_value +
@@ -1589,7 +1589,7 @@ class Evaluator {
     template <bool T_IgnoreEvaluation   = true,  //
               bool T_AllCoefficientsOne = false>
     inline solution::EvaluationScoreDiff evaluate_selection_diff(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE)
         const noexcept {
         return this->template evaluate_bivariable_diff<true, T_IgnoreEvaluation,
                                                        T_AllCoefficientsOne>(
@@ -1599,9 +1599,9 @@ class Evaluator {
     /*************************************************************************/
     template <bool T_AllCoefficientsOne = false>
     inline solution::EvaluationScoreDiff evaluate_multi_diff(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE)
         const noexcept {
-        const auto &MODEL = *m_model_ptr;
+        const auto& MODEL = *m_model_ptr;
 
         solution::EvaluationScoreDiff diff;
 
@@ -1614,7 +1614,7 @@ class Evaluator {
         double violation_diff_positive = 0.0;
         double violation_diff          = 0.0;
 
-        for (const auto &constraint_ptr :
+        for (const auto& constraint_ptr :
              a_MOVE.general.related_constraint_ptrs) {
             if (!constraint_ptr->is_enabled()) {
                 continue;
@@ -1651,7 +1651,7 @@ class Evaluator {
 
         double objective_difference = 0.0;
         if (MODEL.m_is_defined_objective) {
-            for (const auto &alteration : a_MOVE.general.alterations) {
+            for (const auto& alteration : a_MOVE.general.alterations) {
                 objective_difference +=
                     alteration.first->objective_sensitivity() *
                     (alteration.second - alteration.first->value());
@@ -1681,9 +1681,9 @@ class Evaluator {
     template <bool T_AllCoefficientsOne = false,
               class T_Score             = solution::SolutionScore>
     inline T_Score evaluate_multi(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
-        const solution::SolutionScore &a_CURRENT_SCORE) const noexcept {
-        const auto &MODEL = *m_model_ptr;
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE,
+        const solution::SolutionScore& a_CURRENT_SCORE) const noexcept {
+        const auto& MODEL = *m_model_ptr;
 
         bool   is_feasibility_improvable = false;
         double diff_total_violation      = 0.0;
@@ -1694,7 +1694,7 @@ class Evaluator {
         double violation_diff_positive = 0.0;
         double violation_diff          = 0.0;
 
-        for (const auto &constraint_ptr :
+        for (const auto& constraint_ptr :
              a_MOVE.general.related_constraint_ptrs) {
             if (!constraint_ptr->is_enabled()) {
                 continue;
@@ -1731,7 +1731,7 @@ class Evaluator {
 
         double objective_difference = 0.0;
         if (MODEL.m_is_defined_objective) {
-            for (const auto &alteration : a_MOVE.general.alterations) {
+            for (const auto& alteration : a_MOVE.general.alterations) {
                 objective_difference +=
                     alteration.first->objective_sensitivity() *
                     (alteration.second - alteration.first->value());
@@ -1758,8 +1758,8 @@ class Evaluator {
     template <bool T_IgnoreEvaluation = true, bool T_AllCoefficientsOne = false,
               class T_Score = solution::SolutionScore>
     inline T_Score evaluate_selection(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
-        const solution::SolutionScore &a_CURRENT_SCORE) const noexcept {
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE,
+        const solution::SolutionScore& a_CURRENT_SCORE) const noexcept {
         return this->evaluate_two_variables<true, T_IgnoreEvaluation,
                                             T_AllCoefficientsOne, T_Score>(
             a_MOVE, a_CURRENT_SCORE);
@@ -1769,8 +1769,8 @@ class Evaluator {
     template <bool T_AllCoefficientsOne = false,
               class T_Score             = solution::SolutionScore>
     inline T_Score evaluate_general(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
-        const solution::SolutionScore &a_CURRENT_SCORE) const noexcept {
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE,
+        const solution::SolutionScore& a_CURRENT_SCORE) const noexcept {
         return this->evaluate_multi<T_AllCoefficientsOne, T_Score>(
             a_MOVE, a_CURRENT_SCORE);
     }
@@ -1779,7 +1779,7 @@ class Evaluator {
     template <bool T_IgnoreEvaluation   = true,  //
               bool T_AllCoefficientsOne = false>
     inline solution::EvaluationScoreDiff evaluate_diff(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE)
         const noexcept {
         if (a_MOVE.is_binary_move) {
             return this->evaluate_binary_diff<T_IgnoreEvaluation,
@@ -1801,13 +1801,13 @@ class Evaluator {
 
     /*************************************************************************/
     inline double compute_lagrangian(
-        const std::vector<multi_array::ValueProxy<double>>
-            &a_LAGRANGE_MULTIPLIER_PROXIES) const noexcept {
-        const auto &MODEL = *m_model_ptr;
+        const std::vector<multi_array::ValueProxy<double>>&
+            a_LAGRANGE_MULTIPLIER_PROXIES) const noexcept {
+        const auto& MODEL = *m_model_ptr;
 
         double lagrangian = MODEL.m_objective.value();
 
-        for (auto &&constraint_ptr :
+        for (auto&& constraint_ptr :
              MODEL.m_reference.constraint.constraint_ptrs) {
             const int PROXY_INDEX = constraint_ptr->proxy_index();
             const int FLAT_INDEX  = constraint_ptr->flat_index();
@@ -1822,13 +1822,13 @@ class Evaluator {
 
     /*************************************************************************/
     inline double compute_naive_dual_bound(void) const noexcept {
-        const auto &MODEL      = *m_model_ptr;
+        const auto& MODEL      = *m_model_ptr;
         double      dual_bound = MODEL.m_is_minimization
                                      ? std::numeric_limits<double>::lowest()
                                      : std::numeric_limits<double>::max();
 
         dual_bound = MODEL.m_objective.expression().constant_value();
-        for (auto &&sensitivity :
+        for (auto&& sensitivity :
              MODEL.m_objective.expression().sensitivities()) {
             const auto VARIABLE_PTR = sensitivity.first;
             const auto COEFFICIENT  = sensitivity.second;

@@ -13,12 +13,12 @@ using namespace printemps;
 /*****************************************************************************/
 TEST(TestFlippableVariablePairExtractor, extract) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 2, 0, 1);
+    auto&                     x = model.create_variables("x", 2, 0, 1);
     x(0).set_name("x_0");
     x(1).set_name("x_1");
 
-    auto &c1 = model.create_constraint("c1", x(0) + x(1) <= 1);
-    auto &c2 = model.create_constraint("c2", x(0) + x(1) >= 1);
+    auto& c1 = model.create_constraint("c1", x(0) + x(1) <= 1);
+    auto& c2 = model.create_constraint("c2", x(0) + x(1) >= 1);
     c1(0).set_name("c1");
     c2(0).set_name("c2");
 
@@ -41,7 +41,7 @@ TEST(TestFlippableVariablePairExtractor, extract) {
 /*****************************************************************************/
 TEST(TestFlippableVariablePairExtractor, format_message) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 2, 0, 1);
+    auto&                     x = model.create_variables("x", 2, 0, 1);
     x(0).set_name("x_0");
     x(1).set_name("x_1");
 
@@ -56,12 +56,12 @@ TEST(TestFlippableVariablePairExtractor, format_message) {
 /*****************************************************************************/
 TEST(TestFlippableVariablePairExtractor, write_pairs) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 2, 0, 1);
+    auto&                     x = model.create_variables("x", 2, 0, 1);
     x(0).set_name("x_0");
     x(1).set_name("x_1");
 
-    auto &c1 = model.create_constraint("c1", x(0) + x(1) <= 1);
-    auto &c2 = model.create_constraint("c2", x(0) + x(1) >= 1);
+    auto& c1 = model.create_constraint("c1", x(0) + x(1) <= 1);
+    auto& c2 = model.create_constraint("c2", x(0) + x(1) >= 1);
     c1(0).set_name("c1");
     c2(0).set_name("c2");
 
@@ -86,12 +86,12 @@ TEST(TestFlippableVariablePairExtractor, write_pairs) {
 /*****************************************************************************/
 TEST(TestFlippableVariablePairExtractor, run) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 2, 0, 1);
+    auto&                     x = model.create_variables("x", 2, 0, 1);
     x(0).set_name("x_0");
     x(1).set_name("x_1");
 
-    auto &c1 = model.create_constraint("c1", x(0) + x(1) <= 1);
-    auto &c2 = model.create_constraint("c2", x(0) + x(1) >= 1);
+    auto& c1 = model.create_constraint("c1", x(0) + x(1) <= 1);
+    auto& c2 = model.create_constraint("c2", x(0) + x(1) >= 1);
     c1(0).set_name("c1");
     c2(0).set_name("c2");
 

@@ -26,7 +26,7 @@ class RedundantSetVariableRemover {
     inline static const std::string LABEL = "Redundant Set Variable Remover";
 
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -36,7 +36,7 @@ class RedundantSetVariableRemover {
 
     /*************************************************************************/
     RedundantSetVariableRemover(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -46,7 +46,7 @@ class RedundantSetVariableRemover {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         this->m_model_ptr = a_model_ptr;
     }
@@ -56,11 +56,11 @@ class RedundantSetVariableRemover {
     extract(void) {
         std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
 
-        auto &set_partitioning_ptrs =
+        auto& set_partitioning_ptrs =
             m_model_ptr->reference().constraint_type.set_partitioning_ptrs;
-        auto &set_covering_ptrs =
+        auto& set_covering_ptrs =
             m_model_ptr->reference().constraint_type.set_covering_ptrs;
-        auto &set_packing_ptrs =
+        auto& set_packing_ptrs =
             m_model_ptr->reference().constraint_type.set_packing_ptrs;
 
         if (m_model_ptr->reference()
@@ -75,17 +75,17 @@ class RedundantSetVariableRemover {
             return actions;
         }
 
-        auto &variable_ptrs =
+        auto& variable_ptrs =
             m_model_ptr->reference().variable.mutable_independent_variable_ptrs;
         const int VARIABLES_SIZE = variable_ptrs.size();
 
-        for (auto &&variable_ptr : variable_ptrs) {
+        for (auto&& variable_ptr : variable_ptrs) {
             variable_ptr->setup_hash();
         }
 
         if (m_model_ptr->is_minimization()) {
             std::stable_sort(variable_ptrs.begin(), variable_ptrs.end(),
-                             [](const auto *a_LHS, const auto *a_RHS) {
+                             [](const auto* a_LHS, const auto* a_RHS) {
                                  if (a_LHS->hash() != a_RHS->hash()) {
                                      return a_LHS->hash() < a_RHS->hash();
                                  }
@@ -104,7 +104,7 @@ class RedundantSetVariableRemover {
                              });
         } else {
             std::stable_sort(variable_ptrs.begin(), variable_ptrs.end(),
-                             [](const auto *a_LHS, const auto *a_RHS) {
+                             [](const auto* a_LHS, const auto* a_RHS) {
                                  if (a_LHS->hash() != a_RHS->hash()) {
                                      return a_LHS->hash() < a_RHS->hash();
                                  }
@@ -179,11 +179,11 @@ class RedundantSetVariableRemover {
 
     /*************************************************************************/
     inline RedundantSetVariableRemoverResult<T_Variable, T_Expression> apply(
-        const std::vector<ProblemReductionAction<T_Variable, T_Expression>>
-            &a_ACTIONS) {
+        const std::vector<ProblemReductionAction<T_Variable, T_Expression>>&
+            a_ACTIONS) {
         RedundantSetVariableRemoverResult<T_Variable, T_Expression> result;
         result.actions = a_ACTIONS;
-        for (const auto &action : a_ACTIONS) {
+        for (const auto& action : a_ACTIONS) {
             if (action.type == ProblemReductionActionType::FixVariable) {
                 if (action.variable_ptr != nullptr &&
                     !action.variable_ptr->is_fixed()) {
@@ -197,9 +197,9 @@ class RedundantSetVariableRemover {
 
     /*************************************************************************/
     inline void print(
-        const RedundantSetVariableRemoverResult<T_Variable, T_Expression>
-            &a_RESULT) const {
-        for (const auto &action : a_RESULT.actions) {
+        const RedundantSetVariableRemoverResult<T_Variable, T_Expression>&
+            a_RESULT) const {
+        for (const auto& action : a_RESULT.actions) {
             if (action.type == ProblemReductionActionType::FixVariable &&
                 action.variable_ptr != nullptr) {
                 const auto MESSAGE = problem_reduction_message::variable_fixed(

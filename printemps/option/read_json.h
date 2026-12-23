@@ -9,7 +9,7 @@
 namespace printemps::option {
 /*****************************************************************************/
 template <class T>
-inline const auto &get_enum_map(void) {
+inline const auto& get_enum_map(void) {
     if constexpr (  //
         std::is_same_v<T, tabu_search_restart_mode::TabuSearchRestartMode>) {
         return tabu_search_restart_mode::TabuSearchRestartModeMap;
@@ -43,9 +43,9 @@ inline const auto &get_enum_map(void) {
 
 /*****************************************************************************/
 template <class T>
-inline T parse_enum_value(const std::string &a_NAME,
-                          const std::string &a_VALUE) {
-    const auto &ENUM_MAP = get_enum_map<T>();
+inline T parse_enum_value(const std::string& a_NAME,
+                          const std::string& a_VALUE) {
+    const auto& ENUM_MAP = get_enum_map<T>();
     const auto  ITERATOR = ENUM_MAP.find(a_VALUE);
     if (ITERATOR != ENUM_MAP.end()) {
         return ITERATOR->second;
@@ -53,7 +53,7 @@ inline T parse_enum_value(const std::string &a_NAME,
 
     std::vector<std::string> valid_names;
     valid_names.reserve(ENUM_MAP.size());
-    for (const auto &entry : ENUM_MAP) {
+    for (const auto& entry : ENUM_MAP) {
         valid_names.push_back(entry.first);
     }
     std::sort(valid_names.begin(), valid_names.end());
@@ -74,8 +74,8 @@ inline T parse_enum_value(const std::string &a_NAME,
 
 /*****************************************************************************/
 template <class T>
-inline bool read_json(T *a_parameter_ptr, const std::string &a_NAME,
-                      const utility::json::JSONObject &a_JSON) {
+inline bool read_json(T* a_parameter_ptr, const std::string& a_NAME,
+                      const utility::json::JSONObject& a_JSON) {
     if (!a_JSON.find(a_NAME)) {
         return false;
     }
@@ -117,20 +117,20 @@ inline bool read_json(T *a_parameter_ptr, const std::string &a_NAME,
 
 /*****************************************************************************/
 template <class T>
-inline bool read_json(std::vector<T>                  *a_parameter_ptr,
-                      const std::string               &a_NAME,
-                      const utility::json::JSONObject &a_JSON) {
+inline bool read_json(std::vector<T>*                  a_parameter_ptr,
+                      const std::string&               a_NAME,
+                      const utility::json::JSONObject& a_JSON) {
     if (!a_JSON.find(a_NAME)) {
         return false;
     }
 
-    const auto &ARRAY =
-        std::any_cast<const utility::json::JSONArray &>(a_JSON.at(a_NAME));
+    const auto& ARRAY =
+        std::any_cast<const utility::json::JSONArray&>(a_JSON.at(a_NAME));
     std::vector<T> result;
     result.reserve(ARRAY.body.size());
 
     for (std::size_t i = 0; i < ARRAY.body.size(); i++) {
-        const auto &ELEMENT = ARRAY.body[i];
+        const auto& ELEMENT = ARRAY.body[i];
         if constexpr (std::is_enum_v<T>) {
             if (ELEMENT.type() == typeid(int)) {
                 result.push_back(static_cast<T>(std::any_cast<int>(ELEMENT)));
@@ -153,9 +153,9 @@ inline bool read_json(std::vector<T>                  *a_parameter_ptr,
 
 /*****************************************************************************/
 template <class T_Value>
-inline bool read_json(utility::ConstrainedValue<T_Value> *a_parameter_ptr,
-                      const std::string                  &a_NAME,
-                      const utility::json::JSONObject    &a_JSON) {
+inline bool read_json(utility::ConstrainedValue<T_Value>* a_parameter_ptr,
+                      const std::string&                  a_NAME,
+                      const utility::json::JSONObject&    a_JSON) {
     T_Value value{};
     if (!read_json(&value, a_NAME, a_JSON)) {
         return false;
@@ -166,8 +166,8 @@ inline bool read_json(utility::ConstrainedValue<T_Value> *a_parameter_ptr,
 
 /*****************************************************************************/
 template <class T_Value>
-inline bool read_json(utility::ConstrainedValue<T_Value> *a_parameter_ptr,
-                      const utility::json::JSONObject    &a_JSON) {
+inline bool read_json(utility::ConstrainedValue<T_Value>* a_parameter_ptr,
+                      const utility::json::JSONObject&    a_JSON) {
     return read_json(a_parameter_ptr, a_parameter_ptr->name(), a_JSON);
 }
 

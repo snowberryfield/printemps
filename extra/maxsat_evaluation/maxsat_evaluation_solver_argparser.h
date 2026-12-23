@@ -61,17 +61,17 @@ struct MaxSATEvaluationSolverArgparser {
     }
 
     /*************************************************************************/
-    inline void print_usage(std::ostream &a_output_stream = std::cout) const {
+    inline void print_usage(std::ostream& a_output_stream = std::cout) const {
         m_parser.print_usage(a_output_stream);
     }
 
     /*************************************************************************/
-    inline void print_version(std::ostream &a_output_stream = std::cout) const {
+    inline void print_version(std::ostream& a_output_stream = std::cout) const {
         m_parser.print_version(a_output_stream);
     }
 
     /*************************************************************************/
-    inline ParseStatus parse(const int argc, const char *argv[]) {
+    inline ParseStatus parse(const int argc, const char* argv[]) {
         this->initialize();
         const auto STATUS = m_parser.parse(argc, argv);
         if (STATUS != ParseStatus::Success) {

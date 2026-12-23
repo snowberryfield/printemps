@@ -24,7 +24,7 @@ TEST(TestProblemReductionAction, default_constructor) {
 /*****************************************************************************/
 TEST(TestProblemReductionAction, fix_variable) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 1, 0, 10);
+    auto&                     x = model.create_variables("x", 1, 0, 10);
 
     const auto ACTION =
         preprocess::ProblemReductionAction<int, double>::fix_variable(
@@ -40,7 +40,7 @@ TEST(TestProblemReductionAction, fix_variable) {
 /*****************************************************************************/
 TEST(TestProblemReductionAction, tighten_lower_bound) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 1, 0, 10);
+    auto&                     x = model.create_variables("x", 1, 0, 10);
 
     const auto ACTION =
         preprocess::ProblemReductionAction<int, double>::tighten_lower_bound(
@@ -58,7 +58,7 @@ TEST(TestProblemReductionAction, tighten_lower_bound) {
 /*****************************************************************************/
 TEST(TestProblemReductionAction, tighten_upper_bound) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 1, 0, 10);
+    auto&                     x = model.create_variables("x", 1, 0, 10);
 
     const auto ACTION =
         preprocess::ProblemReductionAction<int, double>::tighten_upper_bound(
@@ -84,8 +84,8 @@ TEST(TestProblemReductionAction, infeasible) {
 /*****************************************************************************/
 TEST(TestProblemReductionAction, disable_constraint) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 1, 0, 10);
-    auto                     &c = model.create_constraints("c", 1);
+    auto&                     x = model.create_variables("x", 1, 0, 10);
+    auto&                     c = model.create_constraints("c", 1);
     c(0)                        = x(0) <= 5;
 
     const auto ACTION =

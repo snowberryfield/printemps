@@ -21,14 +21,14 @@ class TestMPSWriter : public ::testing::Test {
     }
 
     static double find_sensitivity(
-        const std::vector<std::pair<int, double>> &a_SENSITIVITIES,
-        const mip::MIP &a_MIP, const std::string &a_VARIABLE_NAME) {
+        const std::vector<std::pair<int, double>>& a_SENSITIVITIES,
+        const mip::MIP& a_MIP, const std::string& a_VARIABLE_NAME) {
         const int INDEX =
             a_MIP.variable_name_to_index_map.at(a_VARIABLE_NAME, -1);
         if (INDEX < 0) {
             return 0.0;
         }
-        for (const auto &pair : a_SENSITIVITIES) {
+        for (const auto& pair : a_SENSITIVITIES) {
             if (pair.first == INDEX) {
                 return pair.second;
             }
@@ -71,8 +71,8 @@ End
     EXPECT_EQ(original.variables.size(), restored.variables.size());
     EXPECT_EQ(original.constraints.size(), restored.constraints.size());
 
-    for (const auto &original_variable : original.variables) {
-        const auto &RESTORED_VARIABLE =
+    for (const auto& original_variable : original.variables) {
+        const auto& RESTORED_VARIABLE =
             restored.variable(original_variable.name);
         EXPECT_EQ(original_variable.type, RESTORED_VARIABLE.type);
         EXPECT_EQ(original_variable.is_fixed, RESTORED_VARIABLE.is_fixed);
@@ -86,12 +86,12 @@ End
         }
     }
 
-    for (const auto &original_constraint : original.constraints) {
-        const auto &RESTORED_CONSTRAINT =
+    for (const auto& original_constraint : original.constraints) {
+        const auto& RESTORED_CONSTRAINT =
             restored.constraint(original_constraint.name);
         EXPECT_EQ(original_constraint.sense, RESTORED_CONSTRAINT.sense);
         EXPECT_DOUBLE_EQ(original_constraint.rhs, RESTORED_CONSTRAINT.rhs);
-        for (const auto &original_variable : original.variables) {
+        for (const auto& original_variable : original.variables) {
             EXPECT_DOUBLE_EQ(
                 find_sensitivity(original_constraint.sensitivities, original,
                                  original_variable.name),

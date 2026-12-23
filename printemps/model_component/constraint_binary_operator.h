@@ -33,7 +33,7 @@ namespace printemps::model_component {
 template <class T_Variable, class T_Expression, class T_Value,
           template <class, class> class T_ExpressionLike>
 inline auto operator<=(
-    const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE,
+    const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE,
     const T_Value                                     a_TARGET)
     -> decltype(a_EXPRESSION_LIKE.to_expression() - a_TARGET,
                 model_component::Constraint<T_Variable, T_Expression>()) {
@@ -46,7 +46,7 @@ template <class T_Variable, class T_Expression, class T_Value,
           template <class, class> class T_ExpressionLike>
 inline auto operator<=(
     const T_Value                                     a_TARGET,
-    const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE)
+    const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE)
     -> decltype(-a_EXPRESSION_LIKE.to_expression() + a_TARGET,
                 model_component::Constraint<T_Variable, T_Expression>()) {
     return Constraint<T_Variable, T_Expression>::create_instance(
@@ -55,7 +55,7 @@ inline auto operator<=(
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression, class T_Value>
-inline auto operator<=(const Expression<T_Variable, T_Expression> &a_EXPRESSION,
+inline auto operator<=(const Expression<T_Variable, T_Expression>& a_EXPRESSION,
                        const T_Value                               a_TARGET)
     -> decltype(a_EXPRESSION.self() - a_TARGET,
                 model_component::Constraint<T_Variable, T_Expression>()) {
@@ -66,7 +66,7 @@ inline auto operator<=(const Expression<T_Variable, T_Expression> &a_EXPRESSION,
 /*****************************************************************************/
 template <class T_Variable, class T_Expression, class T_Value>
 inline auto operator<=(const T_Value                               a_TARGET,
-                       const Expression<T_Variable, T_Expression> &a_EXPRESSION)
+                       const Expression<T_Variable, T_Expression>& a_EXPRESSION)
     -> decltype(-a_EXPRESSION.self() + a_TARGET,
                 model_component::Constraint<T_Variable, T_Expression>()) {
     return Constraint<T_Variable, T_Expression>::create_instance(
@@ -77,8 +77,8 @@ inline auto operator<=(const T_Value                               a_TARGET,
 template <class T_Variable, class T_Expression,
           template <class, class> class T_ExpressionLike>
 inline auto operator<=(
-    const Expression<T_Variable, T_Expression>       &a_EXPRESSION,
-    const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE)
+    const Expression<T_Variable, T_Expression>&       a_EXPRESSION,
+    const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE)
     -> decltype(a_EXPRESSION.self() - a_EXPRESSION_LIKE.to_expression(),
                 model_component::Constraint<T_Variable, T_Expression>()) {
     return Constraint<T_Variable, T_Expression>::create_instance(
@@ -90,8 +90,8 @@ inline auto operator<=(
 template <class T_Variable, class T_Expression,
           template <class, class> class T_ExpressionLike>
 inline auto operator<=(
-    const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE,
-    const Expression<T_Variable, T_Expression>       &a_EXPRESSION)
+    const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE,
+    const Expression<T_Variable, T_Expression>&       a_EXPRESSION)
     -> decltype(a_EXPRESSION_LIKE.to_expression() - a_EXPRESSION.self(),
                 model_component::Constraint<T_Variable, T_Expression>()) {
     return Constraint<T_Variable, T_Expression>::create_instance(
@@ -103,10 +103,10 @@ inline auto operator<=(
 template <class T_Variable, class T_Expression,
           template <class, class> class T_ExpressionLikeLeft,
           template <class, class> class T_ExpressionLikeRight>
-inline auto operator<=(const T_ExpressionLikeLeft<T_Variable, T_Expression>
-                           &a_EXPRESSION_LIKE_LEFT,
-                       const T_ExpressionLikeRight<T_Variable, T_Expression>
-                           &a_EXPRESSION_LIKE_RIGHT)
+inline auto operator<=(const T_ExpressionLikeLeft<T_Variable, T_Expression>&
+                           a_EXPRESSION_LIKE_LEFT,
+                       const T_ExpressionLikeRight<T_Variable, T_Expression>&
+                           a_EXPRESSION_LIKE_RIGHT)
     -> decltype(a_EXPRESSION_LIKE_LEFT.to_expression() -
                     a_EXPRESSION_LIKE_RIGHT.to_expression(),
                 model_component::Constraint<T_Variable, T_Expression>()) {
@@ -119,8 +119,8 @@ inline auto operator<=(const T_ExpressionLikeLeft<T_Variable, T_Expression>
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 inline auto operator<=(
-    const Expression<T_Variable, T_Expression> &a_EXPRESSION_LEFT,
-    const Expression<T_Variable, T_Expression> &a_EXPRESSION_RIGHT)
+    const Expression<T_Variable, T_Expression>& a_EXPRESSION_LEFT,
+    const Expression<T_Variable, T_Expression>& a_EXPRESSION_RIGHT)
     -> decltype(a_EXPRESSION_LEFT.self() - a_EXPRESSION_RIGHT.self(),
                 model_component::Constraint<T_Variable, T_Expression>()) {
     return Constraint<T_Variable, T_Expression>::create_instance(
@@ -134,7 +134,7 @@ inline auto operator<=(
 template <class T_Variable, class T_Expression, class T_Value,
           template <class, class> class T_ExpressionLike>
 inline auto operator==(
-    const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE,
+    const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE,
     const T_Value                                     a_TARGET)
     -> decltype(a_EXPRESSION_LIKE.to_expression() - a_TARGET,
                 model_component::Constraint<T_Variable, T_Expression>()) {
@@ -147,7 +147,7 @@ template <class T_Variable, class T_Expression, class T_Value,
           template <class, class> class T_ExpressionLike>
 inline auto operator==(
     const T_Value                                     a_TARGET,
-    const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE)
+    const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE)
     -> decltype(-a_EXPRESSION_LIKE.to_expression() + a_TARGET,
                 model_component::Constraint<T_Variable, T_Expression>()) {
     return Constraint<T_Variable, T_Expression>::create_instance(
@@ -156,7 +156,7 @@ inline auto operator==(
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression, class T_Value>
-inline auto operator==(const Expression<T_Variable, T_Expression> &a_EXPRESSION,
+inline auto operator==(const Expression<T_Variable, T_Expression>& a_EXPRESSION,
                        const T_Value                               a_TARGET)
     -> decltype(a_EXPRESSION.self() - a_TARGET,
                 model_component::Constraint<T_Variable, T_Expression>()) {
@@ -167,7 +167,7 @@ inline auto operator==(const Expression<T_Variable, T_Expression> &a_EXPRESSION,
 /*****************************************************************************/
 template <class T_Variable, class T_Expression, class T_Value>
 inline auto operator==(const T_Value                               a_TARGET,
-                       const Expression<T_Variable, T_Expression> &a_EXPRESSION)
+                       const Expression<T_Variable, T_Expression>& a_EXPRESSION)
     -> decltype(-a_EXPRESSION.self() + a_TARGET,
                 model_component::Constraint<T_Variable, T_Expression>()) {
     return Constraint<T_Variable, T_Expression>::create_instance(
@@ -178,8 +178,8 @@ inline auto operator==(const T_Value                               a_TARGET,
 template <class T_Variable, class T_Expression,
           template <class, class> class T_ExpressionLike>
 inline auto operator==(
-    const Expression<T_Variable, T_Expression>       &a_EXPRESSION,
-    const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE)
+    const Expression<T_Variable, T_Expression>&       a_EXPRESSION,
+    const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE)
     -> decltype(a_EXPRESSION.self() - a_EXPRESSION_LIKE.to_expression(),
                 model_component::Constraint<T_Variable, T_Expression>()) {
     return Constraint<T_Variable, T_Expression>::create_instance(
@@ -191,8 +191,8 @@ inline auto operator==(
 template <class T_Variable, class T_Expression,
           template <class, class> class T_ExpressionLike>
 inline auto operator==(
-    const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE,
-    const Expression<T_Variable, T_Expression>       &a_EXPRESSION)
+    const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE,
+    const Expression<T_Variable, T_Expression>&       a_EXPRESSION)
     -> decltype(a_EXPRESSION_LIKE.to_expression() - a_EXPRESSION.self(),
                 model_component::Constraint<T_Variable, T_Expression>()) {
     return Constraint<T_Variable, T_Expression>::create_instance(
@@ -204,10 +204,10 @@ inline auto operator==(
 template <class T_Variable, class T_Expression,
           template <class, class> class T_ExpressionLikeLeft,
           template <class, class> class T_ExpressionLikeRight>
-inline auto operator==(const T_ExpressionLikeLeft<T_Variable, T_Expression>
-                           &a_EXPRESSION_LIKE_LEFT,
-                       const T_ExpressionLikeRight<T_Variable, T_Expression>
-                           &a_EXPRESSION_LIKE_RIGHT)
+inline auto operator==(const T_ExpressionLikeLeft<T_Variable, T_Expression>&
+                           a_EXPRESSION_LIKE_LEFT,
+                       const T_ExpressionLikeRight<T_Variable, T_Expression>&
+                           a_EXPRESSION_LIKE_RIGHT)
     -> decltype(a_EXPRESSION_LIKE_LEFT.to_expression() -
                     a_EXPRESSION_LIKE_RIGHT.to_expression(),
                 model_component::Constraint<T_Variable, T_Expression>()) {
@@ -220,8 +220,8 @@ inline auto operator==(const T_ExpressionLikeLeft<T_Variable, T_Expression>
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 inline auto operator==(
-    const Expression<T_Variable, T_Expression> &a_EXPRESSION_LEFT,
-    const Expression<T_Variable, T_Expression> &a_EXPRESSION_RIGHT)
+    const Expression<T_Variable, T_Expression>& a_EXPRESSION_LEFT,
+    const Expression<T_Variable, T_Expression>& a_EXPRESSION_RIGHT)
     -> decltype(a_EXPRESSION_LEFT.self() - a_EXPRESSION_RIGHT.self(),
                 model_component::Constraint<T_Variable, T_Expression>()) {
     return Constraint<T_Variable, T_Expression>::create_instance(
@@ -235,7 +235,7 @@ inline auto operator==(
 template <class T_Variable, class T_Expression, class T_Value,
           template <class, class> class T_ExpressionLike>
 inline auto operator>=(
-    const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE,
+    const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE,
     const T_Value                                     a_TARGET)
     -> decltype(a_EXPRESSION_LIKE.to_expression() - a_TARGET,
                 model_component::Constraint<T_Variable, T_Expression>()) {
@@ -248,7 +248,7 @@ template <class T_Variable, class T_Expression, class T_Value,
           template <class, class> class T_ExpressionLike>
 inline auto operator>=(
     const T_Value                                     a_TARGET,
-    const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE)
+    const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE)
     -> decltype(-a_EXPRESSION_LIKE.to_expression() + a_TARGET,
                 model_component::Constraint<T_Variable, T_Expression>()) {
     return Constraint<T_Variable, T_Expression>::create_instance(
@@ -258,7 +258,7 @@ inline auto operator>=(
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression, class T_Value>
-inline auto operator>=(const Expression<T_Variable, T_Expression> &a_EXPRESSION,
+inline auto operator>=(const Expression<T_Variable, T_Expression>& a_EXPRESSION,
                        const T_Value                               a_TARGET)
     -> decltype(a_EXPRESSION.self() - a_TARGET,
                 model_component::Constraint<T_Variable, T_Expression>()) {
@@ -269,7 +269,7 @@ inline auto operator>=(const Expression<T_Variable, T_Expression> &a_EXPRESSION,
 /*****************************************************************************/
 template <class T_Variable, class T_Expression, class T_Value>
 inline auto operator>=(const T_Value                               a_TARGET,
-                       const Expression<T_Variable, T_Expression> &a_EXPRESSION)
+                       const Expression<T_Variable, T_Expression>& a_EXPRESSION)
     -> decltype(-a_EXPRESSION.self() + a_TARGET,
                 model_component::Constraint<T_Variable, T_Expression>()) {
     return Constraint<T_Variable, T_Expression>::create_instance(
@@ -280,8 +280,8 @@ inline auto operator>=(const T_Value                               a_TARGET,
 template <class T_Variable, class T_Expression,
           template <class, class> class T_ExpressionLike>
 inline auto operator>=(
-    const Expression<T_Variable, T_Expression>       &a_EXPRESSION,
-    const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE)
+    const Expression<T_Variable, T_Expression>&       a_EXPRESSION,
+    const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE)
     -> decltype(a_EXPRESSION.self() - a_EXPRESSION_LIKE.to_expression(),
                 model_component::Constraint<T_Variable, T_Expression>()) {
     return Constraint<T_Variable, T_Expression>::create_instance(
@@ -293,8 +293,8 @@ inline auto operator>=(
 template <class T_Variable, class T_Expression,
           template <class, class> class T_ExpressionLike>
 inline auto operator>=(
-    const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE,
-    const Expression<T_Variable, T_Expression>       &a_EXPRESSION)
+    const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE,
+    const Expression<T_Variable, T_Expression>&       a_EXPRESSION)
     -> decltype(a_EXPRESSION_LIKE.to_expression() - a_EXPRESSION.self(),
                 model_component::Constraint<T_Variable, T_Expression>()) {
     return Constraint<T_Variable, T_Expression>::create_instance(
@@ -306,10 +306,10 @@ inline auto operator>=(
 template <class T_Variable, class T_Expression,
           template <class, class> class T_ExpressionLikeLeft,
           template <class, class> class T_ExpressionLikeRight>
-inline auto operator>=(const T_ExpressionLikeLeft<T_Variable, T_Expression>
-                           &a_EXPRESSION_LIKE_LEFT,
-                       const T_ExpressionLikeRight<T_Variable, T_Expression>
-                           &a_EXPRESSION_LIKE_RIGHT)
+inline auto operator>=(const T_ExpressionLikeLeft<T_Variable, T_Expression>&
+                           a_EXPRESSION_LIKE_LEFT,
+                       const T_ExpressionLikeRight<T_Variable, T_Expression>&
+                           a_EXPRESSION_LIKE_RIGHT)
     -> decltype(a_EXPRESSION_LIKE_LEFT.to_expression() -
                     a_EXPRESSION_LIKE_RIGHT.to_expression(),
                 model_component::Constraint<T_Variable, T_Expression>()) {
@@ -322,8 +322,8 @@ inline auto operator>=(const T_ExpressionLikeLeft<T_Variable, T_Expression>
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 inline auto operator>=(
-    const Expression<T_Variable, T_Expression> &a_EXPRESSION_LEFT,
-    const Expression<T_Variable, T_Expression> &a_EXPRESSION_RIGHT)
+    const Expression<T_Variable, T_Expression>& a_EXPRESSION_LEFT,
+    const Expression<T_Variable, T_Expression>& a_EXPRESSION_RIGHT)
     -> decltype(a_EXPRESSION_LEFT.self() - a_EXPRESSION_RIGHT.self(),
                 model_component::Constraint<T_Variable, T_Expression>()) {
     return Constraint<T_Variable, T_Expression>::create_instance(

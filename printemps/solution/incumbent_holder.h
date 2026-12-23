@@ -45,7 +45,7 @@ class IncumbentHolder {
     SolutionScore m_global_augmented_incumbent_score;
     SolutionScore m_feasible_incumbent_score;
 
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
     std::vector<T_Variable>             m_base_variables;
     std::unordered_map<int, T_Variable> m_current_diff;
@@ -67,9 +67,9 @@ class IncumbentHolder {
 
     /*************************************************************************/
     inline void restore_variable_values(
-        model::Model<T_Variable, T_Expression> *a_model_ptr,
-        const std::vector<T_Variable>          &a_VALUES) const {
-        const auto &VARIABLE_PTRS =
+        model::Model<T_Variable, T_Expression>* a_model_ptr,
+        const std::vector<T_Variable>&          a_VALUES) const {
+        const auto& VARIABLE_PTRS =
             a_model_ptr->reference().variable.variable_ptrs;
         const int NUMBER_OF_VARIABLES = VARIABLE_PTRS.size();
         for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
@@ -79,9 +79,9 @@ class IncumbentHolder {
 
     /*************************************************************************/
     inline void materialize_solution(
-        const std::vector<T_Variable>           &a_INCUMBENT_VALUES,
-        DenseSolution<T_Variable, T_Expression> *a_solution_ptr,
-        bool                                    *a_is_dirty_ptr) const {
+        const std::vector<T_Variable>&           a_INCUMBENT_VALUES,
+        DenseSolution<T_Variable, T_Expression>* a_solution_ptr,
+        bool*                                    a_is_dirty_ptr) const {
         if (!(*a_is_dirty_ptr) || m_model_ptr == nullptr ||
             a_INCUMBENT_VALUES.empty()) {
             *a_is_dirty_ptr = false;
@@ -112,7 +112,7 @@ class IncumbentHolder {
             return;
         }
 
-        const auto &VARIABLE_PTRS =
+        const auto& VARIABLE_PTRS =
             m_model_ptr->reference().variable.variable_ptrs;
         const int               NUMBER_OF_VARIABLES = VARIABLE_PTRS.size();
         std::vector<T_Variable> current_values(NUMBER_OF_VARIABLES);
@@ -137,9 +137,9 @@ class IncumbentHolder {
 
     /*************************************************************************/
     inline SparseSolution<T_Variable, T_Expression> create_sparse_solution(
-        const std::vector<T_Variable>                 &a_INCUMBENT_VALUES,
-        const SolutionScore                           &a_SCORE,
-        const DenseSolution<T_Variable, T_Expression> &a_FALLBACK_SOLUTION,
+        const std::vector<T_Variable>&                 a_INCUMBENT_VALUES,
+        const SolutionScore&                           a_SCORE,
+        const DenseSolution<T_Variable, T_Expression>& a_FALLBACK_SOLUTION,
         const bool a_IS_ENABLED_EXPORT_VARIABLES = true) const {
         if (m_model_ptr == nullptr || a_INCUMBENT_VALUES.empty()) {
             return a_FALLBACK_SOLUTION.to_sparse();
@@ -149,7 +149,7 @@ class IncumbentHolder {
         sparse_solution.dense_variables = a_INCUMBENT_VALUES;
 
         if (a_IS_ENABLED_EXPORT_VARIABLES) {
-            const auto &VARIABLE_PTRS =
+            const auto& VARIABLE_PTRS =
                 m_model_ptr->reference().variable.variable_ptrs;
             const int NUMBER_OF_VARIABLES = VARIABLE_PTRS.size();
             for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
@@ -176,7 +176,7 @@ class IncumbentHolder {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         m_model_ptr = a_model_ptr;
     }
@@ -219,8 +219,8 @@ class IncumbentHolder {
 
     /*************************************************************************/
     inline int try_update_incumbent(
-        const DenseSolution<T_Variable, T_Expression> &a_SOLUTION,
-        const SolutionScore                           &a_SCORE) {
+        const DenseSolution<T_Variable, T_Expression>& a_SOLUTION,
+        const SolutionScore&                           a_SCORE) {
         int status = IncumbentHolderConstant::STATUS_NOT_UPDATED;
 
         /**
@@ -269,9 +269,9 @@ class IncumbentHolder {
 
     /*************************************************************************/
     inline int try_update_incumbent(
-        model::Model<T_Variable, T_Expression>             *a_model_ptr,
-        const SolutionScore                                &a_SCORE,
-        const neighborhood::Move<T_Variable, T_Expression> *a_MOVE_PTR =
+        model::Model<T_Variable, T_Expression>*             a_model_ptr,
+        const SolutionScore&                                a_SCORE,
+        const neighborhood::Move<T_Variable, T_Expression>* a_MOVE_PTR =
             nullptr) {
         m_model_ptr = a_model_ptr;
 
@@ -281,7 +281,7 @@ class IncumbentHolder {
             m_is_found_feasible_solution = true;
         }
 
-        const auto &VARIABLE_PTRS =
+        const auto& VARIABLE_PTRS =
             a_model_ptr->reference().variable.variable_ptrs;
         const int NUMBER_OF_VARIABLES = VARIABLE_PTRS.size();
 
@@ -295,8 +295,8 @@ class IncumbentHolder {
             m_is_dirty_local_augmented_incumbent_variables = true;
         } else if (a_MOVE_PTR != nullptr) {
             auto record_alteration =
-                [&](const model_component::Variable<T_Variable, T_Expression>
-                        *a_variable_ptr) {
+                [&](const model_component::Variable<T_Variable, T_Expression>*
+                        a_variable_ptr) {
                     if (a_variable_ptr == nullptr) {
                         return;
                     }
@@ -314,7 +314,7 @@ class IncumbentHolder {
                 record_alteration(a_MOVE_PTR->bivariable.alterations[0].first);
                 record_alteration(a_MOVE_PTR->bivariable.alterations[1].first);
             } else {
-                for (const auto &alteration : a_MOVE_PTR->general.alterations) {
+                for (const auto& alteration : a_MOVE_PTR->general.alterations) {
                     record_alteration(alteration.first);
                 }
             }
@@ -427,7 +427,7 @@ class IncumbentHolder {
     }
 
     /*************************************************************************/
-    inline const DenseSolution<T_Variable, T_Expression> &
+    inline const DenseSolution<T_Variable, T_Expression>&
     local_augmented_incumbent_solution(void) const {
         if (m_is_dirty_local_augmented_incumbent_solution) {
             this->materialize_solution(
@@ -439,7 +439,7 @@ class IncumbentHolder {
     }
 
     /*************************************************************************/
-    inline const DenseSolution<T_Variable, T_Expression> &
+    inline const DenseSolution<T_Variable, T_Expression>&
     global_augmented_incumbent_solution(void) const {
         if (m_is_dirty_global_augmented_incumbent_solution) {
             this->materialize_solution(
@@ -451,7 +451,7 @@ class IncumbentHolder {
     }
 
     /*************************************************************************/
-    inline const DenseSolution<T_Variable, T_Expression> &
+    inline const DenseSolution<T_Variable, T_Expression>&
     feasible_incumbent_solution(void) const {
         if (m_is_dirty_feasible_incumbent_solution) {
             this->materialize_solution(this->feasible_incumbent_variables(),
@@ -493,11 +493,11 @@ class IncumbentHolder {
     }
 
     /*************************************************************************/
-    inline const std::vector<T_Variable> &local_augmented_incumbent_variables(
+    inline const std::vector<T_Variable>& local_augmented_incumbent_variables(
         void) const {
         if (m_is_dirty_local_augmented_incumbent_variables) {
             m_local_augmented_incumbent_variables = m_base_variables;
-            for (const auto &[index, value] :
+            for (const auto& [index, value] :
                  m_local_augmented_incumbent_diff) {
                 m_local_augmented_incumbent_variables[index] = value;
             }
@@ -507,11 +507,11 @@ class IncumbentHolder {
     }
 
     /*************************************************************************/
-    inline const std::vector<T_Variable> &global_augmented_incumbent_variables(
+    inline const std::vector<T_Variable>& global_augmented_incumbent_variables(
         void) const {
         if (m_is_dirty_global_augmented_incumbent_variables) {
             m_global_augmented_incumbent_variables = m_base_variables;
-            for (const auto &[index, value] :
+            for (const auto& [index, value] :
                  m_global_augmented_incumbent_diff) {
                 m_global_augmented_incumbent_variables[index] = value;
             }
@@ -521,11 +521,11 @@ class IncumbentHolder {
     }
 
     /*************************************************************************/
-    inline const std::vector<T_Variable> &feasible_incumbent_variables(
+    inline const std::vector<T_Variable>& feasible_incumbent_variables(
         void) const {
         if (m_is_dirty_feasible_incumbent_variables) {
             m_feasible_incumbent_variables = m_base_variables;
-            for (const auto &[index, value] : m_feasible_incumbent_diff) {
+            for (const auto& [index, value] : m_feasible_incumbent_diff) {
                 m_feasible_incumbent_variables[index] = value;
             }
             m_is_dirty_feasible_incumbent_variables = false;
@@ -556,7 +556,7 @@ class IncumbentHolder {
             return false;
         }
 
-        const auto  &MODEL = *m_model_ptr;
+        const auto&  MODEL = *m_model_ptr;
         const double SIGN  = MODEL.sign();
 
         double minimization_dual_bound = a_DUAL_BOUND * SIGN;
@@ -630,17 +630,17 @@ class IncumbentHolder {
     }
 
     /*************************************************************************/
-    inline const SolutionScore &local_augmented_incumbent_score(void) const {
+    inline const SolutionScore& local_augmented_incumbent_score(void) const {
         return m_local_augmented_incumbent_score;
     }
 
     /*************************************************************************/
-    inline const SolutionScore &global_augmented_incumbent_score(void) const {
+    inline const SolutionScore& global_augmented_incumbent_score(void) const {
         return m_global_augmented_incumbent_score;
     }
 
     /*************************************************************************/
-    inline const SolutionScore &feasible_incumbent_score(void) const {
+    inline const SolutionScore& feasible_incumbent_score(void) const {
         return m_feasible_incumbent_score;
     }
 

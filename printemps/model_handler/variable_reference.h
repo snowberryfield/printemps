@@ -10,15 +10,15 @@ namespace printemps::model_handler {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 struct VariableReference {
-    std::vector<model_component::Variable<T_Variable, T_Expression> *>
+    std::vector<model_component::Variable<T_Variable, T_Expression>*>
         variable_ptrs;
-    std::vector<model_component::Variable<T_Variable, T_Expression> *>
+    std::vector<model_component::Variable<T_Variable, T_Expression>*>
         fixed_variable_ptrs;
-    std::vector<model_component::Variable<T_Variable, T_Expression> *>
+    std::vector<model_component::Variable<T_Variable, T_Expression>*>
         mutable_variable_ptrs;
-    std::vector<model_component::Variable<T_Variable, T_Expression> *>
+    std::vector<model_component::Variable<T_Variable, T_Expression>*>
         mutable_independent_variable_ptrs;
-    std::vector<model_component::Variable<T_Variable, T_Expression> *>
+    std::vector<model_component::Variable<T_Variable, T_Expression>*>
         mutable_dependent_variable_ptrs;
 
     /*************************************************************************/

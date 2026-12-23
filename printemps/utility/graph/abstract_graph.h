@@ -19,7 +19,7 @@ class AbstractBase {
     std::vector<Edge<T>>       m_edges;
 
     /*************************************************************************/
-    inline std::pair<int, bool> register_node(const T     &a_NODE,
+    inline std::pair<int, bool> register_node(const T&     a_NODE,
                                               const double a_WEIGHT = 0.0) {
         auto it = m_node_to_index.find(a_NODE);
         if (it != m_node_to_index.end()) {
@@ -70,12 +70,12 @@ class AbstractBase {
     }
 
     /*************************************************************************/
-    inline bool has_node(const T &a_NODE) const {
+    inline bool has_node(const T& a_NODE) const {
         return m_node_to_index.find(a_NODE) != m_node_to_index.end();
     }
 
     /*************************************************************************/
-    inline int node_index(const T &a_NODE) const {
+    inline int node_index(const T& a_NODE) const {
         auto it = m_node_to_index.find(a_NODE);
         if (it == m_node_to_index.end()) {
             return -1;
@@ -84,7 +84,7 @@ class AbstractBase {
     }
 
     /*************************************************************************/
-    inline double node_weight(const T &a_NODE) const {
+    inline double node_weight(const T& a_NODE) const {
         auto it = m_node_to_index.find(a_NODE);
         if (it == m_node_to_index.end()) {
             return 0.0;
@@ -93,7 +93,7 @@ class AbstractBase {
     }
 
     /*************************************************************************/
-    inline void set_node_weight(const T &a_NODE, const double a_WEIGHT) {
+    inline void set_node_weight(const T& a_NODE, const double a_WEIGHT) {
         auto it = m_node_to_index.find(a_NODE);
         if (it != m_node_to_index.end()) {
             m_node_weights[it->second] = a_WEIGHT;
@@ -101,21 +101,21 @@ class AbstractBase {
     }
 
     /*************************************************************************/
-    inline const std::vector<T> &nodes(void) const noexcept {
+    inline const std::vector<T>& nodes(void) const noexcept {
         return m_nodes;
     }
 
     /*************************************************************************/
-    inline const std::vector<Edge<T>> &edges(void) const noexcept {
+    inline const std::vector<Edge<T>>& edges(void) const noexcept {
         return m_edges;
     }
 
     /*************************************************************************/
-    virtual int add_node(const T &a_NODE, const double a_WEIGHT = 0.0) = 0;
+    virtual int add_node(const T& a_NODE, const double a_WEIGHT = 0.0) = 0;
 
     /*************************************************************************/
-    inline void add_nodes(const std::vector<T> &a_NODES) {
-        for (const auto &node : a_NODES) {
+    inline void add_nodes(const std::vector<T>& a_NODES) {
+        for (const auto& node : a_NODES) {
             this->add_node(node);
         }
     }

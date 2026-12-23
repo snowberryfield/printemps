@@ -19,7 +19,7 @@ struct MemoryConstant {
 template <class T_Variable, class T_Expression>
 class Memory {
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
     utility::Intensity<int> m_primal_intensity;
     utility::Intensity<int> m_dual_intensity;
@@ -35,7 +35,7 @@ class Memory {
     }
 
     /*************************************************************************/
-    Memory(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    Memory(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -50,7 +50,7 @@ class Memory {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         m_model_ptr = a_model_ptr;
 
@@ -65,16 +65,16 @@ class Memory {
             m_constraint_violation_counts_greater.assign(NUMBER_OF_CONSTRAINTS,
                                                          0);
 
-            auto &variable_ptrs =
+            auto& variable_ptrs =
                 m_model_ptr->reference().variable.variable_ptrs;
-            for (auto &&variable_ptr : variable_ptrs) {
+            for (auto&& variable_ptr : variable_ptrs) {
                 variable_ptr->reset_local_last_update_iteration();
             }
         }
     }
 
     /*************************************************************************/
-    inline const std::vector<int> &variable_update_counts(void) const noexcept {
+    inline const std::vector<int>& variable_update_counts(void) const noexcept {
         return m_variable_update_counts;
     }
 
@@ -90,8 +90,8 @@ class Memory {
 
     /*************************************************************************/
     inline int update_count(
-        const model_component::Variable<T_Variable, T_Expression>
-            *a_VARIABLE_PTR) const noexcept {
+        const model_component::Variable<T_Variable, T_Expression>*
+            a_VARIABLE_PTR) const noexcept {
         return this->update_count(a_VARIABLE_PTR->global_index());
     }
 
@@ -160,16 +160,16 @@ class Memory {
 
     /*************************************************************************/
     inline int violation_count(
-        const model_component::Constraint<T_Variable, T_Expression>
-            *a_CONSTRAINT_PTR) const noexcept {
+        const model_component::Constraint<T_Variable, T_Expression>*
+            a_CONSTRAINT_PTR) const noexcept {
         return this->violation_count(a_CONSTRAINT_PTR->global_index());
     }
 
     /*************************************************************************/
     inline int violation_count(
-        const model_component::Constraint<T_Variable, T_Expression>
-                           *a_CONSTRAINT_PTR,
-        const T_Expression &a_CONSTRAINT_VALUE) const noexcept {
+        const model_component::Constraint<T_Variable, T_Expression>*
+                            a_CONSTRAINT_PTR,
+        const T_Expression& a_CONSTRAINT_VALUE) const noexcept {
         const int GLOBAL_INDEX = a_CONSTRAINT_PTR->global_index();
         switch (a_CONSTRAINT_PTR->sense()) {
             case model_component::ConstraintSense::Less:
@@ -197,18 +197,18 @@ class Memory {
 
     /*************************************************************************/
     inline void update(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE,
         const int a_ITERATION) noexcept {
         this->update(a_MOVE, a_ITERATION, 0, nullptr);
     }
 
     /*************************************************************************/
     inline void update(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE,
         const int                                           a_ITERATION,     //
         const int                                           a_RANDOM_WIDTH,  //
-        std::mt19937 *a_mt19937_ptr) noexcept {
-        for (const auto &alteration : a_MOVE.general.alterations) {
+        std::mt19937* a_mt19937_ptr) noexcept {
+        for (const auto& alteration : a_MOVE.general.alterations) {
             if (alteration.first->value() == alteration.second) {
                 continue;
             }
@@ -230,7 +230,7 @@ class Memory {
             m_variable_update_counts[VARIABLE_GLOBAL_INDEX]++;
         }
 
-        for (const auto &constraint_ptr :
+        for (const auto& constraint_ptr :
              m_model_ptr->current_violative_constraint_ptrs()) {
             const int CONSTRAINT_GLOBAL_INDEX = constraint_ptr->global_index();
             const int PREVIOUS_COUNT =
@@ -252,8 +252,8 @@ class Memory {
 
     /*************************************************************************/
     inline void reset_local_last_update_iterations(void) {
-        auto &variable_ptrs = m_model_ptr->reference().variable.variable_ptrs;
-        for (auto &&variable_ptr : variable_ptrs) {
+        auto& variable_ptrs = m_model_ptr->reference().variable.variable_ptrs;
+        for (auto&& variable_ptr : variable_ptrs) {
             variable_ptr->reset_local_last_update_iteration();
         }
     }

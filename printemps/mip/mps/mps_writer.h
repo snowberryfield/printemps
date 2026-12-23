@@ -11,7 +11,7 @@ namespace printemps::mip::mps {
 class MPSWriter {
    public:
     /*************************************************************************/
-    static inline std::string to_string(const MIP &a_MIP) {
+    static inline std::string to_string(const MIP& a_MIP) {
         std::ostringstream oss;
 
         const std::string MODEL_NAME =
@@ -33,7 +33,7 @@ class MPSWriter {
         /*********************************************************************/
         oss << "ROWS\n";
         oss << " N  " << OBJECTIVE_NAME << '\n';
-        for (const auto &constraint : a_MIP.constraints) {
+        for (const auto& constraint : a_MIP.constraints) {
             const std::string CONSTRAINT_NAME =
                 utility::delete_space(constraint.name);
             switch (constraint.sense) {
@@ -60,17 +60,17 @@ class MPSWriter {
         std::vector<std::vector<std::pair<std::string, double>>> column_entries(
             NUMBER_OF_VARIABLES);
 
-        for (const auto &sensitivity : a_MIP.objective.sensitivities) {
+        for (const auto& sensitivity : a_MIP.objective.sensitivities) {
             if (std::fabs(sensitivity.second) > constant::EPSILON_10) {
                 column_entries[sensitivity.first].emplace_back(
                     OBJECTIVE_NAME, sensitivity.second);
             }
         }
 
-        for (const auto &constraint : a_MIP.constraints) {
+        for (const auto& constraint : a_MIP.constraints) {
             const std::string CONSTRAINT_NAME =
                 utility::delete_space(constraint.name);
-            for (const auto &sensitivity : constraint.sensitivities) {
+            for (const auto& sensitivity : constraint.sensitivities) {
                 if (std::fabs(sensitivity.second) > constant::EPSILON_10) {
                     column_entries[sensitivity.first].emplace_back(
                         CONSTRAINT_NAME, sensitivity.second);
@@ -83,7 +83,7 @@ class MPSWriter {
         int  marker_index       = 0;
 
         for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
-            const auto &VARIABLE  = a_MIP.variables[i];
+            const auto& VARIABLE  = a_MIP.variables[i];
             const bool IS_INTEGER = (VARIABLE.type == MIPVariableType::Integer);
 
             if (IS_INTEGER && !in_integer_section) {
@@ -104,7 +104,7 @@ class MPSWriter {
                 oss << "    " << VARIABLE_NAME << "    " << OBJECTIVE_NAME
                     << "    0\n";
             } else {
-                for (const auto &entry : column_entries[i]) {
+                for (const auto& entry : column_entries[i]) {
                     oss << "    " << VARIABLE_NAME << "    " << entry.first
                         << "    " << format_number(entry.second) << '\n';
                 }
@@ -125,7 +125,7 @@ class MPSWriter {
             oss << "    rhs    " << OBJECTIVE_NAME << "    "
                 << format_number(-a_MIP.objective.constant) << '\n';
         }
-        for (const auto &constraint : a_MIP.constraints) {
+        for (const auto& constraint : a_MIP.constraints) {
             const std::string CONSTRAINT_NAME =
                 utility::delete_space(constraint.name);
             oss << "    rhs    " << CONSTRAINT_NAME << "    "
@@ -136,7 +136,7 @@ class MPSWriter {
         // BOUNDS
         /*********************************************************************/
         oss << "BOUNDS\n";
-        for (const auto &variable : a_MIP.variables) {
+        for (const auto& variable : a_MIP.variables) {
             const std::string VARIABLE_NAME =
                 utility::delete_space(variable.name);
 
@@ -214,7 +214,7 @@ class MPSWriter {
     }
 
     /*************************************************************************/
-    static inline void write(const std::string &a_FILE_NAME, const MIP &a_MIP) {
+    static inline void write(const std::string& a_FILE_NAME, const MIP& a_MIP) {
         std::ofstream ofs(a_FILE_NAME);
         if (!ofs) {
             throw std::runtime_error(utility::format_error_location(

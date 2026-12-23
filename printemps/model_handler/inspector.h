@@ -17,7 +17,7 @@ namespace printemps::model_handler {
 template <class T_Variable, class T_Expression>
 class Inspector {
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -26,12 +26,12 @@ class Inspector {
     }
 
     /*************************************************************************/
-    Inspector(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    Inspector(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         this->m_model_ptr = a_model_ptr;
     }
@@ -47,9 +47,9 @@ class Inspector {
             return false;
         }
 
-        auto &model = *this->m_model_ptr;
-        for (auto &&proxy : model.variable_proxies()) {
-            for (auto &&variable : proxy.flat_indexed_variables()) {
+        auto& model = *this->m_model_ptr;
+        for (auto&& proxy : model.variable_proxies()) {
+            for (auto&& variable : proxy.flat_indexed_variables()) {
                 if (variable.is_fixed()) {
                     continue;
                 }
@@ -67,9 +67,9 @@ class Inspector {
             return false;
         }
 
-        auto &model = *this->m_model_ptr;
-        for (auto &&proxy : model.variable_proxies()) {
-            for (auto &&variable : proxy.flat_indexed_variables()) {
+        auto& model = *this->m_model_ptr;
+        for (auto&& proxy : model.variable_proxies()) {
+            for (auto&& variable : proxy.flat_indexed_variables()) {
                 if (variable.is_fixed() || variable.is_dependent()) {
                     continue;
                 }
@@ -88,9 +88,9 @@ class Inspector {
             return false;
         }
 
-        auto &model = *this->m_model_ptr;
-        for (auto &&proxy : model.constraint_proxies()) {
-            for (auto &&constraint : proxy.flat_indexed_constraints()) {
+        auto& model = *this->m_model_ptr;
+        for (auto&& proxy : model.constraint_proxies()) {
+            for (auto&& constraint : proxy.flat_indexed_constraints()) {
                 if (!constraint.is_enabled()) {
                     continue;
                 }
@@ -113,8 +113,8 @@ class Inspector {
             return false;
         }
 
-        const auto &MODEL = *this->m_model_ptr;
-        for (const auto &sensitivity :
+        const auto& MODEL = *this->m_model_ptr;
+        for (const auto& sensitivity :
              MODEL.objective().expression().sensitivities()) {
             const auto VARIABLE_PTR = sensitivity.first;
             const auto COEFFICIENT  = sensitivity.second;
@@ -134,9 +134,9 @@ class Inspector {
             return false;
         }
 
-        auto &model = *this->m_model_ptr;
-        for (auto &&proxy : model.constraint_proxies()) {
-            for (auto &&constraint : proxy.flat_indexed_constraints()) {
+        auto& model = *this->m_model_ptr;
+        for (auto&& proxy : model.constraint_proxies()) {
+            for (auto&& constraint : proxy.flat_indexed_constraints()) {
                 if (!constraint.is_enabled()) {
                     continue;
                 }
@@ -155,13 +155,13 @@ class Inspector {
             return false;
         }
 
-        auto &model = *this->m_model_ptr;
+        auto& model = *this->m_model_ptr;
         if (model.reference().number_of_variables() == 0 ||
             model.reference().number_of_constraints() == 0) {
             return true;
         }
 
-        for (const auto &constraint_ptr :
+        for (const auto& constraint_ptr :
              model.reference().constraint.enabled_constraint_ptrs) {
             if (constraint_ptr->sense() ==
                 model_component::ConstraintSense::Equal) {
@@ -169,17 +169,17 @@ class Inspector {
             }
         }
 
-        for (const auto &variable_ptr :
+        for (const auto& variable_ptr :
              model.reference().variable.mutable_independent_variable_ptrs) {
-            const auto &CONSTRAINT_SENSITIVITIES =
+            const auto& CONSTRAINT_SENSITIVITIES =
                 variable_ptr->constraint_sensitivities();
 
             if (CONSTRAINT_SENSITIVITIES.empty()) {
                 continue;
             }
 
-            model_component::Constraint<T_Variable, T_Expression>
-                                            *first_constraint_ptr = nullptr;
+            model_component::Constraint<T_Variable, T_Expression>*
+                                             first_constraint_ptr = nullptr;
             model_component::ConstraintSense first_constraint_sense =
                 model_component::ConstraintSense::Less;
             T_Expression first_constraint_coefficient = 0;

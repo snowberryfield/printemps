@@ -18,7 +18,7 @@ struct PDLPControllerResult {
     }
 
     /*************************************************************************/
-    PDLPControllerResult(const core::PDLPCoreResult &a_CORE_RESULT)
+    PDLPControllerResult(const core::PDLPCoreResult& a_CORE_RESULT)
         : core(a_CORE_RESULT) {
         /// nothing to do
     }

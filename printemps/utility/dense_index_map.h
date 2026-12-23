@@ -13,8 +13,8 @@ namespace printemps::utility {
 template <class T_Component>
 class DenseIndexMap {
    private:
-    std::vector<T_Component *> m_dense_to_ptr;
-    std::vector<int>           m_global_index_to_dense;
+    std::vector<T_Component*> m_dense_to_ptr;
+    std::vector<int>          m_global_index_to_dense;
 
    public:
     /*************************************************************************/
@@ -47,7 +47,7 @@ class DenseIndexMap {
     }
 
     /*************************************************************************/
-    inline void insert(T_Component *a_ptr, const int a_DENSE_INDEX) {
+    inline void insert(T_Component* a_ptr, const int a_DENSE_INDEX) {
         m_dense_to_ptr.push_back(a_ptr);
         const int GLOBAL_INDEX = a_ptr->global_index();
         if (GLOBAL_INDEX >= static_cast<int>(m_global_index_to_dense.size())) {
@@ -57,18 +57,18 @@ class DenseIndexMap {
     }
 
     /*************************************************************************/
-    inline int forward_at(const T_Component *a_PTR) const noexcept {
+    inline int forward_at(const T_Component* a_PTR) const noexcept {
         const int GLOBAL_INDEX = a_PTR->global_index();
         return m_global_index_to_dense[GLOBAL_INDEX];
     }
 
     /*************************************************************************/
-    inline T_Component *reverse_at(const int a_DENSE_INDEX) const noexcept {
+    inline T_Component* reverse_at(const int a_DENSE_INDEX) const noexcept {
         return m_dense_to_ptr[a_DENSE_INDEX];
     }
 
     /*************************************************************************/
-    inline bool contains_first(const T_Component *a_PTR) const noexcept {
+    inline bool contains_first(const T_Component* a_PTR) const noexcept {
         if (a_PTR == nullptr || !a_PTR->has_global_index()) {
             return false;
         }
@@ -86,8 +86,7 @@ class DenseIndexMap {
     }
 
     /*************************************************************************/
-    inline const std::vector<T_Component *> &dense_to_ptrs(
-        void) const noexcept {
+    inline const std::vector<T_Component*>& dense_to_ptrs(void) const noexcept {
         return m_dense_to_ptr;
     }
 };

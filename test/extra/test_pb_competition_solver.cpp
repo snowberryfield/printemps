@@ -14,7 +14,7 @@ namespace pbc = printemps::extra::pb_competition;
 /*****************************************************************************/
 /*****************************************************************************/
 TEST(TestPBCompetitionSolver, supported_pure_opb_intsize_53) {
-    const char              *argv[] = {"pb_competition_solver",
+    const char*              argv[] = {"pb_competition_solver",
                                        "./dat/pb/test_pbc_supported_pure.opb"};
     pbc::PBCompetitionSolver app;
     app.setup(2, argv);
@@ -29,7 +29,7 @@ TEST(TestPBCompetitionSolver, supported_pure_opb_intsize_53) {
 
 /*****************************************************************************/
 TEST(TestPBCompetitionSolver, supported_wbo_intsize_52) {
-    const char              *argv[] = {"pb_competition_solver",
+    const char*              argv[] = {"pb_competition_solver",
                                        "./dat/pb/test_pbc_supported_wbo.wbo"};
     pbc::PBCompetitionSolver app;
     app.setup(2, argv);
@@ -44,7 +44,7 @@ TEST(TestPBCompetitionSolver, supported_wbo_intsize_52) {
 
 /*****************************************************************************/
 TEST(TestPBCompetitionSolver, supported_wbo_border) {
-    const char              *argv[] = {"pb_competition_solver",
+    const char*              argv[] = {"pb_competition_solver",
                                        "./dat/pb/test_pbc_supported_wbo_border.wbo"};
     pbc::PBCompetitionSolver app;
     app.setup(2, argv);
@@ -61,7 +61,7 @@ TEST(TestPBCompetitionSolver, supported_wbo_border) {
 TEST(TestPBCompetitionSolver, unsupported_pure_opb_intsize_54) {
     EXPECT_EXIT(([]() {
                     std::cout.rdbuf(std::cerr.rdbuf());
-                    const char *argv[] = {
+                    const char* argv[] = {
                         "pb_competition_solver",
                         "./dat/pb/test_pbc_unsupported_pure.opb"};
                     pbc::PBCompetitionSolver app;
@@ -75,7 +75,7 @@ TEST(TestPBCompetitionSolver, unsupported_pure_opb_intsize_54) {
 TEST(TestPBCompetitionSolver, unsupported_wbo_intsize_53) {
     EXPECT_EXIT(([]() {
                     std::cout.rdbuf(std::cerr.rdbuf());
-                    const char *argv[] = {
+                    const char* argv[] = {
                         "pb_competition_solver",
                         "./dat/pb/test_pbc_unsupported_wbo_intsize.wbo"};
                     pbc::PBCompetitionSolver app;
@@ -89,7 +89,7 @@ TEST(TestPBCompetitionSolver, unsupported_wbo_intsize_53) {
 TEST(TestPBCompetitionSolver, unsupported_wbo_sumcost) {
     EXPECT_EXIT(([]() {
                     std::cout.rdbuf(std::cerr.rdbuf());
-                    const char *argv[] = {
+                    const char* argv[] = {
                         "pb_competition_solver",
                         "./dat/pb/test_pbc_unsupported_wbo_sumcost.wbo"};
                     pbc::PBCompetitionSolver app;
@@ -103,7 +103,7 @@ TEST(TestPBCompetitionSolver, unsupported_wbo_sumcost) {
 TEST(TestPBCompetitionSolver, argparser_validation) {
     {
         pbc::PBCompetitionSolverArgparser argparser;
-        const char                       *argv[] = {"pb_competition_solver",
+        const char*                       argv[] = {"pb_competition_solver",
                                                     "-j",
                                                     "-1",
                                                     "-k",
@@ -122,11 +122,11 @@ TEST(TestPBCompetitionSolver, argparser_validation) {
 
     {
         pbc::PBCompetitionSolverArgparser argparser;
-        const char *argv_zero[] = {"pb_competition_solver", "-j", "0",
+        const char* argv_zero[] = {"pb_competition_solver", "-j", "0",
                                    "test.opb"};
         EXPECT_THROW(argparser.parse(4, argv_zero), std::runtime_error);
 
-        const char *argv_negative_two[] = {"pb_competition_solver", "-j", "-2",
+        const char* argv_negative_two[] = {"pb_competition_solver", "-j", "-2",
                                            "test.opb"};
         EXPECT_THROW(argparser.parse(4, argv_negative_two), std::runtime_error);
     }

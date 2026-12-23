@@ -26,15 +26,15 @@ TEST(TestModelWCNFHandler, import) {
                   .number_of_constraints());  // 1 hard clause + 3 soft clauses
     EXPECT_TRUE(model.is_minimization());
 
-    auto &variable_name_map   = model.reference().variable_name_map;
-    auto &constraint_name_map = model.reference().constraint_name_map;
+    auto& variable_name_map   = model.reference().variable_name_map;
+    auto& constraint_name_map = model.reference().constraint_name_map;
 
-    auto *x1_ptr = variable_name_map.at("x_1");
-    auto *x2_ptr = variable_name_map.at("x_2");
-    auto *x7_ptr = variable_name_map.at("x_7");
-    auto *s1_ptr = variable_name_map.at("s_1");
-    auto *s2_ptr = variable_name_map.at("s_2");
-    auto *s3_ptr = variable_name_map.at("s_3");
+    auto* x1_ptr = variable_name_map.at("x_1");
+    auto* x2_ptr = variable_name_map.at("x_2");
+    auto* x7_ptr = variable_name_map.at("x_7");
+    auto* s1_ptr = variable_name_map.at("s_1");
+    auto* s2_ptr = variable_name_map.at("s_2");
+    auto* s3_ptr = variable_name_map.at("s_3");
 
     EXPECT_EQ(0, x1_ptr->lower_bound());
     EXPECT_EQ(1, x1_ptr->upper_bound());
@@ -42,14 +42,14 @@ TEST(TestModelWCNFHandler, import) {
     EXPECT_EQ(1, s1_ptr->upper_bound());
 
     // Soft clause weights appear as objective sensitivities on slack variables
-    const auto &OBJ_SENSITIVITIES =
+    const auto& OBJ_SENSITIVITIES =
         model.objective().expression().sensitivities();
     EXPECT_DOUBLE_EQ(1.0, OBJ_SENSITIVITIES.at(s1_ptr));
     EXPECT_DOUBLE_EQ(6.0, OBJ_SENSITIVITIES.at(s2_ptr));
     EXPECT_DOUBLE_EQ(4.0, OBJ_SENSITIVITIES.at(s3_ptr));
 
     // Hard clause: x1 + x2 + x3 + x4 >= 1
-    auto *hard_clause_ptr = constraint_name_map.at("hard_clause_0");
+    auto* hard_clause_ptr = constraint_name_map.at("hard_clause_0");
     EXPECT_EQ(model_component::ConstraintSense::Greater,
               hard_clause_ptr->sense());
     EXPECT_DOUBLE_EQ(1.0,
@@ -59,7 +59,7 @@ TEST(TestModelWCNFHandler, import) {
     EXPECT_DOUBLE_EQ(-1.0, hard_clause_ptr->expression().constant_value());
 
     // Soft clause 2: (1 - x1) + (1 - x2) + s2 >= 1 => -x1 - x2 + s2 + 1 >= 0
-    auto *soft_clause_2_ptr = constraint_name_map.at("soft_clause_2");
+    auto* soft_clause_2_ptr = constraint_name_map.at("soft_clause_2");
     EXPECT_EQ(model_component::ConstraintSense::Greater,
               soft_clause_2_ptr->sense());
     EXPECT_DOUBLE_EQ(

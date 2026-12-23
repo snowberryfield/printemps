@@ -86,7 +86,7 @@ struct MIP {
     }
 
     /*************************************************************************/
-    inline MIPVariable &variable(const std::string_view &a_NAME) {
+    inline MIPVariable& variable(const std::string_view& a_NAME) {
         this->ensure_variable_name_to_index_map();
         const int INDEX = this->variable_name_to_index_map.at(a_NAME, -1);
         if (INDEX < 0) {
@@ -99,7 +99,7 @@ struct MIP {
     }
 
     /*************************************************************************/
-    inline const MIPVariable &variable(const std::string_view &a_NAME) const {
+    inline const MIPVariable& variable(const std::string_view& a_NAME) const {
         this->ensure_variable_name_to_index_map();
         const int INDEX = this->variable_name_to_index_map.at(a_NAME, -1);
         if (INDEX < 0) {
@@ -112,7 +112,7 @@ struct MIP {
     }
 
     /*************************************************************************/
-    inline MIPConstraint &constraint(const std::string_view &a_NAME) {
+    inline MIPConstraint& constraint(const std::string_view& a_NAME) {
         this->ensure_constraint_name_to_index_map();
         const int INDEX = this->constraint_name_to_index_map.at(a_NAME, -1);
         if (INDEX < 0) {
@@ -125,8 +125,8 @@ struct MIP {
     }
 
     /*************************************************************************/
-    inline const MIPConstraint &constraint(
-        const std::string_view &a_NAME) const {
+    inline const MIPConstraint& constraint(
+        const std::string_view& a_NAME) const {
         this->ensure_constraint_name_to_index_map();
         const int INDEX = this->constraint_name_to_index_map.at(a_NAME, -1);
         if (INDEX < 0) {
@@ -147,31 +147,31 @@ struct MIP {
 
 namespace printemps::mip {
 /*****************************************************************************/
-inline void read_mps(const std::string &a_FILE_NAME, MIP *a_mip_ptr) {
+inline void read_mps(const std::string& a_FILE_NAME, MIP* a_mip_ptr) {
     mps::MPSReader::read(a_FILE_NAME, a_mip_ptr);
 }
 
 /*****************************************************************************/
-inline MIP read_mps(const std::string &a_FILE_NAME) {
+inline MIP read_mps(const std::string& a_FILE_NAME) {
     MIP mip;
     read_mps(a_FILE_NAME, &mip);
     return mip;
 }
 
 /*****************************************************************************/
-inline void read_lp(const std::string &a_FILE_NAME, MIP *a_mip_ptr) {
+inline void read_lp(const std::string& a_FILE_NAME, MIP* a_mip_ptr) {
     lp::LPReader::read(a_FILE_NAME, a_mip_ptr);
 }
 
 /*****************************************************************************/
-inline MIP read_lp(const std::string &a_FILE_NAME) {
+inline MIP read_lp(const std::string& a_FILE_NAME) {
     MIP mip;
     read_lp(a_FILE_NAME, &mip);
     return mip;
 }
 
 /*****************************************************************************/
-inline void read(const std::string &a_FILE_NAME, MIP *a_mip_ptr) {
+inline void read(const std::string& a_FILE_NAME, MIP* a_mip_ptr) {
     const std::string EXTENSION =
         utility::to_lowercase(utility::extract_extension(a_FILE_NAME));
     if (EXTENSION == "mps") {
@@ -186,34 +186,34 @@ inline void read(const std::string &a_FILE_NAME, MIP *a_mip_ptr) {
 }
 
 /*****************************************************************************/
-inline MIP read(const std::string &a_FILE_NAME) {
+inline MIP read(const std::string& a_FILE_NAME) {
     MIP mip;
     read(a_FILE_NAME, &mip);
     return mip;
 }
 
 /*****************************************************************************/
-inline std::string to_mps_string(const MIP &a_MIP) {
+inline std::string to_mps_string(const MIP& a_MIP) {
     return mps::MPSWriter::to_string(a_MIP);
 }
 
 /*****************************************************************************/
-inline std::string to_lp_string(const MIP &a_MIP) {
+inline std::string to_lp_string(const MIP& a_MIP) {
     return lp::LPWriter::to_string(a_MIP);
 }
 
 /*****************************************************************************/
-inline void write_mps(const std::string &a_FILE_NAME, const MIP &a_MIP) {
+inline void write_mps(const std::string& a_FILE_NAME, const MIP& a_MIP) {
     mps::MPSWriter::write(a_FILE_NAME, a_MIP);
 }
 
 /*****************************************************************************/
-inline void write_lp(const std::string &a_FILE_NAME, const MIP &a_MIP) {
+inline void write_lp(const std::string& a_FILE_NAME, const MIP& a_MIP) {
     lp::LPWriter::write(a_FILE_NAME, a_MIP);
 }
 
 /*****************************************************************************/
-inline void write(const std::string &a_FILE_NAME, const MIP &a_MIP) {
+inline void write(const std::string& a_FILE_NAME, const MIP& a_MIP) {
     const std::string EXTENSION =
         utility::to_lowercase(utility::extract_extension(a_FILE_NAME));
     if (EXTENSION == "mps") {

@@ -44,7 +44,7 @@ struct Option {
     }
 
     /*************************************************************************/
-    Option(const std::string &a_FILE_NAME) {
+    Option(const std::string& a_FILE_NAME) {
         this->setup(a_FILE_NAME);
     }
 
@@ -86,12 +86,12 @@ struct Option {
 
    public:
     /**************************************************************************/
-    inline void setup(const std::string &a_FILE_NAME) {
+    inline void setup(const std::string& a_FILE_NAME) {
         this->setup(utility::json::read_json_object(a_FILE_NAME));
     }
 
     /**************************************************************************/
-    inline void setup(const utility::json::JSONObject &a_OPTION_OBJECT) {
+    inline void setup(const utility::json::JSONObject& a_OPTION_OBJECT) {
         Option option;
 
         if (a_OPTION_OBJECT.find("general")) {

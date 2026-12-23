@@ -11,7 +11,7 @@ namespace printemps::model_handler {
 template <class T_Variable, class T_Expression>
 class ModelOPBHandler {
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -20,7 +20,7 @@ class ModelOPBHandler {
     }
 
     /*************************************************************************/
-    ModelOPBHandler(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    ModelOPBHandler(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -31,20 +31,19 @@ class ModelOPBHandler {
 
     /*************************************************************************/
     inline void setup(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) noexcept {
+        model::Model<T_Variable, T_Expression>* a_model_ptr) noexcept {
         this->initialize();
         m_model_ptr = a_model_ptr;
     }
 
     /*********************************************************************/
-    inline void import(const opb::OPB &a_OPB) {
-        auto &model = *m_model_ptr;
+    inline void import(const opb::OPB& a_OPB) {
+        auto& model = *m_model_ptr;
 
         using VariableMap = std::unordered_map<
-            std::string, model_component::Variable<T_Variable, T_Expression> *>;
+            std::string, model_component::Variable<T_Variable, T_Expression>*>;
         using Sensitivities = std::unordered_map<
-            model_component::Variable<T_Variable, T_Expression> *,
-            T_Expression>;
+            model_component::Variable<T_Variable, T_Expression>*, T_Expression>;
 
         VariableMap variable_ptrs;
         model.set_is_minimization(a_OPB.objective.is_minimization);
@@ -53,10 +52,10 @@ class ModelOPBHandler {
          * Set up variables.
          */
         const int NUMBER_OF_VARIABLES = a_OPB.variable_names.size();
-        auto     &variable_proxy = model.component_creator().create_variables(
+        auto&     variable_proxy = model.component_creator().create_variables(
             "variables", NUMBER_OF_VARIABLES);
         for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
-            const auto &VARIABLE_NAME = a_OPB.variable_names[i];
+            const auto& VARIABLE_NAME = a_OPB.variable_names[i];
             variable_proxy(i).set_bound(0, 1);
             variable_proxy(i).set_name(VARIABLE_NAME);
             variable_ptrs[VARIABLE_NAME] = &variable_proxy(i);
@@ -64,11 +63,11 @@ class ModelOPBHandler {
 
         const int NUMBER_OF_NEGATED_VARIABLES =
             a_OPB.negated_variable_names.size();
-        auto &negated_variable_proxy =
+        auto& negated_variable_proxy =
             model.component_creator().create_variables(
                 "negated_variables", NUMBER_OF_NEGATED_VARIABLES);
         for (int i = 0; i < NUMBER_OF_NEGATED_VARIABLES; i++) {
-            const auto &NEGATED_VARIABLE_NAME =
+            const auto& NEGATED_VARIABLE_NAME =
                 "~" + a_OPB.negated_variable_names[i];
             negated_variable_proxy(i).set_bound(0, 1);
             negated_variable_proxy(i).set_name(NEGATED_VARIABLE_NAME);
@@ -77,12 +76,12 @@ class ModelOPBHandler {
 
         const int NUMBER_OF_PRODUCT_VARIABLES =
             a_OPB.product_variable_names.size();
-        auto &product_variable_proxy =
+        auto& product_variable_proxy =
             model.component_creator().create_variables(
                 "product_variables", NUMBER_OF_PRODUCT_VARIABLES);
 
         for (int i = 0; i < NUMBER_OF_PRODUCT_VARIABLES; i++) {
-            const auto &PRODUCT_VARIABLE_NAME =
+            const auto& PRODUCT_VARIABLE_NAME =
                 a_OPB.product_variable_names[i].first;
             product_variable_proxy(i).set_bound(0, 1);
             product_variable_proxy(i).set_name(PRODUCT_VARIABLE_NAME);
@@ -100,7 +99,7 @@ class ModelOPBHandler {
         const int NUMBER_OF_SOFT_CONSTRAINTS = a_OPB.soft_constraints.size();
 
         for (int i = 0; i < NUMBER_OF_SOFT_CONSTRAINTS; i++) {
-            const auto &SOFT_CONSTRAINT = a_OPB.soft_constraints[i];
+            const auto& SOFT_CONSTRAINT = a_OPB.soft_constraints[i];
             switch (SOFT_CONSTRAINT.sense) {
                 case opb::OPBConstraintSense::Less: {
                     soft_constraint_indices_less[i] =
@@ -120,12 +119,12 @@ class ModelOPBHandler {
             }
         }
 
-        auto &soft_constraint_slack_proxy_less_plus =
+        auto& soft_constraint_slack_proxy_less_plus =
             model.component_creator().create_variables(
                 "slack_variables_less_plus", number_of_soft_constraints_less);
 
         for (int i = 0; i < number_of_soft_constraints_less; i++) {
-            const auto &SLACK_VARIABLE_NAME_LESS_PLUS =
+            const auto& SLACK_VARIABLE_NAME_LESS_PLUS =
                 a_OPB.soft_constraints[i].name + "_less_plus";
             soft_constraint_slack_proxy_less_plus(i).set_bound(0, 1);
             soft_constraint_slack_proxy_less_plus(i).set_name(
@@ -134,16 +133,16 @@ class ModelOPBHandler {
                 &soft_constraint_slack_proxy_less_plus(i);
         }
 
-        auto &soft_constraint_slack_proxy_equal_plus =
+        auto& soft_constraint_slack_proxy_equal_plus =
             model.component_creator().create_variables(
                 "slack_variables_equal_plus", number_of_soft_constraints_equal);
-        auto &soft_constraint_slack_proxy_equal_minus =
+        auto& soft_constraint_slack_proxy_equal_minus =
             model.component_creator().create_variables(
                 "slack_variables_equal_minus",
                 number_of_soft_constraints_equal);
 
         for (int i = 0; i < number_of_soft_constraints_equal; i++) {
-            const auto &SLACK_VARIABLE_NAME_EQUAL_PLUS =
+            const auto& SLACK_VARIABLE_NAME_EQUAL_PLUS =
                 a_OPB.soft_constraints[i].name + "_equal_plus";
             soft_constraint_slack_proxy_equal_plus(i).set_bound(0, 1);
             soft_constraint_slack_proxy_equal_plus(i).set_name(
@@ -151,7 +150,7 @@ class ModelOPBHandler {
             variable_ptrs[SLACK_VARIABLE_NAME_EQUAL_PLUS] =
                 &soft_constraint_slack_proxy_equal_plus(i);
 
-            const auto &SLACK_VARIABLE_NAME_EQUAL_MINUS =
+            const auto& SLACK_VARIABLE_NAME_EQUAL_MINUS =
                 a_OPB.soft_constraints[i].name + "_equal_minus";
             soft_constraint_slack_proxy_equal_minus(i).set_bound(0, 1);
             soft_constraint_slack_proxy_equal_minus(i).set_name(
@@ -160,13 +159,13 @@ class ModelOPBHandler {
                 &soft_constraint_slack_proxy_equal_minus(i);
         }
 
-        auto &soft_constraint_slack_proxy_greater_minus =
+        auto& soft_constraint_slack_proxy_greater_minus =
             model.component_creator().create_variables(
                 "slack_variables_greater_minus",
                 number_of_soft_constraints_greater);
 
         for (int i = 0; i < number_of_soft_constraints_greater; i++) {
-            const auto &SLACK_VARIABLE_NAME_GREATER_MINUS =
+            const auto& SLACK_VARIABLE_NAME_GREATER_MINUS =
                 a_OPB.soft_constraints[i].name + "_greater_minus";
             soft_constraint_slack_proxy_greater_minus(i).set_bound(0, 1);
             soft_constraint_slack_proxy_greater_minus(i).set_name(
@@ -178,18 +177,18 @@ class ModelOPBHandler {
         /**
          * Set up soft constraints.
          */
-        auto &soft_constraint_proxy_less_plus =
+        auto& soft_constraint_proxy_less_plus =
             model.component_creator().create_constraints(
                 "soft_constraint_less_plus", number_of_soft_constraints_less);
-        auto &soft_constraint_proxy_equal_plus =
+        auto& soft_constraint_proxy_equal_plus =
             model.component_creator().create_constraints(
                 "soft_constraint_equal_plus", number_of_soft_constraints_equal);
-        auto &soft_constraint_proxy_equal_minus =
+        auto& soft_constraint_proxy_equal_minus =
             model.component_creator().create_constraints(
                 "soft_constraint_equal_minus",
                 number_of_soft_constraints_equal);
 
-        auto &soft_constraint_proxy_greater_minus =
+        auto& soft_constraint_proxy_greater_minus =
             model.component_creator().create_constraints(
                 "soft_constraint_greater_minus",
                 number_of_soft_constraints_greater);
@@ -201,14 +200,14 @@ class ModelOPBHandler {
 #pragma omp parallel for schedule(static)
 #endif
         for (int i = 0; i < NUMBER_OF_SOFT_CONSTRAINTS; i++) {
-            const auto &SOFT_CONSTRAINT = a_OPB.soft_constraints[i];
+            const auto& SOFT_CONSTRAINT = a_OPB.soft_constraints[i];
             auto        expression =
                 model_component::Expression<T_Variable,
                                             T_Expression>::create_instance();
 
             Sensitivities expression_sensitivities;
-            for (const auto &term : SOFT_CONSTRAINT.terms) {
-                const auto &VARIABLE_NAME = term.concated_variable_name();
+            for (const auto& term : SOFT_CONSTRAINT.terms) {
+                const auto& VARIABLE_NAME = term.concated_variable_name();
                 const T_Expression COEFFICIENT =
                     static_cast<T_Expression>(term.coefficient);
                 expression_sensitivities[variable_ptrs[VARIABLE_NAME]] =
@@ -294,7 +293,7 @@ class ModelOPBHandler {
         }
 
         for (int i = 0; i < NUMBER_OF_SOFT_CONSTRAINTS; i++) {
-            const auto &SOFT_CONSTRAINT = a_OPB.soft_constraints[i];
+            const auto& SOFT_CONSTRAINT = a_OPB.soft_constraints[i];
             switch (SOFT_CONSTRAINT.sense) {
                 case opb::OPBConstraintSense::Less: {
                     const auto INDEX = soft_constraint_indices_less[i];
@@ -331,21 +330,21 @@ class ModelOPBHandler {
          */
         const int NUMBER_OF_HARD_CONSTRAINTS = a_OPB.hard_constraints.size();
 
-        auto &hard_constraint_proxy =
+        auto& hard_constraint_proxy =
             model.component_creator().create_constraints(
                 "hard_constraints", NUMBER_OF_HARD_CONSTRAINTS);
 #ifdef _OPENMP
 #pragma omp parallel for schedule(static)
 #endif
         for (int i = 0; i < NUMBER_OF_HARD_CONSTRAINTS; i++) {
-            const auto &HARD_CONSTRAINT = a_OPB.hard_constraints[i];
+            const auto& HARD_CONSTRAINT = a_OPB.hard_constraints[i];
             auto        expression =
                 model_component::Expression<T_Variable,
                                             T_Expression>::create_instance();
 
             Sensitivities expression_sensitivities;
-            for (const auto &term : HARD_CONSTRAINT.terms) {
-                const auto &VARIABLE_NAME = term.concated_variable_name();
+            for (const auto& term : HARD_CONSTRAINT.terms) {
+                const auto& VARIABLE_NAME = term.concated_variable_name();
                 const T_Expression COEFFICIENT =
                     static_cast<T_Expression>(term.coefficient);
                 expression_sensitivities[variable_ptrs[VARIABLE_NAME]] =
@@ -396,7 +395,7 @@ class ModelOPBHandler {
         const int NUMBER_OF_NEGATED_VARIABLE_CONSTRAINTS =
             a_OPB.negated_variable_names.size();
         if (NUMBER_OF_NEGATED_VARIABLE_CONSTRAINTS > 0) {
-            auto &negated_variable_constraint_proxy =
+            auto& negated_variable_constraint_proxy =
                 model.component_creator().create_constraints(
                     "negated_variable_constraints",
                     NUMBER_OF_NEGATED_VARIABLE_CONSTRAINTS);
@@ -404,7 +403,7 @@ class ModelOPBHandler {
 #pragma omp parallel for schedule(static)
 #endif
             for (int i = 0; i < NUMBER_OF_NEGATED_VARIABLE_CONSTRAINTS; i++) {
-                const auto &NEGATED_VARIABLE_NAME =
+                const auto& NEGATED_VARIABLE_NAME =
                     a_OPB.negated_variable_names[i];
                 negated_variable_constraint_proxy(i) =
                     *variable_ptrs[NEGATED_VARIABLE_NAME] +
@@ -421,7 +420,7 @@ class ModelOPBHandler {
         const int NUMBER_OF_PRODUCT_VARIABLE_CONSTRAINTS =
             a_OPB.product_variable_names.size();
         if (NUMBER_OF_PRODUCT_VARIABLE_CONSTRAINTS > 0) {
-            auto &product_variable_constraint_proxy =
+            auto& product_variable_constraint_proxy =
                 model.component_creator().create_constraints(
                     "product_variable_constraints",
                     NUMBER_OF_PRODUCT_VARIABLE_CONSTRAINTS * 2);
@@ -429,7 +428,7 @@ class ModelOPBHandler {
 #pragma omp parallel for schedule(static)
 #endif
             for (int i = 0; i < NUMBER_OF_PRODUCT_VARIABLE_CONSTRAINTS; i++) {
-                const auto &PRODUCT_VARIABLE_NAME =
+                const auto& PRODUCT_VARIABLE_NAME =
                     a_OPB.product_variable_names[i].first;
                 const int PRODUCT_SIZE =
                     a_OPB.product_variable_names[i].second.size();
@@ -440,7 +439,7 @@ class ModelOPBHandler {
                 expression_sensitivities_lower
                     [variable_ptrs[PRODUCT_VARIABLE_NAME]] = 1;
 
-                for (const auto &variable_name :
+                for (const auto& variable_name :
                      a_OPB.product_variable_names[i].second) {
                     expression_sensitivities_lower
                         [variable_ptrs[variable_name]] = -1;
@@ -461,7 +460,7 @@ class ModelOPBHandler {
                 expression_sensitivities_upper
                     [variable_ptrs[PRODUCT_VARIABLE_NAME]] = PRODUCT_SIZE;
 
-                for (const auto &variable_name :
+                for (const auto& variable_name :
                      a_OPB.product_variable_names[i].second) {
                     expression_sensitivities_upper
                         [variable_ptrs[variable_name]] = -1;
@@ -481,7 +480,7 @@ class ModelOPBHandler {
          * Set up top cost constraint for wbo instances.
          */
         if (a_OPB.top_cost.is_defined) {
-            auto &top_cost_constraint_proxy =
+            auto& top_cost_constraint_proxy =
                 model.component_creator().create_constraints(
                     "top_cost_constraint", 1);
 
@@ -496,7 +495,7 @@ class ModelOPBHandler {
             model_component::Expression<T_Variable,
                                         T_Expression>::create_instance();
         Sensitivities objective_sensitivities;
-        for (const auto &term : a_OPB.objective.terms) {
+        for (const auto& term : a_OPB.objective.terms) {
             const std::string  VARIABLE_NAME = term.concated_variable_name();
             const T_Expression COEFFICIENT =
                 static_cast<T_Expression>(term.coefficient);

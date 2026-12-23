@@ -91,7 +91,7 @@ struct NeighborhoodOption {
     }
 
     /*************************************************************************/
-    NeighborhoodOption(const utility::json::JSONObject &a_OBJECT) {
+    NeighborhoodOption(const utility::json::JSONObject& a_OBJECT) {
         this->setup(a_OBJECT);
     }
 
@@ -303,7 +303,7 @@ struct NeighborhoodOption {
     }
 
     /**************************************************************************/
-    inline void setup(const utility::json::JSONObject &a_OBJECT) {
+    inline void setup(const utility::json::JSONObject& a_OBJECT) {
         this->initialize();
 
         read_json(                          //

@@ -32,7 +32,7 @@ class ProblemSizeReducerBasic {
         "Problem Size Reducer (Implicit Fixed Variable)";
 
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
     int  m_variable_bound_update_count_in_preprocess;
     int  m_variable_bound_update_count_in_optimization;
     bool m_is_preprocess;
@@ -45,7 +45,7 @@ class ProblemSizeReducerBasic {
 
     /*************************************************************************/
     ProblemSizeReducerBasic(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -58,30 +58,30 @@ class ProblemSizeReducerBasic {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         this->m_model_ptr = a_model_ptr;
     }
 
     /*************************************************************************/
     inline ProblemSizeReducerBasicResult<T_Variable, T_Expression> apply(
-        const std::vector<ProblemReductionAction<T_Variable, T_Expression>>
-            &a_ACTIONS) {
+        const std::vector<ProblemReductionAction<T_Variable, T_Expression>>&
+            a_ACTIONS) {
         ProblemSizeReducerBasicResult<T_Variable, T_Expression> result;
         result.actions = a_ACTIONS;
 
-        int *variable_bound_update_count_ptr =
+        int* variable_bound_update_count_ptr =
             m_is_preprocess ? &m_variable_bound_update_count_in_preprocess
                             : &m_variable_bound_update_count_in_optimization;
 
-        std::unordered_map<
-            model_component::Variable<T_Variable, T_Expression> *, T_Variable>
+        std::unordered_map<model_component::Variable<T_Variable, T_Expression>*,
+                           T_Variable>
             lower_bound_requirements;
-        std::unordered_map<
-            model_component::Variable<T_Variable, T_Expression> *, T_Variable>
+        std::unordered_map<model_component::Variable<T_Variable, T_Expression>*,
+                           T_Variable>
             upper_bound_requirements;
 
-        for (const auto &action : a_ACTIONS) {
+        for (const auto& action : a_ACTIONS) {
             switch (action.type) {
                 case ProblemReductionActionType::DisableConstraint: {
                     if (action.constraint_ptr &&
@@ -142,8 +142,8 @@ class ProblemSizeReducerBasic {
             }
         }
 
-        for (auto &&requirement : lower_bound_requirements) {
-            auto      *variable_ptr         = requirement.first;
+        for (auto&& requirement : lower_bound_requirements) {
+            auto*      variable_ptr         = requirement.first;
             const auto REQUIRED_LOWER_BOUND = requirement.second;
             if (REQUIRED_LOWER_BOUND > variable_ptr->lower_bound()) {
                 variable_ptr->set_bound(REQUIRED_LOWER_BOUND,
@@ -153,8 +153,8 @@ class ProblemSizeReducerBasic {
             }
         }
 
-        for (auto &&requirement : upper_bound_requirements) {
-            auto      *variable_ptr         = requirement.first;
+        for (auto&& requirement : upper_bound_requirements) {
+            auto*      variable_ptr         = requirement.first;
             const auto REQUIRED_UPPER_BOUND = requirement.second;
             if (REQUIRED_UPPER_BOUND < variable_ptr->upper_bound()) {
                 variable_ptr->set_bound(variable_ptr->lower_bound(),
@@ -169,7 +169,7 @@ class ProblemSizeReducerBasic {
 
     /*************************************************************************/
     inline std::string format_message(
-        const ProblemReductionAction<T_Variable, T_Expression> &a_ACTION)
+        const ProblemReductionAction<T_Variable, T_Expression>& a_ACTION)
         const {
         switch (a_ACTION.reason) {
             case ProblemReductionReason::InsensitiveZeroSensitivity:
@@ -235,9 +235,9 @@ class ProblemSizeReducerBasic {
 
     /*************************************************************************/
     inline void print(
-        const ProblemSizeReducerBasicResult<T_Variable, T_Expression> &a_RESULT)
+        const ProblemSizeReducerBasicResult<T_Variable, T_Expression>& a_RESULT)
         const {
-        for (const auto &action : a_RESULT.actions) {
+        for (const auto& action : a_RESULT.actions) {
             const auto MESSAGE = this->format_message(action);
             if (!MESSAGE.empty()) {
                 utility::print_message(MESSAGE, true);
@@ -250,7 +250,7 @@ class ProblemSizeReducerBasic {
     /*************************************************************************/
     inline std::vector<ProblemReductionAction<T_Variable, T_Expression>>
     extract_insensitive_variable(
-        model_component::Variable<T_Variable, T_Expression> *a_variable_ptr,
+        model_component::Variable<T_Variable, T_Expression>* a_variable_ptr,
         const bool a_IS_MINIMIZATION) {
         std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
         if (a_variable_ptr->related_constraint_ptrs().size() != 0) {
@@ -308,7 +308,7 @@ class ProblemSizeReducerBasic {
     /*************************************************************************/
     inline ProblemSizeReducerBasicResult<T_Variable, T_Expression>
     remove_insensitive_variable(
-        model_component::Variable<T_Variable, T_Expression> *a_variable_ptr,
+        model_component::Variable<T_Variable, T_Expression>* a_variable_ptr,
         const bool a_IS_MINIMIZATION, const bool a_IS_ENABLED_PRINT) {
         const auto ACTIONS = this->extract_insensitive_variable(
             a_variable_ptr, a_IS_MINIMIZATION);
@@ -324,11 +324,11 @@ class ProblemSizeReducerBasic {
     extract_insensitive_variables(
         [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,
         [[maybe_unused]] const int  a_NUMBER_OF_THREADS) {
-        auto &proxies = m_model_ptr->variable_proxies();
-        std::vector<model_component::Variable<T_Variable, T_Expression> *>
+        auto& proxies = m_model_ptr->variable_proxies();
+        std::vector<model_component::Variable<T_Variable, T_Expression>*>
             all_variables;
-        for (auto &&proxy : proxies) {
-            for (auto &&variable : proxy.flat_indexed_variables()) {
+        for (auto&& proxy : proxies) {
+            for (auto&& variable : proxy.flat_indexed_variables()) {
                 if (!variable.is_fixed()) {
                     all_variables.push_back(&variable);
                 }
@@ -353,7 +353,7 @@ class ProblemSizeReducerBasic {
 
         std::vector<ProblemReductionAction<T_Variable, T_Expression>>
             total_actions;
-        for (auto &action_list : actions) {
+        for (auto& action_list : actions) {
             total_actions.insert(total_actions.end(), action_list.begin(),
                                  action_list.end());
         }
@@ -379,7 +379,7 @@ class ProblemSizeReducerBasic {
     /*************************************************************************/
     inline std::vector<ProblemReductionAction<T_Variable, T_Expression>>
     extract_inactive_binary_variable(
-        model_component::Variable<T_Variable, T_Expression> *a_variable_ptr,
+        model_component::Variable<T_Variable, T_Expression>* a_variable_ptr,
         const bool a_IS_MINIMIZATION) {
         std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
         if (a_variable_ptr->type() != model_component::VariableType::Binary) {
@@ -391,9 +391,9 @@ class ProblemSizeReducerBasic {
         bool has_positive_greater     = false;
         bool has_not_positive_greater = false;
 
-        for (const auto &sensitivity :
+        for (const auto& sensitivity :
              a_variable_ptr->constraint_sensitivities()) {
-            auto *constraint_ptr = sensitivity.first;
+            auto* constraint_ptr = sensitivity.first;
             if (!constraint_ptr->is_enabled()) {
                 continue;
             }
@@ -453,7 +453,7 @@ class ProblemSizeReducerBasic {
     /*************************************************************************/
     inline ProblemSizeReducerBasicResult<T_Variable, T_Expression>
     remove_inactive_binary_variable(
-        model_component::Variable<T_Variable, T_Expression> *a_variable_ptr,
+        model_component::Variable<T_Variable, T_Expression>* a_variable_ptr,
         const bool a_IS_MINIMIZATION, const bool a_IS_ENABLED_PRINT) {
         const auto ACTIONS = this->extract_inactive_binary_variable(
             a_variable_ptr, a_IS_MINIMIZATION);
@@ -469,11 +469,11 @@ class ProblemSizeReducerBasic {
     extract_inactive_binary_variables(
         [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,
         [[maybe_unused]] const int  a_NUMBER_OF_THREADS) {
-        auto &proxies = m_model_ptr->variable_proxies();
-        std::vector<model_component::Variable<T_Variable, T_Expression> *>
+        auto& proxies = m_model_ptr->variable_proxies();
+        std::vector<model_component::Variable<T_Variable, T_Expression>*>
             all_variables;
-        for (auto &&proxy : proxies) {
-            for (auto &&variable : proxy.flat_indexed_variables()) {
+        for (auto&& proxy : proxies) {
+            for (auto&& variable : proxy.flat_indexed_variables()) {
                 if (!variable.is_fixed() &&
                     variable.type() == model_component::VariableType::Binary) {
                     all_variables.push_back(&variable);
@@ -499,7 +499,7 @@ class ProblemSizeReducerBasic {
 
         std::vector<ProblemReductionAction<T_Variable, T_Expression>>
             total_actions;
-        for (auto &action_list : actions) {
+        for (auto& action_list : actions) {
             total_actions.insert(total_actions.end(), action_list.begin(),
                                  action_list.end());
         }
@@ -525,12 +525,12 @@ class ProblemSizeReducerBasic {
     /*************************************************************************/
     inline std::vector<ProblemReductionAction<T_Variable, T_Expression>>
     extract_redundant_constraint_with_tightening_variable_bound(
-        model_component::Constraint<T_Variable, T_Expression>
-            *a_constraint_ptr) {
+        model_component::Constraint<T_Variable, T_Expression>*
+            a_constraint_ptr) {
         constexpr int BOUND_LIMIT = 100000;
         std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
 
-        const auto &SENSITIVITIES =
+        const auto& SENSITIVITIES =
             a_constraint_ptr->expression().sensitivities();
         const auto CONSTRAINT_CONSTANT_VALUE =
             a_constraint_ptr->expression().constant_value();
@@ -540,12 +540,12 @@ class ProblemSizeReducerBasic {
         double constraint_fixed_term_value = 0.0;
 
         int mutable_variable_count = 0;
-        model_component::Variable<T_Variable, T_Expression>
-                    *first_mutable_variable_ptr = nullptr;
+        model_component::Variable<T_Variable, T_Expression>*
+                     first_mutable_variable_ptr = nullptr;
         T_Expression first_mutable_coefficient  = 0;
 
-        for (const auto &sensitivity : SENSITIVITIES) {
-            auto      *variable_ptr = sensitivity.first;
+        for (const auto& sensitivity : SENSITIVITIES) {
+            auto*      variable_ptr = sensitivity.first;
             const auto COEFFICIENT  = sensitivity.second;
             if (variable_ptr->is_fixed()) {
                 const auto TERM = COEFFICIENT * variable_ptr->value();
@@ -687,7 +687,7 @@ class ProblemSizeReducerBasic {
         }
 
         /// Tighten bounds based on the rest part
-        for (const auto &sensitivity : SENSITIVITIES) {
+        for (const auto& sensitivity : SENSITIVITIES) {
             auto variable_ptr = sensitivity.first;
             auto coefficient  = sensitivity.second;
             if (variable_ptr->is_fixed() || coefficient <= 0) {
@@ -737,7 +737,7 @@ class ProblemSizeReducerBasic {
             }
         }
 
-        for (const auto &sensitivity : SENSITIVITIES) {
+        for (const auto& sensitivity : SENSITIVITIES) {
             auto variable_ptr = sensitivity.first;
             auto coefficient  = sensitivity.second;
             if (variable_ptr->is_fixed() || coefficient > 0) {
@@ -793,7 +793,7 @@ class ProblemSizeReducerBasic {
     /*************************************************************************/
     inline ProblemSizeReducerBasicResult<T_Variable, T_Expression>
     remove_redundant_constraint_with_tightening_variable_bound(
-        model_component::Constraint<T_Variable, T_Expression> *a_constraint_ptr,
+        model_component::Constraint<T_Variable, T_Expression>* a_constraint_ptr,
         const bool a_IS_ENABLED_PRINT) {
         const auto ACTIONS =
             this->extract_redundant_constraint_with_tightening_variable_bound(
@@ -810,11 +810,11 @@ class ProblemSizeReducerBasic {
     extract_redundant_constraints_with_tightening_variable_bounds(
         [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,
         [[maybe_unused]] const int  a_NUMBER_OF_THREADS) {
-        auto &proxies = m_model_ptr->constraint_proxies();
-        std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+        auto& proxies = m_model_ptr->constraint_proxies();
+        std::vector<model_component::Constraint<T_Variable, T_Expression>*>
             all_constraints;
-        for (auto &&proxy : proxies) {
-            for (auto &&constraint : proxy.flat_indexed_constraints()) {
+        for (auto&& proxy : proxies) {
+            for (auto&& constraint : proxy.flat_indexed_constraints()) {
                 if (constraint.is_enabled()) {
                     all_constraints.push_back(&constraint);
                 }
@@ -838,7 +838,7 @@ class ProblemSizeReducerBasic {
 
         std::vector<ProblemReductionAction<T_Variable, T_Expression>>
             total_actions;
-        for (auto &action_list : actions) {
+        for (auto& action_list : actions) {
             total_actions.insert(total_actions.end(), action_list.begin(),
                                  action_list.end());
         }
@@ -865,7 +865,7 @@ class ProblemSizeReducerBasic {
     /*************************************************************************/
     inline std::vector<ProblemReductionAction<T_Variable, T_Expression>>
     extract_implicit_fixed_variable(
-        model_component::Variable<T_Variable, T_Expression> *a_variable_ptr) {
+        model_component::Variable<T_Variable, T_Expression>* a_variable_ptr) {
         std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
         const auto LOWER_BOUND = a_variable_ptr->lower_bound();
         const auto UPPER_BOUND = a_variable_ptr->upper_bound();
@@ -881,7 +881,7 @@ class ProblemSizeReducerBasic {
     /*************************************************************************/
     inline ProblemSizeReducerBasicResult<T_Variable, T_Expression>
     remove_implicit_fixed_variable(
-        model_component::Variable<T_Variable, T_Expression> *a_variable_ptr,
+        model_component::Variable<T_Variable, T_Expression>* a_variable_ptr,
         const bool a_IS_ENABLED_PRINT) {
         const auto ACTIONS =
             this->extract_implicit_fixed_variable(a_variable_ptr);
@@ -897,11 +897,11 @@ class ProblemSizeReducerBasic {
     extract_implicit_fixed_variables(
         [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,
         [[maybe_unused]] const int  a_NUMBER_OF_THREADS) {
-        auto &proxies = m_model_ptr->variable_proxies();
-        std::vector<model_component::Variable<T_Variable, T_Expression> *>
+        auto& proxies = m_model_ptr->variable_proxies();
+        std::vector<model_component::Variable<T_Variable, T_Expression>*>
             all_variables;
-        for (auto &&proxy : proxies) {
-            for (auto &&variable : proxy.flat_indexed_variables()) {
+        for (auto&& proxy : proxies) {
+            for (auto&& variable : proxy.flat_indexed_variables()) {
                 if (!variable.is_fixed()) {
                     all_variables.push_back(&variable);
                 }
@@ -924,7 +924,7 @@ class ProblemSizeReducerBasic {
 
         std::vector<ProblemReductionAction<T_Variable, T_Expression>>
             total_actions;
-        for (auto &action_list : actions) {
+        for (auto& action_list : actions) {
             total_actions.insert(total_actions.end(), action_list.begin(),
                                  action_list.end());
         }

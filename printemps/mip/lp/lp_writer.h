@@ -12,14 +12,14 @@ class LPWriter {
    private:
     /*************************************************************************/
     static inline void append_linear_terms(
-        std::ostringstream                        &a_oss,
-        const std::vector<std::pair<int, double>> &a_SENSITIVITIES,
-        const std::vector<MIPVariable> &a_VARIABLES, const double a_CONSTANT,
+        std::ostringstream&                        a_oss,
+        const std::vector<std::pair<int, double>>& a_SENSITIVITIES,
+        const std::vector<MIPVariable>& a_VARIABLES, const double a_CONSTANT,
         const std::size_t a_INITIAL_LINE_LENGTH) {
         std::size_t line_length = a_INITIAL_LINE_LENGTH;
         bool        is_first    = true;
 
-        for (const auto &sensitivity : a_SENSITIVITIES) {
+        for (const auto& sensitivity : a_SENSITIVITIES) {
             const double COEFFICIENT = sensitivity.second;
             if (std::fabs(COEFFICIENT) < constant::EPSILON_10) {
                 continue;
@@ -85,7 +85,7 @@ class LPWriter {
 
    public:
     /*************************************************************************/
-    static inline std::string to_string(const MIP &a_MIP) {
+    static inline std::string to_string(const MIP& a_MIP) {
         std::ostringstream oss;
 
         if (!a_MIP.name.empty()) {
@@ -110,7 +110,7 @@ class LPWriter {
         // Subject To
         /*********************************************************************/
         oss << "Subject To\n";
-        for (const auto &constraint : a_MIP.constraints) {
+        for (const auto& constraint : a_MIP.constraints) {
             const std::string PREFIX =
                 constraint.name.empty()
                     ? " "
@@ -141,13 +141,13 @@ class LPWriter {
         const int NUMBER_OF_VARIABLES =
             static_cast<int>(a_MIP.variables.size());
         std::vector<bool> is_referenced(NUMBER_OF_VARIABLES, false);
-        for (const auto &sensitivity : a_MIP.objective.sensitivities) {
+        for (const auto& sensitivity : a_MIP.objective.sensitivities) {
             if (std::fabs(sensitivity.second) >= constant::EPSILON_10) {
                 is_referenced[sensitivity.first] = true;
             }
         }
-        for (const auto &constraint : a_MIP.constraints) {
-            for (const auto &sensitivity : constraint.sensitivities) {
+        for (const auto& constraint : a_MIP.constraints) {
+            for (const auto& sensitivity : constraint.sensitivities) {
                 if (std::fabs(sensitivity.second) >= constant::EPSILON_10) {
                     is_referenced[sensitivity.first] = true;
                 }
@@ -162,7 +162,7 @@ class LPWriter {
         std::vector<std::string> binary_variables;
 
         for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
-            const auto       &VARIABLE = a_MIP.variables[i];
+            const auto&       VARIABLE = a_MIP.variables[i];
             const std::string VARIABLE_NAME =
                 utility::delete_space(VARIABLE.name);
 
@@ -243,7 +243,7 @@ class LPWriter {
 
         if (!bound_lines.empty()) {
             oss << "Bounds\n";
-            for (const auto &line : bound_lines) {
+            for (const auto& line : bound_lines) {
                 oss << line << '\n';
             }
         }
@@ -251,7 +251,7 @@ class LPWriter {
         if (!general_variables.empty()) {
             oss << "Generals\n";
             std::size_t line_length = 0;
-            for (const auto &name : general_variables) {
+            for (const auto& name : general_variables) {
                 if (line_length + name.size() + 1 > 80 && line_length > 0) {
                     oss << '\n';
                     line_length = 0;
@@ -265,7 +265,7 @@ class LPWriter {
         if (!binary_variables.empty()) {
             oss << "Binaries\n";
             std::size_t line_length = 0;
-            for (const auto &name : binary_variables) {
+            for (const auto& name : binary_variables) {
                 if (line_length + name.size() + 1 > 80 && line_length > 0) {
                     oss << '\n';
                     line_length = 0;
@@ -285,7 +285,7 @@ class LPWriter {
     }
 
     /*************************************************************************/
-    static inline void write(const std::string &a_FILE_NAME, const MIP &a_MIP) {
+    static inline void write(const std::string& a_FILE_NAME, const MIP& a_MIP) {
         std::ofstream ofs(a_FILE_NAME);
         if (!ofs) {
             throw std::runtime_error(utility::format_error_location(

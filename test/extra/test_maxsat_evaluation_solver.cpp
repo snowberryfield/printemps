@@ -20,15 +20,15 @@ class TestMaxSATEvaluationSolver : public ::testing::Test {
      * anytime track: argv[0] = solver, argv[1] = wcnf path,
      * argv[2] = timeout in seconds.
      */
-    int run_and_capture(const std::string &a_INSTANCE_PATH,
-                        const std::string &a_TIMEOUT,
-                        std::string       *a_out_stdout) {
-        const char                 *FAKE_ARGV0 = "maxsat_evaluation_solver";
-        std::array<const char *, 3> argv = {FAKE_ARGV0, a_INSTANCE_PATH.c_str(),
-                                            a_TIMEOUT.c_str()};
+    int run_and_capture(const std::string& a_INSTANCE_PATH,
+                        const std::string& a_TIMEOUT,
+                        std::string*       a_out_stdout) {
+        const char*                FAKE_ARGV0 = "maxsat_evaluation_solver";
+        std::array<const char*, 3> argv = {FAKE_ARGV0, a_INSTANCE_PATH.c_str(),
+                                           a_TIMEOUT.c_str()};
 
         std::stringstream     captured;
-        std::streambuf *const ORIGINAL_BUF = std::cout.rdbuf(captured.rdbuf());
+        std::streambuf* const ORIGINAL_BUF = std::cout.rdbuf(captured.rdbuf());
 
         /**
          * The driver reads the namespace-local interrupt flag; reset it so a
@@ -130,7 +130,7 @@ TEST_F(TestMaxSATEvaluationSolver, solve_test_00e_precision) {
      * either x1 = 0 or x1 = 1 (the double objective sees them as equal).
      */
     auto find_last_line_starting_with =
-        [&captured](const std::string &a_PREFIX) -> size_t {
+        [&captured](const std::string& a_PREFIX) -> size_t {
         size_t pos    = std::string::npos;
         size_t cursor = 0;
         while (true) {
@@ -214,7 +214,7 @@ TEST_F(TestMaxSATEvaluationSolver, solve_supported_wcnf_precision_overflow) {
     EXPECT_NE(std::string::npos, captured.find("s SATISFIABLE"));
 
     auto find_last_line_starting_with =
-        [&captured](const std::string &a_PREFIX) -> size_t {
+        [&captured](const std::string& a_PREFIX) -> size_t {
         size_t pos    = std::string::npos;
         size_t cursor = 0;
         while (true) {
@@ -262,7 +262,7 @@ TEST_F(TestMaxSATEvaluationSolver, solve_supported_wcnf_precision_overflow) {
 TEST_F(TestMaxSATEvaluationSolver, argparser_validation) {
     {
         mse::MaxSATEvaluationSolverArgparser argparser;
-        const char *argv[] = {"maxsat_evaluation_solver", "test.wcnf", "60"};
+        const char* argv[] = {"maxsat_evaluation_solver", "test.wcnf", "60"};
         EXPECT_EQ(mse::MaxSATEvaluationSolverArgparser::ParseStatus::Success,
                   argparser.parse(3, argv));
         EXPECT_EQ("test.wcnf", argparser.wcnf_file_name);
@@ -272,18 +272,18 @@ TEST_F(TestMaxSATEvaluationSolver, argparser_validation) {
 
     {
         mse::MaxSATEvaluationSolverArgparser argparser;
-        const char *argv_negative[] = {"maxsat_evaluation_solver", "test.wcnf",
+        const char* argv_negative[] = {"maxsat_evaluation_solver", "test.wcnf",
                                        "-5"};
         try {
             argparser.parse(3, argv_negative);
             FAIL() << "Expected std::runtime_error";
-        } catch (const std::runtime_error &exception) {
+        } catch (const std::runtime_error& exception) {
             const std::string MESSAGE = exception.what();
             EXPECT_NE(std::string::npos, MESSAGE.find("must be > 0"));
             EXPECT_EQ(std::string::npos, MESSAGE.find("Unknown option"));
         }
 
-        const char *argv_zero[] = {"maxsat_evaluation_solver", "test.wcnf",
+        const char* argv_zero[] = {"maxsat_evaluation_solver", "test.wcnf",
                                    "0"};
         EXPECT_THROW(argparser.parse(3, argv_zero), std::runtime_error);
     }

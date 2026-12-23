@@ -24,7 +24,7 @@ class UndirectedGraph : public AbstractBase<T> {
     }
 
     /*************************************************************************/
-    explicit UndirectedGraph(const std::vector<T> &a_NODES)
+    explicit UndirectedGraph(const std::vector<T>& a_NODES)
         : AbstractBase<T>() {
         this->initialize();
         this->add_nodes(a_NODES);
@@ -40,7 +40,7 @@ class UndirectedGraph : public AbstractBase<T> {
     }
 
     /*************************************************************************/
-    inline int add_node(const T &a_NODE, const double a_WEIGHT = 0.0) override {
+    inline int add_node(const T& a_NODE, const double a_WEIGHT = 0.0) override {
         const auto [INDEX, IS_NEW] = this->register_node(a_NODE, a_WEIGHT);
         if (IS_NEW) {
             m_adjacency_list.emplace_back();
@@ -49,7 +49,7 @@ class UndirectedGraph : public AbstractBase<T> {
     }
 
     /*************************************************************************/
-    inline int add_edge(const T &a_FIRST, const T &a_SECOND,
+    inline int add_edge(const T& a_FIRST, const T& a_SECOND,
                         const double a_WEIGHT = 0.0) {
         const int FIRST_INDEX  = this->add_node(a_FIRST);
         const int SECOND_INDEX = this->add_node(a_SECOND);
@@ -66,14 +66,14 @@ class UndirectedGraph : public AbstractBase<T> {
     }
 
     /*************************************************************************/
-    inline bool has_edge(const T &a_FIRST, const T &a_SECOND) const {
+    inline bool has_edge(const T& a_FIRST, const T& a_SECOND) const {
         const int FIRST_INDEX  = this->node_index(a_FIRST);
         const int SECOND_INDEX = this->node_index(a_SECOND);
         if (FIRST_INDEX < 0 || SECOND_INDEX < 0) {
             return false;
         }
 
-        for (const auto &adj : m_adjacency_list[FIRST_INDEX]) {
+        for (const auto& adj : m_adjacency_list[FIRST_INDEX]) {
             if (adj.node_index == SECOND_INDEX) {
                 return true;
             }
@@ -82,7 +82,7 @@ class UndirectedGraph : public AbstractBase<T> {
     }
 
     /*************************************************************************/
-    inline int degree(const T &a_NODE) const {
+    inline int degree(const T& a_NODE) const {
         const int INDEX = this->node_index(a_NODE);
         if (INDEX < 0) {
             return 0;
@@ -91,22 +91,22 @@ class UndirectedGraph : public AbstractBase<T> {
     }
 
     /*************************************************************************/
-    inline std::vector<T> neighbors(const T &a_NODE) const {
+    inline std::vector<T> neighbors(const T& a_NODE) const {
         const int INDEX = this->node_index(a_NODE);
         if (INDEX < 0) {
             return {};
         }
         std::vector<T> result;
         result.reserve(m_adjacency_list[INDEX].size());
-        for (const auto &adj : m_adjacency_list[INDEX]) {
+        for (const auto& adj : m_adjacency_list[INDEX]) {
             result.push_back(this->m_nodes[adj.node_index]);
         }
         return result;
     }
 
     /*************************************************************************/
-    inline const std::vector<AdjacentNode> &adjacent_nodes(
-        const T &a_NODE) const {
+    inline const std::vector<AdjacentNode>& adjacent_nodes(
+        const T& a_NODE) const {
         static const std::vector<AdjacentNode> EMPTY_ADJACENT_NODES;
         const int                              INDEX = this->node_index(a_NODE);
         if (INDEX < 0) {
@@ -117,14 +117,14 @@ class UndirectedGraph : public AbstractBase<T> {
 
     /*************************************************************************/
     inline UndirectedGraph<T> minimum_spanning_tree(void) const {
-        std::vector<const Edge<T> *> edge_ptrs;
+        std::vector<const Edge<T>*> edge_ptrs;
         edge_ptrs.reserve(this->m_edges.size());
-        for (const auto &edge : this->m_edges) {
+        for (const auto& edge : this->m_edges) {
             edge_ptrs.push_back(&edge);
         }
 
         std::stable_sort(edge_ptrs.begin(), edge_ptrs.end(),
-                         [](const auto *a_FIRST, const auto *a_SECOND) {
+                         [](const auto* a_FIRST, const auto* a_SECOND) {
                              return a_FIRST->weight < a_SECOND->weight;
                          });
 
@@ -138,7 +138,7 @@ class UndirectedGraph : public AbstractBase<T> {
         int       added_edges_count  = 0;
         const int TARGET_EDGES_COUNT = NODES_SIZE > 0 ? NODES_SIZE - 1 : 0;
 
-        for (const auto *edge_ptr : edge_ptrs) {
+        for (const auto* edge_ptr : edge_ptrs) {
             if (union_find.has_same_root(edge_ptr->first, edge_ptr->second)) {
                 continue;
             }
@@ -155,16 +155,16 @@ class UndirectedGraph : public AbstractBase<T> {
     /*************************************************************************/
     inline std::vector<std::vector<T>> connected_components(void) const {
         UnionFind<T> union_find(this->m_nodes);
-        for (const auto &edge : this->m_edges) {
+        for (const auto& edge : this->m_edges) {
             union_find.unite(edge.first, edge.second);
         }
         const auto                  ROOT_GROUPS = union_find.groups();
         std::vector<std::vector<T>> result;
         result.reserve(ROOT_GROUPS.size());
-        for (const auto &group : ROOT_GROUPS) {
+        for (const auto& group : ROOT_GROUPS) {
             std::vector<T> component;
             component.reserve(group.members.size());
-            for (const auto &[member, parity] : group.members) {
+            for (const auto& [member, parity] : group.members) {
                 component.push_back(member);
             }
             result.push_back(std::move(component));
@@ -175,7 +175,7 @@ class UndirectedGraph : public AbstractBase<T> {
     /*************************************************************************/
     inline bool has_cycle(void) const {
         UnionFind<T> union_find(this->m_nodes);
-        for (const auto &edge : this->m_edges) {
+        for (const auto& edge : this->m_edges) {
             if (union_find.has_same_root(edge.first, edge.second)) {
                 return true;
             }
@@ -187,7 +187,7 @@ class UndirectedGraph : public AbstractBase<T> {
     /*************************************************************************/
     inline bool is_bipartite(void) const {
         UnionFind<T> union_find(this->m_nodes);
-        for (const auto &edge : this->m_edges) {
+        for (const auto& edge : this->m_edges) {
             if (!union_find.unite(edge.first, edge.second, 1)) {
                 return false;
             }

@@ -178,14 +178,14 @@ TEST_F(TestWCNF, import) {
 
         EXPECT_TRUE(model.is_minimization());
 
-        const auto &VARIABLE_PROXIES = model.variable_proxies();
+        const auto& VARIABLE_PROXIES = model.variable_proxies();
         ASSERT_EQ(2u, VARIABLE_PROXIES.size());
         EXPECT_EQ(instance.number_of_variables,
                   VARIABLE_PROXIES[0].number_of_elements());
         EXPECT_EQ(instance.metadata.number_of_soft_clauses,
                   VARIABLE_PROXIES[1].number_of_elements());
 
-        const auto &CONSTRAINT_PROXIES = model.constraint_proxies();
+        const auto& CONSTRAINT_PROXIES = model.constraint_proxies();
         ASSERT_EQ(2u, CONSTRAINT_PROXIES.size());
         EXPECT_EQ(instance.metadata.number_of_hard_clauses,
                   CONSTRAINT_PROXIES[0].number_of_elements());
@@ -205,7 +205,7 @@ TEST_F(TestWCNF, import) {
         model::IPModel model;
         model.wcnf_handler().import(instance);
 
-        const auto &VARIABLE_PROXIES = model.variable_proxies();
+        const auto& VARIABLE_PROXIES = model.variable_proxies();
         ASSERT_EQ(2u, VARIABLE_PROXIES.size());
         EXPECT_EQ(0, VARIABLE_PROXIES[1].number_of_elements());
     }

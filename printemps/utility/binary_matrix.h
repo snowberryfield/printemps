@@ -46,12 +46,12 @@ class BinaryMatrix {
     }
 
     /*************************************************************************/
-    inline std::vector<int> &operator[](const int a_ROW) {
+    inline std::vector<int>& operator[](const int a_ROW) {
         return m_rows[a_ROW];
     }
 
     /*************************************************************************/
-    inline std::vector<int> const &operator[](const int a_ROW) const {
+    inline std::vector<int> const& operator[](const int a_ROW) const {
         return m_rows[a_ROW];
     }
 
@@ -129,7 +129,7 @@ class BinaryMatrix {
     }
 
     /*************************************************************************/
-    inline std::vector<int> dot(const std::vector<int> &a_VECTOR) const {
+    inline std::vector<int> dot(const std::vector<int>& a_VECTOR) const {
         std::vector<int> result(m_rows.size(), 0);
         const int        NUMBER_OF_ROWS    = this->number_of_rows();
         const int        NUMBER_OF_COLUMNS = this->number_of_columns();
@@ -150,7 +150,7 @@ class BinaryMatrix {
     }
 
     /*************************************************************************/
-    inline BinaryMatrix dot(const BinaryMatrix &a_MATRIX) const {
+    inline BinaryMatrix dot(const BinaryMatrix& a_MATRIX) const {
         const int NUMBER_OF_ROWS           = this->number_of_rows();
         const int NUMBER_OF_COLUMNS        = this->number_of_columns();
         const int RESULT_NUMBER_OF_COLUMNS = a_MATRIX.number_of_columns();
@@ -203,7 +203,7 @@ class BinaryMatrix {
                         continue;
                     }
 
-                    for (auto &&k : nonzeros[i]) {
+                    for (auto&& k : nonzeros[i]) {
                         if (reachability[k][j]) {
                             reachability[i][j] = 1;
                             is_updated         = true;

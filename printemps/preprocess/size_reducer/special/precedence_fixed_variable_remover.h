@@ -26,7 +26,7 @@ class PrecedenceFixedVariableRemover {
     inline static const std::string LABEL = "Precedence Fixed Variable Remover";
 
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -36,7 +36,7 @@ class PrecedenceFixedVariableRemover {
 
     /*************************************************************************/
     PrecedenceFixedVariableRemover(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -46,7 +46,7 @@ class PrecedenceFixedVariableRemover {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         this->m_model_ptr = a_model_ptr;
     }
@@ -56,7 +56,7 @@ class PrecedenceFixedVariableRemover {
     extract(void) {
         std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
 
-        auto &reference = m_model_ptr->reference().constraint_type;
+        auto& reference = m_model_ptr->reference().constraint_type;
         if (reference.precedence_ptrs.empty() ||
             (reference.set_partitioning_ptrs.empty() &&
              reference.set_packing_ptrs.empty())) {
@@ -64,24 +64,23 @@ class PrecedenceFixedVariableRemover {
         }
 
         std::unordered_set<
-            model_component::Constraint<T_Variable, T_Expression> *>
+            model_component::Constraint<T_Variable, T_Expression>*>
             disabled_precedence_ptrs;
-        std::unordered_set<
-            model_component::Variable<T_Variable, T_Expression> *>
+        std::unordered_set<model_component::Variable<T_Variable, T_Expression>*>
             fixed_variables;
 
-        for (auto &&precedence_ptr : reference.precedence_ptrs) {
+        for (auto&& precedence_ptr : reference.precedence_ptrs) {
             if (!precedence_ptr->is_enabled() ||
                 disabled_precedence_ptrs.find(precedence_ptr) !=
                     disabled_precedence_ptrs.end()) {
                 continue;
             }
-            const auto &SENSITIVITIES_PRECEDENCE =
+            const auto& SENSITIVITIES_PRECEDENCE =
                 precedence_ptr->expression().sensitivities();
 
-            model_component::Variable<T_Variable, T_Expression>
-                *pivot_variable_ptr = nullptr;
-            for (const auto &sensitivity : SENSITIVITIES_PRECEDENCE) {
+            model_component::Variable<T_Variable, T_Expression>*
+                pivot_variable_ptr = nullptr;
+            for (const auto& sensitivity : SENSITIVITIES_PRECEDENCE) {
                 if (sensitivity.first->is_fixed() ||
                     fixed_variables.find(sensitivity.first) !=
                         fixed_variables.end()) {
@@ -98,7 +97,7 @@ class PrecedenceFixedVariableRemover {
                 continue;
             }
 
-            for (auto *set_partitioning_packing_ptr :
+            for (auto* set_partitioning_packing_ptr :
                  pivot_variable_ptr->related_constraint_ptrs()) {
                 if (!set_partitioning_packing_ptr->is_enabled()) {
                     continue;
@@ -110,11 +109,11 @@ class PrecedenceFixedVariableRemover {
                     continue;
                 }
 
-                const auto &SENSITIVITIES_SET_PARTITIONING_PACKING =
+                const auto& SENSITIVITIES_SET_PARTITIONING_PACKING =
                     set_partitioning_packing_ptr->expression().sensitivities();
 
                 bool is_all_included = true;
-                for (const auto &sensitivity : SENSITIVITIES_PRECEDENCE) {
+                for (const auto& sensitivity : SENSITIVITIES_PRECEDENCE) {
                     if (sensitivity.first->is_fixed() ||
                         fixed_variables.find(sensitivity.first) !=
                             fixed_variables.end() ||
@@ -131,7 +130,7 @@ class PrecedenceFixedVariableRemover {
                 }
                 if (is_all_included) {
                     bool precedence_disabled = false;
-                    for (const auto &sensitivity : SENSITIVITIES_PRECEDENCE) {
+                    for (const auto& sensitivity : SENSITIVITIES_PRECEDENCE) {
                         if (sensitivity.first->is_fixed() ||
                             fixed_variables.find(sensitivity.first) !=
                                 fixed_variables.end()) {
@@ -180,11 +179,11 @@ class PrecedenceFixedVariableRemover {
 
     /*************************************************************************/
     inline PrecedenceFixedVariableRemoverResult<T_Variable, T_Expression> apply(
-        const std::vector<ProblemReductionAction<T_Variable, T_Expression>>
-            &a_ACTIONS) {
+        const std::vector<ProblemReductionAction<T_Variable, T_Expression>>&
+            a_ACTIONS) {
         PrecedenceFixedVariableRemoverResult<T_Variable, T_Expression> result;
         result.actions = a_ACTIONS;
-        for (const auto &action : a_ACTIONS) {
+        for (const auto& action : a_ACTIONS) {
             if (action.type == ProblemReductionActionType::FixVariable) {
                 if (action.variable_ptr != nullptr &&
                     !action.variable_ptr->is_fixed()) {
@@ -205,9 +204,9 @@ class PrecedenceFixedVariableRemover {
 
     /*************************************************************************/
     inline void print(
-        const PrecedenceFixedVariableRemoverResult<T_Variable, T_Expression>
-            &a_RESULT) const {
-        for (const auto &action : a_RESULT.actions) {
+        const PrecedenceFixedVariableRemoverResult<T_Variable, T_Expression>&
+            a_RESULT) const {
+        for (const auto& action : a_RESULT.actions) {
             if (action.type == ProblemReductionActionType::FixVariable &&
                 action.variable_ptr != nullptr) {
                 const auto MESSAGE = problem_reduction_message::variable_fixed(

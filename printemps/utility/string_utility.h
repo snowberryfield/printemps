@@ -8,7 +8,7 @@
 
 namespace printemps::utility {
 /******************************************************************************/
-inline std::string trim(const std::string &a_ORIGINAL) {
+inline std::string trim(const std::string& a_ORIGINAL) {
     int start_position = 0;
     int end_position   = a_ORIGINAL.size() - 1;
 
@@ -38,7 +38,7 @@ inline std::string trim(const std::string &a_ORIGINAL) {
 }
 
 /******************************************************************************/
-inline bool has_space(const std::string &a_ORIGINAL) {
+inline bool has_space(const std::string& a_ORIGINAL) {
     for (std::string::const_iterator it = a_ORIGINAL.begin();
          it != a_ORIGINAL.end(); ++it) {
         if (*it == ' ') {
@@ -49,7 +49,7 @@ inline bool has_space(const std::string &a_ORIGINAL) {
 }
 
 /******************************************************************************/
-inline std::string delete_space(const std::string &a_ORIGINAL) {
+inline std::string delete_space(const std::string& a_ORIGINAL) {
     std::string result;
     for (std::string::const_iterator it = a_ORIGINAL.begin();
          it != a_ORIGINAL.end(); ++it) {
@@ -63,7 +63,7 @@ inline std::string delete_space(const std::string &a_ORIGINAL) {
 /******************************************************************************/
 template <class T_Value>
 inline std::string to_string(const T_Value      a_VALUE,
-                             const std::string &a_FORMAT) {
+                             const std::string& a_FORMAT) {
     char result[256];
     std::snprintf(result, sizeof(result), a_FORMAT.c_str(), a_VALUE);
     return std::string(result);
@@ -108,10 +108,10 @@ inline std::string to_true_or_false(const bool a_VALUE) {
 }
 
 /******************************************************************************/
-inline std::string format_error_location(const std::string &a_FILE_NAME,
+inline std::string format_error_location(const std::string& a_FILE_NAME,
                                          const int          a_LINE,
-                                         const std::string &a_FUNCTION_NAME,
-                                         const std::string &a_MESSAGE) {
+                                         const std::string& a_FUNCTION_NAME,
+                                         const std::string& a_MESSAGE) {
     std::stringstream string_stream;
     string_stream << a_FILE_NAME << ", line " << a_LINE << ", function "
                   << a_FUNCTION_NAME << ": " << a_MESSAGE;
@@ -119,7 +119,7 @@ inline std::string format_error_location(const std::string &a_FILE_NAME,
 }
 
 /******************************************************************************/
-inline std::string delete_crlf(const std::string &a_ORIGINAL) {
+inline std::string delete_crlf(const std::string& a_ORIGINAL) {
     const char  CR = '\r';
     const char  LF = '\n';
     std::string result;
@@ -143,13 +143,13 @@ inline std::string indent_spaces(const int a_INDENT_LEVEL) {
 }
 
 /*****************************************************************************/
-inline std::string remove_extension(const std::string &a_ORIGINAL) {
+inline std::string remove_extension(const std::string& a_ORIGINAL) {
     auto position = a_ORIGINAL.find_last_of(".");
     return a_ORIGINAL.substr(0, position);
 }
 
 /*****************************************************************************/
-inline std::string extract_extension(const std::string &a_ORIGINAL) {
+inline std::string extract_extension(const std::string& a_ORIGINAL) {
     auto position = a_ORIGINAL.find_last_of('.');
     if (position == std::string::npos || position == a_ORIGINAL.size() - 1) {
         return "";
@@ -158,18 +158,18 @@ inline std::string extract_extension(const std::string &a_ORIGINAL) {
 }
 
 /*****************************************************************************/
-inline std::string remove_path(const std::string &a_ORIGINAL) {
+inline std::string remove_path(const std::string& a_ORIGINAL) {
     auto position = a_ORIGINAL.find_last_of("/\\");
     return a_ORIGINAL.substr(position + 1);
 }
 
 /*****************************************************************************/
-inline std::string base_name(const std::string &a_ORIGINAL) {
+inline std::string base_name(const std::string& a_ORIGINAL) {
     return remove_path(remove_extension(a_ORIGINAL));
 }
 
 /*****************************************************************************/
-inline std::string bold(const std::string &a_ORIGINAL) {
+inline std::string bold(const std::string& a_ORIGINAL) {
     if (is_styling_enabled()) {
         return "\e[1m" + a_ORIGINAL + "\e[0m";
     }
@@ -183,11 +183,11 @@ inline bool is_space_or_tab(unsigned char c) noexcept {
 }
 
 /*****************************************************************************/
-inline void split_items(const std::string_view        &a_LINE_SV,
-                        std::vector<std::string_view> *a_items_ptr) noexcept {
+inline void split_items(const std::string_view&        a_LINE_SV,
+                        std::vector<std::string_view>* a_items_ptr) noexcept {
     a_items_ptr->clear();
 
-    const char       *DATA   = a_LINE_SV.data();
+    const char*       DATA   = a_LINE_SV.data();
     const std::size_t LENGTH = a_LINE_SV.size();
     std::size_t       start  = 0;
     std::size_t       end    = 0;
@@ -216,7 +216,7 @@ inline void split_items(const std::string_view        &a_LINE_SV,
 
 /******************************************************************************/
 template <typename T>
-inline std::string to_uppercase(const T &a_STRING_LIKE) {
+inline std::string to_uppercase(const T& a_STRING_LIKE) {
     static_assert(
         std::is_same_v<T, std::string> || std::is_same_v<T, std::string_view>,
         "T must be std::string or std::string_view");
@@ -229,7 +229,7 @@ inline std::string to_uppercase(const T &a_STRING_LIKE) {
 
 /******************************************************************************/
 template <typename T>
-inline std::string to_lowercase(const T &a_STRING_LIKE) {
+inline std::string to_lowercase(const T& a_STRING_LIKE) {
     static_assert(
         std::is_same_v<T, std::string> || std::is_same_v<T, std::string_view>,
         "T must be std::string or std::string_view");

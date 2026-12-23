@@ -127,7 +127,7 @@ struct PDLPOption {
     }
 
     /*************************************************************************/
-    PDLPOption(const utility::json::JSONObject &a_OBJECT) {
+    PDLPOption(const utility::json::JSONObject& a_OBJECT) {
         this->setup(a_OBJECT);
     }
 
@@ -259,7 +259,7 @@ struct PDLPOption {
     }
 
     /**************************************************************************/
-    inline void setup(const utility::json::JSONObject &a_OBJECT) {
+    inline void setup(const utility::json::JSONObject& a_OBJECT) {
         this->initialize();
 
         read_json(              //

@@ -14,7 +14,7 @@ namespace printemps::model_handler {
 template <class T_Variable, class T_Expression>
 class MatrixModelHandler {
    private:
-    const model::Model<T_Variable, T_Expression> *m_model_ptr;
+    const model::Model<T_Variable, T_Expression>* m_model_ptr;
 
     utility::DenseIndexMap<model_component::Variable<T_Variable, T_Expression>>
         m_variable_index_map;
@@ -24,10 +24,10 @@ class MatrixModelHandler {
 
     /*************************************************************************/
     inline void setup_variable_index_map(
-        std::pair<int, int> *a_binary_range_ptr,
-        std::pair<int, int> *a_integer_range_ptr,
-        std::pair<int, int> *a_selection_range_ptr,
-        std::vector<int>    *a_selection_group_offsets_ptr,
+        std::pair<int, int>* a_binary_range_ptr,
+        std::pair<int, int>* a_integer_range_ptr,
+        std::pair<int, int>* a_selection_range_ptr,
+        std::vector<int>*    a_selection_group_offsets_ptr,
         const bool           a_RELAX_PURE_SLACKS = false) {
         /**
          * Maps all active non-fixed variables to a flat index space [0, N-1],
@@ -35,13 +35,13 @@ class MatrixModelHandler {
          * Within the Selection block, active disjoint Selection groups are laid
          * out as contiguous slices recorded in a_selection_group_offsets_ptr.
          */
-        const auto &REFERENCE = m_model_ptr->reference();
+        const auto& REFERENCE = m_model_ptr->reference();
 
         m_variable_index_map.initialize(REFERENCE.number_of_variables());
         int variable_index = 0;
         int offset         = 0;
 
-        for (auto &&variable_ptr :
+        for (auto&& variable_ptr :
              REFERENCE.variable_type.binary_variable_ptrs) {
             if (!variable_ptr->is_fixed()) {
                 m_variable_index_map.insert(variable_ptr, variable_index++);
@@ -50,7 +50,7 @@ class MatrixModelHandler {
         *a_binary_range_ptr = {offset, variable_index};
         offset              = variable_index;
 
-        for (auto &&variable_ptr :
+        for (auto&& variable_ptr :
              REFERENCE.variable_type.integer_variable_ptrs) {
             if (!variable_ptr->is_fixed()) {
                 if (a_RELAX_PURE_SLACKS && variable_ptr->is_pure_slack()) {
@@ -65,12 +65,12 @@ class MatrixModelHandler {
         a_selection_group_offsets_ptr->clear();
         a_selection_group_offsets_ptr->push_back(variable_index);
 
-        std::vector<model_component::Variable<T_Variable, T_Expression> *>
+        std::vector<model_component::Variable<T_Variable, T_Expression>*>
             group_variable_ptrs;
-        for (const auto &selection : m_model_ptr->selections()) {
+        for (const auto& selection : m_model_ptr->selections()) {
             bool has_fixed_one = false;
             group_variable_ptrs.clear();
-            for (auto *variable_ptr : selection.variable_ptrs) {
+            for (auto* variable_ptr : selection.variable_ptrs) {
                 if (variable_ptr->is_fixed()) {
                     if (variable_ptr->value() != 0) {
                         has_fixed_one = true;
@@ -86,17 +86,17 @@ class MatrixModelHandler {
             }
 
             std::sort(group_variable_ptrs.begin(), group_variable_ptrs.end(),
-                      [](const auto *a_FIRST, const auto *a_SECOND) {
+                      [](const auto* a_FIRST, const auto* a_SECOND) {
                           return a_FIRST->global_index() <
                                  a_SECOND->global_index();
                       });
-            for (auto *variable_ptr : group_variable_ptrs) {
+            for (auto* variable_ptr : group_variable_ptrs) {
                 m_variable_index_map.insert(variable_ptr, variable_index++);
             }
             a_selection_group_offsets_ptr->push_back(variable_index);
         }
 
-        for (auto &&variable_ptr :
+        for (auto&& variable_ptr :
              REFERENCE.variable_type.selection_variable_ptrs) {
             if (!variable_ptr->is_fixed() &&
                 !m_variable_index_map.contains_first(variable_ptr)) {
@@ -108,21 +108,21 @@ class MatrixModelHandler {
 
     /*************************************************************************/
     inline void setup_constraint_index_map_and_ranges(
-        std::pair<int, int> *a_less_range_ptr,
-        std::pair<int, int> *a_equal_range_ptr,
-        std::pair<int, int> *a_greater_range_ptr,
+        std::pair<int, int>* a_less_range_ptr,
+        std::pair<int, int>* a_equal_range_ptr,
+        std::pair<int, int>* a_greater_range_ptr,
         const bool           a_INCLUDE_SELECTION_CONSTRAINTS = true) {
         /**
          * Maps active constraints (Less, Equal, Greater, and optionally
          * disabled Selections) to a flat index space [0, M-1] and computes
          * sense index ranges in a single pass.
          */
-        const auto &REFERENCE = m_model_ptr->reference();
+        const auto& REFERENCE = m_model_ptr->reference();
         m_constraint_index_map.initialize(REFERENCE.number_of_constraints());
         int constraint_index = 0;
         int offset           = 0;
 
-        for (auto &&constraint_ptr : REFERENCE.constraint.less_ptrs) {
+        for (auto&& constraint_ptr : REFERENCE.constraint.less_ptrs) {
             if (constraint_ptr->is_enabled()) {
                 m_constraint_index_map.insert(constraint_ptr,
                                               constraint_index++);
@@ -132,14 +132,14 @@ class MatrixModelHandler {
         offset            = constraint_index;
 
         if (a_INCLUDE_SELECTION_CONSTRAINTS) {
-            for (auto &&selection : m_model_ptr->selections()) {
+            for (auto&& selection : m_model_ptr->selections()) {
                 if (!selection.constraint_ptr->is_enabled()) {
                     m_constraint_index_map.insert(selection.constraint_ptr,
                                                   constraint_index++);
                 }
             }
         }
-        for (auto &&constraint_ptr : REFERENCE.constraint.equal_ptrs) {
+        for (auto&& constraint_ptr : REFERENCE.constraint.equal_ptrs) {
             if (constraint_ptr->is_enabled()) {
                 m_constraint_index_map.insert(constraint_ptr,
                                               constraint_index++);
@@ -148,7 +148,7 @@ class MatrixModelHandler {
         *a_equal_range_ptr = {offset, constraint_index};
         offset             = constraint_index;
 
-        for (auto &&constraint_ptr : REFERENCE.constraint.greater_ptrs) {
+        for (auto&& constraint_ptr : REFERENCE.constraint.greater_ptrs) {
             if (constraint_ptr->is_enabled()) {
                 m_constraint_index_map.insert(constraint_ptr,
                                               constraint_index++);
@@ -165,18 +165,18 @@ class MatrixModelHandler {
          * expression's constant term and variables that are fixed to specific
          * values.
          */
-        const auto &REFERENCE = m_model_ptr->reference();
+        const auto& REFERENCE = m_model_ptr->reference();
         double      objective_offset =
             m_model_ptr->is_defined_objective()
                      ? m_model_ptr->objective().expression().constant_value()
                      : 0.0;
-        for (const auto &variable_ptr :
+        for (const auto& variable_ptr :
              REFERENCE.variable.fixed_variable_ptrs) {
             objective_offset +=
                 variable_ptr->value() * variable_ptr->objective_sensitivity();
         }
         if (a_RELAX_PURE_SLACKS) {
-            for (const auto &pure_slack : m_model_ptr->pure_slack_variables()) {
+            for (const auto& pure_slack : m_model_ptr->pure_slack_variables()) {
                 objective_offset +=
                     pure_slack.safe_value *
                     pure_slack.variable_ptr->objective_sensitivity();
@@ -187,10 +187,10 @@ class MatrixModelHandler {
 
     /*************************************************************************/
     inline void extract_dual_bounds(
-        const std::pair<int, int> &a_LESS_RANGE,
-        const std::pair<int, int> &a_GREATER_RANGE,
-        utility::sparse::Vector   *a_dual_lower_bounds_ptr,
-        utility::sparse::Vector   *a_dual_upper_bounds_ptr) const {
+        const std::pair<int, int>& a_LESS_RANGE,
+        const std::pair<int, int>& a_GREATER_RANGE,
+        utility::sparse::Vector*   a_dual_lower_bounds_ptr,
+        utility::sparse::Vector*   a_dual_upper_bounds_ptr) const {
         /**
          * Sets bounds for dual variables.
          * Since all primal inequality constraints (Less/Greater) are normalized
@@ -221,7 +221,7 @@ class MatrixModelHandler {
 
     /*************************************************************************/
     MatrixModelHandler(
-        const model::Model<T_Variable, T_Expression> *a_MODEL_PTR) {
+        const model::Model<T_Variable, T_Expression>* a_MODEL_PTR) {
         this->setup(a_MODEL_PTR);
     }
 
@@ -234,7 +234,7 @@ class MatrixModelHandler {
 
     /*************************************************************************/
     inline void setup(
-        const model::Model<T_Variable, T_Expression> *a_MODEL_PTR) noexcept {
+        const model::Model<T_Variable, T_Expression>* a_MODEL_PTR) noexcept {
         this->initialize();
         m_model_ptr = a_MODEL_PTR;
     }
@@ -247,7 +247,7 @@ class MatrixModelHandler {
         /**
          * Builds and exports the flat MatrixModel from m_model_ptr.
          */
-        const auto               &MODEL = *m_model_ptr;
+        const auto&               MODEL = *m_model_ptr;
         matrix_model::MatrixModel matrix_model;
 
         // 1. Variable Mapping & Constraint Mapping + Ranges
@@ -287,22 +287,22 @@ class MatrixModelHandler {
         matrix_model.is_variable_upper_unbounded.assign(MUTABLE_VARIABLES_SIZE,
                                                         0);
 
-        const auto &VARIABLE_PTRS = m_variable_index_map.dense_to_ptrs();
-        double *__restrict__ objective_coefficients_ptr =
+        const auto& VARIABLE_PTRS = m_variable_index_map.dense_to_ptrs();
+        double* __restrict__ objective_coefficients_ptr =
             matrix_model.objective_coefficients.values.data();
-        double *__restrict__ variable_lower_bounds_ptr =
+        double* __restrict__ variable_lower_bounds_ptr =
             matrix_model.variable_lower_bounds.values.data();
-        double *__restrict__ variable_upper_bounds_ptr =
+        double* __restrict__ variable_upper_bounds_ptr =
             matrix_model.variable_upper_bounds.values.data();
-        double *__restrict__ variable_initial_solution_ptr =
+        double* __restrict__ variable_initial_solution_ptr =
             matrix_model.variable_initial_solution.values.data();
-        int *__restrict__ is_variable_lower_unbounded_ptr =
+        int* __restrict__ is_variable_lower_unbounded_ptr =
             matrix_model.is_variable_lower_unbounded.data();
-        int *__restrict__ is_variable_upper_unbounded_ptr =
+        int* __restrict__ is_variable_upper_unbounded_ptr =
             matrix_model.is_variable_upper_unbounded.data();
 
         for (int i = 0; i < MUTABLE_VARIABLES_SIZE; i++) {
-            const auto  *VARIABLE_PTR        = VARIABLE_PTRS[i];
+            const auto*  VARIABLE_PTR        = VARIABLE_PTRS[i];
             const int    INTEGER_LOWER_BOUND = VARIABLE_PTR->lower_bound();
             const int    INTEGER_UPPER_BOUND = VARIABLE_PTR->upper_bound();
             const double LOWER_BOUND = static_cast<double>(INTEGER_LOWER_BOUND);
@@ -340,7 +340,7 @@ class MatrixModelHandler {
         matrix_model.constraint_upper_bounds.setup(ENABLED_CONSTRAINTS_SIZE,
                                                    0.0);
 
-        const auto &CONSTRAINT_PTRS = m_constraint_index_map.dense_to_ptrs();
+        const auto& CONSTRAINT_PTRS = m_constraint_index_map.dense_to_ptrs();
         std::size_t total_nonzero_upper_bound = 0;
         for (int i = 0; i < ENABLED_CONSTRAINTS_SIZE; i++) {
             total_nonzero_upper_bound +=
@@ -356,18 +356,18 @@ class MatrixModelHandler {
         column_indices.reserve(total_nonzero_upper_bound);
         values.reserve(total_nonzero_upper_bound);
 
-        double *__restrict__ dual_objective_coefficients_ptr =
+        double* __restrict__ dual_objective_coefficients_ptr =
             matrix_model.dual_objective_coefficients.values.data();
-        double *__restrict__ constraint_lower_bounds_ptr =
+        double* __restrict__ constraint_lower_bounds_ptr =
             matrix_model.constraint_lower_bounds.values.data();
-        double *__restrict__ constraint_upper_bounds_ptr =
+        double* __restrict__ constraint_upper_bounds_ptr =
             matrix_model.constraint_upper_bounds.values.data();
 
         std::vector<std::pair<int, T_Expression>> row_records;
 
         for (int i = 0; i < ENABLED_CONSTRAINTS_SIZE; i++) {
-            const auto *CONSTRAINT_PTR = CONSTRAINT_PTRS[i];
-            const auto &EXPRESSION     = CONSTRAINT_PTR->expression();
+            const auto* CONSTRAINT_PTR = CONSTRAINT_PTRS[i];
+            const auto& EXPRESSION     = CONSTRAINT_PTR->expression();
             const auto  SENSE          = CONSTRAINT_PTR->sense();
             const bool  IS_LESS =
                 (SENSE == model_component::ConstraintSense::Less);
@@ -375,8 +375,8 @@ class MatrixModelHandler {
             row_records.clear();
             double constant_value = EXPRESSION.constant_value();
 
-            for (const auto &sensitivity : EXPRESSION.sensitivities()) {
-                auto      *variable_ptr = sensitivity.first;
+            for (const auto& sensitivity : EXPRESSION.sensitivities()) {
+                auto*      variable_ptr = sensitivity.first;
                 const auto COEFFICIENT  = sensitivity.second;
                 if (variable_ptr->is_fixed()) {
                     constant_value += variable_ptr->value() * COEFFICIENT;
@@ -415,12 +415,12 @@ class MatrixModelHandler {
                 }
             } else if (ROW_NONZERO_SIZE > 2) {
                 std::sort(row_records.begin(), row_records.end(),
-                          [](const auto &a_FIRST, const auto &a_SECOND) {
+                          [](const auto& a_FIRST, const auto& a_SECOND) {
                               return a_FIRST.first < a_SECOND.first;
                           });
             }
 
-            for (const auto &record : row_records) {
+            for (const auto& record : row_records) {
                 row_indices.push_back(i);
                 column_indices.push_back(record.first);
                 values.push_back(record.second);
@@ -449,7 +449,7 @@ class MatrixModelHandler {
     }
 
     /*************************************************************************/
-    inline void import_solution(const std::vector<int> &a_SOLUTION) {
+    inline void import_solution(const std::vector<int>& a_SOLUTION) {
         /*
          * Imports flat solver solution back to high-level model variables.
          * Throws an exception if called before export or with a mismatched

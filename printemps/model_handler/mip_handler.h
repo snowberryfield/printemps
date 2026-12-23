@@ -11,7 +11,7 @@ namespace printemps::model_handler {
 template <class T_Variable, class T_Expression>
 class MIPHandler {
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -20,7 +20,7 @@ class MIPHandler {
     }
 
     /*************************************************************************/
-    explicit MIPHandler(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    explicit MIPHandler(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -31,29 +31,29 @@ class MIPHandler {
 
     /*************************************************************************/
     inline void setup(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) noexcept {
+        model::Model<T_Variable, T_Expression>* a_model_ptr) noexcept {
         this->initialize();
         m_model_ptr = a_model_ptr;
     }
 
     /*************************************************************************/
-    inline void import(const mip::MIP &a_MIP, const bool a_ACCEPT_CONTINUOUS) {
-        auto &model = *m_model_ptr;
+    inline void import(const mip::MIP& a_MIP, const bool a_ACCEPT_CONTINUOUS) {
+        auto& model = *m_model_ptr;
 
         const int NUMBER_OF_VARIABLES =
             static_cast<int>(a_MIP.variables.size());
-        auto &variable_proxy = model.component_creator().create_variables(
+        auto& variable_proxy = model.component_creator().create_variables(
             "variables", NUMBER_OF_VARIABLES);
 
-        std::vector<model_component::Variable<T_Variable, T_Expression> *>
+        std::vector<model_component::Variable<T_Variable, T_Expression>*>
             variable_ptrs(NUMBER_OF_VARIABLES);
 
         /**
          * Set up variables.
          */
         for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
-            const auto &VARIABLE      = a_MIP.variables[i];
-            const auto &VARIABLE_NAME = VARIABLE.name;
+            const auto& VARIABLE      = a_MIP.variables[i];
+            const auto& VARIABLE_NAME = VARIABLE.name;
 
             if (VARIABLE.type == mip::MIPVariableType::Continuous) {
                 if (a_ACCEPT_CONTINUOUS) {
@@ -84,25 +84,25 @@ class MIPHandler {
          */
         const int NUMBER_OF_CONSTRAINTS =
             static_cast<int>(a_MIP.constraints.size());
-        auto &constraint_proxy = model.component_creator().create_constraints(
+        auto& constraint_proxy = model.component_creator().create_constraints(
             "constraints", NUMBER_OF_CONSTRAINTS);
 
 #ifdef _OPENMP
 #pragma omp parallel for schedule(static)
 #endif
         for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
-            const auto &CONSTRAINT      = a_MIP.constraints[i];
-            const auto &CONSTRAINT_NAME = CONSTRAINT.name;
+            const auto& CONSTRAINT      = a_MIP.constraints[i];
+            const auto& CONSTRAINT_NAME = CONSTRAINT.name;
             auto        expression =
                 model_component::Expression<T_Variable,
                                             T_Expression>::create_instance();
 
             std::unordered_map<
-                model_component::Variable<T_Variable, T_Expression> *,
+                model_component::Variable<T_Variable, T_Expression>*,
                 T_Expression>
                 expression_sensitivities;
             expression_sensitivities.reserve(CONSTRAINT.sensitivities.size());
-            for (const auto &sensitivity : CONSTRAINT.sensitivities) {
+            for (const auto& sensitivity : CONSTRAINT.sensitivities) {
                 const int          VARIABLE_ID = sensitivity.first;
                 const T_Expression COEFFICIENT =
                     static_cast<T_Expression>(sensitivity.second);
@@ -136,11 +136,11 @@ class MIPHandler {
         auto objective =
             model_component::Expression<T_Variable,
                                         T_Expression>::create_instance();
-        std::unordered_map<
-            model_component::Variable<T_Variable, T_Expression> *, T_Expression>
+        std::unordered_map<model_component::Variable<T_Variable, T_Expression>*,
+                           T_Expression>
             objective_sensitivities;
         objective_sensitivities.reserve(a_MIP.objective.sensitivities.size());
-        for (const auto &sensitivity : a_MIP.objective.sensitivities) {
+        for (const auto& sensitivity : a_MIP.objective.sensitivities) {
             const int          VARIABLE_ID = sensitivity.first;
             const T_Expression COEFFICIENT =
                 static_cast<T_Expression>(sensitivity.second);
@@ -161,7 +161,7 @@ class MIPHandler {
     /*************************************************************************/
     inline mip::MIP export_mip(
         const bool a_INCLUDE_DISABLED_CONSTRAINTS = false) const {
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
 
         /**
          * Ensure unique names for all variables and constraints.
@@ -177,16 +177,16 @@ class MIPHandler {
          * Export variables and map variable pointers to indices.
          */
         std::unordered_map<
-            const model_component::Variable<T_Variable, T_Expression> *, int>
+            const model_component::Variable<T_Variable, T_Expression>*, int>
             variable_ptr_to_index;
 
-        for (const auto &proxy : model.variable_proxies()) {
-            for (const auto &variable : proxy.flat_indexed_variables()) {
+        for (const auto& proxy : model.variable_proxies()) {
+            for (const auto& variable : proxy.flat_indexed_variables()) {
                 const int INDEX = static_cast<int>(mip_data.variables.size());
                 variable_ptr_to_index.emplace(&variable, INDEX);
 
                 mip_data.variables.emplace_back();
-                auto &mip_variable = mip_data.variables.back();
+                auto& mip_variable = mip_data.variables.back();
                 mip_variable.type  = mip::MIPVariableType::Integer;
                 mip_variable.name  = utility::delete_space(variable.name());
 
@@ -220,11 +220,11 @@ class MIPHandler {
          * Export objective function (sorted by variable index for
          * deterministic output).
          */
-        const auto &OBJECTIVE_EXPRESSION = model.objective().expression();
+        const auto& OBJECTIVE_EXPRESSION = model.objective().expression();
         mip_data.objective.constant =
             static_cast<double>(OBJECTIVE_EXPRESSION.constant_value());
 
-        for (const auto &sensitivity : OBJECTIVE_EXPRESSION.sensitivities()) {
+        for (const auto& sensitivity : OBJECTIVE_EXPRESSION.sensitivities()) {
             const double COEFFICIENT = static_cast<double>(sensitivity.second);
             if (std::fabs(COEFFICIENT) < constant::EPSILON_10) {
                 continue;
@@ -237,7 +237,7 @@ class MIPHandler {
         }
         std::sort(mip_data.objective.sensitivities.begin(),
                   mip_data.objective.sensitivities.end(),
-                  [](const auto &a_FIRST, const auto &a_SECOND) {
+                  [](const auto& a_FIRST, const auto& a_SECOND) {
                       return a_FIRST.first < a_SECOND.first;
                   });
 
@@ -246,15 +246,15 @@ class MIPHandler {
          * (which are disabled internally during preprocessing but remain
          * mathematically required) are included by default.
          */
-        for (const auto &proxy : model.constraint_proxies()) {
-            for (const auto &constraint : proxy.flat_indexed_constraints()) {
+        for (const auto& proxy : model.constraint_proxies()) {
+            for (const auto& constraint : proxy.flat_indexed_constraints()) {
                 if (!a_INCLUDE_DISABLED_CONSTRAINTS &&
                     !constraint.is_enabled() && !constraint.is_selection()) {
                     continue;
                 }
 
                 mip_data.constraints.emplace_back();
-                auto &mip_constraint = mip_data.constraints.back();
+                auto& mip_constraint = mip_data.constraints.back();
                 mip_constraint.name  = utility::delete_space(constraint.name());
 
                 switch (constraint.sense()) {
@@ -271,11 +271,11 @@ class MIPHandler {
                         break;
                 }
 
-                const auto &EXPRESSION = constraint.expression();
+                const auto& EXPRESSION = constraint.expression();
                 mip_constraint.rhs =
                     static_cast<double>(-EXPRESSION.constant_value());
 
-                for (const auto &sensitivity : EXPRESSION.sensitivities()) {
+                for (const auto& sensitivity : EXPRESSION.sensitivities()) {
                     const double COEFFICIENT =
                         static_cast<double>(sensitivity.second);
                     if (std::fabs(COEFFICIENT) < constant::EPSILON_10) {
@@ -289,7 +289,7 @@ class MIPHandler {
                 }
                 std::sort(mip_constraint.sensitivities.begin(),
                           mip_constraint.sensitivities.end(),
-                          [](const auto &a_FIRST, const auto &a_SECOND) {
+                          [](const auto& a_FIRST, const auto& a_SECOND) {
                               return a_FIRST.first < a_SECOND.first;
                           });
             }
@@ -317,7 +317,7 @@ class MIPHandler {
 
     /*************************************************************************/
     inline void write_mps(
-        const std::string &a_FILE_NAME,
+        const std::string& a_FILE_NAME,
         const bool         a_INCLUDE_DISABLED_CONSTRAINTS = false) const {
         mip::write_mps(a_FILE_NAME,
                        this->export_mip(a_INCLUDE_DISABLED_CONSTRAINTS));
@@ -325,14 +325,14 @@ class MIPHandler {
 
     /*************************************************************************/
     inline void write_lp(
-        const std::string &a_FILE_NAME,
+        const std::string& a_FILE_NAME,
         const bool         a_INCLUDE_DISABLED_CONSTRAINTS = false) const {
         mip::write_lp(a_FILE_NAME,
                       this->export_mip(a_INCLUDE_DISABLED_CONSTRAINTS));
     }
 
     /*************************************************************************/
-    inline void write(const std::string &a_FILE_NAME,
+    inline void write(const std::string& a_FILE_NAME,
                       const bool a_INCLUDE_DISABLED_CONSTRAINTS = false) const {
         mip::write(a_FILE_NAME,
                    this->export_mip(a_INCLUDE_DISABLED_CONSTRAINTS));

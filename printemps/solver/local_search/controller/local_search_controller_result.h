@@ -20,7 +20,7 @@ struct LocalSearchControllerResult {
 
     /*************************************************************************/
     LocalSearchControllerResult(
-        const core::LocalSearchCoreResult &a_CORE_RESULT)
+        const core::LocalSearchCoreResult& a_CORE_RESULT)
         : core(a_CORE_RESULT) {
         /// nothing to do
     }

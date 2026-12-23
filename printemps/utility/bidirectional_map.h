@@ -37,7 +37,7 @@ class BidirectionalMap {
     }
 
     /*************************************************************************/
-    inline void insert(const T1 &a_FIRST, const T2 &a_SECOND) {
+    inline void insert(const T1& a_FIRST, const T2& a_SECOND) {
         if (m_forward.count(a_FIRST)) {
             throw std::logic_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -53,7 +53,7 @@ class BidirectionalMap {
     }
 
     /*************************************************************************/
-    inline void erase_by_first(const T1 &a_KEY) {
+    inline void erase_by_first(const T1& a_KEY) {
         auto it = m_forward.find(a_KEY);
         if (it != m_forward.end()) {
             m_reverse.erase(it->second);
@@ -62,7 +62,7 @@ class BidirectionalMap {
     }
 
     /*************************************************************************/
-    inline void erase_by_second(const T2 &a_VALUE) {
+    inline void erase_by_second(const T2& a_VALUE) {
         auto it = m_reverse.find(a_VALUE);
         if (it != m_reverse.end()) {
             m_forward.erase(it->second);
@@ -71,32 +71,32 @@ class BidirectionalMap {
     }
 
     /*************************************************************************/
-    inline bool contains_first(const T1 &a_KEY) const {
+    inline bool contains_first(const T1& a_KEY) const {
         return m_forward.count(a_KEY) > 0;
     }
 
     /*************************************************************************/
-    inline bool contains_second(const T2 &a_VALUE) const {
+    inline bool contains_second(const T2& a_VALUE) const {
         return m_reverse.count(a_VALUE) > 0;
     }
 
     /*************************************************************************/
-    inline const T2 &forward_at(const T1 a_KEY) const {
+    inline const T2& forward_at(const T1 a_KEY) const {
         return m_forward.at(a_KEY);
     }
 
     /*************************************************************************/
-    inline const T1 &reverse_at(const T2 a_KEY) const {
+    inline const T1& reverse_at(const T2 a_KEY) const {
         return m_reverse.at(a_KEY);
     }
 
     /*************************************************************************/
-    inline const std::unordered_map<T1, T2> &forward(void) const {
+    inline const std::unordered_map<T1, T2>& forward(void) const {
         return m_forward;
     }
 
     /*************************************************************************/
-    inline const std::unordered_map<T2, T1> &reverse(void) const {
+    inline const std::unordered_map<T2, T1>& reverse(void) const {
         return m_reverse;
     }
 };

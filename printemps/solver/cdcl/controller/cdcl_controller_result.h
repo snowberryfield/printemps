@@ -20,7 +20,7 @@ struct CDCLControllerResult {
     }
 
     /*************************************************************************/
-    CDCLControllerResult(const core::CDCLCoreResult &a_CORE_RESULT)
+    CDCLControllerResult(const core::CDCLCoreResult& a_CORE_RESULT)
         : core(a_CORE_RESULT) {
         /// nothing to do
     }

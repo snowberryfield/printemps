@@ -18,7 +18,7 @@ enum class DependentVariableEliminationTargetType {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 struct DependentVariableEliminationAction {
-    model_component::Variable<T_Variable, T_Expression> *variable_ptr;
+    model_component::Variable<T_Variable, T_Expression>* variable_ptr;
     DependentVariableEliminationTargetType               target_type;
     std::string                                          target_name;
 
@@ -31,7 +31,7 @@ struct DependentVariableEliminationAction {
 
     /*************************************************************************/
     DependentVariableEliminationAction(
-        model_component::Variable<T_Variable, T_Expression> *a_variable_ptr,
+        model_component::Variable<T_Variable, T_Expression>* a_variable_ptr,
         const DependentVariableEliminationTargetType         a_TARGET_TYPE)
         : variable_ptr(a_variable_ptr),
           target_type(a_TARGET_TYPE),
@@ -40,9 +40,9 @@ struct DependentVariableEliminationAction {
 
     /*************************************************************************/
     DependentVariableEliminationAction(
-        model_component::Variable<T_Variable, T_Expression> *a_variable_ptr,
+        model_component::Variable<T_Variable, T_Expression>* a_variable_ptr,
         const DependentVariableEliminationTargetType         a_TARGET_TYPE,
-        const std::string                                   &a_TARGET_NAME)
+        const std::string&                                   a_TARGET_NAME)
         : variable_ptr(a_variable_ptr),
           target_type(a_TARGET_TYPE),
           target_name(a_TARGET_NAME) {
@@ -63,7 +63,7 @@ class DependentVariableEliminator {
     inline static const std::string LABEL = "Dependent Variable Eliminator";
 
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -73,7 +73,7 @@ class DependentVariableEliminator {
 
     /*************************************************************************/
     DependentVariableEliminator(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -83,25 +83,25 @@ class DependentVariableEliminator {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         this->m_model_ptr = a_model_ptr;
     }
 
     /*************************************************************************/
-    inline std::vector<model_component::Variable<T_Variable, T_Expression> *>
+    inline std::vector<model_component::Variable<T_Variable, T_Expression>*>
     collect_dependent_variable_ptrs(void) {
-        std::vector<model_component::Variable<T_Variable, T_Expression> *>
+        std::vector<model_component::Variable<T_Variable, T_Expression>*>
             dependent_variable_ptrs;
 
         if (m_model_ptr == nullptr) {
             return dependent_variable_ptrs;
         }
 
-        auto &reference = m_model_ptr->reference();
-        auto &dependent_binary_ptrs =
+        auto& reference = m_model_ptr->reference();
+        auto& dependent_binary_ptrs =
             reference.variable_type.dependent_binary_variable_ptrs;
-        auto &dependent_integer_ptrs =
+        auto& dependent_integer_ptrs =
             reference.variable_type.dependent_integer_variable_ptrs;
 
         dependent_variable_ptrs.insert(dependent_variable_ptrs.end(),
@@ -117,43 +117,43 @@ class DependentVariableEliminator {
 
     /*************************************************************************/
     inline void flatten_dependent_expressions(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            &a_DEPENDENT_VARIABLE_PTRS,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>&
+            a_DEPENDENT_VARIABLE_PTRS,
         std::vector<
-            DependentVariableEliminationAction<T_Variable, T_Expression>>
-            *a_actions_ptr) {
+            DependentVariableEliminationAction<T_Variable, T_Expression>>*
+            a_actions_ptr) {
         if (a_DEPENDENT_VARIABLE_PTRS.empty()) {
             return;
         }
 
         utility::graph::DirectedGraph<
-            model_component::Variable<T_Variable, T_Expression> *>
+            model_component::Variable<T_Variable, T_Expression>*>
             graph(a_DEPENDENT_VARIABLE_PTRS);
 
-        for (auto *variable_ptr_target : a_DEPENDENT_VARIABLE_PTRS) {
-            auto *expression_ptr =
+        for (auto* variable_ptr_target : a_DEPENDENT_VARIABLE_PTRS) {
+            auto* expression_ptr =
                 variable_ptr_target->dependent_expression_ptr();
             if (expression_ptr == nullptr) {
                 continue;
             }
-            for (auto &&sensitivity : expression_ptr->sensitivities()) {
-                auto *variable_ptr_source = sensitivity.first;
+            for (auto&& sensitivity : expression_ptr->sensitivities()) {
+                auto* variable_ptr_source = sensitivity.first;
                 if (graph.has_node(variable_ptr_source)) {
                     graph.add_edge(variable_ptr_source, variable_ptr_target);
                 }
             }
         }
         const auto SORTED_VARIABLE_PTRS = graph.topological_sort();
-        for (auto *variable_ptr_source : SORTED_VARIABLE_PTRS) {
-            auto *expression_ptr =
+        for (auto* variable_ptr_source : SORTED_VARIABLE_PTRS) {
+            auto* expression_ptr =
                 variable_ptr_source->dependent_expression_ptr();
             if (expression_ptr == nullptr) {
                 continue;
             }
 
-            for (auto *variable_ptr_target :
+            for (auto* variable_ptr_target :
                  graph.successors(variable_ptr_source)) {
-                auto *expression_ptr_target =
+                auto* expression_ptr_target =
                     variable_ptr_target->dependent_expression_ptr();
                 if (expression_ptr_target == nullptr) {
                     continue;
@@ -177,18 +177,18 @@ class DependentVariableEliminator {
 
     /*************************************************************************/
     inline void eliminate_dependent_variables_from_objective(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            &a_DEPENDENT_VARIABLE_PTRS,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>&
+            a_DEPENDENT_VARIABLE_PTRS,
         std::vector<
-            DependentVariableEliminationAction<T_Variable, T_Expression>>
-            *a_actions_ptr) {
+            DependentVariableEliminationAction<T_Variable, T_Expression>>*
+            a_actions_ptr) {
         if (a_DEPENDENT_VARIABLE_PTRS.empty() || m_model_ptr == nullptr) {
             return;
         }
 
-        auto &objective_expression = m_model_ptr->objective().expression();
+        auto& objective_expression = m_model_ptr->objective().expression();
 
-        for (const auto &variable_ptr : a_DEPENDENT_VARIABLE_PTRS) {
+        for (const auto& variable_ptr : a_DEPENDENT_VARIABLE_PTRS) {
             if (objective_expression.sensitivities().find(variable_ptr) !=
                 objective_expression.sensitivities().end()) {
                 objective_expression.substitute(
@@ -204,19 +204,19 @@ class DependentVariableEliminator {
 
     /*************************************************************************/
     inline void eliminate_dependent_variables_from_constraints(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            &a_DEPENDENT_VARIABLE_PTRS,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>&
+            a_DEPENDENT_VARIABLE_PTRS,
         std::vector<
-            DependentVariableEliminationAction<T_Variable, T_Expression>>
-            *a_actions_ptr) {
+            DependentVariableEliminationAction<T_Variable, T_Expression>>*
+            a_actions_ptr) {
         if (a_DEPENDENT_VARIABLE_PTRS.empty()) {
             return;
         }
 
-        for (const auto &variable_ptr : a_DEPENDENT_VARIABLE_PTRS) {
-            for (auto &&constraint_ptr :
+        for (const auto& variable_ptr : a_DEPENDENT_VARIABLE_PTRS) {
+            for (auto&& constraint_ptr :
                  variable_ptr->related_constraint_ptrs()) {
-                auto &expression = constraint_ptr->expression();
+                auto& expression = constraint_ptr->expression();
                 if (expression.sensitivities().find(variable_ptr) !=
                     expression.sensitivities().end()) {
                     expression.substitute(
@@ -235,29 +235,27 @@ class DependentVariableEliminator {
 
     /*************************************************************************/
     inline void eliminate_dependent_variables_from_expressions(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            &a_DEPENDENT_VARIABLE_PTRS,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>&
+            a_DEPENDENT_VARIABLE_PTRS,
         std::vector<
-            DependentVariableEliminationAction<T_Variable, T_Expression>>
-            *a_actions_ptr) {
+            DependentVariableEliminationAction<T_Variable, T_Expression>>*
+            a_actions_ptr) {
         if (a_DEPENDENT_VARIABLE_PTRS.empty() || m_model_ptr == nullptr) {
             return;
         }
 
         std::unordered_map<
-            model_component::Variable<T_Variable, T_Expression> *,
-            std::vector<
-                model_component::Expression<T_Variable, T_Expression> *>>
+            model_component::Variable<T_Variable, T_Expression>*,
+            std::vector<model_component::Expression<T_Variable, T_Expression>*>>
             variable_to_expression_ptrs;
 
-        std::unordered_set<
-            model_component::Variable<T_Variable, T_Expression> *>
+        std::unordered_set<model_component::Variable<T_Variable, T_Expression>*>
             dependent_variable_set(a_DEPENDENT_VARIABLE_PTRS.begin(),
                                    a_DEPENDENT_VARIABLE_PTRS.end());
 
-        for (auto &&proxy : m_model_ptr->expression_proxies()) {
-            for (auto &&expression : proxy.flat_indexed_expressions()) {
-                for (auto &&sensitivity : expression.sensitivities()) {
+        for (auto&& proxy : m_model_ptr->expression_proxies()) {
+            for (auto&& expression : proxy.flat_indexed_expressions()) {
+                for (auto&& sensitivity : expression.sensitivities()) {
                     if (dependent_variable_set.find(sensitivity.first) !=
                         dependent_variable_set.end()) {
                         variable_to_expression_ptrs[sensitivity.first]
@@ -267,13 +265,13 @@ class DependentVariableEliminator {
             }
         }
 
-        for (const auto &variable_ptr : a_DEPENDENT_VARIABLE_PTRS) {
+        for (const auto& variable_ptr : a_DEPENDENT_VARIABLE_PTRS) {
             auto it = variable_to_expression_ptrs.find(variable_ptr);
             if (it == variable_to_expression_ptrs.end()) {
                 continue;
             }
 
-            for (auto *expression_ptr : it->second) {
+            for (auto* expression_ptr : it->second) {
                 if (expression_ptr->sensitivities().find(variable_ptr) !=
                     expression_ptr->sensitivities().end()) {
                     expression_ptr->substitute(
@@ -312,8 +310,8 @@ class DependentVariableEliminator {
 
     /*************************************************************************/
     inline std::string format_message(
-        const DependentVariableEliminationAction<T_Variable, T_Expression>
-            &a_ACTION) const {
+        const DependentVariableEliminationAction<T_Variable, T_Expression>&
+            a_ACTION) const {
         if (a_ACTION.variable_ptr == nullptr) {
             return "";
         }
@@ -339,9 +337,9 @@ class DependentVariableEliminator {
 
     /*************************************************************************/
     inline void print(
-        const DependentVariableEliminatorResult<T_Variable, T_Expression>
-            &a_RESULT) const {
-        for (const auto &action : a_RESULT.actions) {
+        const DependentVariableEliminatorResult<T_Variable, T_Expression>&
+            a_RESULT) const {
+        for (const auto& action : a_RESULT.actions) {
             const auto MESSAGE = this->format_message(action);
             if (!MESSAGE.empty()) {
                 utility::print_message(MESSAGE, true);

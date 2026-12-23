@@ -31,7 +31,7 @@ struct SolutionScore {
 
 /*****************************************************************************/
 inline int argmax_index_objective_improvement(
-    const std::vector<SolutionScore> &a_SCORES) {
+    const std::vector<SolutionScore>& a_SCORES) {
     int       argmax      = 0;
     double    max         = a_SCORES[0].objective_improvement;
     const int SCORES_SIZE = a_SCORES.size();
@@ -45,7 +45,7 @@ inline int argmax_index_objective_improvement(
 }
 
 /*****************************************************************************/
-inline int argmin_index_objective(const std::vector<SolutionScore> &a_SCORES) {
+inline int argmin_index_objective(const std::vector<SolutionScore>& a_SCORES) {
     int       argmin      = 0;
     double    min         = a_SCORES[0].objective;
     const int SCORES_SIZE = a_SCORES.size();
@@ -60,7 +60,7 @@ inline int argmin_index_objective(const std::vector<SolutionScore> &a_SCORES) {
 
 /*****************************************************************************/
 inline int argmin_index_local_penalty(
-    const std::vector<SolutionScore> &a_SCORES) {
+    const std::vector<SolutionScore>& a_SCORES) {
     int       argmin      = 0;
     double    min         = a_SCORES[0].local_penalty;
     const int SCORES_SIZE = a_SCORES.size();
@@ -76,7 +76,7 @@ inline int argmin_index_local_penalty(
 
 /*****************************************************************************/
 inline int argmin_index_global_penalty(
-    const std::vector<SolutionScore> &a_SCORES) {
+    const std::vector<SolutionScore>& a_SCORES) {
     int       argmin      = 0;
     double    min         = a_SCORES[0].global_penalty;
     const int SCORES_SIZE = a_SCORES.size();
@@ -91,7 +91,7 @@ inline int argmin_index_global_penalty(
 
 /*****************************************************************************/
 inline int argmin_index_local_augmented_objective(
-    const std::vector<SolutionScore> &a_SCORES) {
+    const std::vector<SolutionScore>& a_SCORES) {
     int       argmin      = 0;
     double    min         = a_SCORES[0].local_augmented_objective;
     const int SCORES_SIZE = a_SCORES.size();
@@ -106,7 +106,7 @@ inline int argmin_index_local_augmented_objective(
 
 /*****************************************************************************/
 inline int argmin_index_global_augmented_objective(
-    const std::vector<SolutionScore> &a_SCORES) {
+    const std::vector<SolutionScore>& a_SCORES) {
     int       argmin      = 0;
     double    min         = a_SCORES[0].global_augmented_objective;
     const int SCORES_SIZE = a_SCORES.size();

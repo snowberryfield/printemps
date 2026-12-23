@@ -21,20 +21,20 @@ class ChainMoveGenerator
     : public AbstractMoveGenerator<T_Variable, T_Expression> {
    private:
     struct BinaryChainMoveEntry {
-        const model_component::Variable<T_Variable, T_Expression>
-            *other_variable_ptr;
-        int  move_index;
+        const model_component::Variable<T_Variable, T_Expression>*
+            other_variable_ptr;
+        int move_index;
     };
 
     struct MultiChainMoveEntry {
-        const model_component::Variable<T_Variable, T_Expression>
-                  *other_variable_ptr;
+        const model_component::Variable<T_Variable, T_Expression>*
+                   other_variable_ptr;
         int        move_index;
         T_Variable other_target_value;
     };
 
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
-    std::vector<const model_component::Variable<T_Variable, T_Expression> *>
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
+    std::vector<const model_component::Variable<T_Variable, T_Expression>*>
                                       m_pivot_variable_ptrs;
     std::vector<int>                  m_variable_bucket_ids;
     std::vector<int>                  m_bucket_offsets;
@@ -47,12 +47,12 @@ class ChainMoveGenerator
     int                               m_indexed_moves_size;
     bool                              m_is_index_dirty;
     bool                              m_is_modified;
-    evaluation_cache::EvaluationCache<T_Variable, T_Expression> *m_cache_ptr;
+    evaluation_cache::EvaluationCache<T_Variable, T_Expression>* m_cache_ptr;
 
     /*************************************************************************/
     inline static bool is_indexed_binary_variable(
-        const model_component::Variable<T_Variable, T_Expression>
-            *a_VARIABLE_PTR) noexcept {
+        const model_component::Variable<T_Variable, T_Expression>*
+            a_VARIABLE_PTR) noexcept {
         return a_VARIABLE_PTR->has_global_index() &&
                a_VARIABLE_PTR->lower_bound() >= 0 &&
                a_VARIABLE_PTR->upper_bound() <= 1;
@@ -60,7 +60,7 @@ class ChainMoveGenerator
 
     /*************************************************************************/
     inline static bool is_canonical_two_variable_chain_move(
-        const Move<T_Variable, T_Expression> &a_MOVE) noexcept {
+        const Move<T_Variable, T_Expression>& a_MOVE) noexcept {
         if (a_MOVE.is_bivariable_move) {
             return ((a_MOVE.bivariable.alterations[0].second == 1 &&
                      a_MOVE.bivariable.alterations[1].second == 0) ||
@@ -83,10 +83,10 @@ class ChainMoveGenerator
 
     /*************************************************************************/
     inline static int find_zero_target_alteration_index(
-        const Move<T_Variable, T_Expression> &a_MOVE) noexcept {
+        const Move<T_Variable, T_Expression>& a_MOVE) noexcept {
         if (a_MOVE.is_bivariable_move) {
             for (int i = 0; i < 2; i++) {
-                const auto &ALTERATION = a_MOVE.bivariable.alterations[i];
+                const auto& ALTERATION = a_MOVE.bivariable.alterations[i];
                 if (ALTERATION.second == 0 &&
                     is_indexed_binary_variable(ALTERATION.first)) {
                     return i;
@@ -100,7 +100,7 @@ class ChainMoveGenerator
             return -1;
         }
         for (int i = 0; i < ALTERATIONS_SIZE; i++) {
-            const auto &ALTERATION = a_MOVE.general.alterations[i];
+            const auto& ALTERATION = a_MOVE.general.alterations[i];
             if (ALTERATION.second == 0 &&
                 is_indexed_binary_variable(ALTERATION.first)) {
                 return i;
@@ -130,8 +130,8 @@ class ChainMoveGenerator
         int number_of_multi_entries = 0;
 
         auto register_pivot_variable =
-            [this](const model_component::Variable<T_Variable, T_Expression>
-                       *a_PIVOT_VARIABLE_PTR) {
+            [this](const model_component::Variable<T_Variable, T_Expression>*
+                       a_PIVOT_VARIABLE_PTR) {
                 const int GLOBAL_INDEX = a_PIVOT_VARIABLE_PTR->global_index();
                 if (GLOBAL_INDEX >=
                     static_cast<int>(m_variable_bucket_ids.size())) {
@@ -150,15 +150,15 @@ class ChainMoveGenerator
             };
 
         auto get_alteration =
-            [](const auto &a_MOVE,
-               int a_INDEX) -> const Alteration<T_Variable, T_Expression> & {
+            [](const auto& a_MOVE,
+               int a_INDEX) -> const Alteration<T_Variable, T_Expression>& {
             return a_MOVE.is_bivariable_move
                        ? a_MOVE.bivariable.alterations[a_INDEX]
                        : a_MOVE.general.alterations[a_INDEX];
         };
 
         for (int i = 0; i < MOVES_SIZE; i++) {
-            const auto &MOVE = this->m_moves[i];
+            const auto& MOVE = this->m_moves[i];
             if (is_canonical_two_variable_chain_move(MOVE)) {
                 const int PIVOT_INDEX =
                     (get_alteration(MOVE, 0).second == 0) ? 0 : 1;
@@ -204,7 +204,7 @@ class ChainMoveGenerator
         m_work_multi_offsets = m_multi_bucket_offsets;
 
         for (int i = 0; i < MOVES_SIZE; i++) {
-            const auto &MOVE = this->m_moves[i];
+            const auto& MOVE = this->m_moves[i];
             if (is_canonical_two_variable_chain_move(MOVE)) {
                 const int PIVOT_INDEX =
                     (get_alteration(MOVE, 0).second == 0) ? 0 : 1;
@@ -220,7 +220,7 @@ class ChainMoveGenerator
             if (PIVOT_INDEX < 0) {
                 continue;
             }
-            const auto *PIVOT_VARIABLE_PTR =
+            const auto* PIVOT_VARIABLE_PTR =
                 get_alteration(MOVE, PIVOT_INDEX).first;
             const int BUCKET_ID =
                 m_variable_bucket_ids[PIVOT_VARIABLE_PTR->global_index()];
@@ -236,12 +236,12 @@ class ChainMoveGenerator
                     break;
                 }
             }
-            const auto &OTHER_ALTERATION = get_alteration(MOVE, other_index);
+            const auto& OTHER_ALTERATION = get_alteration(MOVE, other_index);
             m_multi_bucket_entries[m_work_multi_offsets[BUCKET_ID]++] = {
                 OTHER_ALTERATION.first, i, OTHER_ALTERATION.second};
         }
 
-        for (const auto *PIVOT_VARIABLE_PTR : m_pivot_variable_ptrs) {
+        for (const auto* PIVOT_VARIABLE_PTR : m_pivot_variable_ptrs) {
             m_variable_bucket_ids[PIVOT_VARIABLE_PTR->global_index()] = -1;
         }
     }
@@ -274,8 +274,8 @@ class ChainMoveGenerator
 
     /*************************************************************************/
     inline void set_cache_ptr(
-        evaluation_cache::EvaluationCache<T_Variable, T_Expression>
-            *a_cache_ptr) noexcept {
+        evaluation_cache::EvaluationCache<T_Variable, T_Expression>*
+            a_cache_ptr) noexcept {
         m_cache_ptr = a_cache_ptr;
     }
 
@@ -286,10 +286,10 @@ class ChainMoveGenerator
 
     /*************************************************************************/
     inline void collect_all_moves(
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs) override {
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs) override {
         const int MOVES_SIZE = static_cast<int>(this->m_moves.size());
         for (int i = 0; i < MOVES_SIZE; i++) {
-            auto &move = this->m_moves[i];
+            auto& move = this->m_moves[i];
             if (!move.is_available) {
                 continue;
             }
@@ -302,7 +302,7 @@ class ChainMoveGenerator
                     is_acceptable = false;
                 }
             } else {
-                for (const auto &alteration : move.general.alterations) {
+                for (const auto& alteration : move.general.alterations) {
                     if (alteration.first->value() == alteration.second) {
                         is_acceptable = false;
                         break;
@@ -317,11 +317,11 @@ class ChainMoveGenerator
 
     /*************************************************************************/
     inline void collect_moves(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs,
         [[maybe_unused]] const bool a_IS_GLOBAL_SEARCH = false) override {
         const bool ACCEPT_OBJECTIVE =
             a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS != nullptr;
@@ -343,7 +343,7 @@ class ChainMoveGenerator
                 this->rebuild_index();
             }
 
-            auto is_acceptable = [&](const auto &a_MOVE) {
+            auto is_acceptable = [&](const auto& a_MOVE) {
                 if (!a_MOVE.is_available) {
                     return false;
                 }
@@ -355,7 +355,7 @@ class ChainMoveGenerator
                         return false;
                     }
                 } else {
-                    for (const auto &alteration : a_MOVE.general.alterations) {
+                    for (const auto& alteration : a_MOVE.general.alterations) {
                         if (alteration.first->value() == alteration.second) {
                             return false;
                         }
@@ -372,7 +372,7 @@ class ChainMoveGenerator
                 return false;
             };
 
-            auto is_variable_improvable = [&](const auto *a_VARIABLE_PTR) {
+            auto is_variable_improvable = [&](const auto* a_VARIABLE_PTR) {
                 if (ACCEPT_OBJECTIVE &&
                     a_VARIABLE_PTR->is_objective_improvable()) {
                     return true;
@@ -397,7 +397,7 @@ class ChainMoveGenerator
             const int NUMBER_OF_PIVOT_BUCKETS =
                 static_cast<int>(m_pivot_variable_ptrs.size());
             for (int j = 0; j < NUMBER_OF_PIVOT_BUCKETS; ++j) {
-                const auto *PIVOT_VARIABLE_PTR = m_pivot_variable_ptrs[j];
+                const auto* PIVOT_VARIABLE_PTR = m_pivot_variable_ptrs[j];
                 if (PIVOT_VARIABLE_PTR->value() != 1) {
                     continue;
                 }
@@ -408,7 +408,7 @@ class ChainMoveGenerator
                 const int END   = m_bucket_offsets[j + 1];
                 if (IS_PIVOT_IMPROVABLE) {
                     for (int k = START; k < END; k++) {
-                        const auto &ENTRY = m_bucket_entries[k];
+                        const auto& ENTRY = m_bucket_entries[k];
                         if (ENTRY.other_variable_ptr->value() == 0 &&
                             this->m_moves[ENTRY.move_index].is_available) {
                             add_move_if_acceptable(ENTRY.move_index);
@@ -416,7 +416,7 @@ class ChainMoveGenerator
                     }
                 } else {
                     for (int k = START; k < END; k++) {
-                        const auto &ENTRY = m_bucket_entries[k];
+                        const auto& ENTRY = m_bucket_entries[k];
                         if (ENTRY.other_variable_ptr->value() == 0 &&
                             is_variable_improvable(ENTRY.other_variable_ptr) &&
                             this->m_moves[ENTRY.move_index].is_available) {
@@ -428,12 +428,12 @@ class ChainMoveGenerator
                 const int MULTI_START = m_multi_bucket_offsets[j];
                 const int MULTI_END   = m_multi_bucket_offsets[j + 1];
                 for (int k = MULTI_START; k < MULTI_END; k++) {
-                    const auto &ENTRY = m_multi_bucket_entries[k];
+                    const auto& ENTRY = m_multi_bucket_entries[k];
                     if (ENTRY.other_variable_ptr->value() ==
                         ENTRY.other_target_value) {
                         continue;
                     }
-                    const auto &MOVE = this->m_moves[ENTRY.move_index];
+                    const auto& MOVE = this->m_moves[ENTRY.move_index];
                     if (is_acceptable(MOVE)) {
                         add_move_if_acceptable(ENTRY.move_index);
                     }
@@ -449,7 +449,7 @@ class ChainMoveGenerator
         }
 
         for (int i = 0; i < MOVES_SIZE; i++) {
-            auto &move = this->m_moves[i];
+            auto& move = this->m_moves[i];
             if (!move.is_available) {
                 continue;
             }
@@ -462,7 +462,7 @@ class ChainMoveGenerator
                     is_acceptable = false;
                 }
             } else {
-                for (const auto &alteration : move.general.alterations) {
+                for (const auto& alteration : move.general.alterations) {
                     if (alteration.first->value() == alteration.second) {
                         is_acceptable = false;
                         break;
@@ -486,14 +486,14 @@ class ChainMoveGenerator
         }
     }
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         m_model_ptr = a_model_ptr;
         this->setup_moves();
     }
 
     /*************************************************************************/
-    inline void register_move(Move<T_Variable, T_Expression> &&a_move) {
+    inline void register_move(Move<T_Variable, T_Expression>&& a_move) {
         if (a_move.is_available) {
             m_is_index_dirty = true;
         }
@@ -507,7 +507,7 @@ class ChainMoveGenerator
     }
 
     /*************************************************************************/
-    inline void register_move(const Move<T_Variable, T_Expression> &a_MOVE) {
+    inline void register_move(const Move<T_Variable, T_Expression>& a_MOVE) {
         Move<T_Variable, T_Expression> move = a_MOVE;
         this->register_move(std::move(move));
     }
@@ -519,7 +519,7 @@ class ChainMoveGenerator
         }
         this->m_moves.clear();
         this->m_flags.clear();
-        for (const auto *PIVOT_VARIABLE_PTR : m_pivot_variable_ptrs) {
+        for (const auto* PIVOT_VARIABLE_PTR : m_pivot_variable_ptrs) {
             m_variable_bucket_ids[PIVOT_VARIABLE_PTR->global_index()] = -1;
         }
         m_pivot_variable_ptrs.clear();
@@ -565,19 +565,19 @@ class ChainMoveGenerator
 
     /*************************************************************************/
     inline void sort_moves(void) {
-        auto get_alterations_size = [](const auto &m) -> int {
+        auto get_alterations_size = [](const auto& m) -> int {
             return m.is_bivariable_move
                        ? 2
                        : static_cast<int>(m.general.alterations.size());
         };
         auto get_alteration =
-            [](const auto &a_MOVE,
-               int a_INDEX) -> const Alteration<T_Variable, T_Expression> & {
+            [](const auto& a_MOVE,
+               int a_INDEX) -> const Alteration<T_Variable, T_Expression>& {
             return a_MOVE.is_bivariable_move
                        ? a_MOVE.bivariable.alterations[a_INDEX]
                        : a_MOVE.general.alterations[a_INDEX];
         };
-        auto get_related_size = [](const auto &a_MOVE) -> int {
+        auto get_related_size = [](const auto& a_MOVE) -> int {
             if (a_MOVE.is_bivariable_move) {
                 const int SIZE_0 =
                     a_MOVE.bivariable.alterations[0].first != nullptr
@@ -599,7 +599,7 @@ class ChainMoveGenerator
 
         std::stable_sort(
             this->m_moves.begin(), this->m_moves.end(),
-            [&](const auto &a_LHS, const auto &a_RHS) {
+            [&](const auto& a_LHS, const auto& a_RHS) {
                 /**
                  * Firstly, compare the overlap rates.
                  */
@@ -650,8 +650,8 @@ class ChainMoveGenerator
                  */
                 const int ALTERATIONS_SIZE = LHS_ALTERATIONS_SIZE;
                 for (int i = 0; i < ALTERATIONS_SIZE; i++) {
-                    const auto &LHS_ALTERATION = get_alteration(a_LHS, i);
-                    const auto &RHS_ALTERATION = get_alteration(a_RHS, i);
+                    const auto& LHS_ALTERATION = get_alteration(a_LHS, i);
+                    const auto& RHS_ALTERATION = get_alteration(a_RHS, i);
                     const int   LHS_INDEX =
                         LHS_ALTERATION.first->has_global_index()
                               ? LHS_ALTERATION.first->global_index()
@@ -671,8 +671,8 @@ class ChainMoveGenerator
                  * Finally, compare the values of variables.
                  */
                 for (int i = 0; i < ALTERATIONS_SIZE; i++) {
-                    const auto &LHS_ALTERATION = get_alteration(a_LHS, i);
-                    const auto &RHS_ALTERATION = get_alteration(a_RHS, i);
+                    const auto& LHS_ALTERATION = get_alteration(a_LHS, i);
+                    const auto& RHS_ALTERATION = get_alteration(a_RHS, i);
                     const int   VALUE_DIFFERENCE =
                         LHS_ALTERATION.second - RHS_ALTERATION.second;
 
@@ -688,7 +688,7 @@ class ChainMoveGenerator
     }
 
     /*************************************************************************/
-    inline void shuffle_moves(std::mt19937 *a_mt19937_ptr) {
+    inline void shuffle_moves(std::mt19937* a_mt19937_ptr) {
         std::shuffle(this->m_moves.begin(), this->m_moves.end(),
                      *a_mt19937_ptr);
         m_is_index_dirty = true;
@@ -711,7 +711,7 @@ class ChainMoveGenerator
         this->m_moves.erase(
             std::remove_if(
                 this->m_moves.begin(), this->m_moves.end(),
-                [](const auto &a_MOVE) { return a_MOVE.has_fixed_variable(); }),
+                [](const auto& a_MOVE) { return a_MOVE.has_fixed_variable(); }),
             this->m_moves.end());
         this->m_flags.resize(this->m_moves.size());
         this->setup_epochs();

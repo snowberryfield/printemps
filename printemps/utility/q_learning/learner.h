@@ -22,8 +22,8 @@ class Learner {
     friend State<T_StateBody, T_ActionBody>;
     std::vector<State<T_StateBody, T_ActionBody>> m_states;
 
-    State<T_StateBody, T_ActionBody>  *m_current_state_ptr;
-    Action<T_StateBody, T_ActionBody> *m_current_action_ptr;
+    State<T_StateBody, T_ActionBody>*  m_current_state_ptr;
+    Action<T_StateBody, T_ActionBody>* m_current_action_ptr;
     std::mt19937                       m_mt19937;
 
    public:
@@ -51,8 +51,8 @@ class Learner {
     }
 
     /*************************************************************************/
-    inline State<T_StateBody, T_ActionBody> &add_state(
-        const T_StateBody &a_STATE_BODY) {
+    inline State<T_StateBody, T_ActionBody>& add_state(
+        const T_StateBody& a_STATE_BODY) {
         m_states.emplace_back(a_STATE_BODY);
         m_states.back().learner_ptr = this;
         return m_states.back();
@@ -60,31 +60,31 @@ class Learner {
 
     /*************************************************************************/
     inline void add_states(
-        const std::vector<State<T_StateBody, T_ActionBody>> &a_STATES) {
-        for (const auto &state : a_STATES) {
+        const std::vector<State<T_StateBody, T_ActionBody>>& a_STATES) {
+        for (const auto& state : a_STATES) {
             m_states.push_back(state);
             m_states.back().learner_ptr = this;
         }
     }
 
     /*************************************************************************/
-    inline std::vector<State<T_StateBody, T_ActionBody>> &states(void) {
+    inline std::vector<State<T_StateBody, T_ActionBody>>& states(void) {
         return m_states;
     }
 
     /*************************************************************************/
-    inline const std::vector<State<T_StateBody, T_ActionBody>> &states(
+    inline const std::vector<State<T_StateBody, T_ActionBody>>& states(
         void) const {
         return m_states;
     }
 
     /*************************************************************************/
-    inline const State<T_StateBody, T_ActionBody> &current_state(void) const {
+    inline const State<T_StateBody, T_ActionBody>& current_state(void) const {
         return *m_current_state_ptr;
     }
 
     /*************************************************************************/
-    inline const Action<T_StateBody, T_ActionBody> &current_action(void) const {
+    inline const Action<T_StateBody, T_ActionBody>& current_action(void) const {
         return *m_current_action_ptr;
     }
 
@@ -92,13 +92,13 @@ class Learner {
     inline void setup(void) {
         m_current_state_ptr  = &(m_states.front());
         m_current_action_ptr = &(m_current_state_ptr->actions.front());
-        for (auto &&state : m_states) {
+        for (auto&& state : m_states) {
             state.update_best_action();
         }
     }
 
     /**************************************************************************/
-    inline Action<T_StateBody, T_ActionBody> &epsilon_greedy_selected_action(
+    inline Action<T_StateBody, T_ActionBody>& epsilon_greedy_selected_action(
         const double a_RATIO) {
         m_current_action_ptr =
             m_current_state_ptr->epsilon_greedy_selected_action_ptr(a_RATIO,

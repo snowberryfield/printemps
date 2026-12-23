@@ -13,15 +13,15 @@ using namespace printemps;
 TEST(TestDependentVariableEliminator, flatten_dependent_expressions) {
     /// Multi-hop dependency chain: z == y, y == x
     model::Model<int, double> model;
-    auto                     &x = model.create_variable("x", 0, 1);
-    auto                     &y = model.create_variable("y", 0, 1);
-    auto                     &z = model.create_variable("z", 0, 1);
+    auto&                     x = model.create_variable("x", 0, 1);
+    auto&                     y = model.create_variable("y", 0, 1);
+    auto&                     z = model.create_variable("z", 0, 1);
     x(0).set_name("x");
     y(0).set_name("y");
     z(0).set_name("z");
 
-    auto &c0 = model.create_constraint("c0", y(0) == x(0));
-    auto &c1 = model.create_constraint("c1", z(0) == y(0));
+    auto& c0 = model.create_constraint("c0", y(0) == x(0));
+    auto& c1 = model.create_constraint("c1", z(0) == y(0));
     c0(0).set_name("c0");
     c1(0).set_name("c1");
     model.minimize(z(0));
@@ -41,7 +41,7 @@ TEST(TestDependentVariableEliminator, flatten_dependent_expressions) {
 /*****************************************************************************/
 TEST(TestDependentVariableEliminator, format_message) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variable("x", 0, 1);
+    auto&                     x = model.create_variable("x", 0, 1);
     x(0).set_name("x");
 
     preprocess::DependentVariableEliminator<int, double> eliminator(&model);
@@ -83,12 +83,12 @@ TEST(TestDependentVariableEliminator, format_message) {
 /*****************************************************************************/
 TEST(TestDependentVariableEliminator, run) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variable("x", 0, 1);
-    auto                     &y = model.create_variable("y", 0, 1);
+    auto&                     x = model.create_variable("x", 0, 1);
+    auto&                     y = model.create_variable("y", 0, 1);
     x(0).set_name("x");
     y(0).set_name("y");
 
-    auto &c = model.create_constraint("c", y(0) == x(0));
+    auto& c = model.create_constraint("c", y(0) == x(0));
     c(0).set_name("c");
     model.minimize(y(0));
 
@@ -115,12 +115,12 @@ TEST(TestDependentVariableEliminator, LABEL) {
 /*****************************************************************************/
 TEST(TestDependentVariableEliminator, collect_dependent_variable_ptrs) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variable("x", 0, 1);
-    auto                     &y = model.create_variable("y", 0, 1);
+    auto&                     x = model.create_variable("x", 0, 1);
+    auto&                     y = model.create_variable("y", 0, 1);
     x(0).set_name("x");
     y(0).set_name("y");
 
-    auto &c = model.create_constraint("c", y(0) == x(0));
+    auto& c = model.create_constraint("c", y(0) == x(0));
     c(0).set_name("c");
     model.builder().setup_unique_names();
     model.builder().update_derived_components(true, false, 1);
@@ -139,14 +139,14 @@ TEST(TestDependentVariableEliminator, collect_dependent_variable_ptrs) {
 /*****************************************************************************/
 TEST(TestDependentVariableEliminator, eliminate) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variable("x", 0, 1);
-    auto                     &y = model.create_variable("y", 0, 1);
+    auto&                     x = model.create_variable("x", 0, 1);
+    auto&                     y = model.create_variable("y", 0, 1);
     x(0).set_name("x");
     y(0).set_name("y");
 
-    auto &c = model.create_constraint("c", y(0) == x(0));
+    auto& c = model.create_constraint("c", y(0) == x(0));
     c(0).set_name("c");
-    auto &c2 = model.create_constraint("c2", y(0) <= 1);
+    auto& c2 = model.create_constraint("c2", y(0) <= 1);
     c2(0).set_name("c2");
     model.minimize(y(0));
 

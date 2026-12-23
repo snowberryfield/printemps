@@ -67,7 +67,7 @@ class ArgParser {
 
     /*************************************************************************/
     static inline option::verbose::Verbose parse_verbose(
-        const std::string &a_VALUE) {
+        const std::string& a_VALUE) {
         const auto ITERATOR = option::verbose::VerboseMap.find(a_VALUE);
         if (ITERATOR == option::verbose::VerboseMap.end()) {
             throw std::runtime_error(utility::format_error_location(
@@ -80,7 +80,7 @@ class ArgParser {
     }
 
     /*************************************************************************/
-    static inline int parse_seed(const std::string &a_VALUE) {
+    static inline int parse_seed(const std::string& a_VALUE) {
         try {
             std::size_t position = 0;
             const long  PARSED   = std::stol(a_VALUE, &position);
@@ -88,7 +88,7 @@ class ArgParser {
                 throw std::invalid_argument("trailing characters");
             }
             return static_cast<int32_t>(static_cast<uint32_t>(PARSED));
-        } catch (const std::exception &) {
+        } catch (const std::exception&) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
                 "Invalid seed value for -r: '" + a_VALUE + "'."));
@@ -96,7 +96,7 @@ class ArgParser {
     }
 
     /*************************************************************************/
-    static inline const utility::json::JSONObject &option_schema(void) {
+    static inline const utility::json::JSONObject& option_schema(void) {
         static const utility::json::JSONObject SCHEMA =
             option::Option{}.to_json();
         return SCHEMA;
@@ -104,9 +104,9 @@ class ArgParser {
 
     /*************************************************************************/
     inline bool handle_dynamic_option(
-        const std::string                      &a_NAME,
-        const std::optional<std::string>       &a_INLINE_VALUE,
-        const std::function<std::string(void)> &a_CONSUME_NEXT) {
+        const std::string&                      a_NAME,
+        const std::optional<std::string>&       a_INLINE_VALUE,
+        const std::function<std::string(void)>& a_CONSUME_NEXT) {
         if (a_NAME.rfind("--", 0) != 0) {
             return false;
         }
@@ -119,7 +119,7 @@ class ArgParser {
 
         const std::string SECTION = FULL_KEY.substr(0, DOT_POSITION);
         const std::string KEY     = FULL_KEY.substr(DOT_POSITION + 1);
-        const auto       &SCHEMA  = option_schema();
+        const auto&       SCHEMA  = option_schema();
 
         if (!SCHEMA.find(SECTION)) {
             throw std::runtime_error(utility::format_error_location(
@@ -128,9 +128,8 @@ class ArgParser {
                     "'."));
         }
 
-        const auto &SECTION_OBJECT =
-            std::any_cast<const utility::json::JSONObject &>(
-                SCHEMA.at(SECTION));
+        const auto& SECTION_OBJECT =
+            std::any_cast<const utility::json::JSONObject&>(SCHEMA.at(SECTION));
         if (!SECTION_OBJECT.find(KEY)) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -140,7 +139,7 @@ class ArgParser {
 
         const std::string RAW_VALUE =
             a_INLINE_VALUE.has_value() ? *a_INLINE_VALUE : a_CONSUME_NEXT();
-        const auto &EXPECTED_TYPE = SECTION_OBJECT.at(KEY).type();
+        const auto& EXPECTED_TYPE = SECTION_OBJECT.at(KEY).type();
 
         std::any typed_value;
         if (EXPECTED_TYPE == typeid(int)) {
@@ -374,9 +373,9 @@ class ArgParser {
             "value.");
 
         m_parser.set_dynamic_option_handler(
-            [this](const std::string                      &a_NAME,
-                   const std::optional<std::string>       &a_INLINE_VALUE,
-                   const std::function<std::string(void)> &a_CONSUME_NEXT) {
+            [this](const std::string&                      a_NAME,
+                   const std::optional<std::string>&       a_INLINE_VALUE,
+                   const std::function<std::string(void)>& a_CONSUME_NEXT) {
                 return this->handle_dynamic_option(a_NAME, a_INLINE_VALUE,
                                                    a_CONSUME_NEXT);
             });
@@ -388,10 +387,10 @@ class ArgParser {
         this->initialize();
     }
 
-    ArgParser(const ArgParser &)            = delete;
-    ArgParser &operator=(const ArgParser &) = delete;
-    ArgParser(ArgParser &&)                 = delete;
-    ArgParser &operator=(ArgParser &&)      = delete;
+    ArgParser(const ArgParser&)            = delete;
+    ArgParser& operator=(const ArgParser&) = delete;
+    ArgParser(ArgParser&&)                 = delete;
+    ArgParser& operator=(ArgParser&&)      = delete;
 
     /*************************************************************************/
     inline void initialize(void) {
@@ -400,24 +399,24 @@ class ArgParser {
     }
 
     /*************************************************************************/
-    inline void set_program_name(const std::string &a_PROGRAM_NAME) {
+    inline void set_program_name(const std::string& a_PROGRAM_NAME) {
         m_parser.set_program_name(a_PROGRAM_NAME);
     }
 
     /*************************************************************************/
-    inline ParseStatus parse(const int argc, const char *argv[]) {
+    inline ParseStatus parse(const int argc, const char* argv[]) {
         m_configuration.initialize();
         return m_parser.parse(argc, argv);
     }
 
     /*************************************************************************/
-    inline ParseStatus parse(const std::vector<std::string> &a_ARGUMENTS) {
+    inline ParseStatus parse(const std::vector<std::string>& a_ARGUMENTS) {
         m_configuration.initialize();
         return m_parser.parse(a_ARGUMENTS);
     }
 
     /*************************************************************************/
-    inline const StandaloneConfiguration &configuration(void) const noexcept {
+    inline const StandaloneConfiguration& configuration(void) const noexcept {
         return m_configuration;
     }
 
@@ -427,7 +426,7 @@ class ArgParser {
     }
 
     /*************************************************************************/
-    inline void print_usage(std::ostream &a_output_stream = std::cout) const {
+    inline void print_usage(std::ostream& a_output_stream = std::cout) const {
         m_parser.print_usage(a_output_stream);
     }
 
@@ -437,7 +436,7 @@ class ArgParser {
     }
 
     /*************************************************************************/
-    inline void print_version(std::ostream &a_output_stream = std::cout) const {
+    inline void print_version(std::ostream& a_output_stream = std::cout) const {
         m_parser.print_version(a_output_stream);
     }
 };

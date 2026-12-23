@@ -25,8 +25,8 @@ struct LocalSearchCoreResult {
     /*************************************************************************/
     template <class T_Variable, class T_Expression>
     LocalSearchCoreResult(
-        const LocalSearchCoreState<T_Variable, T_Expression> &a_STATE,
-        const option::Option                                 &a_OPTION) {
+        const LocalSearchCoreState<T_Variable, T_Expression>& a_STATE,
+        const option::Option&                                 a_OPTION) {
         this->setup(a_STATE, a_OPTION);
     }
 
@@ -43,8 +43,8 @@ struct LocalSearchCoreResult {
     /*************************************************************************/
     template <class T_Variable, class T_Expression>
     inline void setup(
-        const LocalSearchCoreState<T_Variable, T_Expression> &a_STATE,
-        const option::Option                                 &a_OPTION) {
+        const LocalSearchCoreState<T_Variable, T_Expression>& a_STATE,
+        const option::Option&                                 a_OPTION) {
         this->total_update_status  = a_STATE.total_update_status;
         this->number_of_iterations = a_STATE.iteration;
         this->elapsed_time         = a_STATE.elapsed_time;

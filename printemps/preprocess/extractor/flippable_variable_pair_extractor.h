@@ -22,7 +22,7 @@ class FlippableVariablePairExtractor {
     inline static const std::string LABEL = "Flippable Variable Pair Extractor";
 
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -32,7 +32,7 @@ class FlippableVariablePairExtractor {
 
     /*************************************************************************/
     FlippableVariablePairExtractor(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -42,7 +42,7 @@ class FlippableVariablePairExtractor {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         this->m_model_ptr = a_model_ptr;
     }
@@ -56,14 +56,13 @@ class FlippableVariablePairExtractor {
             return {};
         }
 
-        const auto &CONSTRAINT_PTRS =
+        const auto& CONSTRAINT_PTRS =
             m_model_ptr->reference().constraint.enabled_constraint_ptrs;
 
-        std::unordered_set<
-            model_component::Variable<T_Variable, T_Expression> *>
+        std::unordered_set<model_component::Variable<T_Variable, T_Expression>*>
             variable_ptrs_set;
-        for (const auto &constraint_ptr : CONSTRAINT_PTRS) {
-            for (const auto &sensitivity :
+        for (const auto& constraint_ptr : CONSTRAINT_PTRS) {
+            for (const auto& sensitivity :
                  constraint_ptr->expression().sensitivities()) {
                 auto variable_ptr = sensitivity.first;
                 if (!variable_ptr->is_fixed() &&
@@ -81,8 +80,8 @@ class FlippableVariablePairExtractor {
         auto      variable_ptrs  = utility::to_vector(variable_ptrs_set);
         const int VARIABLES_SIZE = variable_ptrs.size();
 
-        std::vector<std::vector<
-            model_component::Constraint<T_Variable, T_Expression> *>>
+        std::vector<
+            std::vector<model_component::Constraint<T_Variable, T_Expression>*>>
             sorted_constraint_ptrs(VARIABLES_SIZE);
 #ifdef _OPENMP
 #pragma omp parallel for if (a_IS_ENABLED_PARALLEL) schedule(static) \
@@ -102,12 +101,12 @@ class FlippableVariablePairExtractor {
     num_threads(a_NUMBER_OF_THREADS)
 #endif
         for (int i = 0; i < VARIABLES_SIZE; i++) {
-            const auto &CONSTRAINT_PTRS_FIRST = sorted_constraint_ptrs[i];
+            const auto& CONSTRAINT_PTRS_FIRST = sorted_constraint_ptrs[i];
             const int   FIRST_SIZE =
                 static_cast<int>(CONSTRAINT_PTRS_FIRST.size());
 
             for (int j = i + 1; j < VARIABLES_SIZE; j++) {
-                const auto &CONSTRAINT_PTRS_SECOND = sorted_constraint_ptrs[j];
+                const auto& CONSTRAINT_PTRS_SECOND = sorted_constraint_ptrs[j];
                 const int   SECOND_SIZE =
                     static_cast<int>(CONSTRAINT_PTRS_SECOND.size());
 
@@ -165,12 +164,12 @@ class FlippableVariablePairExtractor {
         pairs.reserve(total_pairs);
 
         for (int i = 0; i < VARIABLES_SIZE; i++) {
-            for (auto &pair : pairs_by_variable[i]) {
+            for (auto& pair : pairs_by_variable[i]) {
                 pairs.push_back(std::move(pair));
             }
         }
         std::stable_sort(pairs.begin(), pairs.end(),
-                         [](const auto &a_FIRST, const auto &a_SECOND) {
+                         [](const auto& a_FIRST, const auto& a_SECOND) {
                              return a_FIRST.overlap_rate >
                                     a_SECOND.overlap_rate;
                          });
@@ -180,7 +179,7 @@ class FlippableVariablePairExtractor {
 
     /*************************************************************************/
     inline std::string format_message(
-        const FlippableVariablePair<T_Variable, T_Expression> &a_PAIR) const {
+        const FlippableVariablePair<T_Variable, T_Expression>& a_PAIR) const {
         if (a_PAIR.variable_ptr_first == nullptr ||
             a_PAIR.variable_ptr_second == nullptr) {
             return "";
@@ -194,9 +193,9 @@ class FlippableVariablePairExtractor {
 
     /*************************************************************************/
     inline void print(
-        const FlippableVariablePairExtractorResult<T_Variable, T_Expression>
-            &a_RESULT) const {
-        for (const auto &pair : a_RESULT.pairs) {
+        const FlippableVariablePairExtractorResult<T_Variable, T_Expression>&
+            a_RESULT) const {
+        for (const auto& pair : a_RESULT.pairs) {
             const auto MESSAGE = this->format_message(pair);
             if (!MESSAGE.empty()) {
                 utility::print_message(MESSAGE, true);
@@ -206,11 +205,11 @@ class FlippableVariablePairExtractor {
 
     /*************************************************************************/
     inline void write_pairs(
-        const std::string &a_FILE_NAME,
-        const std::vector<FlippableVariablePair<T_Variable, T_Expression>>
-            &a_PAIRS) const {
+        const std::string& a_FILE_NAME,
+        const std::vector<FlippableVariablePair<T_Variable, T_Expression>>&
+            a_PAIRS) const {
         std::ofstream ofs(a_FILE_NAME);
-        for (const auto &pair : a_PAIRS) {
+        for (const auto& pair : a_PAIRS) {
             ofs << pair.variable_ptr_first->name() << " "
                 << pair.variable_ptr_second->name() << " "
                 << pair.variable_ptr_first->related_constraint_ptrs().size()
@@ -224,9 +223,9 @@ class FlippableVariablePairExtractor {
 
     /*************************************************************************/
     inline void write_pairs(
-        const std::string &a_FILE_NAME,
-        const FlippableVariablePairExtractorResult<T_Variable, T_Expression>
-            &a_RESULT) const {
+        const std::string& a_FILE_NAME,
+        const FlippableVariablePairExtractorResult<T_Variable, T_Expression>&
+            a_RESULT) const {
         this->write_pairs(a_FILE_NAME, a_RESULT.pairs);
     }
 

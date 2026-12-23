@@ -40,13 +40,13 @@ struct DenseSolution {
 
     /*************************************************************************/
     inline int distance(
-        const DenseSolution<T_Variable, T_Expression> &a_SOLUTION) const {
+        const DenseSolution<T_Variable, T_Expression>& a_SOLUTION) const {
         int       distance     = 0;
         const int PROXIES_SIZE = this->variable_value_proxies.size();
 
         for (int i = 0; i < PROXIES_SIZE; i++) {
-            const auto &FIRST  = this->variable_value_proxies[i];
-            const auto &SECOND = a_SOLUTION.variable_value_proxies[i];
+            const auto& FIRST  = this->variable_value_proxies[i];
+            const auto& SECOND = a_SOLUTION.variable_value_proxies[i];
             const int   NUMBER_OF_ELEMENTS = FIRST.number_of_elements();
             for (int j = 0; j < NUMBER_OF_ELEMENTS; j++) {
                 if (FIRST.flat_indexed_values(j) !=
@@ -64,15 +64,15 @@ struct DenseSolution {
         solution::SparseSolution<T_Variable, T_Expression> sparse_solution;
 
         int number_of_variables = 0;
-        for (const auto &proxy : this->variable_value_proxies) {
+        for (const auto& proxy : this->variable_value_proxies) {
             number_of_variables += proxy.number_of_elements();
         }
         sparse_solution.dense_variables.reserve(number_of_variables);
 
         /// Decision variables
-        for (const auto &proxy : this->variable_value_proxies) {
-            const auto &NAMES              = proxy.flat_indexed_names();
-            const auto &VALUES             = proxy.flat_indexed_values();
+        for (const auto& proxy : this->variable_value_proxies) {
+            const auto& NAMES              = proxy.flat_indexed_names();
+            const auto& VALUES             = proxy.flat_indexed_values();
             const int   NUMBER_OF_ELEMENTS = VALUES.size();
             const bool  HAS_NAMES =
                 static_cast<int>(NAMES.size()) == NUMBER_OF_ELEMENTS;

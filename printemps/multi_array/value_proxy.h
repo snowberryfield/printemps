@@ -38,14 +38,14 @@ class ValueProxy : public MultiArrayShape {
     }
 
     /*************************************************************************/
-    ValueProxy(const int a_ID, const std::vector<int> &a_SHAPE)
+    ValueProxy(const int a_ID, const std::vector<int>& a_SHAPE)
         : MultiArrayShape(a_ID, a_SHAPE) {
         m_values.resize(this->number_of_elements());
         m_names.resize(this->number_of_elements());
     }
 
     /*************************************************************************/
-    inline T_Value &flat_indexed_values(const int a_FLAT_INDEX) {
+    inline T_Value& flat_indexed_values(const int a_FLAT_INDEX) {
         return m_values[a_FLAT_INDEX];
     }
 
@@ -55,37 +55,37 @@ class ValueProxy : public MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline std::vector<T_Value> &flat_indexed_values(void) {
+    inline std::vector<T_Value>& flat_indexed_values(void) {
         return m_values;
     }
 
     /*************************************************************************/
-    inline const std::vector<T_Value> &flat_indexed_values(void) const {
+    inline const std::vector<T_Value>& flat_indexed_values(void) const {
         return m_values;
     }
 
     /*************************************************************************/
-    inline std::string &flat_indexed_names(const int a_FLAT_INDEX) {
+    inline std::string& flat_indexed_names(const int a_FLAT_INDEX) {
         return m_names[a_FLAT_INDEX];
     }
 
     /*************************************************************************/
-    inline const std::string &flat_indexed_names(const int a_FLAT_INDEX) const {
+    inline const std::string& flat_indexed_names(const int a_FLAT_INDEX) const {
         return m_names[a_FLAT_INDEX];
     }
 
     /*************************************************************************/
-    inline std::vector<std::string> &flat_indexed_names(void) {
+    inline std::vector<std::string>& flat_indexed_names(void) {
         return m_names;
     }
 
     /*************************************************************************/
-    inline const std::vector<std::string> &flat_indexed_names(void) const {
+    inline const std::vector<std::string>& flat_indexed_names(void) const {
         return m_names;
     }
 
     /*************************************************************************/
-    inline T_Value &value(void) {
+    inline T_Value& value(void) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -105,7 +105,7 @@ class ValueProxy : public MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline T_Value &values(const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) {
+    inline T_Value& values(const std::vector<int>& a_MULTI_DIMENSIONAL_INDEX) {
         const int MULTI_DIMENSIONAL_INDEX_SIZE =
             a_MULTI_DIMENSIONAL_INDEX.size();
         if (this->number_of_dimensions() != MULTI_DIMENSIONAL_INDEX_SIZE) {
@@ -125,7 +125,7 @@ class ValueProxy : public MultiArrayShape {
 
     /*************************************************************************/
     inline T_Value values(
-        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) const {
+        const std::vector<int>& a_MULTI_DIMENSIONAL_INDEX) const {
         const int MULTI_DIMENSIONAL_INDEX_SIZE =
             a_MULTI_DIMENSIONAL_INDEX.size();
         if (this->number_of_dimensions() != MULTI_DIMENSIONAL_INDEX_SIZE) {
@@ -145,7 +145,7 @@ class ValueProxy : public MultiArrayShape {
 
     /*************************************************************************/
     template <class... Args>
-    inline T_Value &values(Args... args) {
+    inline T_Value& values(Args... args) {
         return this->values({args...});
     }
 
@@ -156,7 +156,7 @@ class ValueProxy : public MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline std::string &name(void) {
+    inline std::string& name(void) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -166,7 +166,7 @@ class ValueProxy : public MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline const std::string &name(void) const {
+    inline const std::string& name(void) const {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -176,8 +176,8 @@ class ValueProxy : public MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline std::string &names(
-        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) {
+    inline std::string& names(
+        const std::vector<int>& a_MULTI_DIMENSIONAL_INDEX) {
         const int MULTI_DIMENSIONAL_INDEX_SIZE =
             a_MULTI_DIMENSIONAL_INDEX.size();
         if (this->number_of_dimensions() != MULTI_DIMENSIONAL_INDEX_SIZE) {
@@ -196,8 +196,8 @@ class ValueProxy : public MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline const std::string &names(
-        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) const {
+    inline const std::string& names(
+        const std::vector<int>& a_MULTI_DIMENSIONAL_INDEX) const {
         const int MULTI_DIMENSIONAL_INDEX_SIZE =
             a_MULTI_DIMENSIONAL_INDEX.size();
         if (this->number_of_dimensions() != MULTI_DIMENSIONAL_INDEX_SIZE) {
@@ -217,19 +217,19 @@ class ValueProxy : public MultiArrayShape {
 
     /*************************************************************************/
     template <class... Args>
-    inline std::string &names(Args... args) {
+    inline std::string& names(Args... args) {
         return this->names({args...});
     }
 
     /*************************************************************************/
     template <class... Args>
-    inline const std::string &names(Args... args) const {
+    inline const std::string& names(Args... args) const {
         return this->names({args...});
     }
 
     /*************************************************************************/
     inline void fill(const T_Value a_VALUE) {
-        for (auto &&value : m_values) {
+        for (auto&& value : m_values) {
             value = a_VALUE;
         }
     }
@@ -246,7 +246,7 @@ class ValueProxy : public MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline T_Value &operator[](const int a_FLAT_INDEX) {
+    inline T_Value& operator[](const int a_FLAT_INDEX) {
         return m_values[a_FLAT_INDEX];
     }
 
@@ -257,7 +257,7 @@ class ValueProxy : public MultiArrayShape {
 
     /*************************************************************************/
     template <class... Args>
-    inline T_Value &operator()(Args... args) {
+    inline T_Value& operator()(Args... args) {
         return this->values({args...});
     }
 
@@ -270,15 +270,15 @@ class ValueProxy : public MultiArrayShape {
 
 /*****************************************************************************/
 template <class T_Value>
-inline bool operator==(const ValueProxy<T_Value> &a_LEFT,
-                       const ValueProxy<T_Value> &a_RIGHT) {
+inline bool operator==(const ValueProxy<T_Value>& a_LEFT,
+                       const ValueProxy<T_Value>& a_RIGHT) {
     return a_LEFT.flat_indexed_values() == a_RIGHT.flat_indexed_values();
 }
 
 /*****************************************************************************/
 template <class T_Value>
-inline bool operator!=(const ValueProxy<T_Value> &a_LEFT,
-                       const ValueProxy<T_Value> &a_RIGHT) {
+inline bool operator!=(const ValueProxy<T_Value>& a_LEFT,
+                       const ValueProxy<T_Value>& a_RIGHT) {
     return !(a_LEFT == a_RIGHT);
 }
 
@@ -286,9 +286,9 @@ inline bool operator!=(const ValueProxy<T_Value> &a_LEFT,
 template <class T_Value>
 inline void print_values(
     const std::unordered_map<std::string, ValueProxy<T_Value>> a_VALUE_PROXIES,
-    const std::string                                         &a_CATEGORY) {
-    for (const auto &item : a_VALUE_PROXIES) {
-        auto &proxy              = item.second;
+    const std::string&                                         a_CATEGORY) {
+    for (const auto& item : a_VALUE_PROXIES) {
+        auto& proxy              = item.second;
         int   number_of_elements = proxy.number_of_elements();
         for (int i = 0; i < number_of_elements; i++) {
             auto value = proxy.flat_indexed_values(i);
@@ -306,12 +306,12 @@ inline void print_values(
 /*****************************************************************************/
 template <class T_Value>
 inline utility::json::JSONObject create_json_object(
-    const std::unordered_map<std::string, ValueProxy<T_Value>>
-        &a_VALUE_PROXIES) {
+    const std::unordered_map<std::string, ValueProxy<T_Value>>&
+        a_VALUE_PROXIES) {
     utility::json::JSONObject object;
 
-    for (const auto &item : a_VALUE_PROXIES) {
-        auto     &proxy              = item.second;
+    for (const auto& item : a_VALUE_PROXIES) {
+        auto&     proxy              = item.second;
         const int NUMBER_OF_ELEMENTS = proxy.number_of_elements();
         for (int i = 0; i < NUMBER_OF_ELEMENTS; i++) {
             object.emplace_back(proxy.flat_indexed_names(i),
@@ -324,8 +324,8 @@ inline utility::json::JSONObject create_json_object(
 /*****************************************************************************/
 template <class T_Value>
 inline utility::json::JSONObject create_json_array(
-    const std::unordered_map<std::string, ValueProxy<T_Value>>
-        &a_VALUE_PROXIES) {
+    const std::unordered_map<std::string, ValueProxy<T_Value>>&
+        a_VALUE_PROXIES) {
     /**
      * NOTE: This method creates a JSON object that contains the values in
      * a_VALUE_PROXY as arrays by following steps:
@@ -334,12 +334,12 @@ inline utility::json::JSONObject create_json_array(
      */
     std::string str           = "{ ";
     bool        is_first_item = true;
-    for (const auto &item : a_VALUE_PROXIES) {
+    for (const auto& item : a_VALUE_PROXIES) {
         if (!is_first_item) {
             str += ", ";
         }
         is_first_item                  = false;
-        auto     &proxy                = item.second;
+        auto&     proxy                = item.second;
         const int NUMBER_OF_ELEMENTS   = proxy.number_of_elements();
         const int NUMBER_OF_DIMENSIONS = proxy.number_of_dimensions();
         int       dimension            = 0;

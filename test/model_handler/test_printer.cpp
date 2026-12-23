@@ -13,7 +13,7 @@ using namespace printemps;
 /// Covers: constructor, initialize(), setup(), print_size_summary()
 TEST(TestPrinter, print_size_summary) {
     model::IPModel model;
-    auto          &x = model.create_variables("x", 2, 0, 1);
+    auto&          x = model.create_variables("x", 2, 0, 1);
     model.minimize(x(0) + x(1));
     model.create_constraint("c", x(0) + x(1) >= 1);
     model.builder().setup_unique_names();
@@ -44,7 +44,7 @@ TEST(TestPrinter, print_size_summary) {
 /*****************************************************************************/
 TEST(TestPrinter, print_number_of_variables) {
     model::IPModel model;
-    auto          &x = model.create_variables("x", 2, 0, 1);
+    auto&          x = model.create_variables("x", 2, 0, 1);
     model.minimize(x(0) + x(1));
     model.create_constraint("c", x(0) + x(1) >= 1);
     model.builder().setup_unique_names();
@@ -62,7 +62,7 @@ TEST(TestPrinter, print_number_of_variables) {
 /*****************************************************************************/
 TEST(TestPrinter, print_number_of_constraints) {
     model::IPModel model;
-    auto          &x = model.create_variables("x", 2, 0, 1);
+    auto&          x = model.create_variables("x", 2, 0, 1);
     model.minimize(x(0) + x(1));
     model.create_constraint("c", x(0) + x(1) >= 1);
     model.builder().setup_unique_names();

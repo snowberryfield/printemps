@@ -52,15 +52,15 @@ TEST_F(TestMIPHandler, import) {
         EXPECT_EQ(3, model.reference().number_of_constraints());
         EXPECT_TRUE(model.is_minimization());
 
-        auto &variable_name_map   = model.reference().variable_name_map;
-        auto &constraint_name_map = model.reference().constraint_name_map;
+        auto& variable_name_map   = model.reference().variable_name_map;
+        auto& constraint_name_map = model.reference().constraint_name_map;
 
         {
-            auto &c_1        = constraint_name_map.at("_C1");
-            auto &expression = c_1->expression();
+            auto& c_1        = constraint_name_map.at("_C1");
+            auto& expression = c_1->expression();
 
-            auto &x_0 = variable_name_map.at("x_0");
-            auto &x_9 = variable_name_map.at("x_9");
+            auto& x_0 = variable_name_map.at("x_0");
+            auto& x_9 = variable_name_map.at("x_9");
             EXPECT_DOUBLE_EQ(1.0, expression.sensitivities().at(x_0));
             EXPECT_DOUBLE_EQ(1.0, expression.sensitivities().at(x_9));
             EXPECT_EQ(model_component::ConstraintSense::Equal, c_1->sense());
@@ -68,11 +68,11 @@ TEST_F(TestMIPHandler, import) {
         }
 
         {
-            auto &c_2        = constraint_name_map.at("_C2");
-            auto &expression = c_2->expression();
+            auto& c_2        = constraint_name_map.at("_C2");
+            auto& expression = c_2->expression();
 
-            auto &y_0  = variable_name_map.at("y_0");
-            auto &y_19 = variable_name_map.at("y_19");
+            auto& y_0  = variable_name_map.at("y_0");
+            auto& y_19 = variable_name_map.at("y_19");
             EXPECT_DOUBLE_EQ(1.0, expression.sensitivities().at(y_0));
             EXPECT_DOUBLE_EQ(20.0, expression.sensitivities().at(y_19));
             EXPECT_EQ(model_component::ConstraintSense::Less, c_2->sense());
@@ -80,11 +80,11 @@ TEST_F(TestMIPHandler, import) {
         }
 
         {
-            auto &c_3        = constraint_name_map.at("_C3");
-            auto &expression = c_3->expression();
+            auto& c_3        = constraint_name_map.at("_C3");
+            auto& expression = c_3->expression();
 
-            auto &z_0  = variable_name_map.at("z_0");
-            auto &z_29 = variable_name_map.at("z_29");
+            auto& z_0  = variable_name_map.at("z_0");
+            auto& z_29 = variable_name_map.at("z_29");
             EXPECT_DOUBLE_EQ(1.0, expression.sensitivities().at(z_0));
             EXPECT_DOUBLE_EQ(30.0, expression.sensitivities().at(z_29));
             EXPECT_EQ(model_component::ConstraintSense::Greater, c_3->sense());
@@ -139,7 +139,7 @@ End
         EXPECT_EQ(2, model.reference().number_of_variables());
         EXPECT_EQ(2, model.reference().number_of_constraints());
 
-        auto &variable_name_map = model.reference().variable_name_map;
+        auto& variable_name_map = model.reference().variable_name_map;
         EXPECT_EQ(0, variable_name_map.at("x1")->lower_bound());
         EXPECT_EQ(4, variable_name_map.at("x1")->upper_bound());
         EXPECT_FALSE(variable_name_map.at("x1")->is_fixed());
@@ -152,8 +152,8 @@ End
 /*****************************************************************************/
 TEST_F(TestMIPHandler, export_mip) {
     model::Model<int, double> model("export_test");
-    auto                     &x = model.create_variables("x", 3, 0, 1);
-    auto                     &y = model.create_variable("y", -5, 10);
+    auto&                     x = model.create_variables("x", 3, 0, 1);
+    auto&                     y = model.create_variable("y", -5, 10);
 
     model.create_constraint("selection", x(0) + x(1) + x(2) == 1);
     model.create_constraint("capacity", 2 * x(0) + 3 * x(1) + y <= 8);
@@ -185,7 +185,7 @@ TEST_F(TestMIPHandler, export_mip) {
     EXPECT_LE(POST_MIP.constraints.size(), POST_MIP_ALL.constraints.size());
 
     bool has_selection = false;
-    for (const auto &constraint : POST_MIP.constraints) {
+    for (const auto& constraint : POST_MIP.constraints) {
         if (constraint.name == "selection") {
             has_selection = true;
             break;
@@ -197,7 +197,7 @@ TEST_F(TestMIPHandler, export_mip) {
 /*****************************************************************************/
 TEST_F(TestMIPHandler, create_mps_string) {
     model::Model<int, double> model("mps_string_test");
-    auto                     &x = model.create_variables("x", 2, 0, 1);
+    auto&                     x = model.create_variables("x", 2, 0, 1);
     model.create_constraint("c1", x(0) + x(1) <= 1);
     model.maximize(2 * x(0) + 3 * x(1) + 5);
 
@@ -214,7 +214,7 @@ TEST_F(TestMIPHandler, create_mps_string) {
 /*****************************************************************************/
 TEST_F(TestMIPHandler, create_lp_string) {
     model::Model<int, double> model("lp_string_test");
-    auto                     &x = model.create_variables("x", 2, 0, 1);
+    auto&                     x = model.create_variables("x", 2, 0, 1);
     model.create_constraint("c1", x(0) + x(1) <= 1);
     model.maximize(2 * x(0) + 3 * x(1) + 5);
 
@@ -231,7 +231,7 @@ TEST_F(TestMIPHandler, create_lp_string) {
 /*****************************************************************************/
 TEST_F(TestMIPHandler, write) {
     model::Model<int, double> model("write_test");
-    auto                     &x = model.create_variables("x", 2, 0, 1);
+    auto&                     x = model.create_variables("x", 2, 0, 1);
     model.create_constraint("c1", x(0) + x(1) <= 1);
     model.minimize(x(0) + 2 * x(1));
 

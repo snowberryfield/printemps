@@ -37,8 +37,8 @@ struct CDCLCoreResult {
     }
 
     /*************************************************************************/
-    CDCLCoreResult(const CDCLCoreState  &a_STATE,  //
-                   const option::Option &a_OPTION = {}) {
+    CDCLCoreResult(const CDCLCoreState&  a_STATE,  //
+                   const option::Option& a_OPTION = {}) {
         this->setup(a_STATE, a_OPTION);
     }
 
@@ -64,8 +64,8 @@ struct CDCLCoreResult {
     }
 
     /*************************************************************************/
-    inline void setup(const CDCLCoreState                   &a_STATE,  //
-                      [[maybe_unused]] const option::Option &a_OPTION = {}) {
+    inline void setup(const CDCLCoreState&                   a_STATE,  //
+                      [[maybe_unused]] const option::Option& a_OPTION = {}) {
         this->initialize();
         this->termination_status     = a_STATE.termination_status;
         this->number_of_iterations   = a_STATE.iteration;

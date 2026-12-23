@@ -122,7 +122,7 @@ TEST(TestUndirectedGraph, minimum_spanning_tree) {
     EXPECT_FALSE(MST.has_edge(0, 2));
 
     double total_weight = 0.0;
-    for (const auto &edge : MST.edges()) {
+    for (const auto& edge : MST.edges()) {
         total_weight += edge.weight;
     }
     EXPECT_DOUBLE_EQ(3.0, total_weight);
@@ -145,7 +145,7 @@ TEST(TestUndirectedGraph, connected_components) {
     int size_3_count = 0;
     int size_2_count = 0;
     int size_1_count = 0;
-    for (const auto &component : COMPONENTS) {
+    for (const auto& component : COMPONENTS) {
         if (component.size() == 3) {
             size_3_count++;
         } else if (component.size() == 2) {
@@ -268,7 +268,7 @@ TEST(TestUndirectedGraph, nodes) {
     graph.add_node(10);
     graph.add_node(20);
 
-    const auto &NODES = graph.nodes();
+    const auto& NODES = graph.nodes();
     EXPECT_EQ(2, static_cast<int>(NODES.size()));
     EXPECT_EQ(10, NODES[0]);
     EXPECT_EQ(20, NODES[1]);
@@ -279,7 +279,7 @@ TEST(TestUndirectedGraph, edges) {
     utility::graph::UndirectedGraph<int> graph;
     graph.add_edge(1, 2, 10.0);
 
-    const auto &EDGES = graph.edges();
+    const auto& EDGES = graph.edges();
     EXPECT_EQ(1, static_cast<int>(EDGES.size()));
     EXPECT_EQ(1, EDGES[0].first);
     EXPECT_EQ(2, EDGES[0].second);
@@ -312,7 +312,7 @@ TEST(TestUndirectedGraph, adjacent_nodes) {
     utility::graph::UndirectedGraph<int> graph;
     graph.add_edge(1, 2, 4.0);
 
-    const auto &ADJ = graph.adjacent_nodes(1);
+    const auto& ADJ = graph.adjacent_nodes(1);
     EXPECT_EQ(1, static_cast<int>(ADJ.size()));
     EXPECT_EQ(graph.node_index(2), ADJ[0].node_index);
     EXPECT_DOUBLE_EQ(4.0, ADJ[0].weight);

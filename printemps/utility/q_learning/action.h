@@ -22,7 +22,7 @@ struct Action;
 /*****************************************************************************/
 template <class T_StateBody, class T_ActionBody>
 struct Action {
-    State<T_StateBody, T_ActionBody> *state_ptr;
+    State<T_StateBody, T_ActionBody>* state_ptr;
     T_ActionBody                      body;
     double                            q_value;
 
@@ -32,7 +32,7 @@ struct Action {
     }
 
     /*************************************************************************/
-    Action(const T_ActionBody &a_ACTION_BODY) {
+    Action(const T_ActionBody& a_ACTION_BODY) {
         this->initialize();
         this->body = a_ACTION_BODY;
     }

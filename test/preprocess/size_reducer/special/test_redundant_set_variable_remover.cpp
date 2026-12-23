@@ -14,8 +14,8 @@ using namespace printemps;
 TEST(TestRedundantSetVariableRemover, run) {
     model::Model<int, double> model;
 
-    auto &x = model.create_variables("x", 9, 0, 1);
-    auto &g = model.create_constraints("g", 9);
+    auto& x = model.create_variables("x", 9, 0, 1);
+    auto& g = model.create_constraints("g", 9);
 
     g(0) = x(0) + x(1) + x(2) <= 1;
     g(1) = x(0) + x(1) + x(2) == 1;

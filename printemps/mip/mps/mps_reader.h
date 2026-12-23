@@ -13,7 +13,7 @@ namespace printemps::mip::mps {
 /*****************************************************************************/
 class MPSReader {
    private:
-    MIP *m_mip_ptr;
+    MIP* m_mip_ptr;
     int  m_last_column_id;
 
    public:
@@ -23,7 +23,7 @@ class MPSReader {
     }
 
     /*************************************************************************/
-    explicit MPSReader(MIP *a_mip_ptr) {
+    explicit MPSReader(MIP* a_mip_ptr) {
         this->setup(a_mip_ptr);
     }
 
@@ -34,18 +34,18 @@ class MPSReader {
     }
 
     /*************************************************************************/
-    inline void setup(MIP *a_mip_ptr) noexcept {
+    inline void setup(MIP* a_mip_ptr) noexcept {
         this->initialize();
         m_mip_ptr = a_mip_ptr;
     }
 
     /*************************************************************************/
-    inline double parse_value(const std::string_view &a_VALUE_SV) const {
+    inline double parse_value(const std::string_view& a_VALUE_SV) const {
         return parse_double(a_VALUE_SV);
     }
 
     /*************************************************************************/
-    inline void parse_name(const std::vector<std::string_view> &a_ITEMS) {
+    inline void parse_name(const std::vector<std::string_view>& a_ITEMS) {
         const std::size_t ITEMS_SIZE = a_ITEMS.size();
 
         if (ITEMS_SIZE > 2) {
@@ -63,7 +63,7 @@ class MPSReader {
     }
 
     /*************************************************************************/
-    inline void parse_objsense(const std::vector<std::string_view> &a_ITEMS) {
+    inline void parse_objsense(const std::vector<std::string_view>& a_ITEMS) {
         const std::size_t ITEMS_SIZE = a_ITEMS.size();
 
         if (ITEMS_SIZE > 2) {
@@ -92,7 +92,7 @@ class MPSReader {
     }
 
     /*************************************************************************/
-    inline void parse_objname(const std::vector<std::string_view> &a_ITEMS) {
+    inline void parse_objname(const std::vector<std::string_view>& a_ITEMS) {
         const std::size_t ITEMS_SIZE = a_ITEMS.size();
 
         if (ITEMS_SIZE > 2) {
@@ -110,7 +110,7 @@ class MPSReader {
     }
 
     /*************************************************************************/
-    inline void parse_rows(const std::vector<std::string_view> &a_ITEMS) {
+    inline void parse_rows(const std::vector<std::string_view>& a_ITEMS) {
         const std::size_t ITEMS_SIZE = a_ITEMS.size();
 
         if (ITEMS_SIZE < 2) {
@@ -119,8 +119,8 @@ class MPSReader {
                 "The MPS file has something wrong in ROWS section."));
         }
 
-        const auto &SENSE_SV    = a_ITEMS[0];
-        const auto &ROW_NAME_SV = a_ITEMS[1];
+        const auto& SENSE_SV    = a_ITEMS[0];
+        const auto& ROW_NAME_SV = a_ITEMS[1];
 
         const std::string ROW_NAME(ROW_NAME_SV);
 
@@ -152,14 +152,14 @@ class MPSReader {
         }
 
         m_mip_ptr->constraints.emplace_back();
-        auto &constraint = m_mip_ptr->constraints.back();
+        auto& constraint = m_mip_ptr->constraints.back();
         constraint.sense = sense;
         constraint.name  = ROW_NAME;
     }
 
     /*************************************************************************/
-    inline void parse_columns(const std::vector<std::string_view> &a_ITEMS,
-                              MIPVariableType *a_variable_type_ptr) {
+    inline void parse_columns(const std::vector<std::string_view>& a_ITEMS,
+                              MIPVariableType* a_variable_type_ptr) {
         const std::size_t ITEMS_SIZE = a_ITEMS.size();
 
         if (ITEMS_SIZE < 3 || (ITEMS_SIZE & 1) == 0) {
@@ -180,7 +180,7 @@ class MPSReader {
 
         m_mip_ptr->ensure_constraint_name_to_index_map();
 
-        const auto &COLUMN_NAME_SV = a_ITEMS[0];
+        const auto& COLUMN_NAME_SV = a_ITEMS[0];
         int         column_id      = -1;
 
         if (m_last_column_id >= 0 &&
@@ -189,7 +189,7 @@ class MPSReader {
         } else {
             column_id = static_cast<int>(m_mip_ptr->variables.size());
             m_mip_ptr->variables.emplace_back();
-            auto &variable   = m_mip_ptr->variables.back();
+            auto& variable   = m_mip_ptr->variables.back();
             variable.type    = *a_variable_type_ptr;
             variable.name    = std::string(COLUMN_NAME_SV);
             m_last_column_id = column_id;
@@ -200,15 +200,15 @@ class MPSReader {
         for (int i = 0; i < WIDTH; i++) {
             const int K = 2 * i;
 
-            const auto &EXPRESSION_NAME_SV = a_ITEMS[K + 1];
-            const auto &SENSITIVITY_SV     = a_ITEMS[K + 2];
+            const auto& EXPRESSION_NAME_SV = a_ITEMS[K + 1];
+            const auto& SENSITIVITY_SV     = a_ITEMS[K + 2];
 
             const double SENSITIVITY = this->parse_value(SENSITIVITY_SV);
             if (std::fabs(SENSITIVITY) < constant::EPSILON_10) {
                 continue;
             }
 
-            const auto &OBJECTIVE_NAME = m_mip_ptr->objective.name;
+            const auto& OBJECTIVE_NAME = m_mip_ptr->objective.name;
             if (!OBJECTIVE_NAME.empty() &&
                 EXPRESSION_NAME_SV == OBJECTIVE_NAME) {
                 m_mip_ptr->objective.sensitivities.emplace_back(column_id,
@@ -232,7 +232,7 @@ class MPSReader {
     }
 
     /*************************************************************************/
-    inline void parse_rhs(const std::vector<std::string_view> &a_ITEMS) {
+    inline void parse_rhs(const std::vector<std::string_view>& a_ITEMS) {
         const std::size_t ITEMS_SIZE = a_ITEMS.size();
 
         if (ITEMS_SIZE < 3 || (ITEMS_SIZE & 1) == 0) {
@@ -247,8 +247,8 @@ class MPSReader {
         for (int i = 0; i < WIDTH; i++) {
             const int K = 2 * i;
 
-            const auto &ROW_NAME_SV = a_ITEMS[K + 1];
-            const auto &RHS_SV      = a_ITEMS[K + 2];
+            const auto& ROW_NAME_SV = a_ITEMS[K + 1];
+            const auto& RHS_SV      = a_ITEMS[K + 2];
 
             const int CONSTRAINT_ID =
                 m_mip_ptr->constraint_name_to_index_map.at(ROW_NAME_SV, -1);
@@ -263,7 +263,7 @@ class MPSReader {
     }
 
     /*************************************************************************/
-    inline void parse_range(const std::vector<std::string_view> &a_ITEMS) {
+    inline void parse_range(const std::vector<std::string_view>& a_ITEMS) {
         const std::size_t ITEMS_SIZE = a_ITEMS.size();
 
         if (ITEMS_SIZE < 3 || (ITEMS_SIZE & 1) == 0) {
@@ -285,11 +285,11 @@ class MPSReader {
         for (int i = 0; i < WIDTH; i++) {
             const int K = 2 * i;
 
-            const auto &ROW_NAME_SV = a_ITEMS[K + 1];
+            const auto& ROW_NAME_SV = a_ITEMS[K + 1];
             name                    = std::string(ROW_NAME_SV);
             name_new                = name + "_range";
 
-            const auto &RANGE_SV = a_ITEMS[K + 2];
+            const auto& RANGE_SV = a_ITEMS[K + 2];
             range                = this->parse_value(RANGE_SV);
 
             const int CONSTRAINT_ID =
@@ -305,8 +305,8 @@ class MPSReader {
                 m_mip_ptr->setup_constraint_name_to_index_map();
             }
             m_mip_ptr->constraints.emplace_back();
-            auto &constraint     = m_mip_ptr->constraints[CONSTRAINT_ID];
-            auto &constraint_new = m_mip_ptr->constraints.back();
+            auto& constraint     = m_mip_ptr->constraints[CONSTRAINT_ID];
+            auto& constraint_new = m_mip_ptr->constraints.back();
 
             constraint_new.name          = name_new;
             constraint_new.sensitivities = constraint.sensitivities;
@@ -345,7 +345,7 @@ class MPSReader {
     }
 
     /*************************************************************************/
-    inline void parse_bounds(const std::vector<std::string_view> &a_ITEMS) {
+    inline void parse_bounds(const std::vector<std::string_view>& a_ITEMS) {
         const std::size_t ITEMS_SIZE = a_ITEMS.size();
 
         if (ITEMS_SIZE < 3) {
@@ -354,8 +354,8 @@ class MPSReader {
                 "The MPS file has something wrong in BOUNDS section."));
         }
 
-        const auto &COLUMN_NAME_SV = a_ITEMS[2];
-        const auto &BOUND_TYPE_SV  = a_ITEMS.front();
+        const auto& COLUMN_NAME_SV = a_ITEMS[2];
+        const auto& BOUND_TYPE_SV  = a_ITEMS.front();
 
         if (m_mip_ptr->indexed_variables_size == 0 &&
             !m_mip_ptr->variables.empty()) {
@@ -372,7 +372,7 @@ class MPSReader {
             if (column_id < 0) {
                 column_id = static_cast<int>(m_mip_ptr->variables.size());
                 m_mip_ptr->variables.emplace_back();
-                auto &variable = m_mip_ptr->variables.back();
+                auto& variable = m_mip_ptr->variables.back();
                 variable.type  = MIPVariableType::Continuous;
                 variable.name  = std::string(COLUMN_NAME_SV);
                 m_mip_ptr->setup_variable_name_to_index_map();
@@ -381,7 +381,7 @@ class MPSReader {
         }
 
         const auto BOUND_TYPE = bound_type_map(BOUND_TYPE_SV);
-        auto      &variable   = m_mip_ptr->variables[column_id];
+        auto&      variable   = m_mip_ptr->variables[column_id];
 
         if (a_ITEMS.size() == 3) {
             switch (BOUND_TYPE) {
@@ -424,7 +424,7 @@ class MPSReader {
                         "The MPS file has something wrong in BOUNDS section."));
             }
         } else if (a_ITEMS.size() == 4) {
-            const auto  &VALUE_SV         = a_ITEMS[3];
+            const auto&  VALUE_SV         = a_ITEMS[3];
             const double CONTINUOUS_VALUE = this->parse_value(VALUE_SV);
             const int    INTEGER_VALUE    = static_cast<int>(CONTINUOUS_VALUE);
 
@@ -479,7 +479,7 @@ class MPSReader {
     }
 
     /*************************************************************************/
-    inline void read_string(const std::string_view &a_CONTENT) {
+    inline void read_string(const std::string_view& a_CONTENT) {
         m_mip_ptr->initialize();
         m_last_column_id = -1;
 
@@ -642,7 +642,7 @@ class MPSReader {
         /**
          * Default bounds for integer variables without explicit BOUNDS entries.
          */
-        for (auto &&variable : m_mip_ptr->variables) {
+        for (auto&& variable : m_mip_ptr->variables) {
             if (!variable.is_bound_defined &&
                 variable.type == MIPVariableType::Integer) {
                 variable.is_bounded             = true;
@@ -655,20 +655,20 @@ class MPSReader {
     }
 
     /*************************************************************************/
-    inline void read(const std::string &a_FILE_NAME) {
+    inline void read(const std::string& a_FILE_NAME) {
         const std::string CONTENT = read_file_to_string(a_FILE_NAME);
         this->read_string(CONTENT);
     }
 
     /*************************************************************************/
-    static inline void read(const std::string &a_FILE_NAME, MIP *a_mip_ptr) {
+    static inline void read(const std::string& a_FILE_NAME, MIP* a_mip_ptr) {
         MPSReader reader(a_mip_ptr);
         reader.read(a_FILE_NAME);
     }
 
     /*************************************************************************/
-    static inline void read_string(const std::string_view &a_CONTENT,
-                                   MIP                    *a_mip_ptr) {
+    static inline void read_string(const std::string_view& a_CONTENT,
+                                   MIP*                    a_mip_ptr) {
         MPSReader reader(a_mip_ptr);
         reader.read_string(a_CONTENT);
     }

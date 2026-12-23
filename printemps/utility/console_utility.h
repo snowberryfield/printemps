@@ -81,12 +81,12 @@ inline void print_line_break(const int  a_NUMBER_OF_LINE_BREAKS,
 }
 
 /******************************************************************************/
-inline void print(const std::string &a_LINE) {
+inline void print(const std::string& a_LINE) {
     std::cout << a_LINE << std::endl;
 }
 
 /******************************************************************************/
-inline void print(const std::string &a_LINE, const bool a_IS_ENABLED) {
+inline void print(const std::string& a_LINE, const bool a_IS_ENABLED) {
     if (!a_IS_ENABLED) {
         return;
     }
@@ -108,7 +108,7 @@ inline void print(const std::string &a_LINE, const bool a_IS_ENABLED) {
 }
 
 /******************************************************************************/
-inline int compute_visible_length(const std::string &a_STRING) {
+inline int compute_visible_length(const std::string& a_STRING) {
     int  length    = 0;
     bool in_escape = false;
     for (size_t i = 0; i < a_STRING.size(); ++i) {
@@ -126,8 +126,8 @@ inline int compute_visible_length(const std::string &a_STRING) {
 }
 
 /******************************************************************************/
-inline void print_with_label(const std::string &a_HEADER_LABEL,
-                             const std::string &a_MESSAGE,
+inline void print_with_label(const std::string& a_HEADER_LABEL,
+                             const std::string& a_MESSAGE,
                              const bool         a_IS_ENABLED) {
     if (!a_IS_ENABLED) {
         return;
@@ -160,35 +160,35 @@ inline void print_with_label(const std::string &a_HEADER_LABEL,
 }
 
 /******************************************************************************/
-inline void print_no_label(const std::string &a_MESSAGE,
+inline void print_no_label(const std::string& a_MESSAGE,
                            const bool         a_IS_ENABLED) {
     print_with_label("        : ", a_MESSAGE, a_IS_ENABLED);
 }
 
 /******************************************************************************/
-inline void print_message(const std::string &a_MESSAGE,
+inline void print_message(const std::string& a_MESSAGE,
                           const bool         a_IS_ENABLED) {
     print_with_label("MESSAGE : ", a_MESSAGE, a_IS_ENABLED);
 }
 
 /******************************************************************************/
-inline void print_error(const std::string &a_MESSAGE, const bool a_IS_ENABLED) {
+inline void print_error(const std::string& a_MESSAGE, const bool a_IS_ENABLED) {
     print_with_label("ERROR   : ", a_MESSAGE, a_IS_ENABLED);
 }
 
 /******************************************************************************/
-inline void print_warning(const std::string &a_MESSAGE,
+inline void print_warning(const std::string& a_MESSAGE,
                           const bool         a_IS_ENABLED) {
     print_with_label("WARNING : ", a_MESSAGE, a_IS_ENABLED);
 }
 
 /******************************************************************************/
-inline void print_info(const std::string &a_MESSAGE, const bool a_IS_ENABLED) {
+inline void print_info(const std::string& a_MESSAGE, const bool a_IS_ENABLED) {
     print_with_label("INFO    : ", a_MESSAGE, a_IS_ENABLED);
 }
 
 /******************************************************************************/
-inline void print_debug(const std::string &a_MESSAGE, const bool a_IS_ENABLED) {
+inline void print_debug(const std::string& a_MESSAGE, const bool a_IS_ENABLED) {
     print_with_label("DEBUG   : ", a_MESSAGE, a_IS_ENABLED);
 }
 }  // namespace printemps::utility

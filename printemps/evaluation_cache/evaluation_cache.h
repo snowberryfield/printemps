@@ -57,7 +57,7 @@ class EvaluationCache {
     std::vector<int>  m_interference_variable_indices;
     utility::BitFlags m_is_dense_variable;
 
-    const model::Model<T_Variable, T_Expression> *m_model_ptr = nullptr;
+    const model::Model<T_Variable, T_Expression>* m_model_ptr = nullptr;
 
     int64_t m_cache_hits   = 0;
     int64_t m_cache_misses = 0;
@@ -97,14 +97,14 @@ class EvaluationCache {
 
     /*************************************************************************/
     inline void setup(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            &a_MUTABLE_BINARY_VARIABLE_PTRS,
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            &a_MUTABLE_INTEGER_VARIABLE_PTRS,
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            &a_MUTABLE_SELECTION_VARIABLE_PTRS,
-        const model::Model<T_Variable, T_Expression> *a_MODEL_PTR,
-        const option::Option                         &a_OPTION) {
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>&
+            a_MUTABLE_BINARY_VARIABLE_PTRS,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>&
+            a_MUTABLE_INTEGER_VARIABLE_PTRS,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>&
+            a_MUTABLE_SELECTION_VARIABLE_PTRS,
+        const model::Model<T_Variable, T_Expression>* a_MODEL_PTR,
+        const option::Option&                         a_OPTION) {
         this->initialize();
         m_model_ptr = a_MODEL_PTR;
         m_number_of_binary_variables =
@@ -122,7 +122,7 @@ class EvaluationCache {
         m_dynamic_move_capacity             = 0;
         m_registered_dynamic_move_count     = 0;
 
-        std::vector<model_component::Variable<T_Variable, T_Expression> *>
+        std::vector<model_component::Variable<T_Variable, T_Expression>*>
             mutable_variable_ptrs;
         mutable_variable_ptrs.reserve(NUMBER_OF_MUTABLE_VARIABLES);
         mutable_variable_ptrs.insert(mutable_variable_ptrs.end(),
@@ -144,7 +144,7 @@ class EvaluationCache {
         m_mutable_to_global_variable_indices.assign(NUMBER_OF_MUTABLE_VARIABLES,
                                                     -1);
         for (int i = 0; i < NUMBER_OF_MUTABLE_VARIABLES; i++) {
-            const auto &VARIABLE     = *mutable_variable_ptrs[i];
+            const auto& VARIABLE     = *mutable_variable_ptrs[i];
             const int   GLOBAL_INDEX = VARIABLE.global_index();
             if (GLOBAL_INDEX >= 0 && GLOBAL_INDEX < TOTAL_MODEL_VARIABLES) {
                 m_global_to_mutable_variable_indices[GLOBAL_INDEX] = i;
@@ -165,12 +165,12 @@ class EvaluationCache {
 
     /*************************************************************************/
     inline void setup(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            &a_MUTABLE_BINARY_VARIABLE_PTRS,
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            &a_MUTABLE_INTEGER_VARIABLE_PTRS,
-        const model::Model<T_Variable, T_Expression> *a_MODEL_PTR,
-        const option::Option                         &a_OPTION) {
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>&
+            a_MUTABLE_BINARY_VARIABLE_PTRS,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>&
+            a_MUTABLE_INTEGER_VARIABLE_PTRS,
+        const model::Model<T_Variable, T_Expression>* a_MODEL_PTR,
+        const option::Option&                         a_OPTION) {
         this->setup(a_MUTABLE_BINARY_VARIABLE_PTRS,
                     a_MUTABLE_INTEGER_VARIABLE_PTRS, {}, a_MODEL_PTR, a_OPTION);
     }
@@ -188,7 +188,7 @@ class EvaluationCache {
     /*************************************************************************/
     inline void disable(const EvaluationCacheDisabledReason a_REASON =
                             EvaluationCacheDisabledReason::UserDisabled,
-                        const std::string &a_DETAIL = "") noexcept {
+                        const std::string& a_DETAIL = "") noexcept {
         m_is_enabled             = false;
         m_disabled_reason        = a_REASON;
         m_disabled_reason_detail = a_DETAIL;
@@ -232,8 +232,8 @@ class EvaluationCache {
         const double a_SCREENING_RATE_THRESHOLD,
         const double a_DENSE_VARIABLE_RATE_THRESHOLD,
         const bool a_IS_ENABLED_PARALLEL, const int a_NUMBER_OF_THREADS,
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            &a_MUTABLE_VARIABLE_PTRS = {}) noexcept {
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>&
+            a_MUTABLE_VARIABLE_PTRS = {}) noexcept {
         m_is_enabled = a_IS_ENABLED;
         if (!m_is_enabled) {
             if (m_disabled_reason == EvaluationCacheDisabledReason::None) {
@@ -267,8 +267,8 @@ class EvaluationCache {
 
     /*************************************************************************/
     inline void setup_bivariable_moves(
-        const std::vector<neighborhood::Move<T_Variable, T_Expression> *>
-                 &a_BIVARIABLE_MOVE_PTRS,
+        const std::vector<neighborhood::Move<T_Variable, T_Expression>*>&
+                  a_BIVARIABLE_MOVE_PTRS,
         const int a_DYNAMIC_MOVE_CAPACITY = 0) {
         if (!m_is_enabled) {
             return;
@@ -299,7 +299,7 @@ class EvaluationCache {
                                                     {-1, -1});
 
         for (int i = 0; i < m_number_of_static_bivariable_moves; i++) {
-            auto &move = *a_BIVARIABLE_MOVE_PTRS[i];
+            auto& move = *a_BIVARIABLE_MOVE_PTRS[i];
             if (move.is_bivariable_move) {
                 const int MOVE_INDEX       = m_number_of_univariable_moves + i;
                 move.bivariable.move_index = MOVE_INDEX;
@@ -320,7 +320,7 @@ class EvaluationCache {
         std::fill(m_variable_invalidated_iterations.begin(),
                   m_variable_invalidated_iterations.end(), 1);
         m_global_invalidated_iteration = 1;
-        for (auto &&tag : m_tags) {
+        for (auto&& tag : m_tags) {
             tag.cached_iteration             = 0;
             tag.direct_invalidated_iteration = 1;
         }
@@ -337,7 +337,7 @@ class EvaluationCache {
             a_MOVE_INDEX >= static_cast<int>(m_tags.size())) {
             return false;
         }
-        const auto &TAG = m_tags[a_MOVE_INDEX];
+        const auto& TAG = m_tags[a_MOVE_INDEX];
         if (TAG.cached_iteration < m_global_invalidated_iteration) {
             return false;
         }
@@ -355,7 +355,7 @@ class EvaluationCache {
         if (BIVARIABLE_INDEX >= 0 &&
             BIVARIABLE_INDEX <
                 static_cast<int>(m_bivariable_variable_global_indices.size())) {
-            const auto &INDICES =
+            const auto& INDICES =
                 m_bivariable_variable_global_indices[BIVARIABLE_INDEX];
             const int VARIABLE_INDEX_0 = INDICES.first;
             if (VARIABLE_INDEX_0 >= 0 &&
@@ -380,7 +380,7 @@ class EvaluationCache {
     }
 
     /*************************************************************************/
-    inline const solution::EvaluationScoreDiff &difference(
+    inline const solution::EvaluationScoreDiff& difference(
         const int a_MOVE_INDEX) const noexcept {
         return m_differences[a_MOVE_INDEX];
     }
@@ -388,25 +388,25 @@ class EvaluationCache {
     /*************************************************************************/
     inline void set_difference(
         const int                            a_MOVE_INDEX,
-        const solution::EvaluationScoreDiff &a_DIFFERENCE,
+        const solution::EvaluationScoreDiff& a_DIFFERENCE,
         const std::uint16_t                  a_ITERATION) noexcept {
         m_differences[a_MOVE_INDEX]           = a_DIFFERENCE;
         m_tags[a_MOVE_INDEX].cached_iteration = a_ITERATION;
     }
 
     /*************************************************************************/
-    inline EvaluationCacheTag &entry_reference(
+    inline EvaluationCacheTag& entry_reference(
         const int a_MOVE_INDEX) noexcept {
         return m_tags[a_MOVE_INDEX];
     }
 
     /*************************************************************************/
-    inline EvaluationCacheTag &tag(const int a_MOVE_INDEX) noexcept {
+    inline EvaluationCacheTag& tag(const int a_MOVE_INDEX) noexcept {
         return m_tags[a_MOVE_INDEX];
     }
 
     /*************************************************************************/
-    inline const EvaluationCacheTag &tag(
+    inline const EvaluationCacheTag& tag(
         const int a_MOVE_INDEX) const noexcept {
         return m_tags[a_MOVE_INDEX];
     }
@@ -428,7 +428,7 @@ class EvaluationCache {
 
     /*************************************************************************/
     inline void register_dynamic_move(
-        neighborhood::Move<T_Variable, T_Expression> *a_move_ptr) noexcept {
+        neighborhood::Move<T_Variable, T_Expression>* a_move_ptr) noexcept {
         if (!m_is_enabled || !a_move_ptr->is_bivariable_move) {
             return;
         }
@@ -464,8 +464,8 @@ class EvaluationCache {
 
     /*************************************************************************/
     inline void reindex_dynamic_moves(
-        std::vector<neighborhood::Move<T_Variable, T_Expression>>
-            *a_dynamic_moves_ptr) noexcept {
+        std::vector<neighborhood::Move<T_Variable, T_Expression>>*
+            a_dynamic_moves_ptr) noexcept {
         if (!m_is_enabled) {
             return;
         }
@@ -473,7 +473,7 @@ class EvaluationCache {
         const int NUMBER_OF_MOVES =
             static_cast<int>(a_dynamic_moves_ptr->size());
         for (int i = 0; i < NUMBER_OF_MOVES; i++) {
-            auto &move = (*a_dynamic_moves_ptr)[i];
+            auto& move = (*a_dynamic_moves_ptr)[i];
             if (move.is_bivariable_move) {
                 this->register_dynamic_move(&move);
             }
@@ -527,7 +527,7 @@ class EvaluationCache {
 
     /*************************************************************************/
     inline void invalidate_cache(
-        const model_component::Variable<T_Variable, T_Expression> &a_VARIABLE,
+        const model_component::Variable<T_Variable, T_Expression>& a_VARIABLE,
         const std::uint16_t a_NEXT_ITERATION) noexcept {
         if (!m_is_enabled) {
             return;
@@ -538,8 +538,8 @@ class EvaluationCache {
 
     /*************************************************************************/
     inline void invalidate_cache(
-        const model_component::Variable<T_Variable, T_Expression>
-                           *a_VARIABLE_PTR,
+        const model_component::Variable<T_Variable, T_Expression>*
+                            a_VARIABLE_PTR,
         const std::uint16_t a_NEXT_ITERATION) noexcept {
         if (a_VARIABLE_PTR != nullptr) {
             this->invalidate_cache(*a_VARIABLE_PTR, a_NEXT_ITERATION);
@@ -548,7 +548,7 @@ class EvaluationCache {
 
     /*************************************************************************/
     inline void invalidate_cache(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE,
         const std::uint16_t a_NEXT_ITERATION) noexcept {
         if (!m_is_enabled) {
             return;
@@ -565,7 +565,7 @@ class EvaluationCache {
                 a_MOVE.bivariable.alterations[1].first->global_index(),
                 a_NEXT_ITERATION);
         } else {
-            for (const auto &alteration : a_MOVE.general.alterations) {
+            for (const auto& alteration : a_MOVE.general.alterations) {
                 this->invalidate_interference_scope(
                     alteration.first->global_index(), a_NEXT_ITERATION);
             }
@@ -575,8 +575,8 @@ class EvaluationCache {
    private:
     /*************************************************************************/
     inline int mutable_variable_index(
-        const model_component::Variable<T_Variable, T_Expression>
-            *a_VARIABLE_PTR) const noexcept {
+        const model_component::Variable<T_Variable, T_Expression>*
+            a_VARIABLE_PTR) const noexcept {
         if (a_VARIABLE_PTR == nullptr || !a_VARIABLE_PTR->has_global_index()) {
             return -1;
         }
@@ -684,8 +684,8 @@ class EvaluationCache {
         const double                a_DENSE_VARIABLE_RATE_THRESHOLD,
         [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,
         [[maybe_unused]] const int  a_NUMBER_OF_THREADS,
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            &a_MUTABLE_VARIABLE_PTRS) {
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>&
+            a_MUTABLE_VARIABLE_PTRS) {
         (void)a_SCREENING_RATE_THRESHOLD;
         const int NUMBER_OF_MUTABLE_VARIABLES =
             static_cast<int>(a_MUTABLE_VARIABLE_PTRS.size());
@@ -709,12 +709,12 @@ class EvaluationCache {
         std::string screening_reason_detail = "";
         int64_t     maximum_single_pairs    = 0;
 
-        for (auto &&proxy : m_model_ptr->constraint_proxies()) {
-            for (auto &&constraint : proxy.flat_indexed_constraints()) {
+        for (auto&& proxy : m_model_ptr->constraint_proxies()) {
+            for (auto&& constraint : proxy.flat_indexed_constraints()) {
                 std::vector<int> constraint_variable_indices;
-                for (auto &&sensitivity :
+                for (auto&& sensitivity :
                      constraint.expression().sensitivities()) {
-                    auto     *variable_ptr = sensitivity.first;
+                    auto*     variable_ptr = sensitivity.first;
                     const int INDEX =
                         this->mutable_variable_index(variable_ptr);
                     if (INDEX >= 0) {
@@ -808,13 +808,13 @@ class EvaluationCache {
 #pragma omp for schedule(dynamic, 64)
 #endif
             for (int i = 0; i < NUMBER_OF_MUTABLE_VARIABLES; i++) {
-                const auto      &VARIABLE = *a_MUTABLE_VARIABLE_PTRS[i];
+                const auto&      VARIABLE = *a_MUTABLE_VARIABLE_PTRS[i];
                 std::vector<int> affected;
-                for (const auto *constraint_ptr :
+                for (const auto* constraint_ptr :
                      VARIABLE.related_constraint_ptrs()) {
-                    for (const auto &sensitivity :
+                    for (const auto& sensitivity :
                          constraint_ptr->expression().sensitivities()) {
-                        const auto *OTHER_VARIABLE_PTR = sensitivity.first;
+                        const auto* OTHER_VARIABLE_PTR = sensitivity.first;
                         const int   OTHER_INDEX =
                             this->mutable_variable_index(OTHER_VARIABLE_PTR);
                         if (OTHER_INDEX >= 0 && OTHER_INDEX != i) {

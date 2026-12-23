@@ -14,7 +14,7 @@ namespace printemps::model_handler {
 template <class T_Variable, class T_Expression>
 class ModelWCNFHandler {
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -23,7 +23,7 @@ class ModelWCNFHandler {
     }
 
     /*************************************************************************/
-    ModelWCNFHandler(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    ModelWCNFHandler(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -34,18 +34,17 @@ class ModelWCNFHandler {
 
     /*************************************************************************/
     inline void setup(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) noexcept {
+        model::Model<T_Variable, T_Expression>* a_model_ptr) noexcept {
         this->initialize();
         m_model_ptr = a_model_ptr;
     }
 
     /*********************************************************************/
-    inline void import(const wcnf::WCNF &a_WCNF) {
-        auto &model = *m_model_ptr;
+    inline void import(const wcnf::WCNF& a_WCNF) {
+        auto& model = *m_model_ptr;
 
         using Sensitivities = std::unordered_map<
-            model_component::Variable<T_Variable, T_Expression> *,
-            T_Expression>;
+            model_component::Variable<T_Variable, T_Expression>*, T_Expression>;
 
         model.set_is_minimization(true);
 
@@ -53,7 +52,7 @@ class ModelWCNFHandler {
          * Set up Boolean variables x_1, ..., x_n.
          */
         const int NUMBER_OF_VARIABLES = a_WCNF.number_of_variables;
-        auto     &variable_proxy = model.component_creator().create_variables(
+        auto&     variable_proxy = model.component_creator().create_variables(
             "variables", NUMBER_OF_VARIABLES);
 
         for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
@@ -71,7 +70,7 @@ class ModelWCNFHandler {
          */
         const int NUMBER_OF_HARD_CLAUSES = a_WCNF.hard_clauses.size();
         if (NUMBER_OF_HARD_CLAUSES > 0) {
-            auto &hard_clause_proxy =
+            auto& hard_clause_proxy =
                 model.component_creator().create_constraints(
                     "hard_clauses", NUMBER_OF_HARD_CLAUSES);
 
@@ -79,7 +78,7 @@ class ModelWCNFHandler {
 #pragma omp parallel for schedule(static)
 #endif
             for (int i = 0; i < NUMBER_OF_HARD_CLAUSES; i++) {
-                const auto &CLAUSE     = a_WCNF.hard_clauses[i];
+                const auto& CLAUSE     = a_WCNF.hard_clauses[i];
                 auto        expression = model_component::Expression<
                            T_Variable, T_Expression>::create_instance();
 
@@ -87,7 +86,7 @@ class ModelWCNFHandler {
                 int           number_of_negative_literals = 0;
                 for (const auto literal : CLAUSE.literals) {
                     const int VARIABLE_INDEX = std::abs(literal);
-                    auto *variable_ptr = &variable_proxy(VARIABLE_INDEX - 1);
+                    auto* variable_ptr = &variable_proxy(VARIABLE_INDEX - 1);
                     if (literal > 0) {
                         expression_sensitivities[variable_ptr] +=
                             static_cast<T_Expression>(1);
@@ -116,7 +115,7 @@ class ModelWCNFHandler {
          * penalty.
          */
         const int NUMBER_OF_SOFT_CLAUSES = a_WCNF.soft_clauses.size();
-        auto     &soft_slack_proxy = model.component_creator().create_variables(
+        auto&     soft_slack_proxy = model.component_creator().create_variables(
             "soft_slacks", NUMBER_OF_SOFT_CLAUSES);
         for (int i = 0; i < NUMBER_OF_SOFT_CLAUSES; i++) {
             soft_slack_proxy(i).set_bound(0, 1);
@@ -128,7 +127,7 @@ class ModelWCNFHandler {
                                         T_Expression>::create_instance();
 
         if (NUMBER_OF_SOFT_CLAUSES > 0) {
-            auto &soft_clause_proxy =
+            auto& soft_clause_proxy =
                 model.component_creator().create_constraints(
                     "soft_clauses", NUMBER_OF_SOFT_CLAUSES);
 
@@ -136,7 +135,7 @@ class ModelWCNFHandler {
 #pragma omp parallel for schedule(static)
 #endif
             for (int i = 0; i < NUMBER_OF_SOFT_CLAUSES; i++) {
-                const auto &CLAUSE     = a_WCNF.soft_clauses[i];
+                const auto& CLAUSE     = a_WCNF.soft_clauses[i];
                 auto        expression = model_component::Expression<
                            T_Variable, T_Expression>::create_instance();
 
@@ -144,7 +143,7 @@ class ModelWCNFHandler {
                 int           number_of_negative_literals = 0;
                 for (const auto literal : CLAUSE.literals) {
                     const int VARIABLE_INDEX = std::abs(literal);
-                    auto *variable_ptr = &variable_proxy(VARIABLE_INDEX - 1);
+                    auto* variable_ptr = &variable_proxy(VARIABLE_INDEX - 1);
                     if (literal > 0) {
                         expression_sensitivities[variable_ptr] +=
                             static_cast<T_Expression>(1);
@@ -164,7 +163,7 @@ class ModelWCNFHandler {
             }
 
             for (int i = 0; i < NUMBER_OF_SOFT_CLAUSES; i++) {
-                const auto &CLAUSE = a_WCNF.soft_clauses[i];
+                const auto& CLAUSE = a_WCNF.soft_clauses[i];
                 /**
                  * Cast uint64_t weight to T_Expression (typically double).
                  * Precision degrades when the weight sum exceeds 2^53.

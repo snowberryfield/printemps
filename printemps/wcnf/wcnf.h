@@ -28,7 +28,7 @@ struct WCNF {
     }
 
     /*************************************************************************/
-    WCNF(const std::string &a_FILE_NAME) {
+    WCNF(const std::string& a_FILE_NAME) {
         this->initialize();
         this->read_wcnf(a_FILE_NAME);
     }
@@ -43,7 +43,7 @@ struct WCNF {
     }
 
     /*************************************************************************/
-    inline static WCNFClause parse_clause(const std::string &a_LINE,
+    inline static WCNFClause parse_clause(const std::string& a_LINE,
                                           const int          a_INDEX) {
         WCNFClause        clause;
         std::stringstream stream(a_LINE);
@@ -75,11 +75,11 @@ struct WCNF {
                         "The WCNF soft clause weight must be at least 1."));
                 }
                 clause.weight = static_cast<uint64_t>(PARSED);
-            } catch (const std::invalid_argument &) {
+            } catch (const std::invalid_argument&) {
                 throw std::runtime_error(utility::format_error_location(
                     __FILE__, __LINE__, __func__,
                     "The WCNF clause has a malformed weight token: " + token));
-            } catch (const std::out_of_range &) {
+            } catch (const std::out_of_range&) {
                 throw std::runtime_error(utility::format_error_location(
                     __FILE__, __LINE__, __func__,
                     "The WCNF clause weight is out of range: " + token));
@@ -97,11 +97,11 @@ struct WCNF {
                 if (position != token.size()) {
                     throw std::invalid_argument("trailing characters");
                 }
-            } catch (const std::invalid_argument &) {
+            } catch (const std::invalid_argument&) {
                 throw std::runtime_error(utility::format_error_location(
                     __FILE__, __LINE__, __func__,
                     "The WCNF clause has a malformed literal token: " + token));
-            } catch (const std::out_of_range &) {
+            } catch (const std::out_of_range&) {
                 throw std::runtime_error(utility::format_error_location(
                     __FILE__, __LINE__, __func__,
                     "The WCNF clause literal is out of range: " + token));
@@ -140,7 +140,7 @@ struct WCNF {
     }
 
     /*************************************************************************/
-    inline void read_wcnf(const std::string &a_FILE_NAME) {
+    inline void read_wcnf(const std::string& a_FILE_NAME) {
         std::ifstream input_file_stream;
         input_file_stream.open(a_FILE_NAME.c_str());
         if (input_file_stream.fail()) {
@@ -214,7 +214,7 @@ struct WCNF {
 
         uint64_t weight_sum = 0;
         uint64_t max_weight = 0;
-        for (const auto &clause : this->soft_clauses) {
+        for (const auto& clause : this->soft_clauses) {
             /**
              * Detect overflow of the weight sum. The MSE rules require
              * weight_sum < 2^64 - 1.
@@ -249,7 +249,7 @@ struct WCNF {
         std::cout << " max_weight: " << this->metadata.max_weight << std::endl;
 
         std::cout << "[hard clauses]" << std::endl;
-        for (const auto &clause : this->hard_clauses) {
+        for (const auto& clause : this->hard_clauses) {
             std::cout << " " << clause.name << ":";
             for (const auto literal : clause.literals) {
                 std::cout << " " << literal;
@@ -258,7 +258,7 @@ struct WCNF {
         }
 
         std::cout << "[soft clauses]" << std::endl;
-        for (const auto &clause : this->soft_clauses) {
+        for (const auto& clause : this->soft_clauses) {
             std::cout << " " << clause.name << " (w=" << clause.weight << "):";
             for (const auto literal : clause.literals) {
                 std::cout << " " << literal;

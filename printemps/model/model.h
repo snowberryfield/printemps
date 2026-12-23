@@ -31,7 +31,7 @@ class Model {
         m_variable_proxies;
     std::vector<model_component::ExpressionProxy<T_Variable, T_Expression>>
         m_expression_proxies;
-    std::vector<model_component::Expression<T_Variable, T_Expression> *>
+    std::vector<model_component::Expression<T_Variable, T_Expression>*>
         m_enabled_expression_ptrs;
     std::vector<model_component::ConstraintProxy<T_Variable, T_Expression>>
         m_constraint_proxies;
@@ -68,17 +68,16 @@ class Model {
     std::vector<model_component::Selection<T_Variable, T_Expression>>
         m_selections;
 
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         m_current_violative_constraint_ptrs;
 
-    std::vector<model_component::Variable<T_Variable, T_Expression> *>
+    std::vector<model_component::Variable<T_Variable, T_Expression>*>
         m_objective_improvable_variable_ptrs;
-    std::vector<model_component::Variable<T_Variable, T_Expression> *>
+    std::vector<model_component::Variable<T_Variable, T_Expression>*>
         m_feasibility_improvable_variable_ptrs;
 
-    std::vector<
-        std::pair<model_component::Variable<T_Variable, T_Expression> *,
-                  model_component::Variable<T_Variable, T_Expression> *>>
+    std::vector<std::pair<model_component::Variable<T_Variable, T_Expression>*,
+                          model_component::Variable<T_Variable, T_Expression>*>>
         m_flippable_variable_ptr_pairs;
 
     neighborhood::Neighborhood<T_Variable, T_Expression> m_neighborhood;
@@ -121,10 +120,10 @@ class Model {
     model_handler::Inspector<T_Variable, T_Expression>     m_inspector;
 
     /*************************************************************************/
-    Model(const Model &) = default;
+    Model(const Model&) = default;
 
     /*************************************************************************/
-    Model &operator=(const Model &) = default;
+    Model& operator=(const Model&) = default;
 
    public:
     /*************************************************************************/
@@ -133,7 +132,7 @@ class Model {
     }
 
     /*************************************************************************/
-    Model(const std::string &a_NAME) {
+    Model(const std::string& a_NAME) {
         this->initialize();
         this->set_name(a_NAME);
     }
@@ -209,7 +208,7 @@ class Model {
     }
 
     /*************************************************************************/
-    inline void build(const option::Option &a_OPTION,
+    inline void build(const option::Option& a_OPTION,
                       const bool            a_IS_ENABLED_PRINT) {
         m_builder.build(a_OPTION, a_IS_ENABLED_PRINT);
     }
@@ -219,17 +218,17 @@ class Model {
 
     /*************************************************************************/
     inline solver::Result<T_Variable, T_Expression> solve(
-        const option::Option &a_OPTION);
+        const option::Option& a_OPTION);
 
     /*************************************************************************/
     inline solver::Solver<T_Variable, T_Expression> solver(void);
 
     /*************************************************************************/
     inline solver::Solver<T_Variable, T_Expression> solver(
-        const option::Option &a_OPTION);
+        const option::Option& a_OPTION);
 
     /*************************************************************************/
-    inline void read_mps(const std::string &a_FILE_NAME,
+    inline void read_mps(const std::string& a_FILE_NAME,
                          const bool         a_ACCEPT_CONTINUOUS = false) {
         mip::MIP mip = mip::read_mps(a_FILE_NAME);
         this->initialize();
@@ -238,7 +237,7 @@ class Model {
     }
 
     /*************************************************************************/
-    inline void read_lp(const std::string &a_FILE_NAME,
+    inline void read_lp(const std::string& a_FILE_NAME,
                         const bool         a_ACCEPT_CONTINUOUS = false) {
         mip::MIP mip = mip::read_lp(a_FILE_NAME);
         this->initialize();
@@ -247,7 +246,7 @@ class Model {
     }
 
     /*************************************************************************/
-    inline void read_opb(const std::string &a_FILE_NAME) {
+    inline void read_opb(const std::string& a_FILE_NAME) {
         opb::OPB opb;
         opb.read_opb(a_FILE_NAME);
         this->initialize();
@@ -256,7 +255,7 @@ class Model {
     }
 
     /*************************************************************************/
-    inline void read_wcnf(const std::string &a_FILE_NAME) {
+    inline void read_wcnf(const std::string& a_FILE_NAME) {
         wcnf::WCNF wcnf;
         wcnf.read_wcnf(a_FILE_NAME);
         this->initialize();
@@ -265,7 +264,7 @@ class Model {
     }
 
     /*************************************************************************/
-    inline void read_file(const std::string &a_FILE_NAME,
+    inline void read_file(const std::string& a_FILE_NAME,
                           const bool         a_ACCEPT_CONTINUOUS = false) {
         const std::string EXTENSION =
             utility::to_lowercase(utility::extract_extension(a_FILE_NAME));
@@ -287,24 +286,24 @@ class Model {
     }
 
     /*************************************************************************/
-    inline void set_name(const std::string &a_NAME) {
+    inline void set_name(const std::string& a_NAME) {
         m_name = a_NAME;
     }
 
     /*************************************************************************/
-    inline const std::string &name(void) const {
+    inline const std::string& name(void) const {
         return m_name;
     }
 
     /*************************************************************************/
-    inline model_component::VariableProxy<T_Variable, T_Expression> &
-    create_variable(const std::string &a_NAME) {
+    inline model_component::VariableProxy<T_Variable, T_Expression>&
+    create_variable(const std::string& a_NAME) {
         return m_component_creator.create_variable(a_NAME);
     }
 
     /*************************************************************************/
-    inline model_component::VariableProxy<T_Variable, T_Expression> &
-    create_variable(const std::string &a_NAME,         //
+    inline model_component::VariableProxy<T_Variable, T_Expression>&
+    create_variable(const std::string& a_NAME,         //
                     const T_Variable   a_LOWER_BOUND,  //
                     const T_Variable   a_UPPER_BOUND) {
         return m_component_creator.create_variable(  //
@@ -312,16 +311,16 @@ class Model {
     }
 
     /*************************************************************************/
-    inline model_component::VariableProxy<T_Variable, T_Expression> &
-    create_variables(const std::string &a_NAME,  //
+    inline model_component::VariableProxy<T_Variable, T_Expression>&
+    create_variables(const std::string& a_NAME,  //
                      const int          a_NUMBER_OF_ELEMENTS) {
         return m_component_creator.create_variables(  //
             a_NAME, a_NUMBER_OF_ELEMENTS);
     }
 
     /*************************************************************************/
-    inline model_component::VariableProxy<T_Variable, T_Expression> &
-    create_variables(const std::string &a_NAME,                //
+    inline model_component::VariableProxy<T_Variable, T_Expression>&
+    create_variables(const std::string& a_NAME,                //
                      const int          a_NUMBER_OF_ELEMENTS,  //
                      const T_Variable   a_LOWER_BOUND,         //
                      const T_Variable   a_UPPER_BOUND) {
@@ -330,17 +329,17 @@ class Model {
     }
 
     /*************************************************************************/
-    inline model_component::VariableProxy<T_Variable, T_Expression> &
-    create_variables(const std::string      &a_NAME,  //
-                     const std::vector<int> &a_SHAPE) {
+    inline model_component::VariableProxy<T_Variable, T_Expression>&
+    create_variables(const std::string&      a_NAME,  //
+                     const std::vector<int>& a_SHAPE) {
         return m_component_creator.create_variables(  //
             a_NAME, a_SHAPE);
     }
 
     /*************************************************************************/
-    inline model_component::VariableProxy<T_Variable, T_Expression> &
-    create_variables(const std::string      &a_NAME,         //
-                     const std::vector<int> &a_SHAPE,        //
+    inline model_component::VariableProxy<T_Variable, T_Expression>&
+    create_variables(const std::string&      a_NAME,         //
+                     const std::vector<int>& a_SHAPE,        //
                      const T_Variable        a_LOWER_BOUND,  //
                      const T_Variable        a_UPPER_BOUND) {
         return m_component_creator.create_variables(  //
@@ -348,75 +347,75 @@ class Model {
     }
 
     /*************************************************************************/
-    inline model_component::ExpressionProxy<T_Variable, T_Expression> &
-    create_expression(const std::string &a_NAME) {
+    inline model_component::ExpressionProxy<T_Variable, T_Expression>&
+    create_expression(const std::string& a_NAME) {
         return m_component_creator.create_expression(a_NAME);
     }
 
     /*************************************************************************/
-    inline model_component::ExpressionProxy<T_Variable, T_Expression> &
-    create_expressions(const std::string &a_NAME,  //
+    inline model_component::ExpressionProxy<T_Variable, T_Expression>&
+    create_expressions(const std::string& a_NAME,  //
                        const int          a_NUMBER_OF_ELEMENTS) {
         return m_component_creator.create_expressions(  //
             a_NAME, a_NUMBER_OF_ELEMENTS);
     }
 
     /*************************************************************************/
-    inline model_component::ExpressionProxy<T_Variable, T_Expression> &
-    create_expressions(const std::string      &a_NAME,  //
-                       const std::vector<int> &a_SHAPE) {
+    inline model_component::ExpressionProxy<T_Variable, T_Expression>&
+    create_expressions(const std::string&      a_NAME,  //
+                       const std::vector<int>& a_SHAPE) {
         return m_component_creator.create_expressions(  //
             a_NAME, a_SHAPE);
     }
 
     /*************************************************************************/
     template <template <class, class> class T_ExpressionLike>
-    inline model_component::ExpressionProxy<T_Variable, T_Expression> &
+    inline model_component::ExpressionProxy<T_Variable, T_Expression>&
     create_expression(
-        const std::string                                &a_NAME,  //
-        const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE) {
+        const std::string&                                a_NAME,  //
+        const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE) {
         return m_component_creator.create_expression(  //
             a_NAME, a_EXPRESSION_LIKE);
     }
 
     /*************************************************************************/
-    inline model_component::ExpressionProxy<T_Variable, T_Expression> &
+    inline model_component::ExpressionProxy<T_Variable, T_Expression>&
     create_expression(
-        const std::string &a_NAME,  //
-        const model_component::Expression<T_Variable, T_Expression>
-            &a_EXPRESSION) {
+        const std::string& a_NAME,  //
+        const model_component::Expression<T_Variable, T_Expression>&
+            a_EXPRESSION) {
         return m_component_creator.create_expression(  //
             a_NAME, a_EXPRESSION);
     }
 
     /*************************************************************************/
-    inline model_component::ConstraintProxy<T_Variable, T_Expression> &
-    create_constraint(const std::string &a_NAME) {
+    inline model_component::ConstraintProxy<T_Variable, T_Expression>&
+    create_constraint(const std::string& a_NAME) {
         return m_component_creator.create_constraint(a_NAME);
     }
 
     /*************************************************************************/
-    inline model_component::ConstraintProxy<T_Variable, T_Expression> &
-    create_constraints(const std::string &a_NAME,  //
+    inline model_component::ConstraintProxy<T_Variable, T_Expression>&
+    create_constraints(const std::string& a_NAME,  //
                        const int          a_NUMBER_OF_ELEMENTS) {
         return m_component_creator.create_constraints(  //
             a_NAME, a_NUMBER_OF_ELEMENTS);
     }
 
     /*************************************************************************/
-    inline model_component::ConstraintProxy<T_Variable, T_Expression> &
-    create_constraints(const std::string      &a_NAME,  //
-                       const std::vector<int> &a_SHAPE) {
+    inline model_component::ConstraintProxy<T_Variable, T_Expression>&
+    create_constraints(const std::string&      a_NAME,  //
+                       const std::vector<int>& a_SHAPE) {
         return m_component_creator.create_constraints(  //
             a_NAME, a_SHAPE);
     }
 
     /*************************************************************************/
-    inline model_component::ConstraintProxy<T_Variable, T_Expression> &
+    inline model_component::ConstraintProxy<T_Variable, T_Expression>&
     create_constraint(
-        const std::string &a_NAME,  //
-        const model_component::Constraint<T_Variable, T_Expression>
-            &a_CONSTRAINT) {
+        const std::string& a_NAME,  //
+        const model_component::Constraint<T_Variable, T_Expression>&
+            a_CONSTRAINT) {
         return m_component_creator.create_constraint(  //
             a_NAME, a_CONSTRAINT);
     }
@@ -424,119 +423,119 @@ class Model {
     /*************************************************************************/
     template <template <class, class> class T_ExpressionLike>
     inline void minimize(
-        const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE) {
+        const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE) {
         m_component_creator.minimize(a_EXPRESSION_LIKE);
     }
 
     /*************************************************************************/
     inline void minimize(
-        const model_component::Expression<T_Variable, T_Expression>
-            &a_EXPRESSION) {
+        const model_component::Expression<T_Variable, T_Expression>&
+            a_EXPRESSION) {
         m_component_creator.minimize(a_EXPRESSION);
     }
 
     /*************************************************************************/
     template <template <class, class> class T_ExpressionLike>
     inline void maximize(
-        const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE) {
+        const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE) {
         m_component_creator.maximize(a_EXPRESSION_LIKE);
     }
 
     /*************************************************************************/
     inline void maximize(
-        const model_component::Expression<T_Variable, T_Expression>
-            &a_EXPRESSION) {
+        const model_component::Expression<T_Variable, T_Expression>&
+            a_EXPRESSION) {
         m_component_creator.maximize(a_EXPRESSION);
     }
 
     /*************************************************************************/
     inline std::vector<
-        model_component::VariableProxy<T_Variable, T_Expression>> &
+        model_component::VariableProxy<T_Variable, T_Expression>>&
     variable_proxies(void) noexcept {
         return m_variable_proxies;
     }
 
     /*************************************************************************/
     inline const std::vector<
-        model_component::VariableProxy<T_Variable, T_Expression>> &
+        model_component::VariableProxy<T_Variable, T_Expression>>&
     variable_proxies(void) const noexcept {
         return m_variable_proxies;
     }
 
     /*************************************************************************/
     inline std::vector<
-        model_component::ExpressionProxy<T_Variable, T_Expression>> &
+        model_component::ExpressionProxy<T_Variable, T_Expression>>&
     expression_proxies(void) noexcept {
         return m_expression_proxies;
     }
 
     /*************************************************************************/
     inline const std::vector<
-        model_component::ExpressionProxy<T_Variable, T_Expression>> &
+        model_component::ExpressionProxy<T_Variable, T_Expression>>&
     expression_proxies(void) const noexcept {
         return m_expression_proxies;
     }
 
     /*************************************************************************/
     inline const std::vector<
-        model_component::Expression<T_Variable, T_Expression> *> &
+        model_component::Expression<T_Variable, T_Expression>*>&
     enabled_expression_ptrs(void) const noexcept {
         return m_enabled_expression_ptrs;
     }
 
     /*************************************************************************/
     inline std::vector<
-        model_component::ConstraintProxy<T_Variable, T_Expression>> &
+        model_component::ConstraintProxy<T_Variable, T_Expression>>&
     constraint_proxies(void) {
         return m_constraint_proxies;
     }
 
     /*************************************************************************/
     inline const std::vector<
-        model_component::ConstraintProxy<T_Variable, T_Expression>> &
+        model_component::ConstraintProxy<T_Variable, T_Expression>>&
     constraint_proxies(void) const noexcept {
         return m_constraint_proxies;
     }
 
     /*************************************************************************/
-    inline model_component::Objective<T_Variable, T_Expression> &objective(
+    inline model_component::Objective<T_Variable, T_Expression>& objective(
         void) noexcept {
         return m_objective;
     }
 
     /*************************************************************************/
-    inline const model_component::Objective<T_Variable, T_Expression> &
+    inline const model_component::Objective<T_Variable, T_Expression>&
     objective(void) const noexcept {
         return m_objective;
     }
 
     /*************************************************************************/
     inline const std::vector<
-        model_component::ConstraintCompact<T_Variable, T_Expression>> &
+        model_component::ConstraintCompact<T_Variable, T_Expression>>&
     constraint_compacts(void) const noexcept {
         return m_constraint_compacts;
     }
 
     /*************************************************************************/
     inline std::vector<
-        model_component::ConstraintCompact<T_Variable, T_Expression>> &
+        model_component::ConstraintCompact<T_Variable, T_Expression>>&
     constraint_compacts(void) noexcept {
         return m_constraint_compacts;
     }
 
     /*************************************************************************/
-    inline const std::vector<std::string> &variable_names(void) const noexcept {
+    inline const std::vector<std::string>& variable_names(void) const noexcept {
         return m_variable_names;
     }
 
     /*************************************************************************/
-    inline const std::vector<std::string> &expression_names(
+    inline const std::vector<std::string>& expression_names(
         void) const noexcept {
         return m_expression_names;
     }
 
     /*************************************************************************/
-    inline const std::vector<std::string> &constraint_names(
+    inline const std::vector<std::string>& constraint_names(
         void) const noexcept {
         return m_constraint_names;
     }
@@ -635,34 +634,34 @@ class Model {
 
     /*************************************************************************/
     inline const std::vector<
-        model_component::Selection<T_Variable, T_Expression>> &
+        model_component::Selection<T_Variable, T_Expression>>&
     selections(void) const noexcept {
         return m_selections;
     }
 
     /*************************************************************************/
     inline std::vector<
-        model_component::PureSlackVariable<T_Variable, T_Expression>> &
+        model_component::PureSlackVariable<T_Variable, T_Expression>>&
     pure_slack_variables(void) noexcept {
         return m_pure_slack_variables;
     }
 
     /*************************************************************************/
     inline const std::vector<
-        model_component::PureSlackVariable<T_Variable, T_Expression>> &
+        model_component::PureSlackVariable<T_Variable, T_Expression>>&
     pure_slack_variables(void) const noexcept {
         return m_pure_slack_variables;
     }
 
     /*************************************************************************/
-    inline preprocess::PureSlackVariableExtractor<T_Variable, T_Expression> &
+    inline preprocess::PureSlackVariableExtractor<T_Variable, T_Expression>&
     pure_slack_variable_extractor(void) noexcept {
         return m_pure_slack_variable_extractor;
     }
 
     /*************************************************************************/
     inline const std::vector<
-        model_component::Constraint<T_Variable, T_Expression> *> &
+        model_component::Constraint<T_Variable, T_Expression>*>&
     current_violative_constraint_ptrs(void) const noexcept {
         return m_current_violative_constraint_ptrs;
     }
@@ -673,7 +672,7 @@ class Model {
     }
 
     /*************************************************************************/
-    inline const std::vector<int> &violative_constraint_positions(
+    inline const std::vector<int>& violative_constraint_positions(
         void) const noexcept {
         return m_violative_constraint_positions;
     }
@@ -686,187 +685,187 @@ class Model {
 
     /*************************************************************************/
     inline const std::vector<
-        model_component::Variable<T_Variable, T_Expression> *> &
+        model_component::Variable<T_Variable, T_Expression>*>&
     objective_improvable_variable_ptrs(void) const noexcept {
         return m_objective_improvable_variable_ptrs;
     }
 
     /*************************************************************************/
     inline const std::vector<
-        model_component::Variable<T_Variable, T_Expression> *> &
+        model_component::Variable<T_Variable, T_Expression>*>&
     feasibility_improvable_variable_ptrs(void) const noexcept {
         return m_feasibility_improvable_variable_ptrs;
     }
 
     /*************************************************************************/
     inline std::vector<
-        std::pair<model_component::Variable<T_Variable, T_Expression> *,
-                  model_component::Variable<T_Variable, T_Expression> *>> &
+        std::pair<model_component::Variable<T_Variable, T_Expression>*,
+                  model_component::Variable<T_Variable, T_Expression>*>>&
     flippable_variable_ptr_pairs(void) {
         return m_flippable_variable_ptr_pairs;
     }
 
     /*************************************************************************/
-    inline neighborhood::Neighborhood<T_Variable, T_Expression> &neighborhood(
+    inline neighborhood::Neighborhood<T_Variable, T_Expression>& neighborhood(
         void) noexcept {
         return m_neighborhood;
     }
 
     /*************************************************************************/
-    inline preprocess::ProblemSizeReducer<T_Variable, T_Expression> &
+    inline preprocess::ProblemSizeReducer<T_Variable, T_Expression>&
     problem_size_reducer(void) noexcept {
         return m_problem_size_reducer;
     }
 
     /*************************************************************************/
-    inline preprocess::PartialFeasibleEnumerator<T_Variable, T_Expression> &
+    inline preprocess::PartialFeasibleEnumerator<T_Variable, T_Expression>&
     partial_feasible_enumerator(void) noexcept {
         return m_partial_feasible_enumerator;
     }
 
     /*************************************************************************/
     inline const preprocess::PartialFeasibleEnumerator<T_Variable,
-                                                       T_Expression> &
+                                                       T_Expression>&
     partial_feasible_enumerator(void) const noexcept {
         return m_partial_feasible_enumerator;
     }
 
     /*************************************************************************/
     inline preprocess::DependentIntegerVariableExtractor<T_Variable,
-                                                         T_Expression> &
+                                                         T_Expression>&
     dependent_integer_variable_extractor(void) noexcept {
         return m_dependent_integer_variable_extractor;
     }
 
     /*************************************************************************/
     inline preprocess::DependentBinaryVariableExtractor<T_Variable,
-                                                        T_Expression> &
+                                                        T_Expression>&
     dependent_binary_variable_extractor(void) noexcept {
         return m_dependent_binary_variable_extractor;
     }
 
     /*************************************************************************/
-    inline preprocess::DependentVariableEliminator<T_Variable, T_Expression> &
+    inline preprocess::DependentVariableEliminator<T_Variable, T_Expression>&
     dependent_variable_eliminator(void) noexcept {
         return m_dependent_variable_eliminator;
     }
 
     /*************************************************************************/
-    inline preprocess::Verifier<T_Variable, T_Expression> &verifier(
+    inline preprocess::Verifier<T_Variable, T_Expression>& verifier(
         void) noexcept {
         return m_verifier;
     }
 
     /*************************************************************************/
-    inline model_handler::Reference<T_Variable, T_Expression> &reference(
+    inline model_handler::Reference<T_Variable, T_Expression>& reference(
         void) noexcept {
         return m_reference;
     }
 
     /*************************************************************************/
-    inline const model_handler::Reference<T_Variable, T_Expression> &reference(
+    inline const model_handler::Reference<T_Variable, T_Expression>& reference(
         void) const noexcept {
         return m_reference;
     }
 
     /*************************************************************************/
-    inline model_handler::Reference<T_Variable, T_Expression> &
+    inline model_handler::Reference<T_Variable, T_Expression>&
     reference_original(void) noexcept {
         return m_reference_original;
     }
 
     /*************************************************************************/
-    inline const model_handler::Reference<T_Variable, T_Expression> &
+    inline const model_handler::Reference<T_Variable, T_Expression>&
     reference_original(void) const noexcept {
         return m_reference_original;
     }
 
     /*************************************************************************/
-    inline model_handler::Builder<T_Variable, T_Expression> &builder(
+    inline model_handler::Builder<T_Variable, T_Expression>& builder(
         void) noexcept {
         return m_builder;
     }
 
     /*************************************************************************/
-    inline model_handler::ComponentCreator<T_Variable, T_Expression> &
+    inline model_handler::ComponentCreator<T_Variable, T_Expression>&
     component_creator(void) noexcept {
         return m_component_creator;
     }
 
     /*************************************************************************/
-    inline model_handler::Evaluator<T_Variable, T_Expression> &evaluator(
+    inline model_handler::Evaluator<T_Variable, T_Expression>& evaluator(
         void) noexcept {
         return m_evaluator;
     }
 
     /*************************************************************************/
-    inline model_handler::Updater<T_Variable, T_Expression> &updater(
+    inline model_handler::Updater<T_Variable, T_Expression>& updater(
         void) noexcept {
         return m_updater;
     }
 
     /*************************************************************************/
-    inline const model_handler::Printer<T_Variable, T_Expression> &printer(
+    inline const model_handler::Printer<T_Variable, T_Expression>& printer(
         void) const noexcept {
         return m_printer;
     }
 
     /*************************************************************************/
-    inline model_handler::MIPHandler<T_Variable, T_Expression> &mip_handler(
+    inline model_handler::MIPHandler<T_Variable, T_Expression>& mip_handler(
         void) noexcept {
         return m_mip_handler;
     }
 
     /*************************************************************************/
-    inline model_handler::ModelOPBHandler<T_Variable, T_Expression> &
+    inline model_handler::ModelOPBHandler<T_Variable, T_Expression>&
     opb_handler(void) noexcept {
         return m_opb_handler;
     }
 
     /*************************************************************************/
-    inline model_handler::ModelWCNFHandler<T_Variable, T_Expression> &
+    inline model_handler::ModelWCNFHandler<T_Variable, T_Expression>&
     wcnf_handler(void) noexcept {
         return m_wcnf_handler;
     }
 
     /*************************************************************************/
-    inline model_handler::ModelJSONHandler<T_Variable, T_Expression> &
+    inline model_handler::ModelJSONHandler<T_Variable, T_Expression>&
     json_handler(void) {
         return m_json_handler;
     }
 
     /*************************************************************************/
-    inline model_handler::MatrixModelHandler<T_Variable, T_Expression> &
+    inline model_handler::MatrixModelHandler<T_Variable, T_Expression>&
     matrix_model_handler(void) noexcept {
         return m_matrix_model_handler;
     }
 
     /*************************************************************************/
-    inline model_handler::InitialSolutionHandler<T_Variable, T_Expression> &
+    inline model_handler::InitialSolutionHandler<T_Variable, T_Expression>&
     initial_solution_handler(void) noexcept {
         return m_initial_solution_handler;
     }
 
     /*************************************************************************/
-    inline model_handler::StateExporter<T_Variable, T_Expression> &
+    inline model_handler::StateExporter<T_Variable, T_Expression>&
     state_exporter(void) noexcept {
         return m_state_exporter;
     }
 
     /*************************************************************************/
-    inline const model_handler::StateExporter<T_Variable, T_Expression> &
+    inline const model_handler::StateExporter<T_Variable, T_Expression>&
     state_exporter(void) const noexcept {
         return m_state_exporter;
     }
 
     /*************************************************************************/
-    inline model_handler::Inspector<T_Variable, T_Expression> &inspector(
+    inline model_handler::Inspector<T_Variable, T_Expression>& inspector(
         void) noexcept {
         return m_inspector;
     }
 
     /*************************************************************************/
-    inline const model_handler::Inspector<T_Variable, T_Expression> &inspector(
+    inline const model_handler::Inspector<T_Variable, T_Expression>& inspector(
         void) const noexcept {
         return m_inspector;
     }

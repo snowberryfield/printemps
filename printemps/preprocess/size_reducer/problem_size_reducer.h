@@ -24,7 +24,7 @@ namespace printemps::preprocess {
 template <class T_Variable, class T_Expression>
 class ProblemSizeReducer {
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
     ProblemSizeReducerBasic<T_Variable, T_Expression> m_basic;
     DuplicatedConstraintRemover<T_Variable, T_Expression>
@@ -47,7 +47,7 @@ class ProblemSizeReducer {
     }
 
     /*************************************************************************/
-    ProblemSizeReducer(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    ProblemSizeReducer(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -64,7 +64,7 @@ class ProblemSizeReducer {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         this->m_model_ptr = a_model_ptr;
         this->m_basic.setup(a_model_ptr);
@@ -77,91 +77,91 @@ class ProblemSizeReducer {
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerBasic<T_Variable, T_Expression> &basic(
+    inline ProblemSizeReducerBasic<T_Variable, T_Expression>& basic(
         void) noexcept {
         return this->m_basic;
     }
 
     /*************************************************************************/
-    inline const ProblemSizeReducerBasic<T_Variable, T_Expression> &basic(
+    inline const ProblemSizeReducerBasic<T_Variable, T_Expression>& basic(
         void) const noexcept {
         return this->m_basic;
     }
 
     /*************************************************************************/
-    inline DuplicatedConstraintRemover<T_Variable, T_Expression> &
+    inline DuplicatedConstraintRemover<T_Variable, T_Expression>&
     duplicated_constraint_remover(void) noexcept {
         return this->m_duplicated_constraint_remover;
     }
 
     /*************************************************************************/
-    inline const DuplicatedConstraintRemover<T_Variable, T_Expression> &
+    inline const DuplicatedConstraintRemover<T_Variable, T_Expression>&
     duplicated_constraint_remover(void) const noexcept {
         return this->m_duplicated_constraint_remover;
     }
 
     /*************************************************************************/
-    inline ImplicitEqualityConstraintExtractor<T_Variable, T_Expression> &
+    inline ImplicitEqualityConstraintExtractor<T_Variable, T_Expression>&
     implicit_equality_constraint_extractor(void) noexcept {
         return this->m_implicit_equality_constraint_extractor;
     }
 
     /*************************************************************************/
-    inline const ImplicitEqualityConstraintExtractor<T_Variable, T_Expression> &
+    inline const ImplicitEqualityConstraintExtractor<T_Variable, T_Expression>&
     implicit_equality_constraint_extractor(void) const noexcept {
         return this->m_implicit_equality_constraint_extractor;
     }
 
     /*************************************************************************/
-    inline RedundantSetConstraintRemover<T_Variable, T_Expression> &
+    inline RedundantSetConstraintRemover<T_Variable, T_Expression>&
     redundant_set_constraint_remover(void) noexcept {
         return this->m_redundant_set_constraint_remover;
     }
 
     /*************************************************************************/
-    inline const RedundantSetConstraintRemover<T_Variable, T_Expression> &
+    inline const RedundantSetConstraintRemover<T_Variable, T_Expression>&
     redundant_set_constraint_remover(void) const noexcept {
         return this->m_redundant_set_constraint_remover;
     }
 
     /*************************************************************************/
-    inline RedundantSetVariableRemover<T_Variable, T_Expression> &
+    inline RedundantSetVariableRemover<T_Variable, T_Expression>&
     redundant_set_variable_remover(void) noexcept {
         return this->m_redundant_set_variable_remover;
     }
 
     /*************************************************************************/
-    inline const RedundantSetVariableRemover<T_Variable, T_Expression> &
+    inline const RedundantSetVariableRemover<T_Variable, T_Expression>&
     redundant_set_variable_remover(void) const noexcept {
         return this->m_redundant_set_variable_remover;
     }
 
     /*************************************************************************/
-    inline PrecedenceFixedVariableRemover<T_Variable, T_Expression> &
+    inline PrecedenceFixedVariableRemover<T_Variable, T_Expression>&
     precedence_fixed_variable_remover(void) noexcept {
         return this->m_precedence_fixed_variable_remover;
     }
 
     /*************************************************************************/
-    inline const PrecedenceFixedVariableRemover<T_Variable, T_Expression> &
+    inline const PrecedenceFixedVariableRemover<T_Variable, T_Expression>&
     precedence_fixed_variable_remover(void) const noexcept {
         return this->m_precedence_fixed_variable_remover;
     }
 
     /*************************************************************************/
-    inline SmallGroupFixedVariableRemover<T_Variable, T_Expression> &
+    inline SmallGroupFixedVariableRemover<T_Variable, T_Expression>&
     small_group_fixed_variable_remover(void) noexcept {
         return this->m_small_group_fixed_variable_remover;
     }
 
     /*************************************************************************/
-    inline const SmallGroupFixedVariableRemover<T_Variable, T_Expression> &
+    inline const SmallGroupFixedVariableRemover<T_Variable, T_Expression>&
     small_group_fixed_variable_remover(void) const noexcept {
         return this->m_small_group_fixed_variable_remover;
     }
 
     /*************************************************************************/
-    inline ProblemSizeReducerResult run(const option::Option &a_OPTION,    //
+    inline ProblemSizeReducerResult run(const option::Option& a_OPTION,    //
                                         const bool a_IS_ENABLED_PRINT,     //
                                         const bool a_IS_ENABLED_PARALLEL,  //
                                         const int  a_NUMBER_OF_THREADS) {

@@ -17,7 +17,7 @@
  * 64-bit architecture requirement (32-bit is not supported).
  */
 static_assert(
-    sizeof(void *) == 8,
+    sizeof(void*) == 8,
     "PRINTEMPS requires a 64-bit architecture (32-bit is not supported).");
 
 /**

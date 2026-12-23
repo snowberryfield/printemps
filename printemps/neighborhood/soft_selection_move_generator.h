@@ -14,7 +14,7 @@ template <class T_Variable, class T_Expression>
 class SoftSelectionMoveGenerator
     : public AbstractMoveGenerator<T_Variable, T_Expression> {
    private:
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         m_constraint_ptrs;
 
    public:
@@ -28,14 +28,14 @@ class SoftSelectionMoveGenerator
         this->m_moves.clear();
         this->m_flags.clear();
 
-        for (auto &&constraint_ptr : m_constraint_ptrs) {
-            const auto &SENSITIVITIES =
+        for (auto&& constraint_ptr : m_constraint_ptrs) {
+            const auto& SENSITIVITIES =
                 constraint_ptr->expression().sensitivities();
             const auto KEY_VARIABLE_PTR = constraint_ptr->key_variable_ptr();
 
             std::vector<Move<T_Variable, T_Expression>> moves;
             moves.reserve(2 * SENSITIVITIES.size());
-            for (auto &&sensitivity : SENSITIVITIES) {
+            for (auto&& sensitivity : SENSITIVITIES) {
                 const auto VARIABLE_PTR = sensitivity.first;
 
                 if (VARIABLE_PTR == KEY_VARIABLE_PTR) {
@@ -78,7 +78,7 @@ class SoftSelectionMoveGenerator
          */
         const std::size_t MAX_MOVES = 100000;
         if (this->m_moves.size() > MAX_MOVES) {
-            auto get_related_size = [](const auto &a_MOVE) -> int {
+            auto get_related_size = [](const auto& a_MOVE) -> int {
                 const int SIZE_0 =
                     a_MOVE.bivariable.alterations[0].first != nullptr
                         ? a_MOVE.bivariable.alterations[0]
@@ -95,8 +95,8 @@ class SoftSelectionMoveGenerator
             };
             std::stable_sort(
                 this->m_moves.begin(), this->m_moves.end(),
-                [&](const Move<T_Variable, T_Expression> &a_FIRST,
-                    const Move<T_Variable, T_Expression> &a_SECOND) {
+                [&](const Move<T_Variable, T_Expression>& a_FIRST,
+                    const Move<T_Variable, T_Expression>& a_SECOND) {
                     return get_related_size(a_FIRST) <
                            get_related_size(a_SECOND);
                 });
@@ -108,7 +108,7 @@ class SoftSelectionMoveGenerator
     }
     /*************************************************************************/
     inline void setup(const std::vector<model_component::Constraint<
-                          T_Variable, T_Expression> *> &a_RAW_CONSTRAINT_PTRS) {
+                          T_Variable, T_Expression>*>& a_RAW_CONSTRAINT_PTRS) {
         this->initialize();
         /**
          * Exclude constraints which contain fixed variables or selection
@@ -121,7 +121,7 @@ class SoftSelectionMoveGenerator
 
     /*************************************************************************/
     inline bool is_acceptable(
-        const Move<T_Variable, T_Expression> &a_MOVE) const noexcept {
+        const Move<T_Variable, T_Expression>& a_MOVE) const noexcept {
         if (!a_MOVE.is_available) {
             return false;
         }
@@ -142,8 +142,8 @@ class SoftSelectionMoveGenerator
         m_constraint_ptrs.erase(
             std::remove_if(
                 m_constraint_ptrs.begin(), m_constraint_ptrs.end(),
-                [](const auto *a_CONSTRAINT_PTR) {
-                    for (const auto &pair :
+                [](const auto* a_CONSTRAINT_PTR) {
+                    for (const auto& pair :
                          a_CONSTRAINT_PTR->expression().sensitivities()) {
                         if (pair.first->is_fixed()) {
                             return true;
@@ -157,7 +157,7 @@ class SoftSelectionMoveGenerator
 
     /*************************************************************************/
     inline void collect_all_moves(
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs) override {
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs) override {
         const int MOVES_SIZE = static_cast<int>(this->m_moves.size());
         for (int i = 0; i < MOVES_SIZE; i++) {
             if (this->is_acceptable(this->m_moves[i])) {
@@ -168,18 +168,18 @@ class SoftSelectionMoveGenerator
 
     /*************************************************************************/
     inline void collect_moves(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs,
         const bool a_IS_GLOBAL_SEARCH = false) override {
         this->collect_moves_implementation(
             a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
             a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS, a_move_ptrs,
             a_IS_GLOBAL_SEARCH,
-            [this]([[maybe_unused]] const int a_MOVE_INDEX, const auto &a_MOVE,
-                   [[maybe_unused]] const auto *a_VARIABLE_PTR) noexcept {
+            [this]([[maybe_unused]] const int a_MOVE_INDEX, const auto& a_MOVE,
+                   [[maybe_unused]] const auto* a_VARIABLE_PTR) noexcept {
                 return this->is_acceptable(a_MOVE);
             });
     }

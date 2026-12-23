@@ -10,10 +10,10 @@ namespace printemps::preprocess {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 struct DependentBinaryVariableAction {
-    model_component::Variable<T_Variable, T_Expression> *variable_ptr;
-    model_component::Variable<T_Variable, T_Expression>
-        *representative_variable_ptr;
-    int  parity;  // 0: x = y, 1: x = 1 - y
+    model_component::Variable<T_Variable, T_Expression>* variable_ptr;
+    model_component::Variable<T_Variable, T_Expression>*
+        representative_variable_ptr;
+    int parity;  // 0: x = y, 1: x = 1 - y
 
     /*************************************************************************/
     DependentBinaryVariableAction(void)
@@ -24,9 +24,9 @@ struct DependentBinaryVariableAction {
 
     /*************************************************************************/
     DependentBinaryVariableAction(
-        model_component::Variable<T_Variable, T_Expression> *a_variable_ptr,
-        model_component::Variable<T_Variable, T_Expression>
-                 *a_representative_variable_ptr,
+        model_component::Variable<T_Variable, T_Expression>* a_variable_ptr,
+        model_component::Variable<T_Variable, T_Expression>*
+                  a_representative_variable_ptr,
         const int a_PARITY)
         : variable_ptr(a_variable_ptr),
           representative_variable_ptr(a_representative_variable_ptr),
@@ -37,7 +37,7 @@ struct DependentBinaryVariableAction {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 struct DependentBinaryVariableExtractorResult {
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         target_constraint_ptrs;
     std::vector<DependentBinaryVariableAction<T_Variable, T_Expression>>
         actions;
@@ -51,7 +51,7 @@ class DependentBinaryVariableExtractor {
         "Dependent Binary Variable Extractor";
 
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -61,7 +61,7 @@ class DependentBinaryVariableExtractor {
 
     /*************************************************************************/
     DependentBinaryVariableExtractor(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -71,18 +71,18 @@ class DependentBinaryVariableExtractor {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         m_model_ptr = a_model_ptr;
     }
 
     /*************************************************************************/
     inline DependentBinaryVariableExtractorResult<T_Variable, T_Expression>
-    extract(const option::Option &a_OPTION) {
-        auto &reference = m_model_ptr->reference().constraint_type;
+    extract(const option::Option& a_OPTION) {
+        auto& reference = m_model_ptr->reference().constraint_type;
 
         std::vector<std::vector<
-            model_component::Constraint<T_Variable, T_Expression> *> *>
+            model_component::Constraint<T_Variable, T_Expression>*>*>
             constraint_ptrs_ptrs;
 
         if (a_OPTION.preprocess.is_enabled_extract_dependent_exclusive_or) {
@@ -100,41 +100,40 @@ class DependentBinaryVariableExtractor {
             constraint_ptrs_ptrs.push_back(&reference.all_or_nothing_ptrs);
         }
 
-        std::unordered_set<
-            model_component::Variable<T_Variable, T_Expression> *>
+        std::unordered_set<model_component::Variable<T_Variable, T_Expression>*>
             variable_ptrs;
-        std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+        std::vector<model_component::Constraint<T_Variable, T_Expression>*>
             target_constraint_ptrs;
 
-        for (const auto &constraint_ptrs : constraint_ptrs_ptrs) {
-            for (const auto &constraint_ptr : *constraint_ptrs) {
+        for (const auto& constraint_ptrs : constraint_ptrs_ptrs) {
+            for (const auto& constraint_ptr : *constraint_ptrs) {
                 if (!constraint_ptr->is_enabled() ||
                     constraint_ptr->is_defining_dependent_variable()) {
                     continue;
                 }
                 const auto NOMIAL = constraint_ptr->to_multinomial_constraint();
-                for (const auto &variable_ptr : NOMIAL.variable_ptrs) {
+                for (const auto& variable_ptr : NOMIAL.variable_ptrs) {
                     variable_ptrs.insert(variable_ptr);
                 }
                 target_constraint_ptrs.push_back(constraint_ptr);
             }
         }
 
-        std::vector<model_component::Variable<T_Variable, T_Expression> *>
+        std::vector<model_component::Variable<T_Variable, T_Expression>*>
             variable_ptr_vector(variable_ptrs.begin(), variable_ptrs.end());
         std::stable_sort(variable_ptr_vector.begin(), variable_ptr_vector.end(),
-                         [](const auto &a_FIRST, const auto &a_SECOND) {
+                         [](const auto& a_FIRST, const auto& a_SECOND) {
                              return a_FIRST->global_index() <
                                     a_SECOND->global_index();
                          });
 
         utility::graph::UnionFind<
-            model_component::Variable<T_Variable, T_Expression> *>
+            model_component::Variable<T_Variable, T_Expression>*>
             uf(variable_ptr_vector);
 
         bool is_consistent = true;
         if (a_OPTION.preprocess.is_enabled_extract_dependent_exclusive_or) {
-            for (const auto &constraint_ptr : reference.exclusive_or_ptrs) {
+            for (const auto& constraint_ptr : reference.exclusive_or_ptrs) {
                 if (!constraint_ptr->is_enabled() ||
                     constraint_ptr->is_defining_dependent_variable()) {
                     continue;
@@ -146,7 +145,7 @@ class DependentBinaryVariableExtractor {
         }
 
         if (a_OPTION.preprocess.is_enabled_extract_dependent_exclusive_nor) {
-            for (const auto &constraint_ptr : reference.exclusive_nor_ptrs) {
+            for (const auto& constraint_ptr : reference.exclusive_nor_ptrs) {
                 if (!constraint_ptr->is_enabled() ||
                     constraint_ptr->is_defining_dependent_variable()) {
                     continue;
@@ -159,7 +158,7 @@ class DependentBinaryVariableExtractor {
 
         if (a_OPTION.preprocess
                 .is_enabled_extract_dependent_trinomial_exclusive_nor) {
-            for (const auto &constraint_ptr :
+            for (const auto& constraint_ptr :
                  reference.trinomial_exclusive_nor_ptrs) {
                 if (!constraint_ptr->is_enabled() ||
                     constraint_ptr->is_defining_dependent_variable()) {
@@ -174,7 +173,7 @@ class DependentBinaryVariableExtractor {
         }
 
         if (a_OPTION.preprocess.is_enabled_extract_dependent_all_or_nothing) {
-            for (const auto &constraint_ptr : reference.all_or_nothing_ptrs) {
+            for (const auto& constraint_ptr : reference.all_or_nothing_ptrs) {
                 if (!constraint_ptr->is_enabled() ||
                     constraint_ptr->is_defining_dependent_variable()) {
                     continue;
@@ -190,18 +189,18 @@ class DependentBinaryVariableExtractor {
 
         if (a_OPTION.preprocess
                 .is_enabled_extract_dependent_using_partial_feasible_enumeration) {
-            auto &constraint_groups = m_model_ptr->partial_feasible_enumerator()
+            auto& constraint_groups = m_model_ptr->partial_feasible_enumerator()
                                           .small_constraint_groups();
-            for (const auto &constraint_group : constraint_groups) {
-                const auto &EQUAL_VARIABLE_PAIRS =
+            for (const auto& constraint_group : constraint_groups) {
+                const auto& EQUAL_VARIABLE_PAIRS =
                     constraint_group.equal_variable_pairs;
-                for (const auto &equal_variable_pair : EQUAL_VARIABLE_PAIRS) {
+                for (const auto& equal_variable_pair : EQUAL_VARIABLE_PAIRS) {
                     is_consistent &= uf.unite(equal_variable_pair.first,
                                               equal_variable_pair.second, 0);
                 }
-                const auto &NOT_EQUAL_VARIABLE_PAIRS =
+                const auto& NOT_EQUAL_VARIABLE_PAIRS =
                     constraint_group.not_equal_variable_pairs;
-                for (const auto &not_equal_variable_pair :
+                for (const auto& not_equal_variable_pair :
                      NOT_EQUAL_VARIABLE_PAIRS) {
                     is_consistent &=
                         uf.unite(not_equal_variable_pair.first,
@@ -221,7 +220,7 @@ class DependentBinaryVariableExtractor {
         result.target_constraint_ptrs = std::move(target_constraint_ptrs);
 
         const auto GROUPS = uf.groups();
-        for (const auto &group : GROUPS) {
+        for (const auto& group : GROUPS) {
             auto      representative_variable_ptr = group.root;
             const int MEMBERS_SIZE                = group.members.size();
             if (MEMBERS_SIZE <= 1) {
@@ -245,9 +244,9 @@ class DependentBinaryVariableExtractor {
 
     /*************************************************************************/
     inline void apply(
-        const DependentBinaryVariableExtractorResult<T_Variable, T_Expression>
-            &a_RESULT) {
-        for (auto &constraint_ptr : a_RESULT.target_constraint_ptrs) {
+        const DependentBinaryVariableExtractorResult<T_Variable, T_Expression>&
+            a_RESULT) {
+        for (auto& constraint_ptr : a_RESULT.target_constraint_ptrs) {
             constraint_ptr->disable();
             constraint_ptr->set_is_defining_dependent_variable(true);
         }
@@ -257,13 +256,13 @@ class DependentBinaryVariableExtractor {
             return;
         }
 
-        auto &proxy = m_model_ptr->component_creator().create_expressions(
+        auto& proxy = m_model_ptr->component_creator().create_expressions(
             m_model_ptr->component_creator().make_unique_expression_name(
                 "additional"),
             ACTIONS_SIZE);
 
         for (int i = 0; i < ACTIONS_SIZE; i++) {
-            const auto &ACTION = a_RESULT.actions[i];
+            const auto& ACTION = a_RESULT.actions[i];
             if (ACTION.parity == 0) {
                 proxy(i) = ACTION.representative_variable_ptr->to_expression();
             } else {
@@ -278,7 +277,7 @@ class DependentBinaryVariableExtractor {
 
     /*************************************************************************/
     inline std::string format_message(
-        const DependentBinaryVariableAction<T_Variable, T_Expression> &a_ACTION)
+        const DependentBinaryVariableAction<T_Variable, T_Expression>& a_ACTION)
         const {
         if (a_ACTION.variable_ptr == nullptr ||
             a_ACTION.representative_variable_ptr == nullptr) {
@@ -297,9 +296,9 @@ class DependentBinaryVariableExtractor {
 
     /*************************************************************************/
     inline void print(
-        const DependentBinaryVariableExtractorResult<T_Variable, T_Expression>
-            &a_RESULT) const {
-        for (const auto &action : a_RESULT.actions) {
+        const DependentBinaryVariableExtractorResult<T_Variable, T_Expression>&
+            a_RESULT) const {
+        for (const auto& action : a_RESULT.actions) {
             const auto MESSAGE = this->format_message(action);
             if (!MESSAGE.empty()) {
                 utility::print_message(MESSAGE, true);
@@ -309,7 +308,7 @@ class DependentBinaryVariableExtractor {
 
     /*************************************************************************/
     inline DependentBinaryVariableExtractorResult<T_Variable, T_Expression> run(
-        const option::Option &a_OPTION, const bool a_IS_ENABLED_PRINT) {
+        const option::Option& a_OPTION, const bool a_IS_ENABLED_PRINT) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message("Extracting dependent binary variables...",
                                a_IS_ENABLED_PRINT);

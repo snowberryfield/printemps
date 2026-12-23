@@ -66,20 +66,20 @@ struct VariableExtension {
     int global_last_update_iteration;
 
     /// Constraint buffers (read-only during search)
-    std::vector<ConstraintCompact<T_Variable, T_Expression> *>
+    std::vector<ConstraintCompact<T_Variable, T_Expression>*>
         constraint_compact_ptrs;
     std::vector<
-        std::pair<ConstraintCompact<T_Variable, T_Expression> *, T_Expression>>
+        std::pair<ConstraintCompact<T_Variable, T_Expression>*, T_Expression>>
         constraint_sensitivities_compact;
 
     /// Modeling, preprocessing, and slack data (COLD)
     VariableType                         type;
-    Selection<T_Variable, T_Expression> *selection_ptr;
+    Selection<T_Variable, T_Expression>* selection_ptr;
 
-    std::vector<std::pair<Constraint<T_Variable, T_Expression> *, T_Expression>>
-        constraint_sensitivities;
-    std::vector<Constraint<T_Variable, T_Expression> *> related_constraint_ptrs;
-    Expression<T_Variable, T_Expression> *dependent_expression_ptr;
+    std::vector<std::pair<Constraint<T_Variable, T_Expression>*, T_Expression>>
+                                                       constraint_sensitivities;
+    std::vector<Constraint<T_Variable, T_Expression>*> related_constraint_ptrs;
+    Expression<T_Variable, T_Expression>*              dependent_expression_ptr;
 
     std::uint64_t hash;
 
@@ -107,7 +107,7 @@ class alignas(64) Variable {
     int           m_local_last_update_iteration;
     int           m_number_of_constraints;
     std::uint32_t m_flags;
-    void         *m_constraint_data_ptr;
+    void*         m_constraint_data_ptr;
     T_Expression  m_objective_sensitivity;
     double        m_lagrangian_coefficient;
 
@@ -128,22 +128,22 @@ class alignas(64) Variable {
 
     /*************************************************************************/
     /// Copy constructor
-    Variable(const Variable<T_Variable, T_Expression> &) = delete;
+    Variable(const Variable<T_Variable, T_Expression>&) = delete;
 
     /*************************************************************************/
     /// Copy assignment
-    Variable<T_Variable, T_Expression> &operator=(
-        const Variable<T_Variable, T_Expression> &) = delete;
+    Variable<T_Variable, T_Expression>& operator=(
+        const Variable<T_Variable, T_Expression>&) = delete;
 
    public:
     /*************************************************************************/
     /// Move constructor
-    Variable(Variable<T_Variable, T_Expression> &&) = default;
+    Variable(Variable<T_Variable, T_Expression>&&) = default;
 
     /*************************************************************************/
     /// Move assignment
-    Variable<T_Variable, T_Expression> &operator=(
-        Variable<T_Variable, T_Expression> &&) = default;
+    Variable<T_Variable, T_Expression>& operator=(
+        Variable<T_Variable, T_Expression>&&) = default;
 
     /*************************************************************************/
     inline static Variable<T_Variable, T_Expression> create_instance(void) {
@@ -218,23 +218,23 @@ class alignas(64) Variable {
 
     /*************************************************************************/
     inline void set_multi_dimensional_index(
-        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) {
+        const std::vector<int>& a_MULTI_DIMENSIONAL_INDEX) {
         m_extension->multi_dimensional_index = a_MULTI_DIMENSIONAL_INDEX;
     }
 
     /*************************************************************************/
-    inline const std::vector<int> &multi_dimensional_index(
+    inline const std::vector<int>& multi_dimensional_index(
         void) const noexcept {
         return m_extension->multi_dimensional_index;
     }
 
     /*************************************************************************/
-    inline void set_name(const std::string &a_NAME) {
+    inline void set_name(const std::string& a_NAME) {
         m_extension->name = a_NAME;
     }
 
     /*************************************************************************/
-    inline const std::string &name(void) const noexcept {
+    inline const std::string& name(void) const noexcept {
         return m_extension->name;
     }
 
@@ -306,7 +306,7 @@ class alignas(64) Variable {
 
     /*************************************************************************/
     inline T_Expression evaluate(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE)
         const noexcept {
         if (a_MOVE.is_binary_move) {
             if (this == a_MOVE.univariable.variable_ptr) {
@@ -335,7 +335,7 @@ class alignas(64) Variable {
             return this->value();
         }
 
-        for (const auto &alteration : a_MOVE.general.alterations) {
+        for (const auto& alteration : a_MOVE.general.alterations) {
             if (this == alteration.first) {
                 return alteration.second;
             }
@@ -575,7 +575,7 @@ class alignas(64) Variable {
     }
 
     /*************************************************************************/
-    inline void set_type(const VariableType &a_TYPE) noexcept {
+    inline void set_type(const VariableType& a_TYPE) noexcept {
         m_extension->type = a_TYPE;
     }
 
@@ -618,13 +618,13 @@ class alignas(64) Variable {
 
     /*************************************************************************/
     inline void set_selection_ptr(
-        Selection<T_Variable, T_Expression> *a_selection_ptr) {
+        Selection<T_Variable, T_Expression>* a_selection_ptr) {
         m_extension->selection_ptr = a_selection_ptr;
         m_extension->type          = VariableType::Selection;
     }
 
     /*************************************************************************/
-    inline Selection<T_Variable, T_Expression> *selection_ptr(void) const {
+    inline Selection<T_Variable, T_Expression>* selection_ptr(void) const {
         return m_extension->selection_ptr;
     }
 
@@ -662,7 +662,7 @@ class alignas(64) Variable {
 
     /*************************************************************************/
     inline void register_constraint_sensitivity(
-        Constraint<T_Variable, T_Expression> *a_constraint_ptr,
+        Constraint<T_Variable, T_Expression>* a_constraint_ptr,
         const T_Expression                    a_SENSITIVITY) {
         m_extension->constraint_sensitivities.emplace_back(a_constraint_ptr,
                                                            a_SENSITIVITY);
@@ -675,7 +675,7 @@ class alignas(64) Variable {
 
     /*************************************************************************/
     inline const std::vector<
-        std::pair<Constraint<T_Variable, T_Expression> *, T_Expression>> &
+        std::pair<Constraint<T_Variable, T_Expression>*, T_Expression>>&
     constraint_sensitivities(void) const {
         return m_extension->constraint_sensitivities;
     }
@@ -694,11 +694,11 @@ class alignas(64) Variable {
     /*************************************************************************/
     inline void setup_related_constraint_ptrs(void) {
         m_extension->related_constraint_ptrs.clear();
-        for (auto &&sensitivity : m_extension->constraint_sensitivities) {
+        for (auto&& sensitivity : m_extension->constraint_sensitivities) {
             m_extension->related_constraint_ptrs.push_back(sensitivity.first);
         }
         bool has_all_indices = true;
-        for (auto *constraint_ptr : m_extension->related_constraint_ptrs) {
+        for (auto* constraint_ptr : m_extension->related_constraint_ptrs) {
             if (!constraint_ptr->has_global_index()) {
                 has_all_indices = false;
                 break;
@@ -707,7 +707,7 @@ class alignas(64) Variable {
         if (has_all_indices) {
             std::sort(m_extension->related_constraint_ptrs.begin(),
                       m_extension->related_constraint_ptrs.end(),
-                      [](const auto &a_FIRST, const auto &a_SECOND) {
+                      [](const auto& a_FIRST, const auto& a_SECOND) {
                           return a_FIRST->global_index() <
                                  a_SECOND->global_index();
                       });
@@ -715,7 +715,7 @@ class alignas(64) Variable {
     }
 
     /*************************************************************************/
-    inline const std::vector<Constraint<T_Variable, T_Expression> *> &
+    inline const std::vector<Constraint<T_Variable, T_Expression>*>&
     related_constraint_ptrs(void) const {
         return m_extension->related_constraint_ptrs;
     }
@@ -725,7 +725,7 @@ class alignas(64) Variable {
         m_extension->constraint_sensitivities_compact.clear();
         m_extension->constraint_compact_ptrs.clear();
         m_flags |= VariableFlag::IS_ALL_ONE_CONSTRAINT_COEFFICIENTS;
-        for (const auto &sensitivity : m_extension->constraint_sensitivities) {
+        for (const auto& sensitivity : m_extension->constraint_sensitivities) {
             if (sensitivity.second != 1.0) {
                 m_flags &= ~VariableFlag::IS_ALL_ONE_CONSTRAINT_COEFFICIENTS;
             }
@@ -735,7 +735,7 @@ class alignas(64) Variable {
         std::sort(
             m_extension->constraint_sensitivities_compact.begin(),
             m_extension->constraint_sensitivities_compact.end(),
-            [](const auto &a_FIRST, const auto &a_SECOND) {
+            [](const auto& a_FIRST, const auto& a_SECOND) {
                 const int FIRST_INDEX =
                     a_FIRST.first != nullptr ? a_FIRST.first->global_index : -1;
                 const int SECOND_INDEX = a_SECOND.first != nullptr
@@ -749,7 +749,7 @@ class alignas(64) Variable {
         if (this->is_all_one_constraint_coefficients()) {
             m_extension->constraint_compact_ptrs.reserve(
                 m_number_of_constraints);
-            for (const auto &pair :
+            for (const auto& pair :
                  m_extension->constraint_sensitivities_compact) {
                 m_extension->constraint_compact_ptrs.push_back(pair.first);
             }
@@ -767,19 +767,19 @@ class alignas(64) Variable {
     }
 
     /*************************************************************************/
-    inline const ConstraintCompact<T_Variable, T_Expression>
-        *const *constraint_compact_ptrs_data(void) const noexcept {
+    inline const ConstraintCompact<T_Variable, T_Expression>* const*
+    constraint_compact_ptrs_data(void) const noexcept {
         return static_cast<
-            const ConstraintCompact<T_Variable, T_Expression> *const *>(
+            const ConstraintCompact<T_Variable, T_Expression>* const*>(
             m_constraint_data_ptr);
     }
 
     /*************************************************************************/
-    inline const std::pair<ConstraintCompact<T_Variable, T_Expression> *,
-                           T_Expression> *
+    inline const std::pair<ConstraintCompact<T_Variable, T_Expression>*,
+                           T_Expression>*
     constraint_sensitivities_compact_data(void) const noexcept {
         return static_cast<const std::pair<
-            ConstraintCompact<T_Variable, T_Expression> *, T_Expression> *>(
+            ConstraintCompact<T_Variable, T_Expression>*, T_Expression>*>(
             m_constraint_data_ptr);
     }
 
@@ -789,21 +789,21 @@ class alignas(64) Variable {
     }
 
     /*************************************************************************/
-    inline const std::vector<std::pair<
-        ConstraintCompact<T_Variable, T_Expression> *, T_Expression>> &
+    inline const std::vector<
+        std::pair<ConstraintCompact<T_Variable, T_Expression>*, T_Expression>>&
     constraint_sensitivities_compact(void) const noexcept {
         return m_extension->constraint_sensitivities_compact;
     }
 
     /*************************************************************************/
-    inline const std::vector<ConstraintCompact<T_Variable, T_Expression> *> &
+    inline const std::vector<ConstraintCompact<T_Variable, T_Expression>*>&
     constraint_compact_ptrs(void) const noexcept {
         return m_extension->constraint_compact_ptrs;
     }
 
     /*************************************************************************/
     inline void set_dependent_expression_ptr(
-        Expression<T_Variable, T_Expression> *a_expression_ptr) {
+        Expression<T_Variable, T_Expression>* a_expression_ptr) {
         m_extension->dependent_expression_ptr = a_expression_ptr;
 
         if (m_extension->type == VariableType::Binary) {
@@ -824,9 +824,9 @@ class alignas(64) Variable {
     }
 
     /*************************************************************************/
-    inline Expression<T_Variable, T_Expression> *dependent_expression_ptr(
+    inline Expression<T_Variable, T_Expression>* dependent_expression_ptr(
         void) const {
-        return const_cast<Expression<T_Variable, T_Expression> *>(
+        return const_cast<Expression<T_Variable, T_Expression>*>(
             m_extension->dependent_expression_ptr);
     }
 
@@ -837,7 +837,7 @@ class alignas(64) Variable {
          * preprocess::remove_redundant_set_variables().
          */
         std::uint64_t hash = 0;
-        for (const auto &sensitivity : m_extension->constraint_sensitivities) {
+        for (const auto& sensitivity : m_extension->constraint_sensitivities) {
             const auto KEY = static_cast<std::uint64_t>(
                 sensitivity.first->has_global_index()
                     ? (sensitivity.first->global_index() + 1)
@@ -869,7 +869,7 @@ class alignas(64) Variable {
 
     /*************************************************************************/
     inline Expression<T_Variable, T_Expression> to_expression(void) const {
-        std::unordered_map<Variable<T_Variable, T_Expression> *, T_Expression>
+        std::unordered_map<Variable<T_Variable, T_Expression>*, T_Expression>
             sensitivity;
 
         sensitivity[this->reference()] = 1;
@@ -878,8 +878,8 @@ class alignas(64) Variable {
     }
 
     /*************************************************************************/
-    inline Variable<T_Variable, T_Expression> *reference(void) const {
-        return const_cast<Variable<T_Variable, T_Expression> *>(this);
+    inline Variable<T_Variable, T_Expression>* reference(void) const {
+        return const_cast<Variable<T_Variable, T_Expression>*>(this);
     }
 
     /*************************************************************************/
@@ -893,7 +893,7 @@ class alignas(64) Variable {
     }
 
     /*************************************************************************/
-    inline Variable<T_Variable, T_Expression> &operator=(
+    inline Variable<T_Variable, T_Expression>& operator=(
         const T_Variable a_VALUE) {
         if (m_value != a_VALUE && this->is_fixed()) {
             throw std::runtime_error(utility::format_error_location(

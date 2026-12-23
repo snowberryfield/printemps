@@ -19,17 +19,17 @@ class DirectedGraph : public AbstractBase<T> {
     std::vector<int>                       m_in_degrees;
 
     /*************************************************************************/
-    inline void dfs_tarjan(const int a_NODE_INDEX, int &a_current_order,
-                           std::vector<int>            &a_dfs_order,
-                           std::vector<int>            &a_lowlink,
-                           std::vector<bool>           &a_is_on_stack,
-                           std::vector<int>            &a_stack,
-                           std::vector<std::vector<T>> &a_components) const {
+    inline void dfs_tarjan(const int a_NODE_INDEX, int& a_current_order,
+                           std::vector<int>&            a_dfs_order,
+                           std::vector<int>&            a_lowlink,
+                           std::vector<bool>&           a_is_on_stack,
+                           std::vector<int>&            a_stack,
+                           std::vector<std::vector<T>>& a_components) const {
         a_dfs_order[a_NODE_INDEX] = a_lowlink[a_NODE_INDEX] = a_current_order++;
         a_stack.push_back(a_NODE_INDEX);
         a_is_on_stack[a_NODE_INDEX] = true;
 
-        for (const auto &adj : m_successors[a_NODE_INDEX]) {
+        for (const auto& adj : m_successors[a_NODE_INDEX]) {
             const int NEXT_INDEX = adj.node_index;
             if (a_dfs_order[NEXT_INDEX] < 0) {
                 this->dfs_tarjan(NEXT_INDEX, a_current_order, a_dfs_order,
@@ -65,7 +65,7 @@ class DirectedGraph : public AbstractBase<T> {
     }
 
     /*************************************************************************/
-    explicit DirectedGraph(const std::vector<T> &a_NODES) : AbstractBase<T>() {
+    explicit DirectedGraph(const std::vector<T>& a_NODES) : AbstractBase<T>() {
         this->initialize();
         this->add_nodes(a_NODES);
     }
@@ -82,7 +82,7 @@ class DirectedGraph : public AbstractBase<T> {
     }
 
     /*************************************************************************/
-    inline int add_node(const T &a_NODE, const double a_WEIGHT = 0.0) override {
+    inline int add_node(const T& a_NODE, const double a_WEIGHT = 0.0) override {
         const auto [INDEX, IS_NEW] = this->register_node(a_NODE, a_WEIGHT);
         if (IS_NEW) {
             m_successors.emplace_back();
@@ -93,7 +93,7 @@ class DirectedGraph : public AbstractBase<T> {
     }
 
     /*************************************************************************/
-    inline int add_edge(const T &a_SOURCE, const T &a_TARGET,
+    inline int add_edge(const T& a_SOURCE, const T& a_TARGET,
                         const double a_WEIGHT = 0.0) {
         const int SOURCE_INDEX = this->add_node(a_SOURCE);
         const int TARGET_INDEX = this->add_node(a_TARGET);
@@ -111,14 +111,14 @@ class DirectedGraph : public AbstractBase<T> {
     }
 
     /*************************************************************************/
-    inline bool has_edge(const T &a_SOURCE, const T &a_TARGET) const {
+    inline bool has_edge(const T& a_SOURCE, const T& a_TARGET) const {
         const int SOURCE_INDEX = this->node_index(a_SOURCE);
         const int TARGET_INDEX = this->node_index(a_TARGET);
         if (SOURCE_INDEX < 0 || TARGET_INDEX < 0) {
             return false;
         }
 
-        for (const auto &adj : m_successors[SOURCE_INDEX]) {
+        for (const auto& adj : m_successors[SOURCE_INDEX]) {
             if (adj.node_index == TARGET_INDEX) {
                 return true;
             }
@@ -127,7 +127,7 @@ class DirectedGraph : public AbstractBase<T> {
     }
 
     /*************************************************************************/
-    inline int in_degree(const T &a_NODE) const {
+    inline int in_degree(const T& a_NODE) const {
         const int INDEX = this->node_index(a_NODE);
         if (INDEX < 0) {
             return 0;
@@ -136,7 +136,7 @@ class DirectedGraph : public AbstractBase<T> {
     }
 
     /*************************************************************************/
-    inline int out_degree(const T &a_NODE) const {
+    inline int out_degree(const T& a_NODE) const {
         const int INDEX = this->node_index(a_NODE);
         if (INDEX < 0) {
             return 0;
@@ -145,36 +145,36 @@ class DirectedGraph : public AbstractBase<T> {
     }
 
     /*************************************************************************/
-    inline std::vector<T> successors(const T &a_NODE) const {
+    inline std::vector<T> successors(const T& a_NODE) const {
         const int INDEX = this->node_index(a_NODE);
         if (INDEX < 0) {
             return {};
         }
         std::vector<T> result;
         result.reserve(m_successors[INDEX].size());
-        for (const auto &adj : m_successors[INDEX]) {
+        for (const auto& adj : m_successors[INDEX]) {
             result.push_back(this->m_nodes[adj.node_index]);
         }
         return result;
     }
 
     /*************************************************************************/
-    inline std::vector<T> predecessors(const T &a_NODE) const {
+    inline std::vector<T> predecessors(const T& a_NODE) const {
         const int INDEX = this->node_index(a_NODE);
         if (INDEX < 0) {
             return {};
         }
         std::vector<T> result;
         result.reserve(m_predecessors[INDEX].size());
-        for (const auto &adj : m_predecessors[INDEX]) {
+        for (const auto& adj : m_predecessors[INDEX]) {
             result.push_back(this->m_nodes[adj.node_index]);
         }
         return result;
     }
 
     /*************************************************************************/
-    inline const std::vector<AdjacentNode> &successor_nodes(
-        const T &a_NODE) const {
+    inline const std::vector<AdjacentNode>& successor_nodes(
+        const T& a_NODE) const {
         static const std::vector<AdjacentNode> EMPTY_ADJACENT_NODES;
         const int                              INDEX = this->node_index(a_NODE);
         if (INDEX < 0) {
@@ -184,8 +184,8 @@ class DirectedGraph : public AbstractBase<T> {
     }
 
     /*************************************************************************/
-    inline const std::vector<AdjacentNode> &predecessor_nodes(
-        const T &a_NODE) const {
+    inline const std::vector<AdjacentNode>& predecessor_nodes(
+        const T& a_NODE) const {
         static const std::vector<AdjacentNode> EMPTY_ADJACENT_NODES;
         const int                              INDEX = this->node_index(a_NODE);
         if (INDEX < 0) {
@@ -214,7 +214,7 @@ class DirectedGraph : public AbstractBase<T> {
             const int SOURCE_INDEX = queue[head++];
             topological_order.push_back(this->m_nodes[SOURCE_INDEX]);
 
-            for (const auto &adj : m_successors[SOURCE_INDEX]) {
+            for (const auto& adj : m_successors[SOURCE_INDEX]) {
                 const int TARGET_INDEX = adj.node_index;
                 in_degrees[TARGET_INDEX]--;
                 if (in_degrees[TARGET_INDEX] == 0) {
@@ -249,7 +249,7 @@ class DirectedGraph : public AbstractBase<T> {
             const int SOURCE_INDEX = queue[head++];
             count++;
 
-            for (const auto &adj : m_successors[SOURCE_INDEX]) {
+            for (const auto& adj : m_successors[SOURCE_INDEX]) {
                 const int TARGET_INDEX = adj.node_index;
                 in_degrees[TARGET_INDEX]--;
                 if (in_degrees[TARGET_INDEX] == 0) {

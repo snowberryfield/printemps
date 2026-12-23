@@ -34,13 +34,12 @@ class ConstraintProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     /// Copy constructor
-    ConstraintProxy(const ConstraintProxy<T_Variable, T_Expression> &) =
-        default;
+    ConstraintProxy(const ConstraintProxy<T_Variable, T_Expression>&) = default;
 
     /*************************************************************************/
     /// Copy assignment
-    ConstraintProxy<T_Variable, T_Expression> &operator=(
-        const ConstraintProxy<T_Variable, T_Expression> &) = delete;
+    ConstraintProxy<T_Variable, T_Expression>& operator=(
+        const ConstraintProxy<T_Variable, T_Expression>&) = delete;
 
     /*************************************************************************/
     ConstraintProxy(const int a_ID) : multi_array::MultiArrayShape(a_ID) {
@@ -54,7 +53,7 @@ class ConstraintProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    ConstraintProxy(const int a_ID, const std::vector<int> &a_SHAPE)
+    ConstraintProxy(const int a_ID, const std::vector<int>& a_SHAPE)
         : multi_array::MultiArrayShape(a_ID, a_SHAPE) {
         this->setup_constraints();
     }
@@ -76,7 +75,7 @@ class ConstraintProxy : public multi_array::MultiArrayShape {
         int flat_index = 0;
 
         std::vector<int> multi_dimensional_index(this->number_of_dimensions());
-        for (auto &&constraint : m_constraints) {
+        for (auto&& constraint : m_constraints) {
             constraint.set_proxy_index(this->index());
             constraint.set_flat_index(flat_index);
             this->update_multi_dimensional_index(&multi_dimensional_index,
@@ -89,12 +88,12 @@ class ConstraintProxy : public multi_array::MultiArrayShape {
    public:
     /*************************************************************************/
     /// Move constructor
-    ConstraintProxy(ConstraintProxy<T_Variable, T_Expression> &&) = default;
+    ConstraintProxy(ConstraintProxy<T_Variable, T_Expression>&&) = default;
 
     /*************************************************************************/
     /// Move assignment
-    ConstraintProxy<T_Variable, T_Expression> &operator=(
-        ConstraintProxy<T_Variable, T_Expression> &&) = default;
+    ConstraintProxy<T_Variable, T_Expression>& operator=(
+        ConstraintProxy<T_Variable, T_Expression>&&) = default;
 
     /*************************************************************************/
     inline static ConstraintProxy<T_Variable, T_Expression> create_instance(
@@ -121,7 +120,7 @@ class ConstraintProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     inline static ConstraintProxy<T_Variable, T_Expression> create_instance(
-        const int a_ID, const std::vector<int> &a_SHAPE) {
+        const int a_ID, const std::vector<int>& a_SHAPE) {
         /**
          * When instantiation, instead of constructor, create_instance() should
          * be called.
@@ -131,7 +130,7 @@ class ConstraintProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline void set_name(const std::string &a_NAME) {
+    inline void set_name(const std::string& a_NAME) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -141,7 +140,7 @@ class ConstraintProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline const std::string &name(void) const {
+    inline const std::string& name(void) const {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -151,25 +150,25 @@ class ConstraintProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline std::vector<Constraint<T_Variable, T_Expression>> &
+    inline std::vector<Constraint<T_Variable, T_Expression>>&
     flat_indexed_constraints(void) {
         return m_constraints;
     }
 
     /*************************************************************************/
-    inline const std::vector<Constraint<T_Variable, T_Expression>> &
+    inline const std::vector<Constraint<T_Variable, T_Expression>>&
     flat_indexed_constraints(void) const {
         return m_constraints;
     }
 
     /*************************************************************************/
-    inline Constraint<T_Variable, T_Expression> &flat_indexed_constraints(
+    inline Constraint<T_Variable, T_Expression>& flat_indexed_constraints(
         const int a_FLAT_INDEX) {
         return m_constraints[a_FLAT_INDEX];
     }
 
     /*************************************************************************/
-    inline const Constraint<T_Variable, T_Expression> &flat_indexed_constraints(
+    inline const Constraint<T_Variable, T_Expression>& flat_indexed_constraints(
         const int a_FLAT_INDEX) const {
         return m_constraints[a_FLAT_INDEX];
     }
@@ -236,7 +235,7 @@ class ConstraintProxy : public multi_array::MultiArrayShape {
     /*************************************************************************/
     inline void enable(void) {
         /// This method enables all expressions simultaneously.
-        for (auto &&constraint : m_constraints) {
+        for (auto&& constraint : m_constraints) {
             constraint.enable();
         }
     }
@@ -244,25 +243,25 @@ class ConstraintProxy : public multi_array::MultiArrayShape {
     /*************************************************************************/
     inline void disable(void) {
         /// This method disables all expressions simultaneously.
-        for (auto &&constraint : m_constraints) {
+        for (auto&& constraint : m_constraints) {
             constraint.disable();
         }
     }
 
     /*************************************************************************/
-    inline Constraint<T_Variable, T_Expression> &operator[](int a_FLAT_INDEX) {
+    inline Constraint<T_Variable, T_Expression>& operator[](int a_FLAT_INDEX) {
         return m_constraints[a_FLAT_INDEX];
     }
 
     /*************************************************************************/
-    inline const Constraint<T_Variable, T_Expression> &operator[](
+    inline const Constraint<T_Variable, T_Expression>& operator[](
         int a_FLAT_INDEX) const {
         return m_constraints[a_FLAT_INDEX];
     }
 
     /*************************************************************************/
-    inline Constraint<T_Variable, T_Expression> &operator()(
-        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) {
+    inline Constraint<T_Variable, T_Expression>& operator()(
+        const std::vector<int>& a_MULTI_DIMENSIONAL_INDEX) {
         const int MULTI_DIMENSIONAL_INDEX_SIZE =
             a_MULTI_DIMENSIONAL_INDEX.size();
         if (this->number_of_dimensions() != MULTI_DIMENSIONAL_INDEX_SIZE) {
@@ -277,8 +276,8 @@ class ConstraintProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline const Constraint<T_Variable, T_Expression> &operator()(
-        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) const {
+    inline const Constraint<T_Variable, T_Expression>& operator()(
+        const std::vector<int>& a_MULTI_DIMENSIONAL_INDEX) const {
         if (this->number_of_dimensions() != a_MULTI_DIMENSIONAL_INDEX.size()) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
@@ -292,20 +291,20 @@ class ConstraintProxy : public multi_array::MultiArrayShape {
 
     /*************************************************************************/
     template <class... Args>
-    inline Constraint<T_Variable, T_Expression> &operator()(Args... args) {
+    inline Constraint<T_Variable, T_Expression>& operator()(Args... args) {
         return this->operator()({args...});
     }
 
     /*************************************************************************/
     template <class... Args>
-    inline const Constraint<T_Variable, T_Expression> &operator()(
+    inline const Constraint<T_Variable, T_Expression>& operator()(
         Args... args) const {
         return this->operator()({args...});
     }
 
     /*************************************************************************/
-    inline ConstraintProxy<T_Variable, T_Expression> &operator=(
-        const Constraint<T_Variable, T_Expression> &a_CONSTRAINT) {
+    inline ConstraintProxy<T_Variable, T_Expression>& operator=(
+        const Constraint<T_Variable, T_Expression>& a_CONSTRAINT) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,

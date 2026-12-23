@@ -12,17 +12,16 @@ namespace printemps::neighborhood {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 using Alteration =
-    std::pair<model_component::Variable<T_Variable, T_Expression> *,
-              T_Variable>;
+    std::pair<model_component::Variable<T_Variable, T_Expression>*, T_Variable>;
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 struct GeneralMoveData {
     std::vector<Alteration<T_Variable, T_Expression>> alterations;
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         related_constraint_ptrs;
-    model_component::Constraint<T_Variable, T_Expression>
-        *associated_constraint_ptr;
+    model_component::Constraint<T_Variable, T_Expression>*
+        associated_constraint_ptr;
 
     /*************************************************************************/
     GeneralMoveData(void)
@@ -31,17 +30,17 @@ struct GeneralMoveData {
           associated_constraint_ptr(nullptr) {
     }
 
-    ~GeneralMoveData(void)                                  = default;
-    GeneralMoveData(const GeneralMoveData &)                = default;
-    GeneralMoveData(GeneralMoveData &&) noexcept            = default;
-    GeneralMoveData &operator=(const GeneralMoveData &)     = default;
-    GeneralMoveData &operator=(GeneralMoveData &&) noexcept = default;
+    ~GeneralMoveData(void)                                 = default;
+    GeneralMoveData(const GeneralMoveData&)                = default;
+    GeneralMoveData(GeneralMoveData&&) noexcept            = default;
+    GeneralMoveData& operator=(const GeneralMoveData&)     = default;
+    GeneralMoveData& operator=(GeneralMoveData&&) noexcept = default;
 };
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 struct UnivariableMoveData {
-    model_component::Variable<T_Variable, T_Expression> *variable_ptr;
+    model_component::Variable<T_Variable, T_Expression>* variable_ptr;
     T_Variable                                           target_value;
     int                                                  move_index;
 };
@@ -50,9 +49,9 @@ struct UnivariableMoveData {
 template <class T_Variable, class T_Expression>
 struct BivariableMoveData {
     Alteration<T_Variable, T_Expression> alterations[2];
-    model_component::Constraint<T_Variable, T_Expression>
-        *associated_constraint_ptr;
-    int  move_index;
+    model_component::Constraint<T_Variable, T_Expression>*
+        associated_constraint_ptr;
+    int move_index;
 };
 
 /*****************************************************************************/
@@ -82,7 +81,7 @@ struct Move {
 
     /*************************************************************************/
     Move(void) {
-        std::memset(static_cast<void *>(&this->general), 0,
+        std::memset(static_cast<void*>(&this->general), 0,
                     sizeof(GeneralMoveData<T_Variable, T_Expression>));
         this->overlap_rate                 = 0.0f;
         this->hash                         = 0;
@@ -104,7 +103,7 @@ struct Move {
     }
 
     /*************************************************************************/
-    Move(const Move &a_OTHER)
+    Move(const Move& a_OTHER)
         : overlap_rate(a_OTHER.overlap_rate),
           hash(a_OTHER.hash),
           type(a_OTHER.type),
@@ -115,11 +114,11 @@ struct Move {
           is_special_neighborhood_move(a_OTHER.is_special_neighborhood_move),
           is_available(a_OTHER.is_available) {
         if (this->is_univariable_move) {
-            std::memset(static_cast<void *>(&this->general), 0,
+            std::memset(static_cast<void*>(&this->general), 0,
                         sizeof(GeneralMoveData<T_Variable, T_Expression>));
             this->univariable = a_OTHER.univariable;
         } else if (this->is_bivariable_move) {
-            std::memset(static_cast<void *>(&this->general), 0,
+            std::memset(static_cast<void*>(&this->general), 0,
                         sizeof(GeneralMoveData<T_Variable, T_Expression>));
             this->bivariable = a_OTHER.bivariable;
         } else {
@@ -129,7 +128,7 @@ struct Move {
     }
 
     /*************************************************************************/
-    Move(Move &&a_other) noexcept
+    Move(Move&& a_other) noexcept
         : overlap_rate(a_other.overlap_rate),
           hash(a_other.hash),
           type(a_other.type),
@@ -140,11 +139,11 @@ struct Move {
           is_special_neighborhood_move(a_other.is_special_neighborhood_move),
           is_available(a_other.is_available) {
         if (this->is_univariable_move) {
-            std::memset(static_cast<void *>(&this->general), 0,
+            std::memset(static_cast<void*>(&this->general), 0,
                         sizeof(GeneralMoveData<T_Variable, T_Expression>));
             this->univariable = a_other.univariable;
         } else if (this->is_bivariable_move) {
-            std::memset(static_cast<void *>(&this->general), 0,
+            std::memset(static_cast<void*>(&this->general), 0,
                         sizeof(GeneralMoveData<T_Variable, T_Expression>));
             this->bivariable = a_other.bivariable;
         } else {
@@ -154,7 +153,7 @@ struct Move {
     }
 
     /*************************************************************************/
-    Move &operator=(const Move &a_OTHER) {
+    Move& operator=(const Move& a_OTHER) {
         if (this == &a_OTHER) {
             return *this;
         }
@@ -163,7 +162,7 @@ struct Move {
                 this->general = a_OTHER.general;
             } else {
                 this->general.~GeneralMoveData();
-                std::memset(static_cast<void *>(&this->general), 0,
+                std::memset(static_cast<void*>(&this->general), 0,
                             sizeof(GeneralMoveData<T_Variable, T_Expression>));
                 if (a_OTHER.is_univariable_move) {
                     this->univariable = a_OTHER.univariable;
@@ -195,7 +194,7 @@ struct Move {
     }
 
     /*************************************************************************/
-    Move &operator=(Move &&a_other) noexcept {
+    Move& operator=(Move&& a_other) noexcept {
         if (this == &a_other) {
             return *this;
         }
@@ -204,7 +203,7 @@ struct Move {
                 this->general = std::move(a_other.general);
             } else {
                 this->general.~GeneralMoveData();
-                std::memset(static_cast<void *>(&this->general), 0,
+                std::memset(static_cast<void*>(&this->general), 0,
                             sizeof(GeneralMoveData<T_Variable, T_Expression>));
                 if (a_other.is_univariable_move) {
                     this->univariable = a_other.univariable;
@@ -236,7 +235,7 @@ struct Move {
     }
 
     /*************************************************************************/
-    friend void swap(Move &a_FIRST, Move &a_SECOND) noexcept {
+    friend void swap(Move& a_FIRST, Move& a_SECOND) noexcept {
         if (a_FIRST.is_general_move() != a_SECOND.is_general_move() ||
             a_FIRST.is_univariable_move != a_SECOND.is_univariable_move) {
             Move temporary(std::move(a_FIRST));
@@ -282,7 +281,7 @@ struct Move {
     }
 
     /*************************************************************************/
-    inline GeneralMoveData<T_Variable, T_Expression> &as_general(void) {
+    inline GeneralMoveData<T_Variable, T_Expression>& as_general(void) {
         if (!this->is_general_move()) {
             this->is_univariable_move = false;
             this->is_bivariable_move  = false;
@@ -292,11 +291,11 @@ struct Move {
     }
 
     /*************************************************************************/
-    inline BivariableMoveData<T_Variable, T_Expression> &as_bivariable(void) {
+    inline BivariableMoveData<T_Variable, T_Expression>& as_bivariable(void) {
         if (this->is_general_move()) {
             this->general.~GeneralMoveData();
         }
-        std::memset(static_cast<void *>(&this->general), 0,
+        std::memset(static_cast<void*>(&this->general), 0,
                     sizeof(GeneralMoveData<T_Variable, T_Expression>));
         this->is_univariable_move          = false;
         this->is_bivariable_move           = true;
@@ -352,7 +351,7 @@ struct Move {
                    (this->bivariable.alterations[1].first != nullptr &&
                     this->bivariable.alterations[1].first->is_fixed());
         }
-        for (const auto &alteration : this->general.alterations) {
+        for (const auto& alteration : this->general.alterations) {
             if (alteration.first->is_fixed()) {
                 return true;
             }
@@ -375,7 +374,7 @@ struct Move {
                     this->bivariable.alterations[1].first->type() ==
                         model_component::VariableType::Selection);
         }
-        for (const auto &alteration : this->general.alterations) {
+        for (const auto& alteration : this->general.alterations) {
             if (alteration.first->type() ==
                 model_component::VariableType::Selection) {
                 return true;
@@ -404,7 +403,7 @@ struct Move {
             return false;
         }
         if (this->is_bivariable_move) {
-            for (const auto &alt : this->bivariable.alterations) {
+            for (const auto& alt : this->bivariable.alterations) {
                 if (alt.first == nullptr) {
                     continue;
                 }
@@ -415,7 +414,7 @@ struct Move {
             }
             return false;
         }
-        for (const auto &alteration : this->general.alterations) {
+        for (const auto& alteration : this->general.alterations) {
             if (alteration.second < alteration.first->lower_bound()) {
                 return true;
             }
@@ -440,7 +439,7 @@ struct Move {
                     this->bivariable.alterations[1]
                         .first->is_objective_improvable());
         }
-        for (const auto &alteration : this->general.alterations) {
+        for (const auto& alteration : this->general.alterations) {
             if (alteration.first->is_objective_improvable()) {
                 return true;
             }
@@ -462,7 +461,7 @@ struct Move {
                     this->bivariable.alterations[1]
                         .first->is_feasibility_improvable());
         }
-        for (const auto &alteration : this->general.alterations) {
+        for (const auto& alteration : this->general.alterations) {
             if (alteration.first->is_feasibility_improvable()) {
                 return true;
             }
@@ -485,7 +484,7 @@ struct Move {
             return this->univariable.variable_ptr->is_objective_improvable();
         }
         if (this->is_bivariable_move) {
-            for (const auto &alt : this->bivariable.alterations) {
+            for (const auto& alt : this->bivariable.alterations) {
                 if (alt.first == nullptr || alt.first->value() == alt.second) {
                     continue;
                 }
@@ -495,7 +494,7 @@ struct Move {
             }
             return false;
         }
-        for (const auto &alteration : this->general.alterations) {
+        for (const auto& alteration : this->general.alterations) {
             if (alteration.first->value() == alteration.second) {
                 continue;
             }
@@ -522,7 +521,7 @@ struct Move {
             return this->univariable.variable_ptr->is_feasibility_improvable();
         }
         if (this->is_bivariable_move) {
-            for (const auto &alt : this->bivariable.alterations) {
+            for (const auto& alt : this->bivariable.alterations) {
                 if (alt.first == nullptr || alt.first->value() == alt.second) {
                     continue;
                 }
@@ -532,7 +531,7 @@ struct Move {
             }
             return false;
         }
-        for (const auto &alteration : this->general.alterations) {
+        for (const auto& alteration : this->general.alterations) {
             if (alteration.first->value() == alteration.second) {
                 continue;
             }
@@ -567,13 +566,13 @@ struct Move {
 
     /*************************************************************************/
     static inline float compute_overlap_rate(
-        const model_component::Variable<T_Variable, T_Expression>
-            *a_FIRST_VARIABLE_PTR,
-        const model_component::Variable<T_Variable, T_Expression>
-            *a_SECOND_VARIABLE_PTR) {
-        const auto &FIRST_CONSTRAINTS =
+        const model_component::Variable<T_Variable, T_Expression>*
+            a_FIRST_VARIABLE_PTR,
+        const model_component::Variable<T_Variable, T_Expression>*
+            a_SECOND_VARIABLE_PTR) {
+        const auto& FIRST_CONSTRAINTS =
             a_FIRST_VARIABLE_PTR->related_constraint_ptrs();
-        const auto &SECOND_CONSTRAINTS =
+        const auto& SECOND_CONSTRAINTS =
             a_SECOND_VARIABLE_PTR->related_constraint_ptrs();
 
         const int FIRST_SIZE  = FIRST_CONSTRAINTS.size();
@@ -643,11 +642,11 @@ struct Move {
             return;
         }
 
-        auto &union_ptrs_vector =
+        auto& union_ptrs_vector =
             this->general.alterations.front().first->related_constraint_ptrs();
 
         std::unordered_set<
-            model_component::Constraint<T_Variable, T_Expression> *>
+            model_component::Constraint<T_Variable, T_Expression>*>
             union_ptrs(union_ptrs_vector.begin(), union_ptrs_vector.end());
 
         if (union_ptrs.size() == 0) {
@@ -658,10 +657,10 @@ struct Move {
         auto intersection_ptrs = union_ptrs;
 
         for (int i = 1; i < ALTERATIONS_SIZE; i++) {
-            auto &related_constraint_ptrs_vector =
+            auto& related_constraint_ptrs_vector =
                 this->general.alterations[i].first->related_constraint_ptrs();
             std::unordered_set<
-                model_component::Constraint<T_Variable, T_Expression> *>
+                model_component::Constraint<T_Variable, T_Expression>*>
                 related_constraint_ptrs(related_constraint_ptrs_vector.begin(),
                                         related_constraint_ptrs_vector.end());
 
@@ -719,7 +718,7 @@ struct Move {
             return;
         }
         std::uint_fast64_t hash = 0;
-        for (const auto &alteration : this->general.alterations) {
+        for (const auto& alteration : this->general.alterations) {
             if (alteration.first != nullptr &&
                 alteration.first->has_global_index()) {
                 const auto KEY = static_cast<std::uint_fast64_t>(
@@ -736,10 +735,10 @@ struct Move {
         if (!this->is_general_move()) {
             return;
         }
-        std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+        std::vector<model_component::Constraint<T_Variable, T_Expression>*>
             related_constraint_ptrs;
-        for (const auto &alteration : this->general.alterations) {
-            const auto &VARIABLE_PTR = alteration.first;
+        for (const auto& alteration : this->general.alterations) {
+            const auto& VARIABLE_PTR = alteration.first;
             related_constraint_ptrs.insert(
                 related_constraint_ptrs.end(),
                 VARIABLE_PTR->related_constraint_ptrs().begin(),
@@ -750,7 +749,7 @@ struct Move {
     }
 
     /*************************************************************************/
-    inline std::vector<model_component::Variable<T_Variable, T_Expression> *>
+    inline std::vector<model_component::Variable<T_Variable, T_Expression>*>
     related_variable_ptrs_vector(void) const {
         if (this->is_univariable_move) {
             if (this->univariable.variable_ptr != nullptr) {
@@ -759,7 +758,7 @@ struct Move {
             return {};
         }
         if (this->is_bivariable_move) {
-            std::vector<model_component::Variable<T_Variable, T_Expression> *>
+            std::vector<model_component::Variable<T_Variable, T_Expression>*>
                 result;
             if (this->bivariable.alterations[0].first != nullptr) {
                 result.push_back(this->bivariable.alterations[0].first);
@@ -769,9 +768,9 @@ struct Move {
             }
             return result;
         }
-        std::vector<model_component::Variable<T_Variable, T_Expression> *>
+        std::vector<model_component::Variable<T_Variable, T_Expression>*>
             result;
-        for (const auto &alteration : this->general.alterations) {
+        for (const auto& alteration : this->general.alterations) {
             result.push_back(alteration.first);
         }
         return result;
@@ -784,7 +783,7 @@ struct Move {
         }
         std::stable_sort(this->general.related_constraint_ptrs.begin(),
                          this->general.related_constraint_ptrs.end(),
-                         [](const auto &a_FIRST, const auto &a_SECOND) {
+                         [](const auto& a_FIRST, const auto& a_SECOND) {
                              return a_FIRST->global_index() <
                                     a_SECOND->global_index();
                          });
@@ -825,7 +824,7 @@ struct Move {
         flip_move.hash                         = this->hash;
         flip_move.overlap_rate                 = this->overlap_rate;
 
-        auto *variable_ptr = this->univariable.variable_ptr;
+        auto* variable_ptr = this->univariable.variable_ptr;
         flip_move.general.alterations.emplace_back(variable_ptr,
                                                    1 - variable_ptr->value());
         flip_move.general.related_constraint_ptrs =
@@ -861,7 +860,7 @@ struct Move {
         transition_move.hash                         = this->hash;
         transition_move.overlap_rate                 = this->overlap_rate;
 
-        auto *variable_ptr = this->univariable.variable_ptr;
+        auto* variable_ptr = this->univariable.variable_ptr;
         transition_move.general.alterations.emplace_back(
             variable_ptr, this->univariable.target_value);
         transition_move.general.related_constraint_ptrs =
@@ -897,24 +896,24 @@ struct Move {
         transition_move.hash         = this->hash;
         transition_move.overlap_rate = this->overlap_rate;
 
-        auto *variable_first_ptr  = this->bivariable.alterations[0].first;
-        auto *variable_second_ptr = this->bivariable.alterations[1].first;
+        auto* variable_first_ptr  = this->bivariable.alterations[0].first;
+        auto* variable_second_ptr = this->bivariable.alterations[1].first;
 
         transition_move.general.alterations.emplace_back(
             variable_first_ptr, this->bivariable.alterations[0].second);
         transition_move.general.alterations.emplace_back(
             variable_second_ptr, this->bivariable.alterations[1].second);
 
-        const auto &FIRST_CONSTRAINTS =
+        const auto& FIRST_CONSTRAINTS =
             variable_first_ptr != nullptr
                 ? variable_first_ptr->related_constraint_ptrs()
-                : std::vector<model_component::Constraint<T_Variable,
-                                                          T_Expression> *>{};
-        const auto &SECOND_CONSTRAINTS =
+                : std::vector<
+                      model_component::Constraint<T_Variable, T_Expression>*>{};
+        const auto& SECOND_CONSTRAINTS =
             variable_second_ptr != nullptr
                 ? variable_second_ptr->related_constraint_ptrs()
-                : std::vector<model_component::Constraint<T_Variable,
-                                                          T_Expression> *>{};
+                : std::vector<
+                      model_component::Constraint<T_Variable, T_Expression>*>{};
 
         transition_move.general.related_constraint_ptrs.clear();
         transition_move.general.related_constraint_ptrs.reserve(
@@ -923,7 +922,7 @@ struct Move {
             FIRST_CONSTRAINTS.begin(), FIRST_CONSTRAINTS.end(),
             SECOND_CONSTRAINTS.begin(), SECOND_CONSTRAINTS.end(),
             std::back_inserter(transition_move.general.related_constraint_ptrs),
-            [](const auto *a_FIRST, const auto *a_SECOND) {
+            [](const auto* a_FIRST, const auto* a_SECOND) {
                 return a_FIRST->global_index() < a_SECOND->global_index();
             });
 
@@ -970,25 +969,25 @@ static_assert(sizeof(Move<int, double>) == 64,
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
-inline std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+inline std::vector<model_component::Constraint<T_Variable, T_Expression>*>
 collect_bivariable_related_constraint_ptrs(
-    const Move<T_Variable, T_Expression> &a_MOVE) {
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    const Move<T_Variable, T_Expression>& a_MOVE) {
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         constraint_ptrs;
     if (!a_MOVE.is_bivariable_move) {
         return constraint_ptrs;
     }
 
-    auto *first_variable_ptr  = a_MOVE.bivariable.alterations[0].first;
-    auto *second_variable_ptr = a_MOVE.bivariable.alterations[1].first;
+    auto* first_variable_ptr  = a_MOVE.bivariable.alterations[0].first;
+    auto* second_variable_ptr = a_MOVE.bivariable.alterations[1].first;
     static const std::vector<
-        model_component::Constraint<T_Variable, T_Expression> *>
+        model_component::Constraint<T_Variable, T_Expression>*>
                 EMPTY_CONSTRAINTS;
-    const auto &FIRST_CONSTRAINTS =
+    const auto& FIRST_CONSTRAINTS =
         first_variable_ptr != nullptr
             ? first_variable_ptr->related_constraint_ptrs()
             : EMPTY_CONSTRAINTS;
-    const auto &SECOND_CONSTRAINTS =
+    const auto& SECOND_CONSTRAINTS =
         second_variable_ptr != nullptr
             ? second_variable_ptr->related_constraint_ptrs()
             : EMPTY_CONSTRAINTS;
@@ -998,7 +997,7 @@ collect_bivariable_related_constraint_ptrs(
     std::set_union(FIRST_CONSTRAINTS.begin(), FIRST_CONSTRAINTS.end(),
                    SECOND_CONSTRAINTS.begin(), SECOND_CONSTRAINTS.end(),
                    std::back_inserter(constraint_ptrs),
-                   [](const auto *a_FIRST, const auto *a_SECOND) {
+                   [](const auto* a_FIRST, const auto* a_SECOND) {
                        return a_FIRST->global_index() <
                               a_SECOND->global_index();
                    });
@@ -1008,23 +1007,23 @@ collect_bivariable_related_constraint_ptrs(
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 inline void merge_related_constraint_ptrs(
-    const Move<T_Variable, T_Expression> &a_MOVE_FIRST,
-    const Move<T_Variable, T_Expression> &a_MOVE_SECOND,
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
-        *a_result_constraint_ptrs) {
+    const Move<T_Variable, T_Expression>& a_MOVE_FIRST,
+    const Move<T_Variable, T_Expression>& a_MOVE_SECOND,
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>*
+        a_result_constraint_ptrs) {
     const auto BIVARIABLE_FIRST_CONSTRAINTS =
         collect_bivariable_related_constraint_ptrs(a_MOVE_FIRST);
     const auto BIVARIABLE_SECOND_CONSTRAINTS =
         collect_bivariable_related_constraint_ptrs(a_MOVE_SECOND);
 
-    const auto &FIRST_CONSTRAINTS =
+    const auto& FIRST_CONSTRAINTS =
         a_MOVE_FIRST.is_univariable_move
             ? a_MOVE_FIRST.univariable.variable_ptr->related_constraint_ptrs()
         : a_MOVE_FIRST.is_bivariable_move
             ? BIVARIABLE_FIRST_CONSTRAINTS
             : a_MOVE_FIRST.general.related_constraint_ptrs;
 
-    const auto &SECOND_CONSTRAINTS =
+    const auto& SECOND_CONSTRAINTS =
         a_MOVE_SECOND.is_univariable_move
             ? a_MOVE_SECOND.univariable.variable_ptr->related_constraint_ptrs()
         : a_MOVE_SECOND.is_bivariable_move
@@ -1037,7 +1036,7 @@ inline void merge_related_constraint_ptrs(
     std::set_union(FIRST_CONSTRAINTS.begin(), FIRST_CONSTRAINTS.end(),
                    SECOND_CONSTRAINTS.begin(), SECOND_CONSTRAINTS.end(),
                    std::back_inserter(*a_result_constraint_ptrs),
-                   [](const auto *a_FIRST, const auto *a_SECOND) {
+                   [](const auto* a_FIRST, const auto* a_SECOND) {
                        return a_FIRST->global_index() <
                               a_SECOND->global_index();
                    });
@@ -1046,12 +1045,12 @@ inline void merge_related_constraint_ptrs(
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 inline Move<T_Variable, T_Expression> operator+(
-    const Move<T_Variable, T_Expression> &a_MOVE_FIRST,
-    const Move<T_Variable, T_Expression> &a_MOVE_SECOND) {
+    const Move<T_Variable, T_Expression>& a_MOVE_FIRST,
+    const Move<T_Variable, T_Expression>& a_MOVE_SECOND) {
     auto result = a_MOVE_FIRST;
     result.as_general();
 
-    const auto &FIRST_ALTERATIONS =
+    const auto& FIRST_ALTERATIONS =
         a_MOVE_FIRST.is_univariable_move
             ? std::vector<Alteration<T_Variable,
                                      T_Expression>>{{a_MOVE_FIRST.univariable
@@ -1066,7 +1065,7 @@ inline Move<T_Variable, T_Expression> operator+(
                                                             .alterations[1]}
             : a_MOVE_FIRST.general.alterations;
 
-    const auto &SECOND_ALTERATIONS =
+    const auto& SECOND_ALTERATIONS =
         a_MOVE_SECOND.is_univariable_move
             ? std::vector<Alteration<T_Variable,
                                      T_Expression>>{{a_MOVE_SECOND.univariable
@@ -1105,12 +1104,12 @@ inline Move<T_Variable, T_Expression> operator+(
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 inline std::optional<Move<T_Variable, T_Expression>> try_create_chain_move(
-    const Move<T_Variable, T_Expression> &a_MOVE_FIRST,
-    const Move<T_Variable, T_Expression> &a_MOVE_SECOND,
+    const Move<T_Variable, T_Expression>& a_MOVE_FIRST,
+    const Move<T_Variable, T_Expression>& a_MOVE_SECOND,
     const float                           a_THRESHOLD) {
-    auto get_variable = [](const Move<T_Variable, T_Expression> &a_MOVE,
+    auto get_variable = [](const Move<T_Variable, T_Expression>& a_MOVE,
                            const int                             a_INDEX)
-        -> model_component::Variable<T_Variable, T_Expression> * {
+        -> model_component::Variable<T_Variable, T_Expression>* {
         if (a_MOVE.is_univariable_move) {
             return a_INDEX == 0 ? a_MOVE.univariable.variable_ptr : nullptr;
         }
@@ -1121,7 +1120,7 @@ inline std::optional<Move<T_Variable, T_Expression>> try_create_chain_move(
         return a_MOVE.general.alterations[a_INDEX].first;
     };
     auto get_alterations_size =
-        [](const Move<T_Variable, T_Expression> &a_MOVE) -> int {
+        [](const Move<T_Variable, T_Expression>& a_MOVE) -> int {
         return a_MOVE.is_univariable_move
                    ? (a_MOVE.univariable.variable_ptr != nullptr ? 1 : 0)
                : a_MOVE.is_bivariable_move ? 2
@@ -1156,8 +1155,8 @@ inline std::optional<Move<T_Variable, T_Expression>> try_create_chain_move(
         FIRST_ALTERATIONS_SIZE + SECOND_ALTERATIONS_SIZE;
 
     if (TOTAL_ALTERATIONS_SIZE == 2) {
-        auto *first_variable_ptr  = get_variable(a_MOVE_FIRST, 0);
-        auto *second_variable_ptr = get_variable(a_MOVE_SECOND, 0);
+        auto* first_variable_ptr  = get_variable(a_MOVE_FIRST, 0);
+        auto* second_variable_ptr = get_variable(a_MOVE_SECOND, 0);
 
         const int FIRST_SIZE =
             first_variable_ptr->related_constraint_ptrs().size();
@@ -1184,11 +1183,11 @@ inline std::optional<Move<T_Variable, T_Expression>> try_create_chain_move(
             return std::nullopt;
         }
     } else {
-        auto       *first_variable_ptr = get_variable(a_MOVE_FIRST, 0);
-        const auto &UNION_PTRS_VECTOR =
+        auto*       first_variable_ptr = get_variable(a_MOVE_FIRST, 0);
+        const auto& UNION_PTRS_VECTOR =
             first_variable_ptr->related_constraint_ptrs();
         std::unordered_set<
-            model_component::Constraint<T_Variable, T_Expression> *>
+            model_component::Constraint<T_Variable, T_Expression>*>
             union_ptrs(UNION_PTRS_VECTOR.begin(), UNION_PTRS_VECTOR.end());
 
         if (union_ptrs.empty()) {
@@ -1198,12 +1197,12 @@ inline std::optional<Move<T_Variable, T_Expression>> try_create_chain_move(
         auto intersection_ptrs = union_ptrs;
 
         auto process_variable =
-            [&](model_component::Variable<T_Variable, T_Expression>
-                    *a_variable_ptr) {
-                const auto &RELATED_CONSTRAINT_PTRS =
+            [&](model_component::Variable<T_Variable, T_Expression>*
+                    a_variable_ptr) {
+                const auto& RELATED_CONSTRAINT_PTRS =
                     a_variable_ptr->related_constraint_ptrs();
                 std::unordered_set<
-                    model_component::Constraint<T_Variable, T_Expression> *>
+                    model_component::Constraint<T_Variable, T_Expression>*>
                     related_ptrs(RELATED_CONSTRAINT_PTRS.begin(),
                                  RELATED_CONSTRAINT_PTRS.end());
                 utility::update_union_set(&union_ptrs, related_ptrs);
@@ -1236,7 +1235,7 @@ inline std::optional<Move<T_Variable, T_Expression>> try_create_chain_move(
         Move<T_Variable, T_Expression> result;
         result.as_bivariable();
         auto get_first_alteration =
-            [](const Move<T_Variable, T_Expression> &a_MOVE)
+            [](const Move<T_Variable, T_Expression>& a_MOVE)
             -> Alteration<T_Variable, T_Expression> {
             if (a_MOVE.is_univariable_move) {
                 return {a_MOVE.univariable.variable_ptr,
@@ -1314,8 +1313,8 @@ inline std::optional<Move<T_Variable, T_Expression>> try_create_chain_move(
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
-inline bool operator==(const Move<T_Variable, T_Expression> &a_MOVE_FIRST,
-                       const Move<T_Variable, T_Expression> &a_MOVE_SECOND) {
+inline bool operator==(const Move<T_Variable, T_Expression>& a_MOVE_FIRST,
+                       const Move<T_Variable, T_Expression>& a_MOVE_SECOND) {
     if (a_MOVE_FIRST.is_univariable_move != a_MOVE_SECOND.is_univariable_move ||
         a_MOVE_FIRST.is_bivariable_move != a_MOVE_SECOND.is_bivariable_move) {
         return false;
@@ -1367,8 +1366,8 @@ inline bool operator==(const Move<T_Variable, T_Expression> &a_MOVE_FIRST,
 
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
-inline bool operator!=(const Move<T_Variable, T_Expression> &a_MOVE_FIRST,
-                       const Move<T_Variable, T_Expression> &a_MOVE_SECOND) {
+inline bool operator!=(const Move<T_Variable, T_Expression>& a_MOVE_FIRST,
+                       const Move<T_Variable, T_Expression>& a_MOVE_SECOND) {
     return !(a_MOVE_FIRST == a_MOVE_SECOND);
 }
 

@@ -50,7 +50,7 @@ struct MatrixModel {
     bool                is_minimization;
 
     // Model reference and mapping dictionaries
-    const model_handler::Reference<int, double> *reference_ptr;
+    const model_handler::Reference<int, double>* reference_ptr;
     utility::DenseIndexMap<model_component::Variable<int, double>>
         variable_index_map;
     utility::DenseIndexMap<model_component::Constraint<int, double>>
@@ -117,11 +117,11 @@ struct MatrixModel {
         this->dual_constraint_coefficients =
             this->constraint_coefficients.transpose();
 
-        const auto &ROW_SCALER    = this->constraint_coefficients.row_scaler;
-        const auto &COLUMN_SCALER = this->constraint_coefficients.column_scaler;
+        const auto& ROW_SCALER    = this->constraint_coefficients.row_scaler;
+        const auto& COLUMN_SCALER = this->constraint_coefficients.column_scaler;
 
-        const auto &ROW_SCALER_INVERSE    = ROW_SCALER.inverse();
-        const auto &COLUMN_SCALER_INVERSE = COLUMN_SCALER.inverse();
+        const auto& ROW_SCALER_INVERSE    = ROW_SCALER.inverse();
+        const auto& COLUMN_SCALER_INVERSE = COLUMN_SCALER.inverse();
 
         COLUMN_SCALER_INVERSE.dot(&this->objective_coefficients);
         COLUMN_SCALER.dot(&this->variable_lower_bounds);

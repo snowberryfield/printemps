@@ -11,7 +11,7 @@ namespace printemps::error_handler {
 class InfeasibleError : public std::runtime_error {
    public:
     /*************************************************************************/
-    explicit InfeasibleError(const std::string &a_MESSAGE)
+    explicit InfeasibleError(const std::string& a_MESSAGE)
         : std::runtime_error(a_MESSAGE) {
     }
 };

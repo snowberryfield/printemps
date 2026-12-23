@@ -30,8 +30,8 @@ TEST(TestProblemSizeReducerBasic, setup) {
 TEST(TestProblemSizeReducerBasic, apply) {
     model::Model<int, double> model;
 
-    auto &x  = model.create_variables("x", 2, 0, 10);
-    auto &c0 = model.create_constraint("c0", x(0) <= 5);
+    auto& x  = model.create_variables("x", 2, 0, 10);
+    auto& c0 = model.create_constraint("c0", x(0) <= 5);
 
     model.builder().update_derived_components(true, false, 1);
 
@@ -56,7 +56,7 @@ TEST(TestProblemSizeReducerBasic, apply) {
 /*****************************************************************************/
 TEST(TestProblemSizeReducerBasic, format_message) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 1, 0, 10);
+    auto&                     x = model.create_variables("x", 1, 0, 10);
     x(0).set_name("x");
 
     auto action = preprocess::ProblemReductionAction<int, double>::fix_variable(
@@ -111,7 +111,7 @@ TEST(TestProblemSizeReducerBasic, is_preprocess) {
 TEST(TestProblemSizeReducerBasic, run) {
     model::Model<int, double> model;
 
-    auto &x = model.create_variables("x", 10, -10, 10);
+    auto& x = model.create_variables("x", 10, -10, 10);
     model.minimize(x.sum());
     model.create_constraint("g_0", 2 * x(0) == 4);
     model.create_constraint("g_1", 3 * x(1) <= 10);
@@ -173,7 +173,7 @@ TEST(TestProblemSizeReducerBasic, LABEL_IMPLICIT_FIXED_VARIABLE) {
 TEST(TestProblemSizeReducerBasic, remove_insensitive_variables) {
     model::Model<int, double> model;
 
-    auto &x = model.create_variables("x", 10, 0, 1);
+    auto& x = model.create_variables("x", 10, 0, 1);
     model.minimize(x.sum());
     model.builder().update_derived_components(true, false, 1);
 
@@ -191,7 +191,7 @@ TEST(TestProblemSizeReducerBasic, remove_insensitive_variables) {
 TEST(TestProblemSizeReducerBasic, remove_inactive_binary_variables) {
     model::Model<int, double> model;
 
-    auto &x = model.create_variables("x", 2, 0, 1);
+    auto& x = model.create_variables("x", 2, 0, 1);
     model.minimize(x(0) + x(1));
     model.create_constraint("c0", x(0) + x(1) <= 0);
 
@@ -209,7 +209,7 @@ TEST(TestProblemSizeReducerBasic, remove_inactive_binary_variables) {
     /// InactiveBinaryOne: minimize -y(0) - y(1) s.t. y(0) + y(1) >= 1
     {
         model::Model<int, double> model_one;
-        auto                     &y = model_one.create_variables("y", 2, 0, 1);
+        auto&                     y = model_one.create_variables("y", 2, 0, 1);
         model_one.minimize(-y(0) - y(1));
         model_one.create_constraint("c0", y(0) + y(1) >= 1);
         model_one.builder().update_derived_components(true, false, 1);
@@ -230,7 +230,7 @@ TEST(TestProblemSizeReducerBasic,
      remove_redundant_constraints_with_tightening_variable_bounds) {
     model::Model<int, double> model;
 
-    auto &x = model.create_variables("x", 4, 0, 10);
+    auto& x = model.create_variables("x", 4, 0, 10);
     model.create_constraint("c0", x(0) <= 5);
     model.create_constraint("c1", x(0) <= 3);
 
@@ -247,7 +247,7 @@ TEST(TestProblemSizeReducerBasic,
     /// Infeasible constraint throws error_handler::InfeasibleError
     {
         model::Model<int, double> model_infeasible;
-        auto &y = model_infeasible.create_variables("y", 2, 0, 1);
+        auto& y = model_infeasible.create_variables("y", 2, 0, 1);
         model_infeasible.create_constraint("c_bad", y(0) + y(1) >= 5);
         model_infeasible.builder().update_derived_components(true, false, 1);
 
@@ -265,7 +265,7 @@ TEST(TestProblemSizeReducerBasic,
 TEST(TestProblemSizeReducerBasic, remove_implicit_fixed_variables) {
     model::Model<int, double> model;
 
-    auto &x = model.create_variables("x", 2, 5, 5);
+    auto& x = model.create_variables("x", 2, 5, 5);
     model.builder().update_derived_components(true, false, 1);
 
     preprocess::ProblemSizeReducerBasic<int, double> problem_size_reducer_basic(

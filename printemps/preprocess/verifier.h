@@ -26,7 +26,7 @@ struct CorrectionAction {
     }
 
     /*************************************************************************/
-    CorrectionAction(const std::string &a_VARIABLE_NAME,
+    CorrectionAction(const std::string& a_VARIABLE_NAME,
                      const T_Variable a_OLD_VALUE, const T_Variable a_NEW_VALUE)
         : variable_name(a_VARIABLE_NAME),
           old_value(a_OLD_VALUE),
@@ -47,7 +47,7 @@ class Verifier {
     inline static const std::string LABEL = "Verifier";
 
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -56,7 +56,7 @@ class Verifier {
     }
 
     /*************************************************************************/
-    Verifier(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    Verifier(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -66,7 +66,7 @@ class Verifier {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         this->m_model_ptr = a_model_ptr;
     }
@@ -95,15 +95,15 @@ class Verifier {
 
     /*************************************************************************/
     inline std::string format_correction_message(
-        const CorrectionAction<T_Variable> &a_ACTION) const {
+        const CorrectionAction<T_Variable>& a_ACTION) const {
         return "Correct initial value: " + a_ACTION.variable_name + " from " +
                std::to_string(a_ACTION.old_value) + " to " +
                std::to_string(a_ACTION.new_value);
     }
 
     /*************************************************************************/
-    inline void print(const VerifierResult<T_Variable> &a_RESULT) const {
-        for (const auto &action : a_RESULT.corrections) {
+    inline void print(const VerifierResult<T_Variable>& a_RESULT) const {
+        for (const auto& action : a_RESULT.corrections) {
             utility::print_warning(this->format_correction_message(action),
                                    true);
         }
@@ -112,15 +112,15 @@ class Verifier {
     /*************************************************************************/
     inline void verify_and_correct_selection_variables_initial_values(
         const bool                                 a_IS_ENABLED_CORRECTION,
-        std::vector<CorrectionAction<T_Variable>> *a_actions_ptr) {
+        std::vector<CorrectionAction<T_Variable>>* a_actions_ptr) {
         if (!a_IS_ENABLED_CORRECTION) {
-            for (auto &&selection : m_model_ptr->selections()) {
-                model_component::Variable<T_Variable, T_Expression>
-                    *selected_variable_ptr = nullptr;
-                int  selected_count        = 0;
-                int  fixed_selected_count  = 0;
+            for (auto&& selection : m_model_ptr->selections()) {
+                model_component::Variable<T_Variable, T_Expression>*
+                    selected_variable_ptr = nullptr;
+                int selected_count        = 0;
+                int fixed_selected_count  = 0;
 
-                for (auto &&variable_ptr : selection.variable_ptrs) {
+                for (auto&& variable_ptr : selection.variable_ptrs) {
                     const T_Variable VALUE = variable_ptr->value();
                     if (VALUE == 1) {
                         selected_variable_ptr = variable_ptr;
@@ -166,27 +166,27 @@ class Verifier {
         }
 
         std::unordered_map<
-            model_component::Constraint<T_Variable, T_Expression> *,
+            model_component::Constraint<T_Variable, T_Expression>*,
             T_Expression>
             related_constraint_ptr_values;
-        for (auto &&selection : m_model_ptr->selections()) {
-            for (auto &&constraint_ptr : selection.related_constraint_ptrs) {
+        for (auto&& selection : m_model_ptr->selections()) {
+            for (auto&& constraint_ptr : selection.related_constraint_ptrs) {
                 related_constraint_ptr_values[constraint_ptr] =
                     static_cast<T_Expression>(0);
             }
         }
 
-        for (auto &&selection : m_model_ptr->selections()) {
-            std::vector<model_component::Variable<T_Variable, T_Expression> *>
+        for (auto&& selection : m_model_ptr->selections()) {
+            std::vector<model_component::Variable<T_Variable, T_Expression>*>
                 fixed_selected_variable_ptrs;
-            std::vector<model_component::Variable<T_Variable, T_Expression> *>
+            std::vector<model_component::Variable<T_Variable, T_Expression>*>
                 selected_variable_ptrs;
-            std::vector<model_component::Variable<T_Variable, T_Expression> *>
+            std::vector<model_component::Variable<T_Variable, T_Expression>*>
                 fixed_invalid_variable_ptrs;
-            std::vector<model_component::Variable<T_Variable, T_Expression> *>
+            std::vector<model_component::Variable<T_Variable, T_Expression>*>
                 invalid_variable_ptrs;
 
-            for (auto &&variable_ptr : selection.variable_ptrs) {
+            for (auto&& variable_ptr : selection.variable_ptrs) {
                 if (variable_ptr->value() == 1) {
                     selected_variable_ptrs.push_back(variable_ptr);
                     if (variable_ptr->is_fixed()) {
@@ -234,7 +234,7 @@ class Verifier {
                         "binary constraint."));
                 }
 
-                for (auto &&variable_ptr : invalid_variable_ptrs) {
+                for (auto&& variable_ptr : invalid_variable_ptrs) {
                     const T_Variable OLD_VALUE = variable_ptr->value();
                     const T_Variable NEW_VALUE = 0;
 
@@ -260,7 +260,7 @@ class Verifier {
 
                 auto selected_variable_ptr =
                     fixed_selected_variable_ptrs.front();
-                for (auto &&variable_ptr : selected_variable_ptrs) {
+                for (auto&& variable_ptr : selected_variable_ptrs) {
                     if (variable_ptr != selected_variable_ptr) {
                         const T_Variable OLD_VALUE = 1;
                         const T_Variable NEW_VALUE = 0;
@@ -274,7 +274,7 @@ class Verifier {
 
                 selected_variable_ptr->set_value_if_mutable(1);
 
-                for (auto &&sensitivity :
+                for (auto&& sensitivity :
                      selected_variable_ptr->constraint_sensitivities()) {
                     related_constraint_ptr_values[sensitivity.first] +=
                         sensitivity.second;
@@ -292,12 +292,12 @@ class Verifier {
                         "There are more than one selected variables."));
                 }
 
-                model_component::Variable<T_Variable, T_Expression>
-                    *selected_variable_ptr = nullptr;
-                int  best_violation        = std::numeric_limits<int>::max();
-                for (auto &&variable_ptr : selected_variable_ptrs) {
+                model_component::Variable<T_Variable, T_Expression>*
+                    selected_variable_ptr = nullptr;
+                int best_violation        = std::numeric_limits<int>::max();
+                for (auto&& variable_ptr : selected_variable_ptrs) {
                     int violation = 0;
-                    for (auto &&sensitivity :
+                    for (auto&& sensitivity :
                          variable_ptr->constraint_sensitivities()) {
                         const auto CONSTRAINT_VALUE =
                             related_constraint_ptr_values[sensitivity.first] +
@@ -336,7 +336,7 @@ class Verifier {
                         "unknown reasons."));
                 };
 
-                for (auto &&variable_ptr : selected_variable_ptrs) {
+                for (auto&& variable_ptr : selected_variable_ptrs) {
                     if (variable_ptr != selected_variable_ptr) {
                         const T_Variable OLD_VALUE = 1;
                         const T_Variable NEW_VALUE = 0;
@@ -351,7 +351,7 @@ class Verifier {
 
                 selected_variable_ptr->set_value_if_mutable(1);
 
-                for (auto &&sensitivity :
+                for (auto&& sensitivity :
                      selected_variable_ptr->constraint_sensitivities()) {
                     related_constraint_ptr_values[sensitivity.first] +=
                         sensitivity.second;
@@ -369,15 +369,15 @@ class Verifier {
                         "There is no selected variables."));
                 }
 
-                model_component::Variable<T_Variable, T_Expression>
-                    *selected_variable_ptr = nullptr;
-                int  best_violation        = std::numeric_limits<int>::max();
-                for (auto &&variable_ptr : selection.variable_ptrs) {
+                model_component::Variable<T_Variable, T_Expression>*
+                    selected_variable_ptr = nullptr;
+                int best_violation        = std::numeric_limits<int>::max();
+                for (auto&& variable_ptr : selection.variable_ptrs) {
                     if (variable_ptr->is_fixed()) {
                         continue;
                     }
                     int violation = 0;
-                    for (auto &&sensitivity :
+                    for (auto&& sensitivity :
                          variable_ptr->constraint_sensitivities()) {
                         const auto CONSTRAINT_VALUE =
                             related_constraint_ptr_values[sensitivity.first] +
@@ -422,7 +422,7 @@ class Verifier {
                                                 0, 1);
                 }
 
-                for (auto &&sensitivity :
+                for (auto&& sensitivity :
                      selected_variable_ptr->constraint_sensitivities()) {
                     related_constraint_ptr_values[sensitivity.first] +=
                         sensitivity.second;
@@ -456,8 +456,8 @@ class Verifier {
     /*************************************************************************/
     inline void verify_and_correct_binary_variables_initial_values(
         const bool                                 a_IS_ENABLED_CORRECTION,
-        std::vector<CorrectionAction<T_Variable>> *a_actions_ptr) {
-        for (auto &&variable_ptr :
+        std::vector<CorrectionAction<T_Variable>>* a_actions_ptr) {
+        for (auto&& variable_ptr :
              m_model_ptr->reference().variable_type.binary_variable_ptrs) {
             if (variable_ptr->value() == 0 || variable_ptr->value() == 1) {
                 continue;
@@ -511,8 +511,8 @@ class Verifier {
     /*************************************************************************/
     inline void verify_and_correct_integer_variables_initial_values(
         const bool                                 a_IS_ENABLED_CORRECTION,
-        std::vector<CorrectionAction<T_Variable>> *a_actions_ptr) {
-        for (auto &&variable_ptr :
+        std::vector<CorrectionAction<T_Variable>>* a_actions_ptr) {
+        for (auto&& variable_ptr :
              m_model_ptr->reference().variable_type.integer_variable_ptrs) {
             if (variable_ptr->value() >= variable_ptr->lower_bound() &&
                 variable_ptr->value() <= variable_ptr->upper_bound()) {

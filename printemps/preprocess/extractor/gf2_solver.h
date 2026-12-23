@@ -11,7 +11,7 @@ namespace printemps::preprocess {
 template <class T_Variable, class T_Expression>
 struct GF2SolverResult {
     bool is_solved;
-    std::vector<std::pair<model_component::Variable<T_Variable, T_Expression> *,
+    std::vector<std::pair<model_component::Variable<T_Variable, T_Expression>*,
                           T_Variable>>
         fixed_variables;
 };
@@ -23,7 +23,7 @@ class GF2Solver {
     inline static const std::string LABEL = "GF2 Solver";
 
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -32,7 +32,7 @@ class GF2Solver {
     }
 
     /*************************************************************************/
-    GF2Solver(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    GF2Solver(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -42,7 +42,7 @@ class GF2Solver {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         this->m_model_ptr = a_model_ptr;
     }
@@ -57,24 +57,22 @@ class GF2Solver {
         /**
          * Set up number of GF(2) equations.
          */
-        auto &gf2_constraint_ptrs =
+        auto& gf2_constraint_ptrs =
             m_model_ptr->reference().constraint_type.gf2_ptrs;
         const int GF2_CONSTRAINT_PTRS_SIZE = gf2_constraint_ptrs.size();
 
         /**
          * Set up binary/key variables sets.
          */
-        std::unordered_set<
-            model_component::Variable<T_Variable, T_Expression> *>
+        std::unordered_set<model_component::Variable<T_Variable, T_Expression>*>
             binary_variable_ptrs;
-        std::unordered_set<
-            model_component::Variable<T_Variable, T_Expression> *>
+        std::unordered_set<model_component::Variable<T_Variable, T_Expression>*>
             key_variable_ptrs;
 
-        for (const auto &constraint_ptr : gf2_constraint_ptrs) {
-            auto &expression       = constraint_ptr->expression();
+        for (const auto& constraint_ptr : gf2_constraint_ptrs) {
+            auto& expression       = constraint_ptr->expression();
             auto  key_variable_ptr = constraint_ptr->key_variable_ptr();
-            for (const auto &sensitivity : expression.sensitivities()) {
+            for (const auto& sensitivity : expression.sensitivities()) {
                 if (sensitivity.first != key_variable_ptr) {
                     binary_variable_ptrs.insert(sensitivity.first);
                 } else {
@@ -109,12 +107,12 @@ class GF2Solver {
             constraint_map(m_model_ptr->reference().number_of_constraints());
 
         int variable_index = 0;
-        for (const auto &variable_ptr : binary_variable_ptrs) {
+        for (const auto& variable_ptr : binary_variable_ptrs) {
             variable_map.insert(variable_ptr, variable_index++);
         }
 
         int constraint_index = 0;
-        for (const auto &constraint_ptr : gf2_constraint_ptrs) {
+        for (const auto& constraint_ptr : gf2_constraint_ptrs) {
             constraint_map.insert(constraint_ptr, constraint_index++);
         }
 
@@ -125,11 +123,11 @@ class GF2Solver {
                                             GF2_CONSTRAINT_PTRS_SIZE);
         std::vector<int>      constant_values(GF2_CONSTRAINT_PTRS_SIZE, 0);
 
-        for (const auto &constraint_ptr : gf2_constraint_ptrs) {
-            auto &expression       = constraint_ptr->expression();
+        for (const auto& constraint_ptr : gf2_constraint_ptrs) {
+            auto& expression       = constraint_ptr->expression();
             auto  key_variable_ptr = constraint_ptr->key_variable_ptr();
             int   row              = constraint_map.forward_at(constraint_ptr);
-            for (const auto &sensitivity : expression.sensitivities()) {
+            for (const auto& sensitivity : expression.sensitivities()) {
                 if (sensitivity.first != key_variable_ptr) {
                     int column = variable_map.forward_at(sensitivity.first);
                     binary_matrix[row][column] = 1;
@@ -140,7 +138,7 @@ class GF2Solver {
         }
 
         auto  matrix_result = binary_matrix.inverse_and_rank();
-        auto &inverse       = matrix_result.first;
+        auto& inverse       = matrix_result.first;
         int   rank          = matrix_result.second;
 
         /**
@@ -156,21 +154,21 @@ class GF2Solver {
          */
         auto solution = inverse.dot(constant_values);
 
-        std::unordered_map<
-            model_component::Variable<T_Variable, T_Expression> *, T_Variable>
+        std::unordered_map<model_component::Variable<T_Variable, T_Expression>*,
+                           T_Variable>
             evaluated_values;
 
         for (int i = 0; i < GF2_CONSTRAINT_PTRS_SIZE; i++) {
-            auto *variable_ptr = variable_map.reverse_at(i);
+            auto* variable_ptr = variable_map.reverse_at(i);
             result.fixed_variables.emplace_back(variable_ptr, solution[i]);
             evaluated_values[variable_ptr] = solution[i];
         }
 
-        for (const auto &constraint_ptr : gf2_constraint_ptrs) {
-            auto  &expression       = constraint_ptr->expression();
+        for (const auto& constraint_ptr : gf2_constraint_ptrs) {
+            auto&  expression       = constraint_ptr->expression();
             auto   key_variable_ptr = constraint_ptr->key_variable_ptr();
             double value            = expression.constant_value();
-            for (const auto &sensitivity : expression.sensitivities()) {
+            for (const auto& sensitivity : expression.sensitivities()) {
                 if (sensitivity.first != key_variable_ptr) {
                     value += evaluated_values[sensitivity.first];
                 }
@@ -188,19 +186,19 @@ class GF2Solver {
 
     /*************************************************************************/
     inline void apply(
-        const GF2SolverResult<T_Variable, T_Expression> &a_RESULT) {
+        const GF2SolverResult<T_Variable, T_Expression>& a_RESULT) {
         if (!a_RESULT.is_solved) {
             return;
         }
-        for (const auto &pair : a_RESULT.fixed_variables) {
+        for (const auto& pair : a_RESULT.fixed_variables) {
             pair.first->fix_by(pair.second);
         }
     }
 
     /*************************************************************************/
     inline std::string format_message(
-        const std::pair<model_component::Variable<T_Variable, T_Expression> *,
-                        T_Variable> &a_PAIR) const {
+        const std::pair<model_component::Variable<T_Variable, T_Expression>*,
+                        T_Variable>& a_PAIR) const {
         if (a_PAIR.first == nullptr) {
             return "";
         }
@@ -210,9 +208,9 @@ class GF2Solver {
 
     /*************************************************************************/
     inline void print(
-        const GF2SolverResult<T_Variable, T_Expression> &a_RESULT) const {
+        const GF2SolverResult<T_Variable, T_Expression>& a_RESULT) const {
         if (a_RESULT.is_solved) {
-            for (const auto &pair : a_RESULT.fixed_variables) {
+            for (const auto& pair : a_RESULT.fixed_variables) {
                 const auto MESSAGE = this->format_message(pair);
                 if (!MESSAGE.empty()) {
                     utility::print_message(MESSAGE, true);

@@ -71,9 +71,9 @@ TEST(TestUtilityArgParser, set_dynamic_option_handler) {
 
     parser.add_positional("input").required(true).bind(input_file);
     parser.set_dynamic_option_handler(
-        [&](const std::string                      &a_NAME,
-            const std::optional<std::string>       &a_INLINE_VALUE,
-            const std::function<std::string(void)> &a_CONSUME_NEXT) {
+        [&](const std::string&                      a_NAME,
+            const std::optional<std::string>&       a_INLINE_VALUE,
+            const std::function<std::string(void)>& a_CONSUME_NEXT) {
             if (a_NAME.rfind("--dynamic.", 0) != 0) {
                 return false;
             }
@@ -283,15 +283,15 @@ TEST(TestUtilityArgParser, parse) {
         parser.add_option("--tag").aliases({"-T"}).bind(tag);
         parser.add_option("--scale").bind(
             scaled_value,
-            [](const std::string &a_VALUE) { return std::stoi(a_VALUE) * 2; });
+            [](const std::string& a_VALUE) { return std::stoi(a_VALUE) * 2; });
         parser.add_option("--opt-scale")
-            .bind(optional_scaled, [](const std::string &a_VALUE) {
+            .bind(optional_scaled, [](const std::string& a_VALUE) {
                 return std::stoi(a_VALUE) * 3;
             });
         parser.add_flag("--trigger").action([&](void) {
             action_flag_triggered = true;
         });
-        parser.add_option("--custom").action([&](const std::string &a_VALUE) {
+        parser.add_option("--custom").action([&](const std::string& a_VALUE) {
             action_value = a_VALUE;
         });
         parser.add_positional("count").required(true).bind(positional_integer);
@@ -299,7 +299,7 @@ TEST(TestUtilityArgParser, parse) {
         parser.add_positional("extra").required(false).bind(
             optional_positional);
 
-        const char *argv[] = {
+        const char* argv[] = {
             "/bin/mytool",   "-T",        "release",     "--scale", "7",
             "--opt-scale=4", "--trigger", "--custom=ok", "12",      "3.5"};
         const auto STATUS = parser.parse(10, argv);
@@ -478,7 +478,7 @@ TEST(TestUtilityArgParser, parse_throws) {
         try {
             parser.parse({"mytool", "a.wcnf", "-5"});
             FAIL() << "Expected std::runtime_error";
-        } catch (const std::runtime_error &exception) {
+        } catch (const std::runtime_error& exception) {
             const std::string MESSAGE = exception.what();
             EXPECT_NE(std::string::npos, MESSAGE.find("must be > 0"));
             EXPECT_EQ(std::string::npos, MESSAGE.find("Unknown option"));
@@ -488,7 +488,7 @@ TEST(TestUtilityArgParser, parse_throws) {
         try {
             parser.parse({"mytool", "a.wcnf", "-x"});
             FAIL() << "Expected std::runtime_error";
-        } catch (const std::runtime_error &exception) {
+        } catch (const std::runtime_error& exception) {
             const std::string MESSAGE = exception.what();
             EXPECT_NE(std::string::npos, MESSAGE.find("Unknown option"));
         }
@@ -497,7 +497,7 @@ TEST(TestUtilityArgParser, parse_throws) {
         try {
             parser.parse({"mytool", "-5"});
             FAIL() << "Expected std::runtime_error";
-        } catch (const std::runtime_error &exception) {
+        } catch (const std::runtime_error& exception) {
             const std::string MESSAGE = exception.what();
             EXPECT_NE(std::string::npos, MESSAGE.find("Unknown option"));
         }

@@ -61,16 +61,16 @@ class PBCompetitionSolver {
 
     /*************************************************************************/
     inline void print_result(
-        const printemps::solver::IPSolver &a_SOLVER) const {
+        const printemps::solver::IPSolver& a_SOLVER) const {
         if (a_SOLVER.global_state()
                 .incumbent_holder.is_found_feasible_solution()) {
             std::cout << "s SATISFIABLE" << std::endl;
             std::cout << "v ";
 
-            const auto &SOLUTION =
+            const auto& SOLUTION =
                 a_SOLVER.global_state()
                     .incumbent_holder.feasible_incumbent_solution();
-            const auto &VALUE_PROXY = SOLUTION.variable_value_proxies.front();
+            const auto& VALUE_PROXY = SOLUTION.variable_value_proxies.front();
             const int   NUMBER_OF_VARIABLES = VALUE_PROXY.number_of_elements();
             for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
                 if (VALUE_PROXY.flat_indexed_values(i) == 1) {
@@ -96,7 +96,7 @@ class PBCompetitionSolver {
     }
 
     /*************************************************************************/
-    PBCompetitionSolver(const int argc, const char *argv[]) {
+    PBCompetitionSolver(const int argc, const char* argv[]) {
         this->initialize();
         this->setup(argc, argv);
     }
@@ -111,7 +111,7 @@ class PBCompetitionSolver {
     }
 
     /*************************************************************************/
-    inline void setup(const int argc, const char *argv[]) {
+    inline void setup(const int argc, const char* argv[]) {
         if (argc < 2 || argv[1] == nullptr) {
             /**
              * If no argument is specified, the usage is displayed and the
@@ -244,7 +244,7 @@ class PBCompetitionSolver {
 
         auto callback =
             [&feasible_incumbent_objective](
-                printemps::solver::IPGlobalState *global_state_ptr) {
+                printemps::solver::IPGlobalState* global_state_ptr) {
                 const double CURRENT_FEASIBLE_INCUMBENT_OBJECTIVE =
                     global_state_ptr->incumbent_holder
                         .feasible_incumbent_objective();

@@ -10,8 +10,8 @@ namespace printemps::preprocess {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 struct FlippableVariablePair {
-    model_component::Variable<T_Variable, T_Expression> *variable_ptr_first;
-    model_component::Variable<T_Variable, T_Expression> *variable_ptr_second;
+    model_component::Variable<T_Variable, T_Expression>* variable_ptr_first;
+    model_component::Variable<T_Variable, T_Expression>* variable_ptr_second;
     int    number_of_common_elements;
     double overlap_rate;
 
@@ -23,10 +23,10 @@ struct FlippableVariablePair {
 
     /*************************************************************************/
     FlippableVariablePair(  //
-        model_component::Variable<T_Variable, T_Expression>
-            *a_variable_ptr_first,
-        model_component::Variable<T_Variable, T_Expression>
-                    *a_variable_ptr_second,
+        model_component::Variable<T_Variable, T_Expression>*
+            a_variable_ptr_first,
+        model_component::Variable<T_Variable, T_Expression>*
+                     a_variable_ptr_second,
         const int    a_NUMBER_OF_COMMON_ELEMENTS,  //
         const double a_OVERLAP_RATE)
         : variable_ptr_first(a_variable_ptr_first),

@@ -26,7 +26,7 @@ class RedundantSetConstraintRemover {
     inline static const std::string LABEL = "Redundant Set Constraint Remover";
 
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -36,7 +36,7 @@ class RedundantSetConstraintRemover {
 
     /*************************************************************************/
     RedundantSetConstraintRemover(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -46,7 +46,7 @@ class RedundantSetConstraintRemover {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         this->m_model_ptr = a_model_ptr;
     }
@@ -56,22 +56,22 @@ class RedundantSetConstraintRemover {
     extract(void) {
         std::vector<ProblemReductionAction<T_Variable, T_Expression>> actions;
 
-        std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+        std::vector<model_component::Constraint<T_Variable, T_Expression>*>
             constraint_ptrs;
 
-        auto &exclusive_or_ptrs =
+        auto& exclusive_or_ptrs =
             m_model_ptr->reference().constraint_type.exclusive_or_ptrs;
-        auto &set_partitioning_constraint_ptrs =
+        auto& set_partitioning_constraint_ptrs =
             m_model_ptr->reference().constraint_type.set_partitioning_ptrs;
 
         constraint_ptrs.reserve(exclusive_or_ptrs.size() +
                                 set_partitioning_constraint_ptrs.size());
-        for (auto &&constraint_ptr : exclusive_or_ptrs) {
+        for (auto&& constraint_ptr : exclusive_or_ptrs) {
             if (constraint_ptr->is_enabled()) {
                 constraint_ptrs.push_back(constraint_ptr);
             }
         }
-        for (auto &&constraint_ptr : set_partitioning_constraint_ptrs) {
+        for (auto&& constraint_ptr : set_partitioning_constraint_ptrs) {
             if (constraint_ptr->is_enabled()) {
                 constraint_ptrs.push_back(constraint_ptr);
             }
@@ -84,7 +84,7 @@ class RedundantSetConstraintRemover {
         const int CONSTRAINTS_SIZE = constraint_ptrs.size();
 
         std::stable_sort(constraint_ptrs.begin(), constraint_ptrs.end(),
-                         [](const auto *a_LHS, const auto *a_RHS) {
+                         [](const auto* a_LHS, const auto* a_RHS) {
                              return a_LHS->expression().sensitivities().size() >
                                     a_RHS->expression().sensitivities().size();
                          });
@@ -93,7 +93,7 @@ class RedundantSetConstraintRemover {
 
         for (int i = 0; i < CONSTRAINTS_SIZE; i++) {
             std::uint64_t mask = 0;
-            for (const auto &sensitivity :
+            for (const auto& sensitivity :
                  constraint_ptrs[i]->expression().sensitivities()) {
                 const auto KEY = static_cast<std::uint64_t>(
                     sensitivity.first->has_global_index()
@@ -111,7 +111,7 @@ class RedundantSetConstraintRemover {
             if (is_disabled[i]) {
                 continue;
             }
-            const auto &SENSITIVITIES_FIRST =
+            const auto& SENSITIVITIES_FIRST =
                 constraint_ptrs[i]->expression().sensitivities();
             for (int j = i + 1; j < CONSTRAINTS_SIZE; j++) {
                 if (is_disabled[j]) {
@@ -121,11 +121,11 @@ class RedundantSetConstraintRemover {
                     continue;
                 }
 
-                const auto &SENSITIVITIES_SECOND =
+                const auto& SENSITIVITIES_SECOND =
                     constraint_ptrs[j]->expression().sensitivities();
 
                 bool is_included = true;
-                for (const auto &sensitivity : SENSITIVITIES_SECOND) {
+                for (const auto& sensitivity : SENSITIVITIES_SECOND) {
                     if (SENSITIVITIES_FIRST.find(sensitivity.first) ==
                         SENSITIVITIES_FIRST.end()) {
                         is_included = false;
@@ -141,8 +141,8 @@ class RedundantSetConstraintRemover {
                                                ProblemReductionReason::
                                                    RedundantSetConstraint));
 
-                    for (const auto &sensitivity : SENSITIVITIES_FIRST) {
-                        auto *variable_ptr = sensitivity.first;
+                    for (const auto& sensitivity : SENSITIVITIES_FIRST) {
+                        auto* variable_ptr = sensitivity.first;
                         if (SENSITIVITIES_SECOND.find(variable_ptr) ==
                             SENSITIVITIES_SECOND.end()) {
                             if (!variable_ptr->is_fixed()) {
@@ -165,11 +165,11 @@ class RedundantSetConstraintRemover {
 
     /*************************************************************************/
     inline RedundantSetConstraintRemoverResult<T_Variable, T_Expression> apply(
-        const std::vector<ProblemReductionAction<T_Variable, T_Expression>>
-            &a_ACTIONS) {
+        const std::vector<ProblemReductionAction<T_Variable, T_Expression>>&
+            a_ACTIONS) {
         RedundantSetConstraintRemoverResult<T_Variable, T_Expression> result;
         result.actions = a_ACTIONS;
-        for (const auto &action : a_ACTIONS) {
+        for (const auto& action : a_ACTIONS) {
             if (action.type == ProblemReductionActionType::DisableConstraint) {
                 if (action.constraint_ptr != nullptr &&
                     action.constraint_ptr->is_enabled()) {
@@ -189,9 +189,9 @@ class RedundantSetConstraintRemover {
 
     /*************************************************************************/
     inline void print(
-        const RedundantSetConstraintRemoverResult<T_Variable, T_Expression>
-            &a_RESULT) const {
-        for (const auto &action : a_RESULT.actions) {
+        const RedundantSetConstraintRemoverResult<T_Variable, T_Expression>&
+            a_RESULT) const {
+        for (const auto& action : a_RESULT.actions) {
             if (action.type == ProblemReductionActionType::DisableConstraint &&
                 action.constraint_ptr != nullptr) {
                 const auto MESSAGE =

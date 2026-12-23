@@ -95,7 +95,7 @@ TEST(TestMinimalProgressTracker, clear_running_status) {
 /*****************************************************************************/
 TEST(TestMinimalProgressTracker, check_and_print) {
     model::IPModel model;
-    auto          &x = model.create_variables("x", 2, 0, 1);
+    auto&          x = model.create_variables("x", 2, 0, 1);
     model.minimize(x(0) + 2 * x(1));
     model.create_constraint("c", x(0) + x(1) >= 1);
     model.builder().setup_unique_names();
@@ -112,7 +112,7 @@ TEST(TestMinimalProgressTracker, check_and_print) {
     EXPECT_FALSE(tracker.check_and_print("Presolve", &model, &global_state,
                                          time_keeper, false, true));
     EXPECT_FALSE(tracker.check_and_print(
-        "Presolve", static_cast<model::IPModel *>(nullptr), &global_state,
+        "Presolve", static_cast<model::IPModel*>(nullptr), &global_state,
         time_keeper, true, true));
 
     testing::internal::CaptureStdout();

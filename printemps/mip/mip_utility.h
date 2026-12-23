@@ -8,7 +8,7 @@
 
 namespace printemps::mip {
 /*****************************************************************************/
-inline double parse_double(const std::string_view &a_VALUE_SV) {
+inline double parse_double(const std::string_view& a_VALUE_SV) {
     switch (a_VALUE_SV.size()) {
         case 1: {
             if (a_VALUE_SV[0] == '1') {
@@ -35,7 +35,7 @@ inline double parse_double(const std::string_view &a_VALUE_SV) {
      * copy into a small stack buffer when short or std::string otherwise.
      */
     char        stack_buffer[64];
-    const char *begin = nullptr;
+    const char* begin = nullptr;
     std::string heap_buffer;
     if (a_VALUE_SV.size() < sizeof(stack_buffer)) {
         std::memcpy(stack_buffer, a_VALUE_SV.data(), a_VALUE_SV.size());
@@ -46,7 +46,7 @@ inline double parse_double(const std::string_view &a_VALUE_SV) {
         begin = heap_buffer.c_str();
     }
 
-    char  *end   = nullptr;
+    char*  end   = nullptr;
     double value = std::strtod(begin, &end);
 
     if (end == begin + a_VALUE_SV.size() && end != begin &&
@@ -60,7 +60,7 @@ inline double parse_double(const std::string_view &a_VALUE_SV) {
 }
 
 /*****************************************************************************/
-inline std::string read_file_to_string(const std::string &a_FILE_NAME) {
+inline std::string read_file_to_string(const std::string& a_FILE_NAME) {
     std::ifstream ifs(a_FILE_NAME, std::ios::binary | std::ios::in);
     if (!ifs) {
         throw std::runtime_error(utility::format_error_location(

@@ -16,10 +16,10 @@ struct Result {
         feasible_solution_archive;
 
     /*************************************************************************/
-    Result(const solution::NamedSolution<T_Variable, T_Expression> &a_SOLUTION,
-           const Status<T_Variable, T_Expression>                  &a_STATUS,
-           const solution::SolutionArchive<T_Variable, T_Expression>
-               &a_FEASIBLE_SOLUTION_ARCHIVE)
+    Result(const solution::NamedSolution<T_Variable, T_Expression>& a_SOLUTION,
+           const Status<T_Variable, T_Expression>&                  a_STATUS,
+           const solution::SolutionArchive<T_Variable, T_Expression>&
+               a_FEASIBLE_SOLUTION_ARCHIVE)
         : solution(a_SOLUTION),
           status(a_STATUS),
           feasible_solution_archive(a_FEASIBLE_SOLUTION_ARCHIVE) {

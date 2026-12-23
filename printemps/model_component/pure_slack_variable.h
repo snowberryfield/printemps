@@ -17,7 +17,7 @@ class Variable;
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 struct PureSlackVariable {
-    Variable<T_Variable, T_Expression> *variable_ptr;
+    Variable<T_Variable, T_Expression>* variable_ptr;
     PureSlackType                       slack_type;
     T_Variable                          safe_value;
 
@@ -27,7 +27,7 @@ struct PureSlackVariable {
     }
 
     /*************************************************************************/
-    PureSlackVariable(Variable<T_Variable, T_Expression> *a_variable_ptr,
+    PureSlackVariable(Variable<T_Variable, T_Expression>* a_variable_ptr,
                       const PureSlackType a_SLACK_TYPE = PureSlackType::None,
                       const T_Variable    a_SAFE_VALUE = 0) {
         this->setup(a_variable_ptr, a_SLACK_TYPE, a_SAFE_VALUE);
@@ -41,7 +41,7 @@ struct PureSlackVariable {
     }
 
     /*************************************************************************/
-    inline void setup(Variable<T_Variable, T_Expression> *a_variable_ptr,
+    inline void setup(Variable<T_Variable, T_Expression>* a_variable_ptr,
                       const PureSlackType a_SLACK_TYPE = PureSlackType::None,
                       const T_Variable    a_SAFE_VALUE = 0) noexcept {
         this->initialize();

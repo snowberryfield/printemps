@@ -21,7 +21,7 @@ class SelectionExtractor {
     inline static const std::string LABEL = "Selection Extractor";
 
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -30,7 +30,7 @@ class SelectionExtractor {
     }
 
     /*************************************************************************/
-    SelectionExtractor(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    SelectionExtractor(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -40,7 +40,7 @@ class SelectionExtractor {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         this->m_model_ptr = a_model_ptr;
     }
@@ -49,12 +49,12 @@ class SelectionExtractor {
     /*************************************************************************/
     inline std::vector<model_component::Selection<T_Variable, T_Expression>>
     extract_raw_selections(void) {
-        auto &set_partitioning_ptrs =
+        auto& set_partitioning_ptrs =
             m_model_ptr->reference().constraint_type.set_partitioning_ptrs;
 
         std::vector<model_component::Selection<T_Variable, T_Expression>>
             raw_selections;
-        for (auto &&constraint_ptr : set_partitioning_ptrs) {
+        for (auto&& constraint_ptr : set_partitioning_ptrs) {
             if (!constraint_ptr->is_enabled()) {
                 continue;
             }
@@ -80,18 +80,17 @@ class SelectionExtractor {
     /*************************************************************************/
     inline std::vector<model_component::Selection<T_Variable, T_Expression>>
     filter_overlapping_selections(
-        const std::vector<model_component::Selection<T_Variable, T_Expression>>
-            &a_RAW_SELECTIONS) {
+        const std::vector<model_component::Selection<T_Variable, T_Expression>>&
+            a_RAW_SELECTIONS) {
         std::vector<model_component::Selection<T_Variable, T_Expression>>
             selections;
-        std::unordered_set<
-            model_component::Variable<T_Variable, T_Expression> *>
+        std::unordered_set<model_component::Variable<T_Variable, T_Expression>*>
             extracted_variable_ptrs;
         extracted_variable_ptrs.reserve(64 * a_RAW_SELECTIONS.size());
 
-        for (auto &&selection : a_RAW_SELECTIONS) {
+        for (auto&& selection : a_RAW_SELECTIONS) {
             bool has_overlap = false;
-            for (auto &&variable_ptr : selection.variable_ptrs) {
+            for (auto&& variable_ptr : selection.variable_ptrs) {
                 if (variable_ptr->is_fixed_at(0)) {
                     continue;
                 }
@@ -127,13 +126,13 @@ class SelectionExtractor {
         auto raw_selections = this->extract_raw_selections();
         if (a_IS_SMALLER_ORDER) {
             std::stable_sort(raw_selections.begin(), raw_selections.end(),
-                             [](const auto &a_LHS, const auto &a_RHS) {
+                             [](const auto& a_LHS, const auto& a_RHS) {
                                  return a_LHS.variable_ptrs.size() <
                                         a_RHS.variable_ptrs.size();
                              });
         } else {
             std::stable_sort(raw_selections.begin(), raw_selections.end(),
-                             [](const auto &a_LHS, const auto &a_RHS) {
+                             [](const auto& a_LHS, const auto& a_RHS) {
                                  return a_LHS.variable_ptrs.size() >
                                         a_RHS.variable_ptrs.size();
                              });
@@ -147,13 +146,13 @@ class SelectionExtractor {
         auto      raw_selections      = this->extract_raw_selections();
         const int RAW_SELECTIONS_SIZE = raw_selections.size();
 
-        std::unordered_map<
-            model_component::Variable<T_Variable, T_Expression> *, int>
+        std::unordered_map<model_component::Variable<T_Variable, T_Expression>*,
+                           int>
             variable_count;
         variable_count.reserve(64 * RAW_SELECTIONS_SIZE);
 
-        for (auto &&selection : raw_selections) {
-            for (auto &&variable_ptr : selection.variable_ptrs) {
+        for (auto&& selection : raw_selections) {
+            for (auto&& variable_ptr : selection.variable_ptrs) {
                 if (!variable_ptr->is_fixed_at(0)) {
                     variable_count[variable_ptr]++;
                 }
@@ -164,7 +163,7 @@ class SelectionExtractor {
             selections;
         for (int i = 0; i < RAW_SELECTIONS_SIZE; i++) {
             bool has_overlap = false;
-            for (auto &&variable_ptr : raw_selections[i].variable_ptrs) {
+            for (auto&& variable_ptr : raw_selections[i].variable_ptrs) {
                 if (variable_ptr->is_fixed_at(0)) {
                     continue;
                 }
@@ -187,7 +186,7 @@ class SelectionExtractor {
         auto raw_selections = this->extract_raw_selections();
         std::vector<model_component::Selection<T_Variable, T_Expression>>
             user_defined_selections;
-        for (auto &&selection : raw_selections) {
+        for (auto&& selection : raw_selections) {
             if (selection.constraint_ptr->is_user_defined_selection()) {
                 user_defined_selections.push_back(selection);
             }
@@ -197,7 +196,7 @@ class SelectionExtractor {
 
     /*************************************************************************/
     inline std::vector<model_component::Selection<T_Variable, T_Expression>>
-    extract(const option::selection_mode::SelectionMode &a_SELECTION_MODE) {
+    extract(const option::selection_mode::SelectionMode& a_SELECTION_MODE) {
         switch (a_SELECTION_MODE) {
             case option::selection_mode::Off: {
                 return {};
@@ -227,8 +226,8 @@ class SelectionExtractor {
 
     /*************************************************************************/
     inline void apply(
-        std::vector<model_component::Selection<T_Variable, T_Expression>>
-                                   &a_selections,
+        std::vector<model_component::Selection<T_Variable, T_Expression>>&
+                                    a_selections,
         [[maybe_unused]] const bool a_IS_ENABLED_PARALLEL,
         [[maybe_unused]] const int  a_NUMBER_OF_THREADS) {
         const int SELECTIONS_SIZE = static_cast<int>(a_selections.size());
@@ -246,8 +245,8 @@ class SelectionExtractor {
 
     /*************************************************************************/
     inline void apply(
-        const std::vector<model_component::Selection<T_Variable, T_Expression>>
-                  &a_SELECTIONS,
+        const std::vector<model_component::Selection<T_Variable, T_Expression>>&
+                   a_SELECTIONS,
         const bool a_IS_ENABLED_PARALLEL, const int a_NUMBER_OF_THREADS) {
         auto selections = a_SELECTIONS;
         this->apply(selections, a_IS_ENABLED_PARALLEL, a_NUMBER_OF_THREADS);
@@ -255,7 +254,7 @@ class SelectionExtractor {
 
     /*************************************************************************/
     inline std::string format_message(
-        const model_component::Selection<T_Variable, T_Expression> &a_SELECTION)
+        const model_component::Selection<T_Variable, T_Expression>& a_SELECTION)
         const {
         if (a_SELECTION.constraint_ptr == nullptr) {
             return "";
@@ -264,9 +263,9 @@ class SelectionExtractor {
     }
 
     /*************************************************************************/
-    inline void print(const SelectionExtractorResult<T_Variable, T_Expression>
-                          &a_RESULT) const {
-        for (const auto &selection : a_RESULT.selections) {
+    inline void print(const SelectionExtractorResult<T_Variable, T_Expression>&
+                          a_RESULT) const {
+        for (const auto& selection : a_RESULT.selections) {
             const auto MESSAGE = this->format_message(selection);
             if (!MESSAGE.empty()) {
                 utility::print_message(MESSAGE, true);
@@ -276,7 +275,7 @@ class SelectionExtractor {
 
     /*************************************************************************/
     inline SelectionExtractorResult<T_Variable, T_Expression> run(
-        const option::selection_mode::SelectionMode &a_SELECTION_MODE,
+        const option::selection_mode::SelectionMode& a_SELECTION_MODE,
         const bool a_IS_ENABLED_PRINT, const bool a_IS_ENABLED_PARALLEL,
         const int a_NUMBER_OF_THREADS) {
         if (a_SELECTION_MODE == option::selection_mode::Off) {

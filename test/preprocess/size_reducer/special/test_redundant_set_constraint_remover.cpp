@@ -13,7 +13,7 @@ using namespace printemps;
 /// Covers: constructor, initialize(), setup(), run()
 TEST(TestRedundantSetConstraintRemover, run) {
     model::Model<int, double> model;
-    auto                     &x = model.create_variables("x", 10, 0, 1);
+    auto&                     x = model.create_variables("x", 10, 0, 1);
 
     model.create_constraint("c0", x(0) + x(1) == 1);
     model.create_constraint("c1", x.selection());

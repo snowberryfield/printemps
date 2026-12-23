@@ -20,10 +20,10 @@ template <class T_Variable, class T_Expression>
 class BinaryMoveGenerator
     : public AbstractMoveGenerator<T_Variable, T_Expression> {
    private:
-    std::vector<model_component::Variable<T_Variable, T_Expression> *>
-                                                  m_mutable_variable_ptrs;
-    std::vector<Move<T_Variable, T_Expression> *> m_all_move_ptrs;
-    model::Model<T_Variable, T_Expression>       *m_model_ptr = nullptr;
+    std::vector<model_component::Variable<T_Variable, T_Expression>*>
+                                                 m_mutable_variable_ptrs;
+    std::vector<Move<T_Variable, T_Expression>*> m_all_move_ptrs;
+    model::Model<T_Variable, T_Expression>*      m_model_ptr = nullptr;
 
    public:
     /*************************************************************************/
@@ -41,9 +41,9 @@ class BinaryMoveGenerator
 
     /*************************************************************************/
     inline void setup(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-                                               &a_RAW_VARIABLE_PTRS,
-        model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>&
+                                                a_RAW_VARIABLE_PTRS,
+        model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         m_mutable_variable_ptrs =
             extract_mutable_variable_ptrs(a_RAW_VARIABLE_PTRS);
@@ -69,7 +69,7 @@ class BinaryMoveGenerator
         this->m_all_move_ptrs.resize(VARIABLES_SIZE);
 
         for (int i = 0; i < VARIABLES_SIZE; i++) {
-            auto &move = this->m_moves[i];
+            auto& move = this->m_moves[i];
 
             move.type                         = MoveType::Binary;
             move.univariable.variable_ptr     = m_mutable_variable_ptrs[i];
@@ -94,18 +94,18 @@ class BinaryMoveGenerator
 
     /*************************************************************************/
     inline void collect_all_moves(
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs) override {
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs) override {
         a_move_ptrs->insert(a_move_ptrs->end(),  //
                             m_all_move_ptrs.begin(), m_all_move_ptrs.end());
     }
 
     /*************************************************************************/
     inline void collect_moves(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
-        std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>*
+            a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
+        std::vector<Move<T_Variable, T_Expression>*>* a_move_ptrs,
         [[maybe_unused]] const bool a_IS_GLOBAL_SEARCH = false) override {
         const bool HAS_OBJECTIVE =
             (a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS != nullptr) &&
@@ -119,7 +119,7 @@ class BinaryMoveGenerator
         }
 
         if (!HAS_OBJECTIVE && HAS_FEASIBILITY) {
-            for (const auto *variable_ptr :
+            for (const auto* variable_ptr :
                  *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS) {
                 const int VARIABLE_INDEX = this->move_index(variable_ptr);
                 if (VARIABLE_INDEX >= 0) {
@@ -130,7 +130,7 @@ class BinaryMoveGenerator
         }
 
         if (HAS_OBJECTIVE && !HAS_FEASIBILITY) {
-            for (const auto *variable_ptr :
+            for (const auto* variable_ptr :
                  *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS) {
                 const int VARIABLE_INDEX = this->move_index(variable_ptr);
                 if (VARIABLE_INDEX >= 0) {
@@ -141,14 +141,14 @@ class BinaryMoveGenerator
         }
 
         const int START = static_cast<int>(a_move_ptrs->size());
-        for (const auto *variable_ptr : *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS) {
+        for (const auto* variable_ptr : *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS) {
             const int VARIABLE_INDEX = this->move_index(variable_ptr);
             if (VARIABLE_INDEX >= 0 && !this->m_flags.get(VARIABLE_INDEX)) {
                 this->m_flags.set(VARIABLE_INDEX, true);
                 a_move_ptrs->push_back(&this->m_moves[VARIABLE_INDEX]);
             }
         }
-        for (const auto *variable_ptr :
+        for (const auto* variable_ptr :
              *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS) {
             const int VARIABLE_INDEX = this->move_index(variable_ptr);
             if (VARIABLE_INDEX >= 0 && !this->m_flags.get(VARIABLE_INDEX)) {
@@ -160,7 +160,7 @@ class BinaryMoveGenerator
         const int NUMBER_OF_COLLECTED_MOVES =
             static_cast<int>(a_move_ptrs->size());
         if (!this->m_moves.empty()) {
-            const auto *MOVES_DATA = &this->m_moves[0];
+            const auto* MOVES_DATA = &this->m_moves[0];
             for (int i = START; i < NUMBER_OF_COLLECTED_MOVES; i++) {
                 const int VARIABLE_INDEX =
                     static_cast<int>((*a_move_ptrs)[i] - MOVES_DATA);
@@ -171,7 +171,7 @@ class BinaryMoveGenerator
 
     /*************************************************************************/
     inline const std::vector<
-        model_component::Variable<T_Variable, T_Expression> *> &
+        model_component::Variable<T_Variable, T_Expression>*>&
     mutable_variable_ptrs(void) const noexcept {
         return m_mutable_variable_ptrs;
     }

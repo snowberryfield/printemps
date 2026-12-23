@@ -19,12 +19,12 @@ class Logger {
     std::string   m_file_name;
     std::ofstream m_ofstream;
 
-    TabuSearchController<T_Variable, T_Expression>      *m_controller_ptr;
-    TabuSearchControllerState<T_Variable, T_Expression> *m_state_ptr;
+    TabuSearchController<T_Variable, T_Expression>*      m_controller_ptr;
+    TabuSearchControllerState<T_Variable, T_Expression>* m_state_ptr;
 
     /*************************************************************************/
-    Logger(const Logger &)            = delete;
-    Logger &operator=(const Logger &) = delete;
+    Logger(const Logger&)            = delete;
+    Logger& operator=(const Logger&) = delete;
 
    public:
     /*************************************************************************/
@@ -33,9 +33,9 @@ class Logger {
     }
 
     /*************************************************************************/
-    Logger(const std::string                              &a_FILE_NAME,
-           TabuSearchController<T_Variable, T_Expression> *a_controller_ptr,
-           TabuSearchControllerState<T_Variable, T_Expression> *a_state_ptr,
+    Logger(const std::string&                              a_FILE_NAME,
+           TabuSearchController<T_Variable, T_Expression>* a_controller_ptr,
+           TabuSearchControllerState<T_Variable, T_Expression>* a_state_ptr,
            const bool a_IS_APPEND = false) {
         this->setup(a_FILE_NAME, a_controller_ptr, a_state_ptr, a_IS_APPEND);
     }
@@ -52,9 +52,9 @@ class Logger {
 
     /*************************************************************************/
     inline void setup(
-        const std::string                                   &a_FILE_NAME,
-        TabuSearchController<T_Variable, T_Expression>      *a_controller_ptr,
-        TabuSearchControllerState<T_Variable, T_Expression> *a_state_ptr,
+        const std::string&                                   a_FILE_NAME,
+        TabuSearchController<T_Variable, T_Expression>*      a_controller_ptr,
+        TabuSearchControllerState<T_Variable, T_Expression>* a_state_ptr,
         const bool a_IS_APPEND = false) {
         this->initialize();
         m_file_name = a_FILE_NAME;
@@ -122,12 +122,12 @@ class Logger {
                 "This log file " + m_file_name + " is not opened."));
         }
         auto  global_state_ptr = m_controller_ptr->global_state_ptr();
-        auto &global_incumbent = global_state_ptr->incumbent_holder
+        auto& global_incumbent = global_state_ptr->incumbent_holder
                                      .global_augmented_incumbent_score();
-        auto &local_incumbent = global_state_ptr->incumbent_holder
+        auto& local_incumbent = global_state_ptr->incumbent_holder
                                     .local_augmented_incumbent_score();
 
-        const auto &STATE = *m_state_ptr;
+        const auto& STATE = *m_state_ptr;
 
         bool employing_local_solution_flag =
             STATE.strategy.initial_solution_mode == InitialSolutionMode::Local;
@@ -147,7 +147,7 @@ class Logger {
             STATE.strategy.penalty_coefficient_update_mode ==
             PenaltyCoefficientUpdateMode::Reset;
 
-        const auto &STATISTICS = global_state_ptr->execution_statistics;
+        const auto& STATISTICS = global_state_ptr->execution_statistics;
         const long  CUMULATIVE_ITERATION =
             STATISTICS.number_of_tabu_search_outer_iterations + STATE.iteration;
         const int TABU_SEARCH_RUN_COUNT =

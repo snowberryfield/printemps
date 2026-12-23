@@ -11,8 +11,8 @@ namespace printemps::solver::tabu_search::core {
 template <class T_Variable, class T_Expression>
 class TabuSearchCoreMoveEvaluator {
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
-    Memory<T_Variable, T_Expression>       *m_memory_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
+    Memory<T_Variable, T_Expression>*       m_memory_ptr;
     double m_current_frequency_penalty_coefficient;
     double m_frequency_penalty_coefficient;
     double m_lagrangian_penalty_coefficient;
@@ -27,16 +27,16 @@ class TabuSearchCoreMoveEvaluator {
 
     /*************************************************************************/
     TabuSearchCoreMoveEvaluator(
-        model::Model<T_Variable, T_Expression> *a_model_ptr,
-        Memory<T_Variable, T_Expression>       *a_memory_ptr,
-        const option::Option                   &a_OPTION) {
+        model::Model<T_Variable, T_Expression>* a_model_ptr,
+        Memory<T_Variable, T_Expression>*       a_memory_ptr,
+        const option::Option&                   a_OPTION) {
         this->setup(a_model_ptr, a_memory_ptr, a_OPTION);
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr,
-                      Memory<T_Variable, T_Expression>       *a_memory_ptr,
-                      const option::Option                   &a_OPTION) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr,
+                      Memory<T_Variable, T_Expression>*       a_memory_ptr,
+                      const option::Option&                   a_OPTION) {
         this->initialize();
         m_model_ptr  = a_model_ptr;
         m_memory_ptr = a_memory_ptr;
@@ -50,7 +50,7 @@ class TabuSearchCoreMoveEvaluator {
         bool has_nonzero_lagrangian_coefficient = false;
         if (a_model_ptr != nullptr && a_OPTION.lagrange_dual.is_enabled &&
             m_lagrangian_penalty_coefficient != 0.0) {
-            for (const auto *variable_ptr :
+            for (const auto* variable_ptr :
                  a_model_ptr->reference().variable.variable_ptrs) {
                 if (variable_ptr->lagrangian_coefficient() != 0.0) {
                     has_nonzero_lagrangian_coefficient = true;
@@ -85,7 +85,7 @@ class TabuSearchCoreMoveEvaluator {
 
     /*************************************************************************/
     inline bool compute_permissibility(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,  //
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE,  //
         const int a_DURATION) const noexcept {
         if (a_MOVE.is_univariable_move) {
             return a_DURATION >= a_MOVE.univariable.variable_ptr
@@ -93,8 +93,8 @@ class TabuSearchCoreMoveEvaluator {
         }
 
         if (a_MOVE.is_bivariable_move) {
-            auto *variable_ptr_first  = a_MOVE.bivariable.alterations[0].first;
-            auto *variable_ptr_second = a_MOVE.bivariable.alterations[1].first;
+            auto* variable_ptr_first  = a_MOVE.bivariable.alterations[0].first;
+            auto* variable_ptr_second = a_MOVE.bivariable.alterations[1].first;
             if (m_is_tabu_mode_all &&
                 a_MOVE.type != neighborhood::MoveType::Selection) {
                 return (a_DURATION >=
@@ -116,7 +116,7 @@ class TabuSearchCoreMoveEvaluator {
              * The move is regarded as "tabu" if all of the variable to
              * be altered are included in the tabu list.
              */
-            for (const auto &alteration : a_MOVE.general.alterations) {
+            for (const auto& alteration : a_MOVE.general.alterations) {
                 if (a_DURATION >=
                     alteration.first->local_last_update_iteration()) {
                     return true;
@@ -129,7 +129,7 @@ class TabuSearchCoreMoveEvaluator {
              * The move is regarded as "tabu" if it includes any alteration
              * about a variable in the tabu list.
              */
-            for (const auto &alteration : a_MOVE.general.alterations) {
+            for (const auto& alteration : a_MOVE.general.alterations) {
                 if (a_DURATION <
                     alteration.first->local_last_update_iteration()) {
                     return false;
@@ -145,7 +145,7 @@ class TabuSearchCoreMoveEvaluator {
 
     /*************************************************************************/
     inline long compute_total_update_count(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE)
         const noexcept {
         if (a_MOVE.is_univariable_move) {
             return m_memory_ptr->update_count(a_MOVE.univariable.variable_ptr);
@@ -159,7 +159,7 @@ class TabuSearchCoreMoveEvaluator {
         }
 
         long total_update_count = 0;
-        for (const auto &alteration : a_MOVE.general.alterations) {
+        for (const auto& alteration : a_MOVE.general.alterations) {
             total_update_count += m_memory_ptr->update_count(alteration.first);
         }
         return total_update_count;
@@ -167,7 +167,7 @@ class TabuSearchCoreMoveEvaluator {
 
     /*************************************************************************/
     inline long compute_minimum_update_count(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE)
         const noexcept {
         if (a_MOVE.is_univariable_move) {
             return m_memory_ptr->update_count(a_MOVE.univariable.variable_ptr);
@@ -181,7 +181,7 @@ class TabuSearchCoreMoveEvaluator {
         }
 
         long minimum_update_count = std::numeric_limits<long>::max();
-        for (const auto &alteration : a_MOVE.general.alterations) {
+        for (const auto& alteration : a_MOVE.general.alterations) {
             minimum_update_count =
                 std::min(minimum_update_count,
                          static_cast<long>(
@@ -192,7 +192,7 @@ class TabuSearchCoreMoveEvaluator {
 
     /*************************************************************************/
     inline double compute_frequency_penalty(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE,
         const int a_ITERATION) const noexcept {
         if (a_ITERATION == 0 ||
             m_current_frequency_penalty_coefficient == 0.0) {
@@ -210,7 +210,7 @@ class TabuSearchCoreMoveEvaluator {
         }
 
         int total_update_count = 0;
-        for (const auto &alteration : a_MOVE.general.alterations) {
+        for (const auto& alteration : a_MOVE.general.alterations) {
             total_update_count += m_memory_ptr->update_count(alteration.first);
         }
 
@@ -219,23 +219,23 @@ class TabuSearchCoreMoveEvaluator {
 
     /*************************************************************************/
     inline double compute_lagrangian_penalty(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE)
         const noexcept {
         if (a_MOVE.is_binary_move) {
-            const auto *VARIABLE_PTR = a_MOVE.univariable.variable_ptr;
+            const auto* VARIABLE_PTR = a_MOVE.univariable.variable_ptr;
             return VARIABLE_PTR->lagrangian_coefficient() *
                    (1 - VARIABLE_PTR->value()) *
                    m_lagrangian_penalty_coefficient;
         }
         if (a_MOVE.is_univariable_move) {
-            const auto *VARIABLE_PTR = a_MOVE.univariable.variable_ptr;
+            const auto* VARIABLE_PTR = a_MOVE.univariable.variable_ptr;
             return VARIABLE_PTR->lagrangian_coefficient() *
                    a_MOVE.univariable.target_value *
                    m_lagrangian_penalty_coefficient;
         }
         if (a_MOVE.is_bivariable_move) {
             double lagrangian_penalty = 0.0;
-            for (const auto &alteration : a_MOVE.bivariable.alterations) {
+            for (const auto& alteration : a_MOVE.bivariable.alterations) {
                 lagrangian_penalty +=
                     alteration.first->lagrangian_coefficient() *
                     alteration.second;
@@ -244,7 +244,7 @@ class TabuSearchCoreMoveEvaluator {
         }
 
         double lagrangian_penalty = 0.0;
-        for (const auto &alteration : a_MOVE.general.alterations) {
+        for (const auto& alteration : a_MOVE.general.alterations) {
             lagrangian_penalty +=
                 alteration.first->lagrangian_coefficient() * alteration.second;
         }
@@ -253,9 +253,9 @@ class TabuSearchCoreMoveEvaluator {
 
     /*************************************************************************/
     inline TabuSearchCoreMoveScore evaluate_single(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE,
         const int a_DURATION) const noexcept {
-        const auto *VARIABLE_PTR = a_MOVE.univariable.variable_ptr;
+        const auto* VARIABLE_PTR = a_MOVE.univariable.variable_ptr;
         const bool  IS_PERMISSIBLE =
             a_DURATION >= VARIABLE_PTR->local_last_update_iteration();
 
@@ -277,9 +277,9 @@ class TabuSearchCoreMoveEvaluator {
 
     /*************************************************************************/
     inline TabuSearchCoreMoveScore evaluate_binary(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE,
         const int a_DURATION) const noexcept {
-        const auto *VARIABLE_PTR = a_MOVE.univariable.variable_ptr;
+        const auto* VARIABLE_PTR = a_MOVE.univariable.variable_ptr;
         const bool  IS_PERMISSIBLE =
             a_DURATION >= VARIABLE_PTR->local_last_update_iteration();
 
@@ -301,7 +301,7 @@ class TabuSearchCoreMoveEvaluator {
 
     /*************************************************************************/
     inline TabuSearchCoreMoveScore evaluate(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE,
         const int a_DURATION) const noexcept {
         if (a_MOVE.is_binary_move) {
             return this->evaluate_binary(a_MOVE, a_DURATION);

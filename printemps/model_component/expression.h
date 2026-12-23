@@ -68,16 +68,15 @@ class Expression {
     T_Expression m_value;
     bool         m_is_enabled;
 
-    std::unordered_map<Variable<T_Variable, T_Expression> *, T_Expression>
+    std::unordered_map<Variable<T_Variable, T_Expression>*, T_Expression>
         m_sensitivities;
 
-    std::vector<Variable<T_Variable, T_Expression> *>
+    std::vector<Variable<T_Variable, T_Expression>*>
         m_positive_coefficient_mutable_variable_ptrs;
-    std::vector<Variable<T_Variable, T_Expression> *>
+    std::vector<Variable<T_Variable, T_Expression>*>
         m_negative_coefficient_mutable_variable_ptrs;
 
-    utility::FixedSizeHashMap<Variable<T_Variable, T_Expression> *,
-                              T_Expression>
+    utility::FixedSizeHashMap<Variable<T_Variable, T_Expression>*, T_Expression>
         m_fixed_sensitivities;
 
     std::uint64_t m_hash;
@@ -99,11 +98,11 @@ class Expression {
 
     /*************************************************************************/
     /// Copy constructor
-    Expression(const Expression<T_Variable, T_Expression> &) = delete;
+    Expression(const Expression<T_Variable, T_Expression>&) = delete;
 
     /*************************************************************************/
-    Expression(const std::unordered_map<Variable<T_Variable, T_Expression> *,
-                                        T_Expression> &a_SENSITIVITIES,
+    Expression(const std::unordered_map<Variable<T_Variable, T_Expression>*,
+                                        T_Expression>& a_SENSITIVITIES,
                const T_Expression                      a_CONSTANT_VALUE) {
         this->initialize();
         m_sensitivities  = a_SENSITIVITIES;
@@ -113,8 +112,8 @@ class Expression {
    public:
     /*************************************************************************/
     /// Copy assignment
-    Expression<T_Variable, T_Expression> &operator=(
-        const Expression<T_Variable, T_Expression> &a_EXPRESSION) {
+    Expression<T_Variable, T_Expression>& operator=(
+        const Expression<T_Variable, T_Expression>& a_EXPRESSION) {
         if (this == &a_EXPRESSION) {
             return *this;
         }
@@ -135,12 +134,12 @@ class Expression {
 
     /*************************************************************************/
     /// Move constructor
-    Expression(Expression<T_Variable, T_Expression> &&) = default;
+    Expression(Expression<T_Variable, T_Expression>&&) = default;
 
     /*************************************************************************/
     /// Move assignment
-    Expression<T_Variable, T_Expression> &operator=(
-        Expression<T_Variable, T_Expression> &&a_expression) noexcept {
+    Expression<T_Variable, T_Expression>& operator=(
+        Expression<T_Variable, T_Expression>&& a_expression) noexcept {
         if (this == &a_expression) {
             return *this;
         }
@@ -173,8 +172,8 @@ class Expression {
 
     /*************************************************************************/
     inline static Expression<T_Variable, T_Expression> create_instance(
-        const std::unordered_map<Variable<T_Variable, T_Expression> *,
-                                 T_Expression> &a_SENSITIVITY,
+        const std::unordered_map<Variable<T_Variable, T_Expression>*,
+                                 T_Expression>& a_SENSITIVITY,
         const T_Expression                      a_CONSTANT_VALUE) {
         /**
          * When instantiation, instead of constructor, create_instance() should
@@ -222,13 +221,13 @@ class Expression {
 
     /*************************************************************************/
     inline void set_multi_dimensional_index(
-        const std::vector<int> &a_MULTI_DIMENSIONAL_INDEX) {
+        const std::vector<int>& a_MULTI_DIMENSIONAL_INDEX) {
         this->ensure_extension();
         m_extension->multi_dimensional_index = a_MULTI_DIMENSIONAL_INDEX;
     }
 
     /*************************************************************************/
-    inline const std::vector<int> &multi_dimensional_index(
+    inline const std::vector<int>& multi_dimensional_index(
         void) const noexcept {
         static const std::vector<int> DEFAULT_INDEX = {0};
         return m_extension ? m_extension->multi_dimensional_index
@@ -236,34 +235,34 @@ class Expression {
     }
 
     /*************************************************************************/
-    inline void set_name(const std::string &a_NAME) {
+    inline void set_name(const std::string& a_NAME) {
         this->ensure_extension();
         m_extension->name = a_NAME;
     }
 
     /*************************************************************************/
-    inline const std::string &name(void) const noexcept {
+    inline const std::string& name(void) const noexcept {
         static const std::string DEFAULT_NAME = "";
         return m_extension ? m_extension->name : DEFAULT_NAME;
     }
 
     /*************************************************************************/
     inline void set_sensitivities(
-        const std::unordered_map<Variable<T_Variable, T_Expression> *,
-                                 T_Expression> &a_SENSITIVITIES) {
+        const std::unordered_map<Variable<T_Variable, T_Expression>*,
+                                 T_Expression>& a_SENSITIVITIES) {
         m_sensitivities = a_SENSITIVITIES;
     }
 
     /*************************************************************************/
-    inline std::unordered_map<Variable<T_Variable, T_Expression> *,
-                              T_Expression> &
+    inline std::unordered_map<Variable<T_Variable, T_Expression>*,
+                              T_Expression>&
     sensitivities(void) {
         return m_sensitivities;
     }
 
     /*************************************************************************/
-    inline const std::unordered_map<Variable<T_Variable, T_Expression> *,
-                                    T_Expression> &
+    inline const std::unordered_map<Variable<T_Variable, T_Expression>*,
+                                    T_Expression>&
     sensitivities(void) const {
         return m_sensitivities;
     }
@@ -274,7 +273,7 @@ class Expression {
         m_positive_coefficient_mutable_variable_ptrs.clear();
         m_negative_coefficient_mutable_variable_ptrs.clear();
 
-        for (const auto &sensitivity : m_sensitivities) {
+        for (const auto& sensitivity : m_sensitivities) {
             if (sensitivity.first->is_fixed()) {
                 continue;
             }
@@ -288,8 +287,8 @@ class Expression {
         }
 
         auto compare_variable_ptr =
-            [](const Variable<T_Variable, T_Expression> *a_FIRST,
-               const Variable<T_Variable, T_Expression> *a_SECOND) {
+            [](const Variable<T_Variable, T_Expression>* a_FIRST,
+               const Variable<T_Variable, T_Expression>* a_SECOND) {
                 if (a_FIRST->has_global_index() &&
                     a_SECOND->has_global_index()) {
                     return a_FIRST->global_index() < a_SECOND->global_index();
@@ -315,7 +314,7 @@ class Expression {
          * preprocess::remove_duplicated_constraints().
          */
         std::uint64_t hash = 0;
-        for (const auto &sensitivity : m_sensitivities) {
+        for (const auto& sensitivity : m_sensitivities) {
             if (sensitivity.first->is_fixed()) {
                 continue;
             }
@@ -337,7 +336,7 @@ class Expression {
     inline T_Expression evaluate(void) const noexcept {
         T_Expression value = m_constant_value;
 
-        for (const auto &sensitivity : m_sensitivities) {
+        for (const auto& sensitivity : m_sensitivities) {
             value += sensitivity.first->value() * sensitivity.second;
         }
         return value;
@@ -351,11 +350,11 @@ class Expression {
 
     /*************************************************************************/
     inline T_Expression evaluate(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE)
         const noexcept {
         T_Expression new_value = m_value;
         if (a_MOVE.is_binary_move) {
-            auto *variable_ptr = a_MOVE.univariable.variable_ptr;
+            auto* variable_ptr = a_MOVE.univariable.variable_ptr;
             if (variable_ptr == nullptr) {
                 return new_value;
             }
@@ -372,7 +371,7 @@ class Expression {
         }
 
         if (a_MOVE.is_univariable_move) {
-            auto *variable_ptr = a_MOVE.univariable.variable_ptr;
+            auto* variable_ptr = a_MOVE.univariable.variable_ptr;
             if (variable_ptr == nullptr) {
                 return new_value;
             }
@@ -390,8 +389,8 @@ class Expression {
         }
 
         if (a_MOVE.is_bivariable_move) {
-            for (const auto &alteration : a_MOVE.bivariable.alterations) {
-                auto *variable_ptr = alteration.first;
+            for (const auto& alteration : a_MOVE.bivariable.alterations) {
+                auto* variable_ptr = alteration.first;
                 if (variable_ptr == nullptr) {
                     continue;
                 }
@@ -409,12 +408,12 @@ class Expression {
         }
 
         if (m_fixed_sensitivities.bucket_size() > 1) {
-            for (const auto &alteration : a_MOVE.general.alterations) {
+            for (const auto& alteration : a_MOVE.general.alterations) {
                 new_value += m_fixed_sensitivities.at(alteration.first) *
                              (alteration.second - alteration.first->value());
             }
         } else {
-            for (const auto &alteration : a_MOVE.general.alterations) {
+            for (const auto& alteration : a_MOVE.general.alterations) {
                 const auto IT = m_sensitivities.find(alteration.first);
                 if (IT != m_sensitivities.end()) {
                     new_value += IT->second * (alteration.second -
@@ -432,7 +431,7 @@ class Expression {
 
     /*************************************************************************/
     inline void update(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE) {
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE) {
         m_value = this->evaluate(a_MOVE);
     }
 
@@ -447,7 +446,7 @@ class Expression {
     }
 
     /*************************************************************************/
-    inline const Expression<T_Variable, T_Expression> &self(void) const {
+    inline const Expression<T_Variable, T_Expression>& self(void) const {
         return *this;
     }
 
@@ -474,11 +473,11 @@ class Expression {
 
     /*************************************************************************/
     inline Expression<T_Variable, T_Expression> solve(
-        Variable<T_Variable, T_Expression> *a_variable_ptr) const {
+        Variable<T_Variable, T_Expression>* a_variable_ptr) const {
         auto result                 = this->copy();
         auto coefficient_reciprocal = 1.0 / m_sensitivities.at(a_variable_ptr);
         result.erase(a_variable_ptr);
-        for (auto &&sensitivity : result.sensitivities()) {
+        for (auto&& sensitivity : result.sensitivities()) {
             sensitivity.second *= -coefficient_reciprocal;
         }
         result.m_constant_value *= -coefficient_reciprocal;
@@ -486,14 +485,14 @@ class Expression {
     }
 
     /*************************************************************************/
-    inline void erase(Variable<T_Variable, T_Expression> *a_variable_ptr) {
+    inline void erase(Variable<T_Variable, T_Expression>* a_variable_ptr) {
         m_sensitivities.erase(a_variable_ptr);
     }
 
     /*************************************************************************/
     inline void substitute(
-        Variable<T_Variable, T_Expression>         *a_variable_ptr,
-        const Expression<T_Variable, T_Expression> &a_EXPRESSION) {
+        Variable<T_Variable, T_Expression>*         a_variable_ptr,
+        const Expression<T_Variable, T_Expression>& a_EXPRESSION) {
         auto it = m_sensitivities.find(a_variable_ptr);
         if (it == m_sensitivities.end()) {
             return;
@@ -508,7 +507,7 @@ class Expression {
 
         m_constant_value += COEFFICIENT * a_EXPRESSION.m_constant_value;
 
-        for (const auto &append : a_EXPRESSION.m_sensitivities) {
+        for (const auto& append : a_EXPRESSION.m_sensitivities) {
             auto target_it = m_sensitivities.find(append.first);
             if (target_it != m_sensitivities.end()) {
                 target_it->second += COEFFICIENT * append.second;
@@ -527,7 +526,7 @@ class Expression {
     /*************************************************************************/
     inline T_Expression lower_bound(void) {
         T_Expression lower_bound = m_constant_value;
-        for (const auto &sensitivity : m_sensitivities) {
+        for (const auto& sensitivity : m_sensitivities) {
             if (sensitivity.first->is_fixed()) {
                 lower_bound += sensitivity.second * sensitivity.first->value();
             } else {
@@ -544,7 +543,7 @@ class Expression {
     /*************************************************************************/
     inline T_Expression upper_bound(void) {
         T_Expression upper_bound = m_constant_value;
-        for (const auto &sensitivity : m_sensitivities) {
+        for (const auto& sensitivity : m_sensitivities) {
             if (sensitivity.first->is_fixed()) {
                 upper_bound += sensitivity.second * sensitivity.first->value();
             } else {
@@ -566,7 +565,7 @@ class Expression {
     /*************************************************************************/
     inline T_Expression fixed_term_value(void) {
         T_Expression fixed_term_value = 0;
-        for (const auto &sensitivity : m_sensitivities) {
+        for (const auto& sensitivity : m_sensitivities) {
             if (sensitivity.first->is_fixed()) {
                 fixed_term_value +=
                     sensitivity.second * sensitivity.first->value();
@@ -577,14 +576,14 @@ class Expression {
 
     /*************************************************************************/
     inline const std::vector<
-        model_component::Variable<T_Variable, T_Expression> *> &
+        model_component::Variable<T_Variable, T_Expression>*>&
     positive_coefficient_mutable_variable_ptrs(void) const {
         return m_positive_coefficient_mutable_variable_ptrs;
     }
 
     /*************************************************************************/
     inline const std::vector<
-        model_component::Variable<T_Variable, T_Expression> *> &
+        model_component::Variable<T_Variable, T_Expression>*>&
     negative_coefficient_mutable_variable_ptrs(void) const {
         return m_negative_coefficient_mutable_variable_ptrs;
     }
@@ -596,7 +595,7 @@ class Expression {
 
     /*************************************************************************/
     inline bool equal(
-        const Expression<T_Variable, T_Expression> &a_EXPRESSION) noexcept {
+        const Expression<T_Variable, T_Expression>& a_EXPRESSION) noexcept {
         if (m_hash > 0 && a_EXPRESSION.hash() > 0 &&
             m_hash != a_EXPRESSION.hash()) {
             return false;
@@ -615,14 +614,14 @@ class Expression {
 
     /*********************************************************************/
     inline bool not_equal(
-        const Expression<T_Variable, T_Expression> &a_EXPRESSION) noexcept {
+        const Expression<T_Variable, T_Expression>& a_EXPRESSION) noexcept {
         return !this->equal(a_EXPRESSION);
     }
 
     /*********************************************************************/
     inline int number_of_mutable_variables(void) const noexcept {
         int number_of_mutable_variables = 0;
-        for (const auto &sensitivity : m_sensitivities) {
+        for (const auto& sensitivity : m_sensitivities) {
             if (!sensitivity.first->is_fixed()) {
                 number_of_mutable_variables++;
             }
@@ -632,19 +631,19 @@ class Expression {
 
     /*********************************************************************/
     inline std::vector<
-        std::pair<Variable<T_Variable, T_Expression> *, T_Expression> >
+        std::pair<Variable<T_Variable, T_Expression>*, T_Expression> >
     sensitivities_pair_vector(
         const bool a_IS_ENABLED_EXCLUDE_FIXED_VARIABLE) const noexcept {
         auto pair_vector = utility::to_pair_vector(m_sensitivities);
 
         if (a_IS_ENABLED_EXCLUDE_FIXED_VARIABLE) {
             std::vector<
-                std::pair<Variable<T_Variable, T_Expression> *, T_Expression> >
+                std::pair<Variable<T_Variable, T_Expression>*, T_Expression> >
                 filtered;
 
             filtered.reserve(pair_vector.size());
 
-            for (auto &&pair : pair_vector) {
+            for (auto&& pair : pair_vector) {
                 if (!pair.first->is_fixed()) {
                     filtered.emplace_back(std::move(pair));
                 }
@@ -654,7 +653,7 @@ class Expression {
         }
 
         std::sort(pair_vector.begin(), pair_vector.end(),
-                  [](const auto &a_FIRST, const auto &a_SECOND) {
+                  [](const auto& a_FIRST, const auto& a_SECOND) {
                       return a_FIRST.first->name() < a_SECOND.first->name();
                   });
 
@@ -668,7 +667,7 @@ class Expression {
         structure.constant_value              = m_constant_value;
         structure.number_of_mutable_variables = 0;
 
-        for (const auto &sensitivity : m_sensitivities) {
+        for (const auto& sensitivity : m_sensitivities) {
             auto variable_ptr = sensitivity.first;
             auto coefficient  = sensitivity.second;
 
@@ -697,7 +696,7 @@ class Expression {
             structure.is_integer = false;
         }
 
-        for (const auto &sensitivity : m_sensitivities) {
+        for (const auto& sensitivity : m_sensitivities) {
             auto variable_ptr = sensitivity.first;
             auto coefficient  = sensitivity.second;
 
@@ -783,7 +782,7 @@ class Expression {
     inline Expression<T_Variable, T_Expression> operator-(void) const {
         auto result = this->create_instance(this->sensitivities(),
                                             this->constant_value());
-        for (auto &&sensitivity : result.m_sensitivities) {
+        for (auto&& sensitivity : result.m_sensitivities) {
             sensitivity.second *= -1;
         }
         result.m_constant_value *= -1;
@@ -793,7 +792,7 @@ class Expression {
 
     /*************************************************************************/
     template <class T_Value>
-    inline Expression<T_Variable, T_Expression> &operator=(
+    inline Expression<T_Variable, T_Expression>& operator=(
         const T_Value a_VALUE) {
         m_sensitivities.clear();
         m_constant_value = a_VALUE;
@@ -802,8 +801,8 @@ class Expression {
 
     /*************************************************************************/
     template <template <class, class> class T_ExpressionLike>
-    inline Expression<T_Variable, T_Expression> &operator=(
-        const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE) {
+    inline Expression<T_Variable, T_Expression>& operator=(
+        const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE) {
         m_sensitivities  = a_EXPRESSION_LIKE.to_expression().sensitivities();
         m_constant_value = 0;
         return *this;
@@ -811,8 +810,8 @@ class Expression {
 
     /*************************************************************************/
     template <template <class, class> class T_ExpressionLike>
-    inline Expression<T_Variable, T_Expression> &operator=(
-        const Expression<T_Variable, T_Expression> &a_EXPRESSION) {
+    inline Expression<T_Variable, T_Expression>& operator=(
+        const Expression<T_Variable, T_Expression>& a_EXPRESSION) {
         m_sensitivities  = a_EXPRESSION.sensitivities();
         m_constant_value = a_EXPRESSION.constant_value();
         return *this;
@@ -820,7 +819,7 @@ class Expression {
 
     /*************************************************************************/
     template <class T_Value>
-    inline Expression<T_Variable, T_Expression> &operator+=(
+    inline Expression<T_Variable, T_Expression>& operator+=(
         const T_Value a_VALUE) {
         m_constant_value += a_VALUE;
         return *this;
@@ -828,16 +827,16 @@ class Expression {
 
     /*************************************************************************/
     template <template <class, class> class T_ExpressionLike>
-    inline Expression<T_Variable, T_Expression> &operator+=(
-        const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE) {
+    inline Expression<T_Variable, T_Expression>& operator+=(
+        const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE) {
         *this += a_EXPRESSION_LIKE.to_expression();
         return *this;
     }
 
     /*************************************************************************/
-    inline Expression<T_Variable, T_Expression> &operator+=(
-        const Expression<T_Variable, T_Expression> &a_EXPRESSION) {
-        for (const auto &append : a_EXPRESSION.m_sensitivities) {
+    inline Expression<T_Variable, T_Expression>& operator+=(
+        const Expression<T_Variable, T_Expression>& a_EXPRESSION) {
+        for (const auto& append : a_EXPRESSION.m_sensitivities) {
             if (m_sensitivities.find(append.first) != m_sensitivities.end()) {
                 m_sensitivities[append.first] += append.second;
             } else {
@@ -851,7 +850,7 @@ class Expression {
 
     /*************************************************************************/
     template <class T_Value>
-    inline Expression<T_Variable, T_Expression> &operator-=(
+    inline Expression<T_Variable, T_Expression>& operator-=(
         const T_Value a_VALUE) {
         m_constant_value -= a_VALUE;
         return *this;
@@ -859,24 +858,24 @@ class Expression {
 
     /*************************************************************************/
     template <template <class, class> class T_ExpressionLike>
-    inline Expression<T_Variable, T_Expression> &operator-=(
-        const T_ExpressionLike<T_Variable, T_Expression> &a_EXPRESSION_LIKE) {
+    inline Expression<T_Variable, T_Expression>& operator-=(
+        const T_ExpressionLike<T_Variable, T_Expression>& a_EXPRESSION_LIKE) {
         *this -= a_EXPRESSION_LIKE.to_expression();
         return *this;
     }
 
     /*************************************************************************/
-    inline Expression<T_Variable, T_Expression> &operator-=(
-        const Expression<T_Variable, T_Expression> &a_EXPRESSION) {
+    inline Expression<T_Variable, T_Expression>& operator-=(
+        const Expression<T_Variable, T_Expression>& a_EXPRESSION) {
         *this += (-a_EXPRESSION);
         return *this;
     }
 
     /*************************************************************************/
     template <class T_Value>
-    inline Expression<T_Variable, T_Expression> &operator*=(
+    inline Expression<T_Variable, T_Expression>& operator*=(
         const T_Value a_VALUE) {
-        for (auto &&sensitivity : m_sensitivities) {
+        for (auto&& sensitivity : m_sensitivities) {
             sensitivity.second *= a_VALUE;
         }
         m_constant_value *= a_VALUE;
@@ -885,9 +884,9 @@ class Expression {
 
     /*************************************************************************/
     template <class T_Value>
-    inline Expression<T_Variable, T_Expression> &operator/=(
+    inline Expression<T_Variable, T_Expression>& operator/=(
         const T_Value a_VALUE) {
-        for (auto &&sensitivity : m_sensitivities) {
+        for (auto&& sensitivity : m_sensitivities) {
             sensitivity.second /= a_VALUE;
         }
         m_constant_value /= a_VALUE;

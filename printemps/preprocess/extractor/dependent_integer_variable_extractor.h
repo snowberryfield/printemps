@@ -10,8 +10,8 @@ namespace printemps::preprocess {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 struct DependentIntegerVariableAction {
-    model_component::Variable<T_Variable, T_Expression>   *variable_ptr;
-    model_component::Constraint<T_Variable, T_Expression> *constraint_ptr;
+    model_component::Variable<T_Variable, T_Expression>*   variable_ptr;
+    model_component::Constraint<T_Variable, T_Expression>* constraint_ptr;
 
     /*************************************************************************/
     DependentIntegerVariableAction(void)
@@ -20,8 +20,8 @@ struct DependentIntegerVariableAction {
 
     /*************************************************************************/
     DependentIntegerVariableAction(
-        model_component::Variable<T_Variable, T_Expression>   *a_variable_ptr,
-        model_component::Constraint<T_Variable, T_Expression> *a_constraint_ptr)
+        model_component::Variable<T_Variable, T_Expression>*   a_variable_ptr,
+        model_component::Constraint<T_Variable, T_Expression>* a_constraint_ptr)
         : variable_ptr(a_variable_ptr), constraint_ptr(a_constraint_ptr) {
     }
 };
@@ -29,9 +29,9 @@ struct DependentIntegerVariableAction {
 /*****************************************************************************/
 template <class T_Variable, class T_Expression>
 struct DependentIntegerVariableExtractorResult {
-    std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+    std::vector<model_component::Constraint<T_Variable, T_Expression>*>
         target_constraint_ptrs;
-    std::vector<model_component::Variable<T_Variable, T_Expression> *>
+    std::vector<model_component::Variable<T_Variable, T_Expression>*>
         dependent_variable_ptrs;
     std::vector<model_component::Expression<T_Variable, T_Expression>>
         additional_expressions;
@@ -49,7 +49,7 @@ class DependentIntegerVariableExtractor {
         "Dependent Integer Variable Extractor";
 
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -59,7 +59,7 @@ class DependentIntegerVariableExtractor {
 
     /*************************************************************************/
     DependentIntegerVariableExtractor(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) {
+        model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -69,17 +69,17 @@ class DependentIntegerVariableExtractor {
     }
 
     /*************************************************************************/
-    inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    inline void setup(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->initialize();
         this->m_model_ptr = a_model_ptr;
     }
 
     /*************************************************************************/
     inline static std::unordered_map<model_component::ConstraintType, bool>
-    create_enable_map(const option::Option &a_OPTION) {
+    create_enable_map(const option::Option& a_OPTION) {
         std::unordered_map<model_component::ConstraintType, bool> enable_map;
         using namespace model_component;
-        auto &option = a_OPTION.preprocess;
+        auto& option = a_OPTION.preprocess;
 
         enable_map[ConstraintType::InvertedIntegers] =
             option.is_enabled_extract_dependent_inverted_integers;
@@ -99,11 +99,11 @@ class DependentIntegerVariableExtractor {
 
     /*************************************************************************/
     inline DependentIntegerVariableExtractorResult<T_Variable, T_Expression>
-    extract(const option::Option &a_OPTION) {
-        auto &reference = m_model_ptr->reference().constraint_type;
+    extract(const option::Option& a_OPTION) {
+        auto& reference = m_model_ptr->reference().constraint_type;
 
         std::vector<std::vector<
-            model_component::Constraint<T_Variable, T_Expression> *> *>
+            model_component::Constraint<T_Variable, T_Expression>*>*>
             constraint_ptrs_ptrs;
 
         constraint_ptrs_ptrs.push_back(&reference.inverted_integers_ptrs);
@@ -114,11 +114,11 @@ class DependentIntegerVariableExtractor {
         constraint_ptrs_ptrs.push_back(&reference.constant_ratio_integers_ptrs);
         constraint_ptrs_ptrs.push_back(&reference.intermediate_ptrs);
 
-        std::vector<model_component::Constraint<T_Variable, T_Expression> *>
+        std::vector<model_component::Constraint<T_Variable, T_Expression>*>
             candidate_constraint_ptrs;
 
-        for (const auto &constraint_ptrs : constraint_ptrs_ptrs) {
-            for (const auto &constraint_ptr : *constraint_ptrs) {
+        for (const auto& constraint_ptrs : constraint_ptrs_ptrs) {
+            for (const auto& constraint_ptr : *constraint_ptrs) {
                 if (!constraint_ptr->is_enabled() ||
                     constraint_ptr->is_defining_dependent_variable()) {
                     continue;
@@ -127,10 +127,10 @@ class DependentIntegerVariableExtractor {
             }
         }
 
-        std::unordered_map<
-            model_component::Variable<T_Variable, T_Expression> *, int>
+        std::unordered_map<model_component::Variable<T_Variable, T_Expression>*,
+                           int>
             candidate_dependent_variable_ptr_counts;
-        for (const auto &constraint_ptr : candidate_constraint_ptrs) {
+        for (const auto& constraint_ptr : candidate_constraint_ptrs) {
             auto key_variable_ptr = constraint_ptr->key_variable_ptr();
             candidate_dependent_variable_ptr_counts[key_variable_ptr]++;
         }
@@ -138,14 +138,13 @@ class DependentIntegerVariableExtractor {
         const int SIZE = candidate_constraint_ptrs.size();
         utility::graph::DirectedGraph<int> constraint_graph;
 
-        std::unordered_map<
-            model_component::Variable<T_Variable, T_Expression> *,
-            std::vector<int>>
+        std::unordered_map<model_component::Variable<T_Variable, T_Expression>*,
+                           std::vector<int>>
             variable_to_constraints;
 
         for (int i = 0; i < SIZE; i++) {
-            auto *constraint_ptr = candidate_constraint_ptrs[i];
-            for (const auto &sensitivity :
+            auto* constraint_ptr = candidate_constraint_ptrs[i];
+            for (const auto& sensitivity :
                  constraint_ptr->expression().sensitivities()) {
                 if (sensitivity.first != constraint_ptr->key_variable_ptr()) {
                     variable_to_constraints[sensitivity.first].push_back(i);
@@ -154,7 +153,7 @@ class DependentIntegerVariableExtractor {
         }
 
         for (int i = 0; i < SIZE; i++) {
-            auto *key_variable_ptr =
+            auto* key_variable_ptr =
                 candidate_constraint_ptrs[i]->key_variable_ptr();
             auto it = variable_to_constraints.find(key_variable_ptr);
             if (it != variable_to_constraints.end()) {
@@ -168,7 +167,7 @@ class DependentIntegerVariableExtractor {
 
         std::vector<bool> extractable_flags(SIZE, false);
         for (int i = 0; i < SIZE; i++) {
-            auto *constraint_ptr = candidate_constraint_ptrs[i];
+            auto* constraint_ptr = candidate_constraint_ptrs[i];
             if (candidate_dependent_variable_ptr_counts
                     [constraint_ptr->key_variable_ptr()] == 1) {
                 extractable_flags[i] = true;
@@ -177,7 +176,7 @@ class DependentIntegerVariableExtractor {
 
         const auto COMPONENTS =
             constraint_graph.strongly_connected_components();
-        for (const auto &component : COMPONENTS) {
+        for (const auto& component : COMPONENTS) {
             if (component.size() > 1) {
                 for (const int CONSTRAINT_INDEX : component) {
                     extractable_flags[CONSTRAINT_INDEX] = false;
@@ -212,7 +211,7 @@ class DependentIntegerVariableExtractor {
             result.additional_expressions.emplace_back(
                 constraint_ptr->expression().solve(key_variable_ptr));
 
-            auto &expression = result.additional_expressions.back();
+            auto& expression = result.additional_expressions.back();
             if (key_variable_ptr->lower_bound() > constant::INT_HALF_MIN / 2 &&
                 key_variable_ptr->lower_bound() > expression.lower_bound()) {
                 result.additional_constraints.emplace_back(
@@ -236,9 +235,9 @@ class DependentIntegerVariableExtractor {
 
     /*************************************************************************/
     inline void apply(
-        DependentIntegerVariableExtractorResult<T_Variable, T_Expression>
-            &a_result) {
-        for (auto &constraint_ptr : a_result.target_constraint_ptrs) {
+        DependentIntegerVariableExtractorResult<T_Variable, T_Expression>&
+            a_result) {
+        for (auto& constraint_ptr : a_result.target_constraint_ptrs) {
             constraint_ptr->disable();
             constraint_ptr->set_is_defining_dependent_variable(true);
         }
@@ -250,7 +249,7 @@ class DependentIntegerVariableExtractor {
             return;
         }
 
-        auto &proxy = m_model_ptr->component_creator().create_expressions(
+        auto& proxy = m_model_ptr->component_creator().create_expressions(
             m_model_ptr->component_creator().make_unique_expression_name(
                 "additional"),
             EXTRACTED_DEPENDENT_VARIABLES_SIZE);
@@ -268,7 +267,7 @@ class DependentIntegerVariableExtractor {
             const int ADDITIONAL_CONSTRAINTS_SIZE =
                 a_result.additional_constraints.size();
 
-            auto &proxy = m_model_ptr->component_creator().create_constraints(
+            auto& proxy = m_model_ptr->component_creator().create_constraints(
                 m_model_ptr->component_creator().make_unique_constraint_name(
                     "additional"),
                 ADDITIONAL_CONSTRAINTS_SIZE);
@@ -283,8 +282,8 @@ class DependentIntegerVariableExtractor {
 
     /*************************************************************************/
     inline std::string format_message(
-        const DependentIntegerVariableAction<T_Variable, T_Expression>
-            &a_ACTION) const {
+        const DependentIntegerVariableAction<T_Variable, T_Expression>&
+            a_ACTION) const {
         if (a_ACTION.variable_ptr == nullptr ||
             a_ACTION.constraint_ptr == nullptr) {
             return "";
@@ -295,14 +294,14 @@ class DependentIntegerVariableExtractor {
 
     /*************************************************************************/
     inline std::string format_constraint_message(
-        const std::string &a_CONSTRAINT_NAME) const {
+        const std::string& a_CONSTRAINT_NAME) const {
         return "Add constraint: " + a_CONSTRAINT_NAME;
     }
 
     /*************************************************************************/
     inline std::string format_constraint_message(
-        const model_component::Constraint<T_Variable, T_Expression>
-            *a_CONSTRAINT_PTR) const {
+        const model_component::Constraint<T_Variable, T_Expression>*
+            a_CONSTRAINT_PTR) const {
         if (a_CONSTRAINT_PTR == nullptr) {
             return "";
         }
@@ -311,8 +310,8 @@ class DependentIntegerVariableExtractor {
 
     /*************************************************************************/
     inline void print(
-        const DependentIntegerVariableExtractorResult<T_Variable, T_Expression>
-            &a_RESULT) const {
+        const DependentIntegerVariableExtractorResult<T_Variable, T_Expression>&
+            a_RESULT) const {
         const int ACTIONS_SIZE = a_RESULT.actions.size();
         for (int i = 0; i < ACTIONS_SIZE; i++) {
             const auto MESSAGE = this->format_message(a_RESULT.actions[i]);
@@ -320,7 +319,7 @@ class DependentIntegerVariableExtractor {
                 utility::print_message(MESSAGE, true);
             }
         }
-        for (const auto &constraint : a_RESULT.additional_constraints) {
+        for (const auto& constraint : a_RESULT.additional_constraints) {
             const auto MESSAGE =
                 this->format_constraint_message(constraint.name());
             utility::print_message(MESSAGE, true);
@@ -329,7 +328,7 @@ class DependentIntegerVariableExtractor {
 
     /*************************************************************************/
     inline DependentIntegerVariableExtractorResult<T_Variable, T_Expression>
-    run(const option::Option &a_OPTION, const bool a_IS_ENABLED_PRINT) {
+    run(const option::Option& a_OPTION, const bool a_IS_ENABLED_PRINT) {
         utility::print_single_line(a_IS_ENABLED_PRINT);
         utility::print_message("Extracting dependent integer variables...",
                                a_IS_ENABLED_PRINT);

@@ -19,25 +19,25 @@ class Constraint;
 template <class T_Variable, class T_Expression>
 class ConstraintTypeClassifier {
    private:
-    Constraint<T_Variable, T_Expression>          *m_constraint_ptr;
-    ExpressionStructure<T_Variable, T_Expression> *m_structure_ptr;
+    Constraint<T_Variable, T_Expression>*          m_constraint_ptr;
+    ExpressionStructure<T_Variable, T_Expression>* m_structure_ptr;
     ConstraintSense                                m_sense;
 
     ConstraintType                      m_type;
-    Variable<T_Variable, T_Expression> *m_key_variable_ptr;
+    Variable<T_Variable, T_Expression>* m_key_variable_ptr;
 
     using ClassifierMethod = bool (ConstraintTypeClassifier::*)(void);
 
     /**************************************************************************/
-    inline std::pair<ConstraintType, Variable<T_Variable, T_Expression> *>
+    inline std::pair<ConstraintType, Variable<T_Variable, T_Expression>*>
     return_type(void) const noexcept {
         return {m_type, m_key_variable_ptr};
     }
 
     /**************************************************************************/
-    inline Variable<T_Variable, T_Expression> *determine_key_variable_ptr(
-        Variable<T_Variable, T_Expression> *a_first_ptr,
-        Variable<T_Variable, T_Expression> *a_second_ptr) const noexcept {
+    inline Variable<T_Variable, T_Expression>* determine_key_variable_ptr(
+        Variable<T_Variable, T_Expression>* a_first_ptr,
+        Variable<T_Variable, T_Expression>* a_second_ptr) const noexcept {
         if (a_first_ptr->name() < a_second_ptr->name()) {
             return a_first_ptr;
         } else {
@@ -76,8 +76,8 @@ class ConstraintTypeClassifier {
             return false;
         }
 
-        auto &variable_ptrs = m_structure_ptr->variable_ptrs;
-        auto &coefficients  = m_structure_ptr->coefficients;
+        auto& variable_ptrs = m_structure_ptr->variable_ptrs;
+        auto& coefficients  = m_structure_ptr->coefficients;
 
         if (!(variable_ptrs[0]->type() == VariableType::Binary &&
               variable_ptrs[1]->type() == VariableType::Binary)) {
@@ -103,8 +103,8 @@ class ConstraintTypeClassifier {
             return false;
         }
 
-        auto &variable_ptrs = m_structure_ptr->variable_ptrs;
-        auto &coefficients  = m_structure_ptr->coefficients;
+        auto& variable_ptrs = m_structure_ptr->variable_ptrs;
+        auto& coefficients  = m_structure_ptr->coefficients;
 
         if (!(variable_ptrs[0]->type() == VariableType::Binary &&
               variable_ptrs[1]->type() == VariableType::Binary)) {
@@ -132,8 +132,8 @@ class ConstraintTypeClassifier {
             return false;
         }
 
-        auto &variable_ptrs = m_structure_ptr->variable_ptrs;
-        auto &coefficients  = m_structure_ptr->coefficients;
+        auto& variable_ptrs = m_structure_ptr->variable_ptrs;
+        auto& coefficients  = m_structure_ptr->coefficients;
 
         if (!(variable_ptrs[0]->type() == VariableType::Integer &&
               variable_ptrs[1]->type() == VariableType::Integer)) {
@@ -159,8 +159,8 @@ class ConstraintTypeClassifier {
             return false;
         }
 
-        auto &variable_ptrs = m_structure_ptr->variable_ptrs;
-        auto &coefficients  = m_structure_ptr->coefficients;
+        auto& variable_ptrs = m_structure_ptr->variable_ptrs;
+        auto& coefficients  = m_structure_ptr->coefficients;
 
         if (!(variable_ptrs[0]->type() == VariableType::Integer &&
               variable_ptrs[1]->type() == VariableType::Integer)) {
@@ -185,8 +185,8 @@ class ConstraintTypeClassifier {
             return false;
         }
 
-        auto &variable_ptrs = m_structure_ptr->variable_ptrs;
-        auto &coefficients  = m_structure_ptr->coefficients;
+        auto& variable_ptrs = m_structure_ptr->variable_ptrs;
+        auto& coefficients  = m_structure_ptr->coefficients;
 
         if (!(variable_ptrs[0]->type() == VariableType::Integer &&
               variable_ptrs[1]->type() == VariableType::Integer)) {
@@ -212,8 +212,8 @@ class ConstraintTypeClassifier {
             return false;
         }
 
-        auto &variable_ptrs = m_structure_ptr->variable_ptrs;
-        auto &coefficients  = m_structure_ptr->coefficients;
+        auto& variable_ptrs = m_structure_ptr->variable_ptrs;
+        auto& coefficients  = m_structure_ptr->coefficients;
 
         if (!(variable_ptrs[0]->type() == VariableType::Integer &&
               variable_ptrs[1]->type() == VariableType::Integer)) {
@@ -239,8 +239,8 @@ class ConstraintTypeClassifier {
             return false;
         }
 
-        auto &variable_ptrs = m_structure_ptr->variable_ptrs;
-        auto &coefficients  = m_structure_ptr->coefficients;
+        auto& variable_ptrs = m_structure_ptr->variable_ptrs;
+        auto& coefficients  = m_structure_ptr->coefficients;
 
         if (!(variable_ptrs[0]->type() == VariableType::Integer &&
               variable_ptrs[1]->type() == VariableType::Integer)) {
@@ -276,8 +276,8 @@ class ConstraintTypeClassifier {
             return false;
         }
 
-        auto &variable_ptrs = m_structure_ptr->variable_ptrs;
-        auto &coefficients  = m_structure_ptr->coefficients;
+        auto& variable_ptrs = m_structure_ptr->variable_ptrs;
+        auto& coefficients  = m_structure_ptr->coefficients;
 
         if (!(variable_ptrs[0]->type() == VariableType::Integer &&
               variable_ptrs[1]->type() == VariableType::Integer)) {
@@ -319,8 +319,8 @@ class ConstraintTypeClassifier {
             return false;
         }
 
-        auto &variable_ptrs = m_structure_ptr->variable_ptrs;
-        auto &coefficients  = m_structure_ptr->coefficients;
+        auto& variable_ptrs = m_structure_ptr->variable_ptrs;
+        auto& coefficients  = m_structure_ptr->coefficients;
 
         if ((variable_ptrs[0]->type() == variable_ptrs[1]->type()) &&
             (coefficients[0] == -coefficients[1])) {
@@ -899,13 +899,13 @@ class ConstraintTypeClassifier {
             return false;
         }
 
-        Variable<T_Variable, T_Expression> *key_variable_ptr         = nullptr;
+        Variable<T_Variable, T_Expression>* key_variable_ptr         = nullptr;
         T_Expression                        key_variable_coefficient = 0;
 
         int number_of_integer_variables_coefficient_two = 0;
 
-        auto &variable_ptrs = m_structure_ptr->variable_ptrs;
-        auto &coefficients  = m_structure_ptr->coefficients;
+        auto& variable_ptrs = m_structure_ptr->variable_ptrs;
+        auto& coefficients  = m_structure_ptr->coefficients;
 
         for (auto i = 0; i < m_structure_ptr->number_of_mutable_variables;
              i++) {
@@ -973,7 +973,7 @@ class ConstraintTypeClassifier {
 
     /**************************************************************************/
     ConstraintTypeClassifier(
-        Constraint<T_Variable, T_Expression> *a_constraint_ptr) {
+        Constraint<T_Variable, T_Expression>* a_constraint_ptr) {
         this->initialize();
         this->setup(a_constraint_ptr);
     }
@@ -988,14 +988,14 @@ class ConstraintTypeClassifier {
     }
 
     /**************************************************************************/
-    inline void setup(Constraint<T_Variable, T_Expression> *a_constraint_ptr) {
+    inline void setup(Constraint<T_Variable, T_Expression>* a_constraint_ptr) {
         m_constraint_ptr = a_constraint_ptr;
         m_structure_ptr  = &(m_constraint_ptr->structure());
         m_sense          = m_constraint_ptr->sense();
     }
 
     /**************************************************************************/
-    inline std::pair<ConstraintType, Variable<T_Variable, T_Expression> *>
+    inline std::pair<ConstraintType, Variable<T_Variable, T_Expression>*>
     classify_type(void) {
         m_type             = ConstraintType::Unknown;
         m_key_variable_ptr = nullptr;
@@ -1039,7 +1039,7 @@ class ConstraintTypeClassifier {
             &ConstraintTypeClassifier::check_gf2,
             &ConstraintTypeClassifier::check_general_linear};
 
-        for (const auto &method_ptr : classification_order) {
+        for (const auto& method_ptr : classification_order) {
             if ((this->*method_ptr)()) {
                 return this->return_type();
             }

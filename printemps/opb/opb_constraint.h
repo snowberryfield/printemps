@@ -34,7 +34,7 @@ struct OPBConstraint {
 
     /*************************************************************************/
     inline bool is_all_coefficient_negative(void) const {
-        for (const auto &term : this->terms) {
+        for (const auto& term : this->terms) {
             if (term.coefficient > 0) {
                 return false;
             }

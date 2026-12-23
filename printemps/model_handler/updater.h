@@ -11,7 +11,7 @@ namespace printemps::model_handler {
 template <class T_Variable, class T_Expression>
 class Updater {
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -20,7 +20,7 @@ class Updater {
     }
 
     /*************************************************************************/
-    Updater(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    Updater(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -31,7 +31,7 @@ class Updater {
 
     /*************************************************************************/
     inline void setup(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) noexcept {
+        model::Model<T_Variable, T_Expression>* a_model_ptr) noexcept {
         this->initialize();
         m_model_ptr = a_model_ptr;
     }
@@ -42,32 +42,32 @@ class Updater {
          * Update in order of expressions -> dependent variables -> objective,
          * constraints.
          */
-        auto &model = *m_model_ptr;
-        for (auto &&proxy : model.expression_proxies()) {
-            for (auto &&expression : proxy.flat_indexed_expressions()) {
+        auto& model = *m_model_ptr;
+        for (auto&& proxy : model.expression_proxies()) {
+            for (auto&& expression : proxy.flat_indexed_expressions()) {
                 expression.update();
             }
         }
 
-        for (auto &&variable_ptr :
+        for (auto&& variable_ptr :
              model.reference().variable_type.dependent_integer_variable_ptrs) {
             variable_ptr->update();
         }
 
-        for (auto &&variable_ptr :
+        for (auto&& variable_ptr :
              model.reference().variable_type.dependent_binary_variable_ptrs) {
             variable_ptr->update();
         }
 
         if (!model.reference().constraint.enabled_constraint_ptrs.empty() ||
             !model.reference().constraint.disabled_constraint_ptrs.empty()) {
-            for (auto &&constraint_ptr :
+            for (auto&& constraint_ptr :
                  model.reference().constraint.enabled_constraint_ptrs) {
                 constraint_ptr->update();
             }
         } else {
-            for (auto &&proxy : model.constraint_proxies()) {
-                for (auto &&constraint : proxy.flat_indexed_constraints()) {
+            for (auto&& proxy : model.constraint_proxies()) {
+                for (auto&& constraint : proxy.flat_indexed_constraints()) {
                     constraint.update();
                 }
             }
@@ -83,7 +83,7 @@ class Updater {
 
     /*************************************************************************/
     inline void update(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE) {
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE) {
         /**
          * Update in order of objective, constraints, and variables.
          * Note that this method DOES NOT update disabled constraints and
@@ -91,24 +91,24 @@ class Updater {
          * required, update_dependent_variables_and_disabled_constraints()
          * is called before obtaining solution (e.g. incumbent update).
          */
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
         if (model.is_defined_objective()) {
             model.objective().update(a_MOVE);
         }
 
-        for (const auto &alteration : a_MOVE.general.alterations) {
-            const auto *VARIABLE_PTR = alteration.first;
+        for (const auto& alteration : a_MOVE.general.alterations) {
+            const auto* VARIABLE_PTR = alteration.first;
             const auto  DIFFERENCE = alteration.second - VARIABLE_PTR->value();
             if (DIFFERENCE == 0) {
                 continue;
             }
             if (VARIABLE_PTR->is_all_one_constraint_coefficients()) {
-                for (const auto &sensitivity :
+                for (const auto& sensitivity :
                      VARIABLE_PTR->constraint_sensitivities()) {
                     sensitivity.first->update_by_difference(DIFFERENCE);
                 }
             } else {
-                for (const auto &sensitivity :
+                for (const auto& sensitivity :
                      VARIABLE_PTR->constraint_sensitivities()) {
                     sensitivity.first->update_by_difference(sensitivity.second *
                                                             DIFFERENCE);
@@ -116,11 +116,11 @@ class Updater {
             }
         }
 
-        for (auto *expression_ptr : model.enabled_expression_ptrs()) {
+        for (auto* expression_ptr : model.enabled_expression_ptrs()) {
             expression_ptr->update(a_MOVE);
         }
 
-        for (auto &&alteration : a_MOVE.general.alterations) {
+        for (auto&& alteration : a_MOVE.general.alterations) {
             alteration.first->set_value_if_mutable(alteration.second);
         }
 
@@ -134,27 +134,27 @@ class Updater {
 
     /*************************************************************************/
     inline void update_fast(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE,
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE,
         const double a_OBJECTIVE, const bool a_IS_FEASIBLE,
         const bool a_IS_OFF_SCREENING) {
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
         if (model.is_defined_objective()) {
             model.objective().set_value(a_OBJECTIVE * model.sign());
         }
 
-        for (const auto &alteration : a_MOVE.general.alterations) {
-            const auto *VARIABLE_PTR = alteration.first;
+        for (const auto& alteration : a_MOVE.general.alterations) {
+            const auto* VARIABLE_PTR = alteration.first;
             const auto  DIFFERENCE = alteration.second - VARIABLE_PTR->value();
             if (DIFFERENCE == 0) {
                 continue;
             }
             if (VARIABLE_PTR->is_all_one_constraint_coefficients()) {
-                for (const auto &sensitivity :
+                for (const auto& sensitivity :
                      VARIABLE_PTR->constraint_sensitivities()) {
                     sensitivity.first->update_by_difference(DIFFERENCE);
                 }
             } else {
-                for (const auto &sensitivity :
+                for (const auto& sensitivity :
                      VARIABLE_PTR->constraint_sensitivities()) {
                     sensitivity.first->update_by_difference(sensitivity.second *
                                                             DIFFERENCE);
@@ -162,7 +162,7 @@ class Updater {
             }
         }
 
-        for (auto &&alteration : a_MOVE.general.alterations) {
+        for (auto&& alteration : a_MOVE.general.alterations) {
             alteration.first->set_value_if_mutable(alteration.second);
         }
 
@@ -186,24 +186,24 @@ class Updater {
          * Update in order of expressions -> dependent variables, and
          * constraints.
          */
-        auto &model = *m_model_ptr;
-        for (auto &&proxy : model.expression_proxies()) {
-            for (auto &&expression : proxy.flat_indexed_expressions()) {
+        auto& model = *m_model_ptr;
+        for (auto&& proxy : model.expression_proxies()) {
+            for (auto&& expression : proxy.flat_indexed_expressions()) {
                 expression.update();
             }
         }
 
-        for (auto &&variable_ptr :
+        for (auto&& variable_ptr :
              model.reference().variable_type.dependent_integer_variable_ptrs) {
             variable_ptr->update();
         }
 
-        for (auto &&variable_ptr :
+        for (auto&& variable_ptr :
              model.reference().variable_type.dependent_binary_variable_ptrs) {
             variable_ptr->update();
         }
 
-        for (auto &&constraint_ptr :
+        for (auto&& constraint_ptr :
              model.reference().constraint.disabled_constraint_ptrs) {
             constraint_ptr->update();
         }
@@ -213,7 +213,7 @@ class Updater {
     inline void update_variable_bounds(const double a_OBJECTIVE,
                                        const bool   a_IS_PRIMAL,
                                        const bool   a_IS_ENABLED_PRINT) {
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
 
         model_component::Constraint<T_Variable, T_Expression> constraint;
         if (model.is_minimization() == a_IS_PRIMAL) {
@@ -245,8 +245,8 @@ class Updater {
              * again.
              */
             model.reference().update_variable_reference();
-            auto       &neighborhood  = model.neighborhood();
-            const auto &VARIABLE_TYPE = model.reference().variable_type;
+            auto&       neighborhood  = model.neighborhood();
+            const auto& VARIABLE_TYPE = model.reference().variable_type;
 
             const bool IS_ENABLED_BINARY  = neighborhood.binary().is_enabled();
             const bool IS_ENABLED_INTEGER = neighborhood.integer().is_enabled();
@@ -282,7 +282,7 @@ class Updater {
 
     /*************************************************************************/
     inline void update_violative_constraint_ptrs_and_feasibility(void) {
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
 
         model.m_previous_is_feasible = model.m_current_is_feasible;
 
@@ -299,7 +299,7 @@ class Updater {
         model.m_number_of_violative_constraints = 0;
 
         model.m_current_violative_constraint_ptrs.clear();
-        for (auto &&constraint_ptr :
+        for (auto&& constraint_ptr :
              model.reference().constraint.enabled_constraint_ptrs) {
             if (!constraint_ptr->is_feasible()) {
                 if (constraint_ptr->has_global_index()) {
@@ -318,14 +318,14 @@ class Updater {
 
     /*************************************************************************/
     inline void update_violative_constraint_ptrs_and_feasibility(
-        const neighborhood::Move<T_Variable, T_Expression> &a_MOVE) {
-        auto &model = *m_model_ptr;
+        const neighborhood::Move<T_Variable, T_Expression>& a_MOVE) {
+        auto& model = *m_model_ptr;
 
         model.m_previous_is_feasible = model.m_current_is_feasible;
 
         const int NUMBER_OF_CONSTRAINTS =
             model.m_violative_constraint_positions.size();
-        for (auto &&constraint_ptr : a_MOVE.general.related_constraint_ptrs) {
+        for (auto&& constraint_ptr : a_MOVE.general.related_constraint_ptrs) {
             if (!constraint_ptr->has_global_index()) {
                 continue;
             }
@@ -339,7 +339,7 @@ class Updater {
 
             if (IS_FEASIBLE) {
                 if (POSITION >= 0) {
-                    auto *const BACK_CONSTRAINT_PTR =
+                    auto* const BACK_CONSTRAINT_PTR =
                         model.m_current_violative_constraint_ptrs.back();
                     model.m_current_violative_constraint_ptrs[POSITION] =
                         BACK_CONSTRAINT_PTR;
@@ -366,19 +366,19 @@ class Updater {
 
     /*************************************************************************/
     inline void update_variable_objective_improvabilities(void) {
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
         this->update_variable_objective_improvabilities(
             model.reference().variable.mutable_variable_ptrs);
     }
 
     /*************************************************************************/
     inline void update_variable_objective_improvabilities(
-        const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            &a_VARIABLE_PTRS) noexcept {
-        auto &model = *m_model_ptr;
+        const std::vector<model_component::Variable<T_Variable, T_Expression>*>&
+            a_VARIABLE_PTRS) noexcept {
+        auto& model = *m_model_ptr;
 
         const double SIGN = model.sign();
-        for (const auto &VARIABLE_PTR : a_VARIABLE_PTRS) {
+        for (const auto& VARIABLE_PTR : a_VARIABLE_PTRS) {
             const double COEFFICIENT =
                 VARIABLE_PTR->objective_sensitivity() * SIGN;
             const bool IS_OBJECTIVE_IMPROVABLE =
@@ -403,7 +403,7 @@ class Updater {
             } else {
                 const int POSITION =
                     VARIABLE_PTR->objective_improvable_variable_position();
-                auto *const LAST_VARIABLE_PTR =
+                auto* const LAST_VARIABLE_PTR =
                     model.m_objective_improvable_variable_ptrs.back();
                 model.m_objective_improvable_variable_ptrs[POSITION] =
                     LAST_VARIABLE_PTR;
@@ -417,8 +417,8 @@ class Updater {
 
     /*************************************************************************/
     inline void reset_variable_objective_improvabilities(void) {
-        auto &model = *m_model_ptr;
-        for (auto &&variable_ptr : model.m_objective_improvable_variable_ptrs) {
+        auto& model = *m_model_ptr;
+        for (auto&& variable_ptr : model.m_objective_improvable_variable_ptrs) {
             variable_ptr->set_is_objective_improvable(false);
             variable_ptr->set_objective_improvable_variable_position(-1);
         }
@@ -427,7 +427,7 @@ class Updater {
 
     /*************************************************************************/
     inline void register_if_feasibility_improvable_by_lower_bound(
-        model_component::Variable<T_Variable, T_Expression> *a_variable_ptr) {
+        model_component::Variable<T_Variable, T_Expression>* a_variable_ptr) {
         if (a_variable_ptr
                 ->set_is_feasibility_improvable_if_has_lower_bound_margin()) {
             m_model_ptr->m_feasibility_improvable_variable_ptrs.push_back(
@@ -437,7 +437,7 @@ class Updater {
 
     /*************************************************************************/
     inline void register_if_feasibility_improvable_by_upper_bound(
-        model_component::Variable<T_Variable, T_Expression> *a_variable_ptr) {
+        model_component::Variable<T_Variable, T_Expression>* a_variable_ptr) {
         if (a_variable_ptr
                 ->set_is_feasibility_improvable_if_has_upper_bound_margin()) {
             m_model_ptr->m_feasibility_improvable_variable_ptrs.push_back(
@@ -447,16 +447,17 @@ class Updater {
 
     /*************************************************************************/
     inline void update_variable_feasibility_improvabilities(void) {
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
         this->update_variable_feasibility_improvabilities(
             model.reference().constraint.enabled_constraint_ptrs);
     }
 
     /*************************************************************************/
     inline void update_variable_feasibility_improvabilities(
-        const std::vector<model_component::Constraint<T_Variable, T_Expression>
-                              *> &a_CONSTRAINT_PTRS) {
-        for (const auto &constraint_ptr : a_CONSTRAINT_PTRS) {
+        const std::vector<
+            model_component::Constraint<T_Variable, T_Expression>*>&
+            a_CONSTRAINT_PTRS) {
+        for (const auto& constraint_ptr : a_CONSTRAINT_PTRS) {
             if (constraint_ptr->is_feasible()) {
                 continue;
             }
@@ -465,28 +466,28 @@ class Updater {
                 continue;
             }
 
-            auto &expression = constraint_ptr->expression();
+            auto& expression = constraint_ptr->expression();
 
             if (constraint_ptr->constraint_value() > 0) {
-                for (const auto &variable_ptr :
+                for (const auto& variable_ptr :
                      expression.positive_coefficient_mutable_variable_ptrs()) {
                     this->register_if_feasibility_improvable_by_lower_bound(
                         variable_ptr);
                 }
 
-                for (const auto &variable_ptr :
+                for (const auto& variable_ptr :
                      expression.negative_coefficient_mutable_variable_ptrs()) {
                     this->register_if_feasibility_improvable_by_upper_bound(
                         variable_ptr);
                 }
             } else {
-                for (const auto &variable_ptr :
+                for (const auto& variable_ptr :
                      expression.negative_coefficient_mutable_variable_ptrs()) {
                     this->register_if_feasibility_improvable_by_lower_bound(
                         variable_ptr);
                 }
 
-                for (const auto &variable_ptr :
+                for (const auto& variable_ptr :
                      expression.positive_coefficient_mutable_variable_ptrs()) {
                     this->register_if_feasibility_improvable_by_upper_bound(
                         variable_ptr);
@@ -515,8 +516,8 @@ class Updater {
      * complexity from O(V) to O(V_true) without missing any state transitions.
      */
     inline void reset_variable_feasibility_improvabilities(void) {
-        auto &model = *m_model_ptr;
-        for (auto &&variable_ptr :
+        auto& model = *m_model_ptr;
+        for (auto&& variable_ptr :
              model.m_feasibility_improvable_variable_ptrs) {
             variable_ptr->set_is_feasibility_improvable(false);
         }

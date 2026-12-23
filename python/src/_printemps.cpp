@@ -45,7 +45,7 @@ using DoubleValueProxy = pp::multi_array::ValueProxy<double>;
 // Convert a Python key (int / tuple / list) to std::vector<int>. Used for
 // proxy indexing where the C++ side accepts either a flat int or a multi-dim
 // std::vector<int>.
-static std::vector<int> key_to_index(const py::object &key) {
+static std::vector<int> key_to_index(const py::object& key) {
     std::vector<int> idx;
     if (py::isinstance<py::int_>(key)) {
         idx.push_back(key.cast<int>());
@@ -64,9 +64,9 @@ static std::vector<int> key_to_index(const py::object &key) {
 // Validate multi-dimensional indices against proxy.shape() (C++ convention:
 // negative or out-of-range indices raise Python IndexError instead of UB).
 template <class T_Proxy>
-static void validate_indices(const T_Proxy          &a_PROXY,
-                             const std::vector<int> &a_INDICES) {
-    const auto &SHAPE = a_PROXY.shape();
+static void validate_indices(const T_Proxy&          a_PROXY,
+                             const std::vector<int>& a_INDICES) {
+    const auto& SHAPE = a_PROXY.shape();
     if (a_INDICES.size() != SHAPE.size()) {
         throw py::index_error("Index dimension mismatch: expected " +
                               std::to_string(SHAPE.size()) + ", got " +
@@ -84,7 +84,7 @@ static void validate_indices(const T_Proxy          &a_PROXY,
 
 // Helper: convert an int / Variable / Expression Python object into an Expr.
 // Used for arithmetic on the Python side where the operand types are mixed.
-static Expr to_expr(const py::object &obj) {
+static Expr to_expr(const py::object& obj) {
     if (py::isinstance<py::int_>(obj)) {
         Expr e = Expr::create_instance();
         e      = obj.cast<int>();
@@ -96,20 +96,20 @@ static Expr to_expr(const py::object &obj) {
         return e;
     }
     try {
-        return obj.cast<const Expr &>().copy();
-    } catch (const py::cast_error &) {
+        return obj.cast<const Expr&>().copy();
+    } catch (const py::cast_error&) {
     }
     try {
-        return obj.cast<const Var &>().to_expression();
-    } catch (const py::cast_error &) {
+        return obj.cast<const Var&>().to_expression();
+    } catch (const py::cast_error&) {
     }
     try {
-        return obj.cast<const VarProxy &>().to_expression();
-    } catch (const py::cast_error &) {
+        return obj.cast<const VarProxy&>().to_expression();
+    } catch (const py::cast_error&) {
     }
     try {
-        return obj.cast<const ExprProxy &>().to_expression();
-    } catch (const py::cast_error &) {
+        return obj.cast<const ExprProxy&>().to_expression();
+    } catch (const py::cast_error&) {
     }
     throw py::type_error(
         "Operand must be an int, Variable, Expression, VariableProxy "
@@ -226,43 +226,43 @@ PYBIND11_MODULE(_printemps, m) {
         .def("set_bound", &Var::set_bound, py::arg("lower"), py::arg("upper"))
         .def("to_expression", &Var::to_expression)
         // Unary operators
-        .def("__neg__", [](const Var &v) { return -v.to_expression(); })
-        .def("__pos__", [](const Var &v) { return v.to_expression(); })
+        .def("__neg__", [](const Var& v) { return -v.to_expression(); })
+        .def("__pos__", [](const Var& v) { return v.to_expression(); })
         // Binary arithmetic; rely on to_expr() to coerce the right-hand side.
         .def("__add__",
-             [](const Var &v, const py::object &o) {
+             [](const Var& v, const py::object& o) {
                  return v.to_expression() + to_expr(o);
              })
         .def("__radd__",
-             [](const Var &v, const py::object &o) {
+             [](const Var& v, const py::object& o) {
                  return to_expr(o) + v.to_expression();
              })
         .def("__sub__",
-             [](const Var &v, const py::object &o) {
+             [](const Var& v, const py::object& o) {
                  return v.to_expression() - to_expr(o);
              })
         .def("__rsub__",
-             [](const Var &v, const py::object &o) {
+             [](const Var& v, const py::object& o) {
                  return to_expr(o) - v.to_expression();
              })
         .def("__mul__",
-             [](const Var &v, int c) { return v.to_expression() * c; })
+             [](const Var& v, int c) { return v.to_expression() * c; })
         .def("__mul__",
-             [](const Var &v, double c) { return v.to_expression() * c; })
+             [](const Var& v, double c) { return v.to_expression() * c; })
         .def("__rmul__",
-             [](const Var &v, int c) { return v.to_expression() * c; })
+             [](const Var& v, int c) { return v.to_expression() * c; })
         .def("__rmul__",
-             [](const Var &v, double c) { return v.to_expression() * c; })
+             [](const Var& v, double c) { return v.to_expression() * c; })
         // Comparison: build constraint
         .def("__le__",
-             [](const Var &v, const py::object &o) {
+             [](const Var& v, const py::object& o) {
                  return v.to_expression() - to_expr(o) <= 0;
              })
         .def("__ge__",
-             [](const Var &v, const py::object &o) {
+             [](const Var& v, const py::object& o) {
                  return v.to_expression() - to_expr(o) >= 0;
              })
-        .def("__eq__", [](const Var &v, const py::object &o) {
+        .def("__eq__", [](const Var& v, const py::object& o) {
             return v.to_expression() - to_expr(o) == 0;
         });
 
@@ -278,61 +278,61 @@ PYBIND11_MODULE(_printemps, m) {
         .def("disable", &Expr::disable)
         .def("copy", &Expr::copy)
         // Unary
-        .def("__neg__", [](const Expr &e) { return -e; })
-        .def("__pos__", [](const Expr &e) { return +e; })
+        .def("__neg__", [](const Expr& e) { return -e; })
+        .def("__pos__", [](const Expr& e) { return +e; })
         // Binary arithmetic
         .def("__add__",
-             [](const Expr &e, const py::object &o) { return e + to_expr(o); })
+             [](const Expr& e, const py::object& o) { return e + to_expr(o); })
         .def("__radd__",
-             [](const Expr &e, const py::object &o) { return to_expr(o) + e; })
+             [](const Expr& e, const py::object& o) { return to_expr(o) + e; })
         .def("__sub__",
-             [](const Expr &e, const py::object &o) { return e - to_expr(o); })
+             [](const Expr& e, const py::object& o) { return e - to_expr(o); })
         .def("__rsub__",
-             [](const Expr &e, const py::object &o) { return to_expr(o) - e; })
-        .def("__mul__", [](const Expr &e, int c) { return e * c; })
-        .def("__mul__", [](const Expr &e, double c) { return e * c; })
-        .def("__rmul__", [](const Expr &e, int c) { return e * c; })
-        .def("__rmul__", [](const Expr &e, double c) { return e * c; })
-        .def("__truediv__", [](const Expr &e, int c) { return e / c; })
-        .def("__truediv__", [](const Expr &e, double c) { return e / c; })
+             [](const Expr& e, const py::object& o) { return to_expr(o) - e; })
+        .def("__mul__", [](const Expr& e, int c) { return e * c; })
+        .def("__mul__", [](const Expr& e, double c) { return e * c; })
+        .def("__rmul__", [](const Expr& e, int c) { return e * c; })
+        .def("__rmul__", [](const Expr& e, double c) { return e * c; })
+        .def("__truediv__", [](const Expr& e, int c) { return e / c; })
+        .def("__truediv__", [](const Expr& e, double c) { return e / c; })
         // In-place arithmetic; mutates the underlying Expression. Combined
         // with reference_internal on proxy::__call__ this lets users write
         //     expr_proxy(i, j, k) += x(n, m, k)
         // mirroring the C++ Expression& += Variable usage in sudoku.cpp.
         .def(
             "__iadd__",
-            [](Expr &self, const py::object &o) -> Expr & {
+            [](Expr& self, const py::object& o) -> Expr& {
                 self += to_expr(o);
                 return self;
             },
             py::return_value_policy::reference)
         .def(
             "__isub__",
-            [](Expr &self, const py::object &o) -> Expr & {
+            [](Expr& self, const py::object& o) -> Expr& {
                 self -= to_expr(o);
                 return self;
             },
             py::return_value_policy::reference)
         .def(
             "__imul__",
-            [](Expr &self, int c) -> Expr & {
+            [](Expr& self, int c) -> Expr& {
                 self *= c;
                 return self;
             },
             py::return_value_policy::reference)
         .def(
             "__imul__",
-            [](Expr &self, double c) -> Expr & {
+            [](Expr& self, double c) -> Expr& {
                 self *= c;
                 return self;
             },
             py::return_value_policy::reference)
         // Comparison
-        .def("__le__", [](const Expr       &e,
-                          const py::object &o) { return e - to_expr(o) <= 0; })
-        .def("__ge__", [](const Expr       &e,
-                          const py::object &o) { return e - to_expr(o) >= 0; })
-        .def("__eq__", [](const Expr &e, const py::object &o) {
+        .def("__le__", [](const Expr&       e,
+                          const py::object& o) { return e - to_expr(o) <= 0; })
+        .def("__ge__", [](const Expr&       e,
+                          const py::object& o) { return e - to_expr(o) >= 0; })
+        .def("__eq__", [](const Expr& e, const py::object& o) {
             return e - to_expr(o) == 0;
         });
 
@@ -348,7 +348,7 @@ PYBIND11_MODULE(_printemps, m) {
         // Multi-dim element access via __call__(*args)
         .def(
             "__call__",
-            [](VarProxy &self, py::args args) -> Var & {
+            [](VarProxy& self, py::args args) -> Var& {
                 std::vector<int> indices;
                 indices.reserve(args.size());
                 for (auto a : args) {
@@ -361,7 +361,7 @@ PYBIND11_MODULE(_printemps, m) {
         // Pythonic indexing via __getitem__ (int or tuple)
         .def(
             "__getitem__",
-            [](VarProxy &self, const py::object &key) -> Var & {
+            [](VarProxy& self, const py::object& key) -> Var& {
                 const auto INDICES = key_to_index(key);
                 validate_indices(self, INDICES);
                 return self(INDICES);
@@ -369,7 +369,7 @@ PYBIND11_MODULE(_printemps, m) {
             py::return_value_policy::reference_internal)
         // x[i] = 0 to assign initial value, mirrors C++ x(i) = 0.
         .def("__setitem__",
-             [](VarProxy &self, const py::object &key, int value) {
+             [](VarProxy& self, const py::object& key, int value) {
                  const auto INDICES = key_to_index(key);
                  validate_indices(self, INDICES);
                  self(INDICES).set_value(value);
@@ -377,39 +377,39 @@ PYBIND11_MODULE(_printemps, m) {
         // Aggregations
         .def("sum", py::overload_cast<>(&VarProxy::sum, py::const_))
         .def("sum",
-             py::overload_cast<const std::vector<int> &>(&VarProxy::sum,
-                                                         py::const_),
+             py::overload_cast<const std::vector<int>&>(&VarProxy::sum,
+                                                        py::const_),
              py::arg("indices"))
         .def(
             "dot",
-            [](VarProxy &self, const std::vector<double> &coeffs) {
+            [](VarProxy& self, const std::vector<double>& coeffs) {
                 return self.dot(coeffs);
             },
             py::arg("coefficients"))
         .def(
             "dot",
-            [](VarProxy &self, const std::vector<int> &coeffs) {
+            [](VarProxy& self, const std::vector<int>& coeffs) {
                 return self.dot(coeffs);
             },
             py::arg("coefficients"))
         .def(
             "dot",
-            [](VarProxy &self, const std::vector<int> &indices,
-               const std::vector<double> &coeffs) {
+            [](VarProxy& self, const std::vector<int>& indices,
+               const std::vector<double>& coeffs) {
                 return self.dot(indices, coeffs);
             },
             py::arg("indices"), py::arg("coefficients"))
         .def(
             "dot",
-            [](VarProxy &self, const std::vector<int> &indices,
-               const std::vector<int> &coeffs) {
+            [](VarProxy& self, const std::vector<int>& indices,
+               const std::vector<int>& coeffs) {
                 return self.dot(indices, coeffs);
             },
             py::arg("indices"), py::arg("coefficients"))
         .def("selection", py::overload_cast<>(&VarProxy::selection, py::const_))
         .def("selection",
-             py::overload_cast<const std::vector<int> &>(&VarProxy::selection,
-                                                         py::const_),
+             py::overload_cast<const std::vector<int>&>(&VarProxy::selection,
+                                                        py::const_),
              py::arg("indices"))
         // Singleton-only helpers (mirror C++): allow x.value(), x.fix_by(...)
         .def("value", &VarProxy::value)
@@ -421,42 +421,42 @@ PYBIND11_MODULE(_printemps, m) {
         // when proxy holds a single element (returned by create_expression).
         // For multi-element proxies these will throw at the C++ layer.
         .def("__neg__",
-             [](const VarProxy &self) { return -self.to_expression(); })
+             [](const VarProxy& self) { return -self.to_expression(); })
         .def("__pos__",
-             [](const VarProxy &self) { return self.to_expression(); })
+             [](const VarProxy& self) { return self.to_expression(); })
         .def("__add__",
-             [](const VarProxy &self, const py::object &o) {
+             [](const VarProxy& self, const py::object& o) {
                  return self.to_expression() + to_expr(o);
              })
         .def("__radd__",
-             [](const VarProxy &self, const py::object &o) {
+             [](const VarProxy& self, const py::object& o) {
                  return to_expr(o) + self.to_expression();
              })
         .def("__sub__",
-             [](const VarProxy &self, const py::object &o) {
+             [](const VarProxy& self, const py::object& o) {
                  return self.to_expression() - to_expr(o);
              })
         .def("__rsub__",
-             [](const VarProxy &self, const py::object &o) {
+             [](const VarProxy& self, const py::object& o) {
                  return to_expr(o) - self.to_expression();
              })
-        .def("__mul__", [](const VarProxy &self,
+        .def("__mul__", [](const VarProxy& self,
                            int c) { return self.to_expression() * c; })
-        .def("__mul__", [](const VarProxy &self,
+        .def("__mul__", [](const VarProxy& self,
                            double c) { return self.to_expression() * c; })
-        .def("__rmul__", [](const VarProxy &self,
+        .def("__rmul__", [](const VarProxy& self,
                             int c) { return self.to_expression() * c; })
-        .def("__rmul__", [](const VarProxy &self,
+        .def("__rmul__", [](const VarProxy& self,
                             double c) { return self.to_expression() * c; })
         .def("__le__",
-             [](const VarProxy &self, const py::object &o) {
+             [](const VarProxy& self, const py::object& o) {
                  return self.to_expression() - to_expr(o) <= 0;
              })
         .def("__ge__",
-             [](const VarProxy &self, const py::object &o) {
+             [](const VarProxy& self, const py::object& o) {
                  return self.to_expression() - to_expr(o) >= 0;
              })
-        .def("__eq__", [](const VarProxy &self, const py::object &o) {
+        .def("__eq__", [](const VarProxy& self, const py::object& o) {
             return self.to_expression() - to_expr(o) == 0;
         });
 
@@ -470,7 +470,7 @@ PYBIND11_MODULE(_printemps, m) {
         .def("enable", py::overload_cast<>(&ExprProxy::enable))
         .def(
             "__call__",
-            [](ExprProxy &self, py::args args) -> Expr & {
+            [](ExprProxy& self, py::args args) -> Expr& {
                 std::vector<int> indices;
                 indices.reserve(args.size());
                 for (auto a : args) {
@@ -482,7 +482,7 @@ PYBIND11_MODULE(_printemps, m) {
             py::return_value_policy::reference_internal)
         .def(
             "__getitem__",
-            [](ExprProxy &self, const py::object &key) -> Expr & {
+            [](ExprProxy& self, const py::object& key) -> Expr& {
                 const auto INDICES = key_to_index(key);
                 validate_indices(self, INDICES);
                 return self(INDICES);
@@ -490,8 +490,8 @@ PYBIND11_MODULE(_printemps, m) {
             py::return_value_policy::reference_internal)
         // f[i] = expr  →  proxy(idx) = expr  (mirrors C++ f(i) = expr)
         .def("__setitem__",
-             [](ExprProxy &self, const py::object &key,
-                const py::object &value) {
+             [](ExprProxy& self, const py::object& key,
+                const py::object& value) {
                  const auto INDICES = key_to_index(key);
                  validate_indices(self, INDICES);
                  self(INDICES) = to_expr(value);
@@ -501,48 +501,48 @@ PYBIND11_MODULE(_printemps, m) {
         .def("to_expression", &ExprProxy::to_expression)
         .def(
             "__iadd__",
-            [](ExprProxy &self, const py::object &o) -> ExprProxy & {
+            [](ExprProxy& self, const py::object& o) -> ExprProxy& {
                 self += to_expr(o);
                 return self;
             },
             py::return_value_policy::reference)
         .def("__neg__",
-             [](const ExprProxy &self) { return -self.to_expression(); })
+             [](const ExprProxy& self) { return -self.to_expression(); })
         .def("__pos__",
-             [](const ExprProxy &self) { return self.to_expression(); })
+             [](const ExprProxy& self) { return self.to_expression(); })
         .def("__add__",
-             [](const ExprProxy &self, const py::object &o) {
+             [](const ExprProxy& self, const py::object& o) {
                  return self.to_expression() + to_expr(o);
              })
         .def("__radd__",
-             [](const ExprProxy &self, const py::object &o) {
+             [](const ExprProxy& self, const py::object& o) {
                  return to_expr(o) + self.to_expression();
              })
         .def("__sub__",
-             [](const ExprProxy &self, const py::object &o) {
+             [](const ExprProxy& self, const py::object& o) {
                  return self.to_expression() - to_expr(o);
              })
         .def("__rsub__",
-             [](const ExprProxy &self, const py::object &o) {
+             [](const ExprProxy& self, const py::object& o) {
                  return to_expr(o) - self.to_expression();
              })
-        .def("__mul__", [](const ExprProxy &self,
+        .def("__mul__", [](const ExprProxy& self,
                            int c) { return self.to_expression() * c; })
-        .def("__mul__", [](const ExprProxy &self,
+        .def("__mul__", [](const ExprProxy& self,
                            double c) { return self.to_expression() * c; })
-        .def("__rmul__", [](const ExprProxy &self,
+        .def("__rmul__", [](const ExprProxy& self,
                             int c) { return self.to_expression() * c; })
-        .def("__rmul__", [](const ExprProxy &self,
+        .def("__rmul__", [](const ExprProxy& self,
                             double c) { return self.to_expression() * c; })
         .def("__le__",
-             [](const ExprProxy &self, const py::object &o) {
+             [](const ExprProxy& self, const py::object& o) {
                  return self.to_expression() - to_expr(o) <= 0;
              })
         .def("__ge__",
-             [](const ExprProxy &self, const py::object &o) {
+             [](const ExprProxy& self, const py::object& o) {
                  return self.to_expression() - to_expr(o) >= 0;
              })
-        .def("__eq__", [](const ExprProxy &self, const py::object &o) {
+        .def("__eq__", [](const ExprProxy& self, const py::object& o) {
             return self.to_expression() - to_expr(o) == 0;
         });
 
@@ -565,7 +565,7 @@ PYBIND11_MODULE(_printemps, m) {
         .def("enable", py::overload_cast<>(&ConsProxy::enable))
         .def(
             "__call__",
-            [](ConsProxy &self, py::args args) -> Cons & {
+            [](ConsProxy& self, py::args args) -> Cons& {
                 std::vector<int> indices;
                 indices.reserve(args.size());
                 for (auto a : args) {
@@ -577,7 +577,7 @@ PYBIND11_MODULE(_printemps, m) {
             py::return_value_policy::reference_internal)
         .def(
             "__getitem__",
-            [](ConsProxy &self, const py::object &key) -> Cons & {
+            [](ConsProxy& self, const py::object& key) -> Cons& {
                 const auto INDICES = key_to_index(key);
                 validate_indices(self, INDICES);
                 return self(INDICES);
@@ -585,7 +585,7 @@ PYBIND11_MODULE(_printemps, m) {
             py::return_value_policy::reference_internal)
         // g[i] = constraint  →  proxy(idx) = constraint
         .def("__setitem__",
-             [](ConsProxy &self, const py::object &key, const Cons &c) {
+             [](ConsProxy& self, const py::object& key, const Cons& c) {
                  const auto INDICES = key_to_index(key);
                  validate_indices(self, INDICES);
                  self(INDICES) = c;
@@ -603,7 +603,7 @@ PYBIND11_MODULE(_printemps, m) {
              py::overload_cast<>(&IntValueProxy::flat_indexed_values,
                                  py::const_))
         .def("__call__",
-             [](const IntValueProxy &self, py::args args) {
+             [](const IntValueProxy& self, py::args args) {
                  std::vector<int> indices;
                  indices.reserve(args.size());
                  for (auto a : args) {
@@ -614,13 +614,13 @@ PYBIND11_MODULE(_printemps, m) {
              })
         .def(
             "values",
-            [](const IntValueProxy &self, const std::vector<int> &indices) {
+            [](const IntValueProxy& self, const std::vector<int>& indices) {
                 validate_indices(self, indices);
                 return self.values(indices);
             },
             py::arg("indices"))
         .def("__getitem__",
-             [](const IntValueProxy &self, const py::object &key) {
+             [](const IntValueProxy& self, const py::object& key) {
                  const auto INDICES = key_to_index(key);
                  validate_indices(self, INDICES);
                  return self.values(INDICES);
@@ -635,7 +635,7 @@ PYBIND11_MODULE(_printemps, m) {
              py::overload_cast<>(&DoubleValueProxy::flat_indexed_values,
                                  py::const_))
         .def("__call__",
-             [](const DoubleValueProxy &self, py::args args) {
+             [](const DoubleValueProxy& self, py::args args) {
                  std::vector<int> indices;
                  indices.reserve(args.size());
                  for (auto a : args) {
@@ -646,13 +646,13 @@ PYBIND11_MODULE(_printemps, m) {
              })
         .def(
             "values",
-            [](const DoubleValueProxy &self, const std::vector<int> &indices) {
+            [](const DoubleValueProxy& self, const std::vector<int>& indices) {
                 validate_indices(self, indices);
                 return self.values(indices);
             },
             py::arg("indices"))
         .def("__getitem__",
-             [](const DoubleValueProxy &self, const py::object &key) {
+             [](const DoubleValueProxy& self, const py::object& key) {
                  const auto INDICES = key_to_index(key);
                  validate_indices(self, INDICES);
                  return self.values(INDICES);
@@ -663,7 +663,7 @@ PYBIND11_MODULE(_printemps, m) {
         m, "IPModel",
         "Integer linear programming model (mirrors printemps::model::IPModel).")
         .def(py::init<>())
-        .def(py::init<const std::string &>(), py::arg("name"))
+        .def(py::init<const std::string&>(), py::arg("name"))
         .def("name", &Model::name)
         .def("set_name", &Model::set_name, py::arg("name"))
         .def("is_solved", &Model::is_solved)
@@ -679,7 +679,7 @@ PYBIND11_MODULE(_printemps, m) {
              py::arg("accept_continuous") = false)
         .def(
             "solve",
-            [](Model &self, const pp::option::Option *option) {
+            [](Model& self, const pp::option::Option* option) {
                 py::gil_scoped_release release;
                 if (option == nullptr) {
                     return self.solve();
@@ -696,30 +696,30 @@ PYBIND11_MODULE(_printemps, m) {
         // collide with the non-templated Expression& / Constraint& versions.
         .def(
             "create_variable",
-            [](Model &self, const std::string &name) -> VarProxy & {
+            [](Model& self, const std::string& name) -> VarProxy& {
                 return self.create_variable(name);
             },
             py::arg("name"), py::return_value_policy::reference_internal)
         .def(
             "create_variable",
-            [](Model &self, const std::string &name, int lower,
-               int upper) -> VarProxy & {
+            [](Model& self, const std::string& name, int lower,
+               int upper) -> VarProxy& {
                 return self.create_variable(name, lower, upper);
             },
             py::arg("name"), py::arg("lower"), py::arg("upper"),
             py::return_value_policy::reference_internal)
         .def(
             "create_variables",
-            [](Model &self, const std::string &name,
-               int number_of_elements) -> VarProxy & {
+            [](Model& self, const std::string& name,
+               int number_of_elements) -> VarProxy& {
                 return self.create_variables(name, number_of_elements);
             },
             py::arg("name"), py::arg("number_of_elements"),
             py::return_value_policy::reference_internal)
         .def(
             "create_variables",
-            [](Model &self, const std::string &name, int number_of_elements,
-               int lower, int upper) -> VarProxy & {
+            [](Model& self, const std::string& name, int number_of_elements,
+               int lower, int upper) -> VarProxy& {
                 return self.create_variables(name, number_of_elements, lower,
                                              upper);
             },
@@ -727,77 +727,77 @@ PYBIND11_MODULE(_printemps, m) {
             py::arg("upper"), py::return_value_policy::reference_internal)
         .def(
             "create_variables",
-            [](Model &self, const std::string &name,
-               const std::vector<int> &shape) -> VarProxy & {
+            [](Model& self, const std::string& name,
+               const std::vector<int>& shape) -> VarProxy& {
                 return self.create_variables(name, shape);
             },
             py::arg("name"), py::arg("shape"),
             py::return_value_policy::reference_internal)
         .def(
             "create_variables",
-            [](Model &self, const std::string &name,
-               const std::vector<int> &shape, int lower,
-               int upper) -> VarProxy & {
+            [](Model& self, const std::string& name,
+               const std::vector<int>& shape, int lower,
+               int upper) -> VarProxy& {
                 return self.create_variables(name, shape, lower, upper);
             },
             py::arg("name"), py::arg("shape"), py::arg("lower"),
             py::arg("upper"), py::return_value_policy::reference_internal)
         .def(
             "create_expression",
-            [](Model &self, const std::string &name) -> ExprProxy & {
+            [](Model& self, const std::string& name) -> ExprProxy& {
                 return self.create_expression(name);
             },
             py::arg("name"), py::return_value_policy::reference_internal)
         .def(
             "create_expression",
-            [](Model &self, const std::string &name,
-               const py::object &obj) -> ExprProxy & {
+            [](Model& self, const std::string& name,
+               const py::object& obj) -> ExprProxy& {
                 return self.create_expression(name, to_expr(obj));
             },
             py::arg("name"), py::arg("expression"),
             py::return_value_policy::reference_internal)
         .def(
             "create_expressions",
-            [](Model &self, const std::string &name,
-               int number_of_elements) -> ExprProxy & {
+            [](Model& self, const std::string& name,
+               int number_of_elements) -> ExprProxy& {
                 return self.create_expressions(name, number_of_elements);
             },
             py::arg("name"), py::arg("number_of_elements"),
             py::return_value_policy::reference_internal)
         .def(
             "create_expressions",
-            [](Model &self, const std::string &name,
-               const std::vector<int> &shape) -> ExprProxy & {
+            [](Model& self, const std::string& name,
+               const std::vector<int>& shape) -> ExprProxy& {
                 return self.create_expressions(name, shape);
             },
             py::arg("name"), py::arg("shape"),
             py::return_value_policy::reference_internal)
         .def(
             "create_constraint",
-            [](Model &self, const std::string &name) -> ConsProxy & {
+            [](Model& self, const std::string& name) -> ConsProxy& {
                 return self.create_constraint(name);
             },
             py::arg("name"), py::return_value_policy::reference_internal)
         .def(
             "create_constraint",
-            [](Model &self, const std::string &name,
-               const Cons &constraint) -> ConsProxy & {
+            [](Model& self, const std::string& name,
+               const Cons& constraint) -> ConsProxy& {
                 return self.create_constraint(name, constraint);
             },
             py::arg("name"), py::arg("constraint"),
             py::return_value_policy::reference_internal)
         .def(
             "create_constraints",
-            [](Model &self, const std::string &name,
-               int number_of_elements) -> ConsProxy & {
+            [](Model& self, const std::string& name,
+               int number_of_elements) -> ConsProxy& {
                 return self.create_constraints(name, number_of_elements);
             },
             py::arg("name"), py::arg("number_of_elements"),
             py::return_value_policy::reference_internal)
         .def(
             "create_constraints",
-            [](Model &self, const std::string &name,
-               const std::vector<int> &shape) -> ConsProxy & {
+            [](Model& self, const std::string& name,
+               const std::vector<int>& shape) -> ConsProxy& {
                 return self.create_constraints(name, shape);
             },
             py::arg("name"), py::arg("shape"),
@@ -805,30 +805,30 @@ PYBIND11_MODULE(_printemps, m) {
         // Objective
         .def(
             "minimize",
-            [](Model &self, const py::object &obj) {
+            [](Model& self, const py::object& obj) {
                 self.minimize(to_expr(obj));
             },
             py::arg("expression"))
         .def(
             "maximize",
-            [](Model &self, const py::object &obj) {
+            [](Model& self, const py::object& obj) {
                 self.maximize(to_expr(obj));
             },
             py::arg("expression"));
 
     // ----- Option (top-level + nested structs + JSON setup) --------------
-    auto bind_constrained = [](auto &a_class, const char *a_name,
+    auto bind_constrained = [](auto& a_class, const char* a_name,
                                auto a_member) {
         using ClassType = typename std::decay_t<decltype(a_class)>::type;
         using MemberType =
-            std::decay_t<decltype(std::declval<ClassType &>().*a_member)>;
-        using ValueType = decltype(std::declval<const MemberType &>().value());
+            std::decay_t<decltype(std::declval<ClassType&>().*a_member)>;
+        using ValueType = decltype(std::declval<const MemberType&>().value());
         a_class.def_property(
             a_name,
-            [a_member](const ClassType &a_self) -> ValueType {
+            [a_member](const ClassType& a_self) -> ValueType {
                 return (a_self.*a_member).value();
             },
-            [a_member](ClassType &a_self, const ValueType a_value) {
+            [a_member](ClassType& a_self, const ValueType a_value) {
                 a_self.*a_member = a_value;
             });
     };
@@ -1309,9 +1309,9 @@ PYBIND11_MODULE(_printemps, m) {
         m, "Option",
         "Solver options container (mirrors printemps::option::Option).")
         .def(py::init<>())
-        .def(py::init<const std::string &>(), py::arg("json_path"))
+        .def(py::init<const std::string&>(), py::arg("json_path"))
         .def("__repr__",
-             [](const pp::option::Option &self) {
+             [](const pp::option::Option& self) {
                  return "<printemps.Option time_max=" +
                         std::to_string(self.general.time_max.value()) +
                         " seed=" + std::to_string(self.general.seed.value()) +
@@ -1320,7 +1320,7 @@ PYBIND11_MODULE(_printemps, m) {
         .def("initialize", &pp::option::Option::initialize)
         .def("print", &pp::option::Option::print)
         .def("setup",
-             py::overload_cast<const std::string &>(&pp::option::Option::setup),
+             py::overload_cast<const std::string&>(&pp::option::Option::setup),
              py::arg("json_path"))
         .def_readwrite("general", &pp::option::Option::general)
         .def_readwrite("penalty", &pp::option::Option::penalty)
@@ -1340,7 +1340,7 @@ PYBIND11_MODULE(_printemps, m) {
     py::class_<NamedSol>(m, "NamedSolution",
                          "Named solution returned by Result.solution.")
         .def("__repr__",
-             [](const NamedSol &self) {
+             [](const NamedSol& self) {
                  return "<printemps.NamedSolution status=" +
                         pp::solver::TerminationStatusInverseMap.at(
                             self.termination_status()) +
@@ -1357,20 +1357,20 @@ PYBIND11_MODULE(_printemps, m) {
         .def("termination_status", &NamedSol::termination_status)
         .def("is_proven_infeasible", &NamedSol::is_proven_infeasible)
         .def("variables",
-             py::overload_cast<const std::string &>(&NamedSol::variables,
-                                                    py::const_),
+             py::overload_cast<const std::string&>(&NamedSol::variables,
+                                                   py::const_),
              py::arg("name"), py::return_value_policy::reference_internal)
         .def("expressions",
-             py::overload_cast<const std::string &>(&NamedSol::expressions,
-                                                    py::const_),
+             py::overload_cast<const std::string&>(&NamedSol::expressions,
+                                                   py::const_),
              py::arg("name"), py::return_value_policy::reference_internal)
         .def("constraints",
-             py::overload_cast<const std::string &>(&NamedSol::constraints,
-                                                    py::const_),
+             py::overload_cast<const std::string&>(&NamedSol::constraints,
+                                                   py::const_),
              py::arg("name"), py::return_value_policy::reference_internal)
         .def("violations",
-             py::overload_cast<const std::string &>(&NamedSol::violations,
-                                                    py::const_),
+             py::overload_cast<const std::string&>(&NamedSol::violations,
+                                                   py::const_),
              py::arg("name"), py::return_value_policy::reference_internal)
         .def("print_variable_values", &NamedSol::print_variable_values)
         .def("print_expression_values", &NamedSol::print_expression_values)
@@ -1408,7 +1408,7 @@ PYBIND11_MODULE(_printemps, m) {
     py::class_<Status>(m, "Status",
                        "Solver execution statistics and termination status.")
         .def("__repr__",
-             [](const Status &self) {
+             [](const Status& self) {
                  return "<printemps.Status status=" +
                         pp::solver::TerminationStatusInverseMap.at(
                             self.termination_status) +
@@ -1470,7 +1470,7 @@ PYBIND11_MODULE(_printemps, m) {
                        "Optimization result containing solution, status, and "
                        "feasible archive.")
         .def("__repr__",
-             [](const Result &self) {
+             [](const Result& self) {
                  return "<printemps.Result status=" +
                         pp::solver::TerminationStatusInverseMap.at(
                             self.status.termination_status) +
@@ -1487,7 +1487,7 @@ PYBIND11_MODULE(_printemps, m) {
     // ----- solve() --------------------------------------------------------
     m.def(
         "solve",
-        [](Model *model, const pp::option::Option *option) {
+        [](Model* model, const pp::option::Option* option) {
             py::gil_scoped_release release;
             if (option == nullptr) {
                 return pp::solver::solve(model);
@@ -1502,15 +1502,15 @@ PYBIND11_MODULE(_printemps, m) {
     // A small Python-side wrapper class that owns the argv strings and
     // delegates to pp::standalone::Standalone(argc, argv).run().
     py::class_<pp::standalone::Standalone>(m, "Standalone")
-        .def(py::init([](const std::vector<std::string> &argv) {
+        .def(py::init([](const std::vector<std::string>& argv) {
                  // Build a stable char* array from the strings. Standalone
                  // copies what it needs into m_argparser during setup(), so
                  // these temporary buffers only need to outlive the ctor.
                  std::vector<std::vector<char>> argv_storage;
-                 std::vector<char *>            argv_ptrs;
+                 std::vector<char*>             argv_ptrs;
                  argv_storage.reserve(argv.size());
                  argv_ptrs.reserve(argv.size() + 1);
-                 for (const auto &s : argv) {
+                 for (const auto& s : argv) {
                      argv_storage.emplace_back(s.begin(), s.end());
                      argv_storage.back().push_back('\0');
                      argv_ptrs.push_back(argv_storage.back().data());
@@ -1518,10 +1518,10 @@ PYBIND11_MODULE(_printemps, m) {
                  argv_ptrs.push_back(nullptr);
                  return std::make_unique<pp::standalone::Standalone>(
                      static_cast<int>(argv.size()),
-                     const_cast<const char **>(argv_ptrs.data()));
+                     const_cast<const char**>(argv_ptrs.data()));
              }),
              py::arg("argv"))
-        .def("run", [](pp::standalone::Standalone &self) {
+        .def("run", [](pp::standalone::Standalone& self) {
             py::gil_scoped_release release;
             return self.run();
         });

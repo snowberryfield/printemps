@@ -11,7 +11,7 @@ namespace printemps::model_handler {
 template <class T_Variable, class T_Expression>
 class ModelJSONHandler {
    private:
-    model::Model<T_Variable, T_Expression> *m_model_ptr;
+    model::Model<T_Variable, T_Expression>* m_model_ptr;
 
    public:
     /*************************************************************************/
@@ -20,7 +20,7 @@ class ModelJSONHandler {
     }
 
     /*************************************************************************/
-    ModelJSONHandler(model::Model<T_Variable, T_Expression> *a_model_ptr) {
+    ModelJSONHandler(model::Model<T_Variable, T_Expression>* a_model_ptr) {
         this->setup(a_model_ptr);
     }
 
@@ -31,14 +31,14 @@ class ModelJSONHandler {
 
     /*************************************************************************/
     inline void setup(
-        model::Model<T_Variable, T_Expression> *a_model_ptr) noexcept {
+        model::Model<T_Variable, T_Expression>* a_model_ptr) noexcept {
         this->initialize();
         m_model_ptr = a_model_ptr;
     }
 
     /*************************************************************************/
     inline utility::json::JSONObject create_json_object(void) const {
-        auto &model = *m_model_ptr;
+        auto& model = *m_model_ptr;
 
         /**
          * Determine unique name of variables and constraints.
@@ -71,8 +71,8 @@ class ModelJSONHandler {
          * Variables
          */
         utility::json::JSONArray variable_array;
-        for (const auto &proxy : model.variable_proxies()) {
-            for (const auto &variable : proxy.flat_indexed_variables()) {
+        for (const auto& proxy : model.variable_proxies()) {
+            for (const auto& variable : proxy.flat_indexed_variables()) {
                 utility::json::JSONObject variable_object;
                 variable_object.emplace_back("name", variable.name());
                 variable_object.emplace_back("value", variable.value());
@@ -106,11 +106,11 @@ class ModelJSONHandler {
 
         std::stable_sort(sensitivities_vector.begin(),
                          sensitivities_vector.end(),
-                         [](const auto &a, const auto &b) {
+                         [](const auto& a, const auto& b) {
                              return a.first->name() < b.first->name();
                          });
 
-        for (const auto &sensitivity : sensitivities_vector) {
+        for (const auto& sensitivity : sensitivities_vector) {
             utility::json::JSONObject sensitivity_object;
             sensitivity_object.emplace_back("variable",
                                             sensitivity.first->name());
@@ -125,12 +125,12 @@ class ModelJSONHandler {
          * Constraints
          */
         utility::json::JSONArray constraint_array;
-        for (const auto &proxy : model.constraint_proxies()) {
-            for (const auto &constraint : proxy.flat_indexed_constraints()) {
+        for (const auto& proxy : model.constraint_proxies()) {
+            for (const auto& constraint : proxy.flat_indexed_constraints()) {
                 utility::json::JSONObject constraint_object;
 
-                const auto &EXPRESSION    = constraint.expression();
-                const auto &SENSITIVITIES = EXPRESSION.sensitivities();
+                const auto& EXPRESSION    = constraint.expression();
+                const auto& SENSITIVITIES = EXPRESSION.sensitivities();
                 constraint_object.emplace_back("name", constraint.name());
                 if (constraint.is_selection()) {
                     constraint_object.emplace_back("is_enabled", true);
@@ -168,11 +168,11 @@ class ModelJSONHandler {
 
                 std::stable_sort(sensitivities_vector.begin(),
                                  sensitivities_vector.end(),
-                                 [](const auto &a, const auto &b) {
+                                 [](const auto& a, const auto& b) {
                                      return a.first->name() < b.first->name();
                                  });
 
-                for (const auto &sensitivity : sensitivities_vector) {
+                for (const auto& sensitivity : sensitivities_vector) {
                     utility::json::JSONObject sensitivity_object;
                     sensitivity_object.emplace_back("variable",
                                                     sensitivity.first->name());
@@ -192,7 +192,7 @@ class ModelJSONHandler {
     }
 
     /*************************************************************************/
-    inline void write(const std::string &a_FILE_NAME) {
+    inline void write(const std::string& a_FILE_NAME) {
         auto object = this->create_json_object();
         utility::json::write_json_object(object, a_FILE_NAME);
     }

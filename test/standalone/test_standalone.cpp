@@ -11,7 +11,7 @@
 namespace {
 using namespace printemps;
 
-inline std::string find_test_file(const std::string &relative_path) {
+inline std::string find_test_file(const std::string& relative_path) {
     if (std::ifstream(relative_path).good()) {
         return relative_path;
     }
@@ -29,7 +29,7 @@ inline std::string find_test_file(const std::string &relative_path) {
 /*****************************************************************************/
 TEST(TestStandalone, initialize) {
     const std::string MPS_FILE = find_test_file("dat/mps/test_00.mps");
-    const char       *argv[] = {"printemps", "--accept-continuous", "-k", "50",
+    const char*       argv[] = {"printemps", "--accept-continuous", "-k", "50",
                                 MPS_FILE.c_str()};
     standalone::Standalone standalone(5, argv);
     EXPECT_TRUE(standalone.should_run());
@@ -55,7 +55,7 @@ TEST(TestStandalone, setup) {
          * Both should remain default.
          */
         {
-            const char            *argv[] = {"printemps", "--accept-continuous",
+            const char*            argv[] = {"printemps", "--accept-continuous",
                                              MPS_FILE.c_str()};
             standalone::Standalone standalone(3, argv);
             EXPECT_EQ(option::TabuSearchOption::DEFAULT_OUTER_ITERATION_MAX,
@@ -70,7 +70,7 @@ TEST(TestStandalone, setup) {
          * unlimited (-1).
          */
         {
-            const char *argv[] = {"printemps", "--accept-continuous", "-k",
+            const char* argv[] = {"printemps", "--accept-continuous", "-k",
                                   "50", MPS_FILE.c_str()};
             standalone::Standalone standalone(5, argv);
             EXPECT_EQ(50, standalone.option().tabu_search.outer_iteration_max);
@@ -83,7 +83,7 @@ TEST(TestStandalone, setup) {
          * specified value.
          */
         {
-            const char *argv[] = {"printemps", "--accept-continuous", "-t",
+            const char* argv[] = {"printemps", "--accept-continuous", "-t",
                                   "30.0", MPS_FILE.c_str()};
             standalone::Standalone standalone(5, argv);
             EXPECT_EQ(-1, standalone.option().tabu_search.outer_iteration_max);
@@ -95,7 +95,7 @@ TEST(TestStandalone, setup) {
          * Both should be the specified values.
          */
         {
-            const char *argv[] = {
+            const char* argv[] = {
                 "printemps", "--accept-continuous", "-k", "50", "-t",
                 "30.0",      MPS_FILE.c_str()};
             standalone::Standalone standalone(7, argv);
@@ -116,7 +116,7 @@ TEST(TestStandalone, setup) {
          * In option_00.json: iteration_max = 1, time_max = 0.1
          */
         {
-            const char *argv[] = {"printemps", "--accept-continuous", "-p",
+            const char* argv[] = {"printemps", "--accept-continuous", "-p",
                                   OPTION_FILE.c_str(), MPS_FILE.c_str()};
             standalone::Standalone standalone(5, argv);
             EXPECT_EQ(1, standalone.option().tabu_search.outer_iteration_max);
@@ -129,7 +129,7 @@ TEST(TestStandalone, setup) {
          * option file.
          */
         {
-            const char            *argv[] = {"printemps",
+            const char*            argv[] = {"printemps",
                                              "--accept-continuous",
                                              "-p",
                                              OPTION_FILE.c_str(),
@@ -147,7 +147,7 @@ TEST(TestStandalone, setup) {
          * option file.
          */
         {
-            const char            *argv[] = {"printemps",
+            const char*            argv[] = {"printemps",
                                              "--accept-continuous",
                                              "-p",
                                              OPTION_FILE.c_str(),
@@ -164,7 +164,7 @@ TEST(TestStandalone, setup) {
          * Both should be overwritten.
          */
         {
-            const char            *argv[] = {"printemps",
+            const char*            argv[] = {"printemps",
                                              "--accept-continuous",
                                              "-p",
                                              OPTION_FILE.c_str(),
@@ -190,7 +190,7 @@ TEST(TestStandalone, setup) {
          * Both should remain default.
          */
         {
-            const char *argv[] = {"printemps", "--accept-continuous", "-p",
+            const char* argv[] = {"printemps", "--accept-continuous", "-p",
                                   OPTION_FILE.c_str(), MPS_FILE.c_str()};
             standalone::Standalone standalone(5, argv);
             EXPECT_EQ(option::TabuSearchOption::DEFAULT_OUTER_ITERATION_MAX,
@@ -205,7 +205,7 @@ TEST(TestStandalone, setup) {
          * unlimited (-1).
          */
         {
-            const char            *argv[] = {"printemps",
+            const char*            argv[] = {"printemps",
                                              "--accept-continuous",
                                              "-p",
                                              OPTION_FILE.c_str(),
@@ -223,7 +223,7 @@ TEST(TestStandalone, setup) {
          * specified value.
          */
         {
-            const char            *argv[] = {"printemps",
+            const char*            argv[] = {"printemps",
                                              "--accept-continuous",
                                              "-p",
                                              OPTION_FILE.c_str(),
@@ -240,7 +240,7 @@ TEST(TestStandalone, setup) {
          * Both should be the specified values.
          */
         {
-            const char            *argv[] = {"printemps",
+            const char*            argv[] = {"printemps",
                                              "--accept-continuous",
                                              "-p",
                                              OPTION_FILE.c_str(),
@@ -262,8 +262,8 @@ TEST(TestStandalone, setup) {
                 .string();
         test_utility::ScopedWorkingDirectory working_directory;
         const auto                           WRITE_FILE = [&working_directory](
-                                    const std::string &a_NAME,
-                                    const std::string &a_CONTENT) {
+                                    const std::string& a_NAME,
+                                    const std::string& a_CONTENT) {
             const std::string PATH = working_directory.path(a_NAME);
             std::ofstream     output_file_stream(PATH);
             output_file_stream << a_CONTENT << std::endl;
@@ -282,7 +282,7 @@ TEST(TestStandalone, setup) {
          * - Specifying only -t 30.0 keeps iteration_max from option file (20).
          */
         {
-            const char            *argv[] = {"printemps",
+            const char*            argv[] = {"printemps",
                                              "--accept-continuous",
                                              "-p",
                                              OPTION_ITERATION_FILE.c_str(),
@@ -300,7 +300,7 @@ TEST(TestStandalone, setup) {
          * unlimited (-1) because time_max is not in option file.
          */
         {
-            const char            *argv[] = {"printemps",
+            const char*            argv[] = {"printemps",
                                              "--accept-continuous",
                                              "-p",
                                              OPTION_ITERATION_FILE.c_str(),
@@ -317,7 +317,7 @@ TEST(TestStandalone, setup) {
          * - Specifying only -k 50 keeps time_max from option file (15.0).
          */
         {
-            const char            *argv[] = {"printemps",
+            const char*            argv[] = {"printemps",
                                              "--accept-continuous",
                                              "-p",
                                              OPTION_TIME_FILE.c_str(),
@@ -335,7 +335,7 @@ TEST(TestStandalone, setup) {
          * unlimited (-1) because iteration_max is not in option file.
          */
         {
-            const char            *argv[] = {"printemps",
+            const char*            argv[] = {"printemps",
                                              "--accept-continuous",
                                              "-p",
                                              OPTION_TIME_FILE.c_str(),
@@ -353,7 +353,7 @@ TEST(TestStandalone, setup) {
          * becomes unlimited (-1).
          */
         {
-            const char *argv[] = {"printemps", "--accept-continuous", "-p",
+            const char* argv[] = {"printemps", "--accept-continuous", "-p",
                                   OPTION_TIME_FILE.c_str(), MPS_FILE.c_str()};
             standalone::Standalone standalone(5, argv);
             EXPECT_EQ(-1, standalone.option().tabu_search.outer_iteration_max);
@@ -366,7 +366,7 @@ TEST(TestStandalone, setup) {
          * becomes unlimited (-1).
          */
         {
-            const char *argv[] = {"printemps", "--accept-continuous", "-p",
+            const char* argv[] = {"printemps", "--accept-continuous", "-p",
                                   OPTION_ITERATION_FILE.c_str(),
                                   MPS_FILE.c_str()};
             standalone::Standalone standalone(5, argv);
@@ -378,21 +378,21 @@ TEST(TestStandalone, setup) {
     /// Help version and no args
     {
         {
-            const char            *argv[] = {"printemps"};
+            const char*            argv[] = {"printemps"};
             standalone::Standalone standalone(1, argv);
             EXPECT_FALSE(standalone.should_run());
             EXPECT_EQ(1, standalone.exit_code());
             EXPECT_EQ(1, standalone.run());
         }
         {
-            const char            *argv[] = {"printemps", "--help"};
+            const char*            argv[] = {"printemps", "--help"};
             standalone::Standalone standalone(2, argv);
             EXPECT_FALSE(standalone.should_run());
             EXPECT_EQ(0, standalone.exit_code());
             EXPECT_EQ(0, standalone.run());
         }
         {
-            const char            *argv[] = {"printemps", "--version"};
+            const char*            argv[] = {"printemps", "--version"};
             standalone::Standalone standalone(2, argv);
             EXPECT_FALSE(standalone.should_run());
             EXPECT_EQ(0, standalone.exit_code());
@@ -403,7 +403,7 @@ TEST(TestStandalone, setup) {
     /// Normal solve execution via run()
     {
         const std::string      MPS_FILE = find_test_file("dat/mps/test_00.mps");
-        const char            *argv[]   = {"printemps",
+        const char*            argv[]   = {"printemps",
                                            "--accept-continuous",
                                            "--output.verbose=Off",
                                            "--general.time_max=2.0",
@@ -423,7 +423,7 @@ TEST(TestStandalone, setup) {
         // Direct overrides across multiple sections (double, int, int64_t,
         // bool, enum)
         {
-            const char *argv[] = {
+            const char* argv[] = {
                 "printemps",
                 "--accept-continuous",
                 "--general.time_max",
@@ -458,7 +458,7 @@ TEST(TestStandalone, setup) {
         // Override on top of -p option file (option_00.json has
         // iteration_max=1, time_max=0.1)
         {
-            const char            *argv[] = {"printemps",
+            const char*            argv[] = {"printemps",
                                              "--accept-continuous",
                                              "-p",
                                              OPTION_FILE.c_str(),
@@ -471,7 +471,7 @@ TEST(TestStandalone, setup) {
 
         // Precedence: option file (-p) < --<section>.<key> < shortcut flags
         {
-            const char            *argv[] = {"printemps",
+            const char*            argv[] = {"printemps",
                                              "--accept-continuous",
                                              "-p",
                                              OPTION_FILE.c_str(),
@@ -499,7 +499,7 @@ TEST(TestStandalone, setup) {
         // Direct --general.iteration_max / --general.time_max preserved when
         // only the complementary shortcut flag (-t / -k) is specified
         {
-            const char            *argv[] = {"printemps",
+            const char*            argv[] = {"printemps",
                                              "--accept-continuous",
                                              "--tabu_search.outer_iteration_max=50",
                                              "-t",
@@ -510,7 +510,7 @@ TEST(TestStandalone, setup) {
             EXPECT_DOUBLE_EQ(10.0, standalone.option().general.time_max);
         }
         {
-            const char            *argv[] = {"printemps",
+            const char*            argv[] = {"printemps",
                                              "--accept-continuous",
                                              "--general.time_max=20.0",
                                              "-k",
@@ -523,13 +523,13 @@ TEST(TestStandalone, setup) {
 
         // Invalid enum value in override throws runtime_error with details
         {
-            const char *argv[] = {"printemps", "--accept-continuous",
+            const char* argv[] = {"printemps", "--accept-continuous",
                                   "--output.verbose=NotALevel",
                                   MPS_FILE.c_str()};
             try {
                 standalone::Standalone standalone(4, argv);
                 FAIL() << "Expected std::runtime_error";
-            } catch (const std::runtime_error &e) {
+            } catch (const std::runtime_error& e) {
                 const std::string MESSAGE(e.what());
                 EXPECT_NE(MESSAGE.find("NotALevel"), std::string::npos);
                 EXPECT_NE(MESSAGE.find("verbose"), std::string::npos);
@@ -554,7 +554,7 @@ TEST(TestStandalone, setup) {
                                << "End\n";
         }
 
-        const char            *argv[] = {"printemps", "-k",  "10",
+        const char*            argv[] = {"printemps", "-k",  "10",
                                          "-v",        "Off", LP_FILE.c_str()};
         standalone::Standalone standalone(6, argv);
         EXPECT_TRUE(standalone.should_run());

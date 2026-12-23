@@ -131,7 +131,7 @@ struct PenaltyOption {
     }
 
     /*************************************************************************/
-    PenaltyOption(const utility::json::JSONObject &a_OBJECT) {
+    PenaltyOption(const utility::json::JSONObject& a_OBJECT) {
         this->setup(a_OBJECT);
     }
 
@@ -267,7 +267,7 @@ struct PenaltyOption {
     }
 
     /**************************************************************************/
-    inline void setup(const utility::json::JSONObject &a_OBJECT) {
+    inline void setup(const utility::json::JSONObject& a_OBJECT) {
         this->initialize();
 
         read_json(&this->penalty_coefficient_relaxing_rate, a_OBJECT);
