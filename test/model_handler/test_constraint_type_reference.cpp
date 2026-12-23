@@ -13,10 +13,11 @@ using namespace printemps;
 TEST(TestConstraintTypeReference, initialize) {
     model_handler::ConstraintTypeReference<int, double> reference;
 
+    EXPECT_TRUE(reference.empty_ptrs.empty());
     EXPECT_TRUE(reference.singleton_ptrs.empty());
     EXPECT_TRUE(reference.exclusive_or_ptrs.empty());
     EXPECT_TRUE(reference.exclusive_nor_ptrs.empty());
-    EXPECT_TRUE(reference.invariant_knapsack_ptrs.empty());
+    EXPECT_TRUE(reference.inverted_integers_ptrs.empty());
     EXPECT_TRUE(reference.balanced_integers_ptrs.empty());
     EXPECT_TRUE(reference.constant_sum_integers_ptrs.empty());
     EXPECT_TRUE(reference.constant_difference_integers_ptrs.empty());
@@ -26,6 +27,7 @@ TEST(TestConstraintTypeReference, initialize) {
 
     EXPECT_TRUE(reference.variable_bound_ptrs.empty());
     EXPECT_TRUE(reference.trinomial_exclusive_nor_ptrs.empty());
+    EXPECT_TRUE(reference.all_or_nothing_ptrs.empty());
     EXPECT_TRUE(reference.set_partitioning_ptrs.empty());
     EXPECT_TRUE(reference.set_packing_ptrs.empty());
     EXPECT_TRUE(reference.set_covering_ptrs.empty());

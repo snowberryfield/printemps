@@ -63,6 +63,20 @@ TEST(TestUpdater, update_arg_move) {
     EXPECT_EQ(10, p(0).value());
     EXPECT_EQ(10, model.objective().value());
     EXPECT_EQ(&x(9), model.selections().front().selected_variable_ptr);
+
+    // Second general selection move back to x(3)
+    {
+        neighborhood::Move<int, double> move_back;
+        move_back.as_general();
+        move_back.type = neighborhood::MoveType::Selection;
+        move_back.general.alterations.emplace_back(&x(9), 0);
+        move_back.general.alterations.emplace_back(&x(3), 1);
+        model.updater().update(move_back);
+
+        EXPECT_EQ(4, p.value());
+        EXPECT_EQ(4, model.objective().value());
+        EXPECT_EQ(&x(3), model.selections().front().selected_variable_ptr);
+    }
 }
 
 /*****************************************************************************/

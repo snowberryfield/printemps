@@ -380,12 +380,12 @@ TEST_F(TestValueProxy, three_dimensional_values) {
     constexpr int                ID = -1;
     multi_array::ValueProxy<int> value_proxy(ID, {2, 3, 4});
 
-    auto value_0         = random_integer();
-    auto value_1         = random_integer();
-    value_proxy(0, 0, 0) = value_0;
-    value_proxy(1, 2, 3) = value_1;
-    EXPECT_EQ(value_0, value_proxy(0, 0, 0));
-    EXPECT_EQ(value_1, value_proxy(1, 2, 3));
+    auto value_0                = random_integer();
+    auto value_1                = random_integer();
+    value_proxy.values(0, 0, 0) = value_0;
+    value_proxy.values(1, 2, 3) = value_1;
+    EXPECT_EQ(value_0, value_proxy.values(0, 0, 0));
+    EXPECT_EQ(value_1, value_proxy.values(1, 2, 3));
 
     ASSERT_THROW(value_proxy.values(0) = value_0, std::runtime_error);
     ASSERT_THROW(value_proxy.values(0, 1) = value_0, std::runtime_error);
@@ -459,14 +459,14 @@ TEST_F(TestValueProxy, four_dimensional_values) {
 /*****************************************************************************/
 TEST_F(TestValueProxy, four_dimensional_values_with_indices) {
     constexpr int                ID = -1;
-    multi_array::ValueProxy<int> value_proxy(ID, {2, 3, 4});
+    multi_array::ValueProxy<int> value_proxy(ID, {2, 3, 4, 5});
 
-    auto value_0                  = random_integer();
-    auto value_1                  = random_integer();
-    value_proxy.values({0, 0, 0}) = value_0;
-    value_proxy.values({1, 2, 3}) = value_1;
-    EXPECT_EQ(value_0, value_proxy.values({0, 0, 0}));
-    EXPECT_EQ(value_1, value_proxy.values({1, 2, 3}));
+    auto value_0                     = random_integer();
+    auto value_1                     = random_integer();
+    value_proxy.values({0, 0, 0, 0}) = value_0;
+    value_proxy.values({1, 2, 3, 4}) = value_1;
+    EXPECT_EQ(value_0, value_proxy.values({0, 0, 0, 0}));
+    EXPECT_EQ(value_1, value_proxy.values({1, 2, 3, 4}));
 }
 
 /*****************************************************************************/

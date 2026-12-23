@@ -1211,7 +1211,8 @@ TEST_F(TestExpressionBinaryOperator, variable_combination_subtract_product) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionBinaryOperator, variable_proxy_combination_subtract_product) {
+TEST_F(TestExpressionBinaryOperator,
+       variable_proxy_combination_subtract_product) {
     auto sensitivity_0 = random_integer();
     auto sensitivity_1 = random_integer();
     auto constant      = random_integer();
@@ -1417,7 +1418,8 @@ TEST_F(TestExpressionBinaryOperator, expression_combination_subtract_product) {
 }
 
 /*****************************************************************************/
-TEST_F(TestExpressionBinaryOperator, expression_proxy_combination_subtract_product) {
+TEST_F(TestExpressionBinaryOperator,
+       expression_proxy_combination_subtract_product) {
     auto sensitivity_0 = random_integer();
     auto sensitivity_1 = random_integer();
     auto constant      = random_integer();

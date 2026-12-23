@@ -319,6 +319,24 @@ TEST_F(TestConstraint, is_feasible) {
     x = 1;
     constraint.update();
     EXPECT_TRUE(constraint.is_feasible());
+
+    // Less sense: x - 1 <= 0
+    constraint.setup(x - 1, model_component::ConstraintSense::Less);
+    x = 1;
+    constraint.update();
+    EXPECT_TRUE(constraint.is_feasible());
+    x = 2;
+    constraint.update();
+    EXPECT_FALSE(constraint.is_feasible());
+
+    // Greater sense: x - 1 >= 0
+    constraint.setup(x - 1, model_component::ConstraintSense::Greater);
+    x = 0;
+    constraint.update();
+    EXPECT_FALSE(constraint.is_feasible());
+    x = 1;
+    constraint.update();
+    EXPECT_TRUE(constraint.is_feasible());
 }
 
 /*****************************************************************************/
@@ -367,6 +385,26 @@ TEST_F(TestConstraint, reset_local_penalty_coefficient) {
     EXPECT_DOUBLE_EQ(100.0, constraint.local_penalty_coefficient_less());
     EXPECT_DOUBLE_EQ(0.0, constraint.local_penalty_coefficient_greater());
     EXPECT_DOUBLE_EQ(100.0, constraint.global_penalty_coefficient());
+
+    // Greater sense
+    model::Model<int, double> model;
+    auto&                     x = model.create_variable("x", 0, 1);
+    constraint.setup(x - 1, model_component::ConstraintSense::Greater);
+    constraint.global_penalty_coefficient()        = 50.0;
+    constraint.local_penalty_coefficient_less()    = 5.0;
+    constraint.local_penalty_coefficient_greater() = 5.0;
+    constraint.reset_local_penalty_coefficient();
+    EXPECT_DOUBLE_EQ(0.0, constraint.local_penalty_coefficient_less());
+    EXPECT_DOUBLE_EQ(50.0, constraint.local_penalty_coefficient_greater());
+
+    // Equal sense
+    constraint.setup(x - 1, model_component::ConstraintSense::Equal);
+    constraint.global_penalty_coefficient()        = 80.0;
+    constraint.local_penalty_coefficient_less()    = 5.0;
+    constraint.local_penalty_coefficient_greater() = 5.0;
+    constraint.reset_local_penalty_coefficient();
+    EXPECT_DOUBLE_EQ(80.0, constraint.local_penalty_coefficient_less());
+    EXPECT_DOUBLE_EQ(80.0, constraint.local_penalty_coefficient_greater());
 }
 
 /*****************************************************************************/

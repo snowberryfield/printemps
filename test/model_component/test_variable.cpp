@@ -152,9 +152,7 @@ TEST_F(TestVariable, evaluate_arg_move) {
 
     neighborhood::Move<int, double> move_0;
     move_0.as_general();
-    move_0.as_general();
     neighborhood::Move<int, double> move_1;
-    move_1.as_general();
     move_1.as_general();
     move_0.general.alterations.emplace_back(&variable_0, value_0_after);
     move_1.general.alterations.emplace_back(&variable_1, value_1_after);
@@ -163,6 +161,26 @@ TEST_F(TestVariable, evaluate_arg_move) {
     EXPECT_EQ(value_0_before, variable_0.evaluate(move_1));
     EXPECT_EQ(value_1_after, variable_1.evaluate(move_1));
     EXPECT_EQ(value_1_before, variable_1.evaluate(move_0));
+
+    // Univariable move
+    {
+        neighborhood::Move<int, double> move_uni;
+        move_uni.is_univariable_move      = true;
+        move_uni.univariable.variable_ptr = &variable_0;
+        move_uni.univariable.target_value = value_0_after;
+        EXPECT_EQ(value_0_after, variable_0.evaluate(move_uni));
+        EXPECT_EQ(value_1_before, variable_1.evaluate(move_uni));
+    }
+
+    // Bivariable move
+    {
+        neighborhood::Move<int, double> move_bi;
+        move_bi.as_bivariable();
+        move_bi.bivariable.alterations[0] = {&variable_0, value_0_after};
+        move_bi.bivariable.alterations[1] = {&variable_1, value_1_after};
+        EXPECT_EQ(value_0_after, variable_0.evaluate(move_bi));
+        EXPECT_EQ(value_1_after, variable_1.evaluate(move_bi));
+    }
 }
 
 /*****************************************************************************/
@@ -425,7 +443,7 @@ TEST_F(TestVariable, setup_type_binary_or_integer) {
 TEST_F(TestVariable, set_lagrangian_coefficient) {
     auto variable = model_component::Variable<int, double>::create_instance();
     variable.set_lagrangian_coefficient(10.0);
-    EXPECT_FALSE(variable.has_bounds());
+    EXPECT_DOUBLE_EQ(10.0, variable.lagrangian_coefficient());
 }
 
 /*****************************************************************************/

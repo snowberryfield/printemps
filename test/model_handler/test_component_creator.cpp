@@ -550,27 +550,33 @@ TEST(TestComponentCreator, create_constraint_arg_constraint) {
 /*****************************************************************************/
 TEST(TestComponentCreator, make_unique_expression_name) {
     model::Model<int, double> model;
-    EXPECT_EQ("additional",
-              model.component_creator().make_unique_expression_name("additional"));
+    EXPECT_EQ(
+        "additional",
+        model.component_creator().make_unique_expression_name("additional"));
     model.create_expression("additional");
-    EXPECT_EQ("additional_1",
-              model.component_creator().make_unique_expression_name("additional"));
+    EXPECT_EQ(
+        "additional_1",
+        model.component_creator().make_unique_expression_name("additional"));
     model.create_expression("additional_1");
-    EXPECT_EQ("additional_2",
-              model.component_creator().make_unique_expression_name("additional"));
+    EXPECT_EQ(
+        "additional_2",
+        model.component_creator().make_unique_expression_name("additional"));
 }
 
 /*****************************************************************************/
 TEST(TestComponentCreator, make_unique_constraint_name) {
     model::Model<int, double> model;
-    EXPECT_EQ("additional",
-              model.component_creator().make_unique_constraint_name("additional"));
+    EXPECT_EQ(
+        "additional",
+        model.component_creator().make_unique_constraint_name("additional"));
     model.create_constraint("additional");
-    EXPECT_EQ("additional_1",
-              model.component_creator().make_unique_constraint_name("additional"));
+    EXPECT_EQ(
+        "additional_1",
+        model.component_creator().make_unique_constraint_name("additional"));
     model.create_constraint("additional_1");
-    EXPECT_EQ("additional_2",
-              model.component_creator().make_unique_constraint_name("additional"));
+    EXPECT_EQ(
+        "additional_2",
+        model.component_creator().make_unique_constraint_name("additional"));
 }
 
 }  // namespace

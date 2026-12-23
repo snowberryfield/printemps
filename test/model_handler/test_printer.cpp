@@ -10,25 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-TEST(TestPrinter, initialize) {
-    model_handler::Printer<int, double> printer;
-    EXPECT_NO_THROW(printer.initialize());
-}
-
-/*****************************************************************************/
-TEST(TestPrinter, setup) {
-    model::IPModel model;
-    auto          &x = model.create_variables("x", 2, 0, 1);
-    model.minimize(x(0) + x(1));
-    model.create_constraint("c", x(0) + x(1) >= 1);
-    model.builder().setup_unique_names();
-    model.builder().update_derived_components(true, false, 1);
-
-    model_handler::Printer<int, double> printer(&model);
-    EXPECT_NO_THROW(printer.setup(&model));
-}
-
-/*****************************************************************************/
+/// Covers: constructor, initialize(), setup(), print_size_summary()
 TEST(TestPrinter, print_size_summary) {
     model::IPModel model;
     auto          &x = model.create_variables("x", 2, 0, 1);
@@ -37,7 +19,8 @@ TEST(TestPrinter, print_size_summary) {
     model.builder().setup_unique_names();
     model.builder().update_derived_components(true, false, 1);
 
-    model_handler::Printer<int, double> printer(&model);
+    model_handler::Printer<int, double> printer;
+    printer.setup(&model);
     testing::internal::CaptureStdout();
     printer.print_size_summary();
     const std::string OUTPUT = testing::internal::GetCapturedStdout();

@@ -152,15 +152,15 @@ TEST(TestModel, read_files) {
     // LP
     {
         const std::string LP_PATH = working_directory.path("sample.lp");
-        std::ofstream     ofs(LP_PATH);
-        ofs << "Minimize\n"
-            << " obj: 2 x0 + 3 x1\n"
-            << "Subject To\n"
-            << " c0: x0 + x1 >= 1\n"
-            << "Binary\n"
-            << " x0 x1\n"
-            << "End\n";
-        ofs.close();
+        std::ofstream     output_file_stream(LP_PATH);
+        output_file_stream << "Minimize\n"
+                           << " obj: 2 x0 + 3 x1\n"
+                           << "Subject To\n"
+                           << " c0: x0 + x1 >= 1\n"
+                           << "Binary\n"
+                           << " x0 x1\n"
+                           << "End\n";
+        output_file_stream.close();
 
         model::IPModel model;
         model.read_lp(LP_PATH);
@@ -182,8 +182,9 @@ TEST(TestModel, read_files) {
     // MPS
     {
         const std::string MPS_PATH = working_directory.path("sample.mps");
-        std::ofstream     ofs(MPS_PATH);
-        ofs << "NAME          sample\n"
+        std::ofstream     output_file_stream(MPS_PATH);
+        output_file_stream
+            << "NAME          sample\n"
             << "ROWS\n"
             << " N  OBJ\n"
             << " G  C0\n"
@@ -200,7 +201,7 @@ TEST(TestModel, read_files) {
             << " BV BND1      X0\n"
             << " BV BND1      X1\n"
             << "ENDATA\n";
-        ofs.close();
+        output_file_stream.close();
 
         model::IPModel model;
         model.read_mps(MPS_PATH);
@@ -215,11 +216,11 @@ TEST(TestModel, read_files) {
     // OPB
     {
         const std::string OPB_PATH = working_directory.path("sample.opb");
-        std::ofstream     ofs(OPB_PATH);
-        ofs << "* #variable= 2 #constraint= 1\n"
-            << "min: +2 x1 +3 x2 ;\n"
-            << "+1 x1 +1 x2 >= 1 ;\n";
-        ofs.close();
+        std::ofstream     output_file_stream(OPB_PATH);
+        output_file_stream << "* #variable= 2 #constraint= 1\n"
+                           << "min: +2 x1 +3 x2 ;\n"
+                           << "+1 x1 +1 x2 >= 1 ;\n";
+        output_file_stream.close();
 
         model::IPModel model;
         model.read_opb(OPB_PATH);
@@ -234,11 +235,11 @@ TEST(TestModel, read_files) {
     // WCNF
     {
         const std::string WCNF_PATH = working_directory.path("sample.wcnf");
-        std::ofstream     ofs(WCNF_PATH);
-        ofs << "h 1 2 0\n"
-            << "2 -1 0\n"
-            << "3 -2 0\n";
-        ofs.close();
+        std::ofstream     output_file_stream(WCNF_PATH);
+        output_file_stream << "h 1 2 0\n"
+                           << "2 -1 0\n"
+                           << "3 -2 0\n";
+        output_file_stream.close();
 
         model::IPModel model;
         model.read_wcnf(WCNF_PATH);

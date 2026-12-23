@@ -130,7 +130,7 @@ TEST_F(TestVariableProxy, scalar_fix_by) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVariableProxy, scalar_sense) {
+TEST_F(TestVariableProxy, scalar_type) {
     {
         model::Model<int, double> model;
 
@@ -374,8 +374,7 @@ TEST_F(TestVariableProxy, one_dimensional_create_instance) {
 /*****************************************************************************/
 TEST_F(TestVariableProxy, one_dimensional_value) {
     auto& variable_proxy = m_model.create_variables("x", 2);
-    auto  value          = random_integer();
-    ASSERT_THROW(variable_proxy = value, std::runtime_error);
+    ASSERT_THROW(variable_proxy.value(), std::runtime_error);
 }
 
 /*****************************************************************************/
@@ -416,7 +415,7 @@ TEST_F(TestVariableProxy, one_dimensional_unfix) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVariableProxy, one_dimensional_sense) {
+TEST_F(TestVariableProxy, one_dimensional_type) {
     {
         model::Model<int, double> model;
 
@@ -452,7 +451,7 @@ TEST_F(TestVariableProxy, one_dimensional_set_bound) {
     EXPECT_TRUE(variable_proxy[0].has_bounds());
     EXPECT_EQ(lower_bound, variable_proxy[1].lower_bound());
     EXPECT_EQ(upper_bound, variable_proxy[1].upper_bound());
-    EXPECT_TRUE(variable_proxy[0].has_bounds());
+    EXPECT_TRUE(variable_proxy[1].has_bounds());
 
     ASSERT_THROW(variable_proxy.lower_bound(), std::runtime_error);
     ASSERT_THROW(variable_proxy.upper_bound(), std::runtime_error);
@@ -697,8 +696,7 @@ TEST_F(TestVariableProxy, two_dimensional_create_instance) {
 /*****************************************************************************/
 TEST_F(TestVariableProxy, two_dimensional_value) {
     auto& variable_proxy = m_model.create_variables("x", {2, 3});
-    auto  value          = random_integer();
-    ASSERT_THROW(variable_proxy = value, std::runtime_error);
+    ASSERT_THROW(variable_proxy.value(), std::runtime_error);
 }
 
 /*****************************************************************************/
@@ -746,7 +744,7 @@ TEST_F(TestVariableProxy, two_dimensional_fix_by) {
 }
 
 /*****************************************************************************/
-TEST_F(TestVariableProxy, two_dimensional_sense) {
+TEST_F(TestVariableProxy, two_dimensional_type) {
     {
         model::Model<int, double> model;
 

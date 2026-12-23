@@ -341,7 +341,7 @@ TEST_F(TestEvaluator, evaluate) {
             EXPECT_TRUE(score_after_0.is_feasible);
 
             EXPECT_EQ(-1, score_after_1.objective);
-            EXPECT_EQ(0, score_after_0.total_violation);
+            EXPECT_EQ(0, score_after_1.total_violation);
             EXPECT_EQ(0, score_after_1.local_penalty);
             EXPECT_EQ(0, score_after_1.global_penalty);
             EXPECT_EQ(-1, score_after_1.local_augmented_objective);

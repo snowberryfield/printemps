@@ -83,7 +83,7 @@ TEST_F(TestObjective, setup_arg_expression) {
 }
 
 /*****************************************************************************/
-TEST_F(TestObjective, evaluate_expression_arg_void) {
+TEST_F(TestObjective, evaluate_arg_void) {
     auto expression =
         model_component::Expression<int, double>::create_instance();
     auto variable = model_component::Variable<int, double>::create_instance();
@@ -106,7 +106,7 @@ TEST_F(TestObjective, evaluate_expression_arg_void) {
 }
 
 /*****************************************************************************/
-TEST_F(TestObjective, evaluate_expression_arg_move) {
+TEST_F(TestObjective, evaluate_arg_move) {
     auto expression =
         model_component::Expression<int, double>::create_instance();
     auto variable = model_component::Variable<int, double>::create_instance();
@@ -133,12 +133,27 @@ TEST_F(TestObjective, evaluate_expression_arg_move) {
         auto                            value = random_integer();
         neighborhood::Move<int, double> move;
         move.as_general();
-        move.as_general();
         move.general.alterations.emplace_back(&variable, value);
 
         auto expected_value = sensitivity * value + constant;
         EXPECT_EQ(expected_value, objective.evaluate(move));
         objective.update(move);
+        EXPECT_EQ(expected_value, objective.value());
+    }
+    {
+        auto value_before = random_integer();
+        variable          = value_before;
+        objective.update();
+
+        auto                            value = random_integer();
+        neighborhood::Move<int, double> move_uni;
+        move_uni.is_univariable_move      = true;
+        move_uni.univariable.variable_ptr = &variable;
+        move_uni.univariable.target_value = value;
+
+        auto expected_value = sensitivity * value + constant;
+        EXPECT_EQ(expected_value, objective.evaluate(move_uni));
+        objective.update(move_uni);
         EXPECT_EQ(expected_value, objective.value());
     }
 }

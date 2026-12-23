@@ -273,6 +273,50 @@ TEST_F(TestEvaluationCache, is_valid) {
     // Global invalidation
     cache.invalidate_entire_cache(2);
     EXPECT_FALSE(cache.is_valid(0));
+
+    // Disabled reason: DenseVariableDegree and MaximumEdgeCountExceeded
+    {
+        model::Model<int, double> dense_model;
+        auto& z = dense_model.create_variables("z", 4, 0, 1);
+        dense_model.create_constraint("c", z(0) + z(1) + z(2) + z(3) >= 1);
+        dense_model.minimize(z.sum());
+        dense_model.builder().setup_unique_names();
+        dense_model.builder().update_derived_components(true, false, 1);
+
+        // SingleConstraintScreening when all 4 variables share one constraint
+        dense_model.neighborhood().setup(&dense_model, m_option);
+        EXPECT_FALSE(dense_model.neighborhood().is_cache_enabled());
+        EXPECT_EQ(evaluation_cache::EvaluationCacheDisabledReason::
+                      SingleConstraintScreening,
+                  dense_model.neighborhood().cache_disabled_reason());
+
+        // DegreeLowerBoundScreening and MaximumEdgeCountExceeded on a chain
+        // model (w0-w1-w2-w3: lower bound = 8, actual affected count = 10)
+        model::Model<int, double> sparse_model;
+        auto& w = sparse_model.create_variables("w", 4, 0, 1);
+        sparse_model.create_constraint("c0", w(0) + w(1) >= 1);
+        sparse_model.create_constraint("c1", w(1) + w(2) >= 1);
+        sparse_model.create_constraint("c2", w(2) + w(3) >= 1);
+        sparse_model.minimize(w.sum());
+        sparse_model.builder().setup_unique_names();
+        sparse_model.builder().update_derived_components(true, false, 1);
+
+        auto lower_bound_option                            = m_option;
+        lower_bound_option.evaluation_cache.max_edge_count = 3;
+        sparse_model.neighborhood().setup(&sparse_model, lower_bound_option);
+        EXPECT_FALSE(sparse_model.neighborhood().is_cache_enabled());
+        EXPECT_EQ(evaluation_cache::EvaluationCacheDisabledReason::
+                      DegreeLowerBoundScreening,
+                  sparse_model.neighborhood().cache_disabled_reason());
+
+        auto edge_option                            = m_option;
+        edge_option.evaluation_cache.max_edge_count = 5;
+        sparse_model.neighborhood().setup(&sparse_model, edge_option);
+        EXPECT_FALSE(sparse_model.neighborhood().is_cache_enabled());
+        EXPECT_EQ(evaluation_cache::EvaluationCacheDisabledReason::
+                      MaximumEdgeCountExceeded,
+                  sparse_model.neighborhood().cache_disabled_reason());
+    }
 }
 
 /*****************************************************************************/

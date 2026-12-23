@@ -189,7 +189,6 @@ TEST_F(TestExpression, evaluate_arg_move) {
 
     neighborhood::Move<int, double> move;
     move.as_general();
-    move.as_general();
     v_value_0 = random_integer();
     v_value_1 = random_integer();
 
@@ -200,6 +199,26 @@ TEST_F(TestExpression, evaluate_arg_move) {
         sensitivity_0 * v_value_0 + sensitivity_1 * v_value_1 + constant;
 
     EXPECT_EQ(expected_result, expression.evaluate(move));
+
+    // Univariable move
+    {
+        neighborhood::Move<int, double> move_uni;
+        move_uni.is_univariable_move      = true;
+        move_uni.univariable.variable_ptr = &variable_0;
+        move_uni.univariable.target_value = v_value_0;
+        EXPECT_EQ(sensitivity_0 * v_value_0 +
+                      sensitivity_1 * variable_1.value() + constant,
+                  expression.evaluate(move_uni));
+    }
+
+    // Bivariable move
+    {
+        neighborhood::Move<int, double> move_bi;
+        move_bi.as_bivariable();
+        move_bi.bivariable.alterations[0] = {&variable_0, v_value_0};
+        move_bi.bivariable.alterations[1] = {&variable_1, v_value_1};
+        EXPECT_EQ(expected_result, expression.evaluate(move_bi));
+    }
 }
 
 /*****************************************************************************/
@@ -931,9 +950,9 @@ TEST_F(TestExpression, operator_minus_equal_arg_t_expression_like) {
     EXPECT_EQ(-1, expression.sensitivities().at(&variable_proxy[0]));
 
     /// variable
-    EXPECT_EQ(
-        -2,
-        (expression -= variable_proxy).sensitivities().at(&variable_proxy[0]));
+    EXPECT_EQ(-2, (expression -= variable_proxy[0])
+                      .sensitivities()
+                      .at(&variable_proxy[0]));
     EXPECT_EQ(-2, expression.sensitivities().at(&variable_proxy[0]));
 
     /// expression proxy

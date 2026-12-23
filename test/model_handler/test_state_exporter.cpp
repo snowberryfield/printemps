@@ -459,7 +459,7 @@ TEST_F(TestStateExporter, export_dense_solution) {
     EXPECT_EQ(g.index(), solution.violation_value_proxies[0].index());
     EXPECT_EQ(g.violation_value(), solution.violation_value_proxies[0].value());
 
-    EXPECT_EQ(h.index(), solution.constraint_value_proxies[1].index());
+    EXPECT_EQ(h.index(), solution.violation_value_proxies[1].index());
     for (int i = 0; i < 10; i++) {
         EXPECT_EQ(h(i).violation_value(),
                   solution.violation_value_proxies[1](i));

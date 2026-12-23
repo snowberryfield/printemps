@@ -174,7 +174,7 @@ TEST(TestReference, update_variable_name_map) {
 }
 
 /*****************************************************************************/
-TEST(TestReference, update_contraint_name_map) {
+TEST(TestReference, update_constraint_name_map) {
     model::Model<int, double> model;
 
     auto& c_1 = model.create_constraint("c_1");
@@ -182,7 +182,7 @@ TEST(TestReference, update_contraint_name_map) {
 
     model.builder().setup_unique_names();
     model.builder().update_derived_components(
-        true, false, 1);  // include update_contraint_name_map()
+        true, false, 1);  // include update_constraint_name_map()
 
     EXPECT_EQ(&c_1(0), model.reference().constraint_name_map.at("c_1"));
     EXPECT_EQ(&c_2(0), model.reference().constraint_name_map.at("c_2"));

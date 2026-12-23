@@ -234,14 +234,14 @@ TEST_F(TestConstraintProxy, scalar_operator_equal_arg_constraint) {
 
 /*****************************************************************************/
 TEST_F(TestConstraintProxy, one_dimensional_create_instance) {
-    auto& expression_proxy = m_model.create_expressions("e", 2);
+    auto& constraint_proxy = m_model.create_constraints("c", 2);
 
     /// Check the initial values of the base class members.
-    EXPECT_EQ(0, expression_proxy.index());
-    EXPECT_EQ(2, expression_proxy.shape()[0]);
-    EXPECT_EQ(1, expression_proxy.strides()[0]);
-    EXPECT_EQ(1, expression_proxy.number_of_dimensions());
-    EXPECT_EQ(2, expression_proxy.number_of_elements());
+    EXPECT_EQ(0, constraint_proxy.index());
+    EXPECT_EQ(2, constraint_proxy.shape()[0]);
+    EXPECT_EQ(1, constraint_proxy.strides()[0]);
+    EXPECT_EQ(1, constraint_proxy.number_of_dimensions());
+    EXPECT_EQ(2, constraint_proxy.number_of_elements());
 }
 
 /*****************************************************************************/
@@ -467,16 +467,16 @@ TEST_F(TestConstraintProxy, one_dimensional_operator_equal_arg_constraint) {
 
 /*****************************************************************************/
 TEST_F(TestConstraintProxy, two_dimensional_create_instance) {
-    auto& expression_proxy = m_model.create_expressions("e", {2, 3});
+    auto& constraint_proxy = m_model.create_constraints("c", {2, 3});
 
     /// Check the initial values of the base class members.
-    EXPECT_EQ(0, expression_proxy.index());
-    EXPECT_EQ(2, expression_proxy.shape()[0]);
-    EXPECT_EQ(3, expression_proxy.shape()[1]);
-    EXPECT_EQ(3, expression_proxy.strides()[0]);
-    EXPECT_EQ(1, expression_proxy.strides()[1]);
-    EXPECT_EQ(2, expression_proxy.number_of_dimensions());
-    EXPECT_EQ(2 * 3, expression_proxy.number_of_elements());
+    EXPECT_EQ(0, constraint_proxy.index());
+    EXPECT_EQ(2, constraint_proxy.shape()[0]);
+    EXPECT_EQ(3, constraint_proxy.shape()[1]);
+    EXPECT_EQ(3, constraint_proxy.strides()[0]);
+    EXPECT_EQ(1, constraint_proxy.strides()[1]);
+    EXPECT_EQ(2, constraint_proxy.number_of_dimensions());
+    EXPECT_EQ(2 * 3, constraint_proxy.number_of_elements());
 }
 
 /*****************************************************************************/

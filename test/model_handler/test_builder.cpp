@@ -129,20 +129,28 @@ TEST(TestBuilder, setup_variable_constraint_sensitivities) {
     model.builder().setup_variable_constraint_sensitivities();
 
     for (int i = 0; i < 10; i++) {
+        ASSERT_EQ(1U, x(i).constraint_sensitivities().size());
+        bool is_found = false;
         for (auto&& sensitivity : x(i).constraint_sensitivities()) {
             if (sensitivity.first == &g(0)) {
                 EXPECT_EQ(i + 1, sensitivity.second);
+                is_found = true;
             }
         }
+        EXPECT_TRUE(is_found);
     }
 
     for (int i = 0; i < 20; i++) {
         for (int j = 0; j < 30; j++) {
+            ASSERT_EQ(1U, y(i, j).constraint_sensitivities().size());
+            bool is_found = false;
             for (auto&& sensitivity : y(i, j).constraint_sensitivities()) {
                 if (sensitivity.first == &g(1)) {
                     EXPECT_EQ(i + j + 1, sensitivity.second);
+                    is_found = true;
                 }
             }
+            EXPECT_TRUE(is_found);
         }
     }
 }
