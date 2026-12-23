@@ -103,7 +103,7 @@ End
 
 /*****************************************************************************/
 TEST_F(TestMPSWriter, write) {
-    mip::MIP                             original = mip::read("./dat/mps/test_00.mps");
+    mip::MIP original = mip::read("./dat/mps/test_00.mps");
     test_utility::ScopedWorkingDirectory working_directory;
     const std::string                    OUTPUT_FILE =
         working_directory.path("test_mps_writer_output.mps");

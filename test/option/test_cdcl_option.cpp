@@ -13,6 +13,10 @@ using namespace printemps;
 TEST(TestCDCLOption, initialize) {
     using namespace printemps::option;
     CDCLOption option;
+    option.is_enabled    = !CDCLOption::DEFAULT_IS_ENABLED;
+    option.iteration_max = 123;
+    option.time_max      = 12.5;
+    option.initialize();
     EXPECT_EQ(                           //
         CDCLOption::DEFAULT_IS_ENABLED,  //
         option.is_enabled);

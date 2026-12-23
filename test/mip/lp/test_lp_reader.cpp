@@ -226,14 +226,14 @@ TEST_F(TestLPReader, read) {
     const std::string                    LP_FILE =
         working_directory.path("test_lp_reader_input.lp");
     {
-        std::ofstream ofs(LP_FILE);
-        ofs << "Minimize\n"
-            << " obj: x1 + 2 x2\n"
-            << "Subject To\n"
-            << " c1: x1 + x2 >= 1\n"
-            << "Binaries\n"
-            << " x1 x2\n"
-            << "End\n";
+        std::ofstream output_file_stream(LP_FILE);
+        output_file_stream << "Minimize\n"
+                           << " obj: x1 + 2 x2\n"
+                           << "Subject To\n"
+                           << " c1: x1 + x2 >= 1\n"
+                           << "Binaries\n"
+                           << " x1 x2\n"
+                           << "End\n";
     }
 
     mip::MIP mip_data;

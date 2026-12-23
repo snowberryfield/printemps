@@ -5,6 +5,7 @@
 /*****************************************************************************/
 #include <gtest/gtest.h>
 #include <printemps.h>
+#include "common/scoped_working_directory.h"
 
 namespace {
 using namespace printemps;
@@ -153,14 +154,15 @@ TEST_F(TestWCNF, read_wcnf_throws) {
 
     /// Excessively sparse variable index
     {
-        const std::string PATH = "/tmp/printemps_test_sparse_wcnf.wcnf";
+        test_utility::ScopedWorkingDirectory working_directory;
+        const std::string                    PATH =
+            working_directory.path("printemps_test_sparse_wcnf.wcnf");
         {
             std::ofstream output_stream(PATH);
             output_stream << "h 200000 0\n";
         }
         wcnf::WCNF instance;
         EXPECT_THROW(instance.read_wcnf(PATH), std::runtime_error);
-        std::remove(PATH.c_str());
     }
 }
 

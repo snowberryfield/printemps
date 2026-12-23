@@ -13,6 +13,9 @@ using namespace printemps;
 TEST(TestTabuSearchOption, initialize) {
     using namespace printemps::option;
     TabuSearchOption option;
+    option.is_enabled          = !TabuSearchOption::DEFAULT_IS_ENABLED;
+    option.outer_iteration_max = 123;
+    option.initialize();
     EXPECT_EQ(                                 //
         TabuSearchOption::DEFAULT_IS_ENABLED,  //
         option.is_enabled);

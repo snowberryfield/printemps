@@ -13,6 +13,10 @@ using namespace printemps;
 TEST(TestPreprocessOption, initialize) {
     using namespace printemps::option;
     PreprocessOption option;
+    option.is_enabled_presolve = !PreprocessOption::DEFAULT_IS_ENABLED_PRESOLVE;
+    option.is_enabled_remove_duplicated_constraints =
+        !PreprocessOption::DEFAULT_IS_ENABLED_REMOVE_DUPLICATED_CONSTRAINTS;
+    option.initialize();
     EXPECT_EQ(                                          //
         PreprocessOption::DEFAULT_IS_ENABLED_PRESOLVE,  //
         option.is_enabled_presolve);

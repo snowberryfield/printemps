@@ -110,7 +110,7 @@ End
      * Cross-format MPS -> LPWriter -> LPReader equivalence.
      */
     {
-        mip::MIP from_mps = mip::read("./dat/mps/test_00.mps");
+        mip::MIP          from_mps  = mip::read("./dat/mps/test_00.mps");
         const std::string LP_OUTPUT = mip::lp::LPWriter::to_string(from_mps);
 
         mip::MIP from_lp;

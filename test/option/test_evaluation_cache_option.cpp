@@ -13,6 +13,9 @@ using namespace printemps;
 TEST(TestEvaluationCacheOption, initialize) {
     using namespace printemps::option;
     EvaluationCacheOption option;
+    option.is_enabled     = !EvaluationCacheOption::DEFAULT_IS_ENABLED;
+    option.max_edge_count = 123;
+    option.initialize();
     EXPECT_EQ(                                      //
         EvaluationCacheOption::DEFAULT_IS_ENABLED,  //
         option.is_enabled);

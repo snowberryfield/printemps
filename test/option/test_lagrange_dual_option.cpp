@@ -13,6 +13,9 @@ using namespace printemps;
 TEST(TestLagrangeDualOption, initialize) {
     using namespace printemps::option;
     LagrangeDualOption option;
+    option.is_enabled    = !LagrangeDualOption::DEFAULT_IS_ENABLED;
+    option.iteration_max = 123;
+    option.initialize();
     EXPECT_EQ(                                   //
         LagrangeDualOption::DEFAULT_IS_ENABLED,  //
         option.is_enabled);

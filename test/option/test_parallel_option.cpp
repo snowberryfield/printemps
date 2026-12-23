@@ -13,6 +13,10 @@ using namespace printemps;
 TEST(TestParallelOption, initialize) {
     using namespace printemps::option;
     ParallelOption option;
+    option.is_enabled_preprocess_parallelization =
+        !ParallelOption::DEFAULT_IS_ENABLED_PREPROCESS_PARALLELIZATION;
+    option.number_of_threads_preprocess = 2;
+    option.initialize();
     EXPECT_EQ(                                                          //
         ParallelOption::DEFAULT_IS_ENABLED_PREPROCESS_PARALLELIZATION,  //
         option.is_enabled_preprocess_parallelization);

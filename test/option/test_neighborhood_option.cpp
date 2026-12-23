@@ -13,6 +13,11 @@ using namespace printemps;
 TEST(TestNeighborhoodOption, initialize) {
     using namespace printemps::option;
     NeighborhoodOption option;
+    option.is_enabled_binary_move =
+        !NeighborhoodOption::DEFAULT_IS_ENABLED_BINARY_MOVE;
+    option.is_enabled_integer_move =
+        !NeighborhoodOption::DEFAULT_IS_ENABLED_INTEGER_MOVE;
+    option.initialize();
 
     EXPECT_EQ(                                               //
         NeighborhoodOption::DEFAULT_IS_ENABLED_BINARY_MOVE,  //

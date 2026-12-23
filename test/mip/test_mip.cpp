@@ -119,7 +119,7 @@ TEST_F(TestMIP, read) {
 
 /*****************************************************************************/
 TEST_F(TestMIP, write) {
-    mip::MIP                             original = mip::read("./dat/mps/test_00.mps");
+    mip::MIP original = mip::read("./dat/mps/test_00.mps");
     test_utility::ScopedWorkingDirectory working_directory;
 
     const std::string LP_FILE = working_directory.path("test_mip_dispatch.lp");
@@ -137,8 +137,9 @@ TEST_F(TestMIP, write) {
     EXPECT_EQ(original.variables.size(), from_mps.variables.size());
     EXPECT_EQ(original.constraints.size(), from_mps.constraints.size());
 
-    EXPECT_THROW(mip::write(working_directory.path("unsupported.xyz"), original),
-                 std::runtime_error);
+    EXPECT_THROW(
+        mip::write(working_directory.path("unsupported.xyz"), original),
+        std::runtime_error);
 }
 }  // namespace
 /*****************************************************************************/

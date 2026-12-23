@@ -109,6 +109,45 @@ TEST(TestReadJSON, read_json_int_chain_move_reduce_mode) {
         EXPECT_EQ(option::chain_move_reduce_mode::Shuffle, parameter);
     }
 
+    // Invalid enum string throws std::runtime_error
+    {
+        utility::json::JSONObject object;
+        object.emplace_back("chain_move_reduce_mode",
+                            std::string("InvalidMode"));
+        option::chain_move_reduce_mode::ChainMoveReduceMode parameter;
+        EXPECT_THROW(
+            option::read_json(&parameter, "chain_move_reduce_mode", object),
+            std::runtime_error);
+    }
+
+    // ConstrainedValue overload
+    {
+        utility::json::JSONObject object;
+        object.emplace_back("limit", 42);
+        option::TabuSearchOption tabu_option;
+        EXPECT_TRUE(option::read_json(&tabu_option.inner_iteration_max, "limit",
+                                      object));
+        EXPECT_EQ(42, tabu_option.inner_iteration_max.value());
+        EXPECT_FALSE(option::read_json(&tabu_option.inner_iteration_max,
+                                       "missing", object));
+    }
+
+    // Vector of enum overload
+    {
+        utility::json::JSONObject object;
+        utility::json::JSONArray  array;
+        array.emplace_back(std::string("PDLP"));
+        array.emplace_back(std::string("TabuSearch"));
+        object.emplace_back("algorithm_sequence", array);
+
+        std::vector<option::algorithm_type::AlgorithmType> sequence;
+        EXPECT_TRUE(option::read_json(&sequence, "algorithm_sequence", object));
+        ASSERT_EQ(2U, sequence.size());
+        EXPECT_EQ(option::algorithm_type::AlgorithmType::PDLP, sequence[0]);
+        EXPECT_EQ(option::algorithm_type::AlgorithmType::TabuSearch,
+                  sequence[1]);
+    }
+
     {
         utility::json::JSONObject object;
         std::string               key       = "chain_move_reduce_mode";
@@ -137,6 +176,45 @@ TEST(TestReadJSON, read_json_int_chain_move_reduce_mode) {
 
         EXPECT_FALSE(option::read_json(&parameter, wrong_key, object));
         EXPECT_EQ(option::chain_move_reduce_mode::Shuffle, parameter);
+    }
+
+    // Invalid enum string throws std::runtime_error
+    {
+        utility::json::JSONObject object;
+        object.emplace_back("chain_move_reduce_mode",
+                            std::string("InvalidMode"));
+        option::chain_move_reduce_mode::ChainMoveReduceMode parameter;
+        EXPECT_THROW(
+            option::read_json(&parameter, "chain_move_reduce_mode", object),
+            std::runtime_error);
+    }
+
+    // ConstrainedValue overload
+    {
+        utility::json::JSONObject object;
+        object.emplace_back("limit", 42);
+        option::TabuSearchOption tabu_option;
+        EXPECT_TRUE(option::read_json(&tabu_option.inner_iteration_max, "limit",
+                                      object));
+        EXPECT_EQ(42, tabu_option.inner_iteration_max.value());
+        EXPECT_FALSE(option::read_json(&tabu_option.inner_iteration_max,
+                                       "missing", object));
+    }
+
+    // Vector of enum overload
+    {
+        utility::json::JSONObject object;
+        utility::json::JSONArray  array;
+        array.emplace_back(std::string("PDLP"));
+        array.emplace_back(std::string("TabuSearch"));
+        object.emplace_back("algorithm_sequence", array);
+
+        std::vector<option::algorithm_type::AlgorithmType> sequence;
+        EXPECT_TRUE(option::read_json(&sequence, "algorithm_sequence", object));
+        ASSERT_EQ(2U, sequence.size());
+        EXPECT_EQ(option::algorithm_type::AlgorithmType::PDLP, sequence[0]);
+        EXPECT_EQ(option::algorithm_type::AlgorithmType::TabuSearch,
+                  sequence[1]);
     }
 }
 

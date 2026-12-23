@@ -13,6 +13,9 @@ using namespace printemps;
 TEST(TestPDLPOption, initialize) {
     using namespace printemps::option;
     PDLPOption option;
+    option.is_enabled    = !PDLPOption::DEFAULT_IS_ENABLED;
+    option.iteration_max = 123;
+    option.initialize();
     EXPECT_EQ(                           //
         PDLPOption::DEFAULT_IS_ENABLED,  //
         option.is_enabled);

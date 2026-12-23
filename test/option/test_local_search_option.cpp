@@ -13,6 +13,9 @@ using namespace printemps;
 TEST(TestLocalSearchOption, initialize) {
     using namespace printemps::option;
     LocalSearchOption option;
+    option.is_enabled    = !LocalSearchOption::DEFAULT_IS_ENABLED;
+    option.iteration_max = 123;
+    option.initialize();
     EXPECT_EQ(                                  //
         LocalSearchOption::DEFAULT_IS_ENABLED,  //
         option.is_enabled);

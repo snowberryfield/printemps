@@ -13,6 +13,9 @@ using namespace printemps;
 TEST(TestPenaltyOption, initialize) {
     using namespace printemps::option;
     PenaltyOption option;
+    option.penalty_coefficient_relaxing_rate = 0.5;
+    option.initial_penalty_coefficient       = 123.0;
+    option.initialize();
 
     EXPECT_DOUBLE_EQ(                                              //
         PenaltyOption::DEFAULT_PENALTY_COEFFICIENT_RELAXING_RATE,  //

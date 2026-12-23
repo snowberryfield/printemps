@@ -141,7 +141,22 @@ TEST_F(TestOPB, parse_objective) {
         const auto OBJECTIVE =
             opb::OPB::parse_objective("min: " + common_terms_string());
         EXPECT_TRUE(OBJECTIVE.is_minimization);
-        EXPECT_EQ(5, static_cast<int>(OBJECTIVE.terms.size()));
+        ASSERT_EQ(5U, OBJECTIVE.terms.size());
+        EXPECT_EQ(1, OBJECTIVE.terms[0].coefficient);
+        EXPECT_EQ(std::vector<std::string>({"x1"}),
+                  OBJECTIVE.terms[0].variable_names);
+        EXPECT_EQ(-2, OBJECTIVE.terms[1].coefficient);
+        EXPECT_EQ(std::vector<std::string>({"x1", "x2"}),
+                  OBJECTIVE.terms[1].variable_names);
+        EXPECT_EQ(3, OBJECTIVE.terms[2].coefficient);
+        EXPECT_EQ(std::vector<std::string>({"x3"}),
+                  OBJECTIVE.terms[2].variable_names);
+        EXPECT_EQ(-4, OBJECTIVE.terms[3].coefficient);
+        EXPECT_EQ(std::vector<std::string>({"x4", "~x4"}),
+                  OBJECTIVE.terms[3].variable_names);
+        EXPECT_EQ(5, OBJECTIVE.terms[4].coefficient);
+        EXPECT_EQ(std::vector<std::string>({"x1", "x3", "~x2", "~x4"}),
+                  OBJECTIVE.terms[4].variable_names);
     }
 
     {

@@ -13,6 +13,10 @@ using namespace printemps;
 TEST(TestOutputOption, initialize) {
     using namespace printemps::option;
     OutputOption option;
+    option.verbose = option::verbose::Off;
+    option.is_enabled_write_trend =
+        !OutputOption::DEFAULT_IS_ENABLED_WRITE_TREND;
+    option.initialize();
 
     EXPECT_EQ(                          //
         OutputOption::DEFAULT_VERBOSE,  //

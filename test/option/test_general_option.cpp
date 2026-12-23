@@ -13,6 +13,9 @@ using namespace printemps;
 TEST(TestGeneralOption, initialize) {
     using namespace printemps::option;
     GeneralOption option;
+    option.time_max = 12.5;
+    option.seed     = 42;
+    option.initialize();
     EXPECT_DOUBLE_EQ(                     //
         GeneralOption::DEFAULT_TIME_MAX,  //
         option.time_max);

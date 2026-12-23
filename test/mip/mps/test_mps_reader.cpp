@@ -21,15 +21,7 @@ class TestMPSReader : public ::testing::Test {
 };
 
 /*****************************************************************************/
-TEST_F(TestMPSReader, initialize) {
-    mip::MIP            mps;
-    mip::mps::MPSReader reader(&mps);
-    EXPECT_EQ("", mps.name);
-    EXPECT_TRUE(mps.variables.empty());
-    EXPECT_TRUE(mps.constraints.empty());
-}
-
-/*****************************************************************************/
+/// Covers: constructor, initialize(), setup(), parse_value()
 TEST_F(TestMPSReader, parse_value) {
     mip::MIP            mps;
     mip::mps::MPSReader reader(&mps);
