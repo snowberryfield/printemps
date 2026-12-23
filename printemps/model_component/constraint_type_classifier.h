@@ -208,8 +208,9 @@ class ConstraintTypeClassifier {
     /**************************************************************************/
     inline bool check_constant_difference_integers(void) {
         if (m_structure_ptr->number_of_mutable_variables != 2 ||
-            m_sense != ConstraintSense::Equal)
+            m_sense != ConstraintSense::Equal) {
             return false;
+        }
 
         auto &variable_ptrs = m_structure_ptr->variable_ptrs;
         auto &coefficients  = m_structure_ptr->coefficients;
@@ -271,8 +272,9 @@ class ConstraintTypeClassifier {
             return false;
         }
 
-        if (!m_structure_ptr->is_integer)
+        if (!m_structure_ptr->is_integer) {
             return false;
+        }
 
         auto &variable_ptrs = m_structure_ptr->variable_ptrs;
         auto &coefficients  = m_structure_ptr->coefficients;

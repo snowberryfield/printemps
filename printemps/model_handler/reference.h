@@ -132,7 +132,7 @@ struct Reference {
     }
 
     /*************************************************************************/
-    inline void update_constraint_reference() {
+    inline void update_constraint_reference(void) {
         ConstraintReference<T_Variable, T_Expression> constraint_reference;
         ConstraintTypeReference<T_Variable, T_Expression>
             constraint_type_reference;
@@ -360,7 +360,7 @@ struct Reference {
     }
 
     /*************************************************************************/
-    inline void update_variable_name_map() {
+    inline void update_variable_name_map(void) {
         /**
          * NOTE: This method must be called after update_variable_reference().
          */
@@ -375,7 +375,7 @@ struct Reference {
     }
 
     /*************************************************************************/
-    inline void update_contraint_name_map() {
+    inline void update_constraint_name_map(void) {
         /**
          * NOTE: This method must be called after update_constraint_reference().
          */

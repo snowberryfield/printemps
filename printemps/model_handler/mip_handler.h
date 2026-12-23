@@ -213,7 +213,6 @@ class MIPHandler {
                     mip_variable.continuous_upper_bound =
                         static_cast<double>(variable.value());
                 }
-
             }
         }
 
@@ -293,7 +292,6 @@ class MIPHandler {
                           [](const auto &a_FIRST, const auto &a_SECOND) {
                               return a_FIRST.first < a_SECOND.first;
                           });
-
             }
         }
 

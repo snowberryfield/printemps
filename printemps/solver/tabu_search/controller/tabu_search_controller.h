@@ -959,8 +959,7 @@ class TabuSearchController {
 
         utility::print_info(  //
             " -- Penalty coefficients relaxing rate: " +
-                std::to_string(
-                    STATE.penalty.penalty_coefficient_relaxing_rate),
+                std::to_string(STATE.penalty.penalty_coefficient_relaxing_rate),
             a_IS_ENABLED_PRINT);
 
         utility::print_info(  //
@@ -994,10 +993,11 @@ class TabuSearchController {
     /*************************************************************************/
     inline void print_improvability_screening_mode(
         bool a_IS_ENABLED_PRINT) const {
-        const auto& STATE    = m_state_manager.state();
-        const auto  MODE_STR = option::improvability_screening_mode::
-                                  ImprovabilityScreeningModeInverseMap.at(
-                                      STATE.option.improvability_screening_mode);
+        const auto& STATE = m_state_manager.state();
+        const auto  MODE_STR =
+            option::improvability_screening_mode::
+                ImprovabilityScreeningModeInverseMap.at(
+                    STATE.option.improvability_screening_mode);
 
         switch (STATE.option.improvability_screening_mode) {
             case option::improvability_screening_mode::Off: {
@@ -1034,10 +1034,9 @@ class TabuSearchController {
 
     /*************************************************************************/
     inline void print_initial_solution(const bool a_IS_ENABLED_PRINT) const {
-        const auto& STATE = m_state_manager.state();
-        const auto  MODE_STR =
-            component::InitialSolutionModeInverseMap.at(
-                STATE.strategy.initial_solution_mode);
+        const auto& STATE    = m_state_manager.state();
+        const auto  MODE_STR = component::InitialSolutionModeInverseMap.at(
+            STATE.strategy.initial_solution_mode);
         switch (STATE.strategy.initial_solution_mode) {
             case component::InitialSolutionMode::Global: {
                 utility::print_info(  //
@@ -1220,7 +1219,8 @@ class TabuSearchController {
                  * Update variable bounds.
                  */
                 PROFILE("update_bounds") {
-                    if (state.observation.current_is_feasible_incumbent_updated &&
+                    if (state.observation
+                            .current_is_feasible_incumbent_updated &&
                         !state.observation
                              .previous_is_feasible_incumbent_updated) {
                         this->m_global_state_ptr->try_online_bounding(

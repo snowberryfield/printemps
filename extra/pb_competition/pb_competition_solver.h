@@ -231,7 +231,7 @@ class PBCompetitionSolver {
     }
 
     /*************************************************************************/
-    inline void solve() {
+    inline void solve(void) {
         /**
          * Run the solver with callback function
          */

@@ -20,6 +20,7 @@ struct ProfileNode {
     double                    start_time;
     long long                 count;
 
+    /*************************************************************************/
     ProfileNode(const std::string& a_name = "", ProfileNode* a_parent = nullptr)
         : name(a_name),
           parent(a_parent),
@@ -29,6 +30,7 @@ struct ProfileNode {
           count(0) {
     }
 
+    /*************************************************************************/
     ProfileNode(const ProfileNode& a_other, ProfileNode* a_parent = nullptr)
         : name(a_other.name),
           parent(a_parent),
@@ -41,6 +43,7 @@ struct ProfileNode {
         }
     }
 
+    /*************************************************************************/
     ~ProfileNode(void) {
         for (auto* child : this->children) {
             delete child;
@@ -50,6 +53,7 @@ struct ProfileNode {
 
     ProfileNode& operator=(const ProfileNode&) = delete;
 
+    /*************************************************************************/
     inline ProfileNode* find_or_create_child(const char* a_name) {
         for (auto* child : this->children) {
             if (child->name == a_name) {
@@ -61,6 +65,7 @@ struct ProfileNode {
         return new_child;
     }
 
+    /*************************************************************************/
     inline void reset(void) noexcept {
         this->total_time = 0.0;
         this->start_time = 0.0;
@@ -70,6 +75,7 @@ struct ProfileNode {
         }
     }
 
+    /*************************************************************************/
     inline double children_total_time(void) const noexcept {
         double sum = 0.0;
         for (const auto* child : this->children) {
@@ -78,6 +84,7 @@ struct ProfileNode {
         return sum;
     }
 
+    /*************************************************************************/
     inline double other_time(void) const noexcept {
         if (this->children.empty()) {
             return 0.0;

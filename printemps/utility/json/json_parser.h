@@ -22,12 +22,16 @@ class JSONParser {
 
     struct DepthGuard {
         int& depth;
+
+        /*********************************************************************/
         explicit DepthGuard(int& a_depth) : depth(a_depth) {
             if (++depth > MAX_RECURSION_DEPTH) {
                 throw std::runtime_error(
                     "JSON parser error: Maximum nesting depth exceeded");
             }
         }
+
+        /*********************************************************************/
         ~DepthGuard(void) {
             --depth;
         }

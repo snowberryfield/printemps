@@ -1,3 +1,8 @@
+/*****************************************************************************/
+// Copyright (c) 2020-2026 Yuji KOGUMA
+// Released under the MIT license
+// https://opensource.org/licenses/mit-license.php
+/*****************************************************************************/
 // Python bindings for the printemps C++ integer linear programming solver.
 //
 // Only the Model<int, double> instantiation (alias IPModel) is exposed,
@@ -175,8 +180,7 @@ PYBIND11_MODULE(_printemps, m) {
         .value("Soft", pp::option::improvability_screening_mode::Soft)
         .value("Aggressive",
                pp::option::improvability_screening_mode::Aggressive)
-        .value("Intensive",
-               pp::option::improvability_screening_mode::Intensive)
+        .value("Intensive", pp::option::improvability_screening_mode::Intensive)
         .value("Automatic",
                pp::option::improvability_screening_mode::Automatic);
 
@@ -580,12 +584,12 @@ PYBIND11_MODULE(_printemps, m) {
             },
             py::return_value_policy::reference_internal)
         // g[i] = constraint  →  proxy(idx) = constraint
-        .def("__setitem__", [](ConsProxy &self, const py::object &key,
-                               const Cons &c) {
-            const auto INDICES = key_to_index(key);
-            validate_indices(self, INDICES);
-            self(INDICES) = c;
-        });
+        .def("__setitem__",
+             [](ConsProxy &self, const py::object &key, const Cons &c) {
+                 const auto INDICES = key_to_index(key);
+                 validate_indices(self, INDICES);
+                 self(INDICES) = c;
+             });
 
     // ----- ValueProxy<int> / <double> ------------------------------------
     // These are returned by NamedSolution::variables(name) etc. They live as
@@ -746,8 +750,8 @@ PYBIND11_MODULE(_printemps, m) {
             py::arg("name"), py::return_value_policy::reference_internal)
         .def(
             "create_expression",
-            [](Model &self, const std::string &name, const py::object &obj)
-                -> ExprProxy & {
+            [](Model &self, const std::string &name,
+               const py::object &obj) -> ExprProxy & {
                 return self.create_expression(name, to_expr(obj));
             },
             py::arg("name"), py::arg("expression"),
@@ -815,10 +819,10 @@ PYBIND11_MODULE(_printemps, m) {
     // ----- Option (top-level + nested structs + JSON setup) --------------
     auto bind_constrained = [](auto &a_class, const char *a_name,
                                auto a_member) {
-        using ClassType  = typename std::decay_t<decltype(a_class)>::type;
-        using MemberType = std::decay_t<decltype(std::declval<ClassType &>() .*
-                                                 a_member)>;
-        using ValueType  = decltype(std::declval<const MemberType &>().value());
+        using ClassType = typename std::decay_t<decltype(a_class)>::type;
+        using MemberType =
+            std::decay_t<decltype(std::declval<ClassType &>().*a_member)>;
+        using ValueType = decltype(std::declval<const MemberType &>().value());
         a_class.def_property(
             a_name,
             [a_member](const ClassType &a_self) -> ValueType {
@@ -847,42 +851,38 @@ PYBIND11_MODULE(_printemps, m) {
             .def_readwrite(
                 "is_enabled_store_feasible_solutions",
                 &pp::option::OutputOption::is_enabled_store_feasible_solutions);
-        bind_constrained(cls, "feasible_solutions_capacity",
-                         &pp::option::OutputOption::feasible_solutions_capacity);
-        cls.def_readwrite(
-               "is_enabled_print_search_behavior_summary",
-               &pp::option::OutputOption::
-                   is_enabled_print_search_behavior_summary)
+        bind_constrained(
+            cls, "feasible_solutions_capacity",
+            &pp::option::OutputOption::feasible_solutions_capacity);
+        cls.def_readwrite("is_enabled_print_search_behavior_summary",
+                          &pp::option::OutputOption::
+                              is_enabled_print_search_behavior_summary)
             .def_readwrite(
                 "is_enabled_print_tree_summary",
                 &pp::option::OutputOption::is_enabled_print_tree_summary)
-            .def_readwrite(
-                "is_enabled_print_thread_count_optimizer_summary",
-                &pp::option::OutputOption::
-                    is_enabled_print_thread_count_optimizer_summary)
-            .def_readwrite(
-                "is_enabled_print_variable_update_summary",
-                &pp::option::OutputOption::
-                    is_enabled_print_variable_update_summary)
-            .def_readwrite(
-                "is_enabled_print_constraint_violation_summary",
-                &pp::option::OutputOption::
-                    is_enabled_print_constraint_violation_summary)
-            .def_readwrite(
-                "is_enabled_print_violation_and_penalty_summary",
-                &pp::option::OutputOption::
-                    is_enabled_print_violation_and_penalty_summary)
-            .def_readwrite(
-                "is_enabled_print_tabu_search_parameter",
-                &pp::option::OutputOption::
-                    is_enabled_print_tabu_search_parameter);
+            .def_readwrite("is_enabled_print_thread_count_optimizer_summary",
+                           &pp::option::OutputOption::
+                               is_enabled_print_thread_count_optimizer_summary)
+            .def_readwrite("is_enabled_print_variable_update_summary",
+                           &pp::option::OutputOption::
+                               is_enabled_print_variable_update_summary)
+            .def_readwrite("is_enabled_print_constraint_violation_summary",
+                           &pp::option::OutputOption::
+                               is_enabled_print_constraint_violation_summary)
+            .def_readwrite("is_enabled_print_violation_and_penalty_summary",
+                           &pp::option::OutputOption::
+                               is_enabled_print_violation_and_penalty_summary)
+            .def_readwrite("is_enabled_print_tabu_search_parameter",
+                           &pp::option::OutputOption::
+                               is_enabled_print_tabu_search_parameter);
     }
 
     {
         auto cls =
             py::class_<pp::option::NeighborhoodOption>(m, "NeighborhoodOption");
-        cls.def_readwrite("is_enabled_binary_move",
-                          &pp::option::NeighborhoodOption::is_enabled_binary_move)
+        cls.def_readwrite(
+               "is_enabled_binary_move",
+               &pp::option::NeighborhoodOption::is_enabled_binary_move)
             .def_readwrite(
                 "is_enabled_integer_move",
                 &pp::option::NeighborhoodOption::is_enabled_integer_move)
@@ -892,26 +892,21 @@ PYBIND11_MODULE(_printemps, m) {
             .def_readwrite(
                 "is_enabled_exclusive_nor_move",
                 &pp::option::NeighborhoodOption::is_enabled_exclusive_nor_move)
-            .def_readwrite(
-                "is_enabled_inverted_integers_move",
-                &pp::option::NeighborhoodOption::
-                    is_enabled_inverted_integers_move)
-            .def_readwrite(
-                "is_enabled_balanced_integers_move",
-                &pp::option::NeighborhoodOption::
-                    is_enabled_balanced_integers_move)
-            .def_readwrite(
-                "is_enabled_constant_sum_integers_move",
-                &pp::option::NeighborhoodOption::
-                    is_enabled_constant_sum_integers_move)
-            .def_readwrite(
-                "is_enabled_constant_difference_integers_move",
-                &pp::option::NeighborhoodOption::
-                    is_enabled_constant_difference_integers_move)
-            .def_readwrite(
-                "is_enabled_constant_ratio_integers_move",
-                &pp::option::NeighborhoodOption::
-                    is_enabled_constant_ratio_integers_move)
+            .def_readwrite("is_enabled_inverted_integers_move",
+                           &pp::option::NeighborhoodOption::
+                               is_enabled_inverted_integers_move)
+            .def_readwrite("is_enabled_balanced_integers_move",
+                           &pp::option::NeighborhoodOption::
+                               is_enabled_balanced_integers_move)
+            .def_readwrite("is_enabled_constant_sum_integers_move",
+                           &pp::option::NeighborhoodOption::
+                               is_enabled_constant_sum_integers_move)
+            .def_readwrite("is_enabled_constant_difference_integers_move",
+                           &pp::option::NeighborhoodOption::
+                               is_enabled_constant_difference_integers_move)
+            .def_readwrite("is_enabled_constant_ratio_integers_move",
+                           &pp::option::NeighborhoodOption::
+                               is_enabled_constant_ratio_integers_move)
             .def_readwrite(
                 "is_enabled_aggregation_move",
                 &pp::option::NeighborhoodOption::is_enabled_aggregation_move)
@@ -921,10 +916,9 @@ PYBIND11_MODULE(_printemps, m) {
             .def_readwrite(
                 "is_enabled_variable_bound_move",
                 &pp::option::NeighborhoodOption::is_enabled_variable_bound_move)
-            .def_readwrite(
-                "is_enabled_trinomial_exclusive_nor_move",
-                &pp::option::NeighborhoodOption::
-                    is_enabled_trinomial_exclusive_nor_move)
+            .def_readwrite("is_enabled_trinomial_exclusive_nor_move",
+                           &pp::option::NeighborhoodOption::
+                               is_enabled_trinomial_exclusive_nor_move)
             .def_readwrite(
                 "is_enabled_soft_selection_move",
                 &pp::option::NeighborhoodOption::is_enabled_soft_selection_move)
@@ -934,10 +928,9 @@ PYBIND11_MODULE(_printemps, m) {
             .def_readwrite(
                 "is_enabled_two_flip_move",
                 &pp::option::NeighborhoodOption::is_enabled_two_flip_move)
-            .def_readwrite(
-                "is_enabled_partial_feasible_enumeration_move",
-                &pp::option::NeighborhoodOption::
-                    is_enabled_partial_feasible_enumeration_move);
+            .def_readwrite("is_enabled_partial_feasible_enumeration_move",
+                           &pp::option::NeighborhoodOption::
+                               is_enabled_partial_feasible_enumeration_move);
         bind_constrained(cls, "chain_move_capacity",
                          &pp::option::NeighborhoodOption::chain_move_capacity);
         cls.def_readwrite(
@@ -951,10 +944,9 @@ PYBIND11_MODULE(_printemps, m) {
             .def_readwrite(
                 "improvability_screening_mode",
                 &pp::option::NeighborhoodOption::improvability_screening_mode)
-            .def_readwrite(
-                "is_enabled_integer_step_size_adjuster",
-                &pp::option::NeighborhoodOption::
-                    is_enabled_integer_step_size_adjuster);
+            .def_readwrite("is_enabled_integer_step_size_adjuster",
+                           &pp::option::NeighborhoodOption::
+                               is_enabled_integer_step_size_adjuster);
     }
 
     {
@@ -1001,14 +993,12 @@ PYBIND11_MODULE(_printemps, m) {
             .def_readwrite(
                 "is_enabled_move_curtail",
                 &pp::option::TabuSearchOption::is_enabled_move_curtail)
-            .def_readwrite(
-                "is_enabled_automatic_tabu_tenure_adjustment",
-                &pp::option::TabuSearchOption::
-                    is_enabled_automatic_tabu_tenure_adjustment)
-            .def_readwrite(
-                "is_enabled_automatic_iteration_adjustment",
-                &pp::option::TabuSearchOption::
-                    is_enabled_automatic_iteration_adjustment)
+            .def_readwrite("is_enabled_automatic_tabu_tenure_adjustment",
+                           &pp::option::TabuSearchOption::
+                               is_enabled_automatic_tabu_tenure_adjustment)
+            .def_readwrite("is_enabled_automatic_iteration_adjustment",
+                           &pp::option::TabuSearchOption::
+                               is_enabled_automatic_iteration_adjustment)
             .def_readwrite(
                 "is_enabled_initial_modification",
                 &pp::option::TabuSearchOption::is_enabled_initial_modification);
@@ -1037,10 +1027,9 @@ PYBIND11_MODULE(_printemps, m) {
             .def_readwrite(
                 "is_enabled_cdcl_parallelization",
                 &pp::option::ParallelOption::is_enabled_cdcl_parallelization)
-            .def_readwrite(
-                "is_enabled_preprocess_parallelization",
-                &pp::option::ParallelOption::
-                    is_enabled_preprocess_parallelization);
+            .def_readwrite("is_enabled_preprocess_parallelization",
+                           &pp::option::ParallelOption::
+                               is_enabled_preprocess_parallelization);
         bind_constrained(
             cls, "number_of_threads_move_evaluation",
             &pp::option::ParallelOption::number_of_threads_move_evaluation);
@@ -1095,13 +1084,12 @@ PYBIND11_MODULE(_printemps, m) {
         cls.def_readwrite(
                "is_enabled_inner_stagnation_breaker",
                &pp::option::PenaltyOption::is_enabled_inner_stagnation_breaker)
-            .def_readwrite(
-                "is_enabled_group_penalty_coefficient",
-                &pp::option::PenaltyOption::is_enabled_group_penalty_coefficient)
-            .def_readwrite(
-                "is_enabled_shrink_penalty_coefficient",
-                &pp::option::PenaltyOption::
-                    is_enabled_shrink_penalty_coefficient);
+            .def_readwrite("is_enabled_group_penalty_coefficient",
+                           &pp::option::PenaltyOption::
+                               is_enabled_group_penalty_coefficient)
+            .def_readwrite("is_enabled_shrink_penalty_coefficient",
+                           &pp::option::PenaltyOption::
+                               is_enabled_shrink_penalty_coefficient);
     }
 
     py::class_<pp::option::PreprocessOption>(m, "PreprocessOption")
@@ -1224,10 +1212,9 @@ PYBIND11_MODULE(_printemps, m) {
         cls.def_readwrite(
                "is_enabled_evaluate_full_solutions",
                &pp::option::CDCLOption::is_enabled_evaluate_full_solutions)
-            .def_readwrite(
-                "is_enabled_pure_slack_variable_relaxation",
-                &pp::option::CDCLOption::
-                    is_enabled_pure_slack_variable_relaxation)
+            .def_readwrite("is_enabled_pure_slack_variable_relaxation",
+                           &pp::option::CDCLOption::
+                               is_enabled_pure_slack_variable_relaxation)
             .def_readwrite(
                 "is_enabled_dual_bound_constraint",
                 &pp::option::CDCLOption::is_enabled_dual_bound_constraint);
@@ -1273,10 +1260,12 @@ PYBIND11_MODULE(_printemps, m) {
                          &pp::option::LagrangeDualOption::iteration_max);
         bind_constrained(cls, "time_max",
                          &pp::option::LagrangeDualOption::time_max);
-        bind_constrained(cls, "step_size_extend_rate",
-                         &pp::option::LagrangeDualOption::step_size_extend_rate);
-        bind_constrained(cls, "step_size_reduce_rate",
-                         &pp::option::LagrangeDualOption::step_size_reduce_rate);
+        bind_constrained(
+            cls, "step_size_extend_rate",
+            &pp::option::LagrangeDualOption::step_size_extend_rate);
+        bind_constrained(
+            cls, "step_size_reduce_rate",
+            &pp::option::LagrangeDualOption::step_size_reduce_rate);
         bind_constrained(cls, "tolerance",
                          &pp::option::LagrangeDualOption::tolerance);
         bind_constrained(cls, "queue_size",
@@ -1348,9 +1337,8 @@ PYBIND11_MODULE(_printemps, m) {
                        &pp::option::Option::evaluation_cache);
 
     // ----- NamedSolution / Status / Result -------------------------------
-    py::class_<NamedSol>(
-        m, "NamedSolution",
-        "Named solution returned by Result.solution.")
+    py::class_<NamedSol>(m, "NamedSolution",
+                         "Named solution returned by Result.solution.")
         .def("__repr__",
              [](const NamedSol &self) {
                  return "<printemps.NamedSolution status=" +
@@ -1417,9 +1405,8 @@ PYBIND11_MODULE(_printemps, m) {
         .def("write_solutions_json", &SolArchive::write_solutions_json,
              py::arg("path"));
 
-    py::class_<Status>(
-        m, "Status",
-        "Solver execution statistics and termination status.")
+    py::class_<Status>(m, "Status",
+                       "Solver execution statistics and termination status.")
         .def("__repr__",
              [](const Status &self) {
                  return "<printemps.Status status=" +
@@ -1479,9 +1466,9 @@ PYBIND11_MODULE(_printemps, m) {
         .def("write_json_by_array", &Status::write_json_by_array,
              py::arg("path"));
 
-    py::class_<Result>(
-        m, "Result",
-        "Optimization result containing solution, status, and feasible archive.")
+    py::class_<Result>(m, "Result",
+                       "Optimization result containing solution, status, and "
+                       "feasible archive.")
         .def("__repr__",
              [](const Result &self) {
                  return "<printemps.Result status=" +
@@ -1539,3 +1526,6 @@ PYBIND11_MODULE(_printemps, m) {
             return self.run();
         });
 }
+/*****************************************************************************/
+// END
+/*****************************************************************************/

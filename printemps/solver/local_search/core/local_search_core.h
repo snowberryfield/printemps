@@ -510,6 +510,7 @@ class LocalSearchCore {
             int    constraint_count;
             int    index;
 
+            /*****************************************************************/
             inline bool operator<(const MoveSortKey& a_OTHER) const noexcept {
                 if (global_augmented_objective !=
                     a_OTHER.global_augmented_objective) {

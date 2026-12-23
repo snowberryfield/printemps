@@ -286,7 +286,7 @@ class Builder {
          * Finalize name maps.
          */
         model.reference().update_variable_name_map();
-        model.reference().update_contraint_name_map();
+        model.reference().update_constraint_name_map();
 
         model.problem_size_reducer().basic().set_is_preprocess(false);
     }
@@ -312,7 +312,7 @@ class Builder {
         model.reference().update_constraint_reference();
         if (a_IS_ENABLED_UPDATE_NAME_MAP) {
             model.reference().update_variable_name_map();
-            model.reference().update_contraint_name_map();
+            model.reference().update_constraint_name_map();
         }
 
         this->setup_constraint_compacts();

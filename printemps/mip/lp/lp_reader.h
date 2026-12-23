@@ -562,8 +562,7 @@ class LPReader {
             }
 
             const double RHS_VALUE =
-                rhs_sign * parse_double(a_TOKENS[position++]) -
-                lhs_constant;
+                rhs_sign * parse_double(a_TOKENS[position++]) - lhs_constant;
 
             m_mip_ptr->constraints.emplace_back();
             auto &constraint         = m_mip_ptr->constraints.back();
@@ -607,8 +606,8 @@ class LPReader {
 
         if (is_number_token(a_TOKENS[position])) {
             a_output_ptr->is_inf = false;
-            a_output_ptr->value = sign * parse_double(a_TOKENS[position]);
-            *a_position_ptr     = position + 1;
+            a_output_ptr->value  = sign * parse_double(a_TOKENS[position]);
+            *a_position_ptr      = position + 1;
             return true;
         }
 

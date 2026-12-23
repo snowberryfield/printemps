@@ -112,9 +112,9 @@ class ConstrainedValue {
 
     /*************************************************************************/
     ConstrainedValue(const T_Value a_DEFAULT_VALUE, const T_Value a_LOWER_BOUND,
-                     const T_Value a_UPPER_BOUND,
-                     const bool    a_IS_LOWER_INCLUSIVE,
-                     const bool    a_IS_UPPER_INCLUSIVE,
+                     const T_Value               a_UPPER_BOUND,
+                     const bool                  a_IS_LOWER_INCLUSIVE,
+                     const bool                  a_IS_UPPER_INCLUSIVE,
                      const std::vector<T_Value> &a_FORBIDDEN_VALUES,
                      const std::string &a_NAME, const std::string &a_PREFIX)
         : m_value(a_DEFAULT_VALUE),

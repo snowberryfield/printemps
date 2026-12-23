@@ -16,7 +16,6 @@ using Alteration =
               T_Variable>;
 
 /*****************************************************************************/
-/*****************************************************************************/
 template <class T_Variable, class T_Expression>
 struct GeneralMoveData {
     std::vector<Alteration<T_Variable, T_Expression>> alterations;
@@ -25,13 +24,14 @@ struct GeneralMoveData {
     model_component::Constraint<T_Variable, T_Expression>
         *associated_constraint_ptr;
 
-    GeneralMoveData()
+    /*************************************************************************/
+    GeneralMoveData(void)
         : alterations(),
           related_constraint_ptrs(),
           associated_constraint_ptr(nullptr) {
     }
 
-    ~GeneralMoveData()                                      = default;
+    ~GeneralMoveData(void)                                  = default;
     GeneralMoveData(const GeneralMoveData &)                = default;
     GeneralMoveData(GeneralMoveData &&) noexcept            = default;
     GeneralMoveData &operator=(const GeneralMoveData &)     = default;
@@ -75,6 +75,7 @@ struct Move {
     std::uint8_t is_special_neighborhood_move : 1;
     std::uint8_t is_available : 1;
 
+    /*************************************************************************/
     inline bool is_general_move(void) const noexcept {
         return !this->is_univariable_move && !this->is_bivariable_move;
     }
@@ -96,7 +97,7 @@ struct Move {
     }
 
     /*************************************************************************/
-    ~Move() {
+    ~Move(void) {
         if (this->is_general_move()) {
             this->general.~GeneralMoveData();
         }

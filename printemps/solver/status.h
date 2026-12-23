@@ -336,8 +336,8 @@ struct Status {
                 PROBLEM_SIZE_REDUCER.basic()
                     .variable_bound_update_count_in_optimization());
         } else {
-            a_object->emplace_back(
-                "variable_bound_update_count_in_preprocess", 0);
+            a_object->emplace_back("variable_bound_update_count_in_preprocess",
+                                   0);
             a_object->emplace_back(
                 "variable_bound_update_count_in_optimization", 0);
         }

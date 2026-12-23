@@ -10,6 +10,8 @@
 
 namespace printemps::standalone {
 inline bool interrupted = false;
+
+/*****************************************************************************/
 inline void interrupt_handler([[maybe_unused]] int signum) {
     interrupted = true;
 }

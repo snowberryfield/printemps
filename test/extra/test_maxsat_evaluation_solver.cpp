@@ -135,8 +135,9 @@ TEST_F(TestMaxSATEvaluationSolver, solve_test_00e_precision) {
         size_t cursor = 0;
         while (true) {
             const size_t HIT = captured.find(a_PREFIX, cursor);
-            if (HIT == std::string::npos)
+            if (HIT == std::string::npos) {
                 break;
+            }
             if (HIT == 0 || captured[HIT - 1] == '\n') {
                 pos = HIT;
             }
@@ -218,8 +219,9 @@ TEST_F(TestMaxSATEvaluationSolver, solve_supported_wcnf_precision_overflow) {
         size_t cursor = 0;
         while (true) {
             const size_t HIT = captured.find(a_PREFIX, cursor);
-            if (HIT == std::string::npos)
+            if (HIT == std::string::npos) {
                 break;
+            }
             if (HIT == 0 || captured[HIT - 1] == '\n') {
                 pos = HIT;
             }

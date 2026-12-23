@@ -21,9 +21,11 @@ struct CorrectionAction {
     T_Variable  old_value;
     T_Variable  new_value;
 
+    /*************************************************************************/
     CorrectionAction(void) : variable_name(""), old_value(0), new_value(0) {
     }
 
+    /*************************************************************************/
     CorrectionAction(const std::string &a_VARIABLE_NAME,
                      const T_Variable a_OLD_VALUE, const T_Variable a_NEW_VALUE)
         : variable_name(a_VARIABLE_NAME),

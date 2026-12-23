@@ -189,9 +189,9 @@ class MPSReader {
         } else {
             column_id = static_cast<int>(m_mip_ptr->variables.size());
             m_mip_ptr->variables.emplace_back();
-            auto &variable = m_mip_ptr->variables.back();
-            variable.type  = *a_variable_type_ptr;
-            variable.name  = std::string(COLUMN_NAME_SV);
+            auto &variable   = m_mip_ptr->variables.back();
+            variable.type    = *a_variable_type_ptr;
+            variable.name    = std::string(COLUMN_NAME_SV);
             m_last_column_id = column_id;
         }
 
@@ -340,7 +340,6 @@ class MPSReader {
                         "The MPS file has something wrong in RANGES section."));
                 }
             }
-
         }
     }
 
@@ -375,7 +374,7 @@ class MPSReader {
                 auto &variable = m_mip_ptr->variables.back();
                 variable.type  = MIPVariableType::Continuous;
                 variable.name  = std::string(COLUMN_NAME_SV);
-                    m_mip_ptr->setup_variable_name_to_index_map();
+                m_mip_ptr->setup_variable_name_to_index_map();
             }
             m_last_column_id = column_id;
         }

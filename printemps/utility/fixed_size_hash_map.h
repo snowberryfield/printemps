@@ -17,6 +17,7 @@ struct FixedSizeHashMapConstant {
 /*****************************************************************************/
 template <class T_Key>
 struct FixedSizeHashMapDefaultHash {
+    /*************************************************************************/
     inline std::uint_fast64_t operator()(const T_Key &a_KEY) const noexcept {
         if constexpr (std::is_pointer_v<T_Key>) {
             return reinterpret_cast<std::uint_fast64_t>(a_KEY);

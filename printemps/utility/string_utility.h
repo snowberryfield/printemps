@@ -198,8 +198,9 @@ inline void split_items(const std::string_view        &a_LINE_SV,
             utility::is_space_or_tab(static_cast<unsigned char>(data[start]))) {
             start++;
         }
-        if (start >= LENGTH)
+        if (start >= LENGTH) {
             break;
+        }
 
         end = start;
         while (
