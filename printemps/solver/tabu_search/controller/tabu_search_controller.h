@@ -10,13 +10,20 @@
 #include "../../solver_utility.h"
 #include "../core/tabu_search_core.h"
 
-#include "initial_solution_mode.h"
-#include "penalty_coefficient_update_mode.h"
-#include "search_mode.h"
+#include "component/initial_solution_mode.h"
+#include "component/penalty_coefficient_update_mode.h"
+#include "component/search_mode.h"
+#include "component/observer.h"
+#include "component/strategy_selector.h"
+#include "component/penalty_adjuster.h"
+#include "component/restart_handler.h"
+#include "component/option_adjuster.h"
+#include "component/neighborhood_handler.h"
+#include "component/thread_count_optimizer.h"
 
 #include "tabu_search_controller_state.h"
 #include "tabu_search_controller_state_manager.h"
-#include "tabu_search_controller_logger.h"
+#include "component/logger.h"
 #include "tabu_search_controller_result.h"
 
 namespace printemps::solver::tabu_search::controller {
@@ -36,7 +43,7 @@ class TabuSearchController {
 
     TabuSearchControllerStateManager<T_Variable, T_Expression> m_state_manager;
 
-    TabuSearchControllerLogger<T_Variable, T_Expression> m_logger;
+    component::Logger<T_Variable, T_Expression>          m_logger;
     TabuSearchControllerResult<T_Variable, T_Expression> m_result;
     std::mt19937                                         m_mt19937;
 
@@ -126,7 +133,7 @@ class TabuSearchController {
 
         m_mt19937.seed(this->m_option.general.seed);
 
-        state.current_solution = this->m_initial_solution;
+        state.restart.current_solution = this->m_initial_solution;
 
         if (this->m_option.output.is_enabled_write_trend) {
             const bool IS_APPEND =
@@ -234,7 +241,7 @@ class TabuSearchController {
         const auto& STATE = m_state_manager.state();
         if (this->m_global_state_ptr->incumbent_holder.is_proven_optimal() ||
             (STATE.iteration > 0 &&
-             STATE.tabu_search_result.termination_status ==
+             STATE.observation.tabu_search_result.termination_status ==
                  tabu_search::core::TabuSearchCoreTerminationStatus::OPTIMAL)) {
             utility::print_message(  //
                 "Outer loop was terminated because an optimal solution was "
@@ -394,15 +401,16 @@ class TabuSearchController {
                 std::to_string(STATE.iteration + 1) + "/" + OUTER_LIMIT_STRING +
                 ", Reason: " +
                 core::TabuSearchCoreTerminationStatusInverseMap.at(
-                    STATE.tabu_search_result.termination_status) +
+                    STATE.observation.tabu_search_result.termination_status) +
                 ").",
             a_IS_ENABLED_PRINT);
     }
 
     /*************************************************************************/
     inline void print_update_status(const bool a_IS_ENABLED_PRINT) const {
-        const auto& STATE        = m_state_manager.state();
-        const auto UPDATE_STATUS = STATE.tabu_search_result.total_update_status;
+        const auto& STATE = m_state_manager.state();
+        const auto  UPDATE_STATUS =
+            STATE.observation.tabu_search_result.total_update_status;
 
         if (UPDATE_STATUS & solution::IncumbentHolderConstant::
                                 STATUS_FEASIBLE_INCUMBENT_UPDATE) {
@@ -440,12 +448,14 @@ class TabuSearchController {
         const auto& STATE = m_state_manager.state();
         utility::print_info(  //
             " -- Primal search intensity: " +
-                utility::to_string(STATE.current_primal_intensity, "%.3e"),
+                utility::to_string(STATE.observation.current_primal_intensity,
+                                   "%.3e"),
             a_IS_ENABLED_PRINT);
 
         utility::print_info(  //
             " -- Dual search intensity: " +
-                utility::to_string(STATE.current_dual_intensity, "%.3e"),
+                utility::to_string(STATE.observation.current_dual_intensity,
+                                   "%.3e"),
             a_IS_ENABLED_PRINT);
     }
 
@@ -454,8 +464,8 @@ class TabuSearchController {
         const auto& STATE = m_state_manager.state();
         utility::print_info(  //
             " -- Search performance in the previous loop: " +
-                utility::to_string(STATE.tabu_search_result.performance,
-                                   "%.5e"),
+                utility::to_string(
+                    STATE.observation.tabu_search_result.performance, "%.5e"),
             a_IS_ENABLED_PRINT);
     }
 
@@ -464,11 +474,13 @@ class TabuSearchController {
         const auto& STATE = m_state_manager.state();
         utility::print_info(  //
             " -- L1-distance from the previous initial solution: " +
-                utility::to_string(STATE.distance_from_current_solution, "%d"),
+                utility::to_string(
+                    STATE.observation.distance_from_current_solution, "%d"),
             a_IS_ENABLED_PRINT);
         utility::print_info(  //
             " -- L1-distance from the global incumbent solution: " +
-                utility::to_string(STATE.distance_from_global_solution, "%d"),
+                utility::to_string(
+                    STATE.observation.distance_from_global_solution, "%d"),
             a_IS_ENABLED_PRINT);
     }
 
@@ -477,14 +489,14 @@ class TabuSearchController {
         const auto& STATE = m_state_manager.state();
         utility::print_info(  //
             " -- Averaged inner iteration speed: " +
-                utility::to_string(STATE.averaged_inner_iteration_speed,
-                                   "%.5e") +
+                utility::to_string(
+                    STATE.observation.averaged_inner_iteration_speed, "%.5e") +
                 " iterations/sec",
             a_IS_ENABLED_PRINT);
         utility::print_info(  //
             " -- Averaged move evaluation speed: " +
-                utility::to_string(STATE.averaged_move_evaluation_speed,
-                                   "%.5e") +
+                utility::to_string(
+                    STATE.observation.averaged_move_evaluation_speed, "%.5e") +
                 " moves/sec",
             a_IS_ENABLED_PRINT);
     }
@@ -563,8 +575,9 @@ class TabuSearchController {
     /*************************************************************************/
     inline void print_thread_count_optimizer(
         const bool a_IS_ENABLED_PRINT) const {
-        const auto& STATE      = m_state_manager.state();
-        const auto& CONTROLLER = STATE.thread_count_optimizer;
+        const auto& STATE = m_state_manager.state();
+        const auto& CONTROLLER =
+            m_state_manager.thread_count_optimizer().learner();
 
         utility::print_message(  //
             "The state of the thread count optimization ('*': Selected thread "
@@ -591,7 +604,9 @@ class TabuSearchController {
         utility::print_info(  //
             " -- Averaged number of threads for move evaluation: " +
                 utility::to_string(
-                    STATE.averaged_number_of_threads_move_evaluation, "%.3e"),
+                    STATE.thread_count
+                        .averaged_number_of_threads_move_evaluation,
+                    "%.3e"),
             a_IS_ENABLED_PRINT);
     }
 
@@ -904,30 +919,31 @@ class TabuSearchController {
 
     /*************************************************************************/
     inline void print_penalty_coefficient(const bool a_IS_ENABLED_PRINT) const {
-        const auto& STATE    = m_state_manager.state();
-        const auto  MODE_STR = PenaltyCoefficientUpdateModeInverseMap.at(
-            STATE.penalty_coefficient_update_mode);
+        const auto& STATE = m_state_manager.state();
+        const auto  MODE_STR =
+            component::PenaltyCoefficientUpdateModeInverseMap.at(
+                STATE.strategy.penalty_coefficient_update_mode);
 
-        switch (STATE.penalty_coefficient_update_mode) {
-            case PenaltyCoefficientUpdateMode::Keep: {
+        switch (STATE.strategy.penalty_coefficient_update_mode) {
+            case component::PenaltyCoefficientUpdateMode::Keep: {
                 utility::print_info(  //
                     " -- Penalty coefficients update mode: " + MODE_STR,
                     a_IS_ENABLED_PRINT);
                 break;
             }
-            case PenaltyCoefficientUpdateMode::Relax: {
+            case component::PenaltyCoefficientUpdateMode::Relax: {
                 utility::print_info(  //
                     " -- Penalty coefficients update mode: " + MODE_STR,
                     a_IS_ENABLED_PRINT);
                 break;
             }
-            case PenaltyCoefficientUpdateMode::Tighten: {
+            case component::PenaltyCoefficientUpdateMode::Tighten: {
                 utility::print_info(  //
                     " -- Penalty coefficients update mode: " + MODE_STR,
                     a_IS_ENABLED_PRINT);
                 break;
             }
-            case PenaltyCoefficientUpdateMode::Reset: {
+            case component::PenaltyCoefficientUpdateMode::Reset: {
                 utility::print_info(  //
                     " -- Penalty coefficients update mode: " + MODE_STR,
                     a_IS_ENABLED_PRINT);
@@ -943,21 +959,25 @@ class TabuSearchController {
 
         utility::print_info(  //
             " -- Penalty coefficients relaxing rate: " +
-                std::to_string(STATE.penalty_coefficient_relaxing_rate),
+                std::to_string(
+                    STATE.penalty.penalty_coefficient_relaxing_rate),
             a_IS_ENABLED_PRINT);
 
         utility::print_info(  //
             " -- Penalty coefficients tightening rate: " +
-                std::to_string(STATE.penalty_coefficient_tightening_rate),
+                std::to_string(
+                    STATE.penalty.penalty_coefficient_tightening_rate),
             a_IS_ENABLED_PRINT);
 
         utility::print_info(  //
             " -- Current penalty coefficients (min / max): " +
-                utility::to_string(STATE.local_penalty_coefficient_range.min(),
-                                   "%.3e") +
+                utility::to_string(
+                    STATE.penalty.local_penalty_coefficient_range.min(),
+                    "%.3e") +
                 " / " +
-                utility::to_string(STATE.local_penalty_coefficient_range.max(),
-                                   "%.3e"),
+                utility::to_string(
+                    STATE.penalty.local_penalty_coefficient_range.max(),
+                    "%.3e"),
             a_IS_ENABLED_PRINT);
     }
 
@@ -966,7 +986,8 @@ class TabuSearchController {
         const auto& STATE = m_state_manager.state();
 
         utility::print_info(  //
-            " -- Tabu tenure: " + std::to_string(STATE.initial_tabu_tenure),
+            " -- Tabu tenure: " +
+                std::to_string(STATE.option.initial_tabu_tenure),
             a_IS_ENABLED_PRINT);
     }
 
@@ -976,9 +997,9 @@ class TabuSearchController {
         const auto& STATE    = m_state_manager.state();
         const auto  MODE_STR = option::improvability_screening_mode::
                                   ImprovabilityScreeningModeInverseMap.at(
-                                      STATE.improvability_screening_mode);
+                                      STATE.option.improvability_screening_mode);
 
-        switch (STATE.improvability_screening_mode) {
+        switch (STATE.option.improvability_screening_mode) {
             case option::improvability_screening_mode::Off: {
                 utility::print_info(  //
                     " -- Improvability screening mode: " + MODE_STR,
@@ -1015,24 +1036,25 @@ class TabuSearchController {
     inline void print_initial_solution(const bool a_IS_ENABLED_PRINT) const {
         const auto& STATE = m_state_manager.state();
         const auto  MODE_STR =
-            InitialSolutionModeInverseMap.at(STATE.initial_solution_mode);
-        switch (STATE.initial_solution_mode) {
-            case InitialSolutionMode::Global: {
+            component::InitialSolutionModeInverseMap.at(
+                STATE.strategy.initial_solution_mode);
+        switch (STATE.strategy.initial_solution_mode) {
+            case component::InitialSolutionMode::Global: {
                 utility::print_info(  //
                     " -- Initial solution: " + MODE_STR, a_IS_ENABLED_PRINT);
                 break;
             }
-            case InitialSolutionMode::Local: {
+            case component::InitialSolutionMode::Local: {
                 utility::print_info(  //
                     " -- Initial solution: " + MODE_STR, a_IS_ENABLED_PRINT);
                 break;
             }
-            case InitialSolutionMode::Previous: {
+            case component::InitialSolutionMode::Previous: {
                 utility::print_info(  //
                     " -- Initial solution: " + MODE_STR, a_IS_ENABLED_PRINT);
                 break;
             }
-            case InitialSolutionMode::Pending: {
+            case component::InitialSolutionMode::Pending: {
                 utility::print_info(  //
                     " -- Initial solution: " + MODE_STR, a_IS_ENABLED_PRINT);
                 break;
@@ -1052,7 +1074,7 @@ class TabuSearchController {
 
         utility::print_info(  //
             " -- Initial modifications: " +
-                std::to_string(STATE.number_of_initial_modification),
+                std::to_string(STATE.option.number_of_initial_modification),
             a_IS_ENABLED_PRINT);
     }
 
@@ -1062,7 +1084,7 @@ class TabuSearchController {
 
         utility::print_info(  //
             " -- Maximum number of iterations: " +
-                std::to_string(STATE.iteration_max),
+                std::to_string(STATE.option.iteration_max),
             a_IS_ENABLED_PRINT);
     }
 
@@ -1071,7 +1093,7 @@ class TabuSearchController {
         const bool a_IS_ENABLED_PRINT) const {
         const auto& STATE = m_state_manager.state();
 
-        if (STATE.is_enabled_special_neighborhood_move) {
+        if (STATE.neighborhood.is_enabled_special_neighborhood_move) {
             utility::print_info(" -- Special neighborhood moves: enabled",
                                 a_IS_ENABLED_PRINT);
         } else {
@@ -1188,7 +1210,7 @@ class TabuSearchController {
                 /**
                  * Run the tabu search.
                  */
-                tabu_search.reset(state.current_solution, option);
+                tabu_search.reset(state.restart.current_solution, option);
 
                 PROFILE("core") {
                     tabu_search.run(state.total_elapsed_time);
@@ -1198,8 +1220,9 @@ class TabuSearchController {
                  * Update variable bounds.
                  */
                 PROFILE("update_bounds") {
-                    if (state.current_is_feasible_incumbent_updated &&
-                        !state.previous_is_feasible_incumbent_updated) {
+                    if (state.observation.current_is_feasible_incumbent_updated &&
+                        !state.observation
+                             .previous_is_feasible_incumbent_updated) {
                         this->m_global_state_ptr->try_online_bounding(
                             this->m_option);
                     }

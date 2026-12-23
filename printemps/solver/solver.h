@@ -307,11 +307,11 @@ class Solver {
                                  .global_augmented_incumbent_sparse_solution();
         const auto& STATE = m_tabu_search_controller.result().state;
         m_global_state.execution_statistics.record_tabu_search_run_finish(
-            STATE.iteration, STATE.total_number_of_inner_iterations,
-            STATE.total_number_of_evaluated_moves, ELAPSED_TIME,
-            STATE.averaged_inner_iteration_speed,
-            STATE.averaged_move_evaluation_speed,
-            STATE.averaged_number_of_threads_move_evaluation);
+            STATE.iteration, STATE.observation.total_number_of_inner_iterations,
+            STATE.observation.total_number_of_evaluated_moves, ELAPSED_TIME,
+            STATE.observation.averaged_inner_iteration_speed,
+            STATE.observation.averaged_move_evaluation_speed,
+            STATE.thread_count.averaged_number_of_threads_move_evaluation);
     }
 
     /*************************************************************************/

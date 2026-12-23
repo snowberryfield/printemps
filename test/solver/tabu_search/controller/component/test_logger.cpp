@@ -31,13 +31,38 @@ class TestTabuSearchControllerLogger : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestTabuSearchControllerLogger, constructor) {
-    TabuSearchControllerLogger<int, double> logger;
+    component::Logger<int, double> logger;
     EXPECT_THROW(logger.write_log(), std::runtime_error);
 }
 
 /*****************************************************************************/
 TEST_F(TestTabuSearchControllerLogger, initialize) {
-    TabuSearchControllerLogger<int, double> logger;
+    model::IPModel model;
+    auto&          x = model.create_variables("x", 2, 0, 1);
+    model.create_constraint("c", x(0) + x(1) >= 1);
+    model.minimize(2 * x(0) + 3 * x(1));
+
+    option::Option option;
+    option.output.verbose                 = option::verbose::Off;
+    option.preprocess.is_enabled_presolve = false;
+    model.builder().build(option, false);
+    model.updater().update();
+
+    solver::GlobalState<int, double> global_state;
+    global_state.model_ptr = &model;
+    global_state.memory.setup(&model);
+    solution::SparseSolution<int, double> initial_solution;
+    utility::TimeKeeper                   time_keeper;
+    TabuSearchController<int, double>     controller(
+        &model, &global_state, initial_solution, time_keeper, std::nullopt,
+        [](solver::GlobalState<int, double>*) {}, option);
+    TabuSearchControllerState<int, double> state;
+
+    component::Logger<int, double> logger;
+    logger.setup(m_log_file_path, &controller, &state);
+    EXPECT_NO_THROW(logger.write_log());
+
+    // initialize() closes the file stream and resets pointers
     logger.initialize();
     EXPECT_THROW(logger.write_log(), std::runtime_error);
 }
@@ -67,7 +92,7 @@ TEST_F(TestTabuSearchControllerLogger, setup) {
     TabuSearchControllerState<int, double> state;
 
     {
-        TabuSearchControllerLogger<int, double> logger;
+        component::Logger<int, double> logger;
         logger.setup(m_log_file_path, &controller, &state);
         logger.write_instance_info();
         logger.write_header();
@@ -75,9 +100,9 @@ TEST_F(TestTabuSearchControllerLogger, setup) {
         logger.initialize();
     }
 
-    std::ifstream ifs(m_log_file_path);
-    ASSERT_TRUE(ifs.is_open());
-    std::string content((std::istreambuf_iterator<char>(ifs)),
+    std::ifstream input_file_stream(m_log_file_path);
+    ASSERT_TRUE(input_file_stream.is_open());
+    std::string content((std::istreambuf_iterator<char>(input_file_stream)),
                         std::istreambuf_iterator<char>());
     EXPECT_NE(std::string::npos,
               content.find("#instance_name: logger_test_model"));

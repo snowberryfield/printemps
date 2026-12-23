@@ -95,62 +95,9 @@ TEST(TestTabuSearchControllerStateManager, update) {
     manager.update(core_result, &engine);
 
     EXPECT_EQ(1, manager.state().iteration);
-    EXPECT_EQ(10, manager.state().tabu_search_result.number_of_iterations);
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchControllerStateManager, reset_local_penalty_coefficient) {
-    model::IPModel model;
-    auto&          x = model.create_variables("x", 2, 0, 1);
-    model.create_constraint("c", x(0) + x(1) >= 1);
-    model.minimize(2 * x(0) + 3 * x(1));
-
-    option::Option option;
-    option.output.verbose                 = option::verbose::Off;
-    option.preprocess.is_enabled_presolve = false;
-    model.builder().build(option, false);
-    model.updater().update();
-
-    solver::GlobalState<int, double> global_state;
-    global_state.model_ptr = &model;
-    global_state.memory.setup(&model);
-    TabuSearchControllerStateManager<int, double> manager(&model, &global_state,
-                                                          option);
-
-    manager.reset_local_penalty_coefficient();
-    manager.tighten_local_penalty_coefficient();
-    manager.relax_local_penalty_coefficient();
-    manager.pullback_local_penalty_coefficient();
-    manager.update_local_penalty_coefficient_range();
-    EXPECT_GE(manager.state().local_penalty_coefficient_range.max(), 0.0);
-}
-
-/*****************************************************************************/
-TEST(TestTabuSearchControllerStateManager, disable_special_neighborhood_moves) {
-    model::IPModel model;
-    auto&          x = model.create_variables("x", 2, 0, 1);
-    model.create_constraint("c", x(0) + x(1) >= 1);
-    model.minimize(2 * x(0) + 3 * x(1));
-
-    option::Option option;
-    option.output.verbose                 = option::verbose::Off;
-    option.preprocess.is_enabled_presolve = false;
-    model.builder().build(option, false);
-    model.updater().update();
-
-    solver::GlobalState<int, double> global_state;
-    global_state.model_ptr = &model;
-    global_state.memory.setup(&model);
-    TabuSearchControllerStateManager<int, double> manager(&model, &global_state,
-                                                          option);
-
-    manager.disable_special_neighborhood_moves();
-    manager.enable_special_neighborhood_moves();
-    manager.clear_chain_moves();
-    manager.sort_and_deduplicate_chain_moves();
-    std::mt19937 engine(0);
-    manager.reduce_chain_moves(&engine);
-    SUCCEED();
+    EXPECT_EQ(
+        10,
+        manager.state().observation.tabu_search_result.number_of_iterations);
 }
 
 /*****************************************************************************/

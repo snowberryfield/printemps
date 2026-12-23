@@ -3,16 +3,18 @@
 // Released under the MIT license
 // https://opensource.org/licenses/mit-license.php
 /*****************************************************************************/
-#ifndef PRINTEMPS_SOLVER_TABU_SEARCH_CONTROLLER_TABU_SEARCH_CONTROLLER_LOGGER_H__
-#define PRINTEMPS_SOLVER_TABU_SEARCH_CONTROLLER_TABU_SEARCH_CONTROLLER_LOGGER_H__
+#ifndef PRINTEMPS_SOLVER_TABU_SEARCH_CONTROLLER_COMPONENT_LOGGER_H__
+#define PRINTEMPS_SOLVER_TABU_SEARCH_CONTROLLER_COMPONENT_LOGGER_H__
 
 namespace printemps::solver::tabu_search::controller {
-/*****************************************************************************/
 template <class T_Variable, class T_Expression>
 class TabuSearchController;
+}  // namespace printemps::solver::tabu_search::controller
 
+namespace printemps::solver::tabu_search::controller::component {
+/*****************************************************************************/
 template <class T_Variable, class T_Expression>
-class TabuSearchControllerLogger {
+class Logger {
    private:
     std::string   m_file_name;
     std::ofstream m_ofstream;
@@ -21,21 +23,20 @@ class TabuSearchControllerLogger {
     TabuSearchControllerState<T_Variable, T_Expression> *m_state_ptr;
 
     /*************************************************************************/
-    TabuSearchControllerLogger(const TabuSearchControllerLogger &) = delete;
-    TabuSearchControllerLogger &operator=(const TabuSearchControllerLogger &) =
-        delete;
+    Logger(const Logger &)            = delete;
+    Logger &operator=(const Logger &) = delete;
 
    public:
     /*************************************************************************/
-    TabuSearchControllerLogger(void) {
+    Logger(void) {
         this->initialize();
     }
+
     /*************************************************************************/
-    TabuSearchControllerLogger(
-        const std::string                                   &a_FILE_NAME,
-        TabuSearchController<T_Variable, T_Expression>      *a_controller_ptr,
-        TabuSearchControllerState<T_Variable, T_Expression> *a_state_ptr,
-        const bool a_IS_APPEND = false) {
+    Logger(const std::string                              &a_FILE_NAME,
+           TabuSearchController<T_Variable, T_Expression> *a_controller_ptr,
+           TabuSearchControllerState<T_Variable, T_Expression> *a_state_ptr,
+           const bool a_IS_APPEND = false) {
         this->setup(a_FILE_NAME, a_controller_ptr, a_state_ptr, a_IS_APPEND);
     }
 
@@ -125,23 +126,23 @@ class TabuSearchControllerLogger {
         auto &local_incumbent = global_state_ptr->incumbent_holder
                                     .local_augmented_incumbent_score();
 
-        auto &s = *m_state_ptr;
+        const auto &s = *m_state_ptr;
 
         bool employing_local_solution_flag =
-            s.initial_solution_mode == InitialSolutionMode::Local;
+            s.strategy.initial_solution_mode == InitialSolutionMode::Local;
         bool employing_global_solution_flag =
-            s.initial_solution_mode == InitialSolutionMode::Global;
+            s.strategy.initial_solution_mode == InitialSolutionMode::Global;
         bool employing_previous_solution_flag =
-            s.initial_solution_mode == InitialSolutionMode::Previous;
+            s.strategy.initial_solution_mode == InitialSolutionMode::Previous;
 
         bool is_enabled_penalty_coefficient_relaxing =
-            s.penalty_coefficient_update_mode ==
+            s.strategy.penalty_coefficient_update_mode ==
             PenaltyCoefficientUpdateMode::Relax;
         bool is_enabled_penalty_coefficient_tightening =
-            s.penalty_coefficient_update_mode ==
+            s.strategy.penalty_coefficient_update_mode ==
             PenaltyCoefficientUpdateMode::Tighten;
         bool penalty_coefficient_reset_flag =
-            s.penalty_coefficient_update_mode ==
+            s.strategy.penalty_coefficient_update_mode ==
             PenaltyCoefficientUpdateMode::Reset;
 
         const auto &STATISTICS = global_state_ptr->execution_statistics;
@@ -152,41 +153,41 @@ class TabuSearchControllerLogger {
         const bool HAS_OTHER_SOLVER =
             STATISTICS.has_other_solver_since_last_tabu_search;
 
-        m_ofstream                                                //
-            << s.iteration << " "                                 //
-            << CUMULATIVE_ITERATION << " "                        //
-            << TABU_SEARCH_RUN_COUNT << " "                       //
-            << HAS_OTHER_SOLVER << " "                            //
-            << s.total_elapsed_time << " "                        //
-            << s.averaged_inner_iteration_speed << " "            //
-            << s.averaged_move_evaluation_speed << " "            //
-            << local_incumbent.objective << " "                   //
-            << local_incumbent.total_violation << " "             //
-            << global_incumbent.objective << " "                  //
-            << global_incumbent.total_violation << " "            //
-            << s.current_primal_intensity << " "                  //
-            << s.current_dual_intensity << " "                    //
-            << s.tabu_search_result.performance << " "            //
-            << s.tabu_search_result.total_update_status << " "    //
-            << s.distance_from_current_solution << " "            //
-            << s.distance_from_global_solution << " "             //
-            << employing_local_solution_flag << " "               //
-            << employing_global_solution_flag << " "              //
-            << employing_previous_solution_flag << " "            //
-            << is_enabled_penalty_coefficient_relaxing << " "     //
-            << is_enabled_penalty_coefficient_tightening << " "   //
-            << penalty_coefficient_reset_flag << " "              //
-            << s.penalty_coefficient_relaxing_rate << " "         //
-            << s.penalty_coefficient_tightening_rate << " "       //
-            << s.is_enabled_forcibly_initial_modification << " "  //
-            << s.number_of_initial_modification << " "            //
-            << s.initial_tabu_tenure << " "                       //
-            << s.number_of_threads_move_evaluation << " "         //
-            << s.averaged_number_of_threads_move_evaluation       //
+        m_ofstream                                                          //
+            << s.iteration << " "                                           //
+            << CUMULATIVE_ITERATION << " "                                  //
+            << TABU_SEARCH_RUN_COUNT << " "                                 //
+            << HAS_OTHER_SOLVER << " "                                      //
+            << s.total_elapsed_time << " "                                  //
+            << s.observation.averaged_inner_iteration_speed << " "          //
+            << s.observation.averaged_move_evaluation_speed << " "          //
+            << local_incumbent.objective << " "                             //
+            << local_incumbent.total_violation << " "                       //
+            << global_incumbent.objective << " "                            //
+            << global_incumbent.total_violation << " "                      //
+            << s.observation.current_primal_intensity << " "                //
+            << s.observation.current_dual_intensity << " "                  //
+            << s.observation.tabu_search_result.performance << " "          //
+            << s.observation.tabu_search_result.total_update_status << " "  //
+            << s.observation.distance_from_current_solution << " "          //
+            << s.observation.distance_from_global_solution << " "           //
+            << employing_local_solution_flag << " "                         //
+            << employing_global_solution_flag << " "                        //
+            << employing_previous_solution_flag << " "                      //
+            << is_enabled_penalty_coefficient_relaxing << " "               //
+            << is_enabled_penalty_coefficient_tightening << " "             //
+            << penalty_coefficient_reset_flag << " "                        //
+            << s.penalty.penalty_coefficient_relaxing_rate << " "           //
+            << s.penalty.penalty_coefficient_tightening_rate << " "         //
+            << s.strategy.is_enabled_forcibly_initial_modification << " "   //
+            << s.option.number_of_initial_modification << " "               //
+            << s.option.initial_tabu_tenure << " "                          //
+            << s.thread_count.number_of_threads_move_evaluation << " "      //
+            << s.thread_count.averaged_number_of_threads_move_evaluation    //
             << '\n';
     }
 };
-}  // namespace printemps::solver::tabu_search::controller
+}  // namespace printemps::solver::tabu_search::controller::component
 #endif
 /*****************************************************************************/
 // END

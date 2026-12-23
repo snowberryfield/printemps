@@ -13,8 +13,8 @@ using namespace printemps::solver::tabu_search::controller;
 /*****************************************************************************/
 TEST(TestTabuSearchControllerResult, constructor) {
     TabuSearchControllerState<int, double> state;
-    state.total_update_status = 3;
-    state.iteration           = 15;
+    state.observation.total_update_status = 3;
+    state.iteration                       = 15;
 
     TabuSearchControllerResult<int, double> result(state);
 
@@ -25,6 +25,9 @@ TEST(TestTabuSearchControllerResult, constructor) {
 /*****************************************************************************/
 TEST(TestTabuSearchControllerResult, initialize) {
     TabuSearchControllerResult<int, double> result;
+    result.update_status   = 3;
+    result.state.iteration = 15;
+    result.initialize();
 
     EXPECT_EQ(result.update_status,
               solution::IncumbentHolderConstant::STATUS_NOT_UPDATED);
