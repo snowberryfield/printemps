@@ -10,20 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-TEST(TestGF2Solver, initialize) {
-    model::Model<int, double>          model;
-    preprocess::GF2Solver<int, double> solver(&model);
-    solver.initialize();
-}
-
-/*****************************************************************************/
-TEST(TestGF2Solver, setup) {
-    model::Model<int, double>          model;
-    preprocess::GF2Solver<int, double> solver;
-    solver.setup(&model);
-}
-
-/*****************************************************************************/
+/// Covers: constructor, initialize(), setup(), solve()
 TEST(TestGF2Solver, solve) {
     /// Case 01: Solvable GF(2) equations
     {

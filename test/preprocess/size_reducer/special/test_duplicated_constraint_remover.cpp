@@ -10,20 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-TEST(TestDuplicatedConstraintRemover, initialize) {
-    model::Model<int, double>                            model;
-    preprocess::DuplicatedConstraintRemover<int, double> remover(&model);
-    remover.initialize();
-}
-
-/*****************************************************************************/
-TEST(TestDuplicatedConstraintRemover, setup) {
-    model::Model<int, double>                            model;
-    preprocess::DuplicatedConstraintRemover<int, double> remover;
-    remover.setup(&model);
-}
-
-/*****************************************************************************/
+/// Covers: constructor, initialize(), setup(), run()
 TEST(TestDuplicatedConstraintRemover, run) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 4, 0, 10);

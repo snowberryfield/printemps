@@ -86,7 +86,7 @@ TEST(TestIntegerMoveGenerator, setup) {
 }
 
 /*****************************************************************************/
-TEST(TestIntegerMoveGenerator, sparse_update) {
+TEST(TestIntegerMoveGenerator, collect_moves) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 4, 0, 10);
     auto&                     p = model.create_expression("p", -x(1));

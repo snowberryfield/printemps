@@ -84,7 +84,7 @@ TEST(TestBalancedIntegersMoveGenerator, remove_moves_on_fixed_variables) {
 }
 
 /*****************************************************************************/
-TEST(TestBalancedIntegersMoveGenerator, sparse_update) {
+TEST(TestBalancedIntegersMoveGenerator, collect_moves) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, -10, 10);

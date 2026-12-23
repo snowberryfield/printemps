@@ -75,12 +75,12 @@ TEST(TestFlippableVariablePairExtractor, write_pairs) {
     const std::string FILE_NAME = working_directory.path("pairs.txt");
     extractor.write_pairs(FILE_NAME, RESULT);
 
-    std::ifstream ifs(FILE_NAME);
-    EXPECT_TRUE(ifs.is_open());
+    std::ifstream input_file_stream(FILE_NAME);
+    EXPECT_TRUE(input_file_stream.is_open());
     std::string line;
-    std::getline(ifs, line);
+    std::getline(input_file_stream, line);
     EXPECT_FALSE(line.empty());
-    ifs.close();
+    input_file_stream.close();
 }
 
 /*****************************************************************************/

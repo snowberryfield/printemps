@@ -46,7 +46,7 @@ TEST(TestBinaryMoveGenerator, setup) {
 }
 
 /*****************************************************************************/
-TEST(TestBinaryMoveGenerator, sparse_update) {
+TEST(TestBinaryMoveGenerator, collect_moves) {
     model::Model<int, double> model;
 
     constexpr int N = 5;

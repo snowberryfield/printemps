@@ -83,7 +83,7 @@ TEST(TestExclusiveNORMoveGenerator, remove_moves_on_fixed_variables) {
 }
 
 /*****************************************************************************/
-TEST(TestExclusiveNORMoveGenerator, sparse_update) {
+TEST(TestExclusiveNORMoveGenerator, collect_moves) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, 0, 1);

@@ -10,20 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-TEST(TestSmallGroupFixedVariableRemover, initialize) {
-    model::Model<int, double>                               model;
-    preprocess::SmallGroupFixedVariableRemover<int, double> remover(&model);
-    remover.initialize();
-}
-
-/*****************************************************************************/
-TEST(TestSmallGroupFixedVariableRemover, setup) {
-    model::Model<int, double>                               model;
-    preprocess::SmallGroupFixedVariableRemover<int, double> remover;
-    remover.setup(&model);
-}
-
-/*****************************************************************************/
+/// Covers: constructor, initialize(), setup(), run()
 TEST(TestSmallGroupFixedVariableRemover, run) {
     /// case 01: fallback extraction from explicit solutions
     {

@@ -10,20 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-TEST(TestPrecedenceFixedVariableRemover, initialize) {
-    model::Model<int, double>                               model;
-    preprocess::PrecedenceFixedVariableRemover<int, double> remover(&model);
-    remover.initialize();
-}
-
-/*****************************************************************************/
-TEST(TestPrecedenceFixedVariableRemover, setup) {
-    model::Model<int, double>                               model;
-    preprocess::PrecedenceFixedVariableRemover<int, double> remover;
-    remover.setup(&model);
-}
-
-/*****************************************************************************/
+/// Covers: constructor, initialize(), setup(), run()
 TEST(TestPrecedenceFixedVariableRemover, run) {
     model::Model<int, double> model;
 

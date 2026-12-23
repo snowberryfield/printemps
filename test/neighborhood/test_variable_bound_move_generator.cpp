@@ -158,7 +158,7 @@ TEST(TestVariableBoundMoveGenerator, remove_moves_on_fixed_variables) {
 }
 
 /*****************************************************************************/
-TEST(TestVariableBoundMoveGenerator, sparse_update) {
+TEST(TestVariableBoundMoveGenerator, collect_moves) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, -10, 10);

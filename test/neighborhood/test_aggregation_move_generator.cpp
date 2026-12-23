@@ -114,7 +114,7 @@ TEST(TestAggregationMoveGenerator, remove_moves_on_fixed_variables) {
 }
 
 /*****************************************************************************/
-TEST(TestAggregationMoveGenerator, sparse_update) {
+TEST(TestAggregationMoveGenerator, collect_moves) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, -10, 10);

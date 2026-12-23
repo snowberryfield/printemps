@@ -22,12 +22,25 @@ class DummyMoveGenerator
     inline void set_current_epoch(const std::uint32_t a_EPOCH) noexcept {
         this->m_current_epoch = a_EPOCH;
     }
+    inline void set_collected_epoch(const std::size_t   a_INDEX,
+                                    const std::uint32_t a_EPOCH) noexcept {
+        this->m_collected_epochs[a_INDEX] = a_EPOCH;
+    }
 };
 
 /*****************************************************************************/
 TEST(TestAbstractMoveGenerator, initialize) {
     neighborhood::AbstractMoveGenerator<int, double> move_generator;
+    std::vector<neighborhood::Move<int, double>>     moves(3);
+    std::vector<short>                               flags(3, 1);
+    move_generator.set_moves(moves);
+    move_generator.set_flags(flags);
+    move_generator.enable();
+    EXPECT_EQ(3u, move_generator.moves().size());
+    EXPECT_EQ(3, static_cast<int>(move_generator.flags().size()));
+    EXPECT_TRUE(move_generator.is_enabled());
 
+    move_generator.initialize();
     EXPECT_TRUE(move_generator.moves().empty());
     EXPECT_TRUE(move_generator.flags().empty());
     EXPECT_FALSE(move_generator.is_enabled());
@@ -74,7 +87,9 @@ TEST(TestAbstractMoveGenerator, advance_epoch) {
     generator.advance_epoch();
     EXPECT_EQ(1u, generator.current_epoch());
 
-    // Wraparound reset test
+    // Wraparound reset test: mark non-zero epochs before wraparound
+    generator.set_collected_epoch(0, 1u);
+    generator.set_collected_epoch(2, 42u);
     generator.set_current_epoch(std::numeric_limits<std::uint32_t>::max());
     generator.advance_epoch();
     EXPECT_EQ(1u, generator.current_epoch());

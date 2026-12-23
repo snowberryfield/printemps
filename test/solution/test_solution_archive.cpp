@@ -5,13 +5,20 @@
 /*****************************************************************************/
 #include <gtest/gtest.h>
 #include <printemps.h>
+#include <fstream>
+#include "common/scoped_working_directory.h"
 
 namespace {
 using namespace printemps;
 
 /*****************************************************************************/
 TEST(TestSolutionArchive, initialize) {
-    solution::SolutionArchive<int, double> archive;
+    solution::SolutionArchive<int, double> archive(
+        100, solution::SortMode::Ascending, "name", 10, 20);
+    EXPECT_EQ(100, archive.max_size());
+    EXPECT_EQ("name", archive.name());
+
+    archive.initialize();
 
     EXPECT_EQ(0, archive.size());
     EXPECT_EQ(0, archive.max_size());
@@ -168,6 +175,20 @@ TEST(TestSolutionArchive, has_feasible_solution) {
     EXPECT_EQ(1, archive.size());
     EXPECT_TRUE(archive.has_feasible_solution());
     EXPECT_DOUBLE_EQ(20.0, archive.solutions()[0].objective);
+
+    // write_solutions_json writes archived solutions to JSON file
+    {
+        test_utility::ScopedWorkingDirectory working_directory;
+        const std::string                    JSON_PATH =
+            working_directory.path("archived_solutions.json");
+        archive.write_solutions_json(JSON_PATH);
+        std::ifstream input_stream(JSON_PATH);
+        ASSERT_TRUE(input_stream.is_open());
+        std::string content((std::istreambuf_iterator<char>(input_stream)),
+                            std::istreambuf_iterator<char>());
+        EXPECT_NE(std::string::npos, content.find("\"model\""));
+        EXPECT_NE(std::string::npos, content.find("\"solutions\""));
+    }
 }
 }  // namespace
 /*****************************************************************************/

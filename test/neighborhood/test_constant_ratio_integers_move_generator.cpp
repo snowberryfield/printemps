@@ -135,7 +135,7 @@ TEST(TestConstantRatioIntegersMoveGenerator, remove_moves_on_fixed_variables) {
 }
 
 /*****************************************************************************/
-TEST(TestConstantRatioIntegersMoveGenerator, sparse_update) {
+TEST(TestConstantRatioIntegersMoveGenerator, collect_moves) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, -10, 10);

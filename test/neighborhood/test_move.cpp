@@ -482,37 +482,39 @@ TEST_F(TestMove, try_create_chain_move) {
         neighborhood::try_create_chain_move(move_0, move_1, 0.67f).has_value());
 
     /// If threshold is 0.5f, it should succeed!
-    auto result_opt = neighborhood::try_create_chain_move(move_0, move_1, 0.5f);
-    ASSERT_TRUE(result_opt.has_value());
+    auto result_optional =
+        neighborhood::try_create_chain_move(move_0, move_1, 0.5f);
+    ASSERT_TRUE(result_optional.has_value());
 
-    const auto& chain_move = *result_opt;
-    EXPECT_TRUE(chain_move.is_bivariable_move);
-    EXPECT_EQ(&x(0), chain_move.bivariable.alterations[0].first);
-    EXPECT_EQ(1, chain_move.bivariable.alterations[0].second);
-    EXPECT_EQ(&x(1), chain_move.bivariable.alterations[1].first);
-    EXPECT_EQ(1, chain_move.bivariable.alterations[1].second);
+    const auto& CHAIN_MOVE = *result_optional;
+    EXPECT_TRUE(CHAIN_MOVE.is_bivariable_move);
+    EXPECT_EQ(&x(0), CHAIN_MOVE.bivariable.alterations[0].first);
+    EXPECT_EQ(1, CHAIN_MOVE.bivariable.alterations[0].second);
+    EXPECT_EQ(&x(1), CHAIN_MOVE.bivariable.alterations[1].first);
+    EXPECT_EQ(1, CHAIN_MOVE.bivariable.alterations[1].second);
 
-    EXPECT_FLOAT_EQ(2.0f / 3.0f, chain_move.overlap_rate);
-    EXPECT_EQ(neighborhood::MoveType::Chain, chain_move.type);
-    EXPECT_FALSE(chain_move.is_univariable_move);
-    EXPECT_FALSE(chain_move.is_available);
-    EXPECT_TRUE(chain_move.is_special_neighborhood_move);
-    EXPECT_NE(0, static_cast<int>(chain_move.hash));
+    EXPECT_FLOAT_EQ(2.0f / 3.0f, CHAIN_MOVE.overlap_rate);
+    EXPECT_EQ(neighborhood::MoveType::Chain, CHAIN_MOVE.type);
+    EXPECT_FALSE(CHAIN_MOVE.is_univariable_move);
+    EXPECT_FALSE(CHAIN_MOVE.is_available);
+    EXPECT_TRUE(CHAIN_MOVE.is_special_neighborhood_move);
+    EXPECT_NE(0, static_cast<int>(CHAIN_MOVE.hash));
 
     /// 7. Three-variable move chaining:
     /// Chain (x(0), x(1)) with x(2):
     /// x(0) in {0,1,2}, x(1) in {0,1}, x(2) in {0,2}
     /// Common: {0} (size 1), Union: {0,1,2} (size 3)
     /// Overlap rate: (1/3)^(1/(3-1)) = sqrt(1/3) ≈ 0.57735
-    auto result_3_opt =
-        neighborhood::try_create_chain_move(chain_move, move_2, 0.5f);
-    ASSERT_TRUE(result_3_opt.has_value());
-    EXPECT_EQ(3, static_cast<int>(result_3_opt->general.alterations.size()));
+    auto result_3_optional =
+        neighborhood::try_create_chain_move(CHAIN_MOVE, move_2, 0.5f);
+    ASSERT_TRUE(result_3_optional.has_value());
+    EXPECT_EQ(3,
+              static_cast<int>(result_3_optional->general.alterations.size()));
     EXPECT_FLOAT_EQ(std::pow(1.0f / 3.0f, 1.0f / 2.0f),
-                    result_3_opt->overlap_rate);
+                    result_3_optional->overlap_rate);
 
     /// Fails when threshold is too high (e.g. 0.6f)
-    EXPECT_FALSE(neighborhood::try_create_chain_move(chain_move, move_2, 0.6f)
+    EXPECT_FALSE(neighborhood::try_create_chain_move(CHAIN_MOVE, move_2, 0.6f)
                      .has_value());
 }
 

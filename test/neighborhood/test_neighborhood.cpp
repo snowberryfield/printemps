@@ -11,15 +11,26 @@ using namespace printemps;
 
 /*****************************************************************************/
 TEST(TestNeighborhood, initialize) {
-    neighborhood::Neighborhood<int, double> neighborhood;
-    EXPECT_TRUE(neighborhood.move_ptrs().empty());
-    EXPECT_EQ(0, neighborhood.number_of_updated_moves());
-    EXPECT_FALSE(neighborhood.is_cache_enabled());
-    EXPECT_FALSE(neighborhood.is_enabled_special_neighborhood_move());
+    model::Model<int, double> model;
+    auto&                     x = model.create_variables("x", 2, 0, 1);
+    model.minimize(x(0) + x(1));
 
-    neighborhood.initialize();
-    EXPECT_TRUE(neighborhood.move_ptrs().empty());
-    EXPECT_EQ(0, neighborhood.number_of_updated_moves());
+    option::Option option;
+    option.output.verbose                      = option::verbose::Off;
+    option.preprocess.is_enabled_presolve      = false;
+    option.neighborhood.is_enabled_binary_move = true;
+    model.build(option, false);
+    model.neighborhood().setup(&model, option);
+    model.neighborhood().enable_default_moves(option.neighborhood);
+    model.neighborhood().update_moves(true, false, false);
+    EXPECT_FALSE(model.neighborhood().move_ptrs().empty());
+    EXPECT_GT(model.neighborhood().number_of_updated_moves(), 0);
+
+    model.neighborhood().initialize();
+    EXPECT_TRUE(model.neighborhood().move_ptrs().empty());
+    EXPECT_EQ(0, model.neighborhood().number_of_updated_moves());
+    EXPECT_FALSE(model.neighborhood().is_cache_enabled());
+    EXPECT_FALSE(model.neighborhood().is_enabled_special_neighborhood_move());
 }
 
 /*****************************************************************************/
@@ -113,14 +124,27 @@ TEST(TestNeighborhood, setup_cache_parameters) {
               model.neighborhood().cache_disabled_reason());
 
     model.neighborhood().reset_cache();
-    const auto& CONST_NEIGHBORHOOD = model.neighborhood();
-    EXPECT_EQ(model.neighborhood().evaluation_cache().number_of_moves(),
-              CONST_NEIGHBORHOOD.evaluation_cache().number_of_moves());
+    EXPECT_GT(model.neighborhood().evaluation_cache().number_of_moves(), 0);
+
+    model.neighborhood().enable_default_moves(option.neighborhood);
+    model.neighborhood().update_moves(true, false, false);
+    ASSERT_FALSE(model.neighborhood().move_ptrs().empty());
+
+    auto&     first_move = *model.neighborhood().move_ptrs().front();
+    const int MOVE_INDEX = first_move.move_index();
+    ASSERT_GE(MOVE_INDEX, 0);
+    model.neighborhood().evaluation_cache().set_difference(
+        MOVE_INDEX, solution::EvaluationScoreDiff{}, 1);
+    EXPECT_TRUE(model.neighborhood().evaluation_cache().is_valid(MOVE_INDEX));
 
     neighborhood::Move<int, double> move;
     move.as_general();
-    move.general.alterations.emplace_back(&x(0), 1);
-    EXPECT_NO_THROW(model.neighborhood().invalidate_cache(move, 2));
+    move.general.alterations.emplace_back(
+        first_move.is_univariable_move ? first_move.univariable.variable_ptr
+                                       : &x(0),
+        1);
+    model.neighborhood().invalidate_cache(move, 2);
+    EXPECT_FALSE(model.neighborhood().evaluation_cache().is_valid(MOVE_INDEX));
 
     model.neighborhood().setup_cache_parameters(false, 20000000, 0.25, 0.25,
                                                 0.50);
@@ -226,7 +250,15 @@ TEST(TestNeighborhood, shuffle_moves) {
     const auto   ORIGINAL = model.neighborhood().move_ptrs();
     std::mt19937 generator(0);
     model.neighborhood().shuffle_moves(&generator);
-    EXPECT_EQ(ORIGINAL.size(), model.neighborhood().move_ptrs().size());
+    const auto& SHUFFLED = model.neighborhood().move_ptrs();
+    ASSERT_EQ(ORIGINAL.size(), SHUFFLED.size());
+
+    auto sorted_original = ORIGINAL;
+    auto sorted_shuffled = SHUFFLED;
+    std::sort(sorted_original.begin(), sorted_original.end());
+    std::sort(sorted_shuffled.begin(), sorted_shuffled.end());
+    EXPECT_EQ(sorted_original, sorted_shuffled);
+    EXPECT_NE(ORIGINAL, SHUFFLED);
 }
 
 /*****************************************************************************/

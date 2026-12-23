@@ -75,7 +75,7 @@ TEST(TestSelectionMoveGenerator, setup) {
 }
 
 /*****************************************************************************/
-TEST(TestSelectionMoveGenerator, sparse_update) {
+TEST(TestSelectionMoveGenerator, collect_moves) {
     model::Model<int, double> model;
 
     constexpr int N = 5;

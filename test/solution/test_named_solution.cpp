@@ -92,14 +92,55 @@ TEST(TestNamedSolution, write_solution) {
         working_directory.path("test_solution_output.sol");
     solution.write_solution(FILE_NAME);
 
-    std::ifstream ifs(FILE_NAME);
-    ASSERT_TRUE(ifs.is_open());
-    std::string content((std::istreambuf_iterator<char>(ifs)),
+    std::ifstream input_file_stream(FILE_NAME);
+    ASSERT_TRUE(input_file_stream.is_open());
+    std::string content((std::istreambuf_iterator<char>(input_file_stream)),
                         std::istreambuf_iterator<char>());
-    ifs.close();
+    input_file_stream.close();
 
-    EXPECT_NE(content.find("x[0] 1\n"), std::string::npos);
-    EXPECT_NE(content.find("x[1] 0\n"), std::string::npos);
+    EXPECT_NE(std::string::npos, content.find("=obj="));
+    EXPECT_NE(std::string::npos, content.find("x[0] 1\n"));
+    EXPECT_NE(std::string::npos, content.find("x[1] 0\n"));
+
+    // Proven infeasible branch writes "=infeasible="
+    {
+        solution.set_is_proven_infeasible(true);
+        const std::string INFEASIBLE_FILE =
+            working_directory.path("test_proven_infeasible.sol");
+        solution.write_solution(INFEASIBLE_FILE);
+        std::ifstream input_stream(INFEASIBLE_FILE);
+        ASSERT_TRUE(input_stream.is_open());
+        std::string infeasible_content(
+            (std::istreambuf_iterator<char>(input_stream)),
+            std::istreambuf_iterator<char>());
+        EXPECT_NE(std::string::npos, infeasible_content.find("=infeasible="));
+    }
+
+    // JSON export by name and by array
+    {
+        const std::string JSON_BY_NAME =
+            working_directory.path("solution_by_name.json");
+        const std::string JSON_BY_ARRAY =
+            working_directory.path("solution_by_array.json");
+        solution.set_is_proven_infeasible(false);
+        solution.write_json_by_name(JSON_BY_NAME);
+        solution.write_json_by_array(JSON_BY_ARRAY);
+
+        std::ifstream stream_name(JSON_BY_NAME);
+        ASSERT_TRUE(stream_name.is_open());
+        std::string content_name((std::istreambuf_iterator<char>(stream_name)),
+                                 std::istreambuf_iterator<char>());
+        EXPECT_NE(std::string::npos, content_name.find("\"test_model\""));
+        EXPECT_NE(std::string::npos, content_name.find("\"x[0]\""));
+
+        std::ifstream stream_array(JSON_BY_ARRAY);
+        ASSERT_TRUE(stream_array.is_open());
+        std::string content_array(
+            (std::istreambuf_iterator<char>(stream_array)),
+            std::istreambuf_iterator<char>());
+        EXPECT_NE(std::string::npos, content_array.find("\"test_model\""));
+        EXPECT_NE(std::string::npos, content_array.find("\"x\""));
+    }
 }
 
 /*****************************************************************************/

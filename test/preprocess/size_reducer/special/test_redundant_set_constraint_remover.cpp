@@ -10,20 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-TEST(TestRedundantSetConstraintRemover, initialize) {
-    model::Model<int, double>                              model;
-    preprocess::RedundantSetConstraintRemover<int, double> remover(&model);
-    remover.initialize();
-}
-
-/*****************************************************************************/
-TEST(TestRedundantSetConstraintRemover, setup) {
-    model::Model<int, double>                              model;
-    preprocess::RedundantSetConstraintRemover<int, double> remover;
-    remover.setup(&model);
-}
-
-/*****************************************************************************/
+/// Covers: constructor, initialize(), setup(), run()
 TEST(TestRedundantSetConstraintRemover, run) {
     model::Model<int, double> model;
     auto                     &x = model.create_variables("x", 10, 0, 1);

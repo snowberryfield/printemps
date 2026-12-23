@@ -104,7 +104,7 @@ TEST(TestTwoFlipMoveGenerator, remove_moves_on_fixed_variables) {
 }
 
 /*****************************************************************************/
-TEST(TestTwoFlipMoveGenerator, sparse_update) {
+TEST(TestTwoFlipMoveGenerator, collect_moves) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, 0, 1);

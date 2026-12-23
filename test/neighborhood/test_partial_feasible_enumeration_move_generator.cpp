@@ -131,7 +131,7 @@ TEST(TestPartialFeasibleEnumerationMoveGenerator,
 }
 
 /*****************************************************************************/
-TEST(TestPartialFeasibleEnumerationMoveGenerator, sparse_update) {
+TEST(TestPartialFeasibleEnumerationMoveGenerator, collect_moves) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 4, 0, 1);

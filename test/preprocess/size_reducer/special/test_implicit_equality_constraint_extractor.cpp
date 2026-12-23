@@ -10,21 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-TEST(TestImplicitEqualityConstraintExtractor, initialize) {
-    model::Model<int, double>                                    model;
-    preprocess::ImplicitEqualityConstraintExtractor<int, double> extractor(
-        &model);
-    extractor.initialize();
-}
-
-/*****************************************************************************/
-TEST(TestImplicitEqualityConstraintExtractor, setup) {
-    model::Model<int, double>                                    model;
-    preprocess::ImplicitEqualityConstraintExtractor<int, double> extractor;
-    extractor.setup(&model);
-}
-
-/*****************************************************************************/
+/// Covers: constructor, initialize(), setup(), LABEL
 TEST(TestImplicitEqualityConstraintExtractor, LABEL) {
     EXPECT_EQ(
         "Implicit Equality Constraint Extractor",

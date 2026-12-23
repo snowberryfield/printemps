@@ -89,7 +89,7 @@ TEST(TestConstantSumIntegersMoveGenerator, remove_moves_on_fixed_variables) {
 }
 
 /*****************************************************************************/
-TEST(TestConstantSumIntegersMoveGenerator, sparse_update) {
+TEST(TestConstantSumIntegersMoveGenerator, collect_moves) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, -10, 10);

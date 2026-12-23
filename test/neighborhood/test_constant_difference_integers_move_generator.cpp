@@ -95,7 +95,7 @@ TEST(TestConstantDifferenceIntegersMoveGenerator,
 }
 
 /*****************************************************************************/
-TEST(TestConstantDifferenceIntegersMoveGenerator, sparse_update) {
+TEST(TestConstantDifferenceIntegersMoveGenerator, collect_moves) {
     model::Model<int, double> model;
 
     auto& x = model.create_variables("x", 2, -10, 10);
