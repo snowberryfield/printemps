@@ -20,8 +20,9 @@ TEST(TestBinPacking, bin_packing) {
 
     std::vector<int> item_volumes;
 
+    std::mt19937 engine(0);
     for (int n = 0; n < number_of_items; n++) {
-        item_volumes.push_back(rand() % 50);
+        item_volumes.push_back(static_cast<int>(engine() % 50));
     }
 
     /*************************************************************************/
@@ -88,7 +89,7 @@ TEST(TestBinPacking, bin_packing) {
     }
 
     for (int n = 0; n < number_of_items; n++) {
-        x(n, rand() % number_of_bins) = 1;
+        x(n, static_cast<int>(engine() % number_of_bins)) = 1;
     }
 
     for (int m = 0; m < number_of_bins; m++) {
@@ -97,9 +98,11 @@ TEST(TestBinPacking, bin_packing) {
 
     /// solve
     option::Option option;
-    option.output.verbose              = option::verbose::Off;
-    option.neighborhood.selection_mode = option::selection_mode::Defined;
-    option.tabu_search.tabu_mode       = option::tabu_mode::Any;
+    option.output.verbose                  = option::verbose::Off;
+    option.general.time_max                = 5.0;
+    option.tabu_search.outer_iteration_max = 20;
+    option.neighborhood.selection_mode     = option::selection_mode::Defined;
+    option.tabu_search.tabu_mode           = option::tabu_mode::Any;
 
     auto result = solver::solve(&model, option);
     EXPECT_TRUE(result.solution.is_feasible());

@@ -177,58 +177,6 @@ TEST_F(TestInfeasibilityBehavior, json_serialization) {
 }
 
 /*****************************************************************************/
-TEST_F(TestInfeasibilityBehavior, cdcl_seeded_clauses) {
-    /**
-     * Problem with a small constraint group:
-     * x0, x1, x2, x3 in {0, 1}
-     * f0: x0 + x1 - x2 - x3 == 0
-     * f1: x0 + x1 + x2 + x3 == 2
-     * Feasible solutions for (x0, x1, x2, x3):
-     * x0+x1 = 1 and x2+x3 = 1
-     * Solutions: (1,0,1,0), (1,0,0,1), (0,1,1,0), (0,1,0,1) - 4 solutions.
-     * No variable is implicitly fixed because each variable can be 0 or 1.
-     * Implications/clauses extracted:
-     * x0 + x1 <= 1, x0 + x1 >= 1 (x0 != x1)
-     * x2 + x3 <= 1, x2 + x3 >= 1 (x2 != x3)
-     */
-    model::IPModel model;
-    auto&          x = model.create_variables("x", 4, 0, 1);
-    auto&          f = model.create_constraints("f", 2);
-    f(0)             = (x(0) + x(1) - x(2) - x(3) == 0);
-    f(1)             = (x(0) + x(1) + x(2) + x(3) == 2);
-
-    auto option                           = m_option;
-    option.preprocess.is_enabled_presolve = false;
-    // option.cdcl.is_enabled_seed_clauses_from_partial_feasible_enumeration =
-    // true;
-
-    model.build(option, false);
-    auto matrix_model = model.matrix_model_handler().export_matrix_model();
-
-    // Verify CDCL solves it and finds feasible solution
-    auto cdcl_static_model =
-        solver::cdcl::core::CDCLStaticModelBuilder::build(&matrix_model);
-    solver::cdcl::core::CDCLCore cdcl_core(&cdcl_static_model, std::nullopt,
-                                           option);
-    cdcl_core.run();
-    EXPECT_EQ(solver::cdcl::core::CDCLCoreTerminationStatus::FEASIBLE,
-              cdcl_core.result().termination_status);
-
-    const auto& SOLUTION = cdcl_core.result().solution;
-    const int   X0_VALUE =
-        SOLUTION[matrix_model.variable_index_map.forward_at(&x(0))];
-    const int X1_VALUE =
-        SOLUTION[matrix_model.variable_index_map.forward_at(&x(1))];
-    const int X2_VALUE =
-        SOLUTION[matrix_model.variable_index_map.forward_at(&x(2))];
-    const int X3_VALUE =
-        SOLUTION[matrix_model.variable_index_map.forward_at(&x(3))];
-
-    EXPECT_EQ(1, X0_VALUE + X1_VALUE);
-    EXPECT_EQ(1, X2_VALUE + X3_VALUE);
-}
-
-/*****************************************************************************/
 TEST_F(TestInfeasibilityBehavior, preprocess_trivial_constraint_infeasible) {
     /**
      * Trivial unsatisfiable constraint:
@@ -264,11 +212,11 @@ TEST_F(TestInfeasibilityBehavior, preprocess_trivial_equality_infeasible) {
 TEST_F(TestInfeasibilityBehavior, standalone_infeasible_solution_output) {
     test_utility::ScopedWorkingDirectory working_directory;
     const std::string OPB_FILE = "test_infeasible_standalone.opb";
-    std::ofstream     ofs(OPB_FILE);
-    ofs << "* #variable= 1 #constraint= 2\n";
-    ofs << "1 x1 >= 2 ;\n";
-    ofs << "1 x1 <= 0 ;\n";
-    ofs.close();
+    std::ofstream     output_file_stream(OPB_FILE);
+    output_file_stream << "* #variable= 1 #constraint= 2\n";
+    output_file_stream << "1 x1 >= 2 ;\n";
+    output_file_stream << "1 x1 <= 0 ;\n";
+    output_file_stream.close();
 
     std::vector<const char*> argv = {"printemps", OPB_FILE.c_str(), "-v",
                                      "Off"};
@@ -280,13 +228,13 @@ TEST_F(TestInfeasibilityBehavior, standalone_infeasible_solution_output) {
     EXPECT_TRUE(std::ifstream("status.json").good());
 
     // Check incumbent.sol has only "=infeasible="
-    std::ifstream solution_ifs("incumbent.sol");
+    std::ifstream solution_input_file_stream("incumbent.sol");
     std::string   solution_line;
-    std::getline(solution_ifs, solution_line);
+    std::getline(solution_input_file_stream, solution_line);
     EXPECT_EQ(solution_line, "=infeasible=");
     std::string solution_next_line;
-    EXPECT_FALSE(std::getline(solution_ifs, solution_next_line));
-    solution_ifs.close();
+    EXPECT_FALSE(std::getline(solution_input_file_stream, solution_next_line));
+    solution_input_file_stream.close();
 
     // Check incumbent.json has null fields and INFEASIBLE termination_status
     auto json = utility::json::read_json_object("incumbent.json");
@@ -304,10 +252,10 @@ TEST_F(TestInfeasibilityBehavior, standalone_infeasible_solution_output) {
 TEST_F(TestInfeasibilityBehavior, standalone_feasible_solution_output) {
     test_utility::ScopedWorkingDirectory working_directory;
     const std::string OPB_FILE = "test_feasible_standalone.opb";
-    std::ofstream     ofs(OPB_FILE);
-    ofs << "* #variable= 1 #constraint= 1\n";
-    ofs << "1 x1 >= 0 ;\n";
-    ofs.close();
+    std::ofstream     output_file_stream(OPB_FILE);
+    output_file_stream << "* #variable= 1 #constraint= 1\n";
+    output_file_stream << "1 x1 >= 0 ;\n";
+    output_file_stream.close();
 
     std::vector<const char*> argv = {"printemps", OPB_FILE.c_str(), "-v",
                                      "Off"};

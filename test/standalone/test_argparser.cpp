@@ -305,7 +305,6 @@ TEST(TestArgParser, parse) {
         EXPECT_EQ("CDCL", PARSED_SEQUENCE.get<std::string>(0));
         EXPECT_EQ("TabuSearch", PARSED_SEQUENCE.get<std::string>(1));
     }
-
 }
 
 /*****************************************************************************/

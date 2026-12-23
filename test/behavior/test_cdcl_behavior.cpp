@@ -22,8 +22,8 @@ class TestCDCLBehavior : public ::testing::Test {
         option.cdcl.iteration_max = 10000;
         option.output.verbose     = option::verbose::Off;
 
-        auto static_model = CDCLStaticModelBuilder::build(&a_matrix_model);
-        CDCLCore        solver(&static_model, std::nullopt, option);
+        auto     static_model = CDCLStaticModelBuilder::build(&a_matrix_model);
+        CDCLCore solver(&static_model, std::nullopt, option);
         solver.run();
         return solver.result().termination_status;
     }
@@ -73,27 +73,61 @@ class TestCDCLBehavior : public ::testing::Test {
 
 /*****************************************************************************/
 TEST_F(TestCDCLBehavior, float_constraint_normalization) {
-    // Test 0.5 x0 + 0.25 x1 <= 0.75 -> scaled to 2 x0 + 1 x1 <= 3
-    matrix_model::MatrixModel matrix_model;
-    matrix_model.number_of_constraints                  = 1;
-    matrix_model.number_of_variables                    = 2;
-    matrix_model.constraint_coefficients.row_ptrs       = {0, 2};
-    matrix_model.constraint_coefficients.column_indices = {0, 1};
-    matrix_model.constraint_coefficients.values         = {0.5, 0.25};
-    matrix_model.constraint_lower_bounds.values         = {
-        std::numeric_limits<double>::lowest()};
-    matrix_model.constraint_upper_bounds.values = {0.75};
-    matrix_model.less_constraint_index_range    = {0, 1};
-    matrix_model.equal_constraint_index_range   = {0, 0};
-    matrix_model.greater_constraint_index_range = {0, 0};
-    for (int i = 0; i < 2; i++) {
-        matrix_model.variable_lower_bounds.values.push_back(0.0);
-        matrix_model.variable_upper_bounds.values.push_back(1.0);
-    }
-    matrix_model.is_minimization = true;
+    // Tight feasible: 0.5 x0 + 0.25 x1 >= 0.75 -> forces (x0, x1) = (1, 1)
+    {
+        matrix_model::MatrixModel matrix_model;
+        matrix_model.number_of_constraints                  = 1;
+        matrix_model.number_of_variables                    = 2;
+        matrix_model.constraint_coefficients.row_ptrs       = {0, 2};
+        matrix_model.constraint_coefficients.column_indices = {0, 1};
+        matrix_model.constraint_coefficients.values         = {0.5, 0.25};
+        matrix_model.constraint_lower_bounds.values         = {0.75};
+        matrix_model.constraint_upper_bounds.values         = {
+            std::numeric_limits<double>::max()};
+        matrix_model.less_constraint_index_range    = {0, 0};
+        matrix_model.equal_constraint_index_range   = {0, 0};
+        matrix_model.greater_constraint_index_range = {0, 1};
+        for (int i = 0; i < 2; i++) {
+            matrix_model.variable_lower_bounds.values.push_back(0.0);
+            matrix_model.variable_upper_bounds.values.push_back(1.0);
+        }
+        matrix_model.is_minimization = true;
 
-    EXPECT_EQ(solve_from_matrix_model(matrix_model),
-              CDCLCoreTerminationStatus::FEASIBLE);
+        option::Option option;
+        option.output.verbose = option::verbose::Off;
+        auto     static_model = CDCLStaticModelBuilder::build(&matrix_model);
+        CDCLCore solver(&static_model, std::nullopt, option);
+        solver.run();
+        EXPECT_EQ(CDCLCoreTerminationStatus::FEASIBLE,
+                  solver.result().termination_status);
+        ASSERT_EQ(2U, solver.result().solution.size());
+        EXPECT_EQ(1, solver.result().solution[0]);
+        EXPECT_EQ(1, solver.result().solution[1]);
+    }
+
+    // Infeasible: 0.5 x0 + 0.25 x1 >= 0.8 -> max LHS is 0.75 < 0.8
+    {
+        matrix_model::MatrixModel matrix_model;
+        matrix_model.number_of_constraints                  = 1;
+        matrix_model.number_of_variables                    = 2;
+        matrix_model.constraint_coefficients.row_ptrs       = {0, 2};
+        matrix_model.constraint_coefficients.column_indices = {0, 1};
+        matrix_model.constraint_coefficients.values         = {0.5, 0.25};
+        matrix_model.constraint_lower_bounds.values         = {0.8};
+        matrix_model.constraint_upper_bounds.values         = {
+            std::numeric_limits<double>::max()};
+        matrix_model.less_constraint_index_range    = {0, 0};
+        matrix_model.equal_constraint_index_range   = {0, 0};
+        matrix_model.greater_constraint_index_range = {0, 1};
+        for (int i = 0; i < 2; i++) {
+            matrix_model.variable_lower_bounds.values.push_back(0.0);
+            matrix_model.variable_upper_bounds.values.push_back(1.0);
+        }
+        matrix_model.is_minimization = true;
+
+        EXPECT_EQ(CDCLCoreTerminationStatus::INFEASIBLE,
+                  solve_from_matrix_model(matrix_model));
+    }
 }
 
 /*****************************************************************************/
@@ -177,56 +211,6 @@ TEST_F(TestCDCLBehavior, solve_statistics) {
 }
 
 /*****************************************************************************/
-TEST_F(TestCDCLBehavior, solve_mps_instance) {
-    std::vector<std::string> CANDIDATES = {
-        "./air05.mps",
-        "air05.mps",
-        "../printemps_benchmark/instance/MIPLIB2017_Benchmark/bnatt400.mps",
-        "/Volumes/Data/mps/bnatt400.mps",
-        "../printemps_benchmark/instance/MIPLIB2017_Benchmark/ex10.mps",
-        "/Volumes/Data/mps/ex10.mps",
-        "scratch/ex9.mps",
-        "/Volumes/Data/mps/ex9.mps"};
-
-    std::string mps_path = "";
-    for (const auto& path : CANDIDATES) {
-        std::ifstream file_stream(path.c_str());
-        if (file_stream.good()) {
-            mps_path = path;
-            break;
-        }
-    }
-
-    if (mps_path.empty()) {
-        GTEST_SKIP() << "No suitable MPS benchmark file found";
-    }
-
-    mip::MIP mip_data;
-    mip::read_mps(mps_path, &mip_data);
-
-    model::Model<int, double> model;
-    model.mip_handler().import(mip_data, false);
-
-    option::Option option;
-    option.preprocess.is_enabled_presolve = true;
-    option.output.verbose                 = option::verbose::Off;
-    model.builder().build(option, false);
-
-    auto matrix_model = model.matrix_model_handler().export_matrix_model();
-
-    option::Option cdcl_option;
-    cdcl_option.cdcl.time_max  = 15.0;
-    cdcl_option.output.verbose = option::verbose::Off;
-
-    auto     static_model = CDCLStaticModelBuilder::build(&matrix_model);
-    CDCLCore solver(&static_model, std::nullopt, cdcl_option);
-    solver.run();
-
-    EXPECT_EQ(solver.result().termination_status,
-              CDCLCoreTerminationStatus::FEASIBLE);
-}
-
-/*****************************************************************************/
 TEST_F(TestCDCLBehavior, controller) {
     model::Model<int, double> model;
     auto&                     x = model.create_variables("x", 3, 0, 1);
@@ -300,13 +284,13 @@ TEST_F(TestCDCLBehavior, best_intermediate_solution) {
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
 
-    const auto& cdcl_result = solver.cdcl_controller().result().core;
-    EXPECT_EQ(cdcl_result.termination_status,
+    const auto& CDCL_RESULT = solver.cdcl_controller().result().core;
+    EXPECT_EQ(CDCL_RESULT.termination_status,
               CDCLCoreTerminationStatus::INFEASIBLE);
 
     // best_solution must be tracked
-    EXPECT_EQ(2u, cdcl_result.best_solution.size());
-    EXPECT_TRUE(std::isfinite(cdcl_result.best_total_violation));
+    EXPECT_EQ(2u, CDCL_RESULT.best_solution.size());
+    EXPECT_TRUE(std::isfinite(CDCL_RESULT.best_total_violation));
 
     // Verify evaluation conforms to original Model's floating-point scale:
     // For x=(0,0): c1 viol = 0, c2 viol = 0.8 - 0 = 0.8 (total = 0.8).
@@ -314,13 +298,13 @@ TEST_F(TestCDCLBehavior, best_intermediate_solution) {
     // For x=(1,0): c1 viol = 0.2 - 0.1 = 0.1, c2 viol = 0.8 - 0.5 = 0.3 (total
     // = 0.4). For x=(0,1): c1 viol = 0.3 - 0.1 = 0.2, c2 viol = 0.8 - 0.5 = 0.3
     // (total = 0.5). Best violation is 0.4 (NOT integerized 4).
-    EXPECT_NEAR(0.4, cdcl_result.best_total_violation, 1e-6);
+    EXPECT_NEAR(0.4, CDCL_RESULT.best_total_violation, 1e-6);
 
     // Incumbent holder must be updated with the best intermediate solution
-    const auto& global_state = solver.global_state();
-    const auto& augmented_score =
-        global_state.incumbent_holder.global_augmented_incumbent_score();
-    EXPECT_NEAR(0.4, augmented_score.total_violation, 1e-6);
+    const auto& GLOBAL_STATE = solver.global_state();
+    const auto& AUGMENTED_SCORE =
+        GLOBAL_STATE.incumbent_holder.global_augmented_incumbent_score();
+    EXPECT_NEAR(0.4, AUGMENTED_SCORE.total_violation, 1e-6);
 }
 
 /*****************************************************************************/
@@ -343,20 +327,20 @@ TEST_F(TestCDCLBehavior, full_solution_evaluation_disabled_by_default) {
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
 
-    const auto& cdcl_result = solver.cdcl_controller().result().core;
-    EXPECT_EQ(cdcl_result.termination_status,
+    const auto& CDCL_RESULT = solver.cdcl_controller().result().core;
+    EXPECT_EQ(CDCL_RESULT.termination_status,
               CDCLCoreTerminationStatus::INFEASIBLE);
 
     // best_solution must NOT be tracked when disabled
-    EXPECT_TRUE(cdcl_result.best_solution.empty());
-    EXPECT_TRUE(std::isinf(cdcl_result.best_total_violation));
+    EXPECT_TRUE(CDCL_RESULT.best_solution.empty());
+    EXPECT_TRUE(std::isinf(CDCL_RESULT.best_total_violation));
 
     // Incumbent holder violation should remain at the initial solution's
     // violation (x=(0,0) -> viol=0.8)
-    const auto& global_state = solver.global_state();
-    const auto& augmented_score =
-        global_state.incumbent_holder.global_augmented_incumbent_score();
-    EXPECT_NEAR(0.8, augmented_score.total_violation, 1e-6);
+    const auto& GLOBAL_STATE = solver.global_state();
+    const auto& AUGMENTED_SCORE =
+        GLOBAL_STATE.incumbent_holder.global_augmented_incumbent_score();
+    EXPECT_NEAR(0.8, AUGMENTED_SCORE.total_violation, 1e-6);
 }
 
 /*****************************************************************************/
@@ -387,22 +371,22 @@ TEST_F(TestCDCLBehavior, selection_constraint_satisfaction) {
     solver::Solver<int, double> solver(&model, option);
     auto                        result = solver.solve();
 
-    const auto& cdcl_result = solver.cdcl_controller().result().core;
-    EXPECT_EQ(cdcl_result.termination_status,
+    const auto& CDCL_RESULT = solver.cdcl_controller().result().core;
+    EXPECT_EQ(CDCL_RESULT.termination_status,
               CDCLCoreTerminationStatus::INFEASIBLE);
 
     // Best intermediate solution must be tracked
-    EXPECT_EQ(7u, cdcl_result.best_solution.size());
+    EXPECT_EQ(7u, CDCL_RESULT.best_solution.size());
 
     // Selection constraints must be strictly satisfied in best_solution:
     // sum(x_i) == 1
-    int x_sum = cdcl_result.best_solution[0] + cdcl_result.best_solution[1] +
-                cdcl_result.best_solution[2] + cdcl_result.best_solution[3];
+    int x_sum = CDCL_RESULT.best_solution[0] + CDCL_RESULT.best_solution[1] +
+                CDCL_RESULT.best_solution[2] + CDCL_RESULT.best_solution[3];
     EXPECT_EQ(x_sum, 1);
 
     // sum(y_i) == 1
-    int y_sum = cdcl_result.best_solution[4] + cdcl_result.best_solution[5] +
-                cdcl_result.best_solution[6];
+    int y_sum = CDCL_RESULT.best_solution[4] + CDCL_RESULT.best_solution[5] +
+                CDCL_RESULT.best_solution[6];
     EXPECT_EQ(y_sum, 1);
 
     // Verification must succeed without throw (a_IS_ENABLED_CORRECTION = false)

@@ -20,10 +20,11 @@ TEST(TestKnapsack, knapsack) {
     std::vector<int> volumes;
     std::vector<int> prices;
 
+    std::mt19937 engine(0);
     for (int n = 0; n < number_of_items; n++) {
-        prices.push_back(rand() % 100);
-        weights.push_back(prices.back() + rand() % 10);
-        volumes.push_back(prices.back() + rand() % 10);
+        prices.push_back(static_cast<int>(engine() % 100));
+        weights.push_back(prices.back() + static_cast<int>(engine() % 10));
+        volumes.push_back(prices.back() + static_cast<int>(engine() % 10));
     }
 
     /*************************************************************************/
@@ -66,10 +67,13 @@ TEST(TestKnapsack, knapsack) {
 
     /// solve
     option::Option option;
-    option.output.verbose = option::verbose::Off;
+    option.output.verbose                  = option::verbose::Off;
+    option.general.time_max                = 5.0;
+    option.tabu_search.outer_iteration_max = 10;
 
     auto result = solver::solve(&model, option);
     EXPECT_TRUE(result.solution.is_feasible());
+    EXPECT_GT(result.solution.objective(), 0.0);
 
     ASSERT_THROW(solver::solve(&model, option), std::runtime_error);
 }

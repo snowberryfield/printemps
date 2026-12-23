@@ -18,7 +18,13 @@ TEST(TestPBCompetitionSolver, supported_pure_opb_intsize_53) {
                                        "./dat/pb/test_pbc_supported_pure.opb"};
     pbc::PBCompetitionSolver app;
     app.setup(2, argv);
-    EXPECT_NO_THROW(app.solve());
+    testing::internal::CaptureStdout();
+    app.solve();
+    const std::string OUTPUT = testing::internal::GetCapturedStdout();
+    EXPECT_EQ(std::string::npos, OUTPUT.find("s UNSUPPORTED"));
+    EXPECT_TRUE(OUTPUT.find("s SATISFIABLE") != std::string::npos ||
+                OUTPUT.find("s OPTIMUM FOUND") != std::string::npos);
+    EXPECT_NE(std::string::npos, OUTPUT.find("v "));
 }
 
 /*****************************************************************************/
@@ -27,7 +33,13 @@ TEST(TestPBCompetitionSolver, supported_wbo_intsize_52) {
                                        "./dat/pb/test_pbc_supported_wbo.wbo"};
     pbc::PBCompetitionSolver app;
     app.setup(2, argv);
-    EXPECT_NO_THROW(app.solve());
+    testing::internal::CaptureStdout();
+    app.solve();
+    const std::string OUTPUT = testing::internal::GetCapturedStdout();
+    EXPECT_EQ(std::string::npos, OUTPUT.find("s UNSUPPORTED"));
+    EXPECT_TRUE(OUTPUT.find("s SATISFIABLE") != std::string::npos ||
+                OUTPUT.find("s OPTIMUM FOUND") != std::string::npos);
+    EXPECT_NE(std::string::npos, OUTPUT.find("v "));
 }
 
 /*****************************************************************************/
@@ -36,7 +48,13 @@ TEST(TestPBCompetitionSolver, supported_wbo_border) {
                                        "./dat/pb/test_pbc_supported_wbo_border.wbo"};
     pbc::PBCompetitionSolver app;
     app.setup(2, argv);
-    EXPECT_NO_THROW(app.solve());
+    testing::internal::CaptureStdout();
+    app.solve();
+    const std::string OUTPUT = testing::internal::GetCapturedStdout();
+    EXPECT_EQ(std::string::npos, OUTPUT.find("s UNSUPPORTED"));
+    EXPECT_TRUE(OUTPUT.find("s SATISFIABLE") != std::string::npos ||
+                OUTPUT.find("s OPTIMUM FOUND") != std::string::npos);
+    EXPECT_NE(std::string::npos, OUTPUT.find("v "));
 }
 
 /*****************************************************************************/
