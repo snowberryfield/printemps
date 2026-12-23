@@ -55,7 +55,6 @@ TEST(TestMemory, update) {
 
     neighborhood::Move<int, double> move;
     move.as_general();
-    move.as_general();
     move.general.alterations.emplace_back(x(0).reference(), 1);
 
     memory.update(move, 1);
@@ -82,7 +81,6 @@ TEST(TestMemory, reset_local_last_update_iterations) {
     Memory<int, double> memory(&model);
 
     neighborhood::Move<int, double> move;
-    move.as_general();
     move.as_general();
     move.general.alterations.emplace_back(x(0).reference(), 1);
     memory.update(move, 5);

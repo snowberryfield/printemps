@@ -32,6 +32,10 @@ TEST(TestStatus, is_proven_infeasible) {
 /*****************************************************************************/
 TEST(TestStatus, initialize) {
     Status<int, double> status;
+    status.objective                  = 42.0;
+    status.is_found_feasible_solution = true;
+    status.termination_status         = TerminationStatus::TIME_OVER;
+    status.initialize();
 
     EXPECT_EQ(status.model_ptr, nullptr);
     EXPECT_DOUBLE_EQ(status.objective, 0.0);

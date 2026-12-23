@@ -11,49 +11,61 @@ using namespace printemps;
 using namespace printemps::solver;
 
 /*****************************************************************************/
-TEST(TestIntegerStepSizeAdjuster, initialize) {
-    IntegerStepSizeAdjuster<int, double> adjuster;
-    EXPECT_NO_THROW(adjuster.initialize());
-}
-
-/*****************************************************************************/
-TEST(TestIntegerStepSizeAdjuster, setup) {
-    model::IPModel model;
-    model.create_variable("x", 0, 10);
-
-    option::Option option;
-    option.output.verbose = option::verbose::Off;
-    IntegerStepSizeAdjuster<int, double> adjuster;
-    EXPECT_NO_THROW(adjuster.setup(&model, option));
-}
-
-/*****************************************************************************/
+/// Covers: constructor, initialize(), setup(), adjust()
 TEST(TestIntegerStepSizeAdjuster, adjust) {
-    model::IPModel model;
-    auto&          x = model.create_variable("x", 0, 10);
-    model.minimize(-5 * x);
+    // Positive direction: minimize -5*x on [0, 10] from x = 0 with target = 1
+    {
+        model::IPModel model;
+        auto&          x = model.create_variable("x", 0, 10);
+        model.minimize(-5 * x);
 
-    option::Option option;
-    option.output.verbose = option::verbose::Off;
-    model_handler::Builder<int, double> builder(&model);
-    builder.build(option, false);
+        option::Option option;
+        option.output.verbose = option::verbose::Off;
+        model.builder().build(option, false);
+        model.updater().update();
 
-    IntegerStepSizeAdjuster<int, double> adjuster(&model, option);
+        IntegerStepSizeAdjuster<int, double> adjuster;
+        adjuster.setup(&model, option);
 
-    neighborhood::Move<int, double> move;
-    move.as_general();
-    move.as_general();
-    move.is_univariable_move = true;
-    move.type                = neighborhood::MoveType::Integer;
-    move.general.alterations.emplace_back(
-        x.flat_indexed_variables(0).reference(), 1);
+        neighborhood::Move<int, double> move;
+        move.as_general();
+        move.type = neighborhood::MoveType::Integer;
+        move.general.alterations.emplace_back(
+            x.flat_indexed_variables(0).reference(), 1);
 
-    solution::SolutionScore reference_score;
-    adjuster.adjust(&move, reference_score);
+        const auto REFERENCE_SCORE = model.evaluator().evaluate({});
+        adjuster.adjust(&move, REFERENCE_SCORE);
 
-    // Initial move target was 1, with step size adjustment it should increase
-    // towards upper bound
-    EXPECT_GE(move.general.alterations.front().second, 1);
+        EXPECT_GT(move.general.alterations.front().second, 1);
+        EXPECT_LE(move.general.alterations.front().second, 10);
+    }
+
+    // Negative direction: minimize 5*x on [0, 10] from x = 10 with target = 9
+    {
+        model::IPModel model;
+        auto&          x = model.create_variable("x", 0, 10);
+        model.minimize(5 * x);
+        x = 10;
+
+        option::Option option;
+        option.output.verbose = option::verbose::Off;
+        model.builder().build(option, false);
+        model.updater().update();
+
+        IntegerStepSizeAdjuster<int, double> adjuster(&model, option);
+
+        neighborhood::Move<int, double> move;
+        move.as_general();
+        move.type = neighborhood::MoveType::Integer;
+        move.general.alterations.emplace_back(
+            x.flat_indexed_variables(0).reference(), 9);
+
+        const auto REFERENCE_SCORE = model.evaluator().evaluate({});
+        adjuster.adjust(&move, REFERENCE_SCORE);
+
+        EXPECT_LT(move.general.alterations.front().second, 9);
+        EXPECT_GE(move.general.alterations.front().second, 0);
+    }
 }
 }  // namespace
 /*****************************************************************************/

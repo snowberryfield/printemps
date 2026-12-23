@@ -36,6 +36,8 @@ TEST(TestGlobalState, is_proven_optimal) {
 /*****************************************************************************/
 TEST(TestGlobalState, initialize) {
     GlobalState<int, double> state;
+    state.termination_status = TerminationStatus::TIME_OVER;
+    state.initialize();
 
     EXPECT_EQ(state.model_ptr, nullptr);
     EXPECT_EQ(state.solver_ptr, nullptr);

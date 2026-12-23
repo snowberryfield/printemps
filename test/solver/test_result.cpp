@@ -29,6 +29,8 @@ TEST(TestResult, constructor) {
 /*****************************************************************************/
 TEST(TestResult, initialize) {
     Result<int, double> result;
+    result.status.termination_status = TerminationStatus::TIME_OVER;
+    result.initialize();
 
     EXPECT_EQ(result.status.termination_status, TerminationStatus::UNKNOWN);
     EXPECT_TRUE(result.feasible_solution_archive.solutions().empty());
