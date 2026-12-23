@@ -7,7 +7,9 @@
 #include <printemps.h>
 
 #include <chrono>
+#include <fstream>
 #include <thread>
+#include "common/scoped_working_directory.h"
 
 namespace {
 using namespace printemps;
@@ -32,12 +34,39 @@ TEST_F(TestProfiler, to_json_and_print_report) {
         }
     }
 
-    const auto json_obj = profiler.to_json();
-    EXPECT_FALSE(json_obj.body.empty());
+    const auto JSON_OBJECT = profiler.to_json();
+    EXPECT_FALSE(JSON_OBJECT.body.empty());
 
-    // Verify print_report does not crash
-    profiler.print_report(true);
+    // Verify print_report outputs table when enabled and nothing when disabled
+    testing::internal::CaptureStdout();
     profiler.print_report(false);
+    EXPECT_TRUE(testing::internal::GetCapturedStdout().empty());
+
+    testing::internal::CaptureStdout();
+    profiler.print_report(true);
+    const std::string REPORT_OUTPUT = testing::internal::GetCapturedStdout();
+    EXPECT_NE(std::string::npos, REPORT_OUTPUT.find("outer"));
+    EXPECT_NE(std::string::npos, REPORT_OUTPUT.find("inner"));
+
+    // Verify write_json writes valid output
+    {
+        test_utility::ScopedWorkingDirectory working_directory;
+        const std::string                    JSON_PATH =
+            working_directory.path("profile_output.json");
+        profiler.write_json(JSON_PATH);
+        std::ifstream input_stream(JSON_PATH);
+        ASSERT_TRUE(input_stream.is_open());
+        std::string content((std::istreambuf_iterator<char>(input_stream)),
+                            std::istreambuf_iterator<char>());
+        EXPECT_NE(std::string::npos, content.find("outer"));
+    }
+
+    // Verify reset zeroes recorded counts and durations
+    ASSERT_FALSE(profiler.root()->children.empty());
+    EXPECT_EQ(1LL, profiler.root()->children.front()->count);
+    profiler.reset();
+    EXPECT_EQ(0LL, profiler.root()->children.front()->count);
+    EXPECT_DOUBLE_EQ(0.0, profiler.root()->children.front()->total_time);
 }
 
 /*****************************************************************************/
@@ -126,10 +155,10 @@ TEST_F(TestProfiler, nested_hierarchy_and_other_time) {
     EXPECT_GT(child_2->total_time, 0.003);
 
     // other_time should be parent's total_time - (child_1 + child_2)
-    const double other = parent->other_time();
-    EXPECT_GT(other, 0.005);
+    const double OTHER = parent->other_time();
+    EXPECT_GT(OTHER, 0.005);
     EXPECT_NEAR(parent->total_time,
-                child_1->total_time + child_2->total_time + other, 1e-6);
+                child_1->total_time + child_2->total_time + OTHER, 1e-6);
 }
 
 /*****************************************************************************/

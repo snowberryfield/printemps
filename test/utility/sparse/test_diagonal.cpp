@@ -98,7 +98,7 @@ TEST(TestSparseDiagonal, dot_without_buffer) {
 }
 
 /*****************************************************************************/
-TEST(TestSparseDiagonal, operator_plus_equal_scaler) {
+TEST(TestSparseDiagonal, operator_product_equal_scalar) {
     utility::sparse::Diagonal diagonal(5);
     diagonal *= 2.0;
 
@@ -107,7 +107,7 @@ TEST(TestSparseDiagonal, operator_plus_equal_scaler) {
 }
 
 /*****************************************************************************/
-TEST(TestSparseDiagonal, operator_plus_equal_diagonal) {
+TEST(TestSparseDiagonal, operator_product_equal_diagonal) {
     utility::sparse::Diagonal diagonal_0(5);
     utility::sparse::Diagonal diagonal_1(5);
     diagonal_0 *= 2.0;

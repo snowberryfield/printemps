@@ -10,12 +10,7 @@ namespace {
 using namespace printemps;
 
 /*****************************************************************************/
-TEST(TestConsoleUtility, is_terminal) {
-    const bool RESULT = utility::is_terminal();
-    EXPECT_TRUE(RESULT == true || RESULT == false);
-}
-
-/*****************************************************************************/
+/// Covers: is_terminal(), is_styling_enabled()
 TEST(TestConsoleUtility, is_styling_enabled) {
     const bool RESULT = utility::is_styling_enabled();
 #ifdef _PRINTEMPS_STYLING

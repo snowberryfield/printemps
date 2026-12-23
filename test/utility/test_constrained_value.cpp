@@ -113,10 +113,9 @@ TEST_F(TestConstrainedValue, build) {
     }
 
     {
-        auto constrained_value =
-            utility::ConstrainedValue<double>::Builder(0.5)
-                .bounds(0.0, 1.0, false, true)
-                .build();
+        auto constrained_value = utility::ConstrainedValue<double>::Builder(0.5)
+                                     .bounds(0.0, 1.0, false, true)
+                                     .build();
 
         EXPECT_DOUBLE_EQ(0.0, constrained_value.lower_bound());
         EXPECT_DOUBLE_EQ(1.0, constrained_value.upper_bound());
@@ -125,12 +124,11 @@ TEST_F(TestConstrainedValue, build) {
     }
 
     {
-        auto constrained_value =
-            utility::ConstrainedValue<int>::Builder(1)
-                .bounds(-5, 5, true, true)
-                .forbidden_value(0)
-                .forbidden_values({-2, 2, 0})
-                .build();
+        auto constrained_value = utility::ConstrainedValue<int>::Builder(1)
+                                     .bounds(-5, 5, true, true)
+                                     .forbidden_value(0)
+                                     .forbidden_values({-2, 2, 0})
+                                     .build();
 
         EXPECT_EQ(3u, constrained_value.forbidden_values().size());
         EXPECT_EQ(0, constrained_value.forbidden_values()[0]);
@@ -274,13 +272,12 @@ TEST_F(TestConstrainedValue, operator_assign) {
 TEST_F(TestConstrainedValue, operator_assign_throws) {
     // Lower and upper bound violations (open/closed) and strong guarantee
     {
-        auto constrained_value =
-            utility::ConstrainedValue<double>::Builder(0.5)
-                .prefix("general")
-                .name("ratio")
-                .bounds(0.0, 1.0, false, true)
-                .forbidden_values({0.25, 0.75})
-                .build();
+        auto constrained_value = utility::ConstrainedValue<double>::Builder(0.5)
+                                     .prefix("general")
+                                     .name("ratio")
+                                     .bounds(0.0, 1.0, false, true)
+                                     .forbidden_values({0.25, 0.75})
+                                     .build();
 
         try {
             constrained_value = 0.0;

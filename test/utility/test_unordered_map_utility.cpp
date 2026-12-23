@@ -23,11 +23,19 @@ TEST(TestUnorderedMapUtility, to_vector_pair) {
     auto vector_pair_int = utility::to_vector_pair(umap_int);
     auto vector_pair_str = utility::to_vector_pair(umap_str);
 
-    EXPECT_EQ(2, static_cast<int>(vector_pair_int.first.size()));
-    EXPECT_EQ(2, static_cast<int>(vector_pair_int.second.size()));
+    ASSERT_EQ(2U, vector_pair_int.first.size());
+    ASSERT_EQ(2U, vector_pair_int.second.size());
+    for (std::size_t i = 0; i < vector_pair_int.first.size(); i++) {
+        EXPECT_DOUBLE_EQ(umap_int.at(vector_pair_int.first[i]),
+                         vector_pair_int.second[i]);
+    }
 
-    EXPECT_EQ(3, static_cast<int>(vector_pair_str.first.size()));
-    EXPECT_EQ(3, static_cast<int>(vector_pair_str.second.size()));
+    ASSERT_EQ(3U, vector_pair_str.first.size());
+    ASSERT_EQ(3U, vector_pair_str.second.size());
+    for (std::size_t i = 0; i < vector_pair_str.first.size(); i++) {
+        EXPECT_DOUBLE_EQ(umap_str.at(vector_pair_str.first[i]),
+                         vector_pair_str.second[i]);
+    }
 }
 
 /*****************************************************************************/
@@ -43,8 +51,15 @@ TEST(TestUnorderedMapUtility, to_pair_vector) {
 
     auto pair_vector_int = utility::to_pair_vector(umap_int);
     auto pair_vector_str = utility::to_pair_vector(umap_str);
-    EXPECT_EQ(2, static_cast<int>(pair_vector_int.size()));
-    EXPECT_EQ(3, static_cast<int>(pair_vector_str.size()));
+    ASSERT_EQ(2U, pair_vector_int.size());
+    for (const auto& entry : pair_vector_int) {
+        EXPECT_DOUBLE_EQ(umap_int.at(entry.first), entry.second);
+    }
+
+    ASSERT_EQ(3U, pair_vector_str.size());
+    for (const auto& entry : pair_vector_str) {
+        EXPECT_DOUBLE_EQ(umap_str.at(entry.first), entry.second);
+    }
 }
 
 /*****************************************************************************/

@@ -238,6 +238,30 @@ TEST(TestBitArray, vector_assignment_operator) {
     EXPECT_TRUE(array.get(3));
     EXPECT_TRUE(array.get(4));
 }
+
+/*****************************************************************************/
+TEST(TestBitArray, expand_to) {
+    utility::BitArray array(4);
+    array.set(1, true);
+    array.set(3, true);
+
+    // Expanding to a smaller size updates logical size while preserving
+    // underlying bits
+    array.expand_to(2);
+    EXPECT_EQ(2, array.size());
+    EXPECT_TRUE(array.get(1));
+
+    // Expanding across word boundary preserves existing bits and zero-fills new
+    // bits
+    array.expand_to(100);
+    EXPECT_EQ(100, array.size());
+    EXPECT_FALSE(array.get(0));
+    EXPECT_TRUE(array.get(1));
+    EXPECT_FALSE(array.get(2));
+    EXPECT_TRUE(array.get(3));
+    EXPECT_FALSE(array.get(64));
+    EXPECT_FALSE(array.get(99));
+}
 }  // namespace
 /*****************************************************************************/
 // END

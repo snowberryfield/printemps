@@ -61,6 +61,12 @@ TEST(TestVectorUtility, max_abs) {
                                     -20.0, 30.0, 2.0,  3.0};
     EXPECT_EQ(20, utility::max_abs(v_int));
     EXPECT_DOUBLE_EQ(30.0, utility::max_abs(v_double));
+
+    // Negative element has the largest absolute value
+    std::vector<int>    v_int_negative    = {-25, -2, 10, 20};
+    std::vector<double> v_double_negative = {-35.5, -4.0, 10.0, 30.0};
+    EXPECT_EQ(25, utility::max_abs(v_int_negative));
+    EXPECT_DOUBLE_EQ(35.5, utility::max_abs(v_double_negative));
 }
 
 /*****************************************************************************/
@@ -87,13 +93,15 @@ TEST(TestVectorUtility, sequence) {
     int max = 100;
 
     std::vector<int> seq_1 = utility::sequence(max);
+    ASSERT_EQ(max, static_cast<int>(seq_1.size()));
     for (int i = 0; i < max; i++) {
         EXPECT_EQ(i, seq_1[i]);
     }
 
     std::vector<int> seq_2 = utility::sequence(min, max);
+    ASSERT_EQ(max - min, static_cast<int>(seq_2.size()));
     for (int i = min; i < max; i++) {
-        EXPECT_EQ(i, seq_1[i]);
+        EXPECT_EQ(i, seq_2[i - min]);
     }
 }
 }  // namespace

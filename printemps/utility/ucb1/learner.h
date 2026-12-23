@@ -98,6 +98,16 @@ class Learner {
     }
 
     /*************************************************************************/
+    inline Action<T_ActionBody> *best_action_ptr(void) noexcept {
+        return m_best_action_ptr;
+    }
+
+    /*************************************************************************/
+    inline const Action<T_ActionBody> *best_action_ptr(void) const noexcept {
+        return m_best_action_ptr;
+    }
+
+    /*************************************************************************/
     inline Action<T_ActionBody> &best_action(void) noexcept {
         return *m_best_action_ptr;
     }

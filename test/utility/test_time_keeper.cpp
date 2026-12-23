@@ -46,7 +46,7 @@ TEST(TestTimeKeeper, clock) {
     time_keeper.set_start_time();
     std::this_thread::sleep_for(std::chrono::milliseconds(5));
     const double CLOCKED_TIME = time_keeper.clock();
-    EXPECT_GE(CLOCKED_TIME, 0.0);
+    EXPECT_GT(CLOCKED_TIME, 0.0);
 }
 
 /*****************************************************************************/

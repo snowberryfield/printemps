@@ -25,9 +25,8 @@ TEST(TestJSON, parse_json_object) {
         EXPECT_EQ(1, object.get<int>("key_0"));
         EXPECT_DOUBLE_EQ(3.14, object.get<double>("key_1"));
         EXPECT_EQ("hoge hoge", object.get<std::string>("key_2"));
-        EXPECT_EQ(
-            nullptr,
-            object.get<JSONObject>("key_3").get<std::nullptr_t>("key_3_1"));
+        EXPECT_EQ(nullptr, object.get<JSONObject>("key_3").get<std::nullptr_t>(
+                               "key_3_1"));
         EXPECT_EQ(1, object.get<JSONArray>("key_4").get<int>(0));
         EXPECT_EQ(2, object.get<JSONArray>("key_4").get<int>(1));
     }

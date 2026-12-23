@@ -95,7 +95,7 @@ TEST(TestIntensity, increment_skewed) {
 /*****************************************************************************/
 TEST(TestIntensity, update_with_previous_count) {
     utility::Intensity<int> intensity_direct;
-    utility::Intensity<int> intensity_sim;
+    utility::Intensity<int> intensity_simulated;
 
     // Compare direct increment vs update_with_previous_count
     std::vector<int>                 stream = {1, 2, 1, 3, 1, 2, 4};
@@ -104,12 +104,13 @@ TEST(TestIntensity, update_with_previous_count) {
     for (const auto& item : stream) {
         intensity_direct.increment(item);
 
-        const int64_t prev  = manual_counts[item];
-        manual_counts[item] = prev + 1;
-        intensity_sim.update_with_previous_count(prev);
+        const int64_t PREVIOUS = manual_counts[item];
+        manual_counts[item]    = PREVIOUS + 1;
+        intensity_simulated.update_with_previous_count(PREVIOUS);
 
-        EXPECT_EQ(intensity_direct.total_count(), intensity_sim.total_count());
-        EXPECT_DOUBLE_EQ(intensity_direct.value(), intensity_sim.value());
+        EXPECT_EQ(intensity_direct.total_count(),
+                  intensity_simulated.total_count());
+        EXPECT_DOUBLE_EQ(intensity_direct.value(), intensity_simulated.value());
     }
 }
 
@@ -132,10 +133,10 @@ TEST(TestIntensity, counts) {
     intensity.increment('y');
     intensity.increment('x');
 
-    const auto& map = intensity.counts();
-    EXPECT_EQ(2u, map.size());
-    EXPECT_EQ(2, map.at('x'));
-    EXPECT_EQ(1, map.at('y'));
+    const auto& COUNTS_MAP = intensity.counts();
+    EXPECT_EQ(2u, COUNTS_MAP.size());
+    EXPECT_EQ(2, COUNTS_MAP.at('x'));
+    EXPECT_EQ(1, COUNTS_MAP.at('y'));
 }
 
 /*****************************************************************************/

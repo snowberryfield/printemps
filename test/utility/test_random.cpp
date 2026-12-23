@@ -57,6 +57,21 @@ TEST(TestRandomUtility, seed) {
             EXPECT_EQ(0, random_integers_1[i] - random_integers_2[i]);
         }
     }
+
+    /// Different seeds produce different sequences
+    random_integer_generator_1.seed(1);
+    random_integer_generator_2.seed(2);
+    {
+        bool is_different = false;
+        for (int i = 0; i < 100; i++) {
+            if (random_integer_generator_1.generate_random() !=
+                random_integer_generator_2.generate_random()) {
+                is_different = true;
+                break;
+            }
+        }
+        EXPECT_TRUE(is_different);
+    }
 }
 
 /*****************************************************************************/

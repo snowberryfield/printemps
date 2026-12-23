@@ -14,7 +14,7 @@ TEST(TestUCB1Learner, constructor_without_arg) {
     utility::ucb1::Learner<int> learner;
 
     EXPECT_EQ(0, static_cast<int>(learner.actions().size()));
-    EXPECT_EQ(nullptr, &(learner.best_action()));
+    EXPECT_EQ(nullptr, learner.best_action_ptr());
     EXPECT_EQ(0, learner.total_number_of_samples());
     EXPECT_DOUBLE_EQ(0.0, learner.decay_factor());
 }
@@ -48,7 +48,7 @@ TEST(TestUCB1Learner, initialize) {
     learner.initialize();
 
     EXPECT_EQ(0, static_cast<int>(learner.actions().size()));
-    EXPECT_EQ(nullptr, &(learner.best_action()));
+    EXPECT_EQ(nullptr, learner.best_action_ptr());
     EXPECT_EQ(0, learner.total_number_of_samples());
     EXPECT_DOUBLE_EQ(0.0, learner.decay_factor());
 }

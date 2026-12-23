@@ -11,41 +11,41 @@ using namespace printemps;
 
 /*****************************************************************************/
 TEST(TestMemoryUtility, get_current_rss_bytes) {
-    const std::size_t rss_bytes = utility::get_current_rss_bytes();
-    EXPECT_GT(rss_bytes, 0u);
+    const std::size_t RSS_BYTES = utility::get_current_rss_bytes();
+    EXPECT_GT(RSS_BYTES, 0u);
 }
 
 /*****************************************************************************/
 TEST(TestMemoryUtility, get_peak_rss_bytes) {
-    const std::size_t peak_bytes = utility::get_peak_rss_bytes();
-    EXPECT_GT(peak_bytes, 0u);
+    const std::size_t PEAK_BYTES = utility::get_peak_rss_bytes();
+    EXPECT_GT(PEAK_BYTES, 0u);
 }
 
 /*****************************************************************************/
 TEST(TestMemoryUtility, get_current_rss_mb) {
-    const std::size_t rss_bytes = utility::get_current_rss_bytes();
-    const double      rss_mb    = utility::get_current_rss_mb();
-    EXPECT_GT(rss_mb, 0.0);
-    EXPECT_NEAR(rss_mb, static_cast<double>(rss_bytes) / (1024.0 * 1024.0),
+    const std::size_t RSS_BYTES = utility::get_current_rss_bytes();
+    const double      RSS_MB    = utility::get_current_rss_mb();
+    EXPECT_GT(RSS_MB, 0.0);
+    EXPECT_NEAR(RSS_MB, static_cast<double>(RSS_BYTES) / (1024.0 * 1024.0),
                 1e-6);
 }
 
 /*****************************************************************************/
 TEST(TestMemoryUtility, get_peak_rss_mb) {
-    const std::size_t peak_bytes = utility::get_peak_rss_bytes();
-    const double      peak_mb    = utility::get_peak_rss_mb();
-    EXPECT_GT(peak_mb, 0.0);
-    EXPECT_NEAR(peak_mb, static_cast<double>(peak_bytes) / (1024.0 * 1024.0),
+    const std::size_t PEAK_BYTES = utility::get_peak_rss_bytes();
+    const double      PEAK_MB    = utility::get_peak_rss_mb();
+    EXPECT_GT(PEAK_MB, 0.0);
+    EXPECT_NEAR(PEAK_MB, static_cast<double>(PEAK_BYTES) / (1024.0 * 1024.0),
                 1e-6);
 }
 
 /*****************************************************************************/
 TEST(TestMemoryUtility, allocation_increase) {
-    const double before_mb = utility::get_current_rss_mb();
+    const double BEFORE_MB = utility::get_current_rss_mb();
     {
         std::vector<char> large_buffer(20 * 1024 * 1024, 1);  // 20MB
-        const double      during_mb = utility::get_current_rss_mb();
-        EXPECT_GE(during_mb, before_mb);
+        const double      DURING_MB = utility::get_current_rss_mb();
+        EXPECT_GE(DURING_MB, BEFORE_MB);
     }
 }
 

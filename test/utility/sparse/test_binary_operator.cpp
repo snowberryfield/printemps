@@ -113,8 +113,7 @@ TEST(TestSparseBinaryOperator, operator_divide_vector_and_double) {
 }
 
 /*****************************************************************************/
-TEST(TestSparseBinaryOperator,
-     operator_product_sparse_matrix_and_vector) {
+TEST(TestSparseBinaryOperator, operator_product_sparse_matrix_and_vector) {
     std::vector<double> values         = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
     std::vector<int>    row_indices    = {0, 0, 1, 1, 2, 2};
     std::vector<int>    column_indices = {0, 2, 1, 3, 0, 2};
@@ -132,8 +131,7 @@ TEST(TestSparseBinaryOperator,
 }
 
 /*****************************************************************************/
-TEST(TestSparseBinaryOperator,
-     operator_product_sparse_matrix_and_diagonal) {
+TEST(TestSparseBinaryOperator, operator_product_sparse_matrix_and_diagonal) {
     std::vector<double> values         = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
     std::vector<int>    row_indices    = {0, 0, 1, 1, 2, 2};
     std::vector<int>    column_indices = {0, 2, 1, 3, 0, 2};
@@ -154,8 +152,7 @@ TEST(TestSparseBinaryOperator,
 }
 
 /*****************************************************************************/
-TEST(TestSparseBinaryOperator,
-     operator_product_diagonal_and_sparse_matrix) {
+TEST(TestSparseBinaryOperator, operator_product_diagonal_and_sparse_matrix) {
     std::vector<double> values         = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
     std::vector<int>    row_indices    = {0, 0, 1, 1, 2, 2};
     std::vector<int>    column_indices = {0, 2, 1, 3, 0, 2};
