@@ -539,10 +539,10 @@ class EvaluationCache {
     /*************************************************************************/
     inline void invalidate_cache(
         const model_component::Variable<T_Variable, T_Expression>
-                           *a_variable_ptr,
+                           *a_VARIABLE_PTR,
         const std::uint16_t a_NEXT_ITERATION) noexcept {
-        if (a_variable_ptr != nullptr) {
-            this->invalidate_cache(*a_variable_ptr, a_NEXT_ITERATION);
+        if (a_VARIABLE_PTR != nullptr) {
+            this->invalidate_cache(*a_VARIABLE_PTR, a_NEXT_ITERATION);
         }
     }
 
@@ -576,11 +576,11 @@ class EvaluationCache {
     /*************************************************************************/
     inline int mutable_variable_index(
         const model_component::Variable<T_Variable, T_Expression>
-            *a_variable_ptr) const noexcept {
-        if (a_variable_ptr == nullptr || !a_variable_ptr->has_global_index()) {
+            *a_VARIABLE_PTR) const noexcept {
+        if (a_VARIABLE_PTR == nullptr || !a_VARIABLE_PTR->has_global_index()) {
             return -1;
         }
-        const int GLOBAL_INDEX = a_variable_ptr->global_index();
+        const int GLOBAL_INDEX = a_VARIABLE_PTR->global_index();
         if (GLOBAL_INDEX >= 0 &&
             GLOBAL_INDEX <
                 static_cast<int>(m_global_to_mutable_variable_indices.size())) {
@@ -814,9 +814,9 @@ class EvaluationCache {
                      VARIABLE.related_constraint_ptrs()) {
                     for (const auto &sensitivity :
                          constraint_ptr->expression().sensitivities()) {
-                        const auto *other_variable_ptr = sensitivity.first;
+                        const auto *OTHER_VARIABLE_PTR = sensitivity.first;
                         const int   OTHER_INDEX =
-                            this->mutable_variable_index(other_variable_ptr);
+                            this->mutable_variable_index(OTHER_VARIABLE_PTR);
                         if (OTHER_INDEX >= 0 && OTHER_INDEX != i) {
                             if (counter[OTHER_INDEX]++ == 0) {
                                 affected.push_back(OTHER_INDEX);

@@ -21,8 +21,8 @@ struct ProfileNode {
     long long                 count;
 
     /*************************************************************************/
-    ProfileNode(const std::string& a_name = "", ProfileNode* a_parent = nullptr)
-        : name(a_name),
+    ProfileNode(const std::string& a_NAME = "", ProfileNode* a_parent = nullptr)
+        : name(a_NAME),
           parent(a_parent),
           children(),
           total_time(0.0),
@@ -31,14 +31,14 @@ struct ProfileNode {
     }
 
     /*************************************************************************/
-    ProfileNode(const ProfileNode& a_other, ProfileNode* a_parent = nullptr)
-        : name(a_other.name),
+    ProfileNode(const ProfileNode& a_OTHER, ProfileNode* a_parent = nullptr)
+        : name(a_OTHER.name),
           parent(a_parent),
           children(),
-          total_time(a_other.total_time),
-          start_time(a_other.start_time),
-          count(a_other.count) {
-        for (const auto* child : a_other.children) {
+          total_time(a_OTHER.total_time),
+          start_time(a_OTHER.start_time),
+          count(a_OTHER.count) {
+        for (const auto* child : a_OTHER.children) {
             this->children.push_back(new ProfileNode(*child, this));
         }
     }
@@ -54,13 +54,13 @@ struct ProfileNode {
     ProfileNode& operator=(const ProfileNode&) = delete;
 
     /*************************************************************************/
-    inline ProfileNode* find_or_create_child(const char* a_name) {
+    inline ProfileNode* find_or_create_child(const char* a_NAME) {
         for (auto* child : this->children) {
-            if (child->name == a_name) {
+            if (child->name == a_NAME) {
                 return child;
             }
         }
-        auto* new_child = new ProfileNode(a_name, this);
+        auto* new_child = new ProfileNode(a_NAME, this);
         this->children.push_back(new_child);
         return new_child;
     }
@@ -89,8 +89,8 @@ struct ProfileNode {
         if (this->children.empty()) {
             return 0.0;
         }
-        const double diff = this->total_time - this->children_total_time();
-        return diff > 0.0 ? diff : 0.0;
+        const double DIFF = this->total_time - this->children_total_time();
+        return DIFF > 0.0 ? DIFF : 0.0;
     }
 };
 

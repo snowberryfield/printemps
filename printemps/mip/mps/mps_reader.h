@@ -208,8 +208,9 @@ class MPSReader {
                 continue;
             }
 
-            const auto &OBJ_NAME = m_mip_ptr->objective.name;
-            if (!OBJ_NAME.empty() && EXPRESSION_NAME_SV == OBJ_NAME) {
+            const auto &OBJECTIVE_NAME = m_mip_ptr->objective.name;
+            if (!OBJECTIVE_NAME.empty() &&
+                EXPRESSION_NAME_SV == OBJECTIVE_NAME) {
                 m_mip_ptr->objective.sensitivities.emplace_back(column_id,
                                                                 SENSITIVITY);
             } else {

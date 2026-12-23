@@ -183,17 +183,17 @@ class IntegerMoveGenerator
     /*************************************************************************/
     inline void collect_moves(
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_objective_improvable_variable_ptrs,
+            *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_feasibility_improvable_variable_ptrs,
+            *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
         std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
         [[maybe_unused]] const bool a_IS_GLOBAL_SEARCH = false) override {
         const bool HAS_OBJECTIVE =
-            (a_objective_improvable_variable_ptrs != nullptr) &&
-            (!a_objective_improvable_variable_ptrs->empty());
+            (a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS != nullptr) &&
+            (!a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS->empty());
         const bool HAS_FEASIBILITY =
-            (a_feasibility_improvable_variable_ptrs != nullptr) &&
-            (!a_feasibility_improvable_variable_ptrs->empty());
+            (a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS != nullptr) &&
+            (!a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS->empty());
 
         if (!HAS_OBJECTIVE && !HAS_FEASIBILITY) {
             return;
@@ -214,7 +214,7 @@ class IntegerMoveGenerator
 
         if (!HAS_OBJECTIVE && HAS_FEASIBILITY) {
             for (const auto *variable_ptr :
-                 *a_feasibility_improvable_variable_ptrs) {
+                 *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS) {
                 collect_moves_without_check(variable_ptr);
             }
             return;
@@ -222,7 +222,7 @@ class IntegerMoveGenerator
 
         if (HAS_OBJECTIVE && !HAS_FEASIBILITY) {
             for (const auto *variable_ptr :
-                 *a_objective_improvable_variable_ptrs) {
+                 *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS) {
                 collect_moves_without_check(variable_ptr);
             }
             return;
@@ -243,11 +243,11 @@ class IntegerMoveGenerator
             }
         };
 
-        for (const auto *variable_ptr : *a_objective_improvable_variable_ptrs) {
+        for (const auto *variable_ptr : *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS) {
             collect_moves_for_variable(variable_ptr);
         }
         for (const auto *variable_ptr :
-             *a_feasibility_improvable_variable_ptrs) {
+             *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS) {
             collect_moves_for_variable(variable_ptr);
         }
 

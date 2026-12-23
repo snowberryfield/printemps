@@ -222,7 +222,7 @@ class ComponentCreator {
     /*************************************************************************/
     inline model_component::ExpressionProxy<T_Variable, T_Expression> &
     create_expressions(const std::string &a_NAME,  //
-                       int                a_NUMBER_OF_ELEMENTS) {
+                       const int          a_NUMBER_OF_ELEMENTS) {
         auto     &model       = *m_model_ptr;
         const int PROXY_INDEX = model.m_expression_proxies.size();
         this->validate_component_creation(
@@ -301,7 +301,7 @@ class ComponentCreator {
     /*************************************************************************/
     inline model_component::ConstraintProxy<T_Variable, T_Expression> &
     create_constraints(const std::string &a_NAME,  //
-                       int                a_NUMBER_OF_ELEMENTS) {
+                       const int          a_NUMBER_OF_ELEMENTS) {
         auto     &model       = *m_model_ptr;
         const int PROXY_INDEX = model.m_constraint_proxies.size();
         this->validate_component_creation(

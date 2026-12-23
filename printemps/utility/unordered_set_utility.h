@@ -12,14 +12,14 @@ template <class T>
 inline std::unordered_set<T> intersection_set(
     const std::unordered_set<T> &a_FIRST,
     const std::unordered_set<T> &a_SECOND) {
-    const auto &shorter =
+    const auto &SHORTER =
         (a_FIRST.size() < a_SECOND.size()) ? a_FIRST : a_SECOND;
-    const auto &longer =
+    const auto &LONGER =
         (a_FIRST.size() < a_SECOND.size()) ? a_SECOND : a_FIRST;
 
     std::unordered_set<T> result;
-    for (const auto &item : shorter) {
-        if (longer.find(item) != longer.end()) {
+    for (const auto &item : SHORTER) {
+        if (LONGER.find(item) != LONGER.end()) {
             result.insert(item);
         }
     }

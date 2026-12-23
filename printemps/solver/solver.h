@@ -851,12 +851,12 @@ class Solver {
         } else {
             const auto& SEQUENCE = m_option.general.algorithm_sequence;
             for (std::size_t i = 0; i < SEQUENCE.size(); i++) {
-                const auto algorithm = SEQUENCE[i];
-                this->run_algorithm(algorithm);
+                const auto ALGORITHM = SEQUENCE[i];
+                this->run_algorithm(ALGORITHM);
                 if (this->should_terminate_early()) {
                     const std::string ALGORITHM_NAME =
                         option::algorithm_type::AlgorithmTypeInverseMap.at(
-                            algorithm);
+                            ALGORITHM);
                     const bool HAS_REMAINING = (i + 1 < SEQUENCE.size());
                     utility::print_message(
                         ALGORITHM_NAME +

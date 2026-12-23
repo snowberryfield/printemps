@@ -239,12 +239,12 @@ class LocalSearchCore {
             accept_feasibility_improvable = true;
         }
 
-        const bool is_global_search = (STATE.iteration == 0);
+        const bool IS_GLOBAL_SEARCH = (STATE.iteration == 0);
         m_model_ptr->neighborhood().update_moves(
             accept_all,                     //
             accept_objective_improvable,    //
             accept_feasibility_improvable,  //
-            is_global_search);
+            IS_GLOBAL_SEARCH);
 
         m_state_manager.set_number_of_moves(
             m_model_ptr->neighborhood().move_ptrs().size());

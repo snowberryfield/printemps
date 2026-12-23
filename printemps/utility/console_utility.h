@@ -70,7 +70,7 @@ inline void print_double_line(const bool a_IS_ENABLED) {
 }
 
 /******************************************************************************/
-inline void print_line_break(int        a_NUMBER_OF_LINE_BREAKS,
+inline void print_line_break(const int  a_NUMBER_OF_LINE_BREAKS,
                              const bool a_IS_ENABLED) {
     if (!a_IS_ENABLED) {
         return;

@@ -102,17 +102,17 @@ class BinaryMoveGenerator
     /*************************************************************************/
     inline void collect_moves(
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_objective_improvable_variable_ptrs,
+            *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_feasibility_improvable_variable_ptrs,
+            *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
         std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
         [[maybe_unused]] const bool a_IS_GLOBAL_SEARCH = false) override {
         const bool HAS_OBJECTIVE =
-            (a_objective_improvable_variable_ptrs != nullptr) &&
-            (!a_objective_improvable_variable_ptrs->empty());
+            (a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS != nullptr) &&
+            (!a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS->empty());
         const bool HAS_FEASIBILITY =
-            (a_feasibility_improvable_variable_ptrs != nullptr) &&
-            (!a_feasibility_improvable_variable_ptrs->empty());
+            (a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS != nullptr) &&
+            (!a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS->empty());
 
         if (!HAS_OBJECTIVE && !HAS_FEASIBILITY) {
             return;
@@ -120,7 +120,7 @@ class BinaryMoveGenerator
 
         if (!HAS_OBJECTIVE && HAS_FEASIBILITY) {
             for (const auto *variable_ptr :
-                 *a_feasibility_improvable_variable_ptrs) {
+                 *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS) {
                 const int VARIABLE_INDEX = this->move_index(variable_ptr);
                 if (VARIABLE_INDEX >= 0) {
                     a_move_ptrs->push_back(&this->m_moves[VARIABLE_INDEX]);
@@ -131,7 +131,7 @@ class BinaryMoveGenerator
 
         if (HAS_OBJECTIVE && !HAS_FEASIBILITY) {
             for (const auto *variable_ptr :
-                 *a_objective_improvable_variable_ptrs) {
+                 *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS) {
                 const int VARIABLE_INDEX = this->move_index(variable_ptr);
                 if (VARIABLE_INDEX >= 0) {
                     a_move_ptrs->push_back(&this->m_moves[VARIABLE_INDEX]);
@@ -141,7 +141,7 @@ class BinaryMoveGenerator
         }
 
         const int START = static_cast<int>(a_move_ptrs->size());
-        for (const auto *variable_ptr : *a_objective_improvable_variable_ptrs) {
+        for (const auto *variable_ptr : *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS) {
             const int VARIABLE_INDEX = this->move_index(variable_ptr);
             if (VARIABLE_INDEX >= 0 && !this->m_flags.get(VARIABLE_INDEX)) {
                 this->m_flags.set(VARIABLE_INDEX, true);
@@ -149,7 +149,7 @@ class BinaryMoveGenerator
             }
         }
         for (const auto *variable_ptr :
-             *a_feasibility_improvable_variable_ptrs) {
+             *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS) {
             const int VARIABLE_INDEX = this->move_index(variable_ptr);
             if (VARIABLE_INDEX >= 0 && !this->m_flags.get(VARIABLE_INDEX)) {
                 this->m_flags.set(VARIABLE_INDEX, true);

@@ -51,18 +51,18 @@ class Profiler {
     }
 
     /*************************************************************************/
-    inline json::JSONObject node_to_json(const ProfileNode* a_node) const {
+    inline json::JSONObject node_to_json(const ProfileNode* a_NODE) const {
         json::JSONObject object;
-        object.emplace_back("name", a_node->name);
-        object.emplace_back("total_time", a_node->total_time);
-        if (!a_node->children.empty()) {
-            object.emplace_back("other_time", a_node->other_time());
+        object.emplace_back("name", a_NODE->name);
+        object.emplace_back("total_time", a_NODE->total_time);
+        if (!a_NODE->children.empty()) {
+            object.emplace_back("other_time", a_NODE->other_time());
         }
-        object.emplace_back("count", a_node->count);
+        object.emplace_back("count", a_NODE->count);
 
-        if (!a_node->children.empty()) {
+        if (!a_NODE->children.empty()) {
             json::JSONArray children_array;
-            for (const auto* child : a_node->children) {
+            for (const auto* child : a_NODE->children) {
                 children_array.emplace_back(this->node_to_json(child));
             }
             object.emplace_back("children", children_array);
@@ -72,39 +72,39 @@ class Profiler {
 
     /*************************************************************************/
     inline void append_node_recursive(std::string*       a_output,
-                                      const ProfileNode* a_node,
+                                      const ProfileNode* a_NODE,
                                       const int          a_DEPTH,
                                       const double       a_TOTAL_TIME) const {
         const std::string INDENT(static_cast<std::size_t>(a_DEPTH), ' ');
         const std::string DISPLAY_NAME =
-            format_section_name(INDENT, a_node->name);
+            format_section_name(INDENT, a_NODE->name);
 
         const double AVERAGE =
-            a_node->count > 0
-                ? a_node->total_time / static_cast<double>(a_node->count)
+            a_NODE->count > 0
+                ? a_NODE->total_time / static_cast<double>(a_NODE->count)
                 : 0.0;
         const double RATIO = a_TOTAL_TIME > 0.0
-                                 ? a_node->total_time / a_TOTAL_TIME * 100.0
+                                 ? a_NODE->total_time / a_TOTAL_TIME * 100.0
                                  : 0.0;
 
         char row[160];
         std::snprintf(row, sizeof(row), " %-44s | %9.3e | %9.3e | %6.2f%% \n",
-                      DISPLAY_NAME.c_str(), a_node->total_time, AVERAGE, RATIO);
+                      DISPLAY_NAME.c_str(), a_NODE->total_time, AVERAGE, RATIO);
         a_output->append(row);
 
         // Recursively append children
-        for (const auto* child : a_node->children) {
+        for (const auto* child : a_NODE->children) {
             this->append_node_recursive(a_output, child, a_DEPTH + 1,
                                         a_TOTAL_TIME);
         }
 
         // Append (other) time if the node has children and unaccounted time
-        if (!a_node->children.empty()) {
-            const double OTHER = a_node->other_time();
+        if (!a_NODE->children.empty()) {
+            const double OTHER = a_NODE->other_time();
             const double OTHER_RATIO =
                 a_TOTAL_TIME > 0.0 ? OTHER / a_TOTAL_TIME * 100.0 : 0.0;
             const double OTHER_AVERAGE =
-                a_node->count > 0 ? OTHER / static_cast<double>(a_node->count)
+                a_NODE->count > 0 ? OTHER / static_cast<double>(a_NODE->count)
                                   : 0.0;
 
             const std::string OTHER_NAME =
@@ -125,19 +125,19 @@ class Profiler {
     }
 
     /*************************************************************************/
-    Profiler(const Profiler& a_other)
-        : m_root(a_other.m_root, nullptr),
+    Profiler(const Profiler& a_OTHER)
+        : m_root(a_OTHER.m_root, nullptr),
           m_current_node(&m_root),
-          m_is_enabled(a_other.m_is_enabled) {
+          m_is_enabled(a_OTHER.m_is_enabled) {
     }
 
     /*************************************************************************/
-    Profiler& operator=(const Profiler& a_other) {
-        if (this != &a_other) {
+    Profiler& operator=(const Profiler& a_OTHER) {
+        if (this != &a_OTHER) {
             m_root.~ProfileNode();
-            new (&m_root) ProfileNode(a_other.m_root, nullptr);
+            new (&m_root) ProfileNode(a_OTHER.m_root, nullptr);
             m_current_node = &m_root;
-            m_is_enabled   = a_other.m_is_enabled;
+            m_is_enabled   = a_OTHER.m_is_enabled;
         }
         return *this;
     }
@@ -196,8 +196,8 @@ class Profiler {
     /*************************************************************************/
     inline void stop_node(ProfileNode* a_node,
                           ProfileNode* a_previous_node) noexcept {
-        const double now = TimeKeeper::get_time();
-        a_node->total_time += (now - a_node->start_time);
+        const double NOW = TimeKeeper::get_time();
+        a_node->total_time += (NOW - a_node->start_time);
         m_current_node = a_previous_node;
     }
 

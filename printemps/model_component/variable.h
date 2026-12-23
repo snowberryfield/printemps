@@ -289,7 +289,7 @@ class alignas(64) Variable {
     }
 
     /*************************************************************************/
-    inline void set_value(T_Variable a_VALUE) {
+    inline void set_value(const T_Variable a_VALUE) {
         if (m_value != a_VALUE && this->is_fixed()) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,

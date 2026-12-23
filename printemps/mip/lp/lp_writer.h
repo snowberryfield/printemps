@@ -97,13 +97,13 @@ class LPWriter {
         /*********************************************************************/
         oss << (a_MIP.objective.is_minimization ? "Minimize\n" : "Maximize\n");
 
-        const std::string OBJ_PREFIX =
+        const std::string OBJECTIVE_PREFIX =
             a_MIP.objective.name.empty()
                 ? " "
                 : (" " + utility::delete_space(a_MIP.objective.name) + ": ");
-        oss << OBJ_PREFIX;
+        oss << OBJECTIVE_PREFIX;
         append_linear_terms(oss, a_MIP.objective.sensitivities, a_MIP.variables,
-                            a_MIP.objective.constant, OBJ_PREFIX.size());
+                            a_MIP.objective.constant, OBJECTIVE_PREFIX.size());
         oss << '\n';
 
         /*********************************************************************/

@@ -615,7 +615,7 @@ class ProblemSizeReducerBasic {
             auto variable_lower_bound = variable_ptr->lower_bound();
             auto variable_upper_bound = variable_ptr->upper_bound();
 
-            auto bound_temp =
+            auto bound_temporary =
                 -(constraint_fixed_term_value + CONSTRAINT_CONSTANT_VALUE) /
                 coefficient;
 
@@ -629,7 +629,7 @@ class ProblemSizeReducerBasic {
                 actions.push_back(
                     ProblemReductionAction<T_Variable, T_Expression>::
                         fix_variable(
-                            variable_ptr, bound_temp,
+                            variable_ptr, bound_temporary,
                             ProblemReductionReason::ImplicitFixedVariable,
                             a_constraint_ptr));
             } else if ((a_constraint_ptr->sense() ==
@@ -638,7 +638,7 @@ class ProblemSizeReducerBasic {
                        (a_constraint_ptr->sense() ==
                             model_component::ConstraintSense::Greater &&
                         coefficient < 0)) {
-                const double BOUND_FLOOR = std::floor(bound_temp);
+                const double BOUND_FLOOR = std::floor(bound_temporary);
                 if (std::isfinite(BOUND_FLOOR) &&
                     std::abs(BOUND_FLOOR) < static_cast<double>(BOUND_LIMIT)) {
                     auto bound_floor = static_cast<T_Variable>(BOUND_FLOOR);
@@ -663,7 +663,7 @@ class ProblemSizeReducerBasic {
                        (a_constraint_ptr->sense() ==
                             model_component::ConstraintSense::Less &&
                         coefficient < 0)) {
-                const double BOUND_CEIL = std::ceil(bound_temp);
+                const double BOUND_CEIL = std::ceil(bound_temporary);
                 if (std::isfinite(BOUND_CEIL) &&
                     std::abs(BOUND_CEIL) < static_cast<double>(BOUND_LIMIT)) {
                     auto bound_ceil = static_cast<T_Variable>(BOUND_CEIL);
@@ -698,10 +698,10 @@ class ProblemSizeReducerBasic {
             auto variable_upper_bound = variable_ptr->upper_bound();
 
             if (a_constraint_ptr->is_greater_or_equal()) {
-                auto bound_temp = -(constraint_upper_bound -
-                                    coefficient * variable_upper_bound) /
-                                  coefficient;
-                const double BOUND_CEIL = std::ceil(bound_temp);
+                auto bound_temporary = -(constraint_upper_bound -
+                                         coefficient * variable_upper_bound) /
+                                       coefficient;
+                const double BOUND_CEIL = std::ceil(bound_temporary);
                 if (std::isfinite(BOUND_CEIL) &&
                     std::abs(BOUND_CEIL) < static_cast<double>(BOUND_LIMIT)) {
                     auto bound_ceil = static_cast<T_Variable>(BOUND_CEIL);
@@ -717,10 +717,10 @@ class ProblemSizeReducerBasic {
                 }
             }
             if (a_constraint_ptr->is_less_or_equal()) {
-                auto bound_temp = -(constraint_lower_bound -
-                                    coefficient * variable_lower_bound) /
-                                  coefficient;
-                const double BOUND_FLOOR = std::floor(bound_temp);
+                auto bound_temporary = -(constraint_lower_bound -
+                                         coefficient * variable_lower_bound) /
+                                       coefficient;
+                const double BOUND_FLOOR = std::floor(bound_temporary);
                 if (std::isfinite(BOUND_FLOOR) &&
                     std::abs(BOUND_FLOOR) < static_cast<double>(BOUND_LIMIT)) {
                     auto bound_floor = static_cast<T_Variable>(BOUND_FLOOR);
@@ -748,10 +748,10 @@ class ProblemSizeReducerBasic {
             auto variable_upper_bound = variable_ptr->upper_bound();
 
             if (a_constraint_ptr->is_greater_or_equal()) {
-                auto bound_temp = -(constraint_upper_bound -
-                                    coefficient * variable_lower_bound) /
-                                  coefficient;
-                const double BOUND_FLOOR = std::floor(bound_temp);
+                auto bound_temporary = -(constraint_upper_bound -
+                                         coefficient * variable_lower_bound) /
+                                       coefficient;
+                const double BOUND_FLOOR = std::floor(bound_temporary);
                 if (std::isfinite(BOUND_FLOOR) &&
                     std::abs(BOUND_FLOOR) < static_cast<double>(BOUND_LIMIT)) {
                     auto bound_floor = static_cast<T_Variable>(BOUND_FLOOR);
@@ -767,10 +767,10 @@ class ProblemSizeReducerBasic {
                 }
             }
             if (a_constraint_ptr->is_less_or_equal()) {
-                auto bound_temp = -(constraint_lower_bound -
-                                    coefficient * variable_upper_bound) /
-                                  coefficient;
-                const double BOUND_CEIL = std::ceil(bound_temp);
+                auto bound_temporary = -(constraint_lower_bound -
+                                         coefficient * variable_upper_bound) /
+                                       coefficient;
+                const double BOUND_CEIL = std::ceil(bound_temporary);
                 if (std::isfinite(BOUND_CEIL) &&
                     std::abs(BOUND_CEIL) < static_cast<double>(BOUND_LIMIT)) {
                     auto bound_ceil = static_cast<T_Variable>(BOUND_CEIL);

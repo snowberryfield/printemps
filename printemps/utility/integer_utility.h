@@ -58,22 +58,22 @@ inline int decimal_places(const double a_VALUE,
 
 /******************************************************************************/
 inline int luby_value(const int a_INDEX) noexcept {
-    int x    = (a_INDEX > 0) ? (a_INDEX - 1) : 0;
-    int size = 1;
-    int seq  = 0;
+    int x        = (a_INDEX > 0) ? (a_INDEX - 1) : 0;
+    int size     = 1;
+    int sequence = 0;
     while (size < x + 1) {
         size = (size << 1) + 1;
-        seq++;
+        sequence++;
     }
     while (size - 1 != x) {
         size = (size - 1) >> 1;
-        seq--;
+        sequence--;
         x = x % size;
     }
-    if (seq >= 30) {
+    if (sequence >= 30) {
         return 1 << 30;
     }
-    return 1 << seq;
+    return 1 << sequence;
 }
 }  // namespace printemps::utility
 

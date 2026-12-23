@@ -992,7 +992,7 @@ class TabuSearchController {
 
     /*************************************************************************/
     inline void print_improvability_screening_mode(
-        bool a_IS_ENABLED_PRINT) const {
+        const bool a_IS_ENABLED_PRINT) const {
         const auto& STATE = m_state_manager.state();
         const auto  MODE_STR =
             option::improvability_screening_mode::

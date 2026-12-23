@@ -169,47 +169,47 @@ class FixedSizeHashMap {
     /*************************************************************************/
     /// Move constructor
     FixedSizeHashMap(
-        FixedSizeHashMap<T_Key, T_Value, T_Hash> &&a_OTHER) noexcept {
-        m_shift_size          = a_OTHER.m_shift_size;
-        m_bucket_size         = a_OTHER.m_bucket_size;
-        m_mask                = a_OTHER.m_mask;
-        m_is_memory_allocated = a_OTHER.m_is_memory_allocated;
-        m_keys                = a_OTHER.m_keys;
-        m_values              = a_OTHER.m_values;
-        m_is_occupied         = a_OTHER.m_is_occupied;
+        FixedSizeHashMap<T_Key, T_Value, T_Hash> &&a_other) noexcept {
+        m_shift_size          = a_other.m_shift_size;
+        m_bucket_size         = a_other.m_bucket_size;
+        m_mask                = a_other.m_mask;
+        m_is_memory_allocated = a_other.m_is_memory_allocated;
+        m_keys                = a_other.m_keys;
+        m_values              = a_other.m_values;
+        m_is_occupied         = a_other.m_is_occupied;
 
-        a_OTHER.m_is_memory_allocated = false;
-        a_OTHER.m_keys                = nullptr;
-        a_OTHER.m_values              = nullptr;
-        a_OTHER.m_is_occupied =
+        a_other.m_is_memory_allocated = false;
+        a_other.m_keys                = nullptr;
+        a_other.m_values              = nullptr;
+        a_other.m_is_occupied =
             const_cast<bool *>(&FixedSizeHashMapConstant::EMPTY_OCCUPIED);
-        a_OTHER.initialize();
+        a_other.initialize();
     }
 
     /*************************************************************************/
     /// Move assignment
     FixedSizeHashMap<T_Key, T_Value, T_Hash> &operator=(
-        FixedSizeHashMap<T_Key, T_Value, T_Hash> &&a_OTHER) noexcept {
-        if (this != &a_OTHER) {
+        FixedSizeHashMap<T_Key, T_Value, T_Hash> &&a_other) noexcept {
+        if (this != &a_other) {
             if (m_is_memory_allocated) {
                 delete[] m_is_occupied;
                 delete[] m_keys;
                 delete[] m_values;
             }
-            m_shift_size          = a_OTHER.m_shift_size;
-            m_bucket_size         = a_OTHER.m_bucket_size;
-            m_mask                = a_OTHER.m_mask;
-            m_is_memory_allocated = a_OTHER.m_is_memory_allocated;
-            m_keys                = a_OTHER.m_keys;
-            m_values              = a_OTHER.m_values;
-            m_is_occupied         = a_OTHER.m_is_occupied;
+            m_shift_size          = a_other.m_shift_size;
+            m_bucket_size         = a_other.m_bucket_size;
+            m_mask                = a_other.m_mask;
+            m_is_memory_allocated = a_other.m_is_memory_allocated;
+            m_keys                = a_other.m_keys;
+            m_values              = a_other.m_values;
+            m_is_occupied         = a_other.m_is_occupied;
 
-            a_OTHER.m_is_memory_allocated = false;
-            a_OTHER.m_keys                = nullptr;
-            a_OTHER.m_values              = nullptr;
-            a_OTHER.m_is_occupied =
+            a_other.m_is_memory_allocated = false;
+            a_other.m_keys                = nullptr;
+            a_other.m_values              = nullptr;
+            a_other.m_is_occupied =
                 const_cast<bool *>(&FixedSizeHashMapConstant::EMPTY_OCCUPIED);
-            a_OTHER.initialize();
+            a_other.initialize();
         }
         return *this;
     }

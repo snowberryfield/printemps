@@ -25,10 +25,10 @@ class CDCLClauseReducer {
     static inline void mark_locked_clauses(
         const int a_ORIGINAL_CLAUSE_COUNT, const int a_TOTAL_CLAUSES,
         const std::vector<CDCLVariable>& a_VARIABLES,
-        const std::vector<int>*          a_trail_ptr,
+        const std::vector<int>*          a_TRAIL_PTR,
         std::vector<uint8_t>*            a_is_locked_ptr) {
-        if (a_trail_ptr != nullptr) {
-            for (const int variable_index : *a_trail_ptr) {
+        if (a_TRAIL_PTR != nullptr) {
+            for (const int variable_index : *a_TRAIL_PTR) {
                 const auto& REASON =
                     a_VARIABLES[variable_index].reason_constraint;
                 if (REASON.type == CDCLConstraintType::CLAUSE &&
@@ -57,7 +57,7 @@ class CDCLClauseReducer {
         const int a_ORIGINAL_CLAUSE_COUNT, const int a_TOTAL_CLAUSES,
         const std::vector<int>&    a_OLD_TO_NEW,
         std::vector<CDCLVariable>* a_variables_ptr,
-        const std::vector<int>*    a_trail_ptr) {
+        const std::vector<int>*    a_TRAIL_PTR) {
         auto remap_single = [&](CDCLVariable* a_variable_ptr) {
             if (a_variable_ptr->reason_constraint.type ==
                 CDCLConstraintType::CLAUSE) {
@@ -78,8 +78,8 @@ class CDCLClauseReducer {
             }
         };
 
-        if (a_trail_ptr != nullptr) {
-            for (const int variable_index : *a_trail_ptr) {
+        if (a_TRAIL_PTR != nullptr) {
+            for (const int variable_index : *a_TRAIL_PTR) {
                 remap_single(&(*a_variables_ptr)[variable_index]);
             }
         } else {
@@ -96,7 +96,7 @@ class CDCLClauseReducer {
         const int       a_LITERAL_BLOCK_DISTANCE_PROTECTION_THRESHOLD,
         CDCLClausePool* a_clause_pool_ptr, CDCLWatcher* a_watcher_ptr,
         std::vector<CDCLVariable>* a_variables_ptr,
-        const std::vector<int>*    a_trail_ptr = nullptr) {
+        const std::vector<int>*    a_TRAIL_PTR = nullptr) {
         const int TOTAL_CLAUSES = a_clause_pool_ptr->number_of_clauses();
         const int ORIGINAL_CLAUSE_COUNT =
             a_clause_pool_ptr->number_of_original_clauses();
@@ -107,7 +107,7 @@ class CDCLClauseReducer {
 
         std::vector<uint8_t> is_locked(LEARNED_SLOT_COUNT, 0);
         mark_locked_clauses(ORIGINAL_CLAUSE_COUNT, TOTAL_CLAUSES,
-                            *a_variables_ptr, a_trail_ptr, &is_locked);
+                            *a_variables_ptr, a_TRAIL_PTR, &is_locked);
 
         std::vector<std::pair<int, int>> candidates;
         candidates.reserve(LEARNED_SLOT_COUNT);
@@ -153,7 +153,7 @@ class CDCLClauseReducer {
         a_clause_pool_ptr->compact_learned_clauses(&old_to_new);
 
         remap_variable_reasons(ORIGINAL_CLAUSE_COUNT, TOTAL_CLAUSES, old_to_new,
-                               a_variables_ptr, a_trail_ptr);
+                               a_variables_ptr, a_TRAIL_PTR);
         a_watcher_ptr->remap(ORIGINAL_CLAUSE_COUNT, old_to_new,
                              HAS_LEARNED_BINARY_CLAUSES);
 

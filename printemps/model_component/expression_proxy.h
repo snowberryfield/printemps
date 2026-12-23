@@ -47,7 +47,7 @@ class ExpressionProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    ExpressionProxy(int a_ID, const std::vector<int> &a_SHAPE)
+    ExpressionProxy(const int a_ID, const std::vector<int> &a_SHAPE)
         : multi_array::MultiArrayShape(a_ID, a_SHAPE) {
         this->setup_expressions();
     }

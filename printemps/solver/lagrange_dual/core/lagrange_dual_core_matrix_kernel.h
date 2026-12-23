@@ -447,9 +447,9 @@ class LagrangeDualCoreMatrixKernel {
     }
 
     /*************************************************************************/
-    inline void setup(const matrix_model::MatrixModel* a_instance_ptr) {
+    inline void setup(const matrix_model::MatrixModel* a_INSTANCE_PTR) {
         this->initialize();
-        m_instance_ptr = a_instance_ptr;
+        m_instance_ptr = a_INSTANCE_PTR;
 
         const auto& INSTANCE              = *m_instance_ptr;
         const int   NUMBER_OF_CONSTRAINTS = INSTANCE.number_of_constraints;

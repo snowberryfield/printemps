@@ -25,8 +25,8 @@ class StateExporter {
     }
 
     /*************************************************************************/
-    StateExporter(const model::Model<T_Variable, T_Expression> *a_model_ptr) {
-        this->setup(a_model_ptr);
+    StateExporter(const model::Model<T_Variable, T_Expression> *a_MODEL_PTR) {
+        this->setup(a_MODEL_PTR);
     }
 
     /*************************************************************************/
@@ -36,9 +36,9 @@ class StateExporter {
 
     /*************************************************************************/
     inline void setup(
-        const model::Model<T_Variable, T_Expression> *a_model_ptr) noexcept {
+        const model::Model<T_Variable, T_Expression> *a_MODEL_PTR) noexcept {
         this->initialize();
-        m_model_ptr = a_model_ptr;
+        m_model_ptr = a_MODEL_PTR;
     }
 
     /*************************************************************************/
@@ -84,7 +84,7 @@ class StateExporter {
             multi_array::ValueProxy<T_Value> expression_parameter_proxy(
                 proxy.index(), proxy.shape());
             expression_parameter_proxy.fill(a_VALUE);
-            int NUMBER_OF_ELEMENTS = proxy.number_of_elements();
+            const int NUMBER_OF_ELEMENTS = proxy.number_of_elements();
             for (int i = 0; i < NUMBER_OF_ELEMENTS; i++) {
                 expression_parameter_proxy.flat_indexed_names(i) =
                     proxy.flat_indexed_expressions(i).name();
@@ -155,7 +155,7 @@ class StateExporter {
     /*************************************************************************/
     inline std::vector<multi_array::ValueProxy<long>>
     export_update_count_proxies(const solver::Memory<T_Variable, T_Expression>
-                                    *a_memory_ptr = nullptr) const {
+                                    *a_MEMORY_PTR = nullptr) const {
         const auto &MODEL = *m_model_ptr;
 
         std::vector<multi_array::ValueProxy<long>> update_count_proxies;
@@ -173,9 +173,9 @@ class StateExporter {
                 update_count_proxy.flat_indexed_names(i) =
                     proxy.flat_indexed_variables(i).name();
                 update_count_proxy.flat_indexed_values(i) =
-                    (a_memory_ptr != nullptr &&
+                    (a_MEMORY_PTR != nullptr &&
                      proxy.flat_indexed_variables(i).has_global_index())
-                        ? a_memory_ptr->update_count(
+                        ? a_MEMORY_PTR->update_count(
                               proxy.flat_indexed_variables(i).global_index())
                         : 0L;
             }
@@ -187,7 +187,7 @@ class StateExporter {
     /*************************************************************************/
     inline std::vector<multi_array::ValueProxy<long>>
     export_violation_count_proxies(
-        const solver::Memory<T_Variable, T_Expression> *a_memory_ptr =
+        const solver::Memory<T_Variable, T_Expression> *a_MEMORY_PTR =
             nullptr) const {
         const auto &MODEL = *m_model_ptr;
 
@@ -206,9 +206,9 @@ class StateExporter {
                 violation_count_proxy.flat_indexed_names(i) =
                     proxy.flat_indexed_constraints(i).name();
                 violation_count_proxy.flat_indexed_values(i) =
-                    (a_memory_ptr != nullptr &&
+                    (a_MEMORY_PTR != nullptr &&
                      proxy.flat_indexed_constraints(i).has_global_index())
-                        ? a_memory_ptr->violation_count(
+                        ? a_MEMORY_PTR->violation_count(
                               proxy.flat_indexed_constraints(i).global_index())
                         : 0L;
             }
@@ -399,14 +399,14 @@ class StateExporter {
     /*************************************************************************/
     inline std::unordered_map<std::string, multi_array::ValueProxy<long>>
     export_named_update_counts(const solver::Memory<T_Variable, T_Expression>
-                                   *a_memory_ptr = nullptr) {
+                                   *a_MEMORY_PTR = nullptr) {
         const auto &MODEL = *m_model_ptr;
 
         std::unordered_map<std::string, multi_array::ValueProxy<long>>
             named_update_counts;
 
         auto update_count_proxies =
-            this->export_update_count_proxies(a_memory_ptr);
+            this->export_update_count_proxies(a_MEMORY_PTR);
 
         const auto &VARIABLE_PROXIES      = MODEL.variable_proxies();
         const int   VARIABLE_PROXIES_SIZE = VARIABLE_PROXIES.size();
@@ -421,14 +421,14 @@ class StateExporter {
     /*************************************************************************/
     inline std::unordered_map<std::string, multi_array::ValueProxy<long>>
     export_named_violation_counts(const solver::Memory<T_Variable, T_Expression>
-                                      *a_memory_ptr = nullptr) {
+                                      *a_MEMORY_PTR = nullptr) {
         const auto &MODEL = *m_model_ptr;
 
         std::unordered_map<std::string, multi_array::ValueProxy<long>>
             named_violation_counts;
 
         auto violation_count_proxies =
-            this->export_violation_count_proxies(a_memory_ptr);
+            this->export_violation_count_proxies(a_MEMORY_PTR);
 
         const auto &CONSTRAINT_PROXIES      = MODEL.constraint_proxies();
         const int   CONSTRAINT_PROXIES_SIZE = CONSTRAINT_PROXIES.size();

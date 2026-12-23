@@ -77,30 +77,30 @@ End
         EXPECT_EQ(original.constraints.size(), restored.constraints.size());
 
         for (const auto &original_variable : original.variables) {
-            const auto &restored_variable =
+            const auto &RESTORED_VARIABLE =
                 restored.variable(original_variable.name);
-            EXPECT_EQ(original_variable.type, restored_variable.type);
-            EXPECT_EQ(original_variable.is_fixed, restored_variable.is_fixed);
+            EXPECT_EQ(original_variable.type, RESTORED_VARIABLE.type);
+            EXPECT_EQ(original_variable.is_fixed, RESTORED_VARIABLE.is_fixed);
             EXPECT_EQ(original_variable.integer_lower_bound,
-                      restored_variable.integer_lower_bound);
+                      RESTORED_VARIABLE.integer_lower_bound);
             EXPECT_EQ(original_variable.integer_upper_bound,
-                      restored_variable.integer_upper_bound);
+                      RESTORED_VARIABLE.integer_upper_bound);
             if (original_variable.is_fixed) {
                 EXPECT_EQ(original_variable.integer_fixed_value,
-                          restored_variable.integer_fixed_value);
+                          RESTORED_VARIABLE.integer_fixed_value);
             }
         }
 
         for (const auto &original_constraint : original.constraints) {
-            const auto &restored_constraint =
+            const auto &RESTORED_CONSTRAINT =
                 restored.constraint(original_constraint.name);
-            EXPECT_EQ(original_constraint.sense, restored_constraint.sense);
-            EXPECT_DOUBLE_EQ(original_constraint.rhs, restored_constraint.rhs);
+            EXPECT_EQ(original_constraint.sense, RESTORED_CONSTRAINT.sense);
+            EXPECT_DOUBLE_EQ(original_constraint.rhs, RESTORED_CONSTRAINT.rhs);
             for (const auto &original_variable : original.variables) {
                 EXPECT_DOUBLE_EQ(
                     find_sensitivity(original_constraint.sensitivities,
                                      original, original_variable.name),
-                    find_sensitivity(restored_constraint.sensitivities,
+                    find_sensitivity(RESTORED_CONSTRAINT.sensitivities,
                                      restored, original_variable.name));
             }
         }
@@ -122,20 +122,20 @@ End
         EXPECT_EQ(from_mps.constraints.size(), from_lp.constraints.size());
 
         for (const auto &original_variable : from_mps.variables) {
-            const auto &restored_variable =
+            const auto &RESTORED_VARIABLE =
                 from_lp.variable(original_variable.name);
-            EXPECT_EQ(original_variable.type, restored_variable.type);
+            EXPECT_EQ(original_variable.type, RESTORED_VARIABLE.type);
             EXPECT_EQ(original_variable.integer_lower_bound,
-                      restored_variable.integer_lower_bound);
+                      RESTORED_VARIABLE.integer_lower_bound);
             EXPECT_EQ(original_variable.integer_upper_bound,
-                      restored_variable.integer_upper_bound);
+                      RESTORED_VARIABLE.integer_upper_bound);
         }
 
         for (const auto &original_constraint : from_mps.constraints) {
-            const auto &restored_constraint =
+            const auto &RESTORED_CONSTRAINT =
                 from_lp.constraint(original_constraint.name);
-            EXPECT_EQ(original_constraint.sense, restored_constraint.sense);
-            EXPECT_DOUBLE_EQ(original_constraint.rhs, restored_constraint.rhs);
+            EXPECT_EQ(original_constraint.sense, RESTORED_CONSTRAINT.sense);
+            EXPECT_DOUBLE_EQ(original_constraint.rhs, RESTORED_CONSTRAINT.rhs);
         }
     }
 }

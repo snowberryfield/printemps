@@ -12,7 +12,7 @@ using namespace printemps;
 class TestMove : public ::testing::Test {
    protected:
     neighborhood::Move<int, double> create_general_move(
-        std::initializer_list<
+        const std::initializer_list<
             std::pair<model_component::Variable<int, double>*, int>>
             a_ALTERATIONS) const {
         neighborhood::Move<int, double> move;

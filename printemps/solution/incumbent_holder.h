@@ -271,7 +271,7 @@ class IncumbentHolder {
     inline int try_update_incumbent(
         model::Model<T_Variable, T_Expression>             *a_model_ptr,
         const SolutionScore                                &a_SCORE,
-        const neighborhood::Move<T_Variable, T_Expression> *a_move_ptr =
+        const neighborhood::Move<T_Variable, T_Expression> *a_MOVE_PTR =
             nullptr) {
         m_model_ptr = a_model_ptr;
 
@@ -293,7 +293,7 @@ class IncumbentHolder {
             m_current_diff.clear();
             m_local_augmented_incumbent_diff.clear();
             m_is_dirty_local_augmented_incumbent_variables = true;
-        } else if (a_move_ptr != nullptr) {
+        } else if (a_MOVE_PTR != nullptr) {
             auto record_alteration =
                 [&](const model_component::Variable<T_Variable, T_Expression>
                         *a_variable_ptr) {
@@ -308,13 +308,13 @@ class IncumbentHolder {
                         m_current_diff[GLOBAL_INDEX] = VALUE;
                     }
                 };
-            if (a_move_ptr->is_univariable_move) {
-                record_alteration(a_move_ptr->univariable.variable_ptr);
-            } else if (a_move_ptr->is_bivariable_move) {
-                record_alteration(a_move_ptr->bivariable.alterations[0].first);
-                record_alteration(a_move_ptr->bivariable.alterations[1].first);
+            if (a_MOVE_PTR->is_univariable_move) {
+                record_alteration(a_MOVE_PTR->univariable.variable_ptr);
+            } else if (a_MOVE_PTR->is_bivariable_move) {
+                record_alteration(a_MOVE_PTR->bivariable.alterations[0].first);
+                record_alteration(a_MOVE_PTR->bivariable.alterations[1].first);
             } else {
-                for (const auto &alteration : a_move_ptr->general.alterations) {
+                for (const auto &alteration : a_MOVE_PTR->general.alterations) {
                     record_alteration(alteration.first);
                 }
             }

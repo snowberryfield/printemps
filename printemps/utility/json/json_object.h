@@ -47,9 +47,9 @@ struct JSONObject {
 
     /*************************************************************************/
     template <class T>
-    inline void emplace_back(std::string&& a_KEY, T&& a_VALUE) {
-        this->map[a_KEY] = this->body.size();
-        this->body.emplace_back(std::move(a_KEY), std::forward<T>(a_VALUE));
+    inline void emplace_back(std::string&& a_key, T&& a_value) {
+        this->map[a_key] = this->body.size();
+        this->body.emplace_back(std::move(a_key), std::forward<T>(a_value));
     }
 
     /*************************************************************************/

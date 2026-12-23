@@ -134,11 +134,11 @@ class MaxSATEvaluationSolver {
     }
 
     /*************************************************************************/
-    inline void on_incumbent(solver::IPGlobalState *a_GLOBAL_STATE) {
-        if (a_GLOBAL_STATE == nullptr) {
+    inline void on_incumbent(solver::IPGlobalState *a_global_state_ptr) {
+        if (a_global_state_ptr == nullptr) {
             return;
         }
-        const auto &HOLDER = a_GLOBAL_STATE->incumbent_holder;
+        const auto &HOLDER = a_global_state_ptr->incumbent_holder;
         if (!HOLDER.is_found_feasible_solution()) {
             return;
         }

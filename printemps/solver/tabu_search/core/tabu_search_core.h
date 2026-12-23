@@ -478,12 +478,12 @@ class TabuSearchCore {
         }
 
         const double START_TIME       = a_time_keeper_ptr->clock();
-        const bool   is_global_search = (STATE.iteration == 0);
+        const bool   IS_GLOBAL_SEARCH = (STATE.iteration == 0);
         m_model_ptr->neighborhood().update_moves(
             accept_all,                     //
             accept_objective_improvable,    //
             accept_feasibility_improvable,  //
-            is_global_search);
+            IS_GLOBAL_SEARCH);
         const double END_TIME = a_time_keeper_ptr->clock();
 
         m_state_manager.update_move_update_statistics(
@@ -733,17 +733,17 @@ class TabuSearchCore {
             return;
         }
 
-        const auto PREV_FIRST = get_first_alteration(STATE.previous_move);
-        const auto CURR_FIRST = get_first_alteration(STATE.current_move);
-        if (PREV_FIRST.first == nullptr || CURR_FIRST.first == nullptr) {
+        const auto PREVIOUS_FIRST = get_first_alteration(STATE.previous_move);
+        const auto CURRENT_FIRST  = get_first_alteration(STATE.current_move);
+        if (PREVIOUS_FIRST.first == nullptr || CURRENT_FIRST.first == nullptr) {
             return;
         }
 
         const auto THRESHOLD = static_cast<float>(
             m_option.neighborhood.chain_move_overlap_rate_threshold);
 
-        const bool FIRST_IS_PREVIOUS =
-            PREV_FIRST.first->global_index() < CURR_FIRST.first->global_index();
+        const bool FIRST_IS_PREVIOUS = PREVIOUS_FIRST.first->global_index() <
+                                       CURRENT_FIRST.first->global_index();
 
         const auto& FIRST_MOVE =
             FIRST_IS_PREVIOUS ? STATE.previous_move : STATE.current_move;

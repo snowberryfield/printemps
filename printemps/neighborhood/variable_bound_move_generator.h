@@ -86,7 +86,7 @@ class VariableBoundMoveGenerator
         const auto &BINOMIAL       = m_binomials[BINOMIAL_INDEX];
 
         if (MOD == 0) {
-            const double TARGET_TEMP =
+            const double TARGET_TEMPORARY =
                 (-BINOMIAL.constant_value -
                  BINOMIAL.coefficients[0] *
                      (BINOMIAL.variable_ptrs[0]->value() + 1)) /
@@ -96,15 +96,15 @@ class VariableBoundMoveGenerator
                  BINOMIAL.sense == model_component::ConstraintSense::Less) ||
                 (BINOMIAL.coefficients[1] < 0 &&
                  BINOMIAL.sense == model_component::ConstraintSense::Greater)) {
-                target = static_cast<T_Variable>(std::floor(TARGET_TEMP));
+                target = static_cast<T_Variable>(std::floor(TARGET_TEMPORARY));
             } else {
-                target = static_cast<T_Variable>(std::ceil(TARGET_TEMP));
+                target = static_cast<T_Variable>(std::ceil(TARGET_TEMPORARY));
             }
             move.bivariable.alterations[0].second =
                 BINOMIAL.variable_ptrs[0]->value() + 1;
             move.bivariable.alterations[1].second = target;
         } else if (MOD == 1) {
-            const double TARGET_TEMP =
+            const double TARGET_TEMPORARY =
                 (-BINOMIAL.constant_value -
                  BINOMIAL.coefficients[0] *
                      (BINOMIAL.variable_ptrs[0]->value() - 1)) /
@@ -114,15 +114,15 @@ class VariableBoundMoveGenerator
                  BINOMIAL.sense == model_component::ConstraintSense::Less) ||
                 (BINOMIAL.coefficients[1] < 0 &&
                  BINOMIAL.sense == model_component::ConstraintSense::Greater)) {
-                target = static_cast<T_Variable>(std::floor(TARGET_TEMP));
+                target = static_cast<T_Variable>(std::floor(TARGET_TEMPORARY));
             } else {
-                target = static_cast<T_Variable>(std::ceil(TARGET_TEMP));
+                target = static_cast<T_Variable>(std::ceil(TARGET_TEMPORARY));
             }
             move.bivariable.alterations[0].second =
                 BINOMIAL.variable_ptrs[0]->value() - 1;
             move.bivariable.alterations[1].second = target;
         } else if (MOD == 2) {
-            const double TARGET_TEMP =
+            const double TARGET_TEMPORARY =
                 (-BINOMIAL.constant_value -
                  BINOMIAL.coefficients[1] *
                      (BINOMIAL.variable_ptrs[1]->value() + 1)) /
@@ -132,15 +132,15 @@ class VariableBoundMoveGenerator
                  BINOMIAL.sense == model_component::ConstraintSense::Less) ||
                 (BINOMIAL.coefficients[0] < 0 &&
                  BINOMIAL.sense == model_component::ConstraintSense::Greater)) {
-                target = static_cast<T_Variable>(std::floor(TARGET_TEMP));
+                target = static_cast<T_Variable>(std::floor(TARGET_TEMPORARY));
             } else {
-                target = static_cast<T_Variable>(std::ceil(TARGET_TEMP));
+                target = static_cast<T_Variable>(std::ceil(TARGET_TEMPORARY));
             }
             move.bivariable.alterations[0].second = target;
             move.bivariable.alterations[1].second =
                 BINOMIAL.variable_ptrs[1]->value() + 1;
         } else {
-            const double TARGET_TEMP =
+            const double TARGET_TEMPORARY =
                 (-BINOMIAL.constant_value -
                  BINOMIAL.coefficients[1] *
                      (BINOMIAL.variable_ptrs[1]->value() - 1)) /
@@ -150,9 +150,9 @@ class VariableBoundMoveGenerator
                  BINOMIAL.sense == model_component::ConstraintSense::Less) ||
                 (BINOMIAL.coefficients[0] < 0 &&
                  BINOMIAL.sense == model_component::ConstraintSense::Greater)) {
-                target = static_cast<T_Variable>(std::floor(TARGET_TEMP));
+                target = static_cast<T_Variable>(std::floor(TARGET_TEMPORARY));
             } else {
-                target = static_cast<T_Variable>(std::ceil(TARGET_TEMP));
+                target = static_cast<T_Variable>(std::ceil(TARGET_TEMPORARY));
             }
             move.bivariable.alterations[0].second = target;
             move.bivariable.alterations[1].second =
@@ -202,14 +202,14 @@ class VariableBoundMoveGenerator
     /*************************************************************************/
     inline void collect_moves(
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_objective_improvable_variable_ptrs,
+            *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_feasibility_improvable_variable_ptrs,
+            *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
         std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
         const bool a_IS_GLOBAL_SEARCH = false) override {
         this->collect_moves_implementation(
-            a_objective_improvable_variable_ptrs,
-            a_feasibility_improvable_variable_ptrs, a_move_ptrs,
+            a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
+            a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS, a_move_ptrs,
             a_IS_GLOBAL_SEARCH,
             [this](const int a_MOVE_INDEX, auto &a_MOVE,
                    [[maybe_unused]] const auto *a_VARIABLE_PTR) noexcept {

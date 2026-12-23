@@ -68,12 +68,12 @@ class CDCLCoreLogger {
     }
 
     /*************************************************************************/
-    inline void setup(const CDCLStaticModel*      a_static_model_ptr,
-                      const CDCLCoreStateManager* a_state_manager_ptr,
-                      const option::Option*       a_option_ptr) noexcept {
-        m_static_model_ptr  = a_static_model_ptr;
-        m_state_manager_ptr = a_state_manager_ptr;
-        m_option_ptr        = a_option_ptr;
+    inline void setup(const CDCLStaticModel*      a_STATIC_MODEL_PTR,
+                      const CDCLCoreStateManager* a_STATE_MANAGER_PTR,
+                      const option::Option*       a_OPTION_PTR) noexcept {
+        m_static_model_ptr  = a_STATIC_MODEL_PTR;
+        m_state_manager_ptr = a_STATE_MANAGER_PTR;
+        m_option_ptr        = a_OPTION_PTR;
     }
 
     /*************************************************************************/

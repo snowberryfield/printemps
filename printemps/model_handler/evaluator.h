@@ -95,8 +95,8 @@ class Evaluator {
     }
 
     /*************************************************************************/
-    Evaluator(const model::Model<T_Variable, T_Expression> *a_model_ptr) {
-        this->setup(a_model_ptr);
+    Evaluator(const model::Model<T_Variable, T_Expression> *a_MODEL_PTR) {
+        this->setup(a_MODEL_PTR);
     }
 
     /*************************************************************************/
@@ -106,9 +106,9 @@ class Evaluator {
 
     /*************************************************************************/
     inline void setup(
-        const model::Model<T_Variable, T_Expression> *a_model_ptr) noexcept {
+        const model::Model<T_Variable, T_Expression> *a_MODEL_PTR) noexcept {
         this->initialize();
-        m_model_ptr = a_model_ptr;
+        m_model_ptr = a_MODEL_PTR;
     }
 
     /*************************************************************************/
@@ -341,13 +341,13 @@ class Evaluator {
                 }
             }
         } else {
-            const auto *sensitivities =
+            const auto *SENSITIVITIES =
                 VARIABLE_PTR->constraint_sensitivities_compact_data();
 
             if (IS_FLIP_TO_ONE) {
                 for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
-                    const auto &sensitivity        = sensitivities[i];
-                    const auto &CONSTRAINT_COMPACT = *sensitivity.first;
+                    const auto &SENSITIVITY        = SENSITIVITIES[i];
+                    const auto &CONSTRAINT_COMPACT = *SENSITIVITY.first;
 
                     if constexpr (T_IgnoreEvaluation) {
                         if (CONSTRAINT_COMPACT.flags &
@@ -364,7 +364,7 @@ class Evaluator {
                     }
 
                     constraint_value = CONSTRAINT_COMPACT.constraint_value +
-                                       sensitivity.second;
+                                       SENSITIVITY.second;
 
                     double violation_difference = 0.0;
                     if (CONSTRAINT_COMPACT.flags &
@@ -401,8 +401,8 @@ class Evaluator {
                 }
             } else {
                 for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
-                    const auto &sensitivity        = sensitivities[i];
-                    const auto &CONSTRAINT_COMPACT = *sensitivity.first;
+                    const auto &SENSITIVITY        = SENSITIVITIES[i];
+                    const auto &CONSTRAINT_COMPACT = *SENSITIVITY.first;
 
                     if constexpr (T_IgnoreEvaluation) {
                         if (CONSTRAINT_COMPACT.flags &
@@ -419,7 +419,7 @@ class Evaluator {
                     }
 
                     constraint_value = CONSTRAINT_COMPACT.constraint_value -
-                                       sensitivity.second;
+                                       SENSITIVITY.second;
 
                     double violation_difference = 0.0;
                     if (CONSTRAINT_COMPACT.flags &
@@ -613,11 +613,11 @@ class Evaluator {
                 }
             }
         } else {
-            const auto *sensitivities =
+            const auto *SENSITIVITIES =
                 VARIABLE_PTR->constraint_sensitivities_compact_data();
 
             for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
-                const auto &SENSITIVITY        = sensitivities[i];
+                const auto &SENSITIVITY        = SENSITIVITIES[i];
                 const auto &CONSTRAINT_COMPACT = *SENSITIVITY.first;
 
                 if constexpr (T_IgnoreEvaluation) {
@@ -778,11 +778,11 @@ class Evaluator {
                     violation_difference < -constant::EPSILON;
             }
         } else {
-            const auto *sensitivities =
+            const auto *SENSITIVITIES =
                 VARIABLE_PTR->constraint_sensitivities_compact_data();
 
             for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
-                const auto &SENSITIVITY        = sensitivities[i];
+                const auto &SENSITIVITY        = SENSITIVITIES[i];
                 const auto &CONSTRAINT_COMPACT = *SENSITIVITY.first;
 
                 if constexpr (T_IgnoreEvaluation) {
@@ -952,11 +952,11 @@ class Evaluator {
                     violation_difference < -constant::EPSILON;
             }
         } else {
-            const auto *sensitivities =
+            const auto *SENSITIVITIES =
                 VARIABLE_PTR->constraint_sensitivities_compact_data();
 
             for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
-                const auto &SENSITIVITY        = sensitivities[i];
+                const auto &SENSITIVITY        = SENSITIVITIES[i];
                 const auto &CONSTRAINT_COMPACT = *SENSITIVITY.first;
 
                 if constexpr (T_IgnoreEvaluation) {

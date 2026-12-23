@@ -221,8 +221,8 @@ class MatrixModelHandler {
 
     /*************************************************************************/
     MatrixModelHandler(
-        const model::Model<T_Variable, T_Expression> *a_model_ptr) {
-        this->setup(a_model_ptr);
+        const model::Model<T_Variable, T_Expression> *a_MODEL_PTR) {
+        this->setup(a_MODEL_PTR);
     }
 
     /*************************************************************************/
@@ -234,9 +234,9 @@ class MatrixModelHandler {
 
     /*************************************************************************/
     inline void setup(
-        const model::Model<T_Variable, T_Expression> *a_model_ptr) noexcept {
+        const model::Model<T_Variable, T_Expression> *a_MODEL_PTR) noexcept {
         this->initialize();
-        m_model_ptr = a_model_ptr;
+        m_model_ptr = a_MODEL_PTR;
     }
 
     /*************************************************************************/

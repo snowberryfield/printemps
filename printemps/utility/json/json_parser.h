@@ -40,8 +40,8 @@ class JSONParser {
     /*************************************************************************/
     inline void skip_whitespace(void) noexcept {
         auto&       current_position = this->m_current_position;
-        const auto& end_position     = this->m_end_position;
-        while (current_position < end_position &&
+        const auto& END_POSITION     = this->m_end_position;
+        while (current_position < END_POSITION &&
                (static_cast<unsigned char>(*current_position) <= ' ')) {
             current_position++;
         }
@@ -50,37 +50,37 @@ class JSONParser {
     /*************************************************************************/
     inline std::string parse_string(void) {
         auto&       current_position = this->m_current_position;
-        const auto& end_position     = this->m_end_position;
+        const auto& END_POSITION     = this->m_end_position;
 
         current_position++;  // skip opening '"'
-        const char* start_position = current_position;
+        const char* START_POSITION = current_position;
         bool        has_escapes    = false;
-        while (current_position < end_position && *current_position != '\"') {
+        while (current_position < END_POSITION && *current_position != '\"') {
             if (*current_position == '\\') {
                 has_escapes = true;
                 current_position++;
-                if (current_position < end_position) {
+                if (current_position < END_POSITION) {
                     current_position++;
                 }
             } else {
                 current_position++;
             }
         }
-        if (current_position >= end_position) {
+        if (current_position >= END_POSITION) {
             throw std::runtime_error("JSON parser error: Unterminated string");
         }
-        const char* token_end_position = current_position;
+        const char* TOKEN_END_POSITION = current_position;
         current_position++;  // skip closing '"'
 
         if (!has_escapes) {
-            return std::string(start_position,
-                               token_end_position - start_position);
+            return std::string(START_POSITION,
+                               TOKEN_END_POSITION - START_POSITION);
         }
 
         std::string result;
-        result.reserve(token_end_position - start_position);
-        for (const char* p = start_position; p < token_end_position; p++) {
-            if (*p == '\\' && p + 1 < token_end_position) {
+        result.reserve(TOKEN_END_POSITION - START_POSITION);
+        for (const char* p = START_POSITION; p < TOKEN_END_POSITION; p++) {
+            if (*p == '\\' && p + 1 < TOKEN_END_POSITION) {
                 p++;
                 switch (*p) {
                     case '\"':
@@ -121,14 +121,14 @@ class JSONParser {
     /*************************************************************************/
     inline std::any parse_number(void) {
         auto&       current_position = this->m_current_position;
-        const auto& end_position     = this->m_end_position;
+        const auto& END_POSITION     = this->m_end_position;
 
-        const char* start_position = current_position;
+        const char* START_POSITION = current_position;
         bool        is_float       = false;
         if (*current_position == '-' || *current_position == '+') {
             current_position++;
         }
-        while (current_position < end_position &&
+        while (current_position < END_POSITION &&
                ((*current_position >= '0' && *current_position <= '9') ||
                 *current_position == '.' || *current_position == 'e' ||
                 *current_position == 'E' || *current_position == '+' ||
@@ -141,30 +141,30 @@ class JSONParser {
         }
 
         if (!is_float) {
-            long long val = 0;
+            long long value = 0;
             auto [p, ec] =
-                std::from_chars(start_position, current_position, val);
+                std::from_chars(START_POSITION, current_position, value);
             if (ec == std::errc() && p == current_position) {
-                if (val >= std::numeric_limits<int>::min() &&
-                    val <= std::numeric_limits<int>::max()) {
-                    return static_cast<int>(val);
+                if (value >= std::numeric_limits<int>::min() &&
+                    value <= std::numeric_limits<int>::max()) {
+                    return static_cast<int>(value);
                 } else {
-                    return val;
+                    return value;
                 }
             }
         }
 
         const std::size_t LENGTH =
-            static_cast<std::size_t>(current_position - start_position);
+            static_cast<std::size_t>(current_position - START_POSITION);
         char        stack_buffer[64];
         const char* buffer_begin = nullptr;
         std::string heap_buffer;
         if (LENGTH < sizeof(stack_buffer)) {
-            std::memcpy(stack_buffer, start_position, LENGTH);
+            std::memcpy(stack_buffer, START_POSITION, LENGTH);
             stack_buffer[LENGTH] = '\0';
             buffer_begin         = stack_buffer;
         } else {
-            heap_buffer.assign(start_position, LENGTH);
+            heap_buffer.assign(START_POSITION, LENGTH);
             buffer_begin = heap_buffer.c_str();
         }
 
@@ -179,9 +179,9 @@ class JSONParser {
 
    public:
     /*************************************************************************/
-    JSONParser(const char* a_start_position, const char* a_end_position)
-        : m_current_position(a_start_position),
-          m_end_position(a_end_position),
+    JSONParser(const char* a_START_POSITION, const char* a_END_POSITION)
+        : m_current_position(a_START_POSITION),
+          m_end_position(a_END_POSITION),
           m_depth(0) {
         if (m_end_position - m_current_position >= 3 &&
             static_cast<unsigned char>(m_current_position[0]) == 0xEF &&
@@ -195,48 +195,50 @@ class JSONParser {
     inline std::any parse_value(void) {
         this->skip_whitespace();
         auto&       current_position = this->m_current_position;
-        const auto& end_position     = this->m_end_position;
+        const auto& END_POSITION     = this->m_end_position;
 
-        if (current_position >= end_position) {
+        if (current_position >= END_POSITION) {
             throw std::runtime_error(
                 "JSON parser error: Unexpected end of input");
         }
-        const char c = *current_position;
-        if (c == '{') {
+        const char CHARACTER = *current_position;
+        if (CHARACTER == '{') {
             return this->parse_object();
-        } else if (c == '[') {
+        } else if (CHARACTER == '[') {
             return this->parse_array();
-        } else if (c == '\"') {
+        } else if (CHARACTER == '\"') {
             return this->parse_string();
-        } else if (c == 't') {
-            if (current_position + 4 <= end_position &&
+        } else if (CHARACTER == 't') {
+            if (current_position + 4 <= END_POSITION &&
                 std::strncmp(current_position, "true", 4) == 0) {
                 current_position += 4;
                 return true;
             }
             throw std::runtime_error("JSON parser error: Expected 'true'");
-        } else if (c == 'f') {
-            if (current_position + 5 <= end_position &&
+        } else if (CHARACTER == 'f') {
+            if (current_position + 5 <= END_POSITION &&
                 std::strncmp(current_position, "false", 5) == 0) {
                 current_position += 5;
                 return false;
             }
             throw std::runtime_error("JSON parser error: Expected 'false'");
-        } else if (c == 'n') {
-            if (current_position + 4 <= end_position &&
+        } else if (CHARACTER == 'n') {
+            if (current_position + 4 <= END_POSITION &&
                 std::strncmp(current_position, "null", 4) == 0) {
                 current_position += 4;
                 return nullptr;
             }
             throw std::runtime_error("JSON parser error: Expected 'null'");
-        } else if (c == '-' || c == '+' || (c >= '0' && c <= '9')) {
+        } else if (CHARACTER == '-' || CHARACTER == '+' ||
+                   (CHARACTER >= '0' && CHARACTER <= '9')) {
             return this->parse_number();
         } else {
-            const unsigned char BYTE_VALUE = static_cast<unsigned char>(c);
+            const unsigned char BYTE_VALUE =
+                static_cast<unsigned char>(CHARACTER);
             if (BYTE_VALUE >= 0x20 && BYTE_VALUE < 0x7F) {
                 throw std::runtime_error(
                     std::string("JSON parser error: Unexpected character '") +
-                    c + "'");
+                    CHARACTER + "'");
             }
             static constexpr char HEXADECIMAL_DIGITS[] = "0123456789abcdef";
             std::string           hexadecimal          = "0x";
@@ -251,26 +253,26 @@ class JSONParser {
     inline JSONObject parse_object(void) {
         DepthGuard  depth_guard(this->m_depth);
         auto&       current_position = this->m_current_position;
-        const auto& end_position     = this->m_end_position;
+        const auto& END_POSITION     = this->m_end_position;
 
         current_position++;  // skip '{'
         JSONObject object;
         this->skip_whitespace();
-        if (current_position < end_position && *current_position == '}') {
+        if (current_position < END_POSITION && *current_position == '}') {
             current_position++;
             return object;
         }
 
         bool closed = false;
-        while (current_position < end_position) {
+        while (current_position < END_POSITION) {
             this->skip_whitespace();
-            if (current_position >= end_position || *current_position != '\"') {
+            if (current_position >= END_POSITION || *current_position != '\"') {
                 throw std::runtime_error(
                     "JSON parser error: Expected string key");
             }
             std::string key = this->parse_string();
             this->skip_whitespace();
-            if (current_position >= end_position || *current_position != ':') {
+            if (current_position >= END_POSITION || *current_position != ':') {
                 throw std::runtime_error("JSON parser error: Expected ':'");
             }
             current_position++;  // skip ':'
@@ -278,10 +280,10 @@ class JSONParser {
             object.emplace_back(std::move(key), std::move(value));
 
             this->skip_whitespace();
-            if (current_position < end_position && *current_position == ',') {
+            if (current_position < END_POSITION && *current_position == ',') {
                 current_position++;  // skip ','
                 continue;
-            } else if (current_position < end_position &&
+            } else if (current_position < END_POSITION &&
                        *current_position == '}') {
                 current_position++;  // skip '}'
                 closed = true;
@@ -301,26 +303,26 @@ class JSONParser {
     inline JSONArray parse_array(void) {
         DepthGuard  depth_guard(this->m_depth);
         auto&       current_position = this->m_current_position;
-        const auto& end_position     = this->m_end_position;
+        const auto& END_POSITION     = this->m_end_position;
 
         current_position++;  // skip '['
         JSONArray array;
         this->skip_whitespace();
-        if (current_position < end_position && *current_position == ']') {
+        if (current_position < END_POSITION && *current_position == ']') {
             current_position++;
             return array;
         }
 
         bool closed = false;
-        while (current_position < end_position) {
+        while (current_position < END_POSITION) {
             std::any value = this->parse_value();
             array.emplace_back(std::move(value));
 
             this->skip_whitespace();
-            if (current_position < end_position && *current_position == ',') {
+            if (current_position < END_POSITION && *current_position == ',') {
                 current_position++;  // skip ','
                 continue;
-            } else if (current_position < end_position &&
+            } else if (current_position < END_POSITION &&
                        *current_position == ']') {
                 current_position++;  // skip ']'
                 closed = true;

@@ -148,7 +148,7 @@ class VariableProxy : public multi_array::MultiArrayShape {
     }
 
     /*************************************************************************/
-    inline void set_value(T_Variable a_VALUE) {
+    inline void set_value(const T_Variable a_VALUE) {
         if (this->number_of_elements() != 1) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,

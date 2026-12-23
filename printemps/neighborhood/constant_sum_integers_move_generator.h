@@ -88,14 +88,14 @@ class ConstantSumIntegersMoveGenerator
     /*************************************************************************/
     inline void collect_moves(
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_objective_improvable_variable_ptrs,
+            *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_feasibility_improvable_variable_ptrs,
+            *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
         std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
         const bool a_IS_GLOBAL_SEARCH = false) override {
         this->collect_moves_implementation(
-            a_objective_improvable_variable_ptrs,
-            a_feasibility_improvable_variable_ptrs, a_move_ptrs,
+            a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
+            a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS, a_move_ptrs,
             a_IS_GLOBAL_SEARCH,
             [this](const int a_MOVE_INDEX, auto &a_MOVE,
                    [[maybe_unused]] const auto *a_VARIABLE_PTR) noexcept {

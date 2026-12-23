@@ -256,11 +256,11 @@ class TabuSearchCoreStateManager {
     /*************************************************************************/
     inline void update_update_status(
         const neighborhood::Move<T_Variable, T_Expression>*
-            a_selected_move_ptr) {
+            a_SELECTED_MOVE_PTR) {
         m_state.update_status =
             m_global_state_ptr->incumbent_holder.try_update_incumbent(
                 m_model_ptr, m_state.current_solution_score,
-                a_selected_move_ptr);
+                a_SELECTED_MOVE_PTR);
         m_state.total_update_status =
             m_state.update_status | m_state.total_update_status;
     }

@@ -54,14 +54,14 @@ class PureSlackVariableExtractor {
         const bool a_MAXIMIZE_TERM,
         const std::unordered_set<
             const model_component::Variable<T_Variable, T_Expression> *>
-            *a_candidate_pure_slacks) const noexcept {
+            *a_CANDIDATE_PURE_SLACKS) const noexcept {
         if (a_VARIABLE_PTR->is_fixed()) {
             return static_cast<double>(a_VARIABLE_PTR->value());
         }
         const bool IS_PURE_SLACK =
-            (a_candidate_pure_slacks != nullptr)
-                ? (a_candidate_pure_slacks->find(a_VARIABLE_PTR) !=
-                   a_candidate_pure_slacks->end())
+            (a_CANDIDATE_PURE_SLACKS != nullptr)
+                ? (a_CANDIDATE_PURE_SLACKS->find(a_VARIABLE_PTR) !=
+                   a_CANDIDATE_PURE_SLACKS->end())
                 : a_VARIABLE_PTR->is_pure_slack();
 
         if (a_MAXIMIZE_TERM) {
@@ -89,7 +89,7 @@ class PureSlackVariableExtractor {
             *a_EXCLUDED_VARIABLE_PTR,
         const std::unordered_set<
             const model_component::Variable<T_Variable, T_Expression> *>
-            *a_candidate_pure_slacks) const {
+            *a_CANDIDATE_PURE_SLACKS) const {
         double upper_bound = static_cast<double>(a_EXPRESSION.constant_value());
         for (const auto &SENSITIVITY : a_EXPRESSION.sensitivities()) {
             const auto *VARIABLE_PTR = SENSITIVITY.first;
@@ -99,7 +99,7 @@ class PureSlackVariableExtractor {
             const double COEFFICIENT = static_cast<double>(SENSITIVITY.second);
             upper_bound += COEFFICIENT * this->worst_case_variable_value(
                                              VARIABLE_PTR, COEFFICIENT > 0.0,
-                                             a_candidate_pure_slacks);
+                                             a_CANDIDATE_PURE_SLACKS);
         }
         return upper_bound;
     }
@@ -112,7 +112,7 @@ class PureSlackVariableExtractor {
             *a_EXCLUDED_VARIABLE_PTR,
         const std::unordered_set<
             const model_component::Variable<T_Variable, T_Expression> *>
-            *a_candidate_pure_slacks) const {
+            *a_CANDIDATE_PURE_SLACKS) const {
         double lower_bound = static_cast<double>(a_EXPRESSION.constant_value());
         for (const auto &SENSITIVITY : a_EXPRESSION.sensitivities()) {
             const auto *VARIABLE_PTR = SENSITIVITY.first;
@@ -122,7 +122,7 @@ class PureSlackVariableExtractor {
             const double COEFFICIENT = static_cast<double>(SENSITIVITY.second);
             lower_bound += COEFFICIENT * this->worst_case_variable_value(
                                              VARIABLE_PTR, COEFFICIENT < 0.0,
-                                             a_candidate_pure_slacks);
+                                             a_CANDIDATE_PURE_SLACKS);
         }
         return lower_bound;
     }
@@ -229,7 +229,7 @@ class PureSlackVariableExtractor {
         const model_component::PureSlackType                 a_SLACK_TYPE,
         const std::unordered_set<
             const model_component::Variable<T_Variable, T_Expression> *>
-            *a_candidate_pure_slacks) {
+            *a_CANDIDATE_PURE_SLACKS) {
         if (a_SLACK_TYPE == model_component::PureSlackType::UpperRelaxation) {
             const double LOWER_BOUND =
                 static_cast<double>(a_variable_ptr->lower_bound());
@@ -254,7 +254,7 @@ class PureSlackVariableExtractor {
                     const double EXPRESSION_UPPER_BOUND =
                         this->compute_expression_upper_bound_without(
                             EXPRESSION, a_variable_ptr,
-                            a_candidate_pure_slacks);
+                            a_CANDIDATE_PURE_SLACKS);
                     const double REQUIRED_VALUE =
                         std::ceil(EXPRESSION_UPPER_BOUND / (-COEFFICIENT));
                     max_required_value =
@@ -265,7 +265,7 @@ class PureSlackVariableExtractor {
                     const double EXPRESSION_LOWER_BOUND =
                         this->compute_expression_lower_bound_without(
                             EXPRESSION, a_variable_ptr,
-                            a_candidate_pure_slacks);
+                            a_CANDIDATE_PURE_SLACKS);
                     const double REQUIRED_VALUE =
                         std::ceil((-EXPRESSION_LOWER_BOUND) / COEFFICIENT);
                     max_required_value =
@@ -303,7 +303,7 @@ class PureSlackVariableExtractor {
                     const double EXPRESSION_UPPER_BOUND =
                         this->compute_expression_upper_bound_without(
                             EXPRESSION, a_variable_ptr,
-                            a_candidate_pure_slacks);
+                            a_CANDIDATE_PURE_SLACKS);
                     const double REQUIRED_VALUE =
                         std::floor((-EXPRESSION_UPPER_BOUND) / COEFFICIENT);
                     min_required_value =
@@ -314,7 +314,7 @@ class PureSlackVariableExtractor {
                     const double EXPRESSION_LOWER_BOUND =
                         this->compute_expression_lower_bound_without(
                             EXPRESSION, a_variable_ptr,
-                            a_candidate_pure_slacks);
+                            a_CANDIDATE_PURE_SLACKS);
                     const double REQUIRED_VALUE =
                         std::floor(EXPRESSION_LOWER_BOUND / (-COEFFICIENT));
                     min_required_value =

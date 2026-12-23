@@ -318,15 +318,15 @@ class ChainMoveGenerator
     /*************************************************************************/
     inline void collect_moves(
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_objective_improvable_variable_ptrs,
+            *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_feasibility_improvable_variable_ptrs,
+            *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
         std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
         [[maybe_unused]] const bool a_IS_GLOBAL_SEARCH = false) override {
         const bool ACCEPT_OBJECTIVE =
-            a_objective_improvable_variable_ptrs != nullptr;
+            a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS != nullptr;
         const bool ACCEPT_FEASIBILITY =
-            a_feasibility_improvable_variable_ptrs != nullptr;
+            a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS != nullptr;
         if (!ACCEPT_OBJECTIVE && !ACCEPT_FEASIBILITY) {
             return;
         }

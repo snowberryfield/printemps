@@ -174,13 +174,13 @@ class Expression {
     /*************************************************************************/
     inline static Expression<T_Variable, T_Expression> create_instance(
         const std::unordered_map<Variable<T_Variable, T_Expression> *,
-                                 T_Expression> &a_sensitivity,
+                                 T_Expression> &a_SENSITIVITY,
         const T_Expression                      a_CONSTANT_VALUE) {
         /**
          * When instantiation, instead of constructor, create_instance() should
          * be called.
          */
-        Expression<T_Variable, T_Expression> expression(a_sensitivity,
+        Expression<T_Variable, T_Expression> expression(a_SENSITIVITY,
                                                         a_CONSTANT_VALUE);
         return expression;
     }
@@ -355,15 +355,15 @@ class Expression {
         const noexcept {
         T_Expression new_value = m_value;
         if (a_MOVE.is_binary_move) {
-            auto *var_ptr = a_MOVE.univariable.variable_ptr;
-            if (var_ptr == nullptr) {
+            auto *variable_ptr = a_MOVE.univariable.variable_ptr;
+            if (variable_ptr == nullptr) {
                 return new_value;
             }
-            const auto DIFF = 1 - 2 * var_ptr->value();
+            const auto DIFF = 1 - 2 * variable_ptr->value();
             if (m_fixed_sensitivities.bucket_size() > 1) {
-                new_value += m_fixed_sensitivities.at(var_ptr) * DIFF;
+                new_value += m_fixed_sensitivities.at(variable_ptr) * DIFF;
             } else {
-                const auto IT = m_sensitivities.find(var_ptr);
+                const auto IT = m_sensitivities.find(variable_ptr);
                 if (IT != m_sensitivities.end()) {
                     new_value += IT->second * DIFF;
                 }
@@ -372,16 +372,16 @@ class Expression {
         }
 
         if (a_MOVE.is_univariable_move) {
-            auto *var_ptr = a_MOVE.univariable.variable_ptr;
-            if (var_ptr == nullptr) {
+            auto *variable_ptr = a_MOVE.univariable.variable_ptr;
+            if (variable_ptr == nullptr) {
                 return new_value;
             }
             const auto DIFF =
-                a_MOVE.univariable.target_value - var_ptr->value();
+                a_MOVE.univariable.target_value - variable_ptr->value();
             if (m_fixed_sensitivities.bucket_size() > 1) {
-                new_value += m_fixed_sensitivities.at(var_ptr) * DIFF;
+                new_value += m_fixed_sensitivities.at(variable_ptr) * DIFF;
             } else {
-                const auto IT = m_sensitivities.find(var_ptr);
+                const auto IT = m_sensitivities.find(variable_ptr);
                 if (IT != m_sensitivities.end()) {
                     new_value += IT->second * DIFF;
                 }

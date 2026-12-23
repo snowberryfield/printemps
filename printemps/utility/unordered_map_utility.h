@@ -11,16 +11,16 @@ namespace printemps::utility {
 template <class T1, class T2>
 inline std::pair<std::vector<T1>, std::vector<T2>> to_vector_pair(
     const std::unordered_map<T1, T2>& a_UNORDERED_MAP) {
-    std::vector<T1> result_T1;
-    std::vector<T2> result_T2;
-    result_T1.reserve(a_UNORDERED_MAP.size());
-    result_T2.reserve(a_UNORDERED_MAP.size());
+    std::vector<T1> result_first;
+    std::vector<T2> result_second;
+    result_first.reserve(a_UNORDERED_MAP.size());
+    result_second.reserve(a_UNORDERED_MAP.size());
 
     for (const auto& [key, value] : a_UNORDERED_MAP) {
-        result_T1.push_back(key);
-        result_T2.push_back(value);
+        result_first.push_back(key);
+        result_second.push_back(value);
     }
-    return {result_T1, result_T2};
+    return {result_first, result_second};
 }
 
 /*****************************************************************************/

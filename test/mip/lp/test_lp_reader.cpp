@@ -90,61 +90,61 @@ End
         ASSERT_EQ(3u, mip_data.constraints.size());
 
         {
-            const auto &c1 = mip_data.constraint("c1");
-            EXPECT_EQ(mip::MIPConstraintSense::Less, c1.sense);
-            EXPECT_DOUBLE_EQ(15.0, c1.rhs);
+            const auto &C1 = mip_data.constraint("c1");
+            EXPECT_EQ(mip::MIPConstraintSense::Less, C1.sense);
+            EXPECT_DOUBLE_EQ(15.0, C1.rhs);
             EXPECT_DOUBLE_EQ(
-                1.0, find_sensitivity(c1.sensitivities, mip_data, "x1"));
+                1.0, find_sensitivity(C1.sensitivities, mip_data, "x1"));
             EXPECT_DOUBLE_EQ(
-                2.0, find_sensitivity(c1.sensitivities, mip_data, "x2"));
+                2.0, find_sensitivity(C1.sensitivities, mip_data, "x2"));
             EXPECT_DOUBLE_EQ(
-                -1.0, find_sensitivity(c1.sensitivities, mip_data, "x3"));
+                -1.0, find_sensitivity(C1.sensitivities, mip_data, "x3"));
         }
 
         {
-            const auto &c2 = mip_data.constraint("c2");
-            EXPECT_EQ(mip::MIPConstraintSense::Equal, c2.sense);
-            EXPECT_DOUBLE_EQ(4.5, c2.rhs);
+            const auto &C2 = mip_data.constraint("c2");
+            EXPECT_EQ(mip::MIPConstraintSense::Equal, C2.sense);
+            EXPECT_DOUBLE_EQ(4.5, C2.rhs);
             EXPECT_DOUBLE_EQ(
-                3.0, find_sensitivity(c2.sensitivities, mip_data, "x1"));
+                3.0, find_sensitivity(C2.sensitivities, mip_data, "x1"));
             EXPECT_DOUBLE_EQ(
-                -1.0, find_sensitivity(c2.sensitivities, mip_data, "x2"));
+                -1.0, find_sensitivity(C2.sensitivities, mip_data, "x2"));
         }
 
         {
-            const auto &c3 = mip_data.constraint("c3");
-            EXPECT_EQ(mip::MIPConstraintSense::Greater, c3.sense);
-            EXPECT_DOUBLE_EQ(-2.0, c3.rhs);
+            const auto &C3 = mip_data.constraint("c3");
+            EXPECT_EQ(mip::MIPConstraintSense::Greater, C3.sense);
+            EXPECT_DOUBLE_EQ(-2.0, C3.rhs);
             EXPECT_DOUBLE_EQ(
-                1.0, find_sensitivity(c3.sensitivities, mip_data, "x2"));
+                1.0, find_sensitivity(C3.sensitivities, mip_data, "x2"));
             EXPECT_DOUBLE_EQ(
-                4.0, find_sensitivity(c3.sensitivities, mip_data, "x3"));
+                4.0, find_sensitivity(C3.sensitivities, mip_data, "x3"));
         }
 
         {
-            const auto &x1 = mip_data.variable("x1");
-            EXPECT_EQ(mip::MIPVariableType::Integer, x1.type);
-            EXPECT_EQ(-5, x1.integer_lower_bound);
-            EXPECT_EQ(10, x1.integer_upper_bound);
-            EXPECT_FALSE(x1.is_fixed);
+            const auto &X1 = mip_data.variable("x1");
+            EXPECT_EQ(mip::MIPVariableType::Integer, X1.type);
+            EXPECT_EQ(-5, X1.integer_lower_bound);
+            EXPECT_EQ(10, X1.integer_upper_bound);
+            EXPECT_FALSE(X1.is_fixed);
         }
 
         {
-            const auto &x2 = mip_data.variable("x2");
-            EXPECT_EQ(mip::MIPVariableType::Continuous, x2.type);
-            EXPECT_EQ(constant::INT_HALF_MIN, x2.integer_lower_bound);
-            EXPECT_EQ(constant::INT_HALF_MAX, x2.integer_upper_bound);
-            EXPECT_DOUBLE_EQ(-HUGE_VAL, x2.continuous_lower_bound);
-            EXPECT_DOUBLE_EQ(HUGE_VAL, x2.continuous_upper_bound);
+            const auto &X2 = mip_data.variable("x2");
+            EXPECT_EQ(mip::MIPVariableType::Continuous, X2.type);
+            EXPECT_EQ(constant::INT_HALF_MIN, X2.integer_lower_bound);
+            EXPECT_EQ(constant::INT_HALF_MAX, X2.integer_upper_bound);
+            EXPECT_DOUBLE_EQ(-HUGE_VAL, X2.continuous_lower_bound);
+            EXPECT_DOUBLE_EQ(HUGE_VAL, X2.continuous_upper_bound);
         }
 
         {
-            const auto &x3 = mip_data.variable("x3");
-            EXPECT_EQ(mip::MIPVariableType::Integer, x3.type);
-            EXPECT_TRUE(x3.is_fixed);
-            EXPECT_EQ(1, x3.integer_fixed_value);
-            EXPECT_EQ(1, x3.integer_lower_bound);
-            EXPECT_EQ(1, x3.integer_upper_bound);
+            const auto &X3 = mip_data.variable("x3");
+            EXPECT_EQ(mip::MIPVariableType::Integer, X3.type);
+            EXPECT_TRUE(X3.is_fixed);
+            EXPECT_EQ(1, X3.integer_fixed_value);
+            EXPECT_EQ(1, X3.integer_lower_bound);
+            EXPECT_EQ(1, X3.integer_upper_bound);
         }
     }
 
@@ -189,14 +189,14 @@ End
                   mip_data.constraints[1].sense);
         EXPECT_DOUBLE_EQ(1.0, mip_data.constraints[1].rhs);
 
-        const auto &x1 = mip_data.variable("x1");
-        EXPECT_EQ(constant::INT_HALF_MIN, x1.integer_lower_bound);
-        EXPECT_EQ(constant::INT_HALF_MAX, x1.integer_upper_bound);
+        const auto &X1 = mip_data.variable("x1");
+        EXPECT_EQ(constant::INT_HALF_MIN, X1.integer_lower_bound);
+        EXPECT_EQ(constant::INT_HALF_MAX, X1.integer_upper_bound);
 
-        const auto &x2 = mip_data.variable("x2");
-        EXPECT_EQ(mip::MIPVariableType::Integer, x2.type);
-        EXPECT_EQ(0, x2.integer_lower_bound);
-        EXPECT_EQ(1, x2.integer_upper_bound);
+        const auto &X2 = mip_data.variable("x2");
+        EXPECT_EQ(mip::MIPVariableType::Integer, X2.type);
+        EXPECT_EQ(0, X2.integer_lower_bound);
+        EXPECT_EQ(1, X2.integer_upper_bound);
     }
 
     /**

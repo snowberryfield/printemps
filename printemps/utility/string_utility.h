@@ -112,10 +112,10 @@ inline std::string format_error_location(const std::string &a_FILE_NAME,
                                          const int          a_LINE,
                                          const std::string &a_FUNCTION_NAME,
                                          const std::string &a_MESSAGE) {
-    std::stringstream ss;
-    ss << a_FILE_NAME << ", line " << a_LINE << ", function " << a_FUNCTION_NAME
-       << ": " << a_MESSAGE;
-    return ss.str();
+    std::stringstream string_stream;
+    string_stream << a_FILE_NAME << ", line " << a_LINE << ", function "
+                  << a_FUNCTION_NAME << ": " << a_MESSAGE;
+    return string_stream.str();
 }
 
 /******************************************************************************/
@@ -187,15 +187,15 @@ inline void split_items(const std::string_view        &a_LINE_SV,
                         std::vector<std::string_view> *a_items_ptr) noexcept {
     a_items_ptr->clear();
 
-    const char *data   = a_LINE_SV.data();
-    std::size_t LENGTH = a_LINE_SV.size();
-    std::size_t start  = 0;
-    std::size_t end    = 0;
+    const char       *DATA   = a_LINE_SV.data();
+    const std::size_t LENGTH = a_LINE_SV.size();
+    std::size_t       start  = 0;
+    std::size_t       end    = 0;
 
     while (start < LENGTH) {
         while (
             start < LENGTH &&  //
-            utility::is_space_or_tab(static_cast<unsigned char>(data[start]))) {
+            utility::is_space_or_tab(static_cast<unsigned char>(DATA[start]))) {
             start++;
         }
         if (start >= LENGTH) {
@@ -205,11 +205,11 @@ inline void split_items(const std::string_view        &a_LINE_SV,
         end = start;
         while (
             end < LENGTH &&  //
-            !utility::is_space_or_tab(static_cast<unsigned char>(data[end]))) {
+            !utility::is_space_or_tab(static_cast<unsigned char>(DATA[end]))) {
             end++;
         }
 
-        a_items_ptr->emplace_back(data + start, end - start);
+        a_items_ptr->emplace_back(DATA + start, end - start);
         start = end;
     }
 }

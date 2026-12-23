@@ -29,26 +29,26 @@ class TabuSearchCoreMoveEvaluator {
     TabuSearchCoreMoveEvaluator(
         model::Model<T_Variable, T_Expression> *a_model_ptr,
         Memory<T_Variable, T_Expression>       *a_memory_ptr,
-        const option::Option                   &a_option) {
-        this->setup(a_model_ptr, a_memory_ptr, a_option);
+        const option::Option                   &a_OPTION) {
+        this->setup(a_model_ptr, a_memory_ptr, a_OPTION);
     }
 
     /*************************************************************************/
     inline void setup(model::Model<T_Variable, T_Expression> *a_model_ptr,
                       Memory<T_Variable, T_Expression>       *a_memory_ptr,
-                      const option::Option                   &a_option) {
+                      const option::Option                   &a_OPTION) {
         this->initialize();
         m_model_ptr  = a_model_ptr;
         m_memory_ptr = a_memory_ptr;
         m_frequency_penalty_coefficient =
-            a_option.tabu_search.frequency_penalty_coefficient;
+            a_OPTION.tabu_search.frequency_penalty_coefficient;
         m_lagrangian_penalty_coefficient =
-            a_option.tabu_search.lagrangian_penalty_coefficient;
+            a_OPTION.tabu_search.lagrangian_penalty_coefficient;
         m_is_tabu_mode_all =
-            (a_option.tabu_search.tabu_mode == option::tabu_mode::All);
+            (a_OPTION.tabu_search.tabu_mode == option::tabu_mode::All);
 
         bool has_nonzero_lagrangian_coefficient = false;
-        if (a_model_ptr != nullptr && a_option.lagrange_dual.is_enabled &&
+        if (a_model_ptr != nullptr && a_OPTION.lagrange_dual.is_enabled &&
             m_lagrangian_penalty_coefficient != 0.0) {
             for (const auto *variable_ptr :
                  a_model_ptr->reference().variable.variable_ptrs) {
@@ -222,13 +222,14 @@ class TabuSearchCoreMoveEvaluator {
         const neighborhood::Move<T_Variable, T_Expression> &a_MOVE)
         const noexcept {
         if (a_MOVE.is_binary_move) {
-            const auto *var_ptr = a_MOVE.univariable.variable_ptr;
-            return var_ptr->lagrangian_coefficient() * (1 - var_ptr->value()) *
+            const auto *VARIABLE_PTR = a_MOVE.univariable.variable_ptr;
+            return VARIABLE_PTR->lagrangian_coefficient() *
+                   (1 - VARIABLE_PTR->value()) *
                    m_lagrangian_penalty_coefficient;
         }
         if (a_MOVE.is_univariable_move) {
-            const auto *var_ptr = a_MOVE.univariable.variable_ptr;
-            return var_ptr->lagrangian_coefficient() *
+            const auto *VARIABLE_PTR = a_MOVE.univariable.variable_ptr;
+            return VARIABLE_PTR->lagrangian_coefficient() *
                    a_MOVE.univariable.target_value *
                    m_lagrangian_penalty_coefficient;
         }

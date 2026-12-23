@@ -50,8 +50,8 @@ struct JSONArray {
 
     /*************************************************************************/
     template <class T>
-    inline void emplace_back(T&& a_VALUE) {
-        this->body.emplace_back(std::forward<T>(a_VALUE));
+    inline void emplace_back(T&& a_value) {
+        this->body.emplace_back(std::forward<T>(a_value));
     }
 
     /*************************************************************************/

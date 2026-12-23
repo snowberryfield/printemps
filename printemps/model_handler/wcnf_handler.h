@@ -86,13 +86,13 @@ class ModelWCNFHandler {
                 Sensitivities expression_sensitivities;
                 int           number_of_negative_literals = 0;
                 for (const auto literal : CLAUSE.literals) {
-                    const int VAR_INDEX = std::abs(literal);
-                    auto     *VAR_PTR   = &variable_proxy(VAR_INDEX - 1);
+                    const int VARIABLE_INDEX = std::abs(literal);
+                    auto *variable_ptr = &variable_proxy(VARIABLE_INDEX - 1);
                     if (literal > 0) {
-                        expression_sensitivities[VAR_PTR] +=
+                        expression_sensitivities[variable_ptr] +=
                             static_cast<T_Expression>(1);
                     } else {
-                        expression_sensitivities[VAR_PTR] +=
+                        expression_sensitivities[variable_ptr] +=
                             static_cast<T_Expression>(-1);
                         number_of_negative_literals++;
                     }
@@ -143,13 +143,13 @@ class ModelWCNFHandler {
                 Sensitivities expression_sensitivities;
                 int           number_of_negative_literals = 0;
                 for (const auto literal : CLAUSE.literals) {
-                    const int VAR_INDEX = std::abs(literal);
-                    auto     *VAR_PTR   = &variable_proxy(VAR_INDEX - 1);
+                    const int VARIABLE_INDEX = std::abs(literal);
+                    auto *variable_ptr = &variable_proxy(VARIABLE_INDEX - 1);
                     if (literal > 0) {
-                        expression_sensitivities[VAR_PTR] +=
+                        expression_sensitivities[variable_ptr] +=
                             static_cast<T_Expression>(1);
                     } else {
-                        expression_sensitivities[VAR_PTR] +=
+                        expression_sensitivities[variable_ptr] +=
                             static_cast<T_Expression>(-1);
                         number_of_negative_literals++;
                     }

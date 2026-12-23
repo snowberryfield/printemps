@@ -141,9 +141,9 @@ struct WCNF {
 
     /*************************************************************************/
     inline void read_wcnf(const std::string &a_FILE_NAME) {
-        std::ifstream ifs;
-        ifs.open(a_FILE_NAME.c_str());
-        if (ifs.fail()) {
+        std::ifstream input_file_stream;
+        input_file_stream.open(a_FILE_NAME.c_str());
+        if (input_file_stream.fail()) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
                 "Cannot open the specified WCNF file: " + a_FILE_NAME));
@@ -152,7 +152,7 @@ struct WCNF {
         int                     clause_index = 0;
         std::unordered_set<int> used_variables;
         std::string             buffer;
-        while (std::getline(ifs, buffer)) {
+        while (std::getline(input_file_stream, buffer)) {
             const std::string LINE = utility::trim(buffer);
             if (LINE.empty()) {
                 continue;
@@ -169,10 +169,10 @@ struct WCNF {
             WCNFClause clause = WCNF::parse_clause(LINE, clause_index++);
 
             for (const auto literal : clause.literals) {
-                const int VAR_INDEX = std::abs(literal);
-                used_variables.insert(VAR_INDEX);
-                if (VAR_INDEX > this->number_of_variables) {
-                    this->number_of_variables = VAR_INDEX;
+                const int VARIABLE_INDEX = std::abs(literal);
+                used_variables.insert(VARIABLE_INDEX);
+                if (VARIABLE_INDEX > this->number_of_variables) {
+                    this->number_of_variables = VARIABLE_INDEX;
                 }
             }
 
@@ -182,7 +182,7 @@ struct WCNF {
                 this->soft_clauses.push_back(std::move(clause));
             }
         }
-        ifs.close();
+        input_file_stream.close();
 
         if (this->number_of_variables > MAX_VARIABLES) {
             throw std::runtime_error(utility::format_error_location(

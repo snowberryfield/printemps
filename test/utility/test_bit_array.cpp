@@ -95,9 +95,9 @@ TEST(TestBitArray, set_word) {
     EXPECT_FALSE(array.get(3));
     EXPECT_TRUE(array.get(127));
 
-    const auto &words = array.words();
-    EXPECT_EQ(0x0000000000000005ULL, words[0]);
-    EXPECT_EQ(0x8000000000000000ULL, words[1]);
+    const auto &WORDS = array.words();
+    EXPECT_EQ(0x0000000000000005ULL, WORDS[0]);
+    EXPECT_EQ(0x8000000000000000ULL, WORDS[1]);
 }
 
 /*****************************************************************************/
@@ -219,10 +219,10 @@ TEST(TestBitArray, subscript_operator) {
     EXPECT_EQ(0, array[20]);
     EXPECT_EQ(1, array[70]);
 
-    const auto &const_array = array;
-    EXPECT_EQ(1, const_array[10]);
-    EXPECT_EQ(0, const_array[20]);
-    EXPECT_EQ(1, const_array[70]);
+    const auto &CONST_ARRAY = array;
+    EXPECT_EQ(1, CONST_ARRAY[10]);
+    EXPECT_EQ(0, CONST_ARRAY[20]);
+    EXPECT_EQ(1, CONST_ARRAY[70]);
 }
 
 /*****************************************************************************/

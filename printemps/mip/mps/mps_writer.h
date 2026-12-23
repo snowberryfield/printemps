@@ -16,7 +16,7 @@ class MPSWriter {
 
         const std::string MODEL_NAME =
             a_MIP.name.empty() ? "untitled" : utility::delete_space(a_MIP.name);
-        const std::string OBJ_NAME =
+        const std::string OBJECTIVE_NAME =
             a_MIP.objective.name.empty()
                 ? "obj"
                 : utility::delete_space(a_MIP.objective.name);
@@ -32,7 +32,7 @@ class MPSWriter {
         // ROWS
         /*********************************************************************/
         oss << "ROWS\n";
-        oss << " N  " << OBJ_NAME << '\n';
+        oss << " N  " << OBJECTIVE_NAME << '\n';
         for (const auto &constraint : a_MIP.constraints) {
             const std::string CONSTRAINT_NAME =
                 utility::delete_space(constraint.name);
@@ -63,7 +63,7 @@ class MPSWriter {
         for (const auto &sensitivity : a_MIP.objective.sensitivities) {
             if (std::fabs(sensitivity.second) > constant::EPSILON_10) {
                 column_entries[sensitivity.first].emplace_back(
-                    OBJ_NAME, sensitivity.second);
+                    OBJECTIVE_NAME, sensitivity.second);
             }
         }
 
@@ -101,7 +101,7 @@ class MPSWriter {
             const std::string VARIABLE_NAME =
                 utility::delete_space(VARIABLE.name);
             if (column_entries[i].empty()) {
-                oss << "    " << VARIABLE_NAME << "    " << OBJ_NAME
+                oss << "    " << VARIABLE_NAME << "    " << OBJECTIVE_NAME
                     << "    0\n";
             } else {
                 for (const auto &entry : column_entries[i]) {
@@ -122,7 +122,7 @@ class MPSWriter {
         /*********************************************************************/
         oss << "RHS\n";
         if (std::fabs(a_MIP.objective.constant) > constant::EPSILON_10) {
-            oss << "    rhs    " << OBJ_NAME << "    "
+            oss << "    rhs    " << OBJECTIVE_NAME << "    "
                 << format_number(-a_MIP.objective.constant) << '\n';
         }
         for (const auto &constraint : a_MIP.constraints) {

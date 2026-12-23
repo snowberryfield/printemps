@@ -220,11 +220,11 @@ class MIPHandler {
          * Export objective function (sorted by variable index for
          * deterministic output).
          */
-        const auto &OBJ_EXPRESSION = model.objective().expression();
+        const auto &OBJECTIVE_EXPRESSION = model.objective().expression();
         mip_data.objective.constant =
-            static_cast<double>(OBJ_EXPRESSION.constant_value());
+            static_cast<double>(OBJECTIVE_EXPRESSION.constant_value());
 
-        for (const auto &sensitivity : OBJ_EXPRESSION.sensitivities()) {
+        for (const auto &sensitivity : OBJECTIVE_EXPRESSION.sensitivities()) {
             const double COEFFICIENT = static_cast<double>(sensitivity.second);
             if (std::fabs(COEFFICIENT) < constant::EPSILON_10) {
                 continue;

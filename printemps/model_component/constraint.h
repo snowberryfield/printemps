@@ -366,12 +366,12 @@ class Constraint {
          */
         if (!m_structure->variable_ptrs.empty() ||
             m_structure->number_of_mutable_variables == 0) {
-            T_Expression value      = m_structure->constant_value;
-            const auto  &VARIABLES  = m_structure->variable_ptrs;
-            const auto  &COEFFS     = m_structure->coefficients;
-            const int    TERMS_SIZE = VARIABLES.size();
+            T_Expression value        = m_structure->constant_value;
+            const auto  &VARIABLES    = m_structure->variable_ptrs;
+            const auto  &COEFFICIENTS = m_structure->coefficients;
+            const int    TERMS_SIZE   = VARIABLES.size();
             for (int i = 0; i < TERMS_SIZE; i++) {
-                value += VARIABLES[i]->value() * COEFFS[i];
+                value += VARIABLES[i]->value() * COEFFICIENTS[i];
             }
             m_expression.set_value(value);
             m_constraint_value = value;

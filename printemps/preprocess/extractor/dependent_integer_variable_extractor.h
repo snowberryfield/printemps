@@ -334,14 +334,14 @@ class DependentIntegerVariableExtractor {
         utility::print_message("Extracting dependent integer variables...",
                                a_IS_ENABLED_PRINT);
 
-        auto RESULT = this->extract(a_OPTION);
-        this->apply(RESULT);
+        auto result = this->extract(a_OPTION);
+        this->apply(result);
 
         if (a_IS_ENABLED_PRINT) {
-            this->print(RESULT);
+            this->print(result);
             utility::print_message("Done.", true);
         }
-        return RESULT;
+        return result;
     }
 };
 }  // namespace printemps::preprocess

@@ -356,7 +356,7 @@ class Model {
     /*************************************************************************/
     inline model_component::ExpressionProxy<T_Variable, T_Expression> &
     create_expressions(const std::string &a_NAME,  //
-                       int                a_NUMBER_OF_ELEMENTS) {
+                       const int          a_NUMBER_OF_ELEMENTS) {
         return m_component_creator.create_expressions(  //
             a_NAME, a_NUMBER_OF_ELEMENTS);
     }
@@ -398,7 +398,7 @@ class Model {
     /*************************************************************************/
     inline model_component::ConstraintProxy<T_Variable, T_Expression> &
     create_constraints(const std::string &a_NAME,  //
-                       int                a_NUMBER_OF_ELEMENTS) {
+                       const int          a_NUMBER_OF_ELEMENTS) {
         return m_component_creator.create_constraints(  //
             a_NAME, a_NUMBER_OF_ELEMENTS);
     }

@@ -124,8 +124,8 @@ class CDCLModel {
     }
 
     /*************************************************************************/
-    explicit CDCLModel(const CDCLStaticModel* a_static_model_ptr) {
-        this->setup(a_static_model_ptr);
+    explicit CDCLModel(const CDCLStaticModel* a_STATIC_MODEL_PTR) {
+        this->setup(a_STATIC_MODEL_PTR);
     }
 
     /*************************************************************************/
@@ -148,9 +148,9 @@ class CDCLModel {
     }
 
     /*************************************************************************/
-    inline void setup(const CDCLStaticModel* a_static_model_ptr) {
+    inline void setup(const CDCLStaticModel* a_STATIC_MODEL_PTR) {
         this->initialize();
-        m_static_model_ptr = a_static_model_ptr;
+        m_static_model_ptr = a_STATIC_MODEL_PTR;
         if (m_static_model_ptr == nullptr) {
             return;
         }
@@ -475,31 +475,31 @@ class CDCLModel {
 
     /*************************************************************************/
     inline CDCLConstraintReference add_learned_clause(
-        CardinalityConstraint&& a_CONSTRAINT) {
+        CardinalityConstraint&& a_constraint) {
         std::vector<int> literals;
-        literals.reserve(a_CONSTRAINT.positive_variable_indices.size() +
-                         a_CONSTRAINT.negative_variable_indices.size());
+        literals.reserve(a_constraint.positive_variable_indices.size() +
+                         a_constraint.negative_variable_indices.size());
         for (const int variable_index :
-             a_CONSTRAINT.positive_variable_indices) {
+             a_constraint.positive_variable_indices) {
             literals.push_back(make_literal(variable_index, 0));
         }
         for (const int variable_index :
-             a_CONSTRAINT.negative_variable_indices) {
+             a_constraint.negative_variable_indices) {
             literals.push_back(make_literal(variable_index, 1));
         }
         return this->add_clause(
             literals.data(), static_cast<int>(literals.size()),
-            a_CONSTRAINT.literal_block_distance, true, false);
+            a_constraint.literal_block_distance, true, false);
     }
 
     /*************************************************************************/
     inline int reduce_learned_clauses(
         const double a_REDUCTION_RATE                              = 0.5,
         const int    a_LITERAL_BLOCK_DISTANCE_PROTECTION_THRESHOLD = 2,
-        const std::vector<int>* a_trail_ptr                        = nullptr) {
+        const std::vector<int>* a_TRAIL_PTR                        = nullptr) {
         return CDCLClauseReducer::reduce(
             a_REDUCTION_RATE, a_LITERAL_BLOCK_DISTANCE_PROTECTION_THRESHOLD,
-            &m_clause_pool, &m_watcher, &m_variables, a_trail_ptr);
+            &m_clause_pool, &m_watcher, &m_variables, a_TRAIL_PTR);
     }
 
     /*************************************************************************/

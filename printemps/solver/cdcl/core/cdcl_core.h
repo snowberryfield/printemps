@@ -501,14 +501,14 @@ class CDCLCore {
     }
 
     /*************************************************************************/
-    CDCLCore(const CDCLStaticModel*                      a_static_model_ptr,
+    CDCLCore(const CDCLStaticModel*                      a_STATIC_MODEL_PTR,
              const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,
              const option::Option&                       a_OPTION,
              std::atomic<int>*
                  a_historical_max_number_of_assigned_variables_ptr = nullptr,
              CDCLClauseSharer* a_clause_sharer_ptr                 = nullptr,
              const int         a_THREAD_ID                         = 0) {
-        this->setup(a_static_model_ptr, a_CHECK_INTERRUPT, a_OPTION,
+        this->setup(a_STATIC_MODEL_PTR, a_CHECK_INTERRUPT, a_OPTION,
                     a_historical_max_number_of_assigned_variables_ptr,
                     a_clause_sharer_ptr, a_THREAD_ID);
     }
@@ -534,7 +534,7 @@ class CDCLCore {
 
     /*************************************************************************/
     inline void setup(
-        const CDCLStaticModel*                      a_static_model_ptr,
+        const CDCLStaticModel*                      a_STATIC_MODEL_PTR,
         const std::optional<std::function<bool()>>& a_CHECK_INTERRUPT,
         const option::Option&                       a_OPTION,
         std::atomic<int>* a_historical_max_number_of_assigned_variables_ptr =
@@ -542,7 +542,7 @@ class CDCLCore {
         CDCLClauseSharer* a_clause_sharer_ptr = nullptr,
         const int         a_THREAD_ID         = 0) {
         this->initialize();
-        m_static_model_ptr = a_static_model_ptr;
+        m_static_model_ptr = a_STATIC_MODEL_PTR;
         m_check_interrupt  = a_CHECK_INTERRUPT;
         m_option           = a_OPTION;
         m_historical_max_number_of_assigned_variables_ptr =

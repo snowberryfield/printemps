@@ -64,20 +64,21 @@ inline Vector operator/(const Vector &a_VECTOR, const double a_VALUE) {
 }
 
 /*****************************************************************************/
-inline Vector operator*(const SparseMatrix &a_SparseMatrix, const Vector &a_X) {
-    return a_SparseMatrix.dot(a_X);
+inline Vector operator*(const SparseMatrix &a_SPARSE_MATRIX,
+                        const Vector       &a_X) {
+    return a_SPARSE_MATRIX.dot(a_X);
 }
 
 /*****************************************************************************/
-inline SparseMatrix operator*(const SparseMatrix &a_SparseMatrix,
+inline SparseMatrix operator*(const SparseMatrix &a_SPARSE_MATRIX,
                               const Diagonal     &a_DIAGONAL) {
-    return a_SparseMatrix.scale_column(a_DIAGONAL);
+    return a_SPARSE_MATRIX.scale_column(a_DIAGONAL);
 }
 
 /*****************************************************************************/
 inline SparseMatrix operator*(const Diagonal     &a_DIAGONAL,
-                              const SparseMatrix &a_SparseMatrix) {
-    return a_SparseMatrix.scale_row(a_DIAGONAL);
+                              const SparseMatrix &a_SPARSE_MATRIX) {
+    return a_SPARSE_MATRIX.scale_row(a_DIAGONAL);
 }
 
 }  // namespace printemps::utility::sparse

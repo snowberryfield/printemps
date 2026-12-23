@@ -338,29 +338,30 @@ struct OPB {
     /*************************************************************************/
     inline static OPBConstraint parse_constraint(
         const std::string &a_CONSTRAINT_STRING) {
-        size_t             pos;
-        std::string        op;
+        size_t             position;
+        std::string        sense_string;
         OPBConstraintSense sense;
 
-        if ((pos = a_CONSTRAINT_STRING.find("<=")) != std::string::npos) {
-            op    = "<=";
-            sense = OPBConstraintSense::Less;
-        } else if ((pos = a_CONSTRAINT_STRING.find(">=")) !=
+        if ((position = a_CONSTRAINT_STRING.find("<=")) != std::string::npos) {
+            sense_string = "<=";
+            sense        = OPBConstraintSense::Less;
+        } else if ((position = a_CONSTRAINT_STRING.find(">=")) !=
                    std::string::npos) {
-            op    = ">=";
-            sense = OPBConstraintSense::Greater;
-        } else if ((pos = a_CONSTRAINT_STRING.find("=")) != std::string::npos) {
-            op    = "=";
-            sense = OPBConstraintSense::Equal;
+            sense_string = ">=";
+            sense        = OPBConstraintSense::Greater;
+        } else if ((position = a_CONSTRAINT_STRING.find("=")) !=
+                   std::string::npos) {
+            sense_string = "=";
+            sense        = OPBConstraintSense::Equal;
         } else {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
                 "The OPB file has something wrong in constraint definition."));
         }
 
-        const std::string LHS_STRING = a_CONSTRAINT_STRING.substr(0, pos);
+        const std::string LHS_STRING = a_CONSTRAINT_STRING.substr(0, position);
         const std::string RHS_STRING =
-            a_CONSTRAINT_STRING.substr(pos + op.size());
+            a_CONSTRAINT_STRING.substr(position + sense_string.size());
         OPBConstraint constraint;
         constraint.weight = std::numeric_limits<int64_t>::max();
         constraint.sense  = sense;
@@ -518,16 +519,16 @@ struct OPB {
 
     /*************************************************************************/
     inline static OPBMetadata check_metadata(const std::string &a_FILE_NAME) {
-        std::ifstream ifs;
+        std::ifstream input_file_stream;
         std::string   line;
 
-        ifs.open(a_FILE_NAME.c_str());
-        if (ifs.fail()) {
+        input_file_stream.open(a_FILE_NAME.c_str());
+        if (input_file_stream.fail()) {
             throw std::runtime_error(utility::format_error_location(
                 __FILE__, __LINE__, __func__,
                 "Cannot open the specified OPB file: " + a_FILE_NAME));
         }
-        std::getline(ifs, line);
+        std::getline(input_file_stream, line);
         if (!line.empty() && line.back() == ';') {
             line.pop_back();
         }
@@ -546,23 +547,23 @@ struct OPB {
          * Read and store entire part of the opb file.
          */
         {
-            std::ifstream ifs;
+            std::ifstream input_file_stream;
             std::string   buffer;
 
-            ifs.open(a_FILE_NAME.c_str());
-            if (ifs.fail()) {
+            input_file_stream.open(a_FILE_NAME.c_str());
+            if (input_file_stream.fail()) {
                 throw std::runtime_error(utility::format_error_location(
                     __FILE__, __LINE__, __func__,
                     "Cannot open the specified OPB file: " + a_FILE_NAME));
             }
-            while (std::getline(ifs, buffer)) {
+            while (std::getline(input_file_stream, buffer)) {
                 if (!buffer.empty() && buffer.back() == ';') {
                     buffer.pop_back();
                 }
                 utility::trim(buffer);
                 lines.push_back(buffer);
             }
-            ifs.close();
+            input_file_stream.close();
         }
         const int        LINES_SIZE = lines.size();
         std::vector<int> soft_constraint_lines;
@@ -624,12 +625,12 @@ struct OPB {
         std::unordered_map<std::string, int> *a_variables_ptr) {
         // augment negated variables
         for (const auto &variable_name : this->negated_variable_names) {
-            const auto &negated_variable_name = "~" + variable_name;
-            if (a_variables_ptr->find(negated_variable_name) ==
+            const auto &NEGATED_VARIABLE_NAME = "~" + variable_name;
+            if (a_variables_ptr->find(NEGATED_VARIABLE_NAME) ==
                     a_variables_ptr->end() &&
                 a_variables_ptr->find(variable_name) !=
                     a_variables_ptr->end()) {
-                (*a_variables_ptr)[negated_variable_name] =
+                (*a_variables_ptr)[NEGATED_VARIABLE_NAME] =
                     1 - (*a_variables_ptr)[variable_name];
             }
         }

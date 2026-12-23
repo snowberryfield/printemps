@@ -109,12 +109,12 @@ class SelectionMoveGenerator
     /*************************************************************************/
     inline void refresh_moves(
         model_component::Selection<T_Variable, T_Expression>
-            *a_SELECTION_PTR) noexcept {
-        if (a_SELECTION_PTR == nullptr) {
+            *a_selection_ptr) noexcept {
+        if (a_selection_ptr == nullptr) {
             return;
         }
-        auto *selected_ptr = a_SELECTION_PTR->selected_variable_ptr;
-        for (const auto *variable_ptr : a_SELECTION_PTR->variable_ptrs) {
+        auto *selected_ptr = a_selection_ptr->selected_variable_ptr;
+        for (const auto *variable_ptr : a_selection_ptr->variable_ptrs) {
             const int INDEX = this->move_index(variable_ptr);
             if (INDEX < 0) {
                 continue;
@@ -129,9 +129,9 @@ class SelectionMoveGenerator
     /*************************************************************************/
     inline void refresh_moves(
         model_component::Variable<T_Variable, T_Expression>
-            *a_VARIABLE_PTR) noexcept {
-        if (a_VARIABLE_PTR != nullptr && this->has_move_index(a_VARIABLE_PTR)) {
-            this->refresh_moves(a_VARIABLE_PTR->selection_ptr());
+            *a_variable_ptr) noexcept {
+        if (a_variable_ptr != nullptr && this->has_move_index(a_variable_ptr)) {
+            this->refresh_moves(a_variable_ptr->selection_ptr());
         }
     }
 
@@ -156,17 +156,17 @@ class SelectionMoveGenerator
     /*************************************************************************/
     inline void collect_moves(
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_objective_improvable_variable_ptrs,
+            *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS,
         const std::vector<model_component::Variable<T_Variable, T_Expression> *>
-            *a_feasibility_improvable_variable_ptrs,
+            *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS,
         std::vector<Move<T_Variable, T_Expression> *> *a_move_ptrs,
         const bool a_IS_GLOBAL_SEARCH = false) override {
         const bool HAS_OBJECTIVE =
-            (a_objective_improvable_variable_ptrs != nullptr) &&
-            (!a_objective_improvable_variable_ptrs->empty());
+            (a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS != nullptr) &&
+            (!a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS->empty());
         const bool HAS_FEASIBILITY =
-            (a_feasibility_improvable_variable_ptrs != nullptr) &&
-            (!a_feasibility_improvable_variable_ptrs->empty());
+            (a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS != nullptr) &&
+            (!a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS->empty());
 
         if (!HAS_OBJECTIVE && !HAS_FEASIBILITY) {
             return;
@@ -289,13 +289,13 @@ class SelectionMoveGenerator
 
         if (HAS_OBJECTIVE) {
             for (const auto *variable_ptr :
-                 *a_objective_improvable_variable_ptrs) {
+                 *a_OBJECTIVE_IMPROVABLE_VARIABLE_PTRS) {
                 collect_moves_for_variable(variable_ptr);
             }
         }
         if (HAS_FEASIBILITY) {
             for (const auto *variable_ptr :
-                 *a_feasibility_improvable_variable_ptrs) {
+                 *a_FEASIBILITY_IMPROVABLE_VARIABLE_PTRS) {
                 collect_moves_for_variable(variable_ptr);
             }
         }

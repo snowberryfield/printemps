@@ -27,9 +27,9 @@ class CDCLCoreStateManager {
     }
 
     /*************************************************************************/
-    CDCLCoreStateManager(const CDCLStaticModel* a_static_model_ptr,
+    CDCLCoreStateManager(const CDCLStaticModel* a_STATIC_MODEL_PTR,
                          const option::Option&  a_OPTION) {
-        this->setup(a_static_model_ptr, a_OPTION);
+        this->setup(a_STATIC_MODEL_PTR, a_OPTION);
     }
 
     /*************************************************************************/
@@ -45,12 +45,12 @@ class CDCLCoreStateManager {
     }
 
     /*************************************************************************/
-    inline void setup(const CDCLStaticModel* a_static_model_ptr,
+    inline void setup(const CDCLStaticModel* a_STATIC_MODEL_PTR,
                       const option::Option&  a_OPTION) {
         this->initialize();
         m_option = a_OPTION;
 
-        m_model.setup(a_static_model_ptr);
+        m_model.setup(a_STATIC_MODEL_PTR);
 
         const int NUMBER_OF_VARIABLES = m_model.number_of_variables();
 
