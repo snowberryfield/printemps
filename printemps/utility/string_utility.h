@@ -171,7 +171,7 @@ inline std::string base_name(const std::string& a_ORIGINAL) {
 /*****************************************************************************/
 inline std::string bold(const std::string& a_ORIGINAL) {
     if (is_styling_enabled()) {
-        return "\e[1m" + a_ORIGINAL + "\e[0m";
+        return "\x1b[1m" + a_ORIGINAL + "\x1b[0m";
     }
     return a_ORIGINAL;
 }

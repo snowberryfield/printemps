@@ -36,13 +36,26 @@ pybind11_add_module(_printemps MODULE src/_printemps.cpp)
 target_include_directories(_printemps PRIVATE "${PRINTEMPS_HEADER_DIR}")
 
 if(MSVC)
+    target_compile_definitions(_printemps PRIVATE
+        NOMINMAX
+        WIN32_LEAN_AND_MEAN
+        _USE_MATH_DEFINES
+        _CRT_SECURE_NO_WARNINGS
+    )
     target_compile_options(_printemps PRIVATE
         /O2
         /W3
+        /permissive-
+        /utf-8
         /bigobj
+        /EHsc
         /wd4244
         /wd4267
+        /wd4305
         /wd4996
+        /wd4056
+        /wd4756
+        /wd5051
     )
 else()
     target_compile_options(_printemps PRIVATE
