@@ -61,33 +61,35 @@ class PDLPCoreSolutionUpdater {
         const double PRIMAL_WEIGHT         = state.primal_weight;
         const double INVERSE_PRIMAL_WEIGHT = 1.0 / PRIMAL_WEIGHT;
 
-        const double* __restrict__ primal_solution_ptr =
+        const double* PRINTEMPS_RESTRICT primal_solution_ptr =
             state.primal.solution.values.data();
-        const double* __restrict__ primal_product_ptr =
+        const double* PRINTEMPS_RESTRICT primal_product_ptr =
             state.primal.product.values.data();
-        const double* __restrict__ primal_objective_ptr =
+        const double* PRINTEMPS_RESTRICT primal_objective_ptr =
             INSTANCE.objective_coefficients.values.data();
-        const double* __restrict__ primal_lower_bounds_ptr =
+        const double* PRINTEMPS_RESTRICT primal_lower_bounds_ptr =
             INSTANCE.variable_lower_bounds.values.data();
-        const double* __restrict__ primal_upper_bounds_ptr =
+        const double* PRINTEMPS_RESTRICT primal_upper_bounds_ptr =
             INSTANCE.variable_upper_bounds.values.data();
-        double* __restrict__ primal_solution_trial_ptr =
+        double* PRINTEMPS_RESTRICT primal_solution_trial_ptr =
             state.primal.solution_trial.values.data();
-        double* __restrict__ primal_move_ptr = state.primal.move.values.data();
+        double* PRINTEMPS_RESTRICT primal_move_ptr =
+            state.primal.move.values.data();
 
-        const double* __restrict__ dual_solution_ptr =
+        const double* PRINTEMPS_RESTRICT dual_solution_ptr =
             state.dual.solution.values.data();
-        const double* __restrict__ dual_product_ptr =
+        const double* PRINTEMPS_RESTRICT dual_product_ptr =
             state.dual.product.values.data();
-        const double* __restrict__ dual_objective_ptr =
+        const double* PRINTEMPS_RESTRICT dual_objective_ptr =
             INSTANCE.dual_objective_coefficients.values.data();
-        const double* __restrict__ dual_lower_bounds_ptr =
+        const double* PRINTEMPS_RESTRICT dual_lower_bounds_ptr =
             INSTANCE.dual_lower_bounds.values.data();
-        const double* __restrict__ dual_upper_bounds_ptr =
+        const double* PRINTEMPS_RESTRICT dual_upper_bounds_ptr =
             INSTANCE.dual_upper_bounds.values.data();
-        double* __restrict__ dual_solution_trial_ptr =
+        double* PRINTEMPS_RESTRICT dual_solution_trial_ptr =
             state.dual.solution_trial.values.data();
-        double* __restrict__ dual_buffer_ptr = state.dual.buffer.values.data();
+        double* PRINTEMPS_RESTRICT dual_buffer_ptr =
+            state.dual.buffer.values.data();
 
         while (true) {
             state.number_of_solution_update_attempt++;
@@ -97,9 +99,11 @@ class PDLPCoreSolutionUpdater {
                 step_size_trial * INVERSE_PRIMAL_WEIGHT;
             double primal_move_square_sum = 0.0;
 
-#ifdef _OPENMP
+#if defined(_OPENMP) && _OPENMP >= 201307
 #pragma omp parallel for simd schedule(static) \
     reduction(+ : primal_move_square_sum)
+#elif defined(_OPENMP)
+#pragma omp parallel for schedule(static) reduction(+ : primal_move_square_sum)
 #endif
             for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
                 const double PRIMAL_OLD = primal_solution_ptr[i];
@@ -125,8 +129,11 @@ class PDLPCoreSolutionUpdater {
             double       dual_move_square_sum = 0.0;
             double       interaction_sum      = 0.0;
 
-#ifdef _OPENMP
+#if defined(_OPENMP) && _OPENMP >= 201307
 #pragma omp parallel for simd schedule(static) \
+    reduction(+ : dual_move_square_sum, interaction_sum)
+#elif defined(_OPENMP)
+#pragma omp parallel for schedule(static) \
     reduction(+ : dual_move_square_sum, interaction_sum)
 #endif
             for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
@@ -192,17 +199,19 @@ class PDLPCoreSolutionUpdater {
         const int NUMBER_OF_VARIABLES   = m_instance_ptr->number_of_variables;
         const int NUMBER_OF_CONSTRAINTS = m_instance_ptr->number_of_constraints;
 
-        double* __restrict__ primal_solution_average_ptr =
+        double* PRINTEMPS_RESTRICT primal_solution_average_ptr =
             state.primal.solution_average.values.data();
-        const double* __restrict__ primal_solution_ptr =
+        const double* PRINTEMPS_RESTRICT primal_solution_ptr =
             state.primal.solution.values.data();
-        double* __restrict__ primal_product_average_ptr =
+        double* PRINTEMPS_RESTRICT primal_product_average_ptr =
             state.primal.product_average.values.data();
-        const double* __restrict__ primal_product_ptr =
+        const double* PRINTEMPS_RESTRICT primal_product_ptr =
             state.primal.product.values.data();
 
-#ifdef _OPENMP
+#if defined(_OPENMP) && _OPENMP >= 201307
 #pragma omp parallel for simd schedule(static)
+#elif defined(_OPENMP)
+#pragma omp parallel for schedule(static)
 #endif
         for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
             primal_solution_average_ptr[i] =
@@ -213,17 +222,19 @@ class PDLPCoreSolutionUpdater {
                 LEARNING_RATE * primal_product_ptr[i];
         }
 
-        double* __restrict__ dual_solution_average_ptr =
+        double* PRINTEMPS_RESTRICT dual_solution_average_ptr =
             state.dual.solution_average.values.data();
-        const double* __restrict__ dual_solution_ptr =
+        const double* PRINTEMPS_RESTRICT dual_solution_ptr =
             state.dual.solution.values.data();
-        double* __restrict__ dual_product_average_ptr =
+        double* PRINTEMPS_RESTRICT dual_product_average_ptr =
             state.dual.product_average.values.data();
-        const double* __restrict__ dual_product_ptr =
+        const double* PRINTEMPS_RESTRICT dual_product_ptr =
             state.dual.product.values.data();
 
-#ifdef _OPENMP
+#if defined(_OPENMP) && _OPENMP >= 201307
 #pragma omp parallel for simd schedule(static)
+#elif defined(_OPENMP)
+#pragma omp parallel for schedule(static)
 #endif
         for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
             dual_solution_average_ptr[i] =

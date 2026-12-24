@@ -288,17 +288,17 @@ class MatrixModelHandler {
                                                         0);
 
         const auto& VARIABLE_PTRS = m_variable_index_map.dense_to_ptrs();
-        double* __restrict__ objective_coefficients_ptr =
+        double* PRINTEMPS_RESTRICT objective_coefficients_ptr =
             matrix_model.objective_coefficients.values.data();
-        double* __restrict__ variable_lower_bounds_ptr =
+        double* PRINTEMPS_RESTRICT variable_lower_bounds_ptr =
             matrix_model.variable_lower_bounds.values.data();
-        double* __restrict__ variable_upper_bounds_ptr =
+        double* PRINTEMPS_RESTRICT variable_upper_bounds_ptr =
             matrix_model.variable_upper_bounds.values.data();
-        double* __restrict__ variable_initial_solution_ptr =
+        double* PRINTEMPS_RESTRICT variable_initial_solution_ptr =
             matrix_model.variable_initial_solution.values.data();
-        int* __restrict__ is_variable_lower_unbounded_ptr =
+        int* PRINTEMPS_RESTRICT is_variable_lower_unbounded_ptr =
             matrix_model.is_variable_lower_unbounded.data();
-        int* __restrict__ is_variable_upper_unbounded_ptr =
+        int* PRINTEMPS_RESTRICT is_variable_upper_unbounded_ptr =
             matrix_model.is_variable_upper_unbounded.data();
 
         for (int i = 0; i < MUTABLE_VARIABLES_SIZE; i++) {
@@ -356,11 +356,11 @@ class MatrixModelHandler {
         column_indices.reserve(total_nonzero_upper_bound);
         values.reserve(total_nonzero_upper_bound);
 
-        double* __restrict__ dual_objective_coefficients_ptr =
+        double* PRINTEMPS_RESTRICT dual_objective_coefficients_ptr =
             matrix_model.dual_objective_coefficients.values.data();
-        double* __restrict__ constraint_lower_bounds_ptr =
+        double* PRINTEMPS_RESTRICT constraint_lower_bounds_ptr =
             matrix_model.constraint_lower_bounds.values.data();
-        double* __restrict__ constraint_upper_bounds_ptr =
+        double* PRINTEMPS_RESTRICT constraint_upper_bounds_ptr =
             matrix_model.constraint_upper_bounds.values.data();
 
         std::vector<std::pair<int, T_Expression>> row_records;

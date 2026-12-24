@@ -147,7 +147,7 @@ class FixedSizeQueue {
 
         if (m_max_size <= LINEAR_SCAN_THRESHOLD) {
             /// Single-pass contiguous L1 scan for sum, min, and max
-            const T_Value* __restrict__ buffer_ptr = m_buffer.data();
+            const T_Value* PRINTEMPS_RESTRICT buffer_ptr = m_buffer.data();
             double  sum       = static_cast<double>(buffer_ptr[0]);
             T_Value min_value = buffer_ptr[0];
             T_Value max_value = buffer_ptr[0];

@@ -50,7 +50,7 @@ class LagrangeDualCoreMatrixKernel {
         const int a_NUMBER_OF_THREADS, std::vector<int>* a_partition_ptr) {
         const int NUMBER_OF_ROWS = a_MATRIX.number_of_rows;
         const int NONZERO_SIZE   = static_cast<int>(a_MATRIX.values.size());
-        const int* __restrict__ row_ptrs = a_MATRIX.row_ptrs.data();
+        const int* PRINTEMPS_RESTRICT row_ptrs = a_MATRIX.row_ptrs.data();
 
         a_partition_ptr->resize(a_NUMBER_OF_THREADS + 1);
         (*a_partition_ptr)[0]                   = 0;
@@ -71,7 +71,7 @@ class LagrangeDualCoreMatrixKernel {
     static inline void get_thread_row_range(
         const int a_THREAD_INDEX, const int a_NUMBER_OF_THREADS,
         const int a_PRECOMPUTED_THREADS, const std::vector<int>& a_PARTITION,
-        const int* __restrict__ a_ROW_PTRS, const int a_NUMBER_OF_ROWS,
+        const int* PRINTEMPS_RESTRICT a_ROW_PTRS, const int a_NUMBER_OF_ROWS,
         const int a_NONZERO_SIZE, int* a_row_begin_ptr,
         int* a_row_end_ptr) noexcept {
         if (a_NUMBER_OF_THREADS == a_PRECOMPUTED_THREADS) {
@@ -114,13 +114,14 @@ class LagrangeDualCoreMatrixKernel {
         a_column_indices_ptr->resize(NONZERO_SIZE);
         a_positive_end_ptr->resize(NUMBER_OF_ROWS);
 
-        const int* __restrict__ row_ptrs = a_MATRIX.row_ptrs.data();
-        const int* __restrict__ column_indices_ptr =
+        const int* PRINTEMPS_RESTRICT row_ptrs = a_MATRIX.row_ptrs.data();
+        const int* PRINTEMPS_RESTRICT column_indices_ptr =
             a_MATRIX.column_indices.data();
-        const double* __restrict__ values_ptr = a_MATRIX.values.data();
-        int* __restrict__ output_column_indices_ptr =
+        const double* PRINTEMPS_RESTRICT values_ptr = a_MATRIX.values.data();
+        int* PRINTEMPS_RESTRICT          output_column_indices_ptr =
             a_column_indices_ptr->data();
-        int* __restrict__ output_positive_end_ptr = a_positive_end_ptr->data();
+        int* PRINTEMPS_RESTRICT output_positive_end_ptr =
+            a_positive_end_ptr->data();
 
         for (int i = 0; i < NUMBER_OF_ROWS; i++) {
             const int K_BEGIN = row_ptrs[i];
@@ -143,17 +144,17 @@ class LagrangeDualCoreMatrixKernel {
     /*************************************************************************/
     inline void compute_reduced_costs_general_range(
         const int a_ROW_BEGIN, const int a_ROW_END,
-        const double* __restrict__ a_DUAL_PTR,
-        double* __restrict__ a_reduced_costs_ptr) const {
+        const double* PRINTEMPS_RESTRICT a_DUAL_PTR,
+        double* PRINTEMPS_RESTRICT       a_reduced_costs_ptr) const {
         const auto& INSTANCE = *m_instance_ptr;
 
-        const double* __restrict__ primal_objective_ptr =
+        const double* PRINTEMPS_RESTRICT primal_objective_ptr =
             INSTANCE.objective_coefficients.values.data();
-        const int* __restrict__ transpose_row_ptrs =
+        const int* PRINTEMPS_RESTRICT transpose_row_ptrs =
             INSTANCE.dual_constraint_coefficients.row_ptrs.data();
-        const int* __restrict__ transpose_column_indices_ptr =
+        const int* PRINTEMPS_RESTRICT transpose_column_indices_ptr =
             INSTANCE.dual_constraint_coefficients.column_indices.data();
-        const double* __restrict__ transpose_values_ptr =
+        const double* PRINTEMPS_RESTRICT transpose_values_ptr =
             INSTANCE.dual_constraint_coefficients.values.data();
 
         for (int j = a_ROW_BEGIN; j < a_ROW_END; j++) {
@@ -186,15 +187,15 @@ class LagrangeDualCoreMatrixKernel {
     /*************************************************************************/
     inline void compute_reduced_costs_row_uniform_unit_range(
         const int a_ROW_BEGIN, const int a_ROW_END,
-        const double* __restrict__ a_DUAL_SIGNED_PTR,
-        double* __restrict__ a_reduced_costs_ptr) const {
+        const double* PRINTEMPS_RESTRICT a_DUAL_SIGNED_PTR,
+        double* PRINTEMPS_RESTRICT       a_reduced_costs_ptr) const {
         const auto& INSTANCE = *m_instance_ptr;
 
-        const double* __restrict__ primal_objective_ptr =
+        const double* PRINTEMPS_RESTRICT primal_objective_ptr =
             INSTANCE.objective_coefficients.values.data();
-        const int* __restrict__ transpose_row_ptrs =
+        const int* PRINTEMPS_RESTRICT transpose_row_ptrs =
             INSTANCE.dual_constraint_coefficients.row_ptrs.data();
-        const int* __restrict__ transpose_column_indices_ptr =
+        const int* PRINTEMPS_RESTRICT transpose_column_indices_ptr =
             INSTANCE.dual_constraint_coefficients.column_indices.data();
 
         for (int j = a_ROW_BEGIN; j < a_ROW_END; j++) {
@@ -222,17 +223,17 @@ class LagrangeDualCoreMatrixKernel {
     /*************************************************************************/
     inline void compute_reduced_costs_mixed_unit_range(
         const int a_ROW_BEGIN, const int a_ROW_END,
-        const double* __restrict__ a_DUAL_PTR,
-        double* __restrict__ a_reduced_costs_ptr) const {
+        const double* PRINTEMPS_RESTRICT a_DUAL_PTR,
+        double* PRINTEMPS_RESTRICT       a_reduced_costs_ptr) const {
         const auto& INSTANCE = *m_instance_ptr;
 
-        const double* __restrict__ primal_objective_ptr =
+        const double* PRINTEMPS_RESTRICT primal_objective_ptr =
             INSTANCE.objective_coefficients.values.data();
-        const int* __restrict__ transpose_row_ptrs =
+        const int* PRINTEMPS_RESTRICT transpose_row_ptrs =
             INSTANCE.dual_constraint_coefficients.row_ptrs.data();
-        const int* __restrict__ dual_column_indices_ptr =
+        const int* PRINTEMPS_RESTRICT dual_column_indices_ptr =
             m_dual_column_indices.data();
-        const int* __restrict__ dual_positive_end_ptr =
+        const int* PRINTEMPS_RESTRICT dual_positive_end_ptr =
             m_dual_positive_end.data();
 
         for (int j = a_ROW_BEGIN; j < a_ROW_END; j++) {
@@ -284,15 +285,15 @@ class LagrangeDualCoreMatrixKernel {
     /*************************************************************************/
     inline void compute_constraint_product_general_range(
         const int a_ROW_BEGIN, const int a_ROW_END,
-        const int* __restrict__ a_PRIMAL_PTR,
-        double* __restrict__ a_dual_product_ptr) const {
+        const int* PRINTEMPS_RESTRICT a_PRIMAL_PTR,
+        double* PRINTEMPS_RESTRICT    a_dual_product_ptr) const {
         const auto& INSTANCE = *m_instance_ptr;
 
-        const double* __restrict__ matrix_values_ptr =
+        const double* PRINTEMPS_RESTRICT matrix_values_ptr =
             INSTANCE.constraint_coefficients.values.data();
-        const int* __restrict__ matrix_row_ptrs =
+        const int* PRINTEMPS_RESTRICT matrix_row_ptrs =
             INSTANCE.constraint_coefficients.row_ptrs.data();
-        const int* __restrict__ matrix_column_indices_ptr =
+        const int* PRINTEMPS_RESTRICT matrix_column_indices_ptr =
             INSTANCE.constraint_coefficients.column_indices.data();
 
         for (int i = a_ROW_BEGIN; i < a_ROW_END; i++) {
@@ -325,15 +326,15 @@ class LagrangeDualCoreMatrixKernel {
     /*************************************************************************/
     inline void compute_constraint_product_row_uniform_unit_range(
         const int a_ROW_BEGIN, const int a_ROW_END,
-        const int* __restrict__ a_PRIMAL_PTR,
-        double* __restrict__ a_dual_product_ptr) const {
+        const int* PRINTEMPS_RESTRICT a_PRIMAL_PTR,
+        double* PRINTEMPS_RESTRICT    a_dual_product_ptr) const {
         const auto& INSTANCE = *m_instance_ptr;
 
-        const int* __restrict__ matrix_row_ptrs =
+        const int* PRINTEMPS_RESTRICT matrix_row_ptrs =
             INSTANCE.constraint_coefficients.row_ptrs.data();
-        const int* __restrict__ matrix_column_indices_ptr =
+        const int* PRINTEMPS_RESTRICT matrix_column_indices_ptr =
             INSTANCE.constraint_coefficients.column_indices.data();
-        const double* __restrict__ row_signs_ptr = m_row_signs.data();
+        const double* PRINTEMPS_RESTRICT row_signs_ptr = m_row_signs.data();
 
         for (int i = a_ROW_BEGIN; i < a_ROW_END; i++) {
             int       k              = matrix_row_ptrs[i];
@@ -360,15 +361,15 @@ class LagrangeDualCoreMatrixKernel {
     /*************************************************************************/
     inline void compute_constraint_product_mixed_unit_range(
         const int a_ROW_BEGIN, const int a_ROW_END,
-        const int* __restrict__ a_PRIMAL_PTR,
-        double* __restrict__ a_dual_product_ptr) const {
+        const int* PRINTEMPS_RESTRICT a_PRIMAL_PTR,
+        double* PRINTEMPS_RESTRICT    a_dual_product_ptr) const {
         const auto& INSTANCE = *m_instance_ptr;
 
-        const int* __restrict__ matrix_row_ptrs =
+        const int* PRINTEMPS_RESTRICT matrix_row_ptrs =
             INSTANCE.constraint_coefficients.row_ptrs.data();
-        const int* __restrict__ primal_column_indices_ptr =
+        const int* PRINTEMPS_RESTRICT primal_column_indices_ptr =
             m_primal_column_indices.data();
-        const int* __restrict__ primal_positive_end_ptr =
+        const int* PRINTEMPS_RESTRICT primal_positive_end_ptr =
             m_primal_positive_end.data();
 
         for (int i = a_ROW_BEGIN; i < a_ROW_END; i++) {
@@ -454,8 +455,8 @@ class LagrangeDualCoreMatrixKernel {
         const auto& INSTANCE              = *m_instance_ptr;
         const int   NUMBER_OF_CONSTRAINTS = INSTANCE.number_of_constraints;
         const auto& MATRIX                = INSTANCE.constraint_coefficients;
-        const int* __restrict__ row_ptrs  = MATRIX.row_ptrs.data();
-        const double* __restrict__ values_ptr = MATRIX.values.data();
+        const int* PRINTEMPS_RESTRICT    row_ptrs   = MATRIX.row_ptrs.data();
+        const double* PRINTEMPS_RESTRICT values_ptr = MATRIX.values.data();
 
         bool all_unit        = true;
         bool all_row_uniform = true;
@@ -526,9 +527,9 @@ class LagrangeDualCoreMatrixKernel {
             return;
         }
 
-        double* __restrict__ reduced_costs_ptr =
+        double* PRINTEMPS_RESTRICT reduced_costs_ptr =
             a_reduced_costs_ptr->values.data();
-        const double* __restrict__ primal_objective_ptr =
+        const double* PRINTEMPS_RESTRICT primal_objective_ptr =
             INSTANCE.objective_coefficients.values.data();
 
         if (NUMBER_OF_CONSTRAINTS == 0 ||
@@ -538,18 +539,20 @@ class LagrangeDualCoreMatrixKernel {
             return;
         }
 
-        const double* __restrict__ dual_ptr = a_DUAL.values.data();
+        const double* PRINTEMPS_RESTRICT dual_ptr = a_DUAL.values.data();
 
 #ifdef _OPENMP
-        const int* __restrict__ transpose_row_ptrs =
+        const int* PRINTEMPS_RESTRICT transpose_row_ptrs =
             INSTANCE.dual_constraint_coefficients.row_ptrs.data();
         const int NONZERO_SIZE = static_cast<int>(
             INSTANCE.dual_constraint_coefficients.values.size());
 
         switch (m_coefficient_mode) {
             case LagrangeDualCoreCoefficientMode::ROW_UNIFORM_UNIT: {
-                const double* __restrict__ row_signs_ptr = m_row_signs.data();
-                double* __restrict__ dual_signed_ptr     = m_dual_signed.data();
+                const double* PRINTEMPS_RESTRICT row_signs_ptr =
+                    m_row_signs.data();
+                double* PRINTEMPS_RESTRICT dual_signed_ptr =
+                    m_dual_signed.data();
 #pragma omp parallel
                 {
 #pragma omp for schedule(static)
@@ -604,8 +607,10 @@ class LagrangeDualCoreMatrixKernel {
 #else
         switch (m_coefficient_mode) {
             case LagrangeDualCoreCoefficientMode::ROW_UNIFORM_UNIT: {
-                const double* __restrict__ row_signs_ptr = m_row_signs.data();
-                double* __restrict__ dual_signed_ptr     = m_dual_signed.data();
+                const double* PRINTEMPS_RESTRICT row_signs_ptr =
+                    m_row_signs.data();
+                double* PRINTEMPS_RESTRICT dual_signed_ptr =
+                    m_dual_signed.data();
                 for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
                     dual_signed_ptr[i] = dual_ptr[i] * row_signs_ptr[i];
                 }
@@ -637,17 +642,17 @@ class LagrangeDualCoreMatrixKernel {
             return;
         }
 
-        double* __restrict__ dual_product_ptr =
+        double* PRINTEMPS_RESTRICT dual_product_ptr =
             a_dual_product_ptr->values.data();
         if (INSTANCE.constraint_coefficients.values.empty()) {
             std::fill_n(dual_product_ptr, NUMBER_OF_CONSTRAINTS, 0.0);
             return;
         }
 
-        const int* __restrict__ primal_ptr = a_PRIMAL.data();
+        const int* PRINTEMPS_RESTRICT primal_ptr = a_PRIMAL.data();
 
 #ifdef _OPENMP
-        const int* __restrict__ matrix_row_ptrs =
+        const int* PRINTEMPS_RESTRICT matrix_row_ptrs =
             INSTANCE.constraint_coefficients.row_ptrs.data();
         const int NONZERO_SIZE =
             static_cast<int>(INSTANCE.constraint_coefficients.values.size());

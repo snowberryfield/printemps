@@ -98,20 +98,21 @@ class Updater {
 
         for (const auto& alteration : a_MOVE.general.alterations) {
             const auto* VARIABLE_PTR = alteration.first;
-            const auto  DIFFERENCE = alteration.second - VARIABLE_PTR->value();
-            if (DIFFERENCE == 0) {
+            const auto  VALUE_DIFFERENCE =
+                alteration.second - VARIABLE_PTR->value();
+            if (VALUE_DIFFERENCE == 0) {
                 continue;
             }
             if (VARIABLE_PTR->is_all_one_constraint_coefficients()) {
                 for (const auto& sensitivity :
                      VARIABLE_PTR->constraint_sensitivities()) {
-                    sensitivity.first->update_by_difference(DIFFERENCE);
+                    sensitivity.first->update_by_difference(VALUE_DIFFERENCE);
                 }
             } else {
                 for (const auto& sensitivity :
                      VARIABLE_PTR->constraint_sensitivities()) {
                     sensitivity.first->update_by_difference(sensitivity.second *
-                                                            DIFFERENCE);
+                                                            VALUE_DIFFERENCE);
                 }
             }
         }
@@ -144,20 +145,21 @@ class Updater {
 
         for (const auto& alteration : a_MOVE.general.alterations) {
             const auto* VARIABLE_PTR = alteration.first;
-            const auto  DIFFERENCE = alteration.second - VARIABLE_PTR->value();
-            if (DIFFERENCE == 0) {
+            const auto  VALUE_DIFFERENCE =
+                alteration.second - VARIABLE_PTR->value();
+            if (VALUE_DIFFERENCE == 0) {
                 continue;
             }
             if (VARIABLE_PTR->is_all_one_constraint_coefficients()) {
                 for (const auto& sensitivity :
                      VARIABLE_PTR->constraint_sensitivities()) {
-                    sensitivity.first->update_by_difference(DIFFERENCE);
+                    sensitivity.first->update_by_difference(VALUE_DIFFERENCE);
                 }
             } else {
                 for (const auto& sensitivity :
                      VARIABLE_PTR->constraint_sensitivities()) {
                     sensitivity.first->update_by_difference(sensitivity.second *
-                                                            DIFFERENCE);
+                                                            VALUE_DIFFERENCE);
                 }
             }
         }

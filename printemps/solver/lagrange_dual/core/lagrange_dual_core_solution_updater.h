@@ -27,8 +27,8 @@ class LagrangeDualCoreSolutionUpdater {
 
     /*************************************************************************/
     static inline int find_best_selection_variable(
-        const double* __restrict__ a_REDUCED_COSTS_PTR, const int a_GROUP_BEGIN,
-        const int a_GROUP_END) noexcept {
+        const double* PRINTEMPS_RESTRICT a_REDUCED_COSTS_PTR,
+        const int a_GROUP_BEGIN, const int a_GROUP_END) noexcept {
         int    best_variable_index = a_GROUP_BEGIN;
         double best_reduced_cost   = a_REDUCED_COSTS_PTR[a_GROUP_BEGIN];
         for (int j = a_GROUP_BEGIN + 1; j < a_GROUP_END; j++) {
@@ -49,13 +49,13 @@ class LagrangeDualCoreSolutionUpdater {
             return;
         }
 
-        const double STEP_SIZE                 = state.step_size;
-        double* __restrict__ dual_solution_ptr = state.dual.values.data();
-        const double* __restrict__ dual_product_ptr =
+        const double               STEP_SIZE         = state.step_size;
+        double* PRINTEMPS_RESTRICT dual_solution_ptr = state.dual.values.data();
+        const double* PRINTEMPS_RESTRICT dual_product_ptr =
             state.dual_product.values.data();
-        const double* __restrict__ dual_objective_ptr =
+        const double* PRINTEMPS_RESTRICT dual_objective_ptr =
             INSTANCE.dual_objective_coefficients.values.data();
-        const double* __restrict__ dual_lower_bounds_ptr =
+        const double* PRINTEMPS_RESTRICT dual_lower_bounds_ptr =
             INSTANCE.dual_lower_bounds.values.data();
 
         for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
@@ -82,14 +82,14 @@ class LagrangeDualCoreSolutionUpdater {
         std::vector<int>*              a_primal_ptr) const {
         const auto& INSTANCE = *m_instance_ptr;
 
-        int* __restrict__ primal_ptr = a_primal_ptr->data();
-        const double* __restrict__ reduced_costs_ptr =
+        int* PRINTEMPS_RESTRICT          primal_ptr = a_primal_ptr->data();
+        const double* PRINTEMPS_RESTRICT reduced_costs_ptr =
             a_REDUCED_COSTS.values.data();
-        const double* __restrict__ primal_objective_ptr =
+        const double* PRINTEMPS_RESTRICT primal_objective_ptr =
             INSTANCE.objective_coefficients.values.data();
-        const double* __restrict__ primal_lower_bounds_ptr =
+        const double* PRINTEMPS_RESTRICT primal_lower_bounds_ptr =
             INSTANCE.variable_lower_bounds.values.data();
-        const double* __restrict__ primal_upper_bounds_ptr =
+        const double* PRINTEMPS_RESTRICT primal_upper_bounds_ptr =
             INSTANCE.variable_upper_bounds.values.data();
 
         double primal_objective_sum = 0.0;
@@ -110,7 +110,7 @@ class LagrangeDualCoreSolutionUpdater {
 
         if (m_selection_end > m_selection_begin) {
             if (m_number_of_selection_groups > 0) {
-                const int* __restrict__ group_offsets_ptr =
+                const int* PRINTEMPS_RESTRICT group_offsets_ptr =
                     INSTANCE.selection_group_offsets.data();
                 for (int group = 0; group < m_number_of_selection_groups;
                      group++) {
@@ -161,12 +161,13 @@ class LagrangeDualCoreSolutionUpdater {
             return;
         }
 
-        const double* __restrict__ dual_solution_ptr = state.dual.values.data();
-        const double* __restrict__ dual_product_ptr =
+        const double* PRINTEMPS_RESTRICT dual_solution_ptr =
+            state.dual.values.data();
+        const double* PRINTEMPS_RESTRICT dual_product_ptr =
             state.dual_product.values.data();
-        const double* __restrict__ dual_objective_ptr =
+        const double* PRINTEMPS_RESTRICT dual_objective_ptr =
             INSTANCE.dual_objective_coefficients.values.data();
-        const double* __restrict__ dual_lower_bounds_ptr =
+        const double* PRINTEMPS_RESTRICT dual_lower_bounds_ptr =
             INSTANCE.dual_lower_bounds.values.data();
 
         const int LESS_BEGIN    = INSTANCE.less_constraint_index_range.first;

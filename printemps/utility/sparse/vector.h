@@ -57,11 +57,13 @@ struct Vector {
 
     /*************************************************************************/
     inline double square_sum(void) const noexcept {
-        const int SIZE                        = this->values.size();
-        const double* __restrict__ values_ptr = this->values.data();
-        double sum                            = 0.0;
-#ifdef _OPENMP
+        const int                        SIZE       = this->values.size();
+        const double* PRINTEMPS_RESTRICT values_ptr = this->values.data();
+        double                           sum        = 0.0;
+#if defined(_OPENMP) && _OPENMP >= 201307
 #pragma omp parallel for simd schedule(static) reduction(+ : sum)
+#elif defined(_OPENMP)
+#pragma omp parallel for schedule(static) reduction(+ : sum)
 #endif
         for (int i = 0; i < SIZE; i++) {
             sum += values_ptr[i] * values_ptr[i];
@@ -125,11 +127,14 @@ struct Vector {
                 "Vector sizes are inconsistent."));
         }
 
-        const int SIZE                              = this->values.size();
-        double* __restrict__ this_values_ptr        = this->values.data();
-        const double* __restrict__ other_values_ptr = a_VECTOR.values.data();
-#ifdef _OPENMP
+        const int                        SIZE            = this->values.size();
+        double* PRINTEMPS_RESTRICT       this_values_ptr = this->values.data();
+        const double* PRINTEMPS_RESTRICT other_values_ptr =
+            a_VECTOR.values.data();
+#if defined(_OPENMP) && _OPENMP >= 201307
 #pragma omp parallel for simd schedule(static)
+#elif defined(_OPENMP)
+#pragma omp parallel for schedule(static)
 #endif
         for (int i = 0; i < SIZE; i++) {
             this_values_ptr[i] += other_values_ptr[i];
@@ -153,11 +158,14 @@ struct Vector {
                 "Vector sizes are inconsistent."));
         }
 
-        const int SIZE                              = this->values.size();
-        double* __restrict__ this_values_ptr        = this->values.data();
-        const double* __restrict__ other_values_ptr = a_VECTOR.values.data();
-#ifdef _OPENMP
+        const int                        SIZE            = this->values.size();
+        double* PRINTEMPS_RESTRICT       this_values_ptr = this->values.data();
+        const double* PRINTEMPS_RESTRICT other_values_ptr =
+            a_VECTOR.values.data();
+#if defined(_OPENMP) && _OPENMP >= 201307
 #pragma omp parallel for simd schedule(static)
+#elif defined(_OPENMP)
+#pragma omp parallel for schedule(static)
 #endif
         for (int i = 0; i < SIZE; i++) {
             this_values_ptr[i] -= other_values_ptr[i];
@@ -231,12 +239,15 @@ struct Vector {
                 "Vector sizes are inconsistent."));
         }
 
-        const int SIZE                              = this->values.size();
-        const double* __restrict__ this_values_ptr  = this->values.data();
-        const double* __restrict__ other_values_ptr = a_VECTOR.values.data();
-        double sum                                  = 0.0;
-#ifdef _OPENMP
+        const int                        SIZE            = this->values.size();
+        const double* PRINTEMPS_RESTRICT this_values_ptr = this->values.data();
+        const double* PRINTEMPS_RESTRICT other_values_ptr =
+            a_VECTOR.values.data();
+        double sum = 0.0;
+#if defined(_OPENMP) && _OPENMP >= 201307
 #pragma omp parallel for simd schedule(static) reduction(+ : sum)
+#elif defined(_OPENMP)
+#pragma omp parallel for schedule(static) reduction(+ : sum)
 #endif
         for (int i = 0; i < SIZE; i++) {
             sum += this_values_ptr[i] * other_values_ptr[i];

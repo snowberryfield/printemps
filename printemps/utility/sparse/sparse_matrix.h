@@ -104,10 +104,10 @@ struct SparseMatrix {
         std::vector<double> column_sums(this->number_of_columns, 0.0);
         double              norm_infty = 0.0;
 
-        const double* __restrict__ values_ptr = this->values.data();
-        const int* __restrict__ column_indices_ptr =
+        const double* PRINTEMPS_RESTRICT values_ptr = this->values.data();
+        const int* PRINTEMPS_RESTRICT    column_indices_ptr =
             this->column_indices.data();
-        double* __restrict__ column_sums_ptr = column_sums.data();
+        double* PRINTEMPS_RESTRICT column_sums_ptr = column_sums.data();
 
         for (int i = 0; i < NONZERO_SIZE; i++) {
             const double VALUE = std::fabs(values_ptr[i]);
@@ -272,13 +272,13 @@ struct SparseMatrix {
                 "The matrix and vector sizes are inconsistent."));
         }
 
-        const int NUMBER_OF_ROWS              = this->number_of_rows;
-        const double* __restrict__ values_ptr = this->values.data();
-        const int* __restrict__ row_ptrs      = this->row_ptrs.data();
-        const int* __restrict__ column_indices_ptr =
+        const int                        NUMBER_OF_ROWS = this->number_of_rows;
+        const double* PRINTEMPS_RESTRICT values_ptr     = this->values.data();
+        const int* PRINTEMPS_RESTRICT    row_ptrs       = this->row_ptrs.data();
+        const int* PRINTEMPS_RESTRICT    column_indices_ptr =
             this->column_indices.data();
-        const double* __restrict__ vector_ptr = a_X.values.data();
-        double* __restrict__ result_ptr       = a_result_ptr->values.data();
+        const double* PRINTEMPS_RESTRICT vector_ptr = a_X.values.data();
+        double* PRINTEMPS_RESTRICT result_ptr = a_result_ptr->values.data();
 
         auto compute_rows = [&](const int a_ROW_BEGIN, const int a_ROW_END) {
             for (int i = a_ROW_BEGIN; i < a_ROW_END; i++) {

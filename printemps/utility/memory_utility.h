@@ -14,6 +14,12 @@
 #include <unistd.h>
 #include <cstdio>
 #elif defined(_WIN32) || defined(_WIN64)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #include <psapi.h>
 #elif defined(__FreeBSD__) || defined(__NetBSD__) || defined(__OpenBSD__) || \
@@ -40,15 +46,16 @@ inline bool get_windows_process_memory_counters(
         if (psapi_module != nullptr) {
             get_process_memory_info =
                 reinterpret_cast<GetProcessMemoryInfoFunction>(
-                    GetProcAddress(psapi_module, "GetProcessMemoryInfo"));
+                    reinterpret_cast<void (*)(void)>(
+                        GetProcAddress(psapi_module, "GetProcessMemoryInfo")));
         }
         if (get_process_memory_info == nullptr) {
             HMODULE kernel32_module = GetModuleHandleA("kernel32.dll");
             if (kernel32_module != nullptr) {
                 get_process_memory_info =
                     reinterpret_cast<GetProcessMemoryInfoFunction>(
-                        GetProcAddress(kernel32_module,
-                                       "K32GetProcessMemoryInfo"));
+                        reinterpret_cast<void (*)(void)>(GetProcAddress(
+                            kernel32_module, "K32GetProcessMemoryInfo")));
             }
         }
         is_initialized = true;
