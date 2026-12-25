@@ -27,6 +27,12 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Workaround for macOS 26 SDK (MacOSX26.sdk) headers using C11 _Static_assert
+# in C++ mode, which Apple Clang accepts as an extension but Homebrew GCC rejects.
+if(APPLE AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -D_Static_assert=static_assert")
+endif()
+
 # ##############################################################################
 # OpenMP support
 # ##############################################################################

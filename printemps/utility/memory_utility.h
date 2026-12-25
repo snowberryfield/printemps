@@ -7,7 +7,15 @@
 #define PRINTEMPS_UTILITY_MEMORY_UTILITY_H__
 
 #if defined(__APPLE__) && defined(__MACH__)
+#if defined(__GNUC__) && !defined(__clang__) && !defined(_Static_assert)
+#define _Static_assert static_assert
+#define PRINTEMPS_UNDEF_STATIC_ASSERT__
+#endif
 #include <mach/mach.h>
+#ifdef PRINTEMPS_UNDEF_STATIC_ASSERT__
+#undef _Static_assert
+#undef PRINTEMPS_UNDEF_STATIC_ASSERT__
+#endif
 #include <sys/resource.h>
 #elif defined(__linux__) || defined(__linux) || defined(linux)
 #include <sys/resource.h>
