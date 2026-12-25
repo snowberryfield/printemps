@@ -51,14 +51,6 @@
 #include <omp.h>
 #endif
 
-#if defined(_MSC_VER)
-#define PRINTEMPS_RESTRICT __restrict
-#elif defined(__GNUC__) || defined(__clang__)
-#define PRINTEMPS_RESTRICT __restrict__
-#else
-#define PRINTEMPS_RESTRICT
-#endif
-
 #endif
 /*****************************************************************************/
 // END

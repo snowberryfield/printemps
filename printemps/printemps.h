@@ -7,6 +7,7 @@
 #define PRINTEMPS_PRINTEMPS_H__
 
 #include "std.h"
+#include "platform.h"
 #include "assertion.h"
 
 #include "constant/constant.h"

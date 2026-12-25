@@ -99,12 +99,8 @@ class PDLPCoreSolutionUpdater {
                 step_size_trial * INVERSE_PRIMAL_WEIGHT;
             double primal_move_square_sum = 0.0;
 
-#if defined(_OPENMP) && _OPENMP >= 201307
-#pragma omp parallel for simd schedule(static) \
-    reduction(+ : primal_move_square_sum)
-#elif defined(_OPENMP)
-#pragma omp parallel for schedule(static) reduction(+ : primal_move_square_sum)
-#endif
+            PRINTEMPS_OMP_PARALLEL_FOR_SIMD(
+                schedule(static) reduction(+ : primal_move_square_sum))
             for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
                 const double PRIMAL_OLD = primal_solution_ptr[i];
                 const double PRIMAL_RAW =
@@ -129,13 +125,8 @@ class PDLPCoreSolutionUpdater {
             double       dual_move_square_sum = 0.0;
             double       interaction_sum      = 0.0;
 
-#if defined(_OPENMP) && _OPENMP >= 201307
-#pragma omp parallel for simd schedule(static) \
-    reduction(+ : dual_move_square_sum, interaction_sum)
-#elif defined(_OPENMP)
-#pragma omp parallel for schedule(static) \
-    reduction(+ : dual_move_square_sum, interaction_sum)
-#endif
+            PRINTEMPS_OMP_PARALLEL_FOR_SIMD(schedule(static) reduction(
+                + : dual_move_square_sum, interaction_sum))
             for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
                 const double DUAL_OLD          = dual_solution_ptr[i];
                 const double DUAL_BUFFER_VALUE = dual_buffer_ptr[i];
@@ -208,11 +199,7 @@ class PDLPCoreSolutionUpdater {
         const double* PRINTEMPS_RESTRICT primal_product_ptr =
             state.primal.product.values.data();
 
-#if defined(_OPENMP) && _OPENMP >= 201307
-#pragma omp parallel for simd schedule(static)
-#elif defined(_OPENMP)
-#pragma omp parallel for schedule(static)
-#endif
+        PRINTEMPS_OMP_PARALLEL_FOR_SIMD(schedule(static))
         for (int i = 0; i < NUMBER_OF_VARIABLES; i++) {
             primal_solution_average_ptr[i] =
                 FORGET_RATE * primal_solution_average_ptr[i] +
@@ -231,11 +218,7 @@ class PDLPCoreSolutionUpdater {
         const double* PRINTEMPS_RESTRICT dual_product_ptr =
             state.dual.product.values.data();
 
-#if defined(_OPENMP) && _OPENMP >= 201307
-#pragma omp parallel for simd schedule(static)
-#elif defined(_OPENMP)
-#pragma omp parallel for schedule(static)
-#endif
+        PRINTEMPS_OMP_PARALLEL_FOR_SIMD(schedule(static))
         for (int i = 0; i < NUMBER_OF_CONSTRAINTS; i++) {
             dual_solution_average_ptr[i] =
                 FORGET_RATE * dual_solution_average_ptr[i] +

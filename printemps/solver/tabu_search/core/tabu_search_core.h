@@ -43,7 +43,7 @@ struct TabuSearchCoreMoveSelectionResult {
     solution::SolutionScore selected_solution_score;
 };
 
-#if defined(_OPENMP) && _OPENMP >= 201307
+#if PRINTEMPS_HAS_OPENMP_4
 #pragma omp declare reduction(min_total_score:TotalScoreReduction : omp_out = \
                                   (omp_in.score < omp_out.score ||            \
                                        (omp_in.score == omp_out.score &&      \
@@ -542,23 +542,30 @@ class TabuSearchCore {
         TotalScoreReduction               best_total;
         GlobalAugmentedObjectiveReduction best_global;
 
-        auto evaluate_move = [&](const int a_INDEX, int64_t& a_cache_hits,
-                                 int64_t&             a_cache_misses,
-                                 bool&                a_has_permissible,
-                                 TotalScoreReduction& a_best_total,
-                                 GlobalAugmentedObjectiveReduction&
-                                     a_best_global) {
-            const auto& MOVE       = *a_TRIAL_MOVE_PTRS[a_INDEX];
+#if PRINTEMPS_HAS_OPENMP_4
+#pragma omp                                                                  \
+    parallel for if (m_option.parallel                                       \
+                         .is_enabled_move_evaluation_parallelization &&      \
+                         a_NUMBER_OF_MOVES >= TabuSearchCoreConstant::       \
+                                 MOVE_EVALUATION_PARALLELIZATION_THRESHOLD)  \
+    schedule(static)                                                         \
+    num_threads(m_option.parallel.number_of_threads_move_evaluation.value()) \
+    reduction(+ : cache_hits, cache_misses) reduction(|| : has_permissible)  \
+    reduction(min_total_score : best_total)                                  \
+    reduction(min_global_objective : best_global)
+#endif
+        for (int i = 0; i < a_NUMBER_OF_MOVES; i++) {
+            const auto& MOVE       = *a_TRIAL_MOVE_PTRS[i];
             const int   MOVE_INDEX = MOVE.move_index();
 
             solution::EvaluationScoreDiff diff;
 
             if (IS_CACHING && evaluation_cache.is_cachable(MOVE_INDEX)) {
                 if (evaluation_cache.is_valid(MOVE_INDEX)) {
-                    a_cache_hits++;
+                    cache_hits++;
                     diff = evaluation_cache.difference(MOVE_INDEX);
                 } else {
-                    a_cache_misses++;
+                    cache_misses++;
                     diff = this->template evaluate_diff<T_AllCoefficientsOne>(
                         MOVE);
                     evaluation_cache.set_difference(MOVE_INDEX, diff,
@@ -575,22 +582,22 @@ class TabuSearchCore {
             const bool IS_IMPROVABLE = diff.is_improvable();
 
             const double GLOBAL_THRESHOLD =
-                std::min(a_best_global.objective, ASPIRATION_OBJECTIVE_LIMIT);
+                std::min(best_global.objective, ASPIRATION_OBJECTIVE_LIMIT);
 
-            if (DIFF_LOCAL_AUGMENTED_OBJECTIVE >= a_best_total.score &&
+            if (DIFF_LOCAL_AUGMENTED_OBJECTIVE >= best_total.score &&
                 DIFF_GLOBAL_AUGMENTED_OBJECTIVE >= GLOBAL_THRESHOLD) {
-                return;
+                continue;
             }
 
             const bool CAN_IMPROVE_TOTAL =
-                (DIFF_LOCAL_AUGMENTED_OBJECTIVE < a_best_total.score);
+                (DIFF_LOCAL_AUGMENTED_OBJECTIVE < best_total.score);
 
             if (CAN_IMPROVE_TOTAL) {
                 const auto MOVE_SCORE =
                     a_MOVE_EVALUATOR.evaluate(MOVE, a_DURATION);
 
                 if (MOVE_SCORE.is_permissible) {
-                    a_has_permissible = true;
+                    has_permissible = true;
                 }
 
                 const double DIFF_TOTAL_SCORE =
@@ -603,89 +610,29 @@ class TabuSearchCore {
                          ? constant::LARGE_VALUE_100
                          : 0.0);
 
-                if (DIFF_TOTAL_SCORE < a_best_total.score) {
-                    a_best_total.score = DIFF_TOTAL_SCORE;
-                    a_best_total.index = a_INDEX;
+                if (DIFF_TOTAL_SCORE < best_total.score) {
+                    best_total.score = DIFF_TOTAL_SCORE;
+                    best_total.index = i;
                 }
 
                 if (DIFF_GLOBAL_AUGMENTED_OBJECTIVE < GLOBAL_THRESHOLD) {
-                    a_best_global.objective = DIFF_GLOBAL_AUGMENTED_OBJECTIVE;
-                    a_best_global.index     = a_INDEX;
-                    a_best_global.is_permissible = MOVE_SCORE.is_permissible;
+                    best_global.objective = DIFF_GLOBAL_AUGMENTED_OBJECTIVE;
+                    best_global.index     = i;
+                    best_global.is_permissible = MOVE_SCORE.is_permissible;
                 }
             } else {
                 const bool IS_PERMISSIBLE =
                     a_MOVE_EVALUATOR.compute_permissibility(MOVE, a_DURATION);
 
                 if (IS_PERMISSIBLE) {
-                    a_has_permissible = true;
+                    has_permissible = true;
                 }
 
-                a_best_global.objective      = DIFF_GLOBAL_AUGMENTED_OBJECTIVE;
-                a_best_global.index          = a_INDEX;
-                a_best_global.is_permissible = IS_PERMISSIBLE;
-            }
-        };
-
-#if defined(_OPENMP) && _OPENMP >= 201307
-#pragma omp                                                                  \
-    parallel for if (m_option.parallel                                       \
-                         .is_enabled_move_evaluation_parallelization &&      \
-                         a_NUMBER_OF_MOVES >= TabuSearchCoreConstant::       \
-                                 MOVE_EVALUATION_PARALLELIZATION_THRESHOLD)  \
-    schedule(static)                                                         \
-    num_threads(m_option.parallel.number_of_threads_move_evaluation.value()) \
-    reduction(+ : cache_hits, cache_misses) reduction(|| : has_permissible)  \
-    reduction(min_total_score : best_total)                                  \
-    reduction(min_global_objective : best_global)
-        for (int i = 0; i < a_NUMBER_OF_MOVES; i++) {
-            evaluate_move(i, cache_hits, cache_misses, has_permissible,
-                          best_total, best_global);
-        }
-#elif defined(_OPENMP)
-#pragma omp                                                             \
-    parallel if (m_option.parallel                                      \
-                     .is_enabled_move_evaluation_parallelization &&     \
-                     a_NUMBER_OF_MOVES >= TabuSearchCoreConstant::      \
-                             MOVE_EVALUATION_PARALLELIZATION_THRESHOLD) \
-    num_threads(m_option.parallel.number_of_threads_move_evaluation.value())
-        {
-            int64_t                           local_cache_hits      = 0;
-            int64_t                           local_cache_misses    = 0;
-            bool                              local_has_permissible = false;
-            TotalScoreReduction               local_best_total;
-            GlobalAugmentedObjectiveReduction local_best_global;
-
-#pragma omp for schedule(static) nowait
-            for (int i = 0; i < a_NUMBER_OF_MOVES; i++) {
-                evaluate_move(i, local_cache_hits, local_cache_misses,
-                              local_has_permissible, local_best_total,
-                              local_best_global);
-            }
-
-#pragma omp critical
-            {
-                cache_hits += local_cache_hits;
-                cache_misses += local_cache_misses;
-                has_permissible = has_permissible || local_has_permissible;
-                if (local_best_total.score < best_total.score ||
-                    (local_best_total.score == best_total.score &&
-                     local_best_total.index < best_total.index)) {
-                    best_total = local_best_total;
-                }
-                if (local_best_global.objective < best_global.objective ||
-                    (local_best_global.objective == best_global.objective &&
-                     local_best_global.index < best_global.index)) {
-                    best_global = local_best_global;
-                }
+                best_global.objective      = DIFF_GLOBAL_AUGMENTED_OBJECTIVE;
+                best_global.index          = i;
+                best_global.is_permissible = IS_PERMISSIBLE;
             }
         }
-#else
-        for (int i = 0; i < a_NUMBER_OF_MOVES; i++) {
-            evaluate_move(i, cache_hits, cache_misses, has_permissible,
-                          best_total, best_global);
-        }
-#endif
 
         const int BEST_TOTAL_INDEX =
             (best_total.index == std::numeric_limits<int>::max())

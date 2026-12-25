@@ -60,11 +60,7 @@ struct Vector {
         const int                        SIZE       = this->values.size();
         const double* PRINTEMPS_RESTRICT values_ptr = this->values.data();
         double                           sum        = 0.0;
-#if defined(_OPENMP) && _OPENMP >= 201307
-#pragma omp parallel for simd schedule(static) reduction(+ : sum)
-#elif defined(_OPENMP)
-#pragma omp parallel for schedule(static) reduction(+ : sum)
-#endif
+        PRINTEMPS_OMP_PARALLEL_FOR_SIMD(schedule(static) reduction(+ : sum))
         for (int i = 0; i < SIZE; i++) {
             sum += values_ptr[i] * values_ptr[i];
         }
@@ -131,11 +127,7 @@ struct Vector {
         double* PRINTEMPS_RESTRICT       this_values_ptr = this->values.data();
         const double* PRINTEMPS_RESTRICT other_values_ptr =
             a_VECTOR.values.data();
-#if defined(_OPENMP) && _OPENMP >= 201307
-#pragma omp parallel for simd schedule(static)
-#elif defined(_OPENMP)
-#pragma omp parallel for schedule(static)
-#endif
+        PRINTEMPS_OMP_PARALLEL_FOR_SIMD(schedule(static))
         for (int i = 0; i < SIZE; i++) {
             this_values_ptr[i] += other_values_ptr[i];
         }
@@ -162,11 +154,7 @@ struct Vector {
         double* PRINTEMPS_RESTRICT       this_values_ptr = this->values.data();
         const double* PRINTEMPS_RESTRICT other_values_ptr =
             a_VECTOR.values.data();
-#if defined(_OPENMP) && _OPENMP >= 201307
-#pragma omp parallel for simd schedule(static)
-#elif defined(_OPENMP)
-#pragma omp parallel for schedule(static)
-#endif
+        PRINTEMPS_OMP_PARALLEL_FOR_SIMD(schedule(static))
         for (int i = 0; i < SIZE; i++) {
             this_values_ptr[i] -= other_values_ptr[i];
         }
@@ -244,11 +232,7 @@ struct Vector {
         const double* PRINTEMPS_RESTRICT other_values_ptr =
             a_VECTOR.values.data();
         double sum = 0.0;
-#if defined(_OPENMP) && _OPENMP >= 201307
-#pragma omp parallel for simd schedule(static) reduction(+ : sum)
-#elif defined(_OPENMP)
-#pragma omp parallel for schedule(static) reduction(+ : sum)
-#endif
+        PRINTEMPS_OMP_PARALLEL_FOR_SIMD(schedule(static) reduction(+ : sum))
         for (int i = 0; i < SIZE; i++) {
             sum += this_values_ptr[i] * other_values_ptr[i];
         }
