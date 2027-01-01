@@ -401,6 +401,46 @@ TEST_F(TestSelectionExtractor, extract_by_independent) {
 }
 
 /*****************************************************************************/
+TEST_F(TestSelectionExtractor, exclude_constraints_not_of_selection_form) {
+    for (const auto MODE : {option::selection_mode::Defined,  //
+                            option::selection_mode::Smaller,  //
+                            option::selection_mode::Larger,   //
+                            option::selection_mode::Independent}) {
+        model::Model<int, double> model;
+
+        auto& x = model.create_variables("x", 7, 0, 1);
+        auto& y = model.create_variable("y", 0, 1);
+
+        /**
+         * With y fixed at 1 this is a set partitioning constraint, and its
+         * constant is -1. It is not of the form Σ x_i = 1 nevertheless: y would
+         * pass for its selected variable. Eliminating dependent variables can
+         * produce such a constraint.
+         */
+        y.fix_by(1);
+        model.create_constraint("c_0", -x(0) - x(1) - x(2) + 2 * y == 1);
+
+        /**
+         * A variable fixed at 0 does not get in the way, whatever its
+         * coefficient.
+         */
+        x(6).fix_by(0);
+        auto& c_1 = model.create_constraint(  //
+            "c_1", x(3) + x(4) + x(5) + 3 * x(6) == 1);
+
+        model.builder().update_derived_components();
+        preprocess::SelectionExtractor<int, double> selection_extractor(&model);
+        selection_extractor.run(MODE, false);
+
+        EXPECT_EQ(2, static_cast<int>(
+                         model.reference()
+                             .constraint_type.set_partitioning_ptrs.size()));
+        ASSERT_EQ(1, static_cast<int>(model.selections().size()));
+        EXPECT_EQ(&c_1[0], model.selections()[0].constraint_ptr);
+    }
+}
+
+/*****************************************************************************/
 TEST_F(TestSelectionExtractor, extract_by_user_defined) {
     model::Model<int, double> model;
 
