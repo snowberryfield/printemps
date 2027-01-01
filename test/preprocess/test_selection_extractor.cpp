@@ -408,8 +408,9 @@ TEST_F(TestSelectionExtractor, exclude_constraints_not_of_selection_form) {
                             option::selection_mode::Independent}) {
         model::Model<int, double> model;
 
-        auto& x = model.create_variables("x", 7, 0, 1);
+        auto& x = model.create_variables("x", 10, 0, 1);
         auto& y = model.create_variable("y", 0, 1);
+        auto& z = model.create_variable("z", -1, -1);
 
         /**
          * With y fixed at 1 this is a set partitioning constraint, and its
@@ -428,11 +429,17 @@ TEST_F(TestSelectionExtractor, exclude_constraints_not_of_selection_form) {
         auto& c_1 = model.create_constraint(  //
             "c_1", x(3) + x(4) + x(5) + 3 * x(6) == 1);
 
+        /**
+         * All the coefficients are 1, but z is not a binary variable.
+         */
+        z.fix_by(-1);
+        model.create_constraint("c_2", x(7) + x(8) + x(9) + y + z == 1);
+
         model.builder().update_derived_components();
         preprocess::SelectionExtractor<int, double> selection_extractor(&model);
         selection_extractor.run(MODE, false);
 
-        EXPECT_EQ(2, static_cast<int>(
+        EXPECT_EQ(3, static_cast<int>(
                          model.reference()
                              .constraint_type.set_partitioning_ptrs.size()));
         ASSERT_EQ(1, static_cast<int>(model.selections().size()));

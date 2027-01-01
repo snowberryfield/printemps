@@ -43,14 +43,18 @@ class SelectionExtractor {
              * dependent variables can leave -x_1 - x_2 + 2y - 1 = 0 with y
              * fixed to 1. As a "Selection" y would pass for its selected
              * variable, so the search would never get one among the x_i and
-             * dereference a null pointer.
+             * dereference a null pointer. In x_1 + x_2 + y + z - 1 = 0 with y
+             * fixed to 1 and z to -1, z is not even a binary variable.
              */
             const auto &SENSITIVITIES =
                 constraint_ptr->expression().sensitivities();
             if (std::any_of(SENSITIVITIES.begin(), SENSITIVITIES.end(),
                             [](const auto &a_SENSITIVITY) {
-                                return !a_SENSITIVITY.first->is_fixed_at(0) &&
-                                       a_SENSITIVITY.second != 1;
+                                const auto &VARIABLE = *a_SENSITIVITY.first;
+                                return !VARIABLE.is_fixed_at(0) &&
+                                       (a_SENSITIVITY.second != 1 ||
+                                        VARIABLE.lower_bound() < 0 ||
+                                        VARIABLE.upper_bound() > 1);
                             })) {
                 continue;
             }
