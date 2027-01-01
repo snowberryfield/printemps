@@ -83,6 +83,67 @@ TEST_F(TestProblemSizeReducerSpecial, remove_redundant_set_variables) {
         EXPECT_TRUE(x(6).is_fixed());
         EXPECT_TRUE(x(7).is_fixed());
     }
+
+    {
+        /**
+         * Variables without any enabled constraint are not redundant to each
+         * other, be they in the same disabled constraints or in none at all.
+         */
+        model::Model<int, double> model;
+
+        auto& x = model.create_variables("x", 3, 0, 1);
+        auto& y = model.create_variables("y", 2, 1, 3);
+        auto& z = model.create_variables("z", 2, -3, -1);
+        auto& g = model.create_constraints("g", 2);
+
+        g(0) = x(0) + x(1) + x(2) == 1;
+        g(1) = y(0) + y(1) <= 6;
+        g(1).disable();
+
+        model.builder().update_derived_components();
+
+        preprocess::ProblemSizeReducerSpecial<int, double>  //
+             problem_size_reducer_special(&model);
+        auto result =
+            problem_size_reducer_special.remove_redundant_set_variables(false);
+
+        EXPECT_EQ(2, result.number_of_fixed_variables);
+        EXPECT_FALSE(x(0).is_fixed());
+        EXPECT_TRUE(x(1).is_fixed());
+        EXPECT_TRUE(x(2).is_fixed());
+        for (int i = 0; i < 2; i++) {
+            EXPECT_FALSE(y(i).is_fixed());
+            EXPECT_FALSE(z(i).is_fixed());
+        }
+    }
+
+    {
+        /**
+         * The problem is not a pure set partitioning one due to g(2), for which
+         * the disabled g(0) does not make up.
+         */
+        model::Model<int, double> model;
+
+        auto& x = model.create_variables("x", 6, 0, 1);
+        auto& y = model.create_variables("y", 2, 0, 3);
+        auto& g = model.create_constraints("g", 3);
+
+        g(0) = x(0) + x(1) + x(2) == 1;
+        g(1) = x(3) + x(4) + x(5) == 1;
+        g(2) = y(0) + y(1) >= 5;
+        g(0).disable();
+
+        model.builder().update_derived_components();
+
+        preprocess::ProblemSizeReducerSpecial<int, double>  //
+             problem_size_reducer_special(&model);
+        auto result =
+            problem_size_reducer_special.remove_redundant_set_variables(false);
+
+        EXPECT_EQ(0, result.number_of_fixed_variables);
+        EXPECT_FALSE(y(0).is_fixed());
+        EXPECT_FALSE(y(1).is_fixed());
+    }
 }
 
 /*****************************************************************************/
