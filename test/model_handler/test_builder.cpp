@@ -25,6 +25,33 @@ TEST_F(TestBuilder, build) {
 }
 
 /*****************************************************************************/
+TEST_F(TestBuilder, build_with_domains_without_zero) {
+    /**
+     * Presolve must fix variables within their domains, or else the whole model
+     * is refused. This holds for variables in no constraint, like z, and for
+     * those only in constraints which presolve removes, like y.
+     */
+    model::Model<int, double> model;
+
+    auto& x = model.create_variables("x", 3, 0, 1);
+    auto& y = model.create_variables("y", 2, 1, 3);
+    auto& z = model.create_variables("z", 2, -3, -1);
+
+    model.create_constraint("g", x(0) + x(1) + x(2) == 1);
+    model.create_constraint("h", y(0) + y(1) <= 6);
+    model.minimize(x.sum());
+
+    option::Option option;
+    ASSERT_NO_THROW(model.build(option, false));
+    for (int i = 0; i < 2; i++) {
+        EXPECT_LE(1, y(i).value());
+        EXPECT_GE(3, y(i).value());
+        EXPECT_LE(-3, z(i).value());
+        EXPECT_GE(-1, z(i).value());
+    }
+}
+
+/*****************************************************************************/
 TEST_F(TestBuilder, update_derived_components) {
     /// This test is covered by the following submethods.
 }

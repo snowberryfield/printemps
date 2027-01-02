@@ -89,12 +89,13 @@ class ProblemSizeReducerSpecial {
 
         /**
          * If the problem is not pure set partitioning/covering/packing problem,
-         * the following procedures will be skipped.
+         * the following procedures will be skipped. Only the enabled ones of
+         * these constraints count: the disabled ones would make up for
+         * constraints of other types.
          */
         if (m_model_ptr->reference()
                 .constraint.enabled_constraint_ptrs.size() !=
-            (set_covering_ptrs.size() + set_partitioning_ptrs.size() +
-             set_packing_ptrs.size())) {
+            constraint_ptrs.size()) {
             return ProblemSizeReducerResult(0, 0, 0);
         }
 
@@ -158,6 +159,23 @@ class ProblemSizeReducerSpecial {
              * will be skipped.
              */
             if (variable_ptrs[i]->is_fixed()) {
+                i++;
+                continue;
+            }
+
+            /**
+             * Variables without any enabled constraint compose none of the
+             * constraints above, so they are not redundant to each other: each
+             * is free to take the best value in its domain, which need not
+             * contain 0.
+             */
+            const auto &RELATED_CONSTRAINT_PTRS =
+                variable_ptrs[i]->related_constraint_ptrs();
+            if (std::none_of(RELATED_CONSTRAINT_PTRS.begin(),
+                             RELATED_CONSTRAINT_PTRS.end(),
+                             [](const auto &a_CONSTRAINT_PTR) {
+                                 return a_CONSTRAINT_PTR->is_enabled();
+                             })) {
                 i++;
                 continue;
             }

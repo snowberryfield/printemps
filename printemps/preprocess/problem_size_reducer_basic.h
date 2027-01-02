@@ -123,13 +123,20 @@ class ProblemSizeReducerBasic {
 
         const auto SENSITIVITY = a_variable_ptr->objective_sensitivity();
         if (std::fabs(SENSITIVITY) < constant::EPSILON_10) {
+            /**
+             * Any value does, as long as it is in the domain, which need not
+             * contain 0.
+             */
+            const auto FIX_VALUE = std::clamp(static_cast<T_Variable>(0),  //
+                                              a_variable_ptr->lower_bound(),
+                                              a_variable_ptr->upper_bound());
             utility::print_message(
                 "The value of the variable " + a_variable_ptr->name() +
-                    " was fixed at " + std::to_string(0) +
+                    " was fixed at " + std::to_string(FIX_VALUE) +
                     " because it does not have sensitivity to any "
                     "constraint or objective function.",
                 a_IS_ENABLED_PRINT);
-            a_variable_ptr->fix_by(0);
+            a_variable_ptr->fix_by(FIX_VALUE);
             return ProblemSizeReducerResult(1, 0, 0);
         }
 
@@ -276,13 +283,17 @@ class ProblemSizeReducerBasic {
             std::fabs(OBJECTIVE_SENSITIVITY) < constant::EPSILON_10) {
             if (related_constraint_ptrs_not_positive_less.empty() &&
                 related_constraint_ptrs_positive_greater.empty()) {
+                /**
+                 * This is 0, unless 1 is the only value in the domain.
+                 */
+                const auto FIX_VALUE = a_variable_ptr->lower_bound();
                 utility::print_message(
                     "The value of the variable " + a_variable_ptr->name() +
-                        " was fixed at " + std::to_string(0) +
+                        " was fixed at " + std::to_string(FIX_VALUE) +
                         ". This fixing does not eliminate all optimal "
                         "solutions, if any exist.",
                     a_IS_ENABLED_PRINT);
-                a_variable_ptr->fix_by(0);
+                a_variable_ptr->fix_by(FIX_VALUE);
                 return ProblemSizeReducerResult(1, 0, 0);
             }
         }
@@ -292,13 +303,17 @@ class ProblemSizeReducerBasic {
             std::fabs(OBJECTIVE_SENSITIVITY) < constant::EPSILON_10) {
             if (related_constraint_ptrs_positive_less.empty() &&
                 related_constraint_ptrs_not_positive_greater.empty()) {
-                a_variable_ptr->fix_by(1);
+                /**
+                 * This is 1, unless 0 is the only value in the domain.
+                 */
+                const auto FIX_VALUE = a_variable_ptr->upper_bound();
                 utility::print_message(
                     "The value of the variable " + a_variable_ptr->name() +
-                        " was fixed at " + std::to_string(0) +
+                        " was fixed at " + std::to_string(FIX_VALUE) +
                         ". This fixing does not eliminate all optimal "
                         "solutions, if any exist.",
                     a_IS_ENABLED_PRINT);
+                a_variable_ptr->fix_by(FIX_VALUE);
                 return ProblemSizeReducerResult(1, 0, 0);
             }
         }
