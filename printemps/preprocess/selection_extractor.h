@@ -38,6 +38,27 @@ class SelectionExtractor {
                 continue;
             }
 
+            /**
+             * The constant alone does not establish that form: eliminating
+             * dependent variables can leave -x_1 - x_2 + 2y - 1 = 0 with y
+             * fixed to 1. As a "Selection" y would pass for its selected
+             * variable, so the search would never get one among the x_i and
+             * dereference a null pointer. In x_1 + x_2 + y + z - 1 = 0 with y
+             * fixed to 1 and z to -1, z is not even a binary variable.
+             */
+            const auto &SENSITIVITIES =
+                constraint_ptr->expression().sensitivities();
+            if (std::any_of(SENSITIVITIES.begin(), SENSITIVITIES.end(),
+                            [](const auto &a_SENSITIVITY) {
+                                const auto &VARIABLE = *a_SENSITIVITY.first;
+                                return !VARIABLE.is_fixed_at(0) &&
+                                       (a_SENSITIVITY.second != 1 ||
+                                        VARIABLE.lower_bound() < 0 ||
+                                        VARIABLE.upper_bound() > 1);
+                            })) {
+                continue;
+            }
+
             model_component::Selection<T_Variable, T_Expression> selection(
                 constraint_ptr);
             raw_selections.push_back(selection);
